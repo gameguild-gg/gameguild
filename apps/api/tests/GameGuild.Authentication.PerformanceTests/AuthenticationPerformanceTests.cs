@@ -3,6 +3,12 @@ using FluentAssertions;
 using GameGuild.CQRS;
 using GameGuild.API.Data;
 using GameGuild.Authentication;
+using GameGuild.Authentication.Abstractions;
+using GameGuild.Authentication.Commands;
+using GameGuild.Authentication.DTOs;
+using GameGuild.Authentication.Handlers;
+using GameGuild.Authentication.Models.Requests;
+using GameGuild.Authentication.Validators;
 using GameGuild.Users;
 using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
@@ -10,6 +16,7 @@ using Microsoft.Extensions.Logging;
 using Moq;
 using Xunit;
 using Xunit.Abstractions;
+using FluentValidation;
 
 namespace GameGuild.Tests.Authentication.Performance;
 
@@ -22,9 +29,10 @@ public class AuthenticationPerformanceTests : IDisposable
     private readonly ITestOutputHelper _output;
     private readonly TestApplicationDbContext _context;
     private readonly Mock<IAuthService> _mockAuthService;
-    private readonly Mock<IMediator> _mockMediator;
+    private readonly Mock<IAuthUserRepository> _mockAuthUserRepository;
     private readonly Mock<IHttpContextAccessor> _mockHttpContextAccessor;
     private readonly Mock<ILogger<LocalSignInHandler>> _mockLogger;
+    private readonly Mock<IValidator<LocalSignInCommand>> _mockValidator;
     private readonly LocalSignInHandler _handler;
 
     public AuthenticationPerformanceTests(ITestOutputHelper output)
@@ -37,15 +45,17 @@ public class AuthenticationPerformanceTests : IDisposable
 
         _context = new TestApplicationDbContext(options);
         _mockAuthService = new Mock<IAuthService>();
-        _mockMediator = new Mock<IMediator>();
+        _mockAuthUserRepository = new Mock<IAuthUserRepository>();
         _mockHttpContextAccessor = new Mock<IHttpContextAccessor>();
         _mockLogger = new Mock<ILogger<LocalSignInHandler>>();
+        _mockValidator = new Mock<IValidator<LocalSignInCommand>>();
 
         _handler = new LocalSignInHandler(
             _mockAuthService.Object,
-            _mockMediator.Object,
+            _mockAuthUserRepository.Object,
             _mockHttpContextAccessor.Object,
-            _mockLogger.Object
+            _mockLogger.Object,
+            _mockValidator.Object
         );
 
         SetupMocks();
@@ -57,10 +67,13 @@ public class AuthenticationPerformanceTests : IDisposable
         httpContext.Request.Headers.UserAgent = "Performance Test User Agent";
         _mockHttpContextAccessor.Setup(x => x.HttpContext).Returns(httpContext);
 
-        _mockAuthService.Setup(x => x.LocalSignInAsync(It.IsAny<LocalSignInRequest>()))
-                       .ReturnsAsync(new SignInResponse
+        _mockValidator.Setup(x => x.ValidateAsync(It.IsAny<LocalSignInCommand>(), It.IsAny<CancellationToken>()))
+                     .ReturnsAsync(new FluentValidation.Results.ValidationResult());
+
+        _mockAuthService.Setup(x => x.LocalSignInAsync(It.IsAny<GameGuild.Authentication.Models.Requests.LocalSignInRequest>(), It.IsAny<CancellationToken>()))
+                       .ReturnsAsync(new GameGuild.Authentication.Models.Responses.SignInResponse
                        {
-                           User = new UserDto { Id = Guid.NewGuid(), Email = "test@example.com" },
+                           User = new GameGuild.Authentication.Models.UserIdentity { Id = Guid.NewGuid(), Email = "test@example.com" },
                            AccessToken = "jwt-token",
                            RefreshToken = "refresh-token"
                        });
