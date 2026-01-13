@@ -20,7 +20,7 @@
     <ItemGroup>
         <ProjectReference Include="..\..\Source\Modules\GameGuild.Features\GameGuild.Features.csproj"/>
         <ProjectReference Include="..\..\Source\Modules\GameGuild.Identity.Authorization\GameGuild.Identity.Authorization.csproj"/>
-        <ProjectReference Include="..\..\Source\Modules\GameGuild.Subscriptions\GameGuild.Subscriptions.csproj"/>
+        <ProjectReference Include="..\..\Source\Modules\GameGuild.Commerce.Subscriptions\GameGuild.Commerce.Subscriptions.csproj"/>
     </ItemGroup>
 
     <ItemGroup>
