@@ -27,7 +27,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <ProjectReference Include="..\..\..\GameGuild.csproj" />
+        <ProjectReference Include="..\..\Source\GameGuild.API\GameGuild.API.csproj" />
     </ItemGroup>
 
 </Project>
