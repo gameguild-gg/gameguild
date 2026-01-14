@@ -1,12 +1,15 @@
 using GameGuild.CQRS;
 using Microsoft.Extensions.Logging;
+using System.Text.Json;
 
 namespace GameGuild.Commerce.Billing;
 
 /// <summary>
-///     Handler for ProcessPayPalWebhookCommand
+///     Handler for ProcessPayPalWebhookCommand.
+///     Delegates to PayPalBillingWebhookService for actual processing.
 /// </summary>
 public class ProcessPayPalWebhookCommandHandler(
+    PayPalBillingWebhookService paypalWebhookService,
     ILogger<ProcessPayPalWebhookCommandHandler> logger
 ) : ICommandHandler<ProcessPayPalWebhookCommand, WebhookProcessingResult>
 {
@@ -14,18 +17,75 @@ public class ProcessPayPalWebhookCommandHandler(
     {
         ArgumentNullException.ThrowIfNull(request);
 
-        logger.LogInformation("Processing PayPal webhook with payload length: {Length}", request.Payload.Length);
+        var (eventId, eventType) = ExtractEventInfo(request.Payload);
+        logger.LogInformation(
+            "Processing PayPal webhook: EventId={EventId}, EventType={EventType}, PayloadLength={Length}",
+            eventId, eventType, request.Payload.Length);
 
-        // TODO: Implement actual PayPal webhook processing logic
-        // This is a placeholder implementation
-        
-        await Task.CompletedTask;
-        
-        return new WebhookProcessingResult
+        var stopwatch = System.Diagnostics.Stopwatch.StartNew();
+
+        try
         {
-            Processed = false,
-            ErrorMessage = "PayPal webhook processing not yet implemented",
-            RequiresRetry = false
-        };
+            var result = await paypalWebhookService.ProcessPayPalWebhookAsync(
+                request.WebhookId ?? string.Empty,
+                request.Payload,
+                request.TransmissionId,
+                request.TransmissionTime,
+                request.TransmissionSignature,
+                cancellationToken).ConfigureAwait(false);
+
+            stopwatch.Stop();
+            LogWebhookMetrics(eventId, eventType, result, stopwatch.ElapsedMilliseconds);
+
+            return result;
+        }
+        catch (Exception ex)
+        {
+            stopwatch.Stop();
+            logger.LogError(ex,
+                "PayPal webhook processing failed: EventId={EventId}, ElapsedMs={ElapsedMs}",
+                eventId, stopwatch.ElapsedMilliseconds);
+            throw;
+        }
+    }
+
+    private static (string eventId, string eventType) ExtractEventInfo(string payload)
+    {
+        try
+        {
+            using var doc = JsonDocument.Parse(payload);
+            var root = doc.RootElement;
+            
+            var eventId = root.TryGetProperty("id", out var idProp) ? idProp.GetString() ?? "unknown" : "unknown";
+            var eventType = root.TryGetProperty("event_type", out var typeProp) ? typeProp.GetString() ?? "unknown" : "unknown";
+            
+            return (eventId, eventType);
+        }
+        catch
+        {
+            return ("unknown", "unknown");
+        }
+    }
+
+    private void LogWebhookMetrics(string eventId, string eventType, WebhookProcessingResult result, long elapsedMs)
+    {
+        if (result.Processed)
+        {
+            logger.LogInformation(
+                "PayPal webhook processed successfully: EventId={EventId}, EventType={EventType}, ElapsedMs={ElapsedMs}",
+                eventId, eventType, elapsedMs);
+        }
+        else if (result.AlreadyHandled)
+        {
+            logger.LogDebug(
+                "PayPal webhook already processed: EventId={EventId}, EventType={EventType}",
+                eventId, eventType);
+        }
+        else
+        {
+            logger.LogWarning(
+                "PayPal webhook processing failed: EventId={EventId}, EventType={EventType}, Error={Error}, ElapsedMs={ElapsedMs}",
+                eventId, eventType, result.ErrorMessage, elapsedMs);
+        }
     }
 }
