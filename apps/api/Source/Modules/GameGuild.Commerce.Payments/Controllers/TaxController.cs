@@ -8,19 +8,19 @@ using Microsoft.AspNetCore.Mvc;
 namespace GameGuild.Commerce.Payments;
 
 /// <summary>
-///     Tax calculation and management controller.
-///     Provides endpoints for calculating taxes, retrieving tax jurisdictions, and managing tax rules.
+///     Tax calculation controller.
+///     Provides endpoints for calculating taxes.
 /// </summary>
 [ApiController]
 [ApiVersion("1.0")]
-[Route("api/v{version:apiVersion}/[controller]")]
+[Route("v{version:apiVersion}/taxes")]
 [Tags("taxes")]
-public sealed class TaxController(ISender sender) : ControllerBase
+public sealed class TaxesController(ISender sender) : ControllerBase
 {
     /// <summary>
     ///     Calculate tax for a transaction
     /// </summary>
-    [HttpPost("calculate")]
+    [HttpPost(":calculate")]
     [ProducesResponseType(typeof(TaxCalculationResult), StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     public async Task<IActionResult> CalculateTax([FromBody] CalculateTaxRequest request, CancellationToken ct)
@@ -40,39 +40,6 @@ public sealed class TaxController(ISender sender) : ControllerBase
         );
 
         var result = await sender.Send(command, ct).ConfigureAwait(false);
-
-        return Ok(result);
-    }
-
-    /// <summary>
-    ///     Get all tax jurisdictions
-    /// </summary>
-    [HttpGet("jurisdictions")]
-    [ProducesResponseType(typeof(IEnumerable<TaxRate>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetJurisdictions(CancellationToken ct)
-    {
-        var query = new GetTaxJurisdictionsQuery();
-        var result = await sender.Send(query, ct).ConfigureAwait(false);
-
-        return Ok(result);
-    }
-
-    /// <summary>
-    ///     Get tax rules for a jurisdiction
-    /// </summary>
-    [HttpGet("rules")]
-    [ProducesResponseType(typeof(IEnumerable<TaxRate>), StatusCodes.Status200OK)]
-    [ProducesResponseType(StatusCodes.Status400BadRequest)]
-    public async Task<IActionResult> GetRules([FromQuery] string jurisdictionCode, [FromQuery] string customerType = "Individual", [FromQuery] DateTime? effectiveDate = null, CancellationToken ct = default)
-    {
-        if (string.IsNullOrWhiteSpace(jurisdictionCode)) return BadRequest("Jurisdiction code is required");
-
-        // Parse customerType string to enum with fallback to B2C
-        if (!Enum.TryParse(customerType, true, out CustomerType customerTypeEnum)) { customerTypeEnum = CustomerType.B2C; }
-
-        var query = new GetApplicableTaxRulesQuery(jurisdictionCode, customerTypeEnum, effectiveDate);
-
-        var result = await sender.Send(query, ct).ConfigureAwait(false);
 
         return Ok(result);
     }
