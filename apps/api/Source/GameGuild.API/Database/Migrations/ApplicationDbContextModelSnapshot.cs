@@ -143,7 +143,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("orders", (string)null);
+                    b.ToTable("orders");
                 });
 
             modelBuilder.Entity("GameGuild.Commerce.Orders.OrderAuditLog", b =>
@@ -211,7 +211,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("order_audit_logs", (string)null);
+                    b.ToTable("order_audit_logs");
                 });
 
             modelBuilder.Entity("GameGuild.Commerce.Orders.OrderLineItem", b =>
@@ -304,7 +304,256 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("UserProductId");
 
-                    b.ToTable("order_line_items", (string)null);
+                    b.ToTable("order_line_items");
+                });
+
+            modelBuilder.Entity("GameGuild.Commerce.Payments.TaxJurisdiction", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsReverseChargeApplicable")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<Guid?>("ParentJurisdictionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TaxRegistrationNumber")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique()
+                        .HasDatabaseName("ix_tax_jurisdictions_code");
+
+                    b.HasIndex("IsActive")
+                        .HasDatabaseName("ix_tax_jurisdictions_is_active");
+
+                    b.HasIndex("ParentJurisdictionId")
+                        .HasDatabaseName("ix_tax_jurisdictions_parent_id");
+
+                    b.HasIndex("Type")
+                        .HasDatabaseName("ix_tax_jurisdictions_type");
+
+                    b.ToTable("tax_jurisdictions", (string)null);
+                });
+
+            modelBuilder.Entity("GameGuild.Commerce.Payments.TaxRate", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime>("EffectiveFrom")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("EffectiveTo")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal?>("MaximumTaxableAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("MinimumTaxableAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("ProductCategory")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<decimal>("Rate")
+                        .HasColumnType("decimal(5,4)");
+
+                    b.Property<Guid>("TaxJurisdictionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("TaxType")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EffectiveFrom")
+                        .HasDatabaseName("ix_tax_rates_effective_from");
+
+                    b.HasIndex("EffectiveTo")
+                        .HasDatabaseName("ix_tax_rates_effective_to");
+
+                    b.HasIndex("IsActive")
+                        .HasDatabaseName("ix_tax_rates_is_active");
+
+                    b.HasIndex("TaxJurisdictionId")
+                        .HasDatabaseName("ix_tax_rates_jurisdiction_id");
+
+                    b.HasIndex("TaxType")
+                        .HasDatabaseName("ix_tax_rates_tax_type");
+
+                    b.ToTable("tax_rates", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_TaxRate_Rate_Valid", "\"Rate\" >= 0 AND \"Rate\" <= 1");
+                        });
+                });
+
+            modelBuilder.Entity("GameGuild.Commerce.Payments.TaxRule", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int?>("CustomerTypeFilter")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("DefaultTaxRateId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime?>("EffectiveFrom")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("EffectiveTo")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ExemptionConditions")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsReverseCharge")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("IsTaxInclusive")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal?>("MaximumAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<decimal?>("MinimumAmount")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ProductCategories")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<int>("RuleType")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("TaxJurisdictionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("DefaultTaxRateId");
+
+                    b.HasIndex("EffectiveFrom")
+                        .HasDatabaseName("ix_tax_rules_effective_from");
+
+                    b.HasIndex("EffectiveTo")
+                        .HasDatabaseName("ix_tax_rules_effective_to");
+
+                    b.HasIndex("IsActive")
+                        .HasDatabaseName("ix_tax_rules_is_active");
+
+                    b.HasIndex("Priority")
+                        .HasDatabaseName("ix_tax_rules_priority");
+
+                    b.HasIndex("RuleType")
+                        .HasDatabaseName("ix_tax_rules_rule_type");
+
+                    b.HasIndex("TaxJurisdictionId")
+                        .HasDatabaseName("ix_tax_rules_jurisdiction_id");
+
+                    b.ToTable("tax_rules", (string)null);
                 });
 
             modelBuilder.Entity("GameGuild.Commerce.Products.PricingRule", b =>
@@ -404,7 +653,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("StartDate");
 
-                    b.ToTable("pricing_rules", (string)null);
+                    b.ToTable("pricing_rules");
                 });
 
             modelBuilder.Entity("GameGuild.Commerce.Products.PricingTier", b =>
@@ -471,7 +720,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("ProductId");
 
-                    b.ToTable("pricing_tiers", (string)null);
+                    b.ToTable("pricing_tiers");
                 });
 
             modelBuilder.Entity("GameGuild.Commerce.Products.Product", b =>
@@ -532,7 +781,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("Type");
 
-                    b.ToTable("Products", (string)null);
+                    b.ToTable("Products");
                 });
 
             modelBuilder.Entity("GameGuild.Commerce.Products.ProductBundleItem", b =>
@@ -586,7 +835,7 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("BundleProductId", "IncludedProductId")
                         .IsUnique();
 
-                    b.ToTable("product_bundle_items", (string)null);
+                    b.ToTable("product_bundle_items");
                 });
 
             modelBuilder.Entity("GameGuild.Commerce.Products.ProductCommissionConfig", b =>
@@ -647,7 +896,7 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("ProductId")
                         .IsUnique();
 
-                    b.ToTable("product_commission_configs", (string)null);
+                    b.ToTable("product_commission_configs");
                 });
 
             modelBuilder.Entity("GameGuild.Commerce.Products.ProductPricing", b =>
@@ -717,7 +966,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("SaleStartDate");
 
-                    b.ToTable("product_pricing", (string)null);
+                    b.ToTable("product_pricing");
                 });
 
             modelBuilder.Entity("GameGuild.Commerce.Products.ProductPricingVersion", b =>
@@ -787,7 +1036,7 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("ProductPricingId", "PriceVersion")
                         .IsUnique();
 
-                    b.ToTable("product_pricing_versions", (string)null);
+                    b.ToTable("product_pricing_versions");
                 });
 
             modelBuilder.Entity("GameGuild.Commerce.Products.ProductSubscriptionPlan", b =>
@@ -863,7 +1112,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("ProductId");
 
-                    b.ToTable("product_subscription_plans", (string)null);
+                    b.ToTable("product_subscription_plans");
                 });
 
             modelBuilder.Entity("GameGuild.Commerce.Products.PromoCode", b =>
@@ -965,7 +1214,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("ValidUntil");
 
-                    b.ToTable("promo_codes", (string)null);
+                    b.ToTable("promo_codes");
                 });
 
             modelBuilder.Entity("GameGuild.Commerce.Products.PromoCodeUse", b =>
@@ -1007,7 +1256,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("promo_code_uses", (string)null);
+                    b.ToTable("promo_code_uses");
                 });
 
             modelBuilder.Entity("GameGuild.Commerce.Products.PromoStackingRule", b =>
@@ -1083,7 +1332,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("Priority");
 
-                    b.ToTable("promo_stacking_rules", (string)null);
+                    b.ToTable("promo_stacking_rules");
                 });
 
             modelBuilder.Entity("GameGuild.Commerce.Products.UserProduct", b =>
@@ -1184,7 +1433,7 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("UserId", "ProductId")
                         .IsUnique();
 
-                    b.ToTable("user_products", (string)null);
+                    b.ToTable("user_products");
                 });
 
             modelBuilder.Entity("GameGuild.Commerce.Subscriptions.Subscription", b =>
@@ -1312,7 +1561,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("TenantId", "Status");
 
-                    b.ToTable("Subscriptions", (string)null);
+                    b.ToTable("Subscriptions");
                 });
 
             modelBuilder.Entity("GameGuild.Commerce.Subscriptions.SubscriptionPlan", b =>
@@ -1414,7 +1663,7 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("SubscriptionPlans", (string)null);
+                    b.ToTable("SubscriptionPlans");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authentication.AuthenticationAttempt", b =>
@@ -2456,7 +2705,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("AbacPolicies", (string)null);
+                    b.ToTable("AbacPolicies");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.AccessControlListEntry", b =>
@@ -2536,7 +2785,7 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("TenantId", "ResourceType", "ResourceId", "PrincipalType", "PrincipalId")
                         .IsUnique();
 
-                    b.ToTable("AccessControlListEntries", (string)null);
+                    b.ToTable("AccessControlListEntries");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.AccessReviewCampaign", b =>
@@ -2621,7 +2870,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("StartDate", "EndDate");
 
-                    b.ToTable("AccessReviewCampaigns", (string)null);
+                    b.ToTable("AccessReviewCampaigns");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.AccessReviewItem", b =>
@@ -2689,7 +2938,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("SubjectUserId");
 
-                    b.ToTable("AccessReviewItems", (string)null);
+                    b.ToTable("AccessReviewItems");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.ConditionalPolicy", b =>
@@ -2760,7 +3009,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("ConditionalPolicies", (string)null);
+                    b.ToTable("ConditionalPolicies");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.DataMaskingRule", b =>
@@ -2838,7 +3087,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("DataMaskingRules", (string)null);
+                    b.ToTable("DataMaskingRules");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.DelegatedAdminScope", b =>
@@ -2929,7 +3178,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("StartsAt", "ExpiresAt");
 
-                    b.ToTable("DelegatedAdminScopes", (string)null);
+                    b.ToTable("DelegatedAdminScopes");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.DynamicRole", b =>
@@ -3014,7 +3263,7 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("TenantId", "Name")
                         .IsUnique();
 
-                    b.ToTable("DynamicRole", (string)null);
+                    b.ToTable("DynamicRole");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.DynamicRoleAssignment", b =>
@@ -3078,7 +3327,7 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("UserId", "RoleId", "TenantId")
                         .IsUnique();
 
-                    b.ToTable("DynamicRoleAssignment", (string)null);
+                    b.ToTable("DynamicRoleAssignment");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.JitElevationRequest", b =>
@@ -3161,7 +3410,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("JitElevationRequests", (string)null);
+                    b.ToTable("JitElevationRequests");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.PermissionDelegation", b =>
@@ -3229,7 +3478,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("PermissionDelegations", (string)null);
+                    b.ToTable("PermissionDelegations");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.PermissionTemplate", b =>
@@ -3294,7 +3543,7 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex(new[] { "Name" }, "IX_PermissionTemplates_Name")
                         .IsUnique();
 
-                    b.ToTable("PermissionTemplates", (string)null);
+                    b.ToTable("PermissionTemplates");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.PolicyDefinitionEntity", b =>
@@ -3380,7 +3629,7 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("PolicyName", "TenantId")
                         .IsUnique();
 
-                    b.ToTable("PolicyDefinitions", (string)null);
+                    b.ToTable("PolicyDefinitions");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.ResourceInvitation", b =>
@@ -3476,7 +3725,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("TenantId", "ResourceType", "ResourceId");
 
-                    b.ToTable("ResourceInvitation", (string)null);
+                    b.ToTable("ResourceInvitation");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.ResourceUserPermission", b =>
@@ -3564,7 +3813,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("TenantId", "UserId", "ResourceType", "ResourceId");
 
-                    b.ToTable("ResourceUserPermission", (string)null);
+                    b.ToTable("ResourceUserPermission");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.SoDRule", b =>
@@ -3638,7 +3887,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("SoDRules", (string)null);
+                    b.ToTable("SoDRules");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.SoDViolation", b =>
@@ -3715,7 +3964,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("SoDViolations", (string)null);
+                    b.ToTable("SoDViolations");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.TenantPermission", b =>
@@ -3792,7 +4041,7 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex(new[] { "UserId", "TenantId" }, "IX_TenantPermissions_User_Tenant")
                         .IsUnique();
 
-                    b.ToTable("TenantPermissions", (string)null);
+                    b.ToTable("TenantPermissions");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.TenantSecurityVersion", b =>
@@ -3834,7 +4083,7 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("TenantId")
                         .IsUnique();
 
-                    b.ToTable("TenantSecurityVersions", (string)null);
+                    b.ToTable("TenantSecurityVersions");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Tenants.Tenant", b =>
@@ -3899,7 +4148,7 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("Slug")
                         .IsUnique();
 
-                    b.ToTable("Tenants", (string)null);
+                    b.ToTable("Tenants");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Tenants.TenantDomain", b =>
@@ -3951,7 +4200,7 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("TopLevelDomain", "Subdomain")
                         .IsUnique();
 
-                    b.ToTable("TenantDomains", (string)null);
+                    b.ToTable("TenantDomains");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Tenants.TenantMember", b =>
@@ -4017,7 +4266,7 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("UserId", "TenantId")
                         .IsUnique();
 
-                    b.ToTable("TenantMembers", (string)null);
+                    b.ToTable("TenantMembers");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Tenants.TenantMetadata", b =>
@@ -4089,7 +4338,7 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("TenantId")
                         .IsUnique();
 
-                    b.ToTable("TenantMetadata", (string)null);
+                    b.ToTable("TenantMetadata");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Tenants.TenantSettings", b =>
@@ -4169,7 +4418,7 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("TenantId")
                         .IsUnique();
 
-                    b.ToTable("TenantSettings", (string)null);
+                    b.ToTable("TenantSettings");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Tenants.TenantStatistics", b =>
@@ -4231,7 +4480,7 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("TenantId")
                         .IsUnique();
 
-                    b.ToTable("TenantStatistics", (string)null);
+                    b.ToTable("TenantStatistics");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Tenants.UsageTracking", b =>
@@ -4287,7 +4536,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("TenantId", "Date");
 
-                    b.ToTable("UsageTracking", (string)null);
+                    b.ToTable("UsageTracking");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Users.User", b =>
@@ -4362,7 +4611,7 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("Username")
                         .IsUnique();
 
-                    b.ToTable("Users", (string)null);
+                    b.ToTable("Users");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Users.UserMetadata", b =>
@@ -4416,7 +4665,7 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("UserMetadata", (string)null);
+                    b.ToTable("UserMetadata");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Users.UserNotification", b =>
@@ -4510,7 +4759,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("UserNotifications", (string)null);
+                    b.ToTable("UserNotifications");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Users.UserPreferences", b =>
@@ -4570,7 +4819,7 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("UserPreferences", (string)null);
+                    b.ToTable("UserPreferences");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Users.UserProfile", b =>
@@ -4650,7 +4899,7 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("UserId")
                         .IsUnique();
 
-                    b.ToTable("UserProfiles", (string)null);
+                    b.ToTable("UserProfiles");
                 });
 
             modelBuilder.Entity("GameGuild.Commerce.Orders.Order", b =>
@@ -4699,6 +4948,44 @@ namespace GameGuild.API.Database.Migrations
                     b.Navigation("Product");
 
                     b.Navigation("UserProduct");
+                });
+
+            modelBuilder.Entity("GameGuild.Commerce.Payments.TaxJurisdiction", b =>
+                {
+                    b.HasOne("GameGuild.Commerce.Payments.TaxJurisdiction", "ParentJurisdiction")
+                        .WithMany("ChildJurisdictions")
+                        .HasForeignKey("ParentJurisdictionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("ParentJurisdiction");
+                });
+
+            modelBuilder.Entity("GameGuild.Commerce.Payments.TaxRate", b =>
+                {
+                    b.HasOne("GameGuild.Commerce.Payments.TaxJurisdiction", "TaxJurisdiction")
+                        .WithMany()
+                        .HasForeignKey("TaxJurisdictionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TaxJurisdiction");
+                });
+
+            modelBuilder.Entity("GameGuild.Commerce.Payments.TaxRule", b =>
+                {
+                    b.HasOne("GameGuild.Commerce.Payments.TaxRate", "DefaultTaxRate")
+                        .WithMany()
+                        .HasForeignKey("DefaultTaxRateId");
+
+                    b.HasOne("GameGuild.Commerce.Payments.TaxJurisdiction", "TaxJurisdiction")
+                        .WithMany("TaxRules")
+                        .HasForeignKey("TaxJurisdictionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("DefaultTaxRate");
+
+                    b.Navigation("TaxJurisdiction");
                 });
 
             modelBuilder.Entity("GameGuild.Commerce.Products.PricingRule", b =>
@@ -4878,7 +5165,7 @@ namespace GameGuild.API.Database.Migrations
 
                             b1.HasKey("SubscriptionId");
 
-                            b1.ToTable("Subscriptions", (string)null);
+                            b1.ToTable("Subscriptions");
 
                             b1.WithOwner()
                                 .HasForeignKey("SubscriptionId");
@@ -5069,6 +5356,13 @@ namespace GameGuild.API.Database.Migrations
             modelBuilder.Entity("GameGuild.Commerce.Orders.Order", b =>
                 {
                     b.Navigation("LineItems");
+                });
+
+            modelBuilder.Entity("GameGuild.Commerce.Payments.TaxJurisdiction", b =>
+                {
+                    b.Navigation("ChildJurisdictions");
+
+                    b.Navigation("TaxRules");
                 });
 
             modelBuilder.Entity("GameGuild.Commerce.Products.Product", b =>
