@@ -23,290 +23,6 @@ namespace GameGuild.API.Database.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
-            modelBuilder.Entity("GameGuild.Commerce.Orders.Order", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Currency")
-                        .IsRequired()
-                        .ValueGeneratedOnAdd()
-                        .HasMaxLength(3)
-                        .HasColumnType("character varying(3)")
-                        .HasDefaultValue("USD");
-
-                    b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<decimal>("DiscountTotal")
-                        .HasPrecision(10, 2)
-                        .HasColumnType("decimal(10,2)");
-
-                    b.Property<string>("ExternalPaymentId")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<DateTime?>("FulfilledAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("IdempotencyKey")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<string>("IpAddress")
-                        .HasMaxLength(45)
-                        .HasColumnType("character varying(45)");
-
-                    b.Property<string>("Metadata")
-                        .HasColumnType("jsonb");
-
-                    b.Property<int>("OrderType")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime?>("PaidAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("PaymentId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("PaymentMethod")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.Property<string>("PaymentProviderReference")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<decimal?>("RefundAmount")
-                        .HasPrecision(10, 2)
-                        .HasColumnType("decimal(10,2)");
-
-                    b.Property<string>("RefundReason")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<DateTime?>("RefundedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
-                    b.Property<decimal>("Subtotal")
-                        .HasPrecision(10, 2)
-                        .HasColumnType("decimal(10,2)");
-
-                    b.Property<Guid?>("TargetSubscriptionId")
-                        .HasColumnType("uuid");
-
-                    b.Property<decimal>("TaxAmount")
-                        .HasPrecision(10, 2)
-                        .HasColumnType("decimal(10,2)");
-
-                    b.Property<Guid?>("TenantId")
-                        .HasColumnType("uuid");
-
-                    b.Property<decimal>("Total")
-                        .HasPrecision(10, 2)
-                        .HasColumnType("decimal(10,2)");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("UserAgent")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<Guid>("UserId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("Version")
-                        .IsConcurrencyToken()
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CreatedAt");
-
-                    b.HasIndex("IdempotencyKey")
-                        .IsUnique();
-
-                    b.HasIndex("Status");
-
-                    b.HasIndex("TenantId");
-
-                    b.HasIndex("UserId");
-
-                    b.ToTable("orders");
-                });
-
-            modelBuilder.Entity("GameGuild.Commerce.Orders.OrderAuditLog", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("AdditionalContext")
-                        .HasColumnType("jsonb");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("ExternalPaymentId")
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<string>("InitiatedBy")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<string>("IpAddress")
-                        .HasMaxLength(45)
-                        .HasColumnType("character varying(45)");
-
-                    b.Property<int>("NewStatus")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTime>("OccurredAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("OrderId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("PreviousStatus")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("Reason")
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
-
-                    b.Property<Guid?>("TenantId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("Version")
-                        .IsConcurrencyToken()
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("NewStatus");
-
-                    b.HasIndex("OccurredAt");
-
-                    b.HasIndex("OrderId");
-
-                    b.HasIndex("TenantId");
-
-                    b.ToTable("order_audit_logs");
-                });
-
-            modelBuilder.Entity("GameGuild.Commerce.Orders.OrderLineItem", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<decimal>("BasePriceSnapshot")
-                        .HasPrecision(10, 2)
-                        .HasColumnType("decimal(10,2)");
-
-                    b.Property<string>("BillingIntervalSnapshot")
-                        .HasMaxLength(20)
-                        .HasColumnType("character varying(20)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<decimal>("DiscountAmount")
-                        .HasPrecision(10, 2)
-                        .HasColumnType("decimal(10,2)");
-
-                    b.Property<bool>("IsSubscription")
-                        .HasColumnType("boolean");
-
-                    b.Property<decimal>("LineTotal")
-                        .HasPrecision(10, 2)
-                        .HasColumnType("decimal(10,2)");
-
-                    b.Property<Guid>("OrderId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("PricingTierId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("PricingTierNameSnapshot")
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<Guid>("ProductId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("ProductNameSnapshot")
-                        .IsRequired()
-                        .HasMaxLength(200)
-                        .HasColumnType("character varying(200)");
-
-                    b.Property<string>("PromoCodesApplied")
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<int>("Quantity")
-                        .HasColumnType("integer");
-
-                    b.Property<decimal?>("SalePriceSnapshot")
-                        .HasPrecision(10, 2)
-                        .HasColumnType("decimal(10,2)");
-
-                    b.Property<Guid?>("SubscriptionPlanId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("TenantId")
-                        .HasColumnType("uuid");
-
-                    b.Property<decimal>("UnitPriceSnapshot")
-                        .HasPrecision(10, 2)
-                        .HasColumnType("decimal(10,2)");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("UserProductId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("Version")
-                        .IsConcurrencyToken()
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("OrderId");
-
-                    b.HasIndex("ProductId");
-
-                    b.HasIndex("UserProductId");
-
-                    b.ToTable("order_line_items");
-                });
-
             modelBuilder.Entity("GameGuild.Commerce.Payments.TaxJurisdiction", b =>
                 {
                     b.Property<Guid>("Id")
@@ -319,7 +35,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("character varying(20)");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
@@ -350,7 +65,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Version")
@@ -382,7 +96,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
@@ -424,7 +137,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Version")
@@ -461,7 +173,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int?>("CustomerTypeFilter")
@@ -524,7 +235,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Version")
@@ -556,14 +266,16 @@ namespace GameGuild.API.Database.Migrations
                     b.ToTable("tax_rules", (string)null);
                 });
 
-            modelBuilder.Entity("GameGuild.Commerce.Products.PricingRule", b =>
+            modelBuilder.Entity("GameGuild.Commerce.PricingRule", b =>
                 {
                     b.Property<Guid>("Id")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
+                    b.Property<int?>("BuyQuantity")
+                        .HasColumnType("integer");
+
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("CustomerSegment")
@@ -581,6 +293,9 @@ namespace GameGuild.API.Database.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
+                    b.Property<decimal?>("DiscountAmount")
+                        .HasColumnType("decimal(18,2)");
+
                     b.Property<decimal?>("DiscountPercentage")
                         .HasColumnType("decimal(5,2)");
 
@@ -588,7 +303,10 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<decimal?>("FixedPrice")
-                        .HasColumnType("decimal(10,2)");
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<int?>("GetQuantity")
+                        .HasColumnType("integer");
 
                     b.Property<bool>("IsActive")
                         .HasColumnType("boolean");
@@ -607,7 +325,7 @@ namespace GameGuild.API.Database.Migrations
                     b.Property<int>("Priority")
                         .HasColumnType("integer");
 
-                    b.Property<Guid>("ProductId")
+                    b.Property<Guid?>("ProductId")
                         .HasColumnType("uuid");
 
                     b.Property<string>("Region")
@@ -632,7 +350,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("character varying(5)");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Version")
@@ -656,6 +373,54 @@ namespace GameGuild.API.Database.Migrations
                     b.ToTable("pricing_rules");
                 });
 
+            modelBuilder.Entity("GameGuild.Commerce.PricingRuleTier", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal?>("DiscountPercentage")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<int?>("MaxQuantity")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MinQuantity")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("Price")
+                        .HasColumnType("decimal(18,2)");
+
+                    b.Property<Guid>("PricingRuleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MaxQuantity");
+
+                    b.HasIndex("MinQuantity");
+
+                    b.HasIndex("PricingRuleId");
+
+                    b.ToTable("pricing_rule_tiers");
+                });
+
             modelBuilder.Entity("GameGuild.Commerce.Products.PricingTier", b =>
                 {
                     b.Property<Guid>("Id")
@@ -663,13 +428,14 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Currency")
                         .IsRequired()
+                        .ValueGeneratedOnAdd()
                         .HasMaxLength(3)
-                        .HasColumnType("character varying(3)");
+                        .HasColumnType("character varying(3)")
+                        .HasDefaultValue("USD");
 
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
@@ -702,10 +468,10 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("UnitPrice")
+                        .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Version")
@@ -730,7 +496,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid?>("CreatorId")
@@ -766,7 +531,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Version")
@@ -797,7 +561,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
@@ -819,7 +582,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Version")
@@ -854,7 +616,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
@@ -882,7 +643,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Version")
@@ -906,16 +666,18 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("BasePrice")
+                        .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Currency")
                         .IsRequired()
+                        .ValueGeneratedOnAdd()
                         .HasMaxLength(3)
-                        .HasColumnType("character varying(3)");
+                        .HasColumnType("character varying(3)")
+                        .HasDefaultValue("USD");
 
                     b.Property<int>("CurrentVersion")
                         .HasColumnType("integer");
@@ -938,6 +700,7 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<decimal?>("SalePrice")
+                        .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
 
                     b.Property<DateTime?>("SaleStartDate")
@@ -947,7 +710,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Version")
@@ -983,7 +745,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("character varying(500)");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid?>("CreatedByUserId")
@@ -1020,7 +781,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Version")
@@ -1049,13 +809,14 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Currency")
                         .IsRequired()
+                        .ValueGeneratedOnAdd()
                         .HasMaxLength(3)
-                        .HasColumnType("character varying(3)");
+                        .HasColumnType("character varying(3)")
+                        .HasDefaultValue("USD");
 
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
@@ -1075,10 +836,11 @@ namespace GameGuild.API.Database.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(255)
-                        .HasColumnType("character varying(255)");
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
 
                     b.Property<decimal>("Price")
+                        .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
 
                     b.Property<Guid>("ProductId")
@@ -1091,7 +853,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Version")
@@ -1127,7 +888,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("character varying(50)");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("CreatedBy")
@@ -1135,8 +895,10 @@ namespace GameGuild.API.Database.Migrations
 
                     b.Property<string>("Currency")
                         .IsRequired()
+                        .ValueGeneratedOnAdd()
                         .HasMaxLength(3)
-                        .HasColumnType("character varying(3)");
+                        .HasColumnType("character varying(3)")
+                        .HasDefaultValue("USD");
 
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
@@ -1146,9 +908,11 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("character varying(1000)");
 
                     b.Property<decimal?>("DiscountAmount")
+                        .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
 
                     b.Property<decimal?>("DiscountPercentage")
+                        .HasPrecision(5, 2)
                         .HasColumnType("decimal(5,2)");
 
                     b.Property<bool>("IsActive")
@@ -1184,7 +948,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("ValidFrom")
@@ -1224,13 +987,13 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<decimal>("DiscountApplied")
+                        .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
 
                     b.Property<Guid>("PromoCodeId")
@@ -1240,7 +1003,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("UserId")
@@ -1279,7 +1041,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
@@ -1296,9 +1057,11 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("integer");
 
                     b.Property<decimal?>("MaxTotalDiscountAmount")
+                        .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
 
                     b.Property<decimal?>("MaxTotalDiscountPercentage")
+                        .HasPrecision(5, 2)
                         .HasColumnType("decimal(5,2)");
 
                     b.Property<decimal?>("MinOrderAmountForStacking")
@@ -1316,7 +1079,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Version")
@@ -1357,13 +1119,14 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("boolean");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Currency")
                         .IsRequired()
+                        .ValueGeneratedOnAdd()
                         .HasMaxLength(3)
-                        .HasColumnType("character varying(3)");
+                        .HasColumnType("character varying(3)")
+                        .HasDefaultValue("USD");
 
                     b.Property<DateTime?>("CurrentPeriodEnd")
                         .HasColumnType("timestamp with time zone");
@@ -1381,6 +1144,7 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<decimal>("PricePaid")
+                        .HasPrecision(10, 2)
                         .HasColumnType("decimal(10,2)");
 
                     b.Property<Guid>("ProductId")
@@ -1404,7 +1168,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("UserId")
@@ -1445,8 +1208,10 @@ namespace GameGuild.API.Database.Migrations
                     b.Property<bool>("AutoRenew")
                         .HasColumnType("boolean");
 
-                    b.Property<int>("BillingCycle")
-                        .HasColumnType("integer");
+                    b.Property<string>("BillingCycle")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
 
                     b.Property<int>("BillingCycleCount")
                         .HasColumnType("integer");
@@ -1455,14 +1220,13 @@ namespace GameGuild.API.Database.Migrations
                         .HasMaxLength(1000)
                         .HasColumnType("character varying(1000)");
 
-                    b.Property<int?>("CancellationReason")
-                        .HasColumnType("integer");
+                    b.Property<string>("CancellationReason")
+                        .HasColumnType("text");
 
                     b.Property<DateTime?>("CancelledAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("CreatedByUserId")
@@ -1522,19 +1286,25 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("bytea");
 
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
+                    b.Property<DateTime>("StartDate")
+                        .HasColumnType("timestamp with time zone");
 
-                    b.Property<Guid?>("TenantId")
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid>("TenantId")
                         .HasColumnType("uuid");
 
                     b.Property<DateTime?>("TrialEndDate")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Version")
@@ -1547,7 +1317,8 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("ExternalCustomerId");
 
-                    b.HasIndex("ExternalId");
+                    b.HasIndex("ExternalId")
+                        .IsUnique();
 
                     b.HasIndex("LastPaymentAt");
 
@@ -1556,6 +1327,8 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("PlanId");
 
                     b.HasIndex("Status");
+
+                    b.HasIndex("TenantId");
 
                     b.HasIndex("TrialEndDate");
 
@@ -1574,7 +1347,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("bigint");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Currency")
@@ -1586,8 +1358,8 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Description")
-                        .HasMaxLength(1000)
-                        .HasColumnType("character varying(1000)");
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
 
                     b.Property<string>("ExternalId")
                         .HasMaxLength(100)
@@ -1630,13 +1402,13 @@ namespace GameGuild.API.Database.Migrations
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
 
                     b.Property<string>("Slug")
                         .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)");
 
                     b.Property<int>("SortOrder")
                         .HasColumnType("integer");
@@ -1648,7 +1420,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Version")
@@ -1658,12 +1429,491 @@ namespace GameGuild.API.Database.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("ExternalId")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasDatabaseName("ix_subscription_plans_external_id");
+
+                    b.HasIndex("IsActive")
+                        .HasDatabaseName("ix_subscription_plans_is_active");
+
+                    b.HasIndex("IsFeatured")
+                        .HasDatabaseName("ix_subscription_plans_is_featured");
 
                     b.HasIndex("Name")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasDatabaseName("ix_subscription_plans_name");
 
-                    b.ToTable("SubscriptionPlans");
+                    b.HasIndex("Slug")
+                        .IsUnique()
+                        .HasDatabaseName("ix_subscription_plans_slug");
+
+                    b.HasIndex("SortOrder")
+                        .HasDatabaseName("ix_subscription_plans_sort_order");
+
+                    b.ToTable("SubscriptionPlans", (string)null);
+                });
+
+            modelBuilder.Entity("GameGuild.Features.CapabilityAuditLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CapabilityKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("ChangeReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("ChangeType")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("ChangedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ChangedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CorrelationId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(45)
+                        .HasColumnType("character varying(45)");
+
+                    b.Property<string>("NewSource")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<bool>("NewValue")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("OldSource")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<bool?>("OldValue")
+                        .HasColumnType("boolean");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserAgent")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CapabilityKey")
+                        .HasDatabaseName("ix_capability_audit_logs_capability");
+
+                    b.HasIndex("ChangedByUserId")
+                        .HasDatabaseName("ix_capability_audit_logs_user")
+                        .HasFilter("changed_by_user_id IS NOT NULL");
+
+                    b.HasIndex("TenantId", "ChangedAt")
+                        .HasDatabaseName("ix_capability_audit_logs_tenant_changed");
+
+                    b.ToTable("capability_audit_logs", (string)null);
+                });
+
+            modelBuilder.Entity("GameGuild.Features.FeatureFlag", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DefaultValue")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("default_value");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("description");
+
+                    b.Property<string>("EnabledValue")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("enabled_value");
+
+                    b.Property<string>("Environment")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("environment");
+
+                    b.Property<string>("EscalationContact")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("escalation_contact");
+
+                    b.Property<DateTimeOffset?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<string>("GovernanceNotes")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("governance_notes");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_enabled");
+
+                    b.Property<bool>("IsGlobal")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_global");
+
+                    b.Property<bool>("IsKillSwitch")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_kill_switch");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("key");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("name");
+
+                    b.Property<string>("Owner")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("owner");
+
+                    b.Property<bool>("RequiresEncryption")
+                        .HasColumnType("boolean")
+                        .HasColumnName("requires_encryption");
+
+                    b.Property<DateTimeOffset?>("ReviewDate")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("review_date");
+
+                    b.Property<int>("RolloutPercentage")
+                        .HasColumnType("integer")
+                        .HasColumnName("rollout_percentage");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("type");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Environment")
+                        .HasDatabaseName("idx_feature_flags_environment");
+
+                    b.HasIndex("ExpiresAt")
+                        .HasDatabaseName("idx_feature_flags_expires_at");
+
+                    b.HasIndex("IsEnabled")
+                        .HasDatabaseName("idx_feature_flags_is_enabled");
+
+                    b.HasIndex("Key")
+                        .IsUnique()
+                        .HasDatabaseName("idx_feature_flags_key");
+
+                    b.HasIndex("ReviewDate")
+                        .HasDatabaseName("idx_feature_flags_review_date");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("idx_feature_flags_tenant_id");
+
+                    b.HasIndex("Type")
+                        .HasDatabaseName("idx_feature_flags_type");
+
+                    b.HasIndex("Key", "Environment")
+                        .HasDatabaseName("idx_feature_flags_key_environment");
+
+                    b.ToTable("feature_flags", (string)null);
+                });
+
+            modelBuilder.Entity("GameGuild.Features.FeatureFlagTarget", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("CustomValue")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("custom_value");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DependsOn")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("depends_on");
+
+                    b.Property<Guid>("FeatureFlagId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("feature_flag_id");
+
+                    b.Property<bool>("IsEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_enabled");
+
+                    b.Property<string>("Metadata")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("metadata");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("integer")
+                        .HasColumnName("priority");
+
+                    b.Property<int>("RolloutPercentage")
+                        .HasColumnType("integer")
+                        .HasColumnName("rollout_percentage");
+
+                    b.Property<string>("TargetIdentifier")
+                        .IsRequired()
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("target_identifier");
+
+                    b.Property<string>("TargetType")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("target_type");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("FeatureFlagId")
+                        .HasDatabaseName("idx_feature_flag_targets_feature_flag_id");
+
+                    b.HasIndex("Priority")
+                        .HasDatabaseName("idx_feature_flag_targets_priority");
+
+                    b.HasIndex("TargetIdentifier")
+                        .HasDatabaseName("idx_feature_flag_targets_target_identifier");
+
+                    b.HasIndex("TargetType")
+                        .HasDatabaseName("idx_feature_flag_targets_target_type");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("idx_feature_flag_targets_tenant_id");
+
+                    b.HasIndex("FeatureFlagId", "TargetType", "TargetIdentifier")
+                        .IsUnique()
+                        .HasDatabaseName("idx_feature_flag_targets_unique");
+
+                    b.ToTable("feature_flag_targets", (string)null);
+                });
+
+            modelBuilder.Entity("GameGuild.Features.FeatureFlagUsage", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("AccessCount")
+                        .HasColumnType("bigint")
+                        .HasColumnName("access_count");
+
+                    b.Property<string>("ContextData")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)")
+                        .HasColumnName("context_data");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Environment")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("environment");
+
+                    b.Property<Guid>("FeatureFlagId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("feature_flag_id");
+
+                    b.Property<DateTime>("FirstAccessAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("first_access_at");
+
+                    b.Property<DateTime>("LastAccessAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("last_access_at");
+
+                    b.Property<string>("ReturnedValue")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)")
+                        .HasColumnName("returned_value");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("WasEnabled")
+                        .HasColumnType("boolean")
+                        .HasColumnName("was_enabled");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("idx_feature_flag_usage_created_at");
+
+                    b.HasIndex("Environment")
+                        .HasDatabaseName("idx_feature_flag_usage_environment");
+
+                    b.HasIndex("FeatureFlagId")
+                        .HasDatabaseName("idx_feature_flag_usage_feature_flag_id");
+
+                    b.HasIndex("LastAccessAt")
+                        .HasDatabaseName("idx_feature_flag_usage_last_access_at");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("idx_feature_flag_usage_tenant_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("idx_feature_flag_usage_user_id");
+
+                    b.HasIndex("FeatureFlagId", "TenantId", "Environment")
+                        .HasDatabaseName("idx_feature_flag_usage_composite");
+
+                    b.ToTable("feature_flag_usage", (string)null);
+                });
+
+            modelBuilder.Entity("GameGuild.Features.TenantCapability", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CapabilityKey")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsEnabled")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<string>("Metadata")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("ModificationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<Guid?>("ModifiedByUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Priority")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<string>("Source")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ExpiresAt")
+                        .HasDatabaseName("ix_tenant_capabilities_expires_at")
+                        .HasFilter("expires_at IS NOT NULL");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_tenant_capabilities_tenant_id");
+
+                    b.HasIndex("TenantId", "CapabilityKey")
+                        .IsUnique()
+                        .HasDatabaseName("ix_tenant_capabilities_tenant_capability");
+
+                    b.ToTable("tenant_capabilities", (string)null);
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authentication.AuthenticationAttempt", b =>
@@ -1739,6 +1989,21 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("AttemptedAt")
+                        .HasDatabaseName("ix_authenticationattempt_attempted_at");
+
+                    b.HasIndex("Email")
+                        .HasDatabaseName("ix_authenticationattempt_email");
+
+                    b.HasIndex("IpAddress")
+                        .HasDatabaseName("ix_authenticationattempt_ip_address");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_authenticationattempt_tenant_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_authenticationattempt_user_id");
+
                     b.ToTable("authenticationattempt", "gameguild.authentication");
                 });
 
@@ -1806,6 +2071,16 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("CertificateHash")
+                        .IsUnique()
+                        .HasDatabaseName("ix_blockchaincertificateanchor_certificate_hash");
+
+                    b.HasIndex("TransactionHash")
+                        .HasDatabaseName("ix_blockchaincertificateanchor_transaction_hash");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_blockchaincertificateanchor_user_id");
+
                     b.ToTable("blockchaincertificateanchor", "gameguild.authentication");
                 });
 
@@ -1822,7 +2097,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("character varying(256)");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
@@ -1849,13 +2123,13 @@ namespace GameGuild.API.Database.Migrations
 
                     b.Property<string>("Permissions")
                         .IsRequired()
-                        .HasColumnType("text");
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
 
                     b.Property<Guid?>("TenantId")
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid?>("UserId")
@@ -1866,6 +2140,15 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_contenttypepermission_tenant_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_contenttypepermission_user_id");
+
+                    b.HasIndex("TenantId", "ContentTypeName")
+                        .HasDatabaseName("ix_contenttypepermission_tenant_contenttype");
 
                     b.ToTable("contenttypepermission", "gameguild.authentication");
                 });
@@ -1935,6 +2218,15 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Status")
+                        .HasDatabaseName("ix_identityverification_status");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_identityverification_user_id");
+
+                    b.HasIndex("UserId", "VerificationType")
+                        .HasDatabaseName("ix_identityverification_user_type");
+
                     b.ToTable("identityverification", "gameguild.authentication");
                 });
 
@@ -1971,8 +2263,10 @@ namespace GameGuild.API.Database.Migrations
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)");
 
-                    b.Property<int>("Method")
-                        .HasColumnType("integer");
+                    b.Property<string>("Method")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
 
                     b.Property<int>("ProcessingTimeMs")
                         .HasColumnType("integer");
@@ -1995,6 +2289,15 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AttemptedAt")
+                        .HasDatabaseName("ix_mfaattempt_attempted_at");
+
+                    b.HasIndex("TenantId")
+                        .HasDatabaseName("ix_mfaattempt_tenant_id");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_mfaattempt_user_id");
 
                     b.ToTable("mfaattempt", "gameguild.authentication");
                 });
@@ -2044,6 +2347,16 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("ExpiresAt")
+                        .HasDatabaseName("ix_refreshtoken_expires_at");
+
+                    b.HasIndex("Token")
+                        .IsUnique()
+                        .HasDatabaseName("ix_refreshtoken_token");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_refreshtoken_user_id");
+
                     b.ToTable("refreshtoken", "gameguild.authentication");
                 });
 
@@ -2055,7 +2368,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnName("id");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
@@ -2091,7 +2403,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnName("tenant_id");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
 
@@ -2291,6 +2602,13 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_trusteddevice_user_id");
+
+                    b.HasIndex("UserId", "DeviceFingerprint")
+                        .IsUnique()
+                        .HasDatabaseName("ix_trusteddevice_user_fingerprint");
+
                     b.ToTable("trusteddevice", "gameguild.authentication");
                 });
 
@@ -2381,7 +2699,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnName("assigned_by");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("created_at");
 
@@ -2400,7 +2717,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("updated_at");
 
@@ -2503,6 +2819,16 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ExpiresAt")
+                        .HasDatabaseName("ix_usersession_expires_at");
+
+                    b.HasIndex("RefreshToken")
+                        .IsUnique()
+                        .HasDatabaseName("ix_usersession_refresh_token");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_usersession_user_id");
 
                     b.ToTable("usersession", "gameguild.authentication");
                 });
@@ -2705,7 +3031,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("AbacPolicies");
+                    b.ToTable("AbacPolicy");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.AccessControlListEntry", b =>
@@ -2718,7 +3044,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
@@ -2763,7 +3088,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Version")
@@ -2870,7 +3194,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("StartDate", "EndDate");
 
-                    b.ToTable("AccessReviewCampaigns");
+                    b.ToTable("AccessReviewCampaign");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.AccessReviewItem", b =>
@@ -2938,7 +3262,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("SubjectUserId");
 
-                    b.ToTable("AccessReviewItems");
+                    b.ToTable("AccessReviewItem");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.ConditionalPolicy", b =>
@@ -3009,7 +3333,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("ConditionalPolicies");
+                    b.ToTable("ConditionalPolicy");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.DataMaskingRule", b =>
@@ -3087,7 +3411,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("DataMaskingRules");
+                    b.ToTable("DataMaskingRule");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.DelegatedAdminScope", b =>
@@ -3178,7 +3502,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("StartsAt", "ExpiresAt");
 
-                    b.ToTable("DelegatedAdminScopes");
+                    b.ToTable("DelegatedAdminScope");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.DynamicRole", b =>
@@ -3188,7 +3512,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
@@ -3215,6 +3538,9 @@ namespace GameGuild.API.Database.Migrations
 
                     b.Property<int>("MaxAssignments")
                         .HasColumnType("integer");
+
+                    b.Property<string>("Metadata")
+                        .HasColumnType("jsonb");
 
                     b.PrimitiveCollection<Guid[]>("MutuallyExclusiveRoleIds")
                         .IsRequired()
@@ -3243,7 +3569,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Version")
@@ -3273,7 +3598,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
@@ -3302,7 +3626,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("UserId")
@@ -3410,7 +3733,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("JitElevationRequests");
+                    b.ToTable("JitElevationRequest");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.PermissionDelegation", b =>
@@ -3478,72 +3801,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("PermissionDelegations");
-                });
-
-            modelBuilder.Entity("GameGuild.Identity.Authorization.PermissionTemplate", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Category")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTime?>("DeletedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Description")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<bool>("IsActive")
-                        .HasColumnType("boolean");
-
-                    b.Property<bool>("IsSystemTemplate")
-                        .HasColumnType("boolean");
-
-                    b.Property<Dictionary<string, object>>("Metadata")
-                        .HasColumnType("jsonb");
-
-                    b.Property<string>("MinimumTier")
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.Property<string>("Name")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.PrimitiveCollection<string[]>("Permissions")
-                        .IsRequired()
-                        .HasColumnType("text[]");
-
-                    b.Property<Guid?>("TenantId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("Version")
-                        .IsConcurrencyToken()
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex(new[] { "IsSystemTemplate" }, "IX_PermissionTemplates_IsSystemTemplate");
-
-                    b.HasIndex(new[] { "Name" }, "IX_PermissionTemplates_Name")
-                        .IsUnique();
-
-                    b.ToTable("PermissionTemplates");
+                    b.ToTable("PermissionDelegation");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.PolicyDefinitionEntity", b =>
@@ -3558,7 +3816,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("character varying(1000)");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
@@ -3614,7 +3871,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<bool>("UseRuleBasedEvaluation")
@@ -3645,7 +3901,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("DeclineReason")
@@ -3708,7 +3963,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Version")
@@ -3735,7 +3989,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
@@ -3793,7 +4046,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("UserId")
@@ -3887,7 +4139,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("TenantId");
 
-                    b.ToTable("SoDRules");
+                    b.ToTable("SoDRule");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.SoDViolation", b =>
@@ -3964,7 +4216,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("SoDViolations");
+                    b.ToTable("SoDViolation");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.TenantPermission", b =>
@@ -3974,7 +4226,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
@@ -4011,7 +4262,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid?>("UserId")
@@ -4051,7 +4301,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
@@ -4071,7 +4320,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Version")
@@ -4093,6 +4341,7 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("AdminEmail")
+                        .IsRequired()
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
@@ -4100,7 +4349,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
@@ -4133,7 +4381,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Version")
@@ -4141,6 +4388,10 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("integer");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("AdminEmail");
+
+                    b.HasIndex("IsActive");
 
                     b.HasIndex("Name")
                         .IsUnique();
@@ -4151,6 +4402,83 @@ namespace GameGuild.API.Database.Migrations
                     b.ToTable("Tenants");
                 });
 
+            modelBuilder.Entity("GameGuild.Identity.Tenants.TenantAuditLog", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Action")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("ActorEmail")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<Guid?>("ActorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ActorName")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<Dictionary<string, object>>("AfterValues")
+                        .HasColumnType("jsonb");
+
+                    b.Property<Dictionary<string, object>>("BeforeValues")
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("CorrelationId")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("IpAddress")
+                        .HasMaxLength(45)
+                        .HasColumnType("character varying(45)");
+
+                    b.Property<Dictionary<string, string>>("Metadata")
+                        .HasColumnType("jsonb");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("Timestamp")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserAgent")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Action");
+
+                    b.HasIndex("ActorId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("Timestamp");
+
+                    b.HasIndex("TenantId", "Timestamp");
+
+                    b.ToTable("TenantAuditLogs", (string)null);
+                });
+
             modelBuilder.Entity("GameGuild.Identity.Tenants.TenantDomain", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4158,7 +4486,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
@@ -4183,7 +4510,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("character varying(255)");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid?>("UserGroupId")
@@ -4210,7 +4536,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
@@ -4245,7 +4570,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("UserId")
@@ -4277,30 +4601,37 @@ namespace GameGuild.API.Database.Migrations
 
                     b.Property<string>("BusinessInfo")
                         .IsRequired()
+                        .ValueGeneratedOnAdd()
                         .HasMaxLength(8000)
-                        .HasColumnType("jsonb");
+                        .HasColumnType("jsonb")
+                        .HasDefaultValue("{}");
 
                     b.Property<string>("ContactInfo")
                         .IsRequired()
+                        .ValueGeneratedOnAdd()
                         .HasMaxLength(8000)
-                        .HasColumnType("jsonb");
+                        .HasColumnType("jsonb")
+                        .HasDefaultValue("{}");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("CustomFields")
                         .IsRequired()
+                        .ValueGeneratedOnAdd()
                         .HasMaxLength(10000)
-                        .HasColumnType("jsonb");
+                        .HasColumnType("jsonb")
+                        .HasDefaultValue("{}");
 
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("ExternalReferences")
                         .IsRequired()
+                        .ValueGeneratedOnAdd()
                         .HasMaxLength(8000)
-                        .HasColumnType("jsonb");
+                        .HasColumnType("jsonb")
+                        .HasDefaultValue("{}");
 
                     b.Property<string>("Industry")
                         .HasMaxLength(100)
@@ -4315,8 +4646,10 @@ namespace GameGuild.API.Database.Migrations
 
                     b.Property<string>("Tags")
                         .IsRequired()
+                        .ValueGeneratedOnAdd()
                         .HasMaxLength(5000)
-                        .HasColumnType("jsonb");
+                        .HasColumnType("jsonb")
+                        .HasDefaultValue("[]");
 
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid");
@@ -4326,7 +4659,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("character varying(50)");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Version")
@@ -4335,8 +4667,14 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasKey("Id");
 
+                    b.HasIndex("Industry");
+
+                    b.HasIndex("Size");
+
                     b.HasIndex("TenantId")
                         .IsUnique();
+
+                    b.HasIndex("Type");
 
                     b.ToTable("TenantMetadata");
                 });
@@ -4355,7 +4693,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("character varying(5000)");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("DefaultCurrency")
@@ -4406,7 +4743,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Version")
@@ -4434,7 +4770,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("CustomMetrics")
@@ -4466,7 +4801,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<int>("Version")
@@ -4493,7 +4827,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("decimal(18,2)");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime>("Date")
@@ -4520,7 +4853,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("character varying(50)");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<long>("UsageAmount")
@@ -4546,7 +4878,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
@@ -4592,7 +4923,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("integer");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Username")
@@ -4621,7 +4951,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("CustomFields")
@@ -4650,10 +4979,12 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("UserId1")
                         .HasColumnType("uuid");
 
                     b.Property<int>("Version")
@@ -4663,6 +4994,9 @@ namespace GameGuild.API.Database.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId1")
                         .IsUnique();
 
                     b.ToTable("UserMetadata");
@@ -4687,7 +5021,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("character varying(2000)");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
@@ -4700,6 +5033,7 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("boolean");
 
                     b.Property<string>("Metadata")
+                        .IsRequired()
                         .HasMaxLength(10000)
                         .HasColumnType("jsonb");
 
@@ -4737,10 +5071,12 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("character varying(50)");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("UserId1")
                         .HasColumnType("uuid");
 
                     b.Property<int>("Version")
@@ -4759,6 +5095,14 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("UserId");
 
+                    b.HasIndex("UserId1");
+
+                    b.HasIndex("UserId", "IsArchived");
+
+                    b.HasIndex("UserId", "IsRead");
+
+                    b.HasIndex("UserId", "Type", "IsRead");
+
                     b.ToTable("UserNotifications");
                 });
 
@@ -4774,7 +5118,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("jsonb");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
@@ -4804,10 +5147,12 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("UserId1")
                         .HasColumnType("uuid");
 
                     b.Property<int>("Version")
@@ -4817,6 +5162,9 @@ namespace GameGuild.API.Database.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("UserId")
+                        .IsUnique();
+
+                    b.HasIndex("UserId1")
                         .IsUnique();
 
                     b.ToTable("UserPreferences");
@@ -4845,7 +5193,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("character varying(100)");
 
                     b.Property<DateTime>("CreatedAt")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateOnly?>("DateOfBirth")
@@ -4877,7 +5224,6 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
-                        .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<Guid>("UserId")
@@ -4902,52 +5248,667 @@ namespace GameGuild.API.Database.Migrations
                     b.ToTable("UserProfiles");
                 });
 
-            modelBuilder.Entity("GameGuild.Commerce.Orders.Order", b =>
+            modelBuilder.Entity("GameGuild.Learning.Courses.ActivityGrade", b =>
                 {
-                    b.HasOne("GameGuild.Identity.Users.User", "User")
-                        .WithMany()
-                        .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
-                    b.Navigation("User");
+                    b.Property<int>("AttemptNumber")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ContentInteractionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Feedback")
+                        .HasColumnType("text");
+
+                    b.Property<string>("GradeLetter")
+                        .HasMaxLength(10)
+                        .HasColumnType("character varying(10)");
+
+                    b.Property<int>("GradeType")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("GradedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("GraderId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("GraderProgramUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("GradingDetails")
+                        .HasColumnType("text");
+
+                    b.Property<int?>("GradingTimeMinutes")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsFinalized")
+                        .HasColumnType("boolean");
+
+                    b.Property<decimal?>("MaxPoints")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<decimal?>("Points")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<Guid>("ProgramUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RubricData")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("StudentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ContentInteractionId");
+
+                    b.HasIndex("GradedAt");
+
+                    b.HasIndex("GraderId");
+
+                    b.HasIndex("GraderProgramUserId");
+
+                    b.HasIndex("Points");
+
+                    b.HasIndex("ProgramUserId");
+
+                    b.HasIndex("StudentId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("StudentId", "ContentInteractionId")
+                        .IsUnique();
+
+                    b.ToTable("activity_grades");
                 });
 
-            modelBuilder.Entity("GameGuild.Commerce.Orders.OrderAuditLog", b =>
+            modelBuilder.Entity("GameGuild.Learning.Courses.ContentInteraction", b =>
                 {
-                    b.HasOne("GameGuild.Commerce.Orders.Order", "Order")
-                        .WithMany()
-                        .HasForeignKey("OrderId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
-                    b.Navigation("Order");
+                    b.Property<int>("AttemptCount")
+                        .HasColumnType("integer");
+
+                    b.Property<decimal?>("BestScore")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<string>("BookmarkPosition")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("CompletionPercentage")
+                        .HasColumnType("numeric");
+
+                    b.Property<Guid>("ContentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("FirstAccessedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("IsCompleted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime?>("LastAccessedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Notes")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("ProgramContentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ProgramUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal?>("ProgressPercentage")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("SubmissionData")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime?>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("TimeSpentMinutes")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompletedAt");
+
+                    b.HasIndex("ContentId");
+
+                    b.HasIndex("IsCompleted");
+
+                    b.HasIndex("ProgramContentId");
+
+                    b.HasIndex("ProgramUserId");
+
+                    b.HasIndex("StartedAt");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("UserId", "ContentId")
+                        .IsUnique();
+
+                    b.ToTable("content_interactions");
                 });
 
-            modelBuilder.Entity("GameGuild.Commerce.Orders.OrderLineItem", b =>
+            modelBuilder.Entity("GameGuild.Learning.Courses.CoursePrerequisite", b =>
                 {
-                    b.HasOne("GameGuild.Commerce.Orders.Order", "Order")
-                        .WithMany("LineItems")
-                        .HasForeignKey("OrderId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
 
-                    b.HasOne("GameGuild.Commerce.Products.Product", "Product")
-                        .WithMany()
-                        .HasForeignKey("ProductId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                    b.Property<Guid>("CourseId")
+                        .HasColumnType("uuid");
 
-                    b.HasOne("GameGuild.Commerce.Products.UserProduct", "UserProduct")
-                        .WithMany()
-                        .HasForeignKey("UserProductId")
-                        .OnDelete(DeleteBehavior.SetNull);
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
 
-                    b.Navigation("Order");
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
 
-                    b.Navigation("Product");
+                    b.Property<string>("Description")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
 
-                    b.Navigation("UserProduct");
+                    b.Property<int>("DisplayOrder")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<int?>("MinimumGrade")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("PrerequisiteCourseId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("PrerequisiteGroup")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CourseId");
+
+                    b.HasIndex("PrerequisiteCourseId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("CourseId", "PrerequisiteCourseId")
+                        .IsUnique();
+
+                    b.ToTable("course_prerequisites", (string)null);
+                });
+
+            modelBuilder.Entity("GameGuild.Learning.Courses.Program", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Category")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<int>("Difficulty")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("EnrollmentDeadline")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("EnrollmentStatus")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("EstimatedHours")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("MaxEnrollments")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Metadata")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<string>("Slug")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Thumbnail")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<string>("VideoShowcaseUrl")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<int>("Visibility")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Category");
+
+                    b.HasIndex("CreatedAt");
+
+                    b.HasIndex("CreatorId");
+
+                    b.HasIndex("Difficulty");
+
+                    b.HasIndex("EnrollmentStatus");
+
+                    b.HasIndex("Slug")
+                        .IsUnique();
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("TenantId");
+
+                    b.ToTable("programs");
+                });
+
+            modelBuilder.Entity("GameGuild.Learning.Courses.ProgramContent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Body")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<int?>("EstimatedMinutes")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("GradingMethod")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("IsRequired")
+                        .HasColumnType("boolean");
+
+                    b.Property<int?>("MaxPoints")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("ParentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ProgramId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("SortOrder")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Visibility")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("IsRequired");
+
+                    b.HasIndex("ParentId");
+
+                    b.HasIndex("ProgramId");
+
+                    b.HasIndex("SortOrder");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("Type");
+
+                    b.ToTable("program_contents");
+                });
+
+            modelBuilder.Entity("GameGuild.Learning.Courses.ProgramRating", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("HelpfulVotes")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<bool>("IsFeatured")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<bool>("IsVerified")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false);
+
+                    b.Property<Guid>("ProgramId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ProgramUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<decimal>("Rating")
+                        .HasPrecision(3, 2)
+                        .HasColumnType("numeric(3,2)");
+
+                    b.Property<string>("Review")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("UnhelpfulVotes")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasMaxLength(450)
+                        .HasColumnType("character varying(450)");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CreatedAt")
+                        .HasDatabaseName("IX_ProgramRatings_CreatedAt");
+
+                    b.HasIndex("IsFeatured")
+                        .HasDatabaseName("IX_ProgramRatings_IsFeatured");
+
+                    b.HasIndex("IsVerified")
+                        .HasDatabaseName("IX_ProgramRatings_IsVerified");
+
+                    b.HasIndex("ProgramId");
+
+                    b.HasIndex("ProgramUserId");
+
+                    b.HasIndex("Rating")
+                        .HasDatabaseName("IX_ProgramRatings_Rating");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("ProgramId", "UserId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_ProgramRatings_ProgramId_UserId_Unique");
+
+                    b.ToTable("program_ratings", (string)null);
+                });
+
+            modelBuilder.Entity("GameGuild.Learning.Courses.ProgramUser", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal>("CompletionPercentage")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<decimal?>("FinalGrade")
+                        .HasColumnType("decimal(5,2)");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("JoinedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("LastAccessedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ProgramId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("StartedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("CompletedAt");
+
+                    b.HasIndex("IsActive");
+
+                    b.HasIndex("JoinedAt");
+
+                    b.HasIndex("ProgramId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("UserId", "ProgramId")
+                        .IsUnique();
+
+                    b.ToTable("program_users");
+                });
+
+            modelBuilder.Entity("GameGuild.Learning.Courses.ProgramWishlist", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AddedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("InterestedTags")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<DateTime?>("LastNotificationSentAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<bool>("NotificationSent")
+                        .HasColumnType("boolean");
+
+                    b.Property<bool>("NotifyWhenAvailable")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ProgramId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AddedAt");
+
+                    b.HasIndex("NotifyWhenAvailable");
+
+                    b.HasIndex("Priority");
+
+                    b.HasIndex("ProgramId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("UserId", "ProgramId")
+                        .IsUnique();
+
+                    b.ToTable("program_wishlists");
                 });
 
             modelBuilder.Entity("GameGuild.Commerce.Payments.TaxJurisdiction", b =>
@@ -4988,15 +5949,15 @@ namespace GameGuild.API.Database.Migrations
                     b.Navigation("TaxJurisdiction");
                 });
 
-            modelBuilder.Entity("GameGuild.Commerce.Products.PricingRule", b =>
+            modelBuilder.Entity("GameGuild.Commerce.PricingRuleTier", b =>
                 {
-                    b.HasOne("GameGuild.Commerce.Products.Product", "Product")
-                        .WithMany()
-                        .HasForeignKey("ProductId")
+                    b.HasOne("GameGuild.Commerce.PricingRule", "PricingRule")
+                        .WithMany("PricingTiers")
+                        .HasForeignKey("PricingRuleId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
-                    b.Navigation("Product");
+                    b.Navigation("PricingRule");
                 });
 
             modelBuilder.Entity("GameGuild.Commerce.Products.PricingTier", b =>
@@ -5148,20 +6109,23 @@ namespace GameGuild.API.Database.Migrations
                     b.HasOne("GameGuild.Commerce.Subscriptions.SubscriptionPlan", "Plan")
                         .WithMany("Subscriptions")
                         .HasForeignKey("PlanId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
-                    b.OwnsOne("Money", "Amount", b1 =>
+                    b.OwnsOne("GameGuild.Money", "Amount", b1 =>
                         {
                             b1.Property<Guid>("SubscriptionId")
                                 .HasColumnType("uuid");
 
                             b1.Property<decimal>("Amount")
-                                .HasColumnType("numeric");
+                                .HasColumnType("numeric")
+                                .HasColumnName("Amount");
 
                             b1.Property<string>("Currency")
                                 .IsRequired()
-                                .HasColumnType("text");
+                                .HasMaxLength(3)
+                                .HasColumnType("character varying(3)")
+                                .HasColumnName("Currency");
 
                             b1.HasKey("SubscriptionId");
 
@@ -5175,6 +6139,28 @@ namespace GameGuild.API.Database.Migrations
                         .IsRequired();
 
                     b.Navigation("Plan");
+                });
+
+            modelBuilder.Entity("GameGuild.Features.FeatureFlagTarget", b =>
+                {
+                    b.HasOne("GameGuild.Features.FeatureFlag", "FeatureFlag")
+                        .WithMany("Targets")
+                        .HasForeignKey("FeatureFlagId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("FeatureFlag");
+                });
+
+            modelBuilder.Entity("GameGuild.Features.FeatureFlagUsage", b =>
+                {
+                    b.HasOne("GameGuild.Features.FeatureFlag", "FeatureFlag")
+                        .WithMany("UsageAnalytics")
+                        .HasForeignKey("FeatureFlagId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("FeatureFlag");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authentication.UserRole", b =>
@@ -5231,6 +6217,17 @@ namespace GameGuild.API.Database.Migrations
                     b.Navigation("Rule");
                 });
 
+            modelBuilder.Entity("GameGuild.Identity.Tenants.TenantAuditLog", b =>
+                {
+                    b.HasOne("GameGuild.Identity.Tenants.Tenant", "Tenant")
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Tenant");
+                });
+
             modelBuilder.Entity("GameGuild.Identity.Tenants.TenantDomain", b =>
                 {
                     b.HasOne("GameGuild.Identity.Tenants.Tenant", "Tenant")
@@ -5246,7 +6243,8 @@ namespace GameGuild.API.Database.Migrations
                 {
                     b.HasOne("GameGuild.Identity.Tenants.TenantMember", "ParentMember")
                         .WithMany("ChildMembers")
-                        .HasForeignKey("ParentMemberId");
+                        .HasForeignKey("ParentMemberId")
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("GameGuild.Identity.Tenants.Tenant", "Tenant")
                         .WithMany("TenantMembers")
@@ -5268,8 +6266,8 @@ namespace GameGuild.API.Database.Migrations
             modelBuilder.Entity("GameGuild.Identity.Tenants.TenantMetadata", b =>
                 {
                     b.HasOne("GameGuild.Identity.Tenants.Tenant", "Tenant")
-                        .WithMany()
-                        .HasForeignKey("TenantId")
+                        .WithOne()
+                        .HasForeignKey("GameGuild.Identity.Tenants.TenantMetadata", "TenantId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
@@ -5312,10 +6310,14 @@ namespace GameGuild.API.Database.Migrations
             modelBuilder.Entity("GameGuild.Identity.Users.UserMetadata", b =>
                 {
                     b.HasOne("GameGuild.Identity.Users.User", "User")
-                        .WithOne("Metadata")
+                        .WithOne()
                         .HasForeignKey("GameGuild.Identity.Users.UserMetadata", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("GameGuild.Identity.Users.User", null)
+                        .WithOne("Metadata")
+                        .HasForeignKey("GameGuild.Identity.Users.UserMetadata", "UserId1");
 
                     b.Navigation("User");
                 });
@@ -5323,10 +6325,14 @@ namespace GameGuild.API.Database.Migrations
             modelBuilder.Entity("GameGuild.Identity.Users.UserNotification", b =>
                 {
                     b.HasOne("GameGuild.Identity.Users.User", "User")
-                        .WithMany("Notifications")
+                        .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("GameGuild.Identity.Users.User", null)
+                        .WithMany("Notifications")
+                        .HasForeignKey("UserId1");
 
                     b.Navigation("User");
                 });
@@ -5334,10 +6340,14 @@ namespace GameGuild.API.Database.Migrations
             modelBuilder.Entity("GameGuild.Identity.Users.UserPreferences", b =>
                 {
                     b.HasOne("GameGuild.Identity.Users.User", "User")
-                        .WithOne("Preferences")
+                        .WithOne()
                         .HasForeignKey("GameGuild.Identity.Users.UserPreferences", "UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("GameGuild.Identity.Users.User", null)
+                        .WithOne("Preferences")
+                        .HasForeignKey("GameGuild.Identity.Users.UserPreferences", "UserId1");
 
                     b.Navigation("User");
                 });
@@ -5353,9 +6363,167 @@ namespace GameGuild.API.Database.Migrations
                     b.Navigation("User");
                 });
 
-            modelBuilder.Entity("GameGuild.Commerce.Orders.Order", b =>
+            modelBuilder.Entity("GameGuild.Learning.Courses.ActivityGrade", b =>
                 {
-                    b.Navigation("LineItems");
+                    b.HasOne("GameGuild.Learning.Courses.ContentInteraction", "ContentInteraction")
+                        .WithMany("ActivityGrades")
+                        .HasForeignKey("ContentInteractionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GameGuild.Identity.Users.User", "Grader")
+                        .WithMany()
+                        .HasForeignKey("GraderId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GameGuild.Learning.Courses.ProgramUser", "GraderProgramUser")
+                        .WithMany("GivenGrades")
+                        .HasForeignKey("GraderProgramUserId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GameGuild.Learning.Courses.ProgramUser", "ProgramUser")
+                        .WithMany("ReceivedGrades")
+                        .HasForeignKey("ProgramUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GameGuild.Identity.Users.User", "Student")
+                        .WithMany()
+                        .HasForeignKey("StudentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("ContentInteraction");
+
+                    b.Navigation("Grader");
+
+                    b.Navigation("GraderProgramUser");
+
+                    b.Navigation("ProgramUser");
+
+                    b.Navigation("Student");
+                });
+
+            modelBuilder.Entity("GameGuild.Learning.Courses.ContentInteraction", b =>
+                {
+                    b.HasOne("GameGuild.Learning.Courses.ProgramContent", "Content")
+                        .WithMany()
+                        .HasForeignKey("ContentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GameGuild.Learning.Courses.ProgramContent", null)
+                        .WithMany("ContentInteractions")
+                        .HasForeignKey("ProgramContentId");
+
+                    b.HasOne("GameGuild.Learning.Courses.ProgramUser", "ProgramUser")
+                        .WithMany("ContentInteractions")
+                        .HasForeignKey("ProgramUserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GameGuild.Identity.Users.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Content");
+
+                    b.Navigation("ProgramUser");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("GameGuild.Learning.Courses.CoursePrerequisite", b =>
+                {
+                    b.HasOne("GameGuild.Learning.Courses.Program", "Course")
+                        .WithMany()
+                        .HasForeignKey("CourseId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GameGuild.Learning.Courses.Program", "PrerequisiteCourse")
+                        .WithMany()
+                        .HasForeignKey("PrerequisiteCourseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Course");
+
+                    b.Navigation("PrerequisiteCourse");
+                });
+
+            modelBuilder.Entity("GameGuild.Learning.Courses.ProgramContent", b =>
+                {
+                    b.HasOne("GameGuild.Learning.Courses.ProgramContent", "Parent")
+                        .WithMany("Children")
+                        .HasForeignKey("ParentId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GameGuild.Learning.Courses.Program", "Program")
+                        .WithMany("ProgramContents")
+                        .HasForeignKey("ProgramId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Parent");
+
+                    b.Navigation("Program");
+                });
+
+            modelBuilder.Entity("GameGuild.Learning.Courses.ProgramRating", b =>
+                {
+                    b.HasOne("GameGuild.Learning.Courses.Program", "Program")
+                        .WithMany("ProgramRatings")
+                        .HasForeignKey("ProgramId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GameGuild.Learning.Courses.ProgramUser", null)
+                        .WithMany("ProgramRatings")
+                        .HasForeignKey("ProgramUserId");
+
+                    b.Navigation("Program");
+                });
+
+            modelBuilder.Entity("GameGuild.Learning.Courses.ProgramUser", b =>
+                {
+                    b.HasOne("GameGuild.Learning.Courses.Program", "Program")
+                        .WithMany("ProgramUsers")
+                        .HasForeignKey("ProgramId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GameGuild.Identity.Users.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Program");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("GameGuild.Learning.Courses.ProgramWishlist", b =>
+                {
+                    b.HasOne("GameGuild.Learning.Courses.Program", "Program")
+                        .WithMany("ProgramWishlists")
+                        .HasForeignKey("ProgramId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GameGuild.Identity.Users.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Program");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("GameGuild.Commerce.Payments.TaxJurisdiction", b =>
@@ -5363,6 +6531,11 @@ namespace GameGuild.API.Database.Migrations
                     b.Navigation("ChildJurisdictions");
 
                     b.Navigation("TaxRules");
+                });
+
+            modelBuilder.Entity("GameGuild.Commerce.PricingRule", b =>
+                {
+                    b.Navigation("PricingTiers");
                 });
 
             modelBuilder.Entity("GameGuild.Commerce.Products.Product", b =>
@@ -5395,6 +6568,13 @@ namespace GameGuild.API.Database.Migrations
             modelBuilder.Entity("GameGuild.Commerce.Subscriptions.SubscriptionPlan", b =>
                 {
                     b.Navigation("Subscriptions");
+                });
+
+            modelBuilder.Entity("GameGuild.Features.FeatureFlag", b =>
+                {
+                    b.Navigation("Targets");
+
+                    b.Navigation("UsageAnalytics");
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authorization.AccessReviewCampaign", b =>
@@ -5441,6 +6621,40 @@ namespace GameGuild.API.Database.Migrations
                     b.Navigation("Profile");
 
                     b.Navigation("TenantMemberships");
+                });
+
+            modelBuilder.Entity("GameGuild.Learning.Courses.ContentInteraction", b =>
+                {
+                    b.Navigation("ActivityGrades");
+                });
+
+            modelBuilder.Entity("GameGuild.Learning.Courses.Program", b =>
+                {
+                    b.Navigation("ProgramContents");
+
+                    b.Navigation("ProgramRatings");
+
+                    b.Navigation("ProgramUsers");
+
+                    b.Navigation("ProgramWishlists");
+                });
+
+            modelBuilder.Entity("GameGuild.Learning.Courses.ProgramContent", b =>
+                {
+                    b.Navigation("Children");
+
+                    b.Navigation("ContentInteractions");
+                });
+
+            modelBuilder.Entity("GameGuild.Learning.Courses.ProgramUser", b =>
+                {
+                    b.Navigation("ContentInteractions");
+
+                    b.Navigation("GivenGrades");
+
+                    b.Navigation("ProgramRatings");
+
+                    b.Navigation("ReceivedGrades");
                 });
 #pragma warning restore 612, 618
         }
