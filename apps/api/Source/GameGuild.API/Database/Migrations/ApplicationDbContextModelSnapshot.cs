@@ -8356,6 +8356,9 @@ namespace GameGuild.API.Database.Migrations
                     b.Property<bool>("IsRequired")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("ActivitySettingsData")
+                        .HasColumnType("jsonb");
+
                     b.Property<int?>("LessonFormat")
                         .HasColumnType("integer");
 
@@ -8411,6 +8414,8 @@ namespace GameGuild.API.Database.Migrations
                             t.HasCheckConstraint("CK_program_contents_Lesson_NotGraded", "\"Type\" NOT IN (0, 1) OR (\"GradingMethod\" = 0 AND \"MaxPoints\" IS NULL)");
 
                             t.HasCheckConstraint("CK_program_contents_LessonFormat", "((\"Type\" IN (0, 1)) AND \"LessonFormat\" IN (0, 1, 2, 3)) OR ((\"Type\" NOT IN (0, 1)) AND \"LessonFormat\" IS NULL)");
+
+                            t.HasCheckConstraint("CK_program_contents_Survey_NotGraded", "\"Type\" <> 8 OR (\"GradingMethod\" = 0 AND \"MaxPoints\" IS NULL)");
                         });
                 });
 
