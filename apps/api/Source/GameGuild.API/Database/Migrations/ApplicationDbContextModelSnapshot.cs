@@ -10342,6 +10342,48 @@ namespace GameGuild.API.Database.Migrations
                     b.ToTable("project_releases", (string)null);
                 });
 
+            modelBuilder.Entity("GameGuild.Projects.ProjectStoreProduct", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ProductId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ProjectId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProductId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("ProjectId", "ProductId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_project_store_products_active_pair")
+                        .HasFilter("\"DeletedAt\" IS NULL");
+
+                    b.ToTable("project_store_products", (string)null);
+                });
+
             modelBuilder.Entity("GameGuild.Projects.ProjectTeam", b =>
                 {
                     b.Property<Guid>("Id")
@@ -11439,7 +11481,12 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("RegisteredById");
 
-                    b.HasIndex("SessionId");
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("SessionId", "ProjectId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_session_projects_active_pair")
+                        .HasFilter("\"DeletedAt\" IS NULL AND \"IsActive\" = TRUE");
 
                     b.ToTable("session_projects", (string)null);
                 });
@@ -13106,6 +13153,25 @@ namespace GameGuild.API.Database.Migrations
                         .HasForeignKey("ProjectId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Project");
+                });
+
+            modelBuilder.Entity("GameGuild.Projects.ProjectStoreProduct", b =>
+                {
+                    b.HasOne("GameGuild.Commerce.Products.Product", "Product")
+                        .WithMany()
+                        .HasForeignKey("ProductId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GameGuild.Projects.Project", "Project")
+                        .WithMany()
+                        .HasForeignKey("ProjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Product");
 
                     b.Navigation("Project");
                 });
