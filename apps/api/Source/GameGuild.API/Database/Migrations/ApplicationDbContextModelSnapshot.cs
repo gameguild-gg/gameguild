@@ -3653,6 +3653,9 @@ namespace GameGuild.API.Database.Migrations
                     b.Property<Guid>("PostingGroupId")
                         .HasColumnType("uuid");
 
+                    b.Property<long>("ReserveAuthorizationEpoch")
+                        .HasColumnType("bigint");
+
                     b.Property<long>("ReserveVersion")
                         .HasColumnType("bigint");
 
@@ -3672,6 +3675,8 @@ namespace GameGuild.API.Database.Migrations
                     b.ToTable("economy_dispatch_snapshots", null, t =>
                         {
                             t.HasCheckConstraint("ck_economy_dispatch_snapshots_amount_positive", "\"AmountUnits\" > 0");
+
+                            t.HasCheckConstraint("ck_economy_dispatch_snapshots_reserve_authorization", "\"ReserveVersion\" > 0 AND \"ReserveAuthorizationEpoch\" > 0");
                         });
                 });
 
@@ -4096,6 +4101,9 @@ namespace GameGuild.API.Database.Migrations
                     b.Property<DateTimeOffset>("RecordedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<long>("ReserveAuthorizationEpoch")
+                        .HasColumnType("bigint");
+
                     b.Property<long>("ReserveVersion")
                         .HasColumnType("bigint");
 
@@ -4128,7 +4136,10 @@ namespace GameGuild.API.Database.Migrations
                         .HasDatabaseName("ux_economy_posting_groups_source_stamp")
                         .HasFilter("\"SourceStampId\" IS NOT NULL AND \"TemplateKind\" = 1");
 
-                    b.ToTable("economy_posting_groups", (string)null);
+                    b.ToTable("economy_posting_groups", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_economy_posting_groups_reserve_authorization", "\"ReserveVersion\" > 0 AND \"ReserveAuthorizationEpoch\" > 0 AND \"RiskDecisionId\" IS NOT NULL");
+                        });
                 });
 
             modelBuilder.Entity("GameGuild.Economy.Persistence.EconomyProtectedChangeCooldownRow", b =>
@@ -4269,6 +4280,115 @@ namespace GameGuild.API.Database.Migrations
                     b.ToTable("economy_registered_capabilities", null, t =>
                         {
                             t.HasCheckConstraint("ck_economy_registered_capabilities_state", "(\"IsEnabled\" AND \"RevokedAt\" IS NULL) OR (NOT \"IsEnabled\" AND \"RevokedAt\" IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("GameGuild.Economy.Persistence.EconomyReserveAssetAllocationRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AssetKey")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<long>("EligibleUsdNanos")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Purpose")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("ReserveVersion")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ReserveVersion", "AssetKey")
+                        .IsUnique()
+                        .HasDatabaseName("ux_economy_reserve_asset_allocations_version_asset");
+
+                    b.ToTable("economy_reserve_asset_allocations", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_economy_reserve_asset_allocations_value_positive", "\"EligibleUsdNanos\" > 0");
+
+                            t.HasCheckConstraint("ck_economy_reserve_asset_allocations_values_valid", "\"Purpose\" IN (1, 2) AND length(btrim(\"AssetKey\")) > 0");
+                        });
+                });
+
+            modelBuilder.Entity("GameGuild.Economy.Persistence.EconomyReserveHeadRow", b =>
+                {
+                    b.Property<long>("Version")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("ActivatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("AuthorizationEpoch")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Coverage")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("EvidenceHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("HardBackingUsdNanos")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("HardFaceValueUsdMinor")
+                        .HasColumnType("bigint");
+
+                    b.Property<bool>("IsActive")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTimeOffset>("ObservedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("PolicyVersion")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("RequiredHardReserveUsdMinor")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("RequiredSoftReserveUsdNanos")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("SoftBackingUsdNanos")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("SoftFaceValueUsdNanos")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("StressedExpectedRedemptionCostUsdNanos")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Version");
+
+                    b.HasIndex("AuthorizationEpoch")
+                        .IsUnique()
+                        .HasDatabaseName("ux_economy_reserve_heads_authorization_epoch");
+
+                    b.HasIndex("IsActive")
+                        .IsUnique()
+                        .HasDatabaseName("ux_economy_reserve_heads_active")
+                        .HasFilter("\"IsActive\" = TRUE");
+
+                    b.ToTable("economy_reserve_heads", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_economy_reserve_heads_amounts_nonnegative", "\"HardFaceValueUsdMinor\" >= 0 AND \"RequiredHardReserveUsdMinor\" >= 0 AND \"SoftFaceValueUsdNanos\" >= 0 AND \"StressedExpectedRedemptionCostUsdNanos\" >= 0 AND \"RequiredSoftReserveUsdNanos\" >= 0 AND \"HardBackingUsdNanos\" >= 0 AND \"SoftBackingUsdNanos\" >= 0");
+
+                            t.HasCheckConstraint("ck_economy_reserve_heads_values_valid", "\"Coverage\" IN (1, 2) AND length(btrim(\"EvidenceHash\")) > 0");
+
+                            t.HasCheckConstraint("ck_economy_reserve_heads_versions_positive", "\"Version\" > 0 AND \"PolicyVersion\" > 0 AND \"AuthorizationEpoch\" > 0");
+
+                            t.HasCheckConstraint("ck_economy_reserve_heads_window", "\"ExpiresAt\" > \"ObservedAt\" AND \"ActivatedAt\" >= \"ObservedAt\"");
                         });
                 });
 
@@ -4496,6 +4616,9 @@ namespace GameGuild.API.Database.Migrations
                         .IsRequired()
                         .HasColumnType("jsonb");
 
+                    b.Property<long>("ReserveAuthorizationEpoch")
+                        .HasColumnType("bigint");
+
                     b.Property<long>("ReserveVersion")
                         .HasColumnType("bigint");
 
@@ -4525,7 +4648,7 @@ namespace GameGuild.API.Database.Migrations
 
                             t.HasCheckConstraint("ck_economy_risk_decisions_lifetime", "\"ExpiresAt\" > \"IssuedAt\"");
 
-                            t.HasCheckConstraint("ck_economy_risk_decisions_versions_positive", "\"PolicyVersion\" > 0 AND \"ReserveVersion\" > 0 AND \"FeatureVersion\" > 0 AND \"CounterVersion\" > 0 AND \"EntityGraphVersion\" >= 0");
+                            t.HasCheckConstraint("ck_economy_risk_decisions_versions_positive", "\"PolicyVersion\" > 0 AND \"ReserveVersion\" > 0 AND \"ReserveAuthorizationEpoch\" > 0 AND \"FeatureVersion\" > 0 AND \"CounterVersion\" > 0 AND \"EntityGraphVersion\" >= 0");
                         });
                 });
 
@@ -15021,6 +15144,15 @@ namespace GameGuild.API.Database.Migrations
                     b.HasOne("GameGuild.Economy.Persistence.EconomySourceStampRow", null)
                         .WithMany()
                         .HasForeignKey("SourceStampId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GameGuild.Economy.Persistence.EconomyReserveAssetAllocationRow", b =>
+                {
+                    b.HasOne("GameGuild.Economy.Persistence.EconomyReserveHeadRow", null)
+                        .WithMany()
+                        .HasForeignKey("ReserveVersion")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
