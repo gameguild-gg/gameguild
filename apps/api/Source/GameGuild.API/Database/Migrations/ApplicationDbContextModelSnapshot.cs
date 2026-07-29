@@ -14415,17 +14415,23 @@ namespace GameGuild.API.Database.Migrations
                     b.Property<string>("AdditionalNotes")
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("ApplicationId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<DateTime?>("DeletedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<Guid?>("EventId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("FeedbackData")
                         .IsRequired()
                         .HasColumnType("text");
 
-                    b.Property<Guid>("FeedbackFormId")
+                    b.Property<Guid?>("FeedbackFormId")
                         .HasColumnType("uuid");
 
                     b.Property<bool>("IsReported")
@@ -14462,7 +14468,7 @@ namespace GameGuild.API.Database.Migrations
                     b.Property<Guid?>("TestingParticipantId")
                         .HasColumnType("uuid");
 
-                    b.Property<Guid>("TestingRequestId")
+                    b.Property<Guid?>("TestingRequestId")
                         .HasColumnType("uuid");
 
                     b.Property<DateTime>("UpdatedAt")
@@ -14479,6 +14485,8 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("boolean");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("ApplicationId");
 
                     b.HasIndex("FeedbackFormId");
 
@@ -14501,6 +14509,8 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("TestingRequestId");
 
                     b.HasIndex("UserId");
+
+                    b.HasIndex("EventId", "ApplicationId", "UserId");
 
                     b.ToTable("testing_feedback", (string)null);
                 });
@@ -15150,6 +15160,87 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("TestingRequestId");
 
                     b.ToTable("testing_sessions", (string)null);
+                });
+
+            modelBuilder.Entity("GameGuild.TestingLab.TestingSlotRegistration", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("CheckedInAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("CheckedOutAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("EventId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Notes")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<DateTime?>("PromotedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("RegisteredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("SlotId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("WaitlistPosition")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EventId");
+
+                    b.HasIndex("TenantId");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("SlotId", "Status");
+
+                    b.HasIndex("SlotId", "UserId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_testing_slot_registrations_active_slot_user")
+                        .HasFilter("\"DeletedAt\" IS NULL AND \"Status\" <> 'Cancelled'");
+
+                    b.HasIndex("SlotId", "WaitlistPosition")
+                        .IsUnique()
+                        .HasDatabaseName("IX_testing_slot_registrations_waitlist_position")
+                        .HasFilter("\"DeletedAt\" IS NULL AND \"Status\" = 'Waitlisted'");
+
+                    b.ToTable("testing_slot_registrations", (string)null);
                 });
 
             modelBuilder.Entity("GameGuild.Commerce.Orders.Order", b =>
@@ -16775,11 +16866,20 @@ namespace GameGuild.API.Database.Migrations
 
             modelBuilder.Entity("GameGuild.TestingLab.TestingFeedback", b =>
                 {
+                    b.HasOne("GameGuild.TestingLab.TestingProjectApplication", "Application")
+                        .WithMany()
+                        .HasForeignKey("ApplicationId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GameGuild.TestingLab.TestingEvent", "Event")
+                        .WithMany()
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("GameGuild.TestingLab.TestingFeedbackForm", "FeedbackForm")
                         .WithMany("Feedback")
                         .HasForeignKey("FeedbackFormId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("GameGuild.Identity.Users.User", "ReportedBy")
                         .WithMany()
@@ -16798,14 +16898,17 @@ namespace GameGuild.API.Database.Migrations
                     b.HasOne("GameGuild.TestingLab.TestingRequest", "TestingRequest")
                         .WithMany("Feedback")
                         .HasForeignKey("TestingRequestId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("GameGuild.Identity.Users.User", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
+
+                    b.Navigation("Application");
+
+                    b.Navigation("Event");
 
                     b.Navigation("FeedbackForm");
 
@@ -16993,6 +17096,33 @@ namespace GameGuild.API.Database.Migrations
                     b.Navigation("Manager");
 
                     b.Navigation("TestingRequest");
+                });
+
+            modelBuilder.Entity("GameGuild.TestingLab.TestingSlotRegistration", b =>
+                {
+                    b.HasOne("GameGuild.TestingLab.TestingEvent", "Event")
+                        .WithMany()
+                        .HasForeignKey("EventId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GameGuild.TestingLab.TestingEventSlot", "Slot")
+                        .WithMany()
+                        .HasForeignKey("SlotId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GameGuild.Identity.Users.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Event");
+
+                    b.Navigation("Slot");
+
+                    b.Navigation("User");
                 });
 
             modelBuilder.Entity("GameGuild.Commerce.Orders.Order", b =>
