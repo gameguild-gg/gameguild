@@ -3804,6 +3804,97 @@ namespace GameGuild.API.Database.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GameGuild.Economy.Persistence.EconomyFundingClaimRow", b =>
+                {
+                    b.Property<Guid>("SourceStampId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("AuthoritativeUsdMinorUnits")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset?>("ConfirmedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ConnectedAccount")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<long>("CumulativeProviderReversalUnits")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Environment")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
+                    b.Property<DateTimeOffset>("ObservedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("PostingGroupId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Provider")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("ProviderMonetaryLeg")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("ProviderObject")
+                        .IsRequired()
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<Guid?>("RootCreditLotId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("State")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTimeOffset>("StateChangedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("WalletId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("SourceStampId");
+
+                    b.HasIndex("PostingGroupId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_economy_funding_claims_posting_group")
+                        .HasFilter("\"PostingGroupId\" IS NOT NULL");
+
+                    b.HasIndex("RootCreditLotId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_economy_funding_claims_root_lot")
+                        .HasFilter("\"RootCreditLotId\" IS NOT NULL");
+
+                    b.HasIndex("WalletId");
+
+                    b.HasIndex("Provider", "Environment", "ConnectedAccount", "ProviderObject", "ProviderMonetaryLeg")
+                        .IsUnique()
+                        .HasDatabaseName("ux_economy_funding_claims_provider_leg");
+
+                    b.ToTable("economy_funding_claims", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_economy_funding_claims_amount_positive", "\"AuthoritativeUsdMinorUnits\" > 0");
+
+                            t.HasCheckConstraint("ck_economy_funding_claims_lifecycle", "(\"State\" = 1 AND \"ConfirmedAt\" IS NULL AND \"StateChangedAt\" = \"ObservedAt\" AND \"PostingGroupId\" IS NULL AND \"RootCreditLotId\" IS NULL AND \"CumulativeProviderReversalUnits\" = 0) OR (\"State\" = 2 AND \"ConfirmedAt\" >= \"ObservedAt\" AND \"StateChangedAt\" >= \"ConfirmedAt\" AND \"PostingGroupId\" IS NOT NULL AND \"RootCreditLotId\" IS NOT NULL) OR (\"State\" IN (3, 4) AND \"ConfirmedAt\" IS NULL AND \"StateChangedAt\" >= \"ObservedAt\" AND \"PostingGroupId\" IS NULL AND \"RootCreditLotId\" IS NULL AND \"CumulativeProviderReversalUnits\" = 0) OR (\"State\" IN (5, 6) AND \"ConfirmedAt\" >= \"ObservedAt\" AND \"StateChangedAt\" >= \"ConfirmedAt\" AND \"PostingGroupId\" IS NOT NULL AND \"RootCreditLotId\" IS NOT NULL AND \"CumulativeProviderReversalUnits\" > 0)");
+
+                            t.HasCheckConstraint("ck_economy_funding_claims_provider_reversal_bounds", "\"CumulativeProviderReversalUnits\" >= 0 AND \"CumulativeProviderReversalUnits\" <= \"AuthoritativeUsdMinorUnits\"");
+
+                            t.HasCheckConstraint("ck_economy_funding_claims_version_positive", "\"Version\" > 0");
+                        });
+                });
+
             modelBuilder.Entity("GameGuild.Economy.Persistence.EconomyHoldEventRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -4893,7 +4984,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.ToTable("economy_source_stamps", null, t =>
                         {
-                            t.HasCheckConstraint("ck_economy_source_stamps_confirmation", "(\"State\" = 2 AND \"ConfirmedAt\" IS NOT NULL AND \"ConfirmedAt\" >= \"ObservedAt\") OR (\"State\" <> 2 AND \"ConfirmedAt\" IS NULL)");
+                            t.HasCheckConstraint("ck_economy_source_stamps_confirmation", "(\"State\" IN (2, 5, 6) AND \"ConfirmedAt\" IS NOT NULL AND \"ConfirmedAt\" >= \"ObservedAt\") OR (\"State\" IN (1, 3, 4) AND \"ConfirmedAt\" IS NULL)");
 
                             t.HasCheckConstraint("ck_economy_source_stamps_units_nonnegative", "\"AuthoritativeUnits\" >= 0");
                         });
@@ -15036,6 +15127,31 @@ namespace GameGuild.API.Database.Migrations
                     b.HasOne("GameGuild.Economy.Persistence.EconomySourceStampRow", null)
                         .WithMany()
                         .HasForeignKey("RootSourceStampId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GameGuild.Economy.Persistence.EconomyFundingClaimRow", b =>
+                {
+                    b.HasOne("GameGuild.Economy.Persistence.EconomyPostingGroupRow", null)
+                        .WithOne()
+                        .HasForeignKey("GameGuild.Economy.Persistence.EconomyFundingClaimRow", "PostingGroupId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GameGuild.Economy.Persistence.EconomyCreditLotRow", null)
+                        .WithOne()
+                        .HasForeignKey("GameGuild.Economy.Persistence.EconomyFundingClaimRow", "RootCreditLotId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GameGuild.Economy.Persistence.EconomySourceStampRow", null)
+                        .WithOne()
+                        .HasForeignKey("GameGuild.Economy.Persistence.EconomyFundingClaimRow", "SourceStampId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("GameGuild.Economy.Persistence.EconomyWalletRow", null)
+                        .WithMany()
+                        .HasForeignKey("WalletId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
