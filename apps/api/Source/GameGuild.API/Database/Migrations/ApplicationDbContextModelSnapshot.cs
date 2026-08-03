@@ -5187,6 +5187,42 @@ namespace GameGuild.API.Database.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GameGuild.Economy.Persistence.EconomyProjectionReconciliationEventRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("DetectedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("PreviousHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("RebuiltHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<long>("SourceJournalSequence")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid>("WalletId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("WalletId", "DetectedAt")
+                        .HasDatabaseName("ix_economy_projection_reconciliation_events_wallet_detected");
+
+                    b.ToTable("economy_projection_reconciliation_events", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_economy_projection_events_sequence_nonnegative", "\"SourceJournalSequence\" >= 0");
+                        });
+                });
+
             modelBuilder.Entity("GameGuild.Economy.Persistence.EconomyProtectedChangeCooldownRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -5941,6 +5977,74 @@ namespace GameGuild.API.Database.Migrations
                             t.HasCheckConstraint("ck_economy_source_stamps_confirmation", "(\"State\" IN (2, 5, 6) AND \"ConfirmedAt\" IS NOT NULL AND \"ConfirmedAt\" >= \"ObservedAt\") OR (\"State\" IN (1, 3, 4) AND \"ConfirmedAt\" IS NULL)");
 
                             t.HasCheckConstraint("ck_economy_source_stamps_units_nonnegative", "\"AuthoritativeUnits\" >= 0");
+                        });
+                });
+
+            modelBuilder.Entity("GameGuild.Economy.Persistence.EconomyWalletBalanceProjectionRow", b =>
+                {
+                    b.Property<Guid>("WalletId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("AvailableHardToSpend")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("AvailableSoftToSpend")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("EarnedHard")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("HeldHard")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("HeldSoft")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ImmatureEarnedHard")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("PendingHard")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("PendingSoft")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ProjectionHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<long>("PurchasedHard")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTimeOffset>("RebuiltAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long>("RestrictedHard")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("ReviewState")
+                        .HasColumnType("integer");
+
+                    b.Property<long>("Soft")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("SourceJournalSequence")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("WithdrawableHard")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("WalletId");
+
+                    b.HasIndex("ReviewState")
+                        .HasDatabaseName("ix_economy_wallet_balance_projections_review_state");
+
+                    b.ToTable("economy_wallet_balance_projections", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_economy_wallet_balance_projections_amounts_nonnegative", "\"PendingHard\" >= 0 AND \"PendingSoft\" >= 0 AND \"PurchasedHard\" >= 0 AND \"EarnedHard\" >= 0 AND \"RestrictedHard\" >= 0 AND \"Soft\" >= 0 AND \"ImmatureEarnedHard\" >= 0 AND \"HeldHard\" >= 0 AND \"HeldSoft\" >= 0 AND \"AvailableHardToSpend\" >= 0 AND \"AvailableSoftToSpend\" >= 0 AND \"WithdrawableHard\" >= 0");
+
+                            t.HasCheckConstraint("ck_economy_wallet_balance_projections_sequence_nonnegative", "\"SourceJournalSequence\" >= 0");
                         });
                 });
 
@@ -16867,6 +16971,15 @@ namespace GameGuild.API.Database.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
+            modelBuilder.Entity("GameGuild.Economy.Persistence.EconomyProjectionReconciliationEventRow", b =>
+                {
+                    b.HasOne("GameGuild.Economy.Persistence.EconomyWalletRow", null)
+                        .WithMany()
+                        .HasForeignKey("WalletId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("GameGuild.Economy.Persistence.EconomyProviderFactAllocationRow", b =>
                 {
                     b.HasOne("GameGuild.Economy.Persistence.EconomyJournalLineRow", null)
@@ -16982,6 +17095,15 @@ namespace GameGuild.API.Database.Migrations
                     b.HasOne("GameGuild.Economy.Persistence.EconomySourceStampRow", null)
                         .WithMany()
                         .HasForeignKey("SourceStampId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GameGuild.Economy.Persistence.EconomyWalletBalanceProjectionRow", b =>
+                {
+                    b.HasOne("GameGuild.Economy.Persistence.EconomyWalletRow", null)
+                        .WithOne()
+                        .HasForeignKey("GameGuild.Economy.Persistence.EconomyWalletBalanceProjectionRow", "WalletId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
