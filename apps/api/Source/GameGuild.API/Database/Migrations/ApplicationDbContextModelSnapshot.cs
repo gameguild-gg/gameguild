@@ -11984,6 +11984,9 @@ namespace GameGuild.API.Database.Migrations
                     b.Property<int>("PresentationMode")
                         .HasColumnType("integer");
 
+                    b.Property<Guid?>("RubricId")
+                        .HasColumnType("uuid");
+
                     b.Property<int>("SubmissionModalities")
                         .HasColumnType("integer");
 
@@ -12076,6 +12079,38 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("CourseId", "Order");
 
                     b.ToTable("AssessmentGroups", (string)null);
+                });
+
+            modelBuilder.Entity("GameGuild.Learning.Assessments.AssessmentRubric", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("AssessmentRubrics", (string)null);
                 });
 
             modelBuilder.Entity("GameGuild.Learning.Assessments.AssessmentSubmission", b =>
@@ -12355,6 +12390,48 @@ namespace GameGuild.API.Database.Migrations
                         .IsUnique();
 
                     b.ToTable("InteractiveVideoAssessmentCues", (string)null);
+                });
+
+            modelBuilder.Entity("GameGuild.Learning.Assessments.RubricCriterion", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Points")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("RubricId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RubricId");
+
+                    b.ToTable("RubricCriteria", (string)null);
                 });
 
             modelBuilder.Entity("GameGuild.Learning.Certificates.Certificate", b =>
