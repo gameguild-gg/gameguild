@@ -11981,6 +11981,9 @@ namespace GameGuild.API.Database.Migrations
                     b.Property<int>("PassingScore")
                         .HasColumnType("integer");
 
+                    b.Property<int>("PeerReviewsRequiredCount")
+                        .HasColumnType("integer");
+
                     b.Property<int>("PresentationMode")
                         .HasColumnType("integer");
 
@@ -12081,6 +12084,69 @@ namespace GameGuild.API.Database.Migrations
                     b.ToTable("AssessmentGroups", (string)null);
                 });
 
+            modelBuilder.Entity("GameGuild.Learning.Assessments.AssessmentPeerReview", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AssessmentId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("AssignedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Feedback")
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("ReviewerUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RubricScoresPayload")
+                        .HasColumnType("jsonb");
+
+                    b.Property<int?>("Score")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SubmissionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentId");
+
+                    b.HasIndex("ReviewerUserId");
+
+                    b.HasIndex("SubmissionId");
+
+                    b.HasIndex("ReviewerUserId", "SubmissionId")
+                        .IsUnique();
+
+                    b.ToTable("AssessmentPeerReviews", (string)null);
+                });
+
             modelBuilder.Entity("GameGuild.Learning.Assessments.AssessmentRubric", b =>
                 {
                     b.Property<Guid>("Id")
@@ -12128,6 +12194,9 @@ namespace GameGuild.API.Database.Migrations
                     b.Property<string>("CodePayload")
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("CourseGroupId")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -12163,6 +12232,9 @@ namespace GameGuild.API.Database.Migrations
                     b.Property<string>("ProjectPayload")
                         .HasMaxLength(2048)
                         .HasColumnType("character varying(2048)");
+
+                    b.Property<string>("RubricScoresPayload")
+                        .HasColumnType("jsonb");
 
                     b.Property<int?>("Score")
                         .HasColumnType("integer");
