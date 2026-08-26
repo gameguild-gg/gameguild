@@ -4469,6 +4469,11 @@ namespace GameGuild.API.Database.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
 
+                    b.Property<string>("JurisdictionCode")
+                        .HasMaxLength(3)
+                        .HasColumnType("character(3)")
+                        .IsFixedLength();
+
                     b.Property<string>("LastProviderEventId")
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
@@ -4503,6 +4508,8 @@ namespace GameGuild.API.Database.Migrations
 
                     b.ToTable("compliance_sumsub_applicant_bindings", null, t =>
                         {
+                            t.HasCheckConstraint("ck_compliance_sumsub_applicant_bindings_jurisdiction", "\"JurisdictionCode\" IS NULL OR \"JurisdictionCode\" ~ '^[A-Z]{3}$'");
+
                             t.HasCheckConstraint("ck_compliance_sumsub_applicant_bindings_state", "\"State\" BETWEEN 1 AND 7");
 
                             t.HasCheckConstraint("ck_compliance_sumsub_applicant_bindings_version", "\"EvidenceVersion\" >= 0");
@@ -7570,6 +7577,11 @@ namespace GameGuild.API.Database.Migrations
                     b.Property<DateTimeOffset>("IssuedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("JurisdictionCode")
+                        .HasMaxLength(3)
+                        .HasColumnType("character(3)")
+                        .IsFixedLength();
+
                     b.Property<string>("PayloadHash")
                         .IsRequired()
                         .HasMaxLength(128)
@@ -7627,6 +7639,8 @@ namespace GameGuild.API.Database.Migrations
 
                     b.ToTable("economy_compliance_evidence", null, t =>
                         {
+                            t.HasCheckConstraint("ck_economy_compliance_evidence_jurisdiction", "\"JurisdictionCode\" IS NULL OR \"JurisdictionCode\" ~ '^[A-Z]{3}$'");
+
                             t.HasCheckConstraint("ck_economy_compliance_evidence_lifetime", "\"ExpiresAt\" > \"IssuedAt\" AND \"ReceivedAt\" >= \"IssuedAt\"");
 
                             t.HasCheckConstraint("ck_economy_compliance_evidence_versions", "\"Version\" > 0 AND \"PolicyVersion\" > 0 AND length(btrim(\"EvidenceKind\")) > 0");
