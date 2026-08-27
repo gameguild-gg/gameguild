@@ -10353,6 +10353,77 @@ namespace GameGuild.API.Database.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GameGuild.Economy.Persistence.EconomySelfServiceTransferIntentRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ActorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("AmountUnits")
+                        .HasColumnType("bigint");
+
+                    b.Property<int>("Currency")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("DestinationHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("IdempotencyKey")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<int>("Provenance")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ProviderReferenceHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<Guid>("RecipientUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RequestHash")
+                        .IsRequired()
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTimeOffset>("RequestedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("TransferType")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "ActorId", "IdempotencyKey")
+                        .IsUnique()
+                        .HasDatabaseName("ux_economy_self_service_transfer_intents_actor_key");
+
+                    b.HasIndex("TenantId", "RecipientUserId", "RequestedAt")
+                        .HasDatabaseName("ix_economy_self_service_transfer_intents_recipient_time");
+
+                    b.ToTable("economy_self_service_transfer_intents", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_economy_self_service_transfer_intents_amount_positive", "\"AmountUnits\" > 0");
+
+                            t.HasCheckConstraint("ck_economy_self_service_transfer_intents_currency_provenance", "(\"Currency\" = 1 AND \"Provenance\" = 1) OR (\"Currency\" = 2 AND \"Provenance\" = 3)");
+
+                            t.HasCheckConstraint("ck_economy_self_service_transfer_intents_parties_distinct", "\"ActorId\" <> \"RecipientUserId\"");
+
+                            t.HasCheckConstraint("ck_economy_self_service_transfer_intents_type_valid", "\"TransferType\" IN (1, 2, 3)");
+                        });
+                });
+
             modelBuilder.Entity("GameGuild.Economy.Persistence.EconomySourceStampEventRow", b =>
                 {
                     b.Property<Guid>("Id")
