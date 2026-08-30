@@ -7680,6 +7680,9 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("HoldId", "Sequence")
                         .IsUnique();
 
+                    b.HasIndex("HoldId", "Kind", "ActorId")
+                        .IsUnique();
+
                     b.ToTable("economy_compliance_hold_events", null, t =>
                         {
                             t.HasCheckConstraint("ck_economy_compliance_hold_events_sequence", "\"Sequence\" > 0");
@@ -7724,6 +7727,16 @@ namespace GameGuild.API.Database.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<string>("ReleasePolicyEvidenceHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTimeOffset?>("ReleaseProposedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ReleaseProposedBy")
+                        .HasColumnType("uuid");
+
                     b.Property<DateTimeOffset?>("ReleasedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -7734,6 +7747,9 @@ namespace GameGuild.API.Database.Migrations
                         .IsRequired()
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
+
+                    b.Property<int?>("RequiredReleaseApprovals")
+                        .HasColumnType("integer");
 
                     b.Property<string>("ScopeKey")
                         .IsRequired()
@@ -7764,6 +7780,8 @@ namespace GameGuild.API.Database.Migrations
                             t.HasCheckConstraint("ck_economy_compliance_holds_lifetime", "\"ExpiresAt\" > \"ActivatedAt\"");
 
                             t.HasCheckConstraint("ck_economy_compliance_holds_release", "(\"ReleasedAt\" IS NULL AND \"ReleasedBy\" IS NULL) OR (\"ReleasedAt\" >= \"ActivatedAt\" AND \"ReleasedBy\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_economy_compliance_holds_release_proposal", "(\"ReleaseProposedAt\" IS NULL AND \"ReleaseProposedBy\" IS NULL AND \"RequiredReleaseApprovals\" IS NULL AND \"ReleasePolicyEvidenceHash\" IS NULL) OR (\"ReleaseProposedAt\" >= \"ActivatedAt\" AND \"ReleaseProposedBy\" IS NOT NULL AND \"RequiredReleaseApprovals\" BETWEEN 1 AND 2 AND length(btrim(\"ReleasePolicyEvidenceHash\")) > 0)");
                         });
                 });
 
