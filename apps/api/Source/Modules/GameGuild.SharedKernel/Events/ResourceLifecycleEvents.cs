@@ -14,38 +14,6 @@ public sealed record UserDeletedEvent(
     public override string SourceModule => "Identity.Users";
 }
 
-public sealed record ResourceRecordCreatedEvent(
-    [property: NonPersonalEventData] Guid RecordId = default) : DurableIntegrationEventBase
-{
-    public override string EventName => "resources.record.created.v1";
-    public override string SourceModule => "Resources";
-}
-
-public sealed record ResourceRecordDeletedEvent(
-    [property: NonPersonalEventData] Guid RecordId = default) : DurableIntegrationEventBase
-{
-    public override string EventName => "resources.record.deleted.v1";
-    public override string SourceModule => "Resources";
-}
-
-public sealed record ResourceRecordMediaAttachedEvent(
-    [property: NonPersonalEventData] Guid RecordId = default,
-    [property: NonPersonalEventData] Guid MediaId = default,
-    [property: NonPersonalEventData] string MediaKind = "unknown") : DurableIntegrationEventBase
-{
-    public override string EventName => "resources.record-media.attached.v1";
-    public override string SourceModule => "Resources";
-}
-
-public sealed record ResourceRecordMediaRemovedEvent(
-    [property: NonPersonalEventData] Guid RecordId = default,
-    [property: NonPersonalEventData] Guid MediaId = default,
-    [property: NonPersonalEventData] string MediaKind = "unknown") : DurableIntegrationEventBase
-{
-    public override string EventName => "resources.record-media.removed.v1";
-    public override string SourceModule => "Resources";
-}
-
 public sealed record AssetReferenceCreatedEvent(
     [property: NonPersonalEventData] Guid AssetReferenceId = default,
     [property: NonPersonalEventData] Guid AssetContentId = default,
