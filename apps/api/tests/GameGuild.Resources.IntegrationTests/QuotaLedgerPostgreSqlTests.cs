@@ -22,16 +22,16 @@ public sealed class QuotaLedgerPostgreSqlTests(PostgreSqlTestFixture fixture)
         context.Add(new ResourceQuota
         {
             TenantId = tenantId,
-            Type = ResourceUsageType.Users,
+            Type = ResourceUsageType.Records,
             CurrentUsage = 1,
             HardLimit = 10
         });
         await context.SaveChangesAsync();
-        var lifecycleEvent = new UserDeletedEvent(Guid.NewGuid())
+        var lifecycleEvent = new ResourceRecordDeletedEvent(Guid.NewGuid())
         {
             TenantId = tenantId,
             ActorId = Guid.NewGuid(),
-            AggregateType = "User",
+            AggregateType = "Record",
             AggregateId = Guid.NewGuid().ToString(),
             CorrelationId = Guid.NewGuid()
         };

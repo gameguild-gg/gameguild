@@ -141,6 +141,8 @@ public static class DependencyInjection
         services.AddScoped<QuotaLedgerEventHandler>();
         services.AddScoped<IIntegrationEventHandler<UserCreatedEvent>>(provider => provider.GetRequiredService<QuotaLedgerEventHandler>());
         services.AddScoped<IIntegrationEventHandler<UserDeletedEvent>>(provider => provider.GetRequiredService<QuotaLedgerEventHandler>());
+        services.AddScoped<IIntegrationEventHandler<ResourceRecordCreatedEvent>>(provider => provider.GetRequiredService<QuotaLedgerEventHandler>());
+        services.AddScoped<IIntegrationEventHandler<ResourceRecordDeletedEvent>>(provider => provider.GetRequiredService<QuotaLedgerEventHandler>());
         services.AddScoped<IIntegrationEventHandler<AssetReferenceCreatedEvent>>(provider => provider.GetRequiredService<QuotaLedgerEventHandler>());
         services.AddScoped<IIntegrationEventHandler<AssetReferenceRemovedEvent>>(provider => provider.GetRequiredService<QuotaLedgerEventHandler>());
 
@@ -148,6 +150,10 @@ public static class DependencyInjection
         services.AddScoped<IIntegrationEventHandler<UseCaseOperationOccurredV1>>(provider => provider.GetRequiredService<CostAccountingEventHandler>());
         services.AddScoped<IIntegrationEventHandler<UserCreatedEvent>>(provider => provider.GetRequiredService<CostAccountingEventHandler>());
         services.AddScoped<IIntegrationEventHandler<UserDeletedEvent>>(provider => provider.GetRequiredService<CostAccountingEventHandler>());
+        services.AddScoped<IIntegrationEventHandler<ResourceRecordCreatedEvent>>(provider => provider.GetRequiredService<CostAccountingEventHandler>());
+        services.AddScoped<IIntegrationEventHandler<ResourceRecordDeletedEvent>>(provider => provider.GetRequiredService<CostAccountingEventHandler>());
+        services.AddScoped<IIntegrationEventHandler<ResourceRecordMediaAttachedEvent>>(provider => provider.GetRequiredService<CostAccountingEventHandler>());
+        services.AddScoped<IIntegrationEventHandler<ResourceRecordMediaRemovedEvent>>(provider => provider.GetRequiredService<CostAccountingEventHandler>());
         services.AddScoped<IIntegrationEventHandler<AssetReferenceCreatedEvent>>(provider => provider.GetRequiredService<CostAccountingEventHandler>());
         services.AddScoped<IIntegrationEventHandler<AssetReferenceRemovedEvent>>(provider => provider.GetRequiredService<CostAccountingEventHandler>());
         services.AddScoped<IIntegrationEventHandler<AssetObjectStoredEvent>>(provider => provider.GetRequiredService<CostAccountingEventHandler>());
