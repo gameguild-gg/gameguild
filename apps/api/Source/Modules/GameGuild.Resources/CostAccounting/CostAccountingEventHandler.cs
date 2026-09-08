@@ -6,6 +6,10 @@ public sealed class CostAccountingEventHandler(
     IIntegrationEventHandler<UseCaseOperationOccurredV1>,
     IIntegrationEventHandler<UserCreatedEvent>,
     IIntegrationEventHandler<UserDeletedEvent>,
+    IIntegrationEventHandler<ResourceRecordCreatedEvent>,
+    IIntegrationEventHandler<ResourceRecordDeletedEvent>,
+    IIntegrationEventHandler<ResourceRecordMediaAttachedEvent>,
+    IIntegrationEventHandler<ResourceRecordMediaRemovedEvent>,
     IIntegrationEventHandler<AssetReferenceCreatedEvent>,
     IIntegrationEventHandler<AssetReferenceRemovedEvent>,
     IIntegrationEventHandler<AssetObjectStoredEvent>,
@@ -22,6 +26,18 @@ public sealed class CostAccountingEventHandler(
 
     public Task HandleAsync(UserDeletedEvent @event, CancellationToken cancellationToken = default) =>
         RecordAsync(@event, [(InternalCostMetrics.UserLifecycle, 1, "delete", "shared")], cancellationToken);
+
+    public Task HandleAsync(ResourceRecordCreatedEvent @event, CancellationToken cancellationToken = default) =>
+        RecordAsync(@event, [(InternalCostMetrics.ResourceRecordLifecycle, 1, "create", "shared")], cancellationToken);
+
+    public Task HandleAsync(ResourceRecordDeletedEvent @event, CancellationToken cancellationToken = default) =>
+        RecordAsync(@event, [(InternalCostMetrics.ResourceRecordLifecycle, 1, "delete", "shared")], cancellationToken);
+
+    public Task HandleAsync(ResourceRecordMediaAttachedEvent @event, CancellationToken cancellationToken = default) =>
+        RecordAsync(@event, [(InternalCostMetrics.ResourceRecordMedia, 1, "attachment", "shared")], cancellationToken);
+
+    public Task HandleAsync(ResourceRecordMediaRemovedEvent @event, CancellationToken cancellationToken = default) =>
+        RecordAsync(@event, [(InternalCostMetrics.ResourceRecordMedia, 1, "removal", "shared")], cancellationToken);
 
     public Task HandleAsync(AssetReferenceCreatedEvent @event, CancellationToken cancellationToken = default) =>
         RecordAsync(@event, [(InternalCostMetrics.AssetReference, 1, "create", "shared")], cancellationToken);
@@ -74,7 +90,7 @@ public sealed class CostAccountingEventHandler(
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
 
-    public async Task<IReadOnlyList<InternalUsageLedgerEntry>> RecordAsync(
+    private async Task<IReadOnlyList<InternalUsageLedgerEntry>> RecordAsync(
         IDurableIntegrationEvent @event,
         IReadOnlyList<(string MetricCode, decimal Quantity, string Unit, string Provider)> measurements,
         CancellationToken cancellationToken,
