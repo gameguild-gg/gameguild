@@ -15111,9 +15111,6 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.HasIndex("TenantId", "UserId")
-                        .IsUnique();
-
                     b.HasIndex(new[] { "ExpiresAt" }, "IX_TenantPermissions_ExpiresAt");
 
                     b.HasIndex(new[] { "TenantId" }, "IX_TenantPermissions_TenantId");
@@ -15121,7 +15118,8 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex(new[] { "UserId" }, "IX_TenantPermissions_UserId");
 
                     b.HasIndex(new[] { "UserId", "TenantId" }, "IX_TenantPermissions_User_Tenant")
-                        .IsUnique();
+                        .IsUnique()
+                        .HasFilter("\"DeletedAt\" IS NULL");
 
                     b.ToTable("TenantPermissions");
                 });
