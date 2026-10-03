@@ -3786,6 +3786,8 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("ActionType");
 
+                    b.HasIndex("CorrelationId");
+
                     b.HasIndex("CreatedAt");
 
                     b.HasIndex("ResourceId");
