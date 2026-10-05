@@ -14082,6 +14082,7 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnName("id");
 
                     b.Property<string>("BackupCodes")
+                        .IsConcurrencyToken()
                         .HasMaxLength(2000)
                         .HasColumnType("character varying(2000)")
                         .HasColumnName("backup_codes");
@@ -14095,14 +14096,17 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnName("enabled_at");
 
                     b.Property<int>("FailedAttempts")
+                        .IsConcurrencyToken()
                         .HasColumnType("integer")
                         .HasColumnName("failed_attempts");
 
                     b.Property<bool>("IsEnabled")
+                        .IsConcurrencyToken()
                         .HasColumnType("boolean")
                         .HasColumnName("is_enabled");
 
                     b.Property<bool>("IsSetupComplete")
+                        .IsConcurrencyToken()
                         .HasColumnType("boolean")
                         .HasColumnName("is_setup_complete");
 
@@ -14111,6 +14115,7 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnName("last_used_at");
 
                     b.Property<DateTime?>("LockedOutUntil")
+                        .IsConcurrencyToken()
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("locked_out_until");
 
@@ -14124,7 +14129,13 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("character varying(1000)")
                         .HasColumnName("qr_code_setup_data");
 
+                    b.Property<DateTime?>("SetupExpiresAt")
+                        .IsConcurrencyToken()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("setup_expires_at");
+
                     b.Property<string>("TotpSecretKey")
+                        .IsConcurrencyToken()
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)")
                         .HasColumnName("totp_secret_key");
