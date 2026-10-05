@@ -13698,6 +13698,9 @@ namespace GameGuild.API.Database.Migrations
                     b.Property<bool>("IsRevoked")
                         .HasColumnType("boolean");
 
+                    b.Property<Guid?>("ParentTokenId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("ReplacedByToken")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
@@ -13708,6 +13711,9 @@ namespace GameGuild.API.Database.Migrations
                     b.Property<string>("RevokedByIp")
                         .HasMaxLength(45)
                         .HasColumnType("character varying(45)");
+
+                    b.Property<Guid?>("SessionId")
+                        .HasColumnType("uuid");
 
                     b.Property<string>("Token")
                         .IsRequired()
@@ -13724,6 +13730,12 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("ExpiresAt")
                         .HasDatabaseName("ix_refreshtoken_expires_at");
+
+                    b.HasIndex("ParentTokenId")
+                        .HasDatabaseName("ix_refreshtoken_parent_token_id");
+
+                    b.HasIndex("SessionId")
+                        .HasDatabaseName("ix_refreshtoken_session_id");
 
                     b.HasIndex("Token")
                         .IsUnique()
@@ -31043,6 +31055,19 @@ namespace GameGuild.API.Database.Migrations
                     b.HasOne("GameGuild.Projects.ProjectJamSubmission", null)
                         .WithMany("Scores")
                         .HasForeignKey("ProjectJamSubmissionId");
+                });
+
+            modelBuilder.Entity("GameGuild.Identity.Authentication.RefreshToken", b =>
+                {
+                    b.HasOne("GameGuild.Identity.Authentication.RefreshToken", null)
+                        .WithMany()
+                        .HasForeignKey("ParentTokenId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GameGuild.Identity.Authentication.UserSession", null)
+                        .WithMany()
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Restrict);
                 });
 
             modelBuilder.Entity("GameGuild.Identity.Authentication.UserRole", b =>
