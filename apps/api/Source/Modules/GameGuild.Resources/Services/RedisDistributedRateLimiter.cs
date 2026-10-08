@@ -141,10 +141,11 @@ public class RedisDistributedRateLimiter(
         """;
 
     private const string AllowRequestScript = """
-        local now = tonumber(ARGV[1])
-        local windowMilliseconds = tonumber(ARGV[2])
-        local maxRequests = tonumber(ARGV[3])
-        local requestId = ARGV[4]
+        local redisTime = redis.call('TIME')
+        local now = tonumber(redisTime[1]) * 1000 + math.floor(tonumber(redisTime[2]) / 1000)
+        local windowMilliseconds = tonumber(ARGV[1])
+        local maxRequests = tonumber(ARGV[2])
+        local requestId = ARGV[3]
         local windowStart = now - windowMilliseconds
 
         redis.call('ZREMRANGEBYSCORE', KEYS[1], '-inf', windowStart)
@@ -420,7 +421,6 @@ public class RedisDistributedRateLimiter(
 
         var db = _redis.GetDatabase();
         var redisKey = GetRedisKey(key);
-        var now = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
         var windowMilliseconds = checked((long)Math.Ceiling(window.TotalMilliseconds));
 
         try
@@ -430,7 +430,7 @@ public class RedisDistributedRateLimiter(
             var result = (RedisResult[]?)await db.ScriptEvaluateAsync(
                 AllowRequestScript,
                 [redisKey],
-                [now, windowMilliseconds, maxRequests, Guid.NewGuid().ToString("N")]).ConfigureAwait(false)
+                [windowMilliseconds, maxRequests, Guid.NewGuid().ToString("N")]).ConfigureAwait(false)
                 ?? throw new InvalidOperationException("Redis returned no admission result for the rate-limit script.");
             if (result.Length != 3)
             {
