@@ -134,6 +134,12 @@ public sealed class TenantResourceSettingsController(
             return Forbid();
         }
 
+        if (userId.HasValue &&
+            !await tenantMembershipChecker.IsUserMemberOfTenantAsync(userId.Value, tenantId, ct).ConfigureAwait(false))
+        {
+            return Forbid();
+        }
+
         var value = await settingsRepository.GetEffectiveValueAsync(tenantId, key, userId, ct).ConfigureAwait(false);
 
         if (value == null)
