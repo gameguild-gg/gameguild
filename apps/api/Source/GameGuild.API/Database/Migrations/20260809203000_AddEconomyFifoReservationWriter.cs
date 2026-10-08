@@ -13,9 +13,7 @@ public partial class AddEconomyFifoReservationWriter : Migration
 {
     protected override void Up(MigrationBuilder migrationBuilder)
     {
-        migrationBuilder.DropIndex(
-            name: "ux_economy_credit_lots_root_source",
-            table: "economy_credit_lots");
+        migrationBuilder.Sql("DROP INDEX IF EXISTS \"ux_economy_credit_lots_root_source\";");
 
         migrationBuilder.CreateIndex(
             name: "ix_economy_credit_lots_root_source",
