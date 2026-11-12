@@ -31,6 +31,30 @@ public sealed class RouteSmokeGuardTests(RouteSmokeHostFixture host)
 {
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(30);
 
+    [Theory]
+    [InlineData("/api/achievements/00000000-0000-0000-0000-000000000000", false)]
+    [InlineData("/api/achievements/00000000-0000-0000-0000-000000000000", true)]
+    [InlineData("/api/learning/enrollments/courses/00000000-0000-0000-0000-000000000000", false)]
+    [InlineData("/api/learning/enrollments/courses/00000000-0000-0000-0000-000000000000", true)]
+    public async Task EmptyResourceReadsAnswerWithoutServerFailure(string path, bool authenticated)
+    {
+        using var client = host.CreateClient();
+        client.Timeout = RequestTimeout;
+        using var request = new HttpRequestMessage(HttpMethod.Get, path);
+        if (authenticated)
+        {
+            request.Headers.Add("Authorization", "Bearer route-smoke");
+            request.Headers.Add(SyntheticPrincipalAuthenticationHandler.UserIdHeader, Guid.NewGuid().ToString());
+            request.Headers.Add(SyntheticPrincipalAuthenticationHandler.TenantIdHeader, Guid.NewGuid().ToString());
+        }
+
+        using var response = await client.SendAsync(request);
+        var body = await response.Content.ReadAsStringAsync();
+        ((int)response.StatusCode).Should().BeLessThan(500,
+            "an empty resource read must answer through the actual host; status {0}, body {1}",
+            (int)response.StatusCode, body);
+    }
+
     [Fact]
     public async Task EveryHandlerBoundRoute_AnswersWithout5xx_AnonymousAndSyntheticPrincipal()
     {
