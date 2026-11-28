@@ -1,6 +1,6 @@
 # J2 — Email-MFA Settings + MFA Account Recovery UI: Design Proposal
 
-Status: **Parts A, B and C implemented** — email-MFA settings, the first recovery set, email codes at sign-in, and the lost-second-factor recovery journey. Part D (the email code's second life) is pending. Re-audited against `develop` (`70e5e9944d`) before the first phase was built — see "Delivery status" at the end: GAP-1 and GAP-2 had already landed, and one contract could not be called as designed.
+Status: **Parts A, B and C implemented** — email-MFA settings, the first recovery set, email codes at sign-in, and the lost-second-factor recovery journey. **Part D's API leg is implemented** — the emailed step-up code (§D.1, items 2–4); its web gate (item 5) and the email-change leg (§D.2–D.3) are pending. Re-audited against `develop` (`70e5e9944d`) before the first phase was built — see "Delivery status" at the end: GAP-1 and GAP-2 had already landed, and one contract could not be called as designed.
 Issue: #1298 item J2. Implementation tracker for the email-code repurpose: [#1380](https://github.com/gameguild-gg/gameguild/issues/1380)
 (owner decision on #1236 — email-code retired as a sign-in method by PR #1379, repurposed as
 the step-up channel; this design absorbs that decision as its Part D). Companions:
@@ -251,21 +251,36 @@ The existing pipeline gains a fourth factor; nothing about receipts changes:
 1. **Challenge creation** unchanged: `POST /v1/auth/step-up/challenges` with the operation
    binding (`StepUpContracts.cs:9-30`) — same call the economy console makes
    (`lib/economy/console-actions.ts:150-166`).
-2. **New (proposal, GAP-3)**: `POST /v1/auth/step-up/challenges/{id}:send-email-code`
+2. **Implemented — the send endpoint (GAP-3, closed)**: `POST /v1/auth/step-up/challenges/{id}:send-email-code`
    (authorized) — mirrors `BeginWebAuthnAsync`'s challenge-bound shape
-   (`StepUpReceiptService.cs:44-68`): issues a six-digit code to the address on file,
+   (`StepUpReceiptService.cs:44-68`): issues a six-digit code
    **bound to (challenge, subject, session)**, mechanics cloned from `EmailMfaService`
    (crypto-random digits, SHA-256 digest, 10-min TTL, 5 attempts, 60 s throttle,
    constant-time compare) but keyed by challenge, in `IDistributedCache` (the #1272 lesson:
    process-local caches reset throttles per node). Delivery through the same durable-outbox
-   handler pattern (`SendEmailMfaCodeRequestedHandler.cs`). Response: masked address +
+   handler pattern (`SendStepUpEmailCodeRequestedHandler`). Response: masked address +
    `expiresInSeconds` — the same shape `email:setup` returns, so the UI substrate is reused.
-3. **Verify**: `StepUpVerification.Method` allowlist gains `Email`
-   (`StepUpReceiptService.cs:75-78`); evidence = the typed code; the existing attempt
-   reservation, 5-minute challenge TTL and receipt minting apply verbatim.
-4. **423 advertisement**: `StepUpRequiredResponder.cs:85-97` gains an
-   `EmailMfaAddress`-driven `Email` branch (only when enrolled with an address on file), so
-   interrupts offer it.
+   **As built, three things the design left open are settled:**
+   - *Which address.* "The address on file" is the **enrolled email-MFA address**
+     (`UserMfaConfiguration.EmailMfaAddress`), not the sign-in address. Step-up offers the
+     factors an account is enrolled in — the rule the 423 response already follows — and
+     the enrolled address was verified when that factor was set up; the sign-in address
+     may be unverified, and an unverified address proves nothing. An account without the
+     email factor gets HTTP 409 and nothing is sent.
+   - *Guessing is capped durably.* The store's own attempt count is a read-modify-write on
+     the cache, so it is a second line only: every verification first reserves a durable
+     attempt on the challenge row (`MaximumVerificationAttempts` = 5), and a spent challenge
+     refuses every method before the code is consulted.
+   - *The resend window is told.* A second request inside the 60 s window answers HTTP 429
+     with `Retry-After: 60`, so the web can count down from the API's own number (#1197's
+     rule, as the sign-in cooldown and the recovery cooling-off do).
+3. **Implemented — verify**: `StepUpVerification.Method` allowlist gains `Email`
+   (`StepUpReceiptService.cs`); evidence = the typed code, consumed by a match; the
+   existing attempt reservation, 5-minute challenge TTL and receipt minting apply
+   verbatim, and the challenge records `Email` as its verification method.
+4. **Implemented — 423 advertisement**: `StepUpRequiredResponder.cs` gains an
+   `EmailMfaAddress`-driven `Email` branch (only when MFA is enabled and set up and an
+   address is enrolled), so interrupts offer it.
 5. **Sensitive-action wiring (web)**: a shared `<StepUpGate>` dialog — create challenge →
    method picker (enrolled methods) → factor panel (TOTP input / backup code / **email:
    send-code + 6-digit input**) → `postAuthStepUpChallengesVerify` → receipt → re-issue the

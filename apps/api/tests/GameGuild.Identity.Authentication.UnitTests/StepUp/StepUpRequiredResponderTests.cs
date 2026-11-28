@@ -47,6 +47,29 @@ public sealed class StepUpRequiredResponderTests
     }
 
     [Fact]
+    public async Task BuildAsync_OffersEmailOnlyWhenTheAccountIsEnrolledInTheEmailFactor()
+    {
+        // #1380: the enrolled email-MFA address is a step-up factor; an account without it is not offered one.
+        var configuration = Configuration("Totp");
+        _configurations.Setup(s => s.GetByUserIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(configuration);
+
+        configuration.EmailMfaAddress = "alice@example.com";
+        var enrolled = await CreateSut().BuildAsync(Guid.NewGuid(), "economy.payout.reserve", "payout-request:42", "reason");
+        enrolled.AvailableMethods.Should().BeEquivalentTo(["Totp", "Email"]);
+
+        configuration.EmailMfaAddress = null;
+        var notEnrolled = await CreateSut().BuildAsync(Guid.NewGuid(), "economy.payout.reserve", "payout-request:42", "reason");
+        notEnrolled.AvailableMethods.Should().BeEquivalentTo(["Totp"]);
+
+        // An address on an account whose MFA setup is not complete is not a factor either.
+        configuration.EmailMfaAddress = "alice@example.com";
+        configuration.IsSetupComplete = false;
+        var incomplete = await CreateSut().BuildAsync(Guid.NewGuid(), "economy.payout.reserve", "payout-request:42", "reason");
+        incomplete.AvailableMethods.Should().BeEmpty();
+    }
+
+    [Fact]
     public async Task BuildAsync_FromTheException_UsesTheExceptionBinding()
     {
         _configurations.Setup(s => s.GetByUserIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
