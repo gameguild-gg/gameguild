@@ -23,7 +23,7 @@ public sealed class StepUpChallengeTimestampPrecisionTests
         store.Setup(x => x.AddAsync(It.IsAny<StepUpChallenge>(), It.IsAny<CancellationToken>()))
             .Callback((StepUpChallenge challenge, CancellationToken _) => captured = challenge).Returns(Task.CompletedTask);
         var service = new StepUpReceiptService(actor, store.Object, Mock.Of<IMfaService>(),
-            Mock.Of<IWebAuthnAuthenticationService>(), new FixedClock(wholeSecond.AddTicks(clockTicks)));
+            Mock.Of<IWebAuthnAuthenticationService>(), Mock.Of<IStepUpEmailCodeStore>(), new FixedClock(wholeSecond.AddTicks(clockTicks)));
         var response = await service.CreateChallengeAsync(SessionMutationCommandHandler.TrustDeviceStepUpBinding("Synthetic device"));
         var stored = Assert.IsType<StepUpChallenge>(captured);
         Assert.Equal(wholeSecond.AddTicks(expectedTicks), stored.CreatedAt);

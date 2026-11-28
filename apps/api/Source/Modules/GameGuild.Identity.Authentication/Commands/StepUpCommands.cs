@@ -6,6 +6,18 @@ public sealed record CreateStepUpChallengeCommand(StepUpOperationBinding Binding
 public sealed record BeginStepUpWebAuthnCommand(Guid ChallengeId) : ICommand<WebAuthnAuthenticationOptionsResult>;
 public sealed record VerifyStepUpChallengeCommand(Guid ChallengeId, StepUpVerification Verification) : ICommand<StepUpVerificationOutcome>;
 
+// #1380: sends a one-time code to the account's enrolled email-MFA address for a
+// step-up challenge. The code is verified through VerifyStepUpChallengeCommand with
+// MfaMethod.Email.
+public sealed record SendStepUpEmailCodeCommand(Guid ChallengeId) : ICommand<StepUpEmailCodeResponse>;
+
+public sealed class StepUpEmailCodeCommandHandler(IStepUpEmailCodeService service) :
+    ICommandHandler<SendStepUpEmailCodeCommand, StepUpEmailCodeResponse>
+{
+    public Task<StepUpEmailCodeResponse> Handle(SendStepUpEmailCodeCommand command, CancellationToken ct)
+        => service.SendAsync(command.ChallengeId, ct);
+}
+
 // This transport-independent outcome is unwrapped by the controller after the
 // command transaction completes; it is never an HTTP request or success receipt.
 public abstract record StepUpVerificationOutcome(bool Success, StepUpReceiptResponse? Receipt);
