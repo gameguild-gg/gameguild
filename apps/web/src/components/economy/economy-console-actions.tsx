@@ -3,8 +3,10 @@
 import {
   beginEconomyConsoleStepUpAction,
   executeEconomyConsoleAction,
+  sendEconomyConsoleStepUpEmailCodeAction,
   verifyEconomyConsoleStepUpAction,
   type EconomyConsoleActionResult,
+  type EconomyConsoleStepUpMethod,
 } from '@/lib/economy/console-actions';
 import {
   economyConsoleActionDefinitions,
@@ -16,13 +18,23 @@ import { Alert, AlertDescription, AlertTitle } from '@game-guild/ui/components/a
 import { Button } from '@game-guild/ui/components/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@game-guild/ui/components/card';
 import { Input } from '@game-guild/ui/components/input';
-import { CheckCircle2, KeyRound, ShieldAlert } from 'lucide-react';
+import { CheckCircle2, KeyRound, Mail, ShieldAlert } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useMemo, useState, useTransition } from 'react';
+import { useEffect, useMemo, useState, useTransition } from 'react';
 
 function translationKey(action: string) {
   return action.replaceAll('.', '_').replaceAll('-', '_');
+}
+
+/** Whole seconds left until a deadline, never below zero. */
+export function secondsUntil(deadline: number, now: number): number {
+  return Math.max(0, Math.ceil((deadline - now) / 1000));
+}
+
+/** The minutes a code stays live, rounded for a sentence; zero when the API gave none. */
+export function minutesLive(expiresInSeconds: number | undefined): number {
+  return expiresInSeconds && expiresInSeconds > 0 ? Math.round(expiresInSeconds / 60) : 0;
 }
 
 function initialValues(definition: EconomyConsoleActionDefinition | undefined) {
@@ -84,6 +96,27 @@ export function EconomyConsoleActions({ surface }: { surface: EconomyConsoleSurf
   const [mfaCode, setMfaCode] = useState('');
   const [result, setResult] = useState<EconomyConsoleActionResult | null>(null);
   const [pending, startTransition] = useTransition();
+  // #1380: the emailed step-up code. The factor follows what the user asked for — the
+  // authenticator by default, the email once a code was requested — because the API
+  // verifies each with a different method.
+  const [method, setMethod] = useState<EconomyConsoleStepUpMethod>('Totp');
+  const [emailMasked, setEmailMasked] = useState<string | null>(null);
+  const [emailMinutes, setEmailMinutes] = useState(0);
+  const [resendDeadline, setResendDeadline] = useState<number | null>(null);
+  const [resendIn, setResendIn] = useState(0);
+  const [emailNotice, setEmailNotice] = useState<string | null>(null);
+
+  // Seeded from the API's own number of seconds and measured against a deadline, so a
+  // throttled tab never offers a resend the API will refuse.
+  useEffect(() => {
+    if (resendDeadline === null) {
+      return;
+    }
+    const tick = () => setResendIn(secondsUntil(resendDeadline, Date.now()));
+    tick();
+    const timer = window.setInterval(tick, 1000);
+    return () => window.clearInterval(timer);
+  }, [resendDeadline]);
 
   if (!definition) return null;
   const activeDefinition = definition;
@@ -95,6 +128,10 @@ export function EconomyConsoleActions({ surface }: { surface: EconomyConsoleSurf
     setChallengeId(null);
     setMfaCode('');
     setResult(null);
+    setMethod('Totp');
+    setEmailMasked(null);
+    setResendDeadline(null);
+    setEmailNotice(null);
   }
 
   function complete(actionResult: EconomyConsoleActionResult) {
@@ -102,7 +139,17 @@ export function EconomyConsoleActions({ surface }: { surface: EconomyConsoleSurf
     if (actionResult.success) router.refresh();
   }
 
+  function resetStepUp() {
+    setChallengeId(null);
+    setMfaCode('');
+    setMethod('Totp');
+    setEmailMasked(null);
+    setResendDeadline(null);
+    setEmailNotice(null);
+  }
+
   function submit() {
+    resetStepUp();
     startTransition(async () => {
       if (activeDefinition.stepUp) {
         const challenge = await beginEconomyConsoleStepUpAction(activeDefinition.action, values);
@@ -114,16 +161,31 @@ export function EconomyConsoleActions({ surface }: { surface: EconomyConsoleSurf
     });
   }
 
+  function requestEmailCode(activeChallengeId: string) {
+    setEmailNotice(null);
+    startTransition(async () => {
+      const sent = await sendEconomyConsoleStepUpEmailCodeAction(activeChallengeId);
+      // The wait is the API's own number of seconds, whether it sent a code or refused a resend.
+      if (sent.retryAfterSeconds) setResendDeadline(Date.now() + sent.retryAfterSeconds * 1000);
+      if (!sent.success) {
+        setEmailNotice(sent.message);
+        return;
+      }
+      setMethod('Email');
+      setEmailMasked(sent.emailMasked ?? null);
+      setEmailMinutes(minutesLive(sent.expiresInSeconds));
+    });
+  }
+
   function verifyAndExecute(activeChallengeId: string) {
     startTransition(async () => {
-      const verified = await verifyEconomyConsoleStepUpAction(activeChallengeId, mfaCode);
+      const verified = await verifyEconomyConsoleStepUpAction(activeChallengeId, mfaCode, method);
       if (!verified.success || !verified.receipt) {
         setResult(verified);
         return;
       }
       const executed = await executeEconomyConsoleAction(activeDefinition.action, values, verified.receipt);
-      setChallengeId(null);
-      setMfaCode('');
+      resetStepUp();
       complete(executed);
     });
   }
@@ -159,11 +221,31 @@ export function EconomyConsoleActions({ surface }: { surface: EconomyConsoleSurf
         {challengeId ? (
           <div className="grid gap-3 rounded-lg border border-amber-500/40 bg-amber-500/5 p-4">
             <div className="flex items-center gap-2 font-medium"><KeyRound className="size-4" />{t('mfaTitle')}</div>
-            <p className="text-sm text-muted-foreground">{t('mfaDescription')}</p>
-            <Input autoComplete="one-time-code" inputMode="numeric" onChange={(event) => setMfaCode(event.target.value)} placeholder={t('mfaCode')} value={mfaCode} />
-            <div className="flex gap-2">
+            <p className="text-sm text-muted-foreground">{t(method === 'Email' ? 'emailDescription' : 'mfaDescription')}</p>
+            {method === 'Email' && emailMasked ? (
+              <p className="text-sm" data-testid="economy-step-up-email-sent">
+                <Mail aria-hidden="true" className="mr-1 inline size-4" />
+                {t('emailSent', { email: emailMasked, minutes: emailMinutes })}
+              </p>
+            ) : null}
+            {emailNotice ? <p className="text-sm text-destructive">{emailNotice}</p> : null}
+            <Input autoComplete="one-time-code" inputMode="numeric" onChange={(event) => setMfaCode(event.target.value)} placeholder={t(method === 'Email' ? 'emailCode' : 'mfaCode')} value={mfaCode} />
+            <div className="flex flex-wrap gap-2">
               <Button disabled={pending || !mfaCode.trim()} onClick={() => verifyAndExecute(challengeId)} type="button">{pending ? t('pending') : t('verifyAndExecute')}</Button>
-              <Button disabled={pending} onClick={() => { setChallengeId(null); setMfaCode(''); }} type="button" variant="outline">{t('cancel')}</Button>
+              <Button
+                disabled={pending || resendIn > 0}
+                onClick={() => requestEmailCode(challengeId)}
+                type="button"
+                variant="outline"
+              >
+                {resendIn > 0 ? t('emailResendIn', { seconds: resendIn }) : method === 'Email' ? t('emailResend') : t('emailSend')}
+              </Button>
+              {method === 'Email' ? (
+                <Button disabled={pending} onClick={() => { setMethod('Totp'); setEmailMasked(null); setEmailNotice(null); }} type="button" variant="ghost">
+                  {t('emailUseAuthenticator')}
+                </Button>
+              ) : null}
+              <Button disabled={pending} onClick={resetStepUp} type="button" variant="outline">{t('cancel')}</Button>
             </div>
           </div>
         ) : (
