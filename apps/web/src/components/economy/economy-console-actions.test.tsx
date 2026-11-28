@@ -134,6 +134,34 @@ describe('EconomyConsoleActions', () => {
     expect(screen.getByPlaceholderText('mfaCode')).toBeInTheDocument();
   });
 
+  it('leaves no stale countdown on the challenge that follows a finished one (#1380)', async () => {
+    await beginChallenge();
+    await clickWhenEnabled('emailSend');
+    await screen.findByTestId('economy-step-up-email-sent', {}, settled);
+    // Verified inside the resend window, which is the ordinary pace.
+    await expectVerifiedWith('654321', 'Email');
+    await waitFor(() => expect(screen.queryByText('mfaTitle')).not.toBeInTheDocument(), settled);
+
+    await clickWhenEnabled('beginMfa');
+    await screen.findByText('mfaTitle', {}, settled);
+
+    // A countdown that outlived its challenge would disable this button for good.
+    expect(await screen.findByRole('button', { name: 'emailSend' }, settled)).toBeEnabled();
+  });
+
+  it('forgets the typed code when the factor changes (#1380)', async () => {
+    await beginChallenge();
+    fireEvent.change(screen.getByPlaceholderText('mfaCode'), { target: { value: '123456' } });
+    await clickWhenEnabled('emailSend');
+    await screen.findByTestId('economy-step-up-email-sent', {}, settled);
+    // An authenticator code is no evidence for the email factor, and the reverse.
+    expect(screen.getByPlaceholderText('emailCode')).toHaveValue('');
+
+    fireEvent.change(screen.getByPlaceholderText('emailCode'), { target: { value: '654321' } });
+    await clickWhenEnabled('emailUseAuthenticator');
+    await waitFor(() => expect(screen.getByPlaceholderText('mfaCode')).toHaveValue(''), settled);
+  });
+
   it('measures the resend wait against a deadline and rounds the code life for a sentence', () => {
     expect(secondsUntil(61_000, 0)).toBe(61);
     expect(secondsUntil(1_000, 999)).toBe(1);

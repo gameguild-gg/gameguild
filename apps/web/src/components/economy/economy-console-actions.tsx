@@ -130,7 +130,7 @@ export function EconomyConsoleActions({ surface }: { surface: EconomyConsoleSurf
     setResult(null);
     setMethod('Totp');
     setEmailMasked(null);
-    setResendDeadline(null);
+    clearResendWindow();
     setEmailNotice(null);
   }
 
@@ -139,12 +139,19 @@ export function EconomyConsoleActions({ surface }: { surface: EconomyConsoleSurf
     if (actionResult.success) router.refresh();
   }
 
+  function clearResendWindow() {
+    // The countdown and its deadline go together. A number left without its deadline
+    // has nothing to tick it down, and would disable the next challenge's resend.
+    setResendDeadline(null);
+    setResendIn(0);
+  }
+
   function resetStepUp() {
     setChallengeId(null);
     setMfaCode('');
     setMethod('Totp');
     setEmailMasked(null);
-    setResendDeadline(null);
+    clearResendWindow();
     setEmailNotice(null);
   }
 
@@ -172,7 +179,9 @@ export function EconomyConsoleActions({ surface }: { surface: EconomyConsoleSurf
         return;
       }
       setMethod('Email');
-      setEmailMasked(sent.emailMasked ?? null);
+      // A code typed for the authenticator is no evidence for the email factor.
+      setMfaCode('');
+      setEmailMasked(sent.emailMasked);
       setEmailMinutes(minutesLive(sent.expiresInSeconds));
     });
   }
@@ -241,7 +250,19 @@ export function EconomyConsoleActions({ surface }: { surface: EconomyConsoleSurf
                 {resendIn > 0 ? t('emailResendIn', { seconds: resendIn }) : method === 'Email' ? t('emailResend') : t('emailSend')}
               </Button>
               {method === 'Email' ? (
-                <Button disabled={pending} onClick={() => { setMethod('Totp'); setEmailMasked(null); setEmailNotice(null); }} type="button" variant="ghost">
+                <Button
+                  disabled={pending}
+                  onClick={() => {
+                    // The emailed code is no evidence for the authenticator. The resend
+                    // window stays: the API still refuses another code until it ends.
+                    setMethod('Totp');
+                    setMfaCode('');
+                    setEmailMasked(null);
+                    setEmailNotice(null);
+                  }}
+                  type="button"
+                  variant="ghost"
+                >
                   {t('emailUseAuthenticator')}
                 </Button>
               ) : null}
