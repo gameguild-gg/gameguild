@@ -219,7 +219,8 @@ public sealed class StepUpEmailCodePostgreSqlHttpTests(ApiPostgreSqlFixture fixt
         // The code is protected at rest; the renderer reads it through the same call.
         var metadata = provider.GetRequiredService<NotificationMetadataProtector>()
             .GetForRendering(queued, NotificationType.EmailCode);
-        using var document = JsonDocument.Parse(metadata);
+        Assert.NotNull(metadata);
+        using var document = JsonDocument.Parse(metadata!);
         Assert.Equal("step-up", document.RootElement.GetProperty("purpose").GetString());
         Assert.Equal(EnrolledAddress, document.RootElement.GetProperty("email").GetString());
         return document.RootElement.GetProperty("code").GetString()!;

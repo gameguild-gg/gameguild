@@ -68,7 +68,7 @@ public sealed class SendStepUpEmailCodeRequestedHandlerTests
     }
 
     [Fact]
-    public async Task Handle_WhenTheQueueDoesNotConfirmTheRow_ThrowsInsteadOfAcknowledgingALostCode()
+    public async Task Handle_WhenTheQueueRejectsTheRow_ThrowsInsteadOfAcknowledgingALostCode()
     {
         var service = new Mock<INotificationService>();
         service.Setup(queue => queue.SendAsync(
@@ -76,7 +76,7 @@ public sealed class SendStepUpEmailCodeRequestedHandlerTests
                 It.IsAny<NotificationChannel>(), It.IsAny<Guid?>(), It.IsAny<string?>(), It.IsAny<NotificationPriority>(),
                 It.IsAny<Guid?>(), It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<string?>(),
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync((Result<Notification>?)null);
+            .Returns(Task.FromResult(Result.Failure<Notification>(Error.Failure("Synthetic.QueueFailure", "Synthetic failure"))));
         var handler = new SendStepUpEmailCodeRequestedHandler(
             NullLogger<SendStepUpEmailCodeRequestedHandler>.Instance, service.Object);
 
