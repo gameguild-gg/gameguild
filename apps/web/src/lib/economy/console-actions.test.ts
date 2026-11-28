@@ -116,15 +116,35 @@ describe('economy console actions', () => {
   });
 
   it('reports the API own wait for a throttled resend, and fails closed when no destination comes back', async () => {
-    mocks.api.mockResolvedValueOnce({ ok: false, error: { message: 'A verification code was sent recently.', retryAfter: 37 } });
+    // The shape the generated client builds from a 429: the Retry-After header rides on the error.
+    const rateLimited = { name: 'ApiError', code: 'RATE_LIMITED', status: 429, message: 'A verification code was sent recently.' };
+    mocks.api.mockResolvedValueOnce({ ok: false, error: { ...rateLimited, retryAfter: 37 } });
     await expect(sendEconomyConsoleStepUpEmailCodeAction(uuid)).resolves.toEqual({
       success: false, message: 'A verification code was sent recently.', retryAfterSeconds: 37,
+    });
+    // Without the header, or for a refusal that is not a rate limit, there is no wait to report.
+    mocks.api.mockResolvedValueOnce({ ok: false, error: rateLimited });
+    await expect(sendEconomyConsoleStepUpEmailCodeAction(uuid)).resolves.toEqual({
+      success: false, message: 'A verification code was sent recently.',
+    });
+    mocks.api.mockResolvedValueOnce({
+      ok: false, error: { name: 'ApiError', code: 'CONFLICT', status: 409, message: 'Email step-up is unavailable.', retryAfter: 5 },
+    });
+    await expect(sendEconomyConsoleStepUpEmailCodeAction(uuid)).resolves.toEqual({
+      success: false, message: 'Email step-up is unavailable.',
     });
     mocks.api.mockResolvedValueOnce({ ok: true, data: {} });
     await expect(sendEconomyConsoleStepUpEmailCodeAction(uuid)).resolves.toEqual({ success: false, message: 'The email code was not sent.' });
     await expect(sendEconomyConsoleStepUpEmailCodeAction('')).resolves.toEqual({ success: false, message: 'A challenge is required.' });
     mocks.api.mockRejectedValueOnce(new Error('network unavailable'));
     await expect(sendEconomyConsoleStepUpEmailCodeAction(uuid)).resolves.toEqual({ success: false, message: 'network unavailable' });
+  });
+
+  it('falls back to its own wording when the API or the transport says nothing', async () => {
+    mocks.api.mockResolvedValueOnce({ ok: false, error: { name: 'ApiError', code: 'CONFLICT', status: 409, message: '' } });
+    await expect(sendEconomyConsoleStepUpEmailCodeAction(uuid)).resolves.toEqual({ success: false, message: 'The email code was not sent.' });
+    mocks.api.mockRejectedValueOnce('connection reset');
+    await expect(sendEconomyConsoleStepUpEmailCodeAction(uuid)).resolves.toEqual({ success: false, message: 'The email code was not sent.' });
   });
 
   it('fails closed for missing MFA, invalid challenge input, and rejected API operations', async () => {
