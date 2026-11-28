@@ -96,11 +96,39 @@ public sealed class IdentityEmailCodeRendererTests
         message.PlainTextContent.Should().NotContain("/unsubscribe");
     }
 
+    [Fact]
+    public async Task StepUpCodeConfirmsTheChangeTheAccountAskedFor_WithItsAbsoluteExpiry()
+    {
+        // #1380: a code typed in a live session is not a sign-in code, and must not be
+        // introduced as one; an unexpected one has to say what it means.
+        var expiry = new DateTimeOffset(2026, 11, 28, 12, 10, 0, TimeSpan.Zero);
+        var notification = MetadataProtectorRoundTrip(Metadata(new
+        {
+            code = "123456", email = "synthetic@example.invalid", purpose = "step-up", expiresAt = expiry
+        }));
+        var message = await new EmailCodeRenderer(CreateFooterService(), MetadataProtector).RenderAsync(notification);
+        message.Should().NotBeNull();
+        message!.Subject.Should().Be("Confirm your change");
+        // The recipient never comes from the rendered email: the dispatcher takes it
+        // from the protected envelope, so a renderer cannot re-address a credential email.
+        message.ToEmail.Should().BeEmpty();
+        message.ToName.Should().BeNull();
+        message.PlainTextContent.Should().Contain("123456")
+            .And.Contain("confirm the change you just asked for")
+            .And.Contain("2026-11-28 12:10:00 UTC")
+            .And.Contain("If you did not ask for this code")
+            .And.NotContain("sign in")
+            .And.NotContain("10 minutes");
+        message.HtmlContent.Should().Contain("<code>123456</code>").And.Contain("2026-11-28 12:10:00 UTC").And.NotContain("sign in");
+    }
+
     [Theory]
     [InlineData("orchestrated-risk", null)]
     [InlineData("unknown-purpose", "2026-11-05T12:05:00Z")]
     [InlineData("orchestrated-risk", "2026-11-05T12:05:00+01:00")]
-    public async Task RiskPurposeRequiresAnExplicitUtcExpiry(string purpose, string? expiresAt)
+    [InlineData("step-up", null)]
+    [InlineData("step-up", "2026-11-05T12:05:00+01:00")]
+    public async Task PurposedCodeRequiresAnExplicitUtcExpiry(string purpose, string? expiresAt)
     {
         var notification = MetadataProtectorRoundTrip(Metadata(new
         {

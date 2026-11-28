@@ -70,6 +70,50 @@ public sealed class StepUpController(ISender sender) : AuthControllerBase
         }
     }
 
+    // #1380: the email step-up factor. Sends a one-time code to the account's
+    // enrolled email-MFA address, bound to this challenge; the caller then
+    // verifies it with MfaMethod.Email. Same challenge-bound shape as the
+    // WebAuthn options endpoint.
+    [HttpPost("challenges/{challengeId:guid}:send-email-code")]
+    [ProducesResponseType<StepUpEmailCodeResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status409Conflict)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> SendEmailCode(Guid challengeId, CancellationToken cancellationToken)
+    {
+        try
+        {
+            return Ok(await sender.Send(new SendStepUpEmailCodeCommand(challengeId), cancellationToken).ConfigureAwait(false));
+        }
+        catch (StepUpContextUnavailableException exception)
+        {
+            // Step-up is bound to a session; a signed-in request without one is
+            // refused outright, not a server fault.
+            return UnauthorizedProblem(exception.Message);
+        }
+        catch (StepUpChallengeUnavailableException exception)
+        {
+            return ConflictProblem(exception.Message);
+        }
+        catch (StepUpVerificationFailedException exception)
+        {
+            return Problem(
+                statusCode: StatusCodes.Status409Conflict,
+                title: "Email step-up is unavailable",
+                detail: exception.Message);
+        }
+        catch (StepUpEmailCodeThrottledException exception)
+        {
+            // The resend window is the wait; tell the client rather than make it guess.
+            Response.Headers.RetryAfter = ((int)DistributedStepUpEmailCodeStore.ResendThrottleWindow.TotalSeconds).ToString(
+                System.Globalization.CultureInfo.InvariantCulture);
+            return Problem(
+                statusCode: StatusCodes.Status429TooManyRequests,
+                title: "Step-up email code was sent recently",
+                detail: exception.Message);
+        }
+    }
+
     [HttpPost("challenges/{challengeId:guid}:verify")]
     [ProducesResponseType<StepUpReceiptResponse>(StatusCodes.Status200OK)]
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status400BadRequest)]

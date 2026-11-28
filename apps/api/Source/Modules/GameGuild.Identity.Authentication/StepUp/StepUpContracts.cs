@@ -1,8 +1,28 @@
 using System.ComponentModel.DataAnnotations;
+using GameGuild.Identity.Context.Actors;
 
 namespace GameGuild.Identity.Authentication;
 
-public sealed record StepUpSubject(Guid TenantId, Guid ActorId, Guid SessionId);
+public sealed record StepUpSubject(Guid TenantId, Guid ActorId, Guid SessionId)
+{
+    /// <summary>
+    ///     The subject of a signed-in request: tenant, actor and session. All three are
+    ///     required — a step-up challenge is bound to the session that created it.
+    /// </summary>
+    internal static StepUpSubject RequireFrom(IActorContextAccessor actorContextAccessor)
+    {
+        var actor = actorContextAccessor.ActorContext;
+        if (!actor.IsAuthenticated ||
+            actor.SubjectIdAsGuid is not { } actorId ||
+            actor.TenantId is not { } tenantId ||
+            !Guid.TryParse(actor.TypedAttributes.SessionId, out var sessionId))
+        {
+            throw new StepUpContextUnavailableException("An authenticated tenant and session context is required.");
+        }
+
+        return new StepUpSubject(tenantId, actorId, sessionId);
+    }
+}
 
 public sealed record StepUpOperationBinding
 {
@@ -52,6 +72,12 @@ public sealed record StepUpVerification
 public sealed record StepUpChallengeResponse(Guid ChallengeId, DateTimeOffset ExpiresAt);
 
 public sealed record StepUpReceiptResponse(string Receipt, DateTimeOffset ExpiresAt);
+
+/// <summary>
+///     An emailed step-up code that was just sent (#1380): where it went, masked, and
+///     for how long it is live. The same shape the email-MFA setup returns.
+/// </summary>
+public sealed record StepUpEmailCodeResponse(string EmailMasked, int ExpiresInSeconds);
 
 public sealed class StepUpChallenge
 {
@@ -161,6 +187,9 @@ public interface IStepUpReceiptService
 public sealed class StepUpContextUnavailableException(string message) : InvalidOperationException(message);
 public sealed class StepUpChallengeUnavailableException(string message) : InvalidOperationException(message);
 public sealed class StepUpVerificationFailedException(string message) : InvalidOperationException(message);
+
+/// <summary>An emailed step-up code was sent for this challenge moments ago; the resend window is still open.</summary>
+public sealed class StepUpEmailCodeThrottledException(string message) : InvalidOperationException(message);
 public sealed class StepUpReceiptInvalidException(string message) : InvalidOperationException(message);
 
 /// <summary>

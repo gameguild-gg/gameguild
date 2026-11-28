@@ -75,6 +75,62 @@ public sealed class StepUpReceiptServiceTests
     }
 
     [Fact]
+    public async Task VerifyAsync_Email_IssuesAReceiptForTheChallengeBoundCode()
+    {
+        // Given an active challenge and the emailed code issued for it (#1380).
+        var store = new RecordingStepUpChallengeStore();
+        var emailCodes = new Mock<IStepUpEmailCodeStore>();
+        emailCodes.Setup(emailCodeStore => emailCodeStore.VerifyAndConsumeAsync(
+                It.IsAny<Guid>(), "654321", Now, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+        var service = CreateService(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), store, emailCodes: emailCodes.Object);
+        var challenge = await service.CreateChallengeAsync(Binding);
+
+        // When the actor verifies the challenge with the emailed code.
+        var verification = await service.VerifyAsync(challenge.ChallengeId, new StepUpVerification(MfaMethod.Email, "654321"));
+
+        // Then the receipt is opaque and durable as a hash, bound to the method used,
+        // and a durable attempt was reserved before the code was consulted.
+        verification.Receipt.Should().NotBeNullOrWhiteSpace();
+        store.Challenges.Single().ReceiptHash.Should().Be(Sha256(verification.Receipt));
+        store.Challenges.Single().VerificationMethod.Should().Be(MfaMethod.Email);
+        store.Challenges.Single().VerificationAttempts.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task VerifyAsync_Email_RejectsACodeTheStoreDoesNotConfirm()
+    {
+        var emailCodes = new Mock<IStepUpEmailCodeStore>();
+        emailCodes.Setup(emailCodeStore => emailCodeStore.VerifyAndConsumeAsync(
+                It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(false);
+        var service = CreateService(
+            Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), new RecordingStepUpChallengeStore(), emailCodes: emailCodes.Object);
+        var challenge = await service.CreateChallengeAsync(Binding);
+
+        var act = () => service.VerifyAsync(challenge.ChallengeId, new StepUpVerification(MfaMethod.Email, "000000"));
+
+        await act.Should().ThrowAsync<StepUpVerificationFailedException>().WithMessage("*evidence is invalid*");
+    }
+
+    [Fact]
+    public async Task VerifyAsync_Email_ReservesTheDurableAttemptBeforeConsultingTheCode()
+    {
+        // Given a challenge whose durable verification budget is already spent.
+        var store = new RecordingStepUpChallengeStore();
+        var service = CreateService(
+            Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), store, emailCodes: Mock.Of<IStepUpEmailCodeStore>(MockBehavior.Strict));
+        var challenge = await service.CreateChallengeAsync(Binding);
+        store.Challenges.Single().VerificationAttempts = StepUpChallenge.MaximumVerificationAttempts;
+
+        // When the emailed code is offered, then the challenge is refused before the code is consulted —
+        // the strict store would throw if it were called.
+        var act = () => service.VerifyAsync(challenge.ChallengeId, new StepUpVerification(MfaMethod.Email, "123456"));
+
+        await act.Should().ThrowAsync<StepUpChallengeUnavailableException>();
+    }
+
+    [Fact]
     public async Task VerifyAsync_RejectsWebAuthnCredentialOwnedByAnotherActor()
     {
         // Given a challenge and a valid WebAuthn assertion for a different actor.

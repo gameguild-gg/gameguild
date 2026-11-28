@@ -21727,6 +21727,18 @@ export const postAuthStepUpChallengesEndpoint = {
   requiresAuth: true,
 } as const;
 
+export interface PostAuthStepUpChallengesSendEmailCodeInput {
+  challengeId: string;
+}
+export type PostAuthStepUpChallengesSendEmailCodeOutput = Types.IdentityAuthenticationStepUpEmailCodeOutput;
+export const postAuthStepUpChallengesSendEmailCodeEndpoint = {
+  operationId: 'postAuthStepUpChallengesSendEmailCode' as const,
+  method: 'POST' as const,
+  path: '/v1/auth/step-up/challenges/{challengeId}:send-email-code' as const,
+  tags: ['AuthStepUp'] as const,
+  requiresAuth: true,
+} as const;
+
 export interface PostAuthStepUpChallengesVerifyInput {
   challengeId: string;
   body: Types.IdentityAuthenticationVerifyStepUpChallengeInput;
@@ -36322,6 +36334,7 @@ export const endpoints = {
   postAuthSigningKeysCleanup: postAuthSigningKeysCleanupEndpoint,
   postAuthSigningKeysRotate: postAuthSigningKeysRotateEndpoint,
   postAuthStepUpChallenges: postAuthStepUpChallengesEndpoint,
+  postAuthStepUpChallengesSendEmailCode: postAuthStepUpChallengesSendEmailCodeEndpoint,
   postAuthStepUpChallengesVerify: postAuthStepUpChallengesVerifyEndpoint,
   postAuthStepUpChallengesWebauthnOptions: postAuthStepUpChallengesWebauthnOptionsEndpoint,
   postAuthTokensRefresh: postAuthTokensRefreshEndpoint,

@@ -14391,6 +14391,13 @@ export interface IdentityAuthenticationStepUpChallengeOutput {
   expiresAt?: string;
 }
 
+/** An emailed step-up code that was just sent (#1380): where it went, masked, and
+for how long it is live. The same shape the email-MFA setup returns. */
+export interface IdentityAuthenticationStepUpEmailCodeOutput {
+  emailMasked?: string | null;
+  expiresInSeconds?: number;
+}
+
 /** Data model for Identity Authentication Step Up Operation Binding. */
 export interface IdentityAuthenticationStepUpOperationBinding {
   operationType?: string | null;
@@ -29236,6 +29243,7 @@ export let IdentityAuthenticationSmsMfaSetupInputSchema: z.ZodType<IdentityAuthe
 export let IdentityAuthenticationSmsMfaSetupOutputSchema: z.ZodType<IdentityAuthenticationSmsMfaSetupOutput>;
 export let IdentityAuthenticationStepUpAuthenticationRequiredOutputSchema: z.ZodType<IdentityAuthenticationStepUpAuthenticationRequiredOutput>;
 export let IdentityAuthenticationStepUpChallengeOutputSchema: z.ZodType<IdentityAuthenticationStepUpChallengeOutput>;
+export let IdentityAuthenticationStepUpEmailCodeOutputSchema: z.ZodType<IdentityAuthenticationStepUpEmailCodeOutput>;
 export let IdentityAuthenticationStepUpOperationBindingSchema: z.ZodType<IdentityAuthenticationStepUpOperationBinding>;
 export let IdentityAuthenticationStepUpReceiptOutputSchema: z.ZodType<IdentityAuthenticationStepUpReceiptOutput>;
 export let IdentityAuthenticationTrustDeviceInputSchema: z.ZodType<IdentityAuthenticationTrustDeviceInput>;
@@ -43669,6 +43677,13 @@ IdentityAuthenticationStepUpAuthenticationRequiredOutputSchema = z
 IdentityAuthenticationStepUpChallengeOutputSchema = z.object({
   challengeId: z.string().uuid().optional(),
   expiresAt: z.string().datetime({ offset: true }).optional(),
+});
+
+/** Zod schema for IdentityAuthenticationStepUpEmailCodeOutput. An emailed step-up code that was just sent (#1380): where it went, masked, and
+for how long it is live. The same shape the email-MFA setup returns. */
+IdentityAuthenticationStepUpEmailCodeOutputSchema = z.object({
+  emailMasked: z.string().nullable().optional(),
+  expiresInSeconds: z.number().int().optional(),
 });
 
 /** Zod schema for IdentityAuthenticationStepUpOperationBinding. Data model for Identity Authentication Step Up Operation Binding. */

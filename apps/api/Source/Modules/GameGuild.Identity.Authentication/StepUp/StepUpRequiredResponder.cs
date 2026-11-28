@@ -102,6 +102,13 @@ public sealed class StepUpRequiredResponder(
                 {
                     methods.Add(nameof(MfaMethod.BackupCode));
                 }
+
+                // #1380: the enrolled email-MFA address is a step-up factor too —
+                // a typed code sent to it through the challenge's send-email-code endpoint.
+                if (!string.IsNullOrEmpty(configuration.EmailMfaAddress))
+                {
+                    methods.Add(nameof(MfaMethod.Email));
+                }
             }
             if (await webAuthnCredentials.HasActiveCredentialsAsync(userId, cancellationToken).ConfigureAwait(false))
             {

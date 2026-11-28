@@ -43,6 +43,26 @@ export class AuthStepUpModule {
 
   /**
    */
+  async postAuthStepUpChallengesSendEmailCode(challengeId: string): Promise<Result<Types.IdentityAuthenticationStepUpEmailCodeOutput, ApiError>> {
+    const url = `/v1/auth/step-up/challenges/${challengeId}:send-email-code`;
+
+    const result = await this.client.request({
+      method: 'POST',
+      path: url,
+      requiresAuth: true,
+    });
+
+    // Validate response
+    if (result.ok) {
+      const validatedData = safeParse(Types.IdentityAuthenticationStepUpEmailCodeOutputSchema, result.data, 'response');
+      return { ok: true, data: validatedData };
+    }
+
+    return result;
+  }
+
+  /**
+   */
   async postAuthStepUpChallengesVerify(
     challengeId: string,
     body: Types.IdentityAuthenticationVerifyStepUpChallengeInput,
