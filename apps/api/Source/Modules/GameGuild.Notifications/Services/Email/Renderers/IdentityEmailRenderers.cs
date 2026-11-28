@@ -287,6 +287,29 @@ public sealed class EmailCodeRenderer(
 
         if (!string.IsNullOrWhiteSpace(meta.Purpose))
         {
+            if (meta.Purpose == "step-up")
+            {
+                // #1380: a code typed in a live session to confirm a sensitive change. It is
+                // not a sign-in code, and an unexpected one means an authenticated session —
+                // possibly not the owner's — asked for the change.
+                if (meta.ExpiresAt is not { } stepUpExpiry || stepUpExpiry.Offset != TimeSpan.Zero)
+                {
+                    throw new InvalidOperationException("Notification credential metadata is invalid or unavailable.");
+                }
+                var stepUpUntil = stepUpExpiry.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture);
+                var warning = "If you did not ask for this code, someone with access to your account did: " +
+                    "sign out of your other sessions and change your password.";
+                var stepUpPlain =
+                    $"Use this one-time code to confirm the change you just asked for: {meta.Code}. " +
+                    $"It expires at {stepUpUntil}. Never share this code.\n\n{warning}";
+                var stepUpHtml =
+                    $"<p>Use this one-time code to confirm the change you just asked for:</p>" +
+                    $"<p><code>{WebUtility.HtmlEncode(meta.Code)}</code></p>" +
+                    $"<p>It expires at {stepUpUntil}. Never share this code.</p><p>{warning}</p>";
+                // No recipient here: the dispatcher takes it from the protected envelope.
+                return Task.FromResult<EmailMessage?>(new EmailMessage(string.Empty, "Confirm your change", stepUpPlain, stepUpHtml));
+            }
+
             if (meta.Purpose != "orchestrated-risk" || meta.ExpiresAt is not { } expiry || expiry.Offset != TimeSpan.Zero)
             {
                 throw new InvalidOperationException("Notification credential metadata is invalid or unavailable.");
