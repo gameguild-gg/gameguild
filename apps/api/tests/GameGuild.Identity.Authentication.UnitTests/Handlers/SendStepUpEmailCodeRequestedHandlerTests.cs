@@ -45,7 +45,10 @@ public sealed class SendStepUpEmailCodeRequestedHandlerTests
             null,
             null,
             It.Is<string?>(metadata => DescribesStepUpCode(metadata, "123456")),
-            null,
+            // The dispatcher sends to the row's recipient, and falls back to the account's
+            // sign-in address when the row names none. The code is promised to the enrolled
+            // address, which is not always that one, so the row must name it.
+            "alice@example.com",
             It.IsAny<CancellationToken>()),
             Times.Once);
     }
