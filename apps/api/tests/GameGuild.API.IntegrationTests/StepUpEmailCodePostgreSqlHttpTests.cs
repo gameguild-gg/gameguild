@@ -111,6 +111,30 @@ public sealed class StepUpEmailCodePostgreSqlHttpTests(ApiPostgreSqlFixture fixt
     }
 
     [Fact]
+    public async Task ConcurrentRequestsForOneChallenge_QueueASingleEmail()
+    {
+        // The resend check and the code write are separate cache operations. Without a
+        // per-challenge lock two simultaneous requests can both pass the check and queue
+        // two emails, the first carrying a code the second overwrote.
+        using var factory = CreateFactory();
+        var account = await SeedAsync(factory, enrolled: true);
+        using var client = await ClientAsync(factory, account, account.SessionId);
+        var challenge = await CreateChallengeAsync(client);
+
+        var responses = await Task.WhenAll(
+            client.PostAsync($"{Challenges}/{challenge.ChallengeId}:send-email-code", null),
+            client.PostAsync($"{Challenges}/{challenge.ChallengeId}:send-email-code", null));
+
+        Assert.Equal(
+            [HttpStatusCode.OK, (HttpStatusCode)429],
+            responses.Select(response => response.StatusCode).OrderBy(status => status).ToArray());
+        await using var read = factory.Services.CreateAsyncScope();
+        var db = read.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        Assert.Equal(1, await db.Set<Notification>().CountAsync(row =>
+            row.RecipientId == account.UserId && row.Type == NotificationType.EmailCode));
+    }
+
+    [Fact]
     public async Task AccountWithoutTheEmailFactor_IsRefusedAndQueuesNothing()
     {
         using var factory = CreateFactory();

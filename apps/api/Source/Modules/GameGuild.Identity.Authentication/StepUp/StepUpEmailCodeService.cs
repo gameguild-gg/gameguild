@@ -32,6 +32,7 @@ public sealed class StepUpEmailCodeService(
     IActorContextAccessor actorContextAccessor,
     IStepUpChallengeStore challengeStore,
     IStepUpEmailCodeStore emailCodeStore,
+    IStepUpChallengeLock challengeLock,
     IUserMfaConfigurationRepository mfaConfigurationRepository,
     IPublisher publisher,
     TimeProvider timeProvider) : IStepUpEmailCodeService
@@ -54,8 +55,15 @@ public sealed class StepUpEmailCodeService(
             throw new StepUpVerificationFailedException("Email MFA is not enrolled for this account.");
         }
 
+        // One request at a time per challenge: issuing is a check-then-set on the
+        // cache, so a concurrent request must find the resend window this one opens
+        // instead of racing past it. The clock is read once the lock is held, so a
+        // request that waited for it is throttled against the time it actually issues.
         var emailAddress = configuration.EmailMfaAddress;
-        var issued = await emailCodeStore.IssueAsync(challengeId, timeProvider.GetUtcNow(), cancellationToken).ConfigureAwait(false);
+        var issued = await challengeLock.RunWithEmailCodeLockAsync(
+            challengeId,
+            token => emailCodeStore.IssueAsync(challengeId, timeProvider.GetUtcNow(), token),
+            cancellationToken).ConfigureAwait(false);
         if (issued is null)
         {
             throw new StepUpEmailCodeThrottledException("A verification code was sent recently. Wait before requesting another.");
