@@ -93,4 +93,30 @@ public sealed class SendStepUpEmailCodeRequestedHandlerTests
 
         await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*not durably queued*");
     }
+
+    [Fact]
+    public async Task Handle_WithNoAddressToSendTo_QueuesNothingAndThrows()
+    {
+        // A row that names no recipient would be sent to the account's sign-in address
+        // instead. It is refused rather than queued.
+        var service = NotificationQueueStub.Success();
+        var handler = new SendStepUpEmailCodeRequestedHandler(
+            NullLogger<SendStepUpEmailCodeRequestedHandler>.Instance, service.Object);
+
+        var act = () => handler.Handle(new StepUpEmailCodeRequestedNotification
+        {
+            UserId = UserId,
+            Email = " ",
+            Code = "123456",
+            ExpiresAt = new DateTimeOffset(2026, 11, 28, 12, 10, 0, TimeSpan.Zero)
+        }, CancellationToken.None);
+
+        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*without an email address*");
+        service.Verify(queue => queue.SendAsync(
+                It.IsAny<Guid?>(), It.IsAny<NotificationType>(), It.IsAny<string>(), It.IsAny<string>(),
+                It.IsAny<NotificationChannel>(), It.IsAny<Guid?>(), It.IsAny<string?>(), It.IsAny<NotificationPriority>(),
+                It.IsAny<Guid?>(), It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<string?>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
 }
