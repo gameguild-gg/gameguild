@@ -45,7 +45,10 @@ public sealed class SendStepUpEmailCodeRequestedHandlerTests
             null,
             null,
             It.Is<string?>(metadata => DescribesStepUpCode(metadata, "123456")),
-            null,
+            // The dispatcher sends to the row's recipient, and falls back to the account's
+            // sign-in address when the row names none. The code is promised to the enrolled
+            // address, which is not always that one, so the row must name it.
+            "alice@example.com",
             It.IsAny<CancellationToken>()),
             Times.Once);
     }
@@ -89,5 +92,31 @@ public sealed class SendStepUpEmailCodeRequestedHandlerTests
         }, CancellationToken.None);
 
         await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*not durably queued*");
+    }
+
+    [Fact]
+    public async Task Handle_WithNoAddressToSendTo_QueuesNothingAndThrows()
+    {
+        // A row that names no recipient would be sent to the account's sign-in address
+        // instead. It is refused rather than queued.
+        var service = NotificationQueueStub.Success();
+        var handler = new SendStepUpEmailCodeRequestedHandler(
+            NullLogger<SendStepUpEmailCodeRequestedHandler>.Instance, service.Object);
+
+        var act = () => handler.Handle(new StepUpEmailCodeRequestedNotification
+        {
+            UserId = UserId,
+            Email = " ",
+            Code = "123456",
+            ExpiresAt = new DateTimeOffset(2026, 11, 28, 12, 10, 0, TimeSpan.Zero)
+        }, CancellationToken.None);
+
+        await act.Should().ThrowAsync<InvalidOperationException>().WithMessage("*without an email address*");
+        service.Verify(queue => queue.SendAsync(
+                It.IsAny<Guid?>(), It.IsAny<NotificationType>(), It.IsAny<string>(), It.IsAny<string>(),
+                It.IsAny<NotificationChannel>(), It.IsAny<Guid?>(), It.IsAny<string?>(), It.IsAny<NotificationPriority>(),
+                It.IsAny<Guid?>(), It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<string?>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
     }
 }
