@@ -32,6 +32,11 @@ public interface IStepUpChallengeLock
 ///         outlive a crashed node, and it is waited on by every node that shares the
 ///         database — which an in-process lock would not be.
 ///     </para>
+///     <para>
+///         The database's execution strategy may run that transaction again after a
+///         transient failure. A write to the cache survives the failure, so a retried
+///         attempt finishes with what the first one issued instead of issuing again.
+///     </para>
 /// </summary>
 public sealed class PostgreSqlStepUpChallengeLock(IApplicationDbContext context) : IStepUpChallengeLock
 {
@@ -59,30 +64,35 @@ public sealed class PostgreSqlStepUpChallengeLock(IApplicationDbContext context)
         if (dbContext.Database.CurrentTransaction is not null)
         {
             // The caller owns the transaction, and with it the lock, until it ends.
-            return await AcquireAndRunAsync(dbContext, challengeId, criticalSection, cancellationToken).ConfigureAwait(false);
+            await AcquireLockAsync(dbContext, challengeId, cancellationToken).ConfigureAwait(false);
+            return await criticalSection(cancellationToken).ConfigureAwait(false);
         }
 
+        var result = default(T);
+        var hasResult = false;
         return await dbContext.Database.CreateExecutionStrategy().ExecuteAsync(async () =>
         {
             // Disposing an uncommitted transaction rolls it back and frees the lock.
             await using var transaction = await dbContext.Database
                 .BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken).ConfigureAwait(false);
-            var result = await AcquireAndRunAsync(dbContext, challengeId, criticalSection, cancellationToken).ConfigureAwait(false);
+            await AcquireLockAsync(dbContext, challengeId, cancellationToken).ConfigureAwait(false);
+
+            if (!hasResult)
+            {
+                // Set only once the section has returned: an attempt whose section
+                // failed has nothing to keep, and a retry runs it again.
+                result = await criticalSection(cancellationToken).ConfigureAwait(false);
+                hasResult = true;
+            }
+
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
-            return result;
+            return result!;
         }).ConfigureAwait(false);
     }
 
-    private static async Task<T> AcquireAndRunAsync<T>(
-        DbContext dbContext,
-        Guid challengeId,
-        Func<CancellationToken, Task<T>> criticalSection,
-        CancellationToken cancellationToken)
-    {
-        await dbContext.Database.ExecuteSqlRawAsync(
+    private static Task<int> AcquireLockAsync(DbContext dbContext, Guid challengeId, CancellationToken cancellationToken) =>
+        dbContext.Database.ExecuteSqlRawAsync(
             "SELECT pg_advisory_xact_lock(hashtextextended({0}, 0))",
             new object[] { LockNamespace + challengeId.ToString("N") },
-            cancellationToken).ConfigureAwait(false);
-        return await criticalSection(cancellationToken).ConfigureAwait(false);
-    }
+            cancellationToken);
 }
