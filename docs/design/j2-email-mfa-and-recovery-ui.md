@@ -266,7 +266,12 @@ The existing pipeline gains a fourth factor; nothing about receipts changes:
      factors an account is enrolled in — the rule the 423 response already follows — and
      the enrolled address was verified when that factor was set up; the sign-in address
      may be unverified, and an unverified address proves nothing. An account without the
-     email factor gets HTTP 409 and nothing is sent.
+     email factor gets HTTP 409 and nothing is sent. The notification row names that
+     address as its recipient, and it has to: the dispatch sweep takes the address from
+     the row and falls back to the account's sign-in address when a row names none. The
+     first version of this endpoint left it unnamed, so the code went to the sign-in
+     address while the response masked the enrolled one. The email-MFA sign-in code had
+     the same flaw and the same fix.
    - *Guessing is capped durably.* The store's own attempt count is a read-modify-write on
      the cache, so it is a second line only: every verification first reserves a durable
      attempt on the challenge row (`MaximumVerificationAttempts` = 5), and a spent challenge
