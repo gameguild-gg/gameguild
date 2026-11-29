@@ -145,6 +145,31 @@ public sealed class DurableAdRewardReportServiceTests
     }
 
     [Fact]
+    public async Task Import_RefusesAStoredReportThatHasNoReconciliation()
+    {
+        await using var fixture = await Fixture.CreateAsync("ad_report_unreconciled", deferred: false);
+        var request = fixture.Request();
+        await fixture.Service().ImportAsync(request);
+
+        // The reconciliation is on the report row. A row without one is a shape the import
+        // never writes but the schema keeps possible; an import that meets it again must not
+        // answer it as a report that reconciles.
+        var stored = await fixture.Context.Set<AdProviderReportRow>().SingleAsync();
+        stored.EstimatedRevenueUsdNanos = null;
+        stored.PreviousActualRevenueUsdNanos = null;
+        stored.ActualDeltaUsdNanos = null;
+        stored.VarianceUsdNanos = null;
+        stored.HistoricalRewardSoftUnits = null;
+        stored.ReconciledAt = null;
+        await fixture.Context.SaveChangesAsync();
+        fixture.Context.ChangeTracker.Clear();
+
+        await FluentActions.Awaiting(() => fixture.Service().ImportAsync(request).AsTask())
+            .Should().ThrowAsync<InvalidOperationException>()
+            .WithMessage("Provider report has no reconciliation.");
+    }
+
+    [Fact]
     public void Constructor_RejectsMissingOrNonRelationalDependencies()
     {
         var resolver = new AdRewardProviderAdapterResolver([new Adapter("network-a")]);
