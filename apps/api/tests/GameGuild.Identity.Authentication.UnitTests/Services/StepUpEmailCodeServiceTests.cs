@@ -31,14 +31,96 @@ public sealed class StepUpEmailCodeServiceTests
         return accessor;
     }
 
-    private StepUpEmailCodeService CreateSut(ActorContextAccessor? accessor = null, DateTimeOffset? now = null) =>
+    private StepUpEmailCodeService CreateSut(
+        ActorContextAccessor? accessor = null,
+        DateTimeOffset? now = null,
+        IStepUpEmailCodeStore? emailCodeStore = null,
+        IStepUpChallengeLock? challengeLock = null) =>
         new(
             accessor ?? SignedIn(),
             _store,
-            new DistributedStepUpEmailCodeStore(_cache),
+            emailCodeStore ?? new DistributedStepUpEmailCodeStore(_cache),
+            challengeLock ?? new NoopLock(),
             _mfaConfigurations.Object,
             _publisher.Object,
             new FixedClock(now ?? Now));
+
+    [Fact]
+    public async Task SendAsync_IssuesTheCodeWhileItHoldsTheChallengesLock()
+    {
+        // Issuing is a check-then-set on the cache, so it only stays safe while the
+        // lock is held — and it must be this challenge's lock.
+        var accessor = SignedIn();
+        var challengeId = await CreateChallengeAsync(accessor);
+        Enrolled(new UserMfaConfiguration { IsEnabled = true, EmailMfaAddress = EnrolledAddress });
+        var calls = new List<string>();
+
+        await CreateSut(
+            accessor,
+            emailCodeStore: new RecordingCodeStore(new DistributedStepUpEmailCodeStore(_cache), calls),
+            challengeLock: new RecordingLock(calls)).SendAsync(challengeId);
+
+        calls.Should().Equal(["lock " + challengeId.ToString("N"), "issue", "release"]);
+    }
+
+    [Fact]
+    public async Task SendAsync_DoesNotTakeTheLockForAChallengeItCannotUse()
+    {
+        var accessor = SignedIn();
+        var challengeId = await CreateChallengeAsync(accessor);
+        Enrolled(null);
+        var calls = new List<string>();
+
+        var act = () => CreateSut(
+            accessor,
+            emailCodeStore: new RecordingCodeStore(new DistributedStepUpEmailCodeStore(_cache), calls),
+            challengeLock: new RecordingLock(calls)).SendAsync(challengeId);
+
+        await act.Should().ThrowAsync<StepUpVerificationFailedException>();
+        calls.Should().BeEmpty("nothing is locked or issued for an account without the factor");
+    }
+
+    private sealed class NoopLock : IStepUpChallengeLock
+    {
+        public Task<T> RunWithEmailCodeLockAsync<T>(
+            Guid challengeId,
+            Func<CancellationToken, Task<T>> criticalSection,
+            CancellationToken cancellationToken = default) => criticalSection(cancellationToken);
+    }
+
+    private sealed class RecordingLock(List<string> calls) : IStepUpChallengeLock
+    {
+        public async Task<T> RunWithEmailCodeLockAsync<T>(
+            Guid challengeId,
+            Func<CancellationToken, Task<T>> criticalSection,
+            CancellationToken cancellationToken = default)
+        {
+            calls.Add("lock " + challengeId.ToString("N"));
+            try
+            {
+                return await criticalSection(cancellationToken);
+            }
+            finally
+            {
+                calls.Add("release");
+            }
+        }
+    }
+
+    private sealed class RecordingCodeStore(IStepUpEmailCodeStore inner, List<string> calls) : IStepUpEmailCodeStore
+    {
+        public async Task<StepUpEmailCodeIssued?> IssueAsync(Guid challengeId, DateTimeOffset now, CancellationToken cancellationToken = default)
+        {
+            calls.Add("issue");
+            return await inner.IssueAsync(challengeId, now, cancellationToken);
+        }
+
+        public Task<bool> VerifyAndConsumeAsync(Guid challengeId, string code, DateTimeOffset now, CancellationToken cancellationToken = default) =>
+            inner.VerifyAndConsumeAsync(challengeId, code, now, cancellationToken);
+
+        public Task RemoveAsync(Guid challengeId, CancellationToken cancellationToken = default) =>
+            inner.RemoveAsync(challengeId, cancellationToken);
+    }
 
     private async Task<Guid> CreateChallengeAsync(ActorContextAccessor accessor) =>
         (await CreateService(accessor, _store).CreateChallengeAsync(Binding)).ChallengeId;
