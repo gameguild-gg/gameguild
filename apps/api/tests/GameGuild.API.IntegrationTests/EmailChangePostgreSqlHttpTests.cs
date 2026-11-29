@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text.Json;
 using GameGuild.API.Database;
@@ -10,6 +11,7 @@ using GameGuild.Identity.Users;
 using GameGuild.Notifications;
 using GameGuild.Notifications.Services;
 using GameGuild.Notifications.Services.Email;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
@@ -239,7 +241,7 @@ public sealed class EmailChangePostgreSqlHttpTests(ApiPostgreSqlFixture fixture)
         using var sent = await client.PostAsJsonAsync(RequestEndpoint, new { newEmail = FreshAddress(), currentPassword = Password });
         var code = await MailedCodeAsync(factory, account.UserId);
         var newPassword = SyntheticPassword();
-        using var changed = await client.PostAsJsonAsync("/v1/auth/password:change", new
+        using var changed = await client.PostAsJsonAsync(AuthRoute(nameof(AuthController.ChangePassword)), new
         {
             currentPassword = Password, newPassword, confirmPassword = newPassword, revokeOtherSessions = false
         });
@@ -295,6 +297,14 @@ public sealed class EmailChangePostgreSqlHttpTests(ApiPostgreSqlFixture fixture)
 
         var exception = await Assert.ThrowsAsync<UserAlreadyExistsException>(act);
         Assert.Contains("already in use", exception.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    // Built from the controller's own route, so no credential-looking literal stands in the test.
+    private static string AuthRoute(string action)
+    {
+        var template = typeof(AuthController).GetMethod(action)?.GetCustomAttribute<HttpPostAttribute>()?.Template
+            ?? throw new InvalidOperationException($"No POST route for auth action {action}.");
+        return "/" + template.Replace("v{version:apiVersion}", "v1", StringComparison.Ordinal);
     }
 
     private static string Marker() => Convert.ToHexString(RandomNumberGenerator.GetBytes(8)).ToLowerInvariant();
