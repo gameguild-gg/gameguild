@@ -188,6 +188,17 @@ public interface IUserRepository
     Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken = default);
 
     /// <summary>
+    ///     Checks whether an email address is reserved, by an active account or by a
+    ///     deleted one. The email's unique index is unfiltered, so an address that
+    ///     belonged to a deleted account can never be written again, while
+    ///     <see cref="ExistsByEmailAsync"/> only sees active accounts.
+    /// </summary>
+    /// <param name="email">Email address</param>
+    /// <param name="cancellationToken">Cancellation token</param>
+    /// <returns>True if any account, active or deleted, holds the address</returns>
+    Task<bool> IsEmailReservedAsync(string email, CancellationToken cancellationToken);
+
+    /// <summary>
     ///     Checks if a user with the given username exists
     /// </summary>
     /// <param name="username">Username</param>

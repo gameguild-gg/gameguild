@@ -599,6 +599,28 @@
       "generic": "Não foi possível alterar sua senha. Tente novamente."
     }
   },
+  "emailChange": {
+    "title": "E-mail de acesso",
+    "current": "Você entra com {email}.",
+    "description": "Um código vai para o novo endereço, e um aviso para este. Nada muda até você digitar o código.",
+    "newLabel": "Novo endereço de e-mail",
+    "passwordLabel": "Senha atual",
+    "send": "Enviar código",
+    "sent": "Enviamos um código para {email}. Ele expira em {minutes} minutos.",
+    "codeLabel": "Código",
+    "confirm": "Confirmar novo e-mail",
+    "resend": "Reenviar o código",
+    "resendIn": "Reenviar em {seconds}s",
+    "expired": "O código expirou. Peça um novo, enviado para {email}.",
+    "cancel": "Cancelar",
+    "confirmed": "Seu e-mail de acesso agora é {email}.",
+    "errors": {
+      "inUse": "Esse endereço de e-mail já está em uso.",
+      "throttled": "Um código foi enviado há pouco. Aguarde antes de pedir outro.",
+      "unauthorized": "Sua sessão expirou. Entre novamente e tente de novo.",
+      "generic": "Não foi possível alterar seu e-mail. Tente novamente."
+    }
+  },
   "notificationPrefs": {
     "loadError": {
       "title": "Notificações indisponíveis",

@@ -306,8 +306,30 @@ public sealed class EmailCodeRenderer(
                     $"<p>Use this one-time code to confirm the change you just asked for:</p>" +
                     $"<p><code>{WebUtility.HtmlEncode(meta.Code)}</code></p>" +
                     $"<p>It expires at {stepUpUntil}. Never share this code.</p><p>{warning}</p>";
-                // No recipient here: the dispatcher takes it from the protected envelope.
+                // The renderer names no recipient: the dispatch sweep fills in the
+                // address named on the notification row.
                 return Task.FromResult<EmailMessage?>(new EmailMessage(string.Empty, "Confirm your change", stepUpPlain, stepUpHtml));
+            }
+
+            if (meta.Purpose == "email-change")
+            {
+                // #1380, part D.3: the code that lets an account adopt this address as its
+                // sign-in email. Receiving it is the proof of this mailbox.
+                if (meta.ExpiresAt is not { } changeExpiry || changeExpiry.Offset != TimeSpan.Zero)
+                {
+                    throw new InvalidOperationException("Notification credential metadata is invalid or unavailable.");
+                }
+
+                var changeUntil = changeExpiry.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture);
+                var changeWarning = "If you did not ask for this, ignore this email: nothing changes unless the code is confirmed.";
+                var changePlain =
+                    $"Use this one-time code to confirm that {meta.Email} is your new GameGuild sign-in email: {meta.Code}. " +
+                    $"It expires at {changeUntil}. Never share this code.\n\n{changeWarning}";
+                var changeHtml =
+                    $"<p>Use this one-time code to confirm that <strong>{WebUtility.HtmlEncode(meta.Email)}</strong> is your new GameGuild sign-in email:</p>" +
+                    $"<p><code>{WebUtility.HtmlEncode(meta.Code)}</code></p>" +
+                    $"<p>It expires at {changeUntil}. Never share this code.</p><p>{changeWarning}</p>";
+                return Task.FromResult<EmailMessage?>(new EmailMessage(string.Empty, "Confirm your new sign-in email", changePlain, changeHtml));
             }
 
             if (meta.Purpose != "orchestrated-risk" || meta.ExpiresAt is not { } expiry || expiry.Offset != TimeSpan.Zero)

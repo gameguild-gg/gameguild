@@ -599,6 +599,28 @@
       "generic": "Could not change your password. Please try again."
     }
   },
+  "emailChange": {
+    "title": "Sign-in email",
+    "current": "You sign in with {email}.",
+    "description": "A code goes to the new address, and a notice to this one. Nothing changes until you enter the code.",
+    "newLabel": "New email address",
+    "passwordLabel": "Current password",
+    "send": "Send a code",
+    "sent": "We sent a code to {email}. It expires in {minutes} minutes.",
+    "codeLabel": "Code",
+    "confirm": "Confirm new email",
+    "resend": "Resend the code",
+    "resendIn": "Resend in {seconds}s",
+    "expired": "The code expired. Ask for a new one, sent to {email}.",
+    "cancel": "Cancel",
+    "confirmed": "Your sign-in email is now {email}.",
+    "errors": {
+      "inUse": "That email address is already in use.",
+      "throttled": "A code was sent recently. Wait before asking for another.",
+      "unauthorized": "Your session has expired. Sign in and try again.",
+      "generic": "Could not change your email. Please try again."
+    }
+  },
   "notificationPrefs": {
     "loadError": {
       "title": "Notifications unavailable",
