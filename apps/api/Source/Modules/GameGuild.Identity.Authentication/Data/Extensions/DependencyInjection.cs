@@ -318,8 +318,10 @@ public static class DataDependencyInjection
         services.AddScoped<ISignInMfaEnrollmentPort, PostgreSqlSignInMfaEnrollmentPort>();
         services.AddScoped<ISignInMfaService, SignInMfaService>();
         services.AddScoped<IStepUpChallengeStore, PostgreSqlStepUpChallengeStore>();
-        // #1380: the email step-up factor — challenge-bound codes in the distributed cache.
+        // #1380: the email step-up factor — challenge-bound codes in the distributed cache,
+        // issued one request at a time per challenge.
         services.AddScoped<IStepUpEmailCodeStore, DistributedStepUpEmailCodeStore>();
+        services.AddScoped<IStepUpChallengeLock, PostgreSqlStepUpChallengeLock>();
         services.AddScoped<IStepUpEmailCodeService, StepUpEmailCodeService>();
         services.AddScoped<IStepUpReceiptService, StepUpReceiptService>();
         services.AddScoped<IStepUpRequirementService, StepUpRequirementService>();

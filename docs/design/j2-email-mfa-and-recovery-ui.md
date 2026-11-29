@@ -274,6 +274,18 @@ The existing pipeline gains a fourth factor; nothing about receipts changes:
    - *The resend window is told.* A second request inside the 60 s window answers HTTP 429
      with `Retry-After: 60`, so the web can count down from the API's own number (#1197's
      rule, as the sign-in cooldown and the recovery cooling-off do).
+   - *Two requests cannot race the window.* Issuing is a check-then-set on the cache —
+     read the throttle, write the code, write the throttle — and the cache has no
+     compare-and-swap. Two simultaneous requests could both pass the check and each queue
+     an email, and only the later code would verify. The send now holds one advisory lock
+     per challenge in PostgreSQL across the issue step (`IStepUpChallengeLock`, the
+     `KeyRotationService` fence pattern): it is waited on by every node, and it ends with
+     the transaction, so it cannot outlive a crashed node. The second request finds the
+     open window and answers the same 429. A retried transaction keeps what the first
+     attempt issued, since the cache write survived the failure that caused the retry.
+     *Known limit, older than the lock:* the code lives in the cache, outside the
+     command's transaction, so a rollback after the send leaves behind a code that was
+     never mailed and an open resend window. The cost is a wait of up to 60 s.
 3. **Implemented — verify**: `StepUpVerification.Method` allowlist gains `Email`
    (`StepUpReceiptService.cs`); evidence = the typed code, consumed by a match; the
    existing attempt reservation, 5-minute challenge TTL and receipt minting apply
