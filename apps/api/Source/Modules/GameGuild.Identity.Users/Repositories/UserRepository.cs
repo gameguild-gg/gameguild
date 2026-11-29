@@ -283,7 +283,7 @@ public class UserRepository(IApplicationDbContext context) : IUserRepository
         return await context.Set<User>().AnyAsync(u => u.Email == email && u.DeletedAt == null, cancellationToken).ConfigureAwait(false);
     }
 
-    public async Task<bool> IsEmailReservedAsync(string email, CancellationToken cancellationToken = default)
+    public async Task<bool> IsEmailReservedAsync(string email, CancellationToken cancellationToken)
     {
         // The email's unique index is unfiltered: a deleted account keeps its address,
         // so this is the question to ask before writing an address, not the one above.

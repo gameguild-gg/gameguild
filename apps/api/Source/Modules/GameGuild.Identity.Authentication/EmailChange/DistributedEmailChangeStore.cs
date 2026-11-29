@@ -45,7 +45,7 @@ public interface IEmailChangeStore
     ///     Forgets the pending change, keeping the resend throttle, when its email
     ///     could not be queued.
     /// </summary>
-    Task RemoveAsync(Guid userId, CancellationToken cancellationToken = default);
+    Task RemoveAsync(Guid userId, CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -167,7 +167,7 @@ public sealed class DistributedEmailChangeStore(IDistributedCache cache) : IEmai
     }
 
     /// <inheritdoc />
-    public Task RemoveAsync(Guid userId, CancellationToken cancellationToken = default) =>
+    public Task RemoveAsync(Guid userId, CancellationToken cancellationToken) =>
         cache.RemoveAsync(PendingKey(userId), cancellationToken);
 
     private static byte[] Digest(string code) =>
