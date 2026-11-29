@@ -556,7 +556,7 @@ export function CourseLandingPage({ course, viewerAccess, products = [] }: Cours
                         : viewerAccess.state === 'no-access'
                           ? course.isEnrollmentOpen
                             ? products.length > 0
-                              ? 'Choose a course product, complete checkout, and your classroom access will activate immediately.'
+                              ? 'Choose a course product. A free one opens the classroom right away; a paid one is bought in the marketplace checkout and opens the classroom once the purchase is confirmed.'
                               : 'Enrollment is open for your account. Start the course when you are ready.'
                             : 'You are signed in, but enrollment is currently closed for this course.'
                           : 'Access verification is temporarily unavailable. Public course details are still visible.'}

@@ -13,43 +13,71 @@ namespace GameGuild.API.UnitTests.Controllers;
 public sealed class CourseCheckoutControllerTests
 {
     [Fact]
-    public async Task CompleteCheckout_WhenProductIsLinked_GrantsEntitlementAndCourseAccess()
+    public async Task CompleteCheckout_WhenProductIsFree_GrantsEntitlementAndCourseAccess()
     {
         var userId = Guid.NewGuid();
         var courseId = Guid.NewGuid();
         var productId = Guid.NewGuid();
         var entitlementId = Guid.NewGuid();
         var enrollmentId = Guid.NewGuid();
-        var course = new GameGuild.Learning.Courses.Program
-        {
-            Id = courseId,
-            Title = "Paid course",
-            Slug = "paid-course",
-            Status = ContentStatus.Published,
-            Visibility = ContentVisibility.Public,
-            EnrollmentStatus = EnrollmentStatus.Open,
-        };
+        // A product without a price row is free, and this endpoint grants it: nobody buys it.
+        var product = Product.Create("Free course access", ProductType.Course);
+        product.Id = productId;
+        var userProduct = UserProduct.Create(userId, productId, ProductAcquisitionType.Free, 0m, "USD");
+        userProduct.Id = entitlementId;
+        var services = CreateServices(courseId, userId, productId, product, enrollmentId);
+        services.Entitlements
+            .Setup(service => service.GrantEntitlementAsync(
+                userId,
+                productId,
+                ProductAcquisitionType.Free,
+                0m,
+                "USD",
+                null,
+                null,
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(EntitlementResult.Succeeded(userProduct));
+
+        var controller = CreateController(userId, services);
+        var result = await controller.CompleteCheckout(courseId, new CompleteCourseCheckoutRequest(productId), CancellationToken.None);
+
+        var response = result.Result.Should().BeOfType<OkObjectResult>().Subject.Value
+            .Should().BeOfType<CompleteCourseCheckoutResponse>().Subject;
+        response.CourseId.Should().Be(courseId);
+        response.ProductId.Should().Be(productId);
+        response.EntitlementId.Should().Be(entitlementId);
+        response.EnrollmentIds.Should().Equal(enrollmentId);
+        response.Amount.Should().Be(0m);
+        response.Currency.Should().Be("USD");
+        response.LearningUrl.Should().Be("/courses/the-course/content");
+        response.PaymentProviderReference.Should().BeNull();
+        services.Entitlements.Verify(
+            service => service.HasAccessAsync(userId, productId, It.IsAny<CancellationToken>()),
+            Times.Never);
+        services.Programs.Verify(service => service.AddUserToProgramAsync(courseId, userId), Times.Once);
+    }
+
+    [Fact]
+    public async Task CompleteCheckout_WhenProductIsPricedAndLearnerHoldsIt_EnrolsOnTheExistingEntitlement()
+    {
+        var userId = Guid.NewGuid();
+        var courseId = Guid.NewGuid();
+        var productId = Guid.NewGuid();
+        var entitlementId = Guid.NewGuid();
+        var enrollmentId = Guid.NewGuid();
         var product = Product.Create("Paid course access", ProductType.Course);
         product.Id = productId;
         var (pricing, _) = ProductPricing.CreateWithVersion(productId, "Standard", 49m, "USD", null, null, null, true);
         product.Pricing.Add(pricing);
+        // The purchase granted the entitlement before this call, with its order; the
+        // grant hands that row back untouched.
         var userProduct = UserProduct.Create(userId, productId, ProductAcquisitionType.Purchase, 49m, "USD");
         userProduct.Id = entitlementId;
-
-        var programService = new Mock<IProgramCrudService>();
-        programService.Setup(service => service.GetProgramByIdAsync(courseId)).ReturnsAsync(course);
-        programService.Setup(service => service.GetLinkedProductsAsync(courseId)).ReturnsAsync(new[] { productId });
-        programService
-            .Setup(service => service.AddUserToProgramAsync(courseId, userId))
-            .ReturnsAsync(new UserProgressDto(Guid.NewGuid(), courseId, userId, PercentValue.Zero, null, null, null, []));
-
-        var enrollmentService = new Mock<IProgramEnrollmentService>();
-        enrollmentService
-            .Setup(service => service.AutoEnrollInProductProgramsAsync(userId, productId))
-            .ReturnsAsync(new[] { new ProgramEnrollment { Id = enrollmentId, ProgramId = courseId, UserId = userId } });
-
-        var entitlementService = new Mock<IEntitlementService>();
-        entitlementService
+        var services = CreateServices(courseId, userId, productId, product, enrollmentId);
+        services.Entitlements
+            .Setup(service => service.HasAccessAsync(userId, productId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+        services.Entitlements
             .Setup(service => service.GrantEntitlementAsync(
                 userId,
                 productId,
@@ -59,31 +87,62 @@ public sealed class CourseCheckoutControllerTests
                 null,
                 null,
                 It.IsAny<CancellationToken>()))
-            .ReturnsAsync(EntitlementResult.Succeeded(userProduct));
+            .ReturnsAsync(EntitlementResult.Succeeded(userProduct, alreadyHadAccess: true));
 
-        var productRepository = new Mock<IProductRepository>();
-        productRepository
-            .Setup(repository => repository.GetByIdAsync(productId, It.IsAny<CancellationToken>(), true, false, true))
-            .ReturnsAsync(product);
+        var controller = CreateController(userId, services);
+        var result = await controller.CompleteCheckout(courseId, new CompleteCourseCheckoutRequest(productId), CancellationToken.None);
 
-        var controller = CreateController(userId, programService.Object, enrollmentService.Object, entitlementService.Object, productRepository.Object);
-
-        var result = await controller.CompleteCheckout(
-            courseId,
-            new CompleteCourseCheckoutRequest(productId, "checkout-session-1", "test_card"),
-            CancellationToken.None);
-
-        var ok = result.Result.Should().BeOfType<OkObjectResult>().Subject;
-        var response = ok.Value.Should().BeOfType<CompleteCourseCheckoutResponse>().Subject;
-        response.CourseId.Should().Be(courseId);
-        response.ProductId.Should().Be(productId);
+        var response = result.Result.Should().BeOfType<OkObjectResult>().Subject.Value
+            .Should().BeOfType<CompleteCourseCheckoutResponse>().Subject;
         response.EntitlementId.Should().Be(entitlementId);
         response.EnrollmentIds.Should().Equal(enrollmentId);
+        response.AlreadyHadAccess.Should().BeTrue();
         response.Amount.Should().Be(49m);
-        response.Currency.Should().Be("USD");
-        response.LearningUrl.Should().Be("/courses/paid-course/content");
-        response.PaymentProviderReference.Should().Be("checkout-session-1");
-        programService.Verify(service => service.AddUserToProgramAsync(courseId, userId), Times.Once);
+        response.LearningUrl.Should().Be("/courses/the-course/content");
+        services.Programs.Verify(service => service.AddUserToProgramAsync(courseId, userId), Times.Once);
+    }
+
+    [Fact]
+    public async Task CompleteCheckout_WhenProductIsPricedAndLearnerDoesNotHoldIt_RequiresThePurchase()
+    {
+        var userId = Guid.NewGuid();
+        var courseId = Guid.NewGuid();
+        var productId = Guid.NewGuid();
+        var enrollmentId = Guid.NewGuid();
+        var product = Product.Create("Paid course access", ProductType.Course);
+        product.Id = productId;
+        var (pricing, _) = ProductPricing.CreateWithVersion(productId, "Standard", 49m, "USD", null, null, null, true);
+        product.Pricing.Add(pricing);
+        var services = CreateServices(courseId, userId, productId, product, enrollmentId);
+        services.Entitlements
+            .Setup(service => service.HasAccessAsync(userId, productId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(false);
+
+        var controller = CreateController(userId, services);
+        // A payment reference sent by the caller proves nothing, whatever it says.
+        var result = await controller.CompleteCheckout(
+            courseId,
+            new CompleteCourseCheckoutRequest(productId, "gameguild-checkout-reference", "test_card"),
+            CancellationToken.None);
+
+        var paymentRequired = result.Result.Should().BeOfType<ObjectResult>().Subject;
+        paymentRequired.StatusCode.Should().Be(StatusCodes.Status402PaymentRequired);
+        paymentRequired.Value.Should().BeOfType<ProblemDetails>().Which.Title.Should().Be("Purchase required");
+        services.Entitlements.Verify(
+            service => service.GrantEntitlementAsync(
+                It.IsAny<Guid>(),
+                It.IsAny<Guid>(),
+                It.IsAny<ProductAcquisitionType>(),
+                It.IsAny<decimal>(),
+                It.IsAny<string>(),
+                It.IsAny<DateTime?>(),
+                It.IsAny<Guid?>(),
+                It.IsAny<CancellationToken>()),
+            Times.Never);
+        services.Enrollments.Verify(
+            service => service.AutoEnrollInProductProgramsAsync(It.IsAny<Guid>(), It.IsAny<Guid>()),
+            Times.Never);
+        services.Programs.Verify(service => service.AddUserToProgramAsync(It.IsAny<Guid>(), It.IsAny<Guid>()), Times.Never);
     }
 
     [Fact]
@@ -123,6 +182,51 @@ public sealed class CourseCheckoutControllerTests
                 It.IsAny<CancellationToken>()),
             Times.Never);
     }
+
+    private sealed record Services(
+        Mock<IProgramCrudService> Programs,
+        Mock<IProgramEnrollmentService> Enrollments,
+        Mock<IEntitlementService> Entitlements,
+        Mock<IProductRepository> Products);
+
+    // A published, public course open for enrolment, the product linked to it, and the
+    // enrolment the endpoint creates for the learner.
+    private static Services CreateServices(
+        Guid courseId,
+        Guid userId,
+        Guid productId,
+        Product product,
+        Guid enrollmentId)
+    {
+        var programs = new Mock<IProgramCrudService>();
+        programs.Setup(service => service.GetProgramByIdAsync(courseId)).ReturnsAsync(new GameGuild.Learning.Courses.Program
+        {
+            Id = courseId,
+            Title = "Course",
+            Slug = "the-course",
+            Status = ContentStatus.Published,
+            Visibility = ContentVisibility.Public,
+            EnrollmentStatus = EnrollmentStatus.Open,
+        });
+        programs.Setup(service => service.GetLinkedProductsAsync(courseId)).ReturnsAsync(new[] { productId });
+        programs.Setup(service => service.AddUserToProgramAsync(courseId, userId))
+            .ReturnsAsync(new UserProgressDto(Guid.NewGuid(), courseId, userId, PercentValue.Zero, null, null, null, []));
+        var enrollments = new Mock<IProgramEnrollmentService>();
+        enrollments.Setup(service => service.AutoEnrollInProductProgramsAsync(userId, productId))
+            .ReturnsAsync(new[] { new ProgramEnrollment { Id = enrollmentId, ProgramId = courseId, UserId = userId } });
+        var products = new Mock<IProductRepository>();
+        products.Setup(repository => repository.GetByIdAsync(productId, It.IsAny<CancellationToken>(), true, false, true))
+            .ReturnsAsync(product);
+        return new Services(programs, enrollments, new Mock<IEntitlementService>(), products);
+    }
+
+    private static CourseCheckoutController CreateController(Guid userId, Services services) =>
+        CreateController(
+            userId,
+            services.Programs.Object,
+            services.Enrollments.Object,
+            services.Entitlements.Object,
+            services.Products.Object);
 
     private static CourseCheckoutController CreateController(
         Guid userId,
