@@ -284,19 +284,18 @@ public sealed class DurableAdRewardCompletionService : IDurableAdRewardCompletio
         string idempotencyHash,
         string requestHash)
     {
-        _db.Set<AdRewardPendingClaimRow>().Add(new AdRewardPendingClaimRow
-        {
-            SessionId = session.Id,
-            TenantId = session.TenantId,
-            SourceStampId = DeterministicId(session.Id, "source"),
-            CompletionIdempotencyKeyHash = idempotencyHash,
-            CompletionRequestHash = requestHash,
-            DeferredAt = request.CompletedAt
-        });
-        return RecordCompletion(
+        // #1092 Tier 3: a deferred completion carries its own pending claim. The claim
+        // used to be a second row, written with the same session, idempotency hash and
+        // instant as the completion, so it folded into it.
+        var row = RecordCompletion(
             session, request, claims, null, idempotencyHash, null, null, null, null,
             DurableAdRewardSessionState.Deferred,
             AdRewardCompletionState.PendingProviderReport);
+        row.CompletionRequestHash = requestHash;
+        row.DeferredAt = request.CompletedAt;
+        // The source stamp the confirmation will post under is reserved from here on.
+        row.SourceStampId = DeterministicId(session.Id, "source");
+        return row;
     }
 
     private AdRewardCompletionRow RecordCompletion(
@@ -592,7 +591,12 @@ public sealed class DurableAdRewardCompletionService : IDurableAdRewardCompletio
         duplicate,
         row.CompletedAt);
 
-    private static Guid DeterministicId(Guid sessionId, string purpose)
+    /// <summary>
+    ///     The id a session's derived records are keyed by. Internal because the
+    ///     deferred completion reserves its source stamp with it, and the console lists
+    ///     that stamp for a claim even after a zero confirmation cleared the column.
+    /// </summary>
+    internal static Guid DeterministicId(Guid sessionId, string purpose)
     {
         var bytes = SHA256.HashData(Encoding.UTF8.GetBytes($"{sessionId:N}:ad-reward:{purpose}"));
         return new Guid(bytes.AsSpan(0, 16));

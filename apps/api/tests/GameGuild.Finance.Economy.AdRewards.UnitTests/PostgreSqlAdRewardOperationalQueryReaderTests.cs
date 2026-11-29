@@ -21,16 +21,15 @@ public sealed class PostgreSqlAdRewardOperationalQueryReaderTests
         await context.Database.EnsureCreatedAsync();
         var sessions = Enumerable.Range(1, 3).Select(index => Session(TenantId, index)).ToArray();
         var foreign = Session(Guid.NewGuid(), 4);
-        var report = Report(TenantId, 1);
-        var foreignReport = Report(foreign.TenantId, 2);
+        var report = Report(TenantId, 1, historicalReward: 0);
+        var foreignReport = Report(foreign.TenantId, 2, historicalReward: 7);
         context.Set<AdRewardSessionRow>().AddRange(sessions.Append(foreign));
         context.Set<AdProviderReportRow>().AddRange(report, foreignReport);
-        context.Set<AdRewardPendingClaimRow>().AddRange(
+        // #1092 Tier 3: a pending claim is a deferred completion, and a reconciliation
+        // is part of its report.
+        context.Set<AdRewardCompletionRow>().AddRange(
             Claim(TenantId, sessions[0], report.Id),
             Claim(foreign.TenantId, foreign, foreignReport.Id));
-        context.Set<AdRewardReconciliationRow>().AddRange(
-            Reconciliation(TenantId, report, 1),
-            Reconciliation(foreign.TenantId, foreignReport, 2));
         await context.SaveChangesAsync();
         var reader = new PostgreSqlAdRewardOperationalQueryReader(context);
 
@@ -44,6 +43,9 @@ public sealed class PostgreSqlAdRewardOperationalQueryReaderTests
         first.Items.Select(item => item.Id).Should().Equal(sessions[0].Id, sessions[1].Id);
         second.Items.Select(item => item.Id).Should().Equal(sessions[2].Id);
         claims.Items.Should().ContainSingle().Which.TenantId.Should().Be(TenantId);
+        claims.Items[0].SourceStampId.Should().Be(
+            DurableAdRewardCompletionService.DeterministicId(sessions[0].Id, "source"),
+            "the reserved stamp is listed for a claim whatever the completion's column holds");
         reconciliations.Items.Should().ContainSingle().Which.ProviderReportId.Should().Be(report.Id);
         filtered.Items.Should().HaveCount(3);
 
@@ -147,33 +149,28 @@ public sealed class PostgreSqlAdRewardOperationalQueryReaderTests
         ExpiresAt = Now.AddHours(1), UpdatedAt = Now, Version = 1
     };
 
-    private static AdProviderReportRow Report(Guid tenantId, int index) => new()
+    private static AdProviderReportRow Report(Guid tenantId, int index, long historicalReward) => new()
     {
         Id = Guid.NewGuid(), TenantId = tenantId, Network = "google-ad-manager",
         ReportId = $"report-{index}", Version = 1, BatchId = $"batch-{index}",
         PeriodStart = Now.AddDays(-1), PeriodEnd = Now, ActualRevenueUsdNanos = 100,
         VerifiedSessionIds = "[]", EvidenceHash = $"evidence-{index}", ImportedAt = Now,
         Signature = "signature", PayloadHash = $"payload-{index}", SignatureVerified = true,
-        ReceivedAt = Now, ProcessedAt = Now
+        ReceivedAt = Now, ProcessedAt = Now,
+        // #1092 Tier 3: the reconciliation is part of the report, with its conservation.
+        EstimatedRevenueUsdNanos = 90, PreviousActualRevenueUsdNanos = 0,
+        ActualDeltaUsdNanos = 100, VarianceUsdNanos = 10,
+        HistoricalRewardSoftUnits = historicalReward, ReconciledAt = Now
     };
 
-    private static AdRewardPendingClaimRow Claim(Guid tenantId, AdRewardSessionRow session, Guid reportId) => new()
+    private static AdRewardCompletionRow Claim(Guid tenantId, AdRewardSessionRow session, Guid reportId) => new()
     {
-        SessionId = session.Id, TenantId = tenantId, SourceStampId = Guid.NewGuid(),
-        CompletionIdempotencyKeyHash = $"completion-{session.Id:N}",
+        SessionId = session.Id, TenantId = tenantId, UserId = session.UserId, WalletId = session.WalletId,
+        Network = session.Network, PolicyVersion = 1, IdempotencyKey = $"completion-{session.Id:N}",
+        State = AdRewardCompletionState.PendingProviderReport, RewardSoftUnits = 0, EvidenceHashes = "[]",
+        CompletedAt = session.UpdatedAt, Version = 1,
         CompletionRequestHash = $"request-{session.Id:N}", DeferredAt = session.UpdatedAt,
         ProviderReportId = reportId
-    };
-
-    private static AdRewardReconciliationRow Reconciliation(
-        Guid tenantId, AdProviderReportRow report, int index) => new()
-    {
-        Id = Guid.NewGuid(), TenantId = tenantId, ProviderReportId = report.Id,
-        Network = report.Network, ReportId = report.ReportId, Version = report.Version,
-        BatchId = report.BatchId, EstimatedRevenueUsdNanos = 90,
-        PreviousActualRevenueUsdNanos = 0, ActualRevenueUsdNanos = 100,
-        ActualDeltaUsdNanos = 100, VarianceUsdNanos = 10,
-        HistoricalRewardSoftUnits = index, ReconciledAt = Now
     };
 
     private static QueryDbContext CreateContext(string connectionString) => new(

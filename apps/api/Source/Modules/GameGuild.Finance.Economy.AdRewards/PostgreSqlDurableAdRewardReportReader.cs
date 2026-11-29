@@ -83,27 +83,23 @@ public sealed class PostgreSqlDurableAdRewardReportReader : IDurableAdRewardRepo
             .ThenByDescending(row => row.Version)
             .Take(limit)
             .ToArrayAsync(cancellationToken);
-        var ids = reports.Select(row => row.Id).ToArray();
-        var reconciliations = await _db.Set<AdRewardReconciliationRow>().AsNoTracking()
-            .Where(row => row.TenantId == tenantId && ids.Contains(row.ProviderReportId))
-            .ToDictionaryAsync(row => row.ProviderReportId, cancellationToken);
 
+        // #1092 Tier 3: the reconciliation is part of the report row. Its columns are
+        // all null or all set (a check constraint), so the instant tells whether the
+        // report has one and the others can be read with it.
         return Array.AsReadOnly(reports.Select(row =>
-        {
-            reconciliations.TryGetValue(row.Id, out var reconciliation);
-            return new DurableAdProviderReportStatus(
+            new DurableAdProviderReportStatus(
                 row.Id, row.Network, row.ReportId, row.Version, row.BatchId,
                 row.PeriodStart, row.PeriodEnd, row.ActualRevenueUsdNanos,
                 row.EvidenceHash, row.PayloadHash, row.SignatureVerified,
                 row.ReceivedAt, row.ProcessedAt, row.ProcessingError,
-                reconciliation is null ? null : new DurableAdRewardReconciliationStatus(
-                    reconciliation.EstimatedRevenueUsdNanos,
-                    reconciliation.PreviousActualRevenueUsdNanos,
-                    reconciliation.ActualRevenueUsdNanos,
-                    reconciliation.ActualDeltaUsdNanos,
-                    reconciliation.VarianceUsdNanos,
-                    reconciliation.HistoricalRewardSoftUnits,
-                    reconciliation.ReconciledAt));
-        }).ToArray());
+                row.ReconciledAt is { } reconciledAt ? new DurableAdRewardReconciliationStatus(
+                    row.EstimatedRevenueUsdNanos!.Value,
+                    row.PreviousActualRevenueUsdNanos!.Value,
+                    row.ActualRevenueUsdNanos,
+                    row.ActualDeltaUsdNanos!.Value,
+                    row.VarianceUsdNanos!.Value,
+                    row.HistoricalRewardSoftUnits!.Value,
+                    reconciledAt) : null)).ToArray());
     }
 }

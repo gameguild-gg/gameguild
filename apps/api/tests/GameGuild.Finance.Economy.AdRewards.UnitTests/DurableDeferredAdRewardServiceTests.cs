@@ -39,9 +39,11 @@ public sealed class DurableDeferredAdRewardServiceTests
         (await fixture.Context.Set<EconomyUnitConsumptionRow>()
             .CountAsync(row => row.ConsumptionKind == EconomyUnitConsumptionKind.AdRewardBudget)).Should().Be(1);
         (await fixture.Context.Set<AdRewardAttributionRow>().SingleAsync()).ProviderBatchId.Should().Be("batch-a");
-        var pending = await fixture.Context.Set<AdRewardPendingClaimRow>().SingleAsync();
-        pending.ConfirmationIdempotencyKeyHash.Should().NotBeNull();
-        pending.ConfirmationRequestHash.Should().NotBeNull();
+        // #1092 Tier 3: the confirmation's two hashes are recorded on the completion,
+        // which carries the claim.
+        var completion = await fixture.Context.Set<AdRewardCompletionRow>().SingleAsync();
+        completion.ConfirmationIdempotencyKeyHash.Should().NotBeNull();
+        completion.ConfirmationRequestHash.Should().NotBeNull();
         (await fixture.Context.Set<AdRewardSessionRow>().SingleAsync()).State
             .Should().Be(DurableAdRewardSessionState.Posted);
 
@@ -114,7 +116,8 @@ public sealed class DurableDeferredAdRewardServiceTests
 
         if (scenario == "claim")
         {
-            fixture.Context.Remove(await fixture.Context.Set<AdRewardPendingClaimRow>().SingleAsync());
+            // #1092 Tier 3: the claim is the completion's, so no completion means no claim.
+            fixture.Context.Remove(await fixture.Context.Set<AdRewardCompletionRow>().SingleAsync());
             await fixture.Context.SaveChangesAsync();
             fixture.Context.ChangeTracker.Clear();
         }
@@ -127,9 +130,9 @@ public sealed class DurableDeferredAdRewardServiceTests
         }
         if (scenario == "unbound-report")
         {
-            var pending = await fixture.Context.Set<AdRewardPendingClaimRow>().SingleAsync();
-            pending.ProviderReportId = null;
-            pending.ConfirmedAt = null;
+            var completion = await fixture.Context.Set<AdRewardCompletionRow>().SingleAsync();
+            completion.ProviderReportId = null;
+            completion.ConfirmedAt = null;
             await fixture.Context.SaveChangesAsync();
             fixture.Context.ChangeTracker.Clear();
         }
@@ -311,29 +314,25 @@ public sealed class DurableDeferredAdRewardServiceTests
                 .ConfigureWarnings(warnings => warnings.Ignore(RelationalEventId.PendingModelChangesWarning))
                 .Options);
             var fixture = new Fixture(database, context);
+            // #1092 Tier 3: the reconciliation is the report's, and the pending claim is
+            // the deferred completion's.
+            fixture.Report.EstimatedRevenueUsdNanos = 100;
+            fixture.Report.PreviousActualRevenueUsdNanos = 0;
+            fixture.Report.ActualDeltaUsdNanos = 125;
+            fixture.Report.VarianceUsdNanos = 25;
+            fixture.Report.HistoricalRewardSoftUnits = 0;
+            fixture.Report.ReconciledAt = Now.AddMinutes(-1);
             context.AddRange(fixture.Session, fixture.Report);
-            context.Add(new AdRewardReconciliationRow
-            {
-                Id = Guid.NewGuid(), TenantId = fixture.Session.TenantId, ProviderReportId = fixture.Report.Id,
-                Network = "network-a", ReportId = "report-a", Version = 1, BatchId = "batch-a",
-                EstimatedRevenueUsdNanos = 100, PreviousActualRevenueUsdNanos = 0,
-                ActualRevenueUsdNanos = 125, ActualDeltaUsdNanos = 125, VarianceUsdNanos = 25,
-                HistoricalRewardSoftUnits = 0, ReconciledAt = Now.AddMinutes(-1)
-            });
-            context.Add(new AdRewardPendingClaimRow
-            {
-                SessionId = fixture.Session.Id, TenantId = fixture.Session.TenantId,
-                SourceStampId = Guid.NewGuid(), CompletionIdempotencyKeyHash = "completion-key",
-                CompletionRequestHash = "completion-request", DeferredAt = Now.AddMinutes(-10),
-                ProviderReportId = fixture.Report.Id, ConfirmedAt = Now.AddMinutes(-1)
-            });
             context.Add(new AdRewardCompletionRow
             {
                 SessionId = fixture.Session.Id, TenantId = fixture.Session.TenantId,
                 UserId = fixture.Session.UserId, WalletId = fixture.Session.WalletId,
                 Network = fixture.Session.Network, PolicyVersion = 1, IdempotencyKey = "completion-key",
                 State = AdRewardCompletionState.PendingProviderReport, RewardSoftUnits = 0,
-                EvidenceHashes = "[]", CompletedAt = Now.AddMinutes(-10), Version = 1
+                EvidenceHashes = "[]", CompletedAt = Now.AddMinutes(-10), Version = 1,
+                SourceStampId = DurableAdRewardCompletionService.DeterministicId(fixture.Session.Id, "source"),
+                CompletionRequestHash = "completion-request", DeferredAt = Now.AddMinutes(-10),
+                ProviderReportId = fixture.Report.Id, ConfirmedAt = Now.AddMinutes(-1)
             });
             await context.SaveChangesAsync();
             context.ChangeTracker.Clear();

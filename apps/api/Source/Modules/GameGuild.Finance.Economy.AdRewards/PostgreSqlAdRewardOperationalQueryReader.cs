@@ -110,8 +110,10 @@ public sealed class PostgreSqlAdRewardOperationalQueryReader : IAdRewardOperatio
     {
         ValidateQuery(tenantId, null, limit);
         var position = DecodeCursor(cursor, "Ad reward pending claim");
-        var query = _db.Set<AdRewardPendingClaimRow>().AsNoTracking()
-            .Where(row => row.TenantId == tenantId);
+        // #1092 Tier 3: a pending claim is a completion that was deferred to a provider
+        // report. The deferral is what wrote CompletionRequestHash, and with it DeferredAt.
+        var query = _db.Set<AdRewardCompletionRow>().AsNoTracking()
+            .Where(row => row.TenantId == tenantId && row.CompletionRequestHash != null);
         if (confirmed is true)
         {
             query = query.Where(row => row.ConfirmedAt != null);
@@ -133,10 +135,10 @@ public sealed class PostgreSqlAdRewardOperationalQueryReader : IAdRewardOperatio
         var pageRows = rows.Take(limit).ToArray();
         return new EconomyOperationalPage<AdRewardPendingClaimOperationalStatus>(
             Array.AsReadOnly(pageRows.Select(row => new AdRewardPendingClaimOperationalStatus(
-                row.SessionId, row.TenantId, row.SourceStampId, row.DeferredAt,
-                row.ProviderReportId, row.ConfirmedAt)).ToArray()),
+                row.SessionId, row.TenantId, DurableAdRewardCompletionService.DeterministicId(row.SessionId, "source"),
+                row.DeferredAt!.Value, row.ProviderReportId, row.ConfirmedAt)).ToArray()),
             rows.Length > limit && pageRows.Length > 0
-                ? EncodeCursor(pageRows[^1].DeferredAt, pageRows[^1].SessionId)
+                ? EncodeCursor(pageRows[^1].DeferredAt!.Value, pageRows[^1].SessionId)
                 : null);
     }
 
@@ -149,8 +151,10 @@ public sealed class PostgreSqlAdRewardOperationalQueryReader : IAdRewardOperatio
     {
         ValidateQuery(tenantId, network, limit);
         var position = DecodeCursor(cursor, "Ad reward reconciliation");
-        var query = _db.Set<AdRewardReconciliationRow>().AsNoTracking()
-            .Where(row => row.TenantId == tenantId);
+        // #1092 Tier 3: the reconciliation is part of the report row, and a report that
+        // has one is told by its instant. The report's own id pages the list.
+        var query = _db.Set<AdProviderReportRow>().AsNoTracking()
+            .Where(row => row.TenantId == tenantId && row.ReconciledAt != null);
         if (network is not null)
         {
             var normalized = network.Trim();
@@ -168,11 +172,11 @@ public sealed class PostgreSqlAdRewardOperationalQueryReader : IAdRewardOperatio
         var pageRows = rows.Take(limit).ToArray();
         return new EconomyOperationalPage<AdRewardReconciliationOperationalStatus>(
             Array.AsReadOnly(pageRows.Select(row => new AdRewardReconciliationOperationalStatus(
-                row.Id, row.TenantId, row.ProviderReportId, row.Network, row.ReportId, row.Version,
-                row.BatchId, row.EstimatedRevenueUsdNanos, row.ActualRevenueUsdNanos,
-                row.VarianceUsdNanos, row.HistoricalRewardSoftUnits, row.ReconciledAt)).ToArray()),
+                row.Id, row.TenantId, row.Id, row.Network, row.ReportId, row.Version,
+                row.BatchId, row.EstimatedRevenueUsdNanos!.Value, row.ActualRevenueUsdNanos,
+                row.VarianceUsdNanos!.Value, row.HistoricalRewardSoftUnits!.Value, row.ReconciledAt!.Value)).ToArray()),
             rows.Length > limit && pageRows.Length > 0
-                ? EncodeCursor(pageRows[^1].ReconciledAt, pageRows[^1].Id)
+                ? EncodeCursor(pageRows[^1].ReconciledAt!.Value, pageRows[^1].Id)
                 : null);
     }
 
