@@ -1,6 +1,7 @@
 'use server';
 
 import { randomUUID } from 'node:crypto';
+import { getRetryAfter } from '@game-guild/client';
 import { revalidatePath } from 'next/cache';
 import {
   createEconomyConsoleModules,
@@ -159,11 +160,68 @@ export async function beginEconomyConsoleStepUpAction(
   }
 }
 
-export async function verifyEconomyConsoleStepUpAction(challengeId: string, evidence: string): Promise<EconomyConsoleActionResult> {
+export type EconomyConsoleStepUpMethod = 'Totp' | 'Email';
+
+export type EconomyConsoleStepUpEmailCodeResult =
+  | {
+      success: true;
+      message: string;
+      /** The API masks the destination it sent to; a send without one is reported as a failure. */
+      emailMasked: string;
+      expiresInSeconds?: number;
+      /** How long the API will keep refusing a resend. */
+      retryAfterSeconds: number;
+    }
+  | {
+      success: false;
+      message: string;
+      /** The API's own wait when it refused a resend as too soon. */
+      retryAfterSeconds?: number;
+    };
+
+// The resend window the API enforces after it sends a code (#1380). A "use server" file
+// exports actions only, so the number reaches the caller inside the action's result.
+const EMAIL_CODE_RESEND_WINDOW_SECONDS = 60;
+
+// #1380: asks the API to email a one-time code for an existing step-up challenge. The
+// code is bound to that challenge, so the console keeps the challenge it already created.
+export async function sendEconomyConsoleStepUpEmailCodeAction(challengeId: string): Promise<EconomyConsoleStepUpEmailCodeResult> {
+  try {
+    if (!challengeId.trim()) return { success: false, message: 'A challenge is required.' };
+    const { authStepUp } = await createEconomyConsoleModules();
+    const result = await authStepUp.postAuthStepUpChallengesSendEmailCode(challengeId.trim());
+    if (!result.ok) {
+      // A refused resend is the client's rate-limit error, which keeps the API's Retry-After.
+      const retryAfter = getRetryAfter(result.error);
+      return {
+        success: false,
+        message: result.error.message || 'The email code was not sent.',
+        ...(retryAfter ? { retryAfterSeconds: retryAfter } : {}),
+      };
+    }
+    // The API always masks the destination it sent to; without one nothing was provably sent.
+    if (!result.data.emailMasked) return { success: false, message: 'The email code was not sent.' };
+    return {
+      success: true,
+      message: 'Email code sent.',
+      emailMasked: result.data.emailMasked,
+      expiresInSeconds: result.data.expiresInSeconds,
+      retryAfterSeconds: EMAIL_CODE_RESEND_WINDOW_SECONDS,
+    };
+  } catch (error) {
+    return { success: false, message: error instanceof Error ? error.message : 'The email code was not sent.' };
+  }
+}
+
+export async function verifyEconomyConsoleStepUpAction(
+  challengeId: string,
+  evidence: string,
+  method: EconomyConsoleStepUpMethod = 'Totp',
+): Promise<EconomyConsoleActionResult> {
   try {
     if (!challengeId.trim() || !evidence.trim()) return failure('Challenge and MFA evidence are required.');
     const { authStepUp } = await createEconomyConsoleModules();
-    const result = await authStepUp.postAuthStepUpChallengesVerify(challengeId, { method: 'Totp', evidence: evidence.trim() });
+    const result = await authStepUp.postAuthStepUpChallengesVerify(challengeId, { method, evidence: evidence.trim() });
     if (!result.ok || !result.data.receipt) return failure(result.ok ? 'MFA verification did not produce a receipt.' : result.error.message || 'MFA verification failed.');
     return { success: true, message: 'MFA verified. The receipt can be consumed once.', receipt: result.data.receipt, expiresAt: result.data.expiresAt };
   } catch (error) {

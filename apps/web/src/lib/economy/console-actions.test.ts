@@ -28,6 +28,7 @@ vi.mock('next/cache', () => ({ revalidatePath: mocks.revalidatePath }));
 import {
   beginEconomyConsoleStepUpAction,
   executeEconomyConsoleAction,
+  sendEconomyConsoleStepUpEmailCodeAction,
   verifyEconomyConsoleStepUpAction,
   type EconomyConsoleAction,
 } from './console-actions';
@@ -98,6 +99,52 @@ describe('economy console actions', () => {
     const verified = await verifyEconomyConsoleStepUpAction(uuid, '123456');
     expect(verified.receipt).toBe('opaque-single-use');
     expect(mocks.api).toHaveBeenLastCalledWith('postAuthStepUpChallengesVerify', [uuid, { method: 'Totp', evidence: '123456' }]);
+  });
+
+  it('emails a code for an existing challenge and verifies that code with the Email method (#1380)', async () => {
+    mocks.api
+      .mockResolvedValueOnce({ ok: true, data: { emailMasked: 'a***@example.test', expiresInSeconds: 600 } })
+      .mockResolvedValueOnce({ ok: true, data: { receipt: 'opaque-single-use', expiresAt: '2026-08-30T01:00:00Z' } });
+    const sent = await sendEconomyConsoleStepUpEmailCodeAction(uuid);
+    expect(sent).toEqual({
+      success: true, message: 'Email code sent.', emailMasked: 'a***@example.test', expiresInSeconds: 600, retryAfterSeconds: 60,
+    });
+    expect(mocks.api).toHaveBeenLastCalledWith('postAuthStepUpChallengesSendEmailCode', [uuid]);
+    const verified = await verifyEconomyConsoleStepUpAction(uuid, '654321', 'Email');
+    expect(verified.receipt).toBe('opaque-single-use');
+    expect(mocks.api).toHaveBeenLastCalledWith('postAuthStepUpChallengesVerify', [uuid, { method: 'Email', evidence: '654321' }]);
+  });
+
+  it('reports the API own wait for a throttled resend, and fails closed when no destination comes back', async () => {
+    // The shape the generated client builds from a 429: the Retry-After header rides on the error.
+    const rateLimited = { name: 'ApiError', code: 'RATE_LIMITED', status: 429, message: 'A verification code was sent recently.' };
+    mocks.api.mockResolvedValueOnce({ ok: false, error: { ...rateLimited, retryAfter: 37 } });
+    await expect(sendEconomyConsoleStepUpEmailCodeAction(uuid)).resolves.toEqual({
+      success: false, message: 'A verification code was sent recently.', retryAfterSeconds: 37,
+    });
+    // Without the header, or for a refusal that is not a rate limit, there is no wait to report.
+    mocks.api.mockResolvedValueOnce({ ok: false, error: rateLimited });
+    await expect(sendEconomyConsoleStepUpEmailCodeAction(uuid)).resolves.toEqual({
+      success: false, message: 'A verification code was sent recently.',
+    });
+    mocks.api.mockResolvedValueOnce({
+      ok: false, error: { name: 'ApiError', code: 'CONFLICT', status: 409, message: 'Email step-up is unavailable.', retryAfter: 5 },
+    });
+    await expect(sendEconomyConsoleStepUpEmailCodeAction(uuid)).resolves.toEqual({
+      success: false, message: 'Email step-up is unavailable.',
+    });
+    mocks.api.mockResolvedValueOnce({ ok: true, data: {} });
+    await expect(sendEconomyConsoleStepUpEmailCodeAction(uuid)).resolves.toEqual({ success: false, message: 'The email code was not sent.' });
+    await expect(sendEconomyConsoleStepUpEmailCodeAction('')).resolves.toEqual({ success: false, message: 'A challenge is required.' });
+    mocks.api.mockRejectedValueOnce(new Error('network unavailable'));
+    await expect(sendEconomyConsoleStepUpEmailCodeAction(uuid)).resolves.toEqual({ success: false, message: 'network unavailable' });
+  });
+
+  it('falls back to its own wording when the API or the transport says nothing', async () => {
+    mocks.api.mockResolvedValueOnce({ ok: false, error: { name: 'ApiError', code: 'CONFLICT', status: 409, message: '' } });
+    await expect(sendEconomyConsoleStepUpEmailCodeAction(uuid)).resolves.toEqual({ success: false, message: 'The email code was not sent.' });
+    mocks.api.mockRejectedValueOnce('connection reset');
+    await expect(sendEconomyConsoleStepUpEmailCodeAction(uuid)).resolves.toEqual({ success: false, message: 'The email code was not sent.' });
   });
 
   it('fails closed for missing MFA, invalid challenge input, and rejected API operations', async () => {
