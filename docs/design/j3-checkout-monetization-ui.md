@@ -49,7 +49,7 @@ existing endpoints.
 | Cart | `MarketplaceCartWorkspace`, generated `getVMarketplaceCart` (`queries.ts:67-68`) | works; one-shot only |
 | Checkout | `MarketplaceCheckoutWorkspace` (`components/marketplace/marketplace-checkout-workspace.tsx:12`) | economy settlement or Stripe `PaymentElement` per order; currency-policy toggle lacks `aria-pressed` (`:28-33`) |
 | Orders workspace | `(dashboards)/workspace/economy/orders/page.tsx` via `getOrdersForGetOrders()` | works; status badge raw enum |
-| Course checkout | `CourseCheckoutButton` → `completeCourseCheckout` (`lib/courses/actions/enrollment.actions.ts:286-352`) | `paymentMethod: 'test_card'` hardcoded (`:326`); `paymentProviderReference` is a fabricated string (`:325`) |
+| Course checkout | `CourseCheckoutButton` → `completeCourseCheckout` (`lib/courses/actions/enrollment.actions.ts`) | **Fixed 2026-11-29 (#1298 J3, D5):** the page sends no payment claim. A free product enrolls on the spot; a paid one goes to the marketplace checkout, and "I already purchased this" enters the classroom once the purchase is confirmed. The server grants a free product itself and opens a priced one only against a completed purchase (402 otherwise) |
 | Promo console (staff) | `(dashboards)/console/economy/promo-campaigns/page.tsx:19-21` | raw fetch to wrong prefix `/api/v1/promo-campaigns` → silent empty list (F2, fix pending on `fix/client-broken-calls`) |
 | Subscriptions / billing | — | **no route exists** under `(dashboards)/workspace` (economy has orders, wallet, top-ups, payouts, transfers only) |
 | Dunning / PastDue | — | zero references in `apps/web/src` |
@@ -247,6 +247,21 @@ New `(dashboards)/workspace/economy/subscriptions` (alongside orders/wallet/top-
   authority, `Entities/Subscription.cs:26-42`).
 
 ### D5. Course checkout honesty (interim)
+
+**Status: delivered 2026-11-29 (#1298 J3).** The audit had it as a display problem; the
+root was on the server. `POST /v1/courses/{id}/checkout/complete` granted the entitlement
+and the enrolment for a priced product with no payment check — `PaymentMethod` was bound
+and dropped, `PaymentProviderReference` only echoed — so the page's dialog was not
+display-only, it was a free pass for anyone who called the endpoint. The handler now grants
+a free product itself and, for a priced one, requires that the learner already hold the
+entitlement a paid order or a settled marketplace purchase grants (`HasAccessAsync`), then
+enrols on it; otherwise it answers 402, "Purchase required". On the page, a free product
+enrolls on the spot, a paid one goes to the marketplace checkout (Stripe or economy), and
+"I already purchased this" enters the classroom; the learner who paid a moment ago is told
+to try again, since the economy grant is asynchronous. The request and response shapes did
+not change. A subscription product linked to a course cannot be bought yet: the order
+pipeline refuses subscription lines until D2 exists, so the classroom answers 402. Promo
+entry attaches once course products are real products.
 
 Until courses move to real products: keep the dialog but replace the fabricated
 `paymentMethod: 'test_card'` + invented `paymentProviderReference`
