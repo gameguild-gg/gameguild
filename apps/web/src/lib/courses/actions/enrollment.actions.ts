@@ -37,6 +37,11 @@ export interface EnrollmentResult {
 export interface CourseCheckoutResult {
     success: boolean;
     message: string;
+    /**
+     * `paymentRequired`: the course is priced and the server found no completed
+     * purchase for this learner.
+     */
+    status?: 'paymentRequired';
     learningUrl?: string;
     amount?: number;
     currency?: string;
@@ -283,6 +288,11 @@ export async function enrollInFreeCourse(courseSlug: string): Promise<Enrollment
     }
 }
 
+/**
+ * Opens the classroom for a course product. The server grants a free product itself
+ * and opens a priced one only against a completed purchase (#1298 J3): nothing sent
+ * from here proves a payment, so nothing of the kind is sent.
+ */
 export async function completeCourseCheckout(courseSlug: string, productId: string): Promise<CourseCheckoutResult> {
     try {
         const accessToken = await getAuthenticatedAccessToken();
@@ -318,14 +328,21 @@ export async function completeCourseCheckout(courseSlug: string, productId: stri
         }>({
             method: 'POST',
             path: `/v1/courses/${course.id}/checkout/complete`,
-            body: {
-                productId,
-                paymentProviderReference: `gameguild-checkout-${course.id}-${productId}`,
-                paymentMethod: 'test_card',
-            },
+            body: { productId },
         });
 
         if (!result.ok) {
+            // A purchase that was just paid may not be confirmed yet, so the learner
+            // is told to try again rather than sent away.
+            if (result.error?.status === 402) {
+                return {
+                    success: false,
+                    status: 'paymentRequired',
+                    message:
+                        'No completed purchase was found for this course yet. If you have just paid, wait a moment and try again.',
+                };
+            }
+
             return {
                 success: false,
                 message: formatApiError(result.error),
