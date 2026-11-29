@@ -155,8 +155,12 @@ public sealed class UserUsernamePostgreSqlTests(UsernamePostgreSqlFixture fixtur
         var second = User.Create(first.Email, $"Second {marker}");
         var originalUsername = second.Username;
         await repository.AddAsync(second);
-        var failure = await Assert.ThrowsAsync<DbUpdateException>(() => repository.SaveChangesAsync());
-        var postgres = Assert.IsType<PostgresException>(failure.InnerException);
+
+        // The repository answers a taken address with its own exception, and keeps the
+        // database's reason inside it.
+        var failure = await Assert.ThrowsAsync<UserAlreadyExistsException>(() => repository.SaveChangesAsync());
+        var update = Assert.IsType<DbUpdateException>(failure.InnerException);
+        var postgres = Assert.IsType<PostgresException>(update.InnerException);
         Assert.Equal(PostgresErrorCodes.UniqueViolation, postgres.SqlState);
         Assert.Equal("IX_Users_Email", postgres.ConstraintName);
         Assert.Equal(originalUsername, second.Username);

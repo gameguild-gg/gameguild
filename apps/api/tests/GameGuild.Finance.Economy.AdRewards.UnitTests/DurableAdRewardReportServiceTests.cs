@@ -29,12 +29,20 @@ public sealed class DurableAdRewardReportServiceTests
         imported.Reconciliation.ActualDeltaUsdNanos.Should().Be(125);
         imported.Reconciliation.VarianceUsdNanos.Should().Be(25);
         imported.Reconciliation.HistoricalRewardSoftUnits.Should().Be(45);
-        var pending = await fixture.Context.Set<AdRewardPendingClaimRow>().SingleAsync();
-        pending.ProviderReportId.Should().Be(imported.ProviderReportId);
-        pending.ConfirmedAt.Should().Be(Now);
+        // #1092 Tier 3: the deferred completion carries its own claim, and the report
+        // is what confirms it.
+        var completion = await fixture.Context.Set<AdRewardCompletionRow>().SingleAsync();
+        completion.ProviderReportId.Should().Be(imported.ProviderReportId);
+        completion.ConfirmedAt.Should().Be(Now);
         (await fixture.Context.Set<AdRewardSessionRow>().SingleAsync()).State
             .Should().Be(DurableAdRewardSessionState.Verified);
-        (await fixture.Context.Set<AdRewardProviderBatchClaimRow>().CountAsync()).Should().Be(1);
+        // The reconciliation is on the report row. So is the record of which sessions
+        // the report verified: its own list, which the import requires to exist locally.
+        var report = await fixture.Context.Set<AdProviderReportRow>().AsNoTracking().SingleAsync();
+        report.ReconciledAt.Should().Be(Now);
+        report.HistoricalRewardSoftUnits.Should().Be(45);
+        report.VarianceUsdNanos.Should().Be(25);
+        report.VerifiedSessionIds.Should().Be($"[\"{fixture.Session.Id}\"]");
         // #1092 Tier 2.1: session events are rows of the unified event ledger;
         // the former State is the row's Kind.
         var sessionEvent = await fixture.Context.Set<EconomyEventRow>()
@@ -46,7 +54,7 @@ public sealed class DurableAdRewardReportServiceTests
 
         replay.Should().BeEquivalentTo(imported with { IsDuplicate = true });
         (await fixture.Context.Set<AdProviderReportRow>().CountAsync()).Should().Be(1);
-        (await fixture.Context.Set<AdRewardReconciliationRow>().CountAsync()).Should().Be(1);
+        (await fixture.Context.Set<AdRewardCompletionRow>().CountAsync()).Should().Be(1);
 
         var conflict = request with
         {
@@ -137,6 +145,31 @@ public sealed class DurableAdRewardReportServiceTests
     }
 
     [Fact]
+    public async Task Import_RefusesAStoredReportThatHasNoReconciliation()
+    {
+        await using var fixture = await Fixture.CreateAsync("ad_report_unreconciled", deferred: false);
+        var request = fixture.Request();
+        await fixture.Service().ImportAsync(request);
+
+        // The reconciliation is on the report row. A row without one is a shape the import
+        // never writes but the schema keeps possible; an import that meets it again must not
+        // answer it as a report that reconciles.
+        var stored = await fixture.Context.Set<AdProviderReportRow>().SingleAsync();
+        stored.EstimatedRevenueUsdNanos = null;
+        stored.PreviousActualRevenueUsdNanos = null;
+        stored.ActualDeltaUsdNanos = null;
+        stored.VarianceUsdNanos = null;
+        stored.HistoricalRewardSoftUnits = null;
+        stored.ReconciledAt = null;
+        await fixture.Context.SaveChangesAsync();
+        fixture.Context.ChangeTracker.Clear();
+
+        await FluentActions.Awaiting(() => fixture.Service().ImportAsync(request).AsTask())
+            .Should().ThrowAsync<InvalidOperationException>()
+            .WithMessage("Provider report has no reconciliation.");
+    }
+
+    [Fact]
     public void Constructor_RejectsMissingOrNonRelationalDependencies()
     {
         var resolver = new AdRewardProviderAdapterResolver([new Adapter("network-a")]);
@@ -183,18 +216,15 @@ public sealed class DurableAdRewardReportServiceTests
             });
             if (deferred)
             {
-                context.Add(new AdRewardPendingClaimRow
-                {
-                    SessionId = fixture.Session.Id, TenantId = fixture.TenantId,
-                    SourceStampId = Guid.NewGuid(), CompletionIdempotencyKeyHash = "completion-key",
-                    CompletionRequestHash = "completion-request", DeferredAt = Now.AddHours(-1)
-                });
+                // #1092 Tier 3: the deferred completion carries its own pending claim.
                 context.Add(new AdRewardCompletionRow
                 {
                     SessionId = fixture.Session.Id, TenantId = fixture.TenantId, UserId = fixture.Session.UserId,
                     WalletId = fixture.Session.WalletId, Network = "network-a", PolicyVersion = 1,
                     IdempotencyKey = "completion-key", State = AdRewardCompletionState.PendingProviderReport,
-                    RewardSoftUnits = 0, EvidenceHashes = "[]", CompletedAt = Now.AddHours(-1), Version = 1
+                    RewardSoftUnits = 0, EvidenceHashes = "[]", CompletedAt = Now.AddHours(-1), Version = 1,
+                    CompletionRequestHash = "completion-request", DeferredAt = Now.AddHours(-1),
+                    SourceStampId = DurableAdRewardCompletionService.DeterministicId(fixture.Session.Id, "source")
                 });
             }
             await context.SaveChangesAsync();

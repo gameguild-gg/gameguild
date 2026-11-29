@@ -35,7 +35,7 @@ flowchart TD
       TREASURY["Treasury - withdrawal runs"]
       MARKET["Marketplace - settlement refund outbox"]
       BOUNTIESM["Bounties - escrow work queue"]
-      ADREWARD["AdRewards - sessions pending claims"]
+      ADREWARD["AdRewards - sessions completions provider reports"]
       AICRED["AiCredits - reservations contributor"]
     end
 
@@ -132,7 +132,7 @@ Layered defenses: (1) balanced-legs invariants inside the writer functions; (2) 
 | `economy_marketplace_outbox` | settlement/refund legs | marketplace processor in safety cycle (`EconomyDurableWorker.cs:76-86`, new `InternalOutboxWorkersEnabled` default true `:18`) | **none — N3** unbounded `AttemptCount` | none | none | `PostgreSqlMarketplaceOutboxProcessor.cs:96-110` |
 | `economy_payout_dispatch_outbox` | payout authorization | dispatch processor (`DispatchWorkersEnabled` default OFF `:16`) | **none — N3** | none | none | `PostgreSqlPayoutDispatchOutbox.cs:193-207` — every failure +1 min forever |
 | `economy_admin_withdrawal_dispatch_outbox` | treasury runs | dispatch processor (default OFF) | **none — N3** | none | none | treasury twin of the above |
-| `economy_ad_reward_pending_claims` + bounties work-queue | ad completions / bounty work | module processors | lease-based | none | none | `AdRewards:`, `Bounties:` stores |
+| deferred ad completions (`economy_ad_reward_completions`; their claim table was folded into them by migration `20261129103137`) + bounties work-queue | ad completions / bounty work | module processors | lease-based | none | none | `AdRewards:`, `Bounties:` stores |
 
 Contrast rail: the platform `OutboxDispatcher` (`API:/Core/Eventing/OutboxDispatcher.cs`) provides 5-attempt/≤900s backoff, `DeadLetteredAtUtc`, tombstones and replay — **Economy uses none of it** (sharedkernel N5). The #1092 T1.1 merge is the tracked path to converge.
 

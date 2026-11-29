@@ -66,9 +66,10 @@ sharedkernel audit; "KNOWN" = already ratcheted or tracked elsewhere (cited).
 ### N5 — Economy hand-rolls five outboxes (plus a sixth in Learning.Assessments)
 
 - `economy_marketplace_outbox`, `economy_payout_dispatch_outbox`,
-  `economy_admin_withdrawal_dispatch_outbox`, `economy_ad_reward_pending_claims`,
-  `economy_bounties` work-queue, and `Learning.Assessments` academic outbox — cites in
-  `03-outbox-core.md` §2.
+  `economy_admin_withdrawal_dispatch_outbox`, the AdRewards deferred completions
+  (`economy_ad_reward_completions` — their claim table was folded into them by migration
+  `20261129103137`), `economy_bounties` work queue, and `Learning.Assessments` academic
+  outbox — cites in `03-outbox-core.md` §2.
 - Each reimplements claim/lease mechanics but **none** inherits the shared 5-attempt/≤900 s
   backoff, dead-letter bookkeeping, delivery tombstones, or the `ReplayOutboxEventCommand`
   replay surface. Queue depth is invisible to the `gameguild.integration` status/replay views
