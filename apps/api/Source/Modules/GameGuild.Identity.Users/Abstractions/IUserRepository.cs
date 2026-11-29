@@ -196,7 +196,7 @@ public interface IUserRepository
     /// <param name="email">Email address</param>
     /// <param name="cancellationToken">Cancellation token</param>
     /// <returns>True if any account, active or deleted, holds the address</returns>
-    Task<bool> IsEmailReservedAsync(string email, CancellationToken cancellationToken = default);
+    Task<bool> IsEmailReservedAsync(string email, CancellationToken cancellationToken);
 
     /// <summary>
     ///     Checks if a user with the given username exists

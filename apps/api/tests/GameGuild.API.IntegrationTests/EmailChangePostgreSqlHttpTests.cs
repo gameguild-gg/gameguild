@@ -238,7 +238,7 @@ public sealed class EmailChangePostgreSqlHttpTests(ApiPostgreSqlFixture fixture)
         using var client = await ClientAsync(factory, account);
         using var sent = await client.PostAsJsonAsync(RequestEndpoint, new { newEmail = FreshAddress(), currentPassword = Password });
         var code = await MailedCodeAsync(factory, account.UserId);
-        var newPassword = "aA7!" + Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
+        var newPassword = SyntheticPassword();
         using var changed = await client.PostAsJsonAsync("/v1/auth/password:change", new
         {
             currentPassword = Password, newPassword, confirmPassword = newPassword, revokeOtherSessions = false
