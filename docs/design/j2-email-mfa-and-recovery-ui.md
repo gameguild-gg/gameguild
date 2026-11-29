@@ -1,6 +1,6 @@
 # J2 — Email-MFA Settings + MFA Account Recovery UI: Design Proposal
 
-Status: **Parts A, B and C implemented** — email-MFA settings, the first recovery set, email codes at sign-in, and the lost-second-factor recovery journey. **Part D's API leg is implemented** — the emailed step-up code (§D.1, items 2–4) — and the economy console's step-up box offers it (the first part of item 5). **The email-change API leg is implemented** (§D.3): a code to the new address, a notice to the old one, nothing committed until the code is confirmed. The shared gate for the settings consumers (§D.2) and the email-change card are pending. Re-audited against `develop` (`70e5e9944d`) before the first phase was built — see "Delivery status" at the end: GAP-1 and GAP-2 had already landed, and one contract could not be called as designed.
+Status: **Parts A, B and C implemented** — email-MFA settings, the first recovery set, email codes at sign-in, and the lost-second-factor recovery journey. **Part D's API leg is implemented** — the emailed step-up code (§D.1, items 2–4) — and the economy console's step-up box offers it (the first part of item 5). **The email-change leg is implemented, API and card** (§D.3): a code to the new address, a notice to the old one, nothing committed until the code is confirmed. The shared gate for the settings consumers (§D.2) is pending. Re-audited against `develop` (`70e5e9944d`) before the first phase was built — see "Delivery status" at the end: GAP-1 and GAP-2 had already landed, and one contract could not be called as designed.
 Issue: #1298 item J2. Implementation tracker for the email-code repurpose: [#1380](https://github.com/gameguild-gg/gameguild/issues/1380)
 (owner decision on #1236 — email-code retired as a sign-in method by PR #1379, repurposed as
 the step-up channel; this design absorbs that decision as its Part D). Companions:
@@ -382,6 +382,19 @@ and one point departs from it on purpose:
 - *Not covered:* an account without a password cannot change its email yet, because the
   password is the only proof this leg takes. Whether a step-up receipt should also be
   accepted is the open question of §D.1 item 5. The email-MFA address does not follow.
+
+**As built — the card (implemented).** An **EmailCard** on the account settings page,
+ahead of the password card: the current address, then the new address and the current
+password, then the code.
+
+- The resend button waits for the number of seconds the API names, after a send and
+  after a refusal alike, so the user never meets the throttle by clicking early.
+- The API's reason is shown as written when it gives one. It never names another account.
+- After a confirmed change the card writes the new address into the session through
+  `useSession().update()`, so the page shows it without a sign-in. Access tokens issued
+  before the change keep the previous address in their claim until they are refreshed.
+- It does not compose a shared `<EmailCodeVerifyPanel>`. That extraction belongs with
+  the step-up gate (§D.2); the card is self-contained until then.
 
 ```mermaid
 sequenceDiagram
