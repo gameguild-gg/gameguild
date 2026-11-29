@@ -23,6 +23,9 @@ vi.mock('next/navigation', () => ({
 }));
 
 describe('CourseCheckoutButton', () => {
+  const paidProduct = { id: 'product-1', name: 'Course access', price: 49, currency: 'USD' };
+  const freeProduct = { id: 'free-product', name: 'Free access', price: 0, currency: 'USD' };
+
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.completeCourseCheckout.mockResolvedValue({
@@ -32,61 +35,86 @@ describe('CourseCheckoutButton', () => {
     });
   });
 
-  it('opens checkout, completes payment, and navigates to classroom access', async () => {
+  it('sends a priced course to the marketplace checkout and takes no payment itself', async () => {
     const user = userEvent.setup();
 
-    render(
-      <CourseCheckoutButton
-        courseSlug="paid-course"
-        products={[
-          {
-            id: 'product-1',
-            name: 'Course access',
-            price: 49,
-            currency: 'USD',
-          },
-        ]}
-      />,
-    );
+    render(<CourseCheckoutButton courseSlug="paid-course" products={[paidProduct]} />);
 
-    await user.click(screen.getByRole('button', { name: /enroll for \$49/i }));
-    expect(screen.getByRole('dialog', { name: /complete enrollment/i })).toBeInTheDocument();
-    expect(screen.getByText(/total due today/i)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /buy for \$49/i }));
+    expect(screen.getByRole('dialog', { name: /get this course/i })).toBeInTheDocument();
+    expect(screen.getByText(/payment happens in the marketplace checkout/i)).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /confirm and enter classroom/i }));
+    await user.click(screen.getByRole('button', { name: /continue to checkout/i }));
+
+    expect(mocks.completeCourseCheckout).not.toHaveBeenCalled();
+    expect(mocks.push).toHaveBeenCalledWith('/marketplace/product-1');
+  });
+
+  it('opens the classroom for a priced course once the learner has purchased it', async () => {
+    const user = userEvent.setup();
+
+    render(<CourseCheckoutButton courseSlug="paid-course" products={[paidProduct]} />);
+
+    await user.click(screen.getByRole('button', { name: /buy for \$49/i }));
+    await user.click(screen.getByRole('button', { name: /i already purchased this/i }));
 
     expect(mocks.completeCourseCheckout).toHaveBeenCalledWith('paid-course', 'product-1');
     expect(mocks.refresh).not.toHaveBeenCalled();
     expect(mocks.push).toHaveBeenCalledWith('/learn/courses/paid-course/content');
   });
 
-  it('allows selecting a different product before checkout', async () => {
+  it('asks a learner without a completed purchase to try again, and keeps the checkout in reach', async () => {
+    const user = userEvent.setup();
+    mocks.completeCourseCheckout.mockResolvedValue({
+      success: false,
+      status: 'paymentRequired',
+      message:
+        'No completed purchase was found for this course yet. If you have just paid, wait a moment and try again.',
+    });
+
+    render(<CourseCheckoutButton courseSlug="paid-course" products={[paidProduct]} />);
+
+    await user.click(screen.getByRole('button', { name: /buy for \$49/i }));
+    await user.click(screen.getByRole('button', { name: /i already purchased this/i }));
+
+    expect(screen.getByText(/no completed purchase found/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/no completed purchase was found for this course yet\. if you have just paid/i),
+    ).toBeInTheDocument();
+    expect(mocks.push).not.toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: /continue to checkout/i })).toBeInTheDocument();
+  });
+
+  it('enrolls a free course on the spot', async () => {
+    const user = userEvent.setup();
+
+    render(<CourseCheckoutButton courseSlug="free-course" products={[freeProduct]} />);
+
+    await user.click(screen.getByRole('button', { name: /enroll for free/i }));
+    expect(screen.getByRole('dialog', { name: /complete enrollment/i })).toBeInTheDocument();
+    expect(screen.getByText(/this course is free\. your classroom opens as soon as you confirm/i)).toBeInTheDocument();
+
+    await user.click(screen.getByRole('button', { name: /enroll and enter classroom/i }));
+
+    expect(mocks.completeCourseCheckout).toHaveBeenCalledWith('free-course', 'free-product');
+    expect(mocks.push).toHaveBeenCalledWith('/learn/courses/paid-course/content');
+  });
+
+  it('lets a learner pick a product before the checkout', async () => {
     const user = userEvent.setup();
 
     render(
       <CourseCheckoutButton
         courseSlug="bundle-course"
-        products={[
-          {
-            id: 'course-product',
-            name: 'Course only',
-            price: 49,
-            currency: 'USD',
-          },
-          {
-            id: 'bundle-product',
-            name: 'Program bundle',
-            price: 149,
-            currency: 'USD',
-          },
-        ]}
+        products={[paidProduct, { id: 'bundle-product', name: 'Program bundle', price: 149, currency: 'USD' }]}
       />,
     );
 
-    await user.click(screen.getByRole('button', { name: /enroll for \$49/i }));
+    await user.click(screen.getByRole('button', { name: /buy for \$49/i }));
     await user.click(screen.getByText(/program bundle/i));
-    await user.click(screen.getByRole('button', { name: /confirm and enter classroom/i }));
+    await user.click(screen.getByRole('button', { name: /continue to checkout/i }));
 
-    expect(mocks.completeCourseCheckout).toHaveBeenCalledWith('bundle-course', 'bundle-product');
+    expect(mocks.completeCourseCheckout).not.toHaveBeenCalled();
+    expect(mocks.push).toHaveBeenCalledWith('/marketplace/bundle-product');
   });
 });
