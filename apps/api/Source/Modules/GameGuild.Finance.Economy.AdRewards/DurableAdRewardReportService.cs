@@ -88,7 +88,32 @@ public sealed class DurableAdRewardReportService : IDurableAdRewardReportService
                 "Provider report references sessions outside its tenant or network.");
             }
 
+            var attributions = await _db.Set<AdRewardAttributionRow>()
+                .AsNoTracking()
+                .Where(item => item.TenantId == request.TenantId &&
+                               item.Network == report.Network &&
+                               item.ProviderBatchId == report.BatchId &&
+                               sessionIds.Contains(item.SessionId))
+                .ToArrayAsync(cancellationToken);
+        var estimated = Sum(attributions.Select(item => item.EstimatedRevenueUsdNanos));
+        var historicalReward = Sum(attributions.Select(item => item.RewardSoftUnits));
+        var previousActual = previous?.ActualRevenueUsdNanos ?? 0;
+        var reconciliation = new AdRewardReconciliation(
+            report.Network,
+            report.ReportId,
+            report.Version,
+            report.BatchId,
+            estimated,
+            previousActual,
+            report.ActualRevenueUsdNanos,
+            checked(report.ActualRevenueUsdNanos - previousActual),
+            checked(report.ActualRevenueUsdNanos - estimated),
+            historicalReward,
+            request.ReceivedAt);
+
             var reportId = Guid.NewGuid();
+        // #1092 Tier 3: the reconciliation is written into the report. It was always one
+        // per report, in this same transaction, so it has no table of its own.
         var row = new AdProviderReportRow
         {
             Id = reportId,
@@ -107,71 +132,31 @@ public sealed class DurableAdRewardReportService : IDurableAdRewardReportService
             PayloadHash = payloadHash,
             SignatureVerified = true,
             ReceivedAt = request.ReceivedAt,
-            ProcessedAt = request.ReceivedAt
-        };
-        _db.Set<AdProviderReportRow>().Add(row);
-
-        var attributions = await _db.Set<AdRewardAttributionRow>()
-            .AsNoTracking()
-            .Where(item => item.TenantId == request.TenantId &&
-                           item.Network == report.Network &&
-                           item.ProviderBatchId == report.BatchId &&
-                           sessionIds.Contains(item.SessionId))
-            .ToArrayAsync(cancellationToken);
-        var estimated = Sum(attributions.Select(item => item.EstimatedRevenueUsdNanos));
-        var historicalReward = Sum(attributions.Select(item => item.RewardSoftUnits));
-        var previousActual = previous?.ActualRevenueUsdNanos ?? 0;
-        var reconciliation = new AdRewardReconciliation(
-            report.Network,
-            report.ReportId,
-            report.Version,
-            report.BatchId,
-            estimated,
-            previousActual,
-            report.ActualRevenueUsdNanos,
-            checked(report.ActualRevenueUsdNanos - previousActual),
-            checked(report.ActualRevenueUsdNanos - estimated),
-            historicalReward,
-            request.ReceivedAt);
-        _db.Set<AdRewardReconciliationRow>().Add(new AdRewardReconciliationRow
-        {
-            Id = Guid.NewGuid(),
-            TenantId = request.TenantId,
-            ProviderReportId = reportId,
-            Network = reconciliation.Network,
-            ReportId = reconciliation.ReportId,
-            Version = reconciliation.Version,
-            BatchId = reconciliation.BatchId,
+            ProcessedAt = request.ReceivedAt,
             EstimatedRevenueUsdNanos = reconciliation.EstimatedRevenueUsdNanos,
             PreviousActualRevenueUsdNanos = reconciliation.PreviousActualRevenueUsdNanos,
-            ActualRevenueUsdNanos = reconciliation.ActualRevenueUsdNanos,
             ActualDeltaUsdNanos = reconciliation.ActualDeltaUsdNanos,
             VarianceUsdNanos = reconciliation.VarianceUsdNanos,
             HistoricalRewardSoftUnits = reconciliation.HistoricalRewardSoftUnits,
             ReconciledAt = reconciliation.ReconciledAt
-        });
+        };
+        _db.Set<AdProviderReportRow>().Add(row);
 
         var pendingIds = sessions
             .Where(session => session.State == DurableAdRewardSessionState.Deferred)
             .Select(session => session.Id)
             .ToArray();
+        // #1092 Tier 3: the pending claim is the deferred completion itself — a completion
+        // is a claim when it carries CompletionRequestHash, the test the deferred
+        // confirmation and the console make, and pending while no report confirmed it.
+        // The report no longer records a batch claim per session either: each claim was
+        // exactly the report's own batch, its own instant and a session of its verified list.
         var pendingClaims = pendingIds.Length == 0
             ? []
-            : await _db.Set<AdRewardPendingClaimRow>()
-                .Where(claim => pendingIds.Contains(claim.SessionId) && claim.ProviderReportId == null)
+            : await _db.Set<AdRewardCompletionRow>()
+                .Where(claim => pendingIds.Contains(claim.SessionId) &&
+                                claim.CompletionRequestHash != null && claim.ProviderReportId == null)
                 .ToArrayAsync(cancellationToken);
-        foreach (var session in sessions)
-        {
-            _db.Set<AdRewardProviderBatchClaimRow>().Add(new AdRewardProviderBatchClaimRow
-            {
-                Id = Guid.NewGuid(),
-                TenantId = request.TenantId,
-                ProviderReportId = reportId,
-                SessionId = session.Id,
-                BatchId = report.BatchId,
-                ClaimedAt = request.ReceivedAt
-            });
-        }
         foreach (var pending in pendingClaims)
         {
             pending.ProviderReportId = reportId;
@@ -206,10 +191,8 @@ public sealed class DurableAdRewardReportService : IDurableAdRewardReportService
         bool duplicate,
         CancellationToken cancellationToken)
     {
-        var reconciliation = await _db.Set<AdRewardReconciliationRow>()
-            .AsNoTracking()
-            .SingleAsync(item => item.ProviderReportId == row.Id, cancellationToken);
-        var verifiedPending = await _db.Set<AdRewardPendingClaimRow>()
+        // #1092 Tier 3: the reconciliation is read off the report it belongs to.
+        var verifiedPending = await _db.Set<AdRewardCompletionRow>()
             .AsNoTracking()
             .Where(item => item.ProviderReportId == row.Id)
             .Select(item => item.SessionId)
@@ -217,20 +200,25 @@ public sealed class DurableAdRewardReportService : IDurableAdRewardReportService
         return new DurableAdProviderReportImportResult(
             row.Id,
             duplicate,
-            new AdRewardReconciliation(
-                reconciliation.Network,
-                reconciliation.ReportId,
-                reconciliation.Version,
-                reconciliation.BatchId,
-                reconciliation.EstimatedRevenueUsdNanos,
-                reconciliation.PreviousActualRevenueUsdNanos,
-                reconciliation.ActualRevenueUsdNanos,
-                reconciliation.ActualDeltaUsdNanos,
-                reconciliation.VarianceUsdNanos,
-                reconciliation.HistoricalRewardSoftUnits,
-                reconciliation.ReconciledAt),
+            ToReconciliation(row),
             Array.AsReadOnly(verifiedPending));
     }
+
+    private static AdRewardReconciliation ToReconciliation(AdProviderReportRow row) =>
+        row.ReconciledAt is { } reconciledAt
+            ? new AdRewardReconciliation(
+                row.Network,
+                row.ReportId,
+                row.Version,
+                row.BatchId,
+                row.EstimatedRevenueUsdNanos!.Value,
+                row.PreviousActualRevenueUsdNanos!.Value,
+                row.ActualRevenueUsdNanos,
+                row.ActualDeltaUsdNanos!.Value,
+                row.VarianceUsdNanos!.Value,
+                row.HistoricalRewardSoftUnits!.Value,
+                reconciledAt)
+            : throw new InvalidOperationException("Provider report has no reconciliation.");
 
     private static void Validate(ImportDurableAdProviderReportRequest request)
     {

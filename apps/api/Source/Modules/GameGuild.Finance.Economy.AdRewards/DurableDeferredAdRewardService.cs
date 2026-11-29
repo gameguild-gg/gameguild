@@ -73,33 +73,34 @@ public sealed class DurableDeferredAdRewardService : IDurableDeferredAdRewardSer
                 "The actor context does not own the deferred ad reward session.");
             }
 
-            var pending = await _db.Set<AdRewardPendingClaimRow>()
-            .SingleOrDefaultAsync(row => row.SessionId == request.SessionId, cancellationToken)
+            // #1092 Tier 3: the claim is the completion's. A completion carries one when
+            // it was deferred to a provider report.
+            var completion = await _db.Set<AdRewardCompletionRow>()
+            .SingleOrDefaultAsync(
+                row => row.SessionId == request.SessionId && row.CompletionRequestHash != null, cancellationToken)
             ?? throw new AdRewardReplayException("Deferred ad reward claim was not found.");
-        var completion = await _db.Set<AdRewardCompletionRow>()
-            .SingleAsync(row => row.SessionId == request.SessionId, cancellationToken);
 
-        if (pending.ConfirmationIdempotencyKeyHash is not null)
+        if (completion.ConfirmationIdempotencyKeyHash is not null)
         {
-            if (pending.ConfirmationIdempotencyKeyHash != idempotencyHash ||
-                pending.ConfirmationRequestHash != requestHash)
+            if (completion.ConfirmationIdempotencyKeyHash != idempotencyHash ||
+                completion.ConfirmationRequestHash != requestHash)
                 {
                     throw new AdRewardIdempotencyConflictException(
-                    "The deferred confirmation idempotency key is bound to different inputs.");
+                        "The deferred confirmation idempotency key is bound to different inputs.");
                 }
 
                 return Map(completion, true);
         }
         if (session.State != DurableAdRewardSessionState.Verified ||
-            pending.ProviderReportId is null || pending.ConfirmedAt is null)
+            completion.ProviderReportId is null || completion.ConfirmedAt is null)
             {
                 throw new AdRewardReplayException(
-                "Deferred ad reward claim has no verified provider report.");
+                    "Deferred ad reward claim has no verified provider report.");
             }
 
             var report = await _db.Set<AdProviderReportRow>()
             .AsNoTracking()
-            .SingleAsync(row => row.Id == pending.ProviderReportId.Value, cancellationToken);
+            .SingleAsync(row => row.Id == completion.ProviderReportId.Value, cancellationToken);
         var policy = await _policies.GetVersionAsync(
             request.TenantId, session.Network, new PolicyVersion(session.PolicyVersion), cancellationToken);
         if (policy.Policy.IssuanceMode != AdRewardIssuanceMode.DeferredReport ||
@@ -121,8 +122,8 @@ public sealed class DurableDeferredAdRewardService : IDurableDeferredAdRewardSer
         var quote = AdRewardRationalAccumulator.Calculate(
             new WalletId(session.WalletId), request.IdempotencyKey, policy.Policy, 1, previousRemainder);
         UpsertAccumulator(accumulator, session, quote, request.ConfirmedAt);
-        pending.ConfirmationIdempotencyKeyHash = idempotencyHash;
-        pending.ConfirmationRequestHash = requestHash;
+        completion.ConfirmationIdempotencyKeyHash = idempotencyHash;
+        completion.ConfirmationRequestHash = requestHash;
 
         if (quote.RewardSoftUnits == 0)
         {
@@ -136,7 +137,8 @@ public sealed class DurableDeferredAdRewardService : IDurableDeferredAdRewardSer
 
         await EnsureAndRecordCapsAsync(
             session, policy, quote.RewardSoftUnits, request.ConfirmedAt, cancellationToken);
-        var sourceStampId = new SourceStampId(pending.SourceStampId);
+        // Reserved at deferral and the same deterministic id; recomputed rather than read.
+        var sourceStampId = new SourceStampId(DeterministicId(session.Id, "source"));
         var postingId = new PostingId(DeterministicId(session.Id, "posting"));
         var outputLotId = new CreditLotId(DeterministicId(session.Id, "lot"));
         var receipt = await _capabilities.AuthorizeAndConsumeAsync(
