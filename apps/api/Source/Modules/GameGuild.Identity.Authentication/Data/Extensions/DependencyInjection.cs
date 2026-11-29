@@ -323,6 +323,10 @@ public static class DataDependencyInjection
         services.AddScoped<IStepUpEmailCodeStore, DistributedStepUpEmailCodeStore>();
         services.AddScoped<IStepUpChallengeLock, PostgreSqlStepUpChallengeLock>();
         services.AddScoped<IStepUpEmailCodeService, StepUpEmailCodeService>();
+        // #1380, part D.3: the sign-in email change — one pending change per account in
+        // the distributed cache, confirmed with a code sent to the new address.
+        services.AddScoped<IEmailChangeStore, DistributedEmailChangeStore>();
+        services.AddScoped<IEmailChangeService, EmailChangeService>();
         services.AddScoped<IStepUpReceiptService, StepUpReceiptService>();
         services.AddScoped<IStepUpRequirementService, StepUpRequirementService>();
         services.AddHostedService<StepUpChallengeCleanupBackgroundService>();

@@ -5,24 +5,34 @@ using Microsoft.EntityFrameworkCore;
 namespace GameGuild.Identity.Authentication;
 
 /// <summary>
-///     Holds requests for one step-up challenge in turn, across every node.
+///     Holds requests in turn, across every node, for a one-time code whose issue step
+///     is a check-then-set on the distributed cache.
 /// </summary>
 public interface IStepUpChallengeLock
 {
     /// <summary>
     ///     Runs <paramref name="criticalSection"/> while the email-code lock for the
-    ///     challenge is held. A concurrent caller for the same challenge waits here
-    ///     until the section has finished, whichever node ran it.
+    ///     step-up challenge is held. A concurrent caller for the same challenge waits
+    ///     here until the section has finished, whichever node ran it.
     /// </summary>
     Task<T> RunWithEmailCodeLockAsync<T>(
         Guid challengeId,
         Func<CancellationToken, Task<T>> criticalSection,
         CancellationToken cancellationToken);
+
+    /// <summary>
+    ///     Runs <paramref name="criticalSection"/> while the pending email-change lock
+    ///     for the user is held. One request at a time per account.
+    /// </summary>
+    Task<T> RunWithEmailChangeLockAsync<T>(
+        Guid userId,
+        Func<CancellationToken, Task<T>> criticalSection,
+        CancellationToken cancellationToken);
 }
 
 /// <summary>
-///     <see cref="IStepUpChallengeLock"/> over a PostgreSQL transaction-level advisory
-///     lock, the way <see cref="KeyRotationService"/> fences signing-key rotation.
+///     <see cref="IStepUpChallengeLock"/> over PostgreSQL transaction-level advisory
+///     locks, the way <see cref="KeyRotationService"/> fences signing-key rotation.
 ///     <para>
 ///         Issuing a code is a check-then-set on the distributed cache — read the
 ///         resend throttle, write the code, write the throttle — and the cache offers
@@ -40,11 +50,25 @@ public interface IStepUpChallengeLock
 /// </summary>
 public sealed class PostgreSqlStepUpChallengeLock(IApplicationDbContext context) : IStepUpChallengeLock
 {
-    private const string LockNamespace = "step-up:email-code:";
+    private const string EmailCodeLockNamespace = "step-up:email-code:";
+    private const string EmailChangeLockNamespace = "auth:email-change:";
 
     /// <inheritdoc />
-    public async Task<T> RunWithEmailCodeLockAsync<T>(
+    public Task<T> RunWithEmailCodeLockAsync<T>(
         Guid challengeId,
+        Func<CancellationToken, Task<T>> criticalSection,
+        CancellationToken cancellationToken) =>
+        RunAsync(EmailCodeLockNamespace + challengeId.ToString("N"), criticalSection, cancellationToken);
+
+    /// <inheritdoc />
+    public Task<T> RunWithEmailChangeLockAsync<T>(
+        Guid userId,
+        Func<CancellationToken, Task<T>> criticalSection,
+        CancellationToken cancellationToken) =>
+        RunAsync(EmailChangeLockNamespace + userId.ToString("N"), criticalSection, cancellationToken);
+
+    private async Task<T> RunAsync<T>(
+        string key,
         Func<CancellationToken, Task<T>> criticalSection,
         CancellationToken cancellationToken)
     {
@@ -58,13 +82,13 @@ public sealed class PostgreSqlStepUpChallengeLock(IApplicationDbContext context)
 
         if (dbContext.Database.ProviderName != "Npgsql.EntityFrameworkCore.PostgreSQL")
         {
-            throw new InvalidOperationException("Step-up email codes require the shared PostgreSQL context.");
+            throw new InvalidOperationException("Emailed verification codes require the shared PostgreSQL context.");
         }
 
         if (dbContext.Database.CurrentTransaction is not null)
         {
             // The caller owns the transaction, and with it the lock, until it ends.
-            await AcquireLockAsync(dbContext, challengeId, cancellationToken).ConfigureAwait(false);
+            await AcquireLockAsync(dbContext, key, cancellationToken).ConfigureAwait(false);
             return await criticalSection(cancellationToken).ConfigureAwait(false);
         }
 
@@ -75,7 +99,7 @@ public sealed class PostgreSqlStepUpChallengeLock(IApplicationDbContext context)
             // Disposing an uncommitted transaction rolls it back and frees the lock.
             await using var transaction = await dbContext.Database
                 .BeginTransactionAsync(IsolationLevel.ReadCommitted, cancellationToken).ConfigureAwait(false);
-            await AcquireLockAsync(dbContext, challengeId, cancellationToken).ConfigureAwait(false);
+            await AcquireLockAsync(dbContext, key, cancellationToken).ConfigureAwait(false);
 
             if (!hasResult)
             {
@@ -90,9 +114,9 @@ public sealed class PostgreSqlStepUpChallengeLock(IApplicationDbContext context)
         }).ConfigureAwait(false);
     }
 
-    private static Task<int> AcquireLockAsync(DbContext dbContext, Guid challengeId, CancellationToken cancellationToken) =>
+    private static Task<int> AcquireLockAsync(DbContext dbContext, string key, CancellationToken cancellationToken) =>
         dbContext.Database.ExecuteSqlRawAsync(
             "SELECT pg_advisory_xact_lock(hashtextextended({0}, 0))",
-            new object[] { LockNamespace + challengeId.ToString("N") },
+            new object[] { key },
             cancellationToken);
 }

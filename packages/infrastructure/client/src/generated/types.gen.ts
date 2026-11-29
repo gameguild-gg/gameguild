@@ -13326,6 +13326,33 @@ so the caller can stash it in its state cookie) */
   state: string | null;
 }
 
+/** The answer to a confirmed change. */
+export interface IdentityAuthenticationEmailChangeConfirmation {
+  emailMasked?: string | null;
+}
+
+/** Confirms a requested email change with the code that went to the new address. */
+export interface IdentityAuthenticationEmailChangeConfirmInput {
+  code: string;
+}
+
+/** Asks to change the signed-in account's email (#1380, part D.3). A code goes to
+the new address and a notice to the current one. Nothing changes until the code
+is confirmed. */
+export interface IdentityAuthenticationEmailChangeInput {
+  /** The account's current password: the proof that the caller may ask. */
+  currentPassword: string;
+  /** The address the account wants to sign in with from now on. */
+  newEmail: string;
+}
+
+/** The answer to a request for a change: what the account is told about it. */
+export interface IdentityAuthenticationEmailChangeOutput {
+  emailMasked?: string | null;
+  expiresInSeconds?: number;
+  retryAfterSeconds?: number;
+}
+
 /** Data model for Identity Authentication Email Code Request Result. */
 export interface IdentityAuthenticationEmailCodeRequestResult {
   expiresInMinutes?: number;
@@ -29136,6 +29163,10 @@ export let IdentityAuthenticationDiscordLinkAuthorizeInputSchema: z.ZodType<Iden
 export let IdentityAuthenticationDiscordLinkAuthorizeOutputSchema: z.ZodType<IdentityAuthenticationDiscordLinkAuthorizeOutput>;
 export let IdentityAuthenticationDiscordLinkCallbackInputSchema: z.ZodType<IdentityAuthenticationDiscordLinkCallbackInput>;
 export let IdentityAuthenticationDiscordSignInOutputSchema: z.ZodType<IdentityAuthenticationDiscordSignInOutput>;
+export let IdentityAuthenticationEmailChangeConfirmationSchema: z.ZodType<IdentityAuthenticationEmailChangeConfirmation>;
+export let IdentityAuthenticationEmailChangeConfirmInputSchema: z.ZodType<IdentityAuthenticationEmailChangeConfirmInput>;
+export let IdentityAuthenticationEmailChangeInputSchema: z.ZodType<IdentityAuthenticationEmailChangeInput>;
+export let IdentityAuthenticationEmailChangeOutputSchema: z.ZodType<IdentityAuthenticationEmailChangeOutput>;
 export let IdentityAuthenticationEmailCodeRequestResultSchema: z.ZodType<IdentityAuthenticationEmailCodeRequestResult>;
 export let IdentityAuthenticationEmailMfaChallengeInputSchema: z.ZodType<IdentityAuthenticationEmailMfaChallengeInput>;
 export let IdentityAuthenticationEmailMfaSetupOutputSchema: z.ZodType<IdentityAuthenticationEmailMfaSetupOutput>;
@@ -42817,6 +42848,31 @@ IdentityAuthenticationDiscordLinkCallbackInputSchema = z.object({
 IdentityAuthenticationDiscordSignInOutputSchema = z.object({
   authUrl: z.string().nullable(),
   state: z.string().nullable(),
+});
+
+/** Zod schema for IdentityAuthenticationEmailChangeConfirmation. The answer to a confirmed change. */
+IdentityAuthenticationEmailChangeConfirmationSchema = z.object({
+  emailMasked: z.string().nullable().optional(),
+});
+
+/** Zod schema for IdentityAuthenticationEmailChangeConfirmInput. Confirms a requested email change with the code that went to the new address. */
+IdentityAuthenticationEmailChangeConfirmInputSchema = z.object({
+  code: z.string().min(1).max(64),
+});
+
+/** Zod schema for IdentityAuthenticationEmailChangeInput. Asks to change the signed-in account's email (#1380, part D.3). A code goes to
+the new address and a notice to the current one. Nothing changes until the code
+is confirmed. */
+IdentityAuthenticationEmailChangeInputSchema = z.object({
+  currentPassword: z.string().min(1),
+  newEmail: z.string().email().min(1).max(255),
+});
+
+/** Zod schema for IdentityAuthenticationEmailChangeOutput. The answer to a request for a change: what the account is told about it. */
+IdentityAuthenticationEmailChangeOutputSchema = z.object({
+  emailMasked: z.string().nullable().optional(),
+  expiresInSeconds: z.number().int().optional(),
+  retryAfterSeconds: z.number().int().optional(),
 });
 
 /** Zod schema for IdentityAuthenticationEmailCodeRequestResult. Data model for Identity Authentication Email Code Request Result. */

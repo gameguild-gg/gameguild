@@ -278,6 +278,20 @@ public class User : EntityBase, IUser
         Touch();
     }
 
+    /// <summary>
+    ///     Replace the sign-in address with one the account has just proven it controls:
+    ///     the confirmation code was sent to that address. It is stored in lower case, like
+    ///     every address an account is created with, and counts as verified, because
+    ///     receiving the code is the proof.
+    /// </summary>
+    public void ChangeEmail(string email)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(email);
+
+        Email = email.Trim().ToLowerInvariant();
+        VerifyEmail();
+    }
+
     // ========================
     // STATUS METHODS
     // ========================

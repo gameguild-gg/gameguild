@@ -130,6 +130,8 @@ exercised, but not through its generated method (finding F3).
 | POST | `/v1/auth/orchestrated/{flowId}:process-step` | `postAuthOrchestratedProcessStep` | — |
 | POST | `/v1/auth/orchestrated:initiate` | `postAuthOrchestratedInitiate` | — |
 | POST | `/v1/auth/password:change` | `postAuthPasswordChange` | `lib/auth/password-change-action.ts`; SDK helper migrated (F3) |
+| POST | `/v1/auth/email:change` | `postAuthEmailChange` | `lib/auth/email-change-action.ts` — the email card on the settings account page (#1380, part D.3) |
+| POST | `/v1/auth/email:change:confirm` | `postAuthEmailChangeConfirm` | `lib/auth/email-change-action.ts` — the email card on the settings account page (#1380, part D.3) |
 | POST | `/v1/auth/password:reset` | `postAuthPasswordReset` | SDK reset migrated (F3); counts remain historical |
 | POST | `/v1/auth/password:reset-request` | `postAuthPasswordResetRequest` | SDK request migrated (F3); counts remain historical |
 | POST | `/v1/auth/polymorphic` | `postAuthPolymorphic` | — |

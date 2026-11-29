@@ -85,6 +85,20 @@ public class UserRepository(IApplicationDbContext context) : IUserRepository
         {
             await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
+        catch (DbUpdateException exception) when (IsEmailConflict(exception))
+        {
+            // Two writers reached the same sign-in address. The rows keep their versions,
+            // and the caller is told the address is taken instead of seeing a server fault.
+            if (versions is not null)
+            {
+                foreach (var (entity, version) in versions)
+                {
+                    entity.Version = version;
+                }
+            }
+
+            throw new UserAlreadyExistsException("That email address is already in use.", exception);
+        }
         catch (DbUpdateException exception) when (IsUsernameConflict(exception))
         {
             if (versions is not null)
@@ -179,6 +193,13 @@ public class UserRepository(IApplicationDbContext context) : IUserRepository
             ConstraintName: "IX_Users_Username"
         };
 
+    private static bool IsEmailConflict(DbUpdateException exception) =>
+        exception.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: "IX_Users_Email"
+        };
+
     private static RequestValidationException UsernameUnavailable() =>
         new([new ValidationError(nameof(User.Username), "Username is already in use. Choose a different username.")]);
 
@@ -260,6 +281,13 @@ public class UserRepository(IApplicationDbContext context) : IUserRepository
     public async Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken = default)
     {
         return await context.Set<User>().AnyAsync(u => u.Email == email && u.DeletedAt == null, cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task<bool> IsEmailReservedAsync(string email, CancellationToken cancellationToken)
+    {
+        // The email's unique index is unfiltered: a deleted account keeps its address,
+        // so this is the question to ask before writing an address, not the one above.
+        return await context.Set<User>().AnyAsync(u => u.Email == email, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task PurgeAsync(User user, CancellationToken cancellationToken = default)
