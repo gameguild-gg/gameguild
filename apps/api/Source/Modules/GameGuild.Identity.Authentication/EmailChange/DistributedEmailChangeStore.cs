@@ -9,6 +9,12 @@ namespace GameGuild.Identity.Authentication;
 ///     The pending sign-in email changes (#1380, part D.3): one per account, kept where
 ///     every node sees the same pending change and the same resend throttle. Only the
 ///     SHA-256 digest of the code and a digest of the password hash are ever stored.
+///     <para>
+///         Each operation is a read followed by a write, and the cache offers no
+///         compare-and-swap. The store is safe only while the caller holds the account's
+///         lock (<see cref="IStepUpChallengeLock.RunWithEmailChangeLockAsync{T}"/>), which
+///         keeps two requests for one account from interleaving.
+///     </para>
 /// </summary>
 public interface IEmailChangeStore
 {
@@ -21,7 +27,7 @@ public interface IEmailChangeStore
         string newEmail,
         string passwordStamp,
         DateTimeOffset now,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 
     /// <summary>
     ///     Consumes the pending change when the code matches, is still live and the
@@ -33,7 +39,7 @@ public interface IEmailChangeStore
         string code,
         string passwordStamp,
         DateTimeOffset now,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 
     /// <summary>
     ///     Forgets the pending change, keeping the resend throttle, when its email
@@ -59,7 +65,7 @@ public sealed class DistributedEmailChangeStore(IDistributedCache cache) : IEmai
     public static readonly TimeSpan ResendThrottleWindow = TimeSpan.FromSeconds(60);
 
     /// <summary>Wrong-code attempts tolerated before the pending change is dropped.</summary>
-    public const int MaxVerificationAttempts = 5;
+    public static int MaxVerificationAttempts => 5;
 
     // Cache eviction is only a safety net; the logical life of an entry is enforced
     // against the clock the caller supplies.
@@ -77,7 +83,7 @@ public sealed class DistributedEmailChangeStore(IDistributedCache cache) : IEmai
         string newEmail,
         string passwordStamp,
         DateTimeOffset now,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var throttleKey = ThrottleKey(userId);
         var throttle = await ReadAsync<ThrottleEntry>(throttleKey, cancellationToken).ConfigureAwait(false);
@@ -114,7 +120,7 @@ public sealed class DistributedEmailChangeStore(IDistributedCache cache) : IEmai
         string code,
         string passwordStamp,
         DateTimeOffset now,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         var pendingKey = PendingKey(userId);
         var entry = await ReadAsync<PendingEntry>(pendingKey, cancellationToken).ConfigureAwait(false);

@@ -25,9 +25,12 @@ namespace GameGuild.API.IntegrationTests;
 [Collection(ApiPostgreSqlCollection.Name)]
 public sealed class EmailChangePostgreSqlHttpTests(ApiPostgreSqlFixture fixture)
 {
-    private const string Password = "Email-Change-Pass-1!";
+    // Synthetic secrets are built at run time, like every other suite's.
+    private static readonly string Password = SyntheticPassword();
     private const string RequestEndpoint = "/v1/auth/email:change";
     private const string ConfirmEndpoint = "/v1/auth/email:change:confirm";
+
+    private static string SyntheticPassword() => "aA7!" + Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
 
     [Fact]
     public async Task ARequestSendsTheCodeToTheNewAddress_AndTheNoticeToTheOldOne_AndChangesNothingYet()
@@ -110,7 +113,7 @@ public sealed class EmailChangePostgreSqlHttpTests(ApiPostgreSqlFixture fixture)
         var account = await SeedAsync(factory);
         using var client = await ClientAsync(factory, account);
 
-        using var refused = await client.PostAsJsonAsync(RequestEndpoint, new { newEmail = FreshAddress(), currentPassword = "not-the-password" });
+        using var refused = await client.PostAsJsonAsync(RequestEndpoint, new { newEmail = FreshAddress(), currentPassword = SyntheticPassword() });
 
         Assert.Equal(HttpStatusCode.BadRequest, refused.StatusCode);
         Assert.Equal("Your current password is incorrect.", await DetailOfAsync(refused));
@@ -143,6 +146,50 @@ public sealed class EmailChangePostgreSqlHttpTests(ApiPostgreSqlFixture fixture)
         Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
         Assert.Equal("That email address cannot be used", await TitleOfAsync(refused));
         Assert.Equal(0, await NotificationCountAsync(factory, account.UserId, NotificationType.EmailCode));
+    }
+
+    [Fact]
+    public async Task TheAddressOfADeletedAccount_IsRefusedAtTheRequest_AndNothingIsSent()
+    {
+        // A deleted account keeps its address, because the email index is unfiltered.
+        // The check at the request has to see that, or a code would be sent for an
+        // address that could never be confirmed.
+        using var factory = StepUpEmailCodePostgreSqlHttpTests.CreateFactory(fixture);
+        var deleted = await SeedAsync(factory);
+        await using (var scope = factory.Services.CreateAsyncScope())
+        {
+            var now = DateTime.UtcNow;
+            await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>().Set<User>()
+                .Where(row => row.Id == deleted.UserId)
+                .ExecuteUpdateAsync(setters => setters.SetProperty(row => row.DeletedAt, now));
+        }
+        var account = await SeedAsync(factory);
+        using var client = await ClientAsync(factory, account);
+
+        using var refused = await client.PostAsJsonAsync(RequestEndpoint, new { newEmail = deleted.Email, currentPassword = Password });
+
+        Assert.Equal(HttpStatusCode.Conflict, refused.StatusCode);
+        Assert.Equal(0, await NotificationCountAsync(factory, account.UserId, NotificationType.EmailCode));
+    }
+
+    [Fact]
+    public async Task TwoSimultaneousConfirmationsWithOneCode_CommitTheChangeOnce()
+    {
+        using var factory = StepUpEmailCodePostgreSqlHttpTests.CreateFactory(fixture);
+        var account = await SeedAsync(factory);
+        using var client = await ClientAsync(factory, account);
+        var adopted = FreshAddress();
+        using var sent = await client.PostAsJsonAsync(RequestEndpoint, new { newEmail = adopted, currentPassword = Password });
+        var code = await MailedCodeAsync(factory, account.UserId);
+
+        var confirmations = await Task.WhenAll(
+            client.PostAsJsonAsync(ConfirmEndpoint, new { code }),
+            client.PostAsJsonAsync(ConfirmEndpoint, new { code }));
+
+        Assert.Equal(
+            [HttpStatusCode.OK, HttpStatusCode.BadRequest],
+            confirmations.Select(response => response.StatusCode).OrderBy(status => status).ToArray());
+        Assert.Equal(adopted, await EmailOfAsync(factory, account.UserId));
     }
 
     [Fact]

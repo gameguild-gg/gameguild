@@ -41,10 +41,16 @@ function readField(formData: FormData, name: string) {
 
 type Stage =
   | { kind: 'idle' }
-  /** A code went to the new address and is waiting to be typed. */
-  | { kind: 'confirming'; newEmail: string; emailMasked: string; minutes: number };
+  /** A code went to the new address and is waiting to be typed, until it expires. */
+  | { kind: 'confirming'; newEmail: string; emailMasked: string; minutes: number; codeExpiresAt: number | null };
 
 type Outcome = EmailChangeRequestResult | EmailChangeConfirmResult;
+
+/**
+ * The resend window as one piece of state. Its deadline and its countdown go
+ * together: a number left without its deadline has nothing to tick it down.
+ */
+type ResendWindow = { deadline: number; secondsLeft: number } | null;
 
 /**
  * Email card for the account settings page (#1380, part D.3). Asking for a
@@ -57,11 +63,13 @@ export function EmailCard() {
   const { data: session, update } = useSession();
   const [pending, setPending] = useState(false);
   const [stage, setStage] = useState<Stage>({ kind: 'idle' });
-  const [resendDeadline, setResendDeadline] = useState<number | null>(null);
-  const [resendIn, setResendIn] = useState(0);
+  const [resend, setResend] = useState<ResendWindow>(null);
+  const [codeExpired, setCodeExpired] = useState(false);
 
   const currentEmail = session?.user?.email;
   const confirming = stage.kind === 'confirming';
+  const resendDeadline = resend?.deadline ?? null;
+  const resendIn = resend?.secondsLeft ?? 0;
 
   // Seeded from the API's own number of seconds and measured against a deadline,
   // so a request is never offered before the API will accept one.
@@ -69,7 +77,10 @@ export function EmailCard() {
     if (resendDeadline === null) {
       return;
     }
-    const tick = () => setResendIn(secondsUntil(resendDeadline, Date.now()));
+    // A functional update, keyed on the window itself: a tick that was already queued
+    // when the window closed finds no window and writes nothing.
+    const tick = () =>
+      setResend((current) => current && { ...current, secondsLeft: secondsUntil(current.deadline, Date.now()) });
     tick();
     const timer = window.setInterval(tick, 1000);
     return () => window.clearInterval(timer);
@@ -79,16 +90,26 @@ export function EmailCard() {
     if (!seconds) {
       return;
     }
-    setResendIn(seconds);
-    setResendDeadline(Date.now() + seconds * 1000);
+    setResend({ secondsLeft: seconds, deadline: Date.now() + seconds * 1000 });
   }
 
   function clearResendWindow() {
-    // The countdown and its deadline go together: a number left without its
-    // deadline has nothing to tick it down.
-    setResendDeadline(null);
-    setResendIn(0);
+    setResend(null);
   }
+
+  // The API says how long the code lives. Once that is over, the step stops offering a
+  // confirmation that cannot succeed, and says why instead of letting the user find out.
+  useEffect(() => {
+    if (stage.kind !== 'confirming' || stage.codeExpiresAt === null) {
+      return;
+    }
+    const expire = () => {
+      setCodeExpired(true);
+      clearResendWindow();
+    };
+    const timer = window.setTimeout(expire, Math.max(0, stage.codeExpiresAt - Date.now()));
+    return () => window.clearTimeout(timer);
+  }, [stage]);
 
   function failureMessage(status: EmailChangeActionStatus, message: string | undefined) {
     if (message) {
@@ -152,6 +173,7 @@ export function EmailCard() {
       form.reset();
       setStage({ kind: 'idle' });
       clearResendWindow();
+      setCodeExpired(false);
       if (session?.user && confirming) {
         await update({ user: { ...session.user, email: stage.newEmail, emailVerified: true } });
       }
@@ -159,12 +181,16 @@ export function EmailCard() {
     }
 
     if (result.success) {
+      const seconds = 'expiresInSeconds' in result ? result.expiresInSeconds : undefined;
       setStage({
         kind: 'confirming',
         newEmail,
         emailMasked: result.emailMasked ?? '',
-        minutes: minutesLive('expiresInSeconds' in result ? result.expiresInSeconds : undefined),
+        minutes: minutesLive(seconds),
+        // Unknown life, no deadline: the API's answer is the only thing left to go by.
+        codeExpiresAt: seconds ? Date.now() + seconds * 1000 : null,
       });
+      setCodeExpired(false);
       openResendWindow(resendWaitOf(result));
       return;
     }
@@ -175,6 +201,7 @@ export function EmailCard() {
     if (confirming && (result.status === 'inUse' || result.status === 'unauthorized')) {
       form.reset();
       setStage({ kind: 'idle' });
+      setCodeExpired(false);
     }
   }
 
@@ -205,6 +232,7 @@ export function EmailCard() {
   function cancel() {
     setStage({ kind: 'idle' });
     clearResendWindow();
+    setCodeExpired(false);
   }
 
   return (
@@ -221,7 +249,9 @@ export function EmailCard() {
         ) : null}
         {confirming ? (
           <p className="mb-4 text-sm" data-testid="email-card-sent">
-            {t('sent', { email: stage.emailMasked, minutes: stage.minutes })}
+            {codeExpired
+              ? t('expired', { email: stage.emailMasked })
+              : t('sent', { email: stage.emailMasked, minutes: stage.minutes })}
           </p>
         ) : null}
         <form onSubmit={(event) => void handleSubmit(event)} noValidate>
@@ -257,12 +287,12 @@ export function EmailCard() {
                   inputMode="numeric"
                   autoComplete="one-time-code"
                   required
-                  disabled={pending}
+                  disabled={pending || codeExpired}
                 />
               </div>
             ) : null}
             <div className="flex flex-wrap gap-2">
-              <Button type="submit" disabled={pending || (!confirming && resendIn > 0)}>
+              <Button type="submit" disabled={pending || (!confirming && resendIn > 0) || codeExpired}>
                 {pending ? <Loader2 className="size-4 animate-spin" /> : null}
                 {confirming
                   ? t('confirm')
