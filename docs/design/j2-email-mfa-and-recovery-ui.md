@@ -1,6 +1,6 @@
 # J2 — Email-MFA Settings + MFA Account Recovery UI: Design Proposal
 
-Status: **Parts A, B and C implemented** — email-MFA settings, the first recovery set, email codes at sign-in, and the lost-second-factor recovery journey. **Part D's API leg is implemented** — the emailed step-up code (§D.1, items 2–4); its web gate (item 5) and the email-change leg (§D.2–D.3) are pending. Re-audited against `develop` (`70e5e9944d`) before the first phase was built — see "Delivery status" at the end: GAP-1 and GAP-2 had already landed, and one contract could not be called as designed.
+Status: **Parts A, B and C implemented** — email-MFA settings, the first recovery set, email codes at sign-in, and the lost-second-factor recovery journey. **Part D's API leg is implemented** — the emailed step-up code (§D.1, items 2–4) — and the economy console's step-up box offers it (the first part of item 5); the shared gate for the settings consumers and the email-change leg (§D.2–D.3) are pending. Re-audited against `develop` (`70e5e9944d`) before the first phase was built — see "Delivery status" at the end: GAP-1 and GAP-2 had already landed, and one contract could not be called as designed.
 Issue: #1298 item J2. Implementation tracker for the email-code repurpose: [#1380](https://github.com/gameguild-gg/gameguild/issues/1380)
 (owner decision on #1236 — email-code retired as a sign-in method by PR #1379, repurposed as
 the step-up channel; this design absorbs that decision as its Part D). Companions:
@@ -290,6 +290,16 @@ The existing pipeline gains a fourth factor; nothing about receipts changes:
    credential mutations"), account deletion and wallet operations (the economy console's
    method picker simply gains Email). Whether the receipt **replaces** or **accompanies**
    the current-password proof is an open question (#1349 semantics).
+   **Delivered in part — the economy console.** Its step-up box — the one live step-up
+   consumer — now offers "Email me a code" beside the authenticator input: the request
+   goes to the challenge the console already created, the answer names the masked
+   destination and how long the code lives, and a resend waits for the API's own number
+   of seconds (its `Retry-After` when it refuses, its window when it sends). The factor
+   follows what the user asked for — the code verifies with `Email` once one was
+   requested, with `Totp` otherwise — and the user can fall back to the authenticator. An
+   account without the email factor sees the API's refusal and keeps the authenticator
+   path. **Still pending:** the shared `<StepUpGate>` and its settings consumers, on the
+   owner's answer to the open question above.
 
 #### D.2 The verification UI substrate: repurposed `EmailCodeFlow`
 
