@@ -41,6 +41,10 @@ public sealed class SendStepUpEmailCodeRequestedHandler(
                 tenantId: null,
                 priority: NotificationPriority.High,
                 metadata: metadata,
+                // The dispatch sweep sends to the address named on the row, and falls back
+                // to the account's sign-in address when none is. This code is promised to the
+                // enrolled address, which is not always that one.
+                recipientEmail: notification.Email,
                 cancellationToken: cancellationToken).ConfigureAwait(false);
 
             if (result is null || result.IsFailure)

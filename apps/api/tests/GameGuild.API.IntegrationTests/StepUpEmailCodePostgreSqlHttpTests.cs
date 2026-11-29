@@ -33,8 +33,8 @@ namespace GameGuild.API.IntegrationTests;
 [Collection(ApiPostgreSqlCollection.Name)]
 public sealed class StepUpEmailCodePostgreSqlHttpTests(ApiPostgreSqlFixture fixture)
 {
-    private const string EnrolledAddress = "enrolled@example.test";
-    private const string Challenges = "/v1/auth/step-up/challenges";
+    internal const string EnrolledAddress = "enrolled@example.test";
+    internal const string Challenges = "/v1/auth/step-up/challenges";
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web)
     {
         Converters = { new JsonStringEnumConverter() }
@@ -61,7 +61,10 @@ public sealed class StepUpEmailCodePostgreSqlHttpTests(ApiPostgreSqlFixture fixt
         // The real renderer turns the queued row into the email the provider would send:
         // a code for the change the account asked for — not a sign-in code.
         var email = await RenderQueuedEmailAsync(factory, account.UserId);
-        Assert.Empty(email.ToEmail); // the dispatcher takes the recipient from the protected envelope
+        // The renderer leaves the address empty. The dispatcher fills it with the address
+        // it resolves for the row, and that has to be the enrolled one, not the sign-in one.
+        Assert.Empty(email.ToEmail);
+        Assert.Equal(EnrolledAddress, await AddressTheDispatcherWillSendToAsync(factory, account.UserId));
         Assert.Equal("Confirm your change", email.Subject);
         Assert.Contains(code, email.PlainTextContent);
         Assert.Contains("confirm the change you just asked for", email.PlainTextContent);
@@ -207,7 +210,11 @@ public sealed class StepUpEmailCodePostgreSqlHttpTests(ApiPostgreSqlFixture fixt
         Assert.Empty(withheldBody.AvailableMethods);
     }
 
-    private WebApplicationFactory<Program> CreateFactory() => fixture.CreateFactory(builder => builder.ConfigureTestServices(services =>
+    private WebApplicationFactory<Program> CreateFactory() => CreateFactory(fixture);
+
+    // Actual host DI and PostgreSQL: no factor, handler, store or publisher is replaced,
+    // so the real code handler writes the row a test then reads back.
+    internal static WebApplicationFactory<Program> CreateFactory(ApiPostgreSqlFixture fixture) => fixture.CreateFactory(builder => builder.ConfigureTestServices(services =>
     {
         services.PostConfigure<AuthenticationOptions>(options =>
         {
@@ -220,7 +227,7 @@ public sealed class StepUpEmailCodePostgreSqlHttpTests(ApiPostgreSqlFixture fixt
         services.AddSingleton(provider => provider.GetRequiredService<IOptions<MfaOptions>>().Value);
     }));
 
-    private static async Task<StepUpChallengeResponse> CreateChallengeAsync(HttpClient client)
+    internal static async Task<StepUpChallengeResponse> CreateChallengeAsync(HttpClient client)
     {
         using var response = await client.PostAsJsonAsync(Challenges, new CreateStepUpChallengeRequest(
             "trust-device", "current-session",
@@ -263,7 +270,17 @@ public sealed class StepUpEmailCodePostgreSqlHttpTests(ApiPostgreSqlFixture fixt
         return email;
     }
 
-    private static async Task<HttpClient> ClientAsync(WebApplicationFactory<Program> factory, Account account, Guid? session)
+    // The address the dispatch sweep finally sends to, resolved by the resolver it uses.
+    internal static async Task<string?> AddressTheDispatcherWillSendToAsync(WebApplicationFactory<Program> factory, Guid userId)
+    {
+        await using var scope = factory.Services.CreateAsyncScope();
+        var queued = await scope.ServiceProvider.GetRequiredService<ApplicationDbContext>()
+            .Set<Notification>().AsNoTracking()
+            .SingleAsync(row => row.RecipientId == userId && row.Type == NotificationType.EmailCode);
+        return await scope.ServiceProvider.GetRequiredService<IRecipientEmailResolver>().ResolveAsync(queued);
+    }
+
+    internal static async Task<HttpClient> ClientAsync(WebApplicationFactory<Program> factory, Account account, Guid? session)
     {
         await using var scope = factory.Services.CreateAsyncScope();
         var provider = scope.ServiceProvider;
@@ -280,7 +297,10 @@ public sealed class StepUpEmailCodePostgreSqlHttpTests(ApiPostgreSqlFixture fixt
         return client;
     }
 
-    private static async Task<Account> SeedAsync(WebApplicationFactory<Program> factory, bool enrolled)
+    // The sign-in address is a fresh address every time and the enrolled one is fixed,
+    // so the two always differ: a code meant for the enrolled one can be told apart from
+    // one that went to the sign-in address by mistake.
+    internal static async Task<Account> SeedAsync(WebApplicationFactory<Program> factory, bool enrolled)
     {
         await using var scope = factory.Services.CreateAsyncScope();
         var provider = scope.ServiceProvider;
@@ -315,5 +335,5 @@ public sealed class StepUpEmailCodePostgreSqlHttpTests(ApiPostgreSqlFixture fixt
         return new(user.Id, user.Email, tenant.Id, user.TokenVersion, session.Id);
     }
 
-    private sealed record Account(Guid UserId, string Email, Guid TenantId, int TokenVersion, Guid SessionId);
+    internal sealed record Account(Guid UserId, string Email, Guid TenantId, int TokenVersion, Guid SessionId);
 }
