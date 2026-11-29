@@ -85,6 +85,20 @@ public class UserRepository(IApplicationDbContext context) : IUserRepository
         {
             await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
+        catch (DbUpdateException exception) when (IsEmailConflict(exception))
+        {
+            // Two writers reached the same sign-in address. The rows keep their versions,
+            // and the caller is told the address is taken instead of seeing a server fault.
+            if (versions is not null)
+            {
+                foreach (var (entity, version) in versions)
+                {
+                    entity.Version = version;
+                }
+            }
+
+            throw new UserAlreadyExistsException("That email address is already in use.", exception);
+        }
         catch (DbUpdateException exception) when (IsUsernameConflict(exception))
         {
             if (versions is not null)
@@ -177,6 +191,13 @@ public class UserRepository(IApplicationDbContext context) : IUserRepository
         {
             SqlState: PostgresErrorCodes.UniqueViolation,
             ConstraintName: "IX_Users_Username"
+        };
+
+    private static bool IsEmailConflict(DbUpdateException exception) =>
+        exception.InnerException is PostgresException
+        {
+            SqlState: PostgresErrorCodes.UniqueViolation,
+            ConstraintName: "IX_Users_Email"
         };
 
     private static RequestValidationException UsernameUnavailable() =>

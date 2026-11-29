@@ -81,15 +81,27 @@ public sealed class StepUpEmailCodeServiceTests
     }
 
     // Holds the section and lets it through, the way a lock does when nothing else is
-    // queued, and writes down which challenge it held.
+    // queued, and writes down which key it held.
     private sealed class RecordingLock(List<string> calls) : IStepUpChallengeLock
     {
-        public async Task<T> RunWithEmailCodeLockAsync<T>(
+        public Task<T> RunWithEmailCodeLockAsync<T>(
             Guid challengeId,
+            Func<CancellationToken, Task<T>> criticalSection,
+            CancellationToken cancellationToken) =>
+            HoldAsync("lock " + challengeId.ToString("N"), criticalSection, cancellationToken);
+
+        public Task<T> RunWithEmailChangeLockAsync<T>(
+            Guid userId,
+            Func<CancellationToken, Task<T>> criticalSection,
+            CancellationToken cancellationToken) =>
+            HoldAsync("email-change lock " + userId.ToString("N"), criticalSection, cancellationToken);
+
+        private async Task<T> HoldAsync<T>(
+            string key,
             Func<CancellationToken, Task<T>> criticalSection,
             CancellationToken cancellationToken)
         {
-            calls.Add("lock " + challengeId.ToString("N"));
+            calls.Add(key);
             try
             {
                 return await criticalSection(cancellationToken);

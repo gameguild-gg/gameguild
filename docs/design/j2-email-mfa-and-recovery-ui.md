@@ -1,6 +1,6 @@
 # J2 — Email-MFA Settings + MFA Account Recovery UI: Design Proposal
 
-Status: **Parts A, B and C implemented** — email-MFA settings, the first recovery set, email codes at sign-in, and the lost-second-factor recovery journey. **Part D's API leg is implemented** — the emailed step-up code (§D.1, items 2–4) — and the economy console's step-up box offers it (the first part of item 5); the shared gate for the settings consumers and the email-change leg (§D.2–D.3) are pending. Re-audited against `develop` (`70e5e9944d`) before the first phase was built — see "Delivery status" at the end: GAP-1 and GAP-2 had already landed, and one contract could not be called as designed.
+Status: **Parts A, B and C implemented** — email-MFA settings, the first recovery set, email codes at sign-in, and the lost-second-factor recovery journey. **Part D's API leg is implemented** — the emailed step-up code (§D.1, items 2–4) — and the economy console's step-up box offers it (the first part of item 5). **The email-change API leg is implemented** (§D.3): a code to the new address, a notice to the old one, nothing committed until the code is confirmed. The shared gate for the settings consumers (§D.2) and the email-change card are pending. Re-audited against `develop` (`70e5e9944d`) before the first phase was built — see "Delivery status" at the end: GAP-1 and GAP-2 had already landed, and one contract could not be called as designed.
 Issue: #1298 item J2. Implementation tracker for the email-code repurpose: [#1380](https://github.com/gameguild-gg/gameguild/issues/1380)
 (owner decision on #1236 — email-code retired as a sign-in method by PR #1379, repurposed as
 the step-up channel; this design absorbs that decision as its Part D). Companions:
@@ -351,6 +351,37 @@ Today there is **no** email-change endpoint (GAP-4). Proposal under #1380:
 - UI: an **EmailCard** on account settings (`account/page.tsx`, beside `PasswordCard`)
   composed from the same `<EmailCodeVerifyPanel>`; address input → "send code to new
   address" → typed code → success. Failure states per the standard table below.
+
+**As built — the API leg (implemented).** Three things the proposal left open are settled,
+and one point departs from it on purpose:
+
+- *Which recipient, and why it has to be named.* The code goes to the new address and the
+  notice to the old one because each notification row names its recipient. The dispatch
+  sweep takes the address from the row and falls back to the account's **current sign-in
+  address** when a row names none; it never reads the metadata for it. Both rows are
+  addressed explicitly, and the HTTP tests resolve the recipient with the resolver the
+  sweep uses.
+- *The notice goes once, and says what cancels the request.* A resend to the address
+  already pending is not a new request, so the old mailbox is not told twice. The notice
+  names only the masked new address and says that nothing changes unless the request is
+  confirmed, and that resetting the password cancels it. That last sentence is enforced:
+  the pending change carries a digest of the password hash it was requested with, and a
+  confirmation is refused when the password has changed since.
+- *One pending change per account*, kept in the distributed cache with the step-up code's
+  mechanics (digest only, ten-minute life, five attempts, sixty-second resend window), and
+  issued under a per-account advisory lock so two requests cannot both pass the resend
+  check. An address that belongs to another account is a 409 at the request, and again at
+  the confirmation if it was taken in between; a write that loses the race on the email's
+  unique index is translated to the same 409 instead of a server fault.
+- **Departure from the proposal: the new address counts as verified.** The proposal reset
+  `IsEmailVerified` so J1's banner re-arms. Receiving the code *is* the proof of the new
+  mailbox, and an unverified flag has costs the proposal did not weigh: password reset is
+  refused for an unverified account, and sign-in is interrupted under a tenant policy that
+  requires verification. The confirmation sets the flag instead. This is one line to flip
+  if a second, separate verification is wanted.
+- *Not covered:* an account without a password cannot change its email yet, because the
+  password is the only proof this leg takes. Whether a step-up receipt should also be
+  accepted is the open question of §D.1 item 5. The email-MFA address does not follow.
 
 ```mermaid
 sequenceDiagram
