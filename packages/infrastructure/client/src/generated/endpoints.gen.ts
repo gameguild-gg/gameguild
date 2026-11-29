@@ -20147,6 +20147,40 @@ export const postAuthEmailCodeRequestEndpoint = {
 } as const;
 
 /**
+ * Request a change of the signed-in user's email
+ *
+ * Sends a confirmation code to the new sign-in email address and a notice to the current one. Nothing changes until the code is confirmed with email:change:confirm.
+ */
+export interface PostAuthEmailChangeInput {
+  body: Types.IdentityAuthenticationEmailChangeInput;
+}
+export type PostAuthEmailChangeOutput = Types.IdentityAuthenticationEmailChangeOutput;
+export const postAuthEmailChangeEndpoint = {
+  operationId: 'postAuthEmailChange' as const,
+  method: 'POST' as const,
+  path: '/v1/auth/email:change' as const,
+  tags: ['Auth'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Confirm a requested email change
+ *
+ * Commits the sign-in email change with the code that was sent to the new address. The new address counts as verified.
+ */
+export interface PostAuthEmailChangeConfirmInput {
+  body: Types.IdentityAuthenticationEmailChangeConfirmInput;
+}
+export type PostAuthEmailChangeConfirmOutput = Types.IdentityAuthenticationEmailChangeConfirmation;
+export const postAuthEmailChangeConfirmEndpoint = {
+  operationId: 'postAuthEmailChangeConfirm' as const,
+  method: 'POST' as const,
+  path: '/v1/auth/email:change:confirm' as const,
+  tags: ['Auth'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
  * Send email verification to user
  *
  * Sends a verification email to the specified email address to confirm ownership.
@@ -36240,6 +36274,8 @@ export const endpoints = {
   postAuthDiscordSignInCallback: postAuthDiscordSignInCallbackEndpoint,
   postAuthEmailCodeConsume: postAuthEmailCodeConsumeEndpoint,
   postAuthEmailCodeRequest: postAuthEmailCodeRequestEndpoint,
+  postAuthEmailChange: postAuthEmailChangeEndpoint,
+  postAuthEmailChangeConfirm: postAuthEmailChangeConfirmEndpoint,
   postAuthEmailSendVerification: postAuthEmailSendVerificationEndpoint,
   postAuthEmailVerify: postAuthEmailVerifyEndpoint,
   headAuthExternalLogins: headAuthExternalLoginsEndpoint,
