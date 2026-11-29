@@ -1796,8 +1796,17 @@ Table "economy_ad_provider_reports" {
   "ReceivedAt" timestamp [not null]
   "ProcessedAt" timestamp
   "ProcessingError" "character varying(256)"
+  "EstimatedRevenueUsdNanos" bigint
+  "PreviousActualRevenueUsdNanos" bigint
+  "ActualDeltaUsdNanos" bigint
+  "VarianceUsdNanos" bigint
+  "HistoricalRewardSoftUnits" bigint
+  "ReconciledAt" timestamp
 
   Checks {
+    `"ActualDeltaUsdNanos" = "ActualRevenueUsdNanos" - "PreviousActualRevenueUsdNanos" AND "VarianceUsdNanos" = "ActualRevenueUsdNanos" - "EstimatedRevenueUsdNanos"` [name: 'ck_economy_ad_provider_reports_reconciliation_conservation']
+    `"EstimatedRevenueUsdNanos" >= 0 AND "PreviousActualRevenueUsdNanos" >= 0 AND "HistoricalRewardSoftUnits" >= 0` [name: 'ck_economy_ad_provider_reports_reconciliation_nonnegative']
+    `("EstimatedRevenueUsdNanos" IS NULL) = ("ReconciledAt" IS NULL) AND ("PreviousActualRevenueUsdNanos" IS NULL) = ("ReconciledAt" IS NULL) AND ("ActualDeltaUsdNanos" IS NULL) = ("ReconciledAt" IS NULL) AND ("VarianceUsdNanos" IS NULL) = ("ReconciledAt" IS NULL) AND ("HistoricalRewardSoftUnits" IS NULL) = ("ReconciledAt" IS NULL)` [name: 'ck_economy_ad_provider_reports_reconciliation_shape']
     `"ActualRevenueUsdNanos" >= 0` [name: 'ck_economy_ad_provider_reports_revenue']
     `"Version" > 0` [name: 'ck_economy_ad_provider_reports_version']
     `"PeriodEnd" > "PeriodStart" AND "ImportedAt" >= "PeriodEnd"` [name: 'ck_economy_ad_provider_reports_window']
@@ -1847,47 +1856,6 @@ Table "economy_ad_reward_attributions" {
   Indexes {
     SessionId [pk, name: "PK_economy_ad_reward_attributions"]
     (Network, ProviderBatchId, CompletedAt) [name: "IX_economy_ad_reward_attributions_Network_ProviderBatchId_Comp~"]
-  }
-}
-
-Table "economy_ad_reward_completions" {
-  "SessionId" uuid [not null]
-  "TenantId" uuid [not null]
-  "UserId" uuid [not null]
-  "WalletId" uuid [not null]
-  "Network" "character varying(100)" [not null]
-  "PolicyVersion" bigint [not null]
-  "IdempotencyKey" "character varying(256)" [not null]
-  "State" integer [not null]
-  "RewardSoftUnits" bigint [not null]
-  "SourceStampId" uuid
-  "PostingId" uuid
-  "OutputLotId" uuid
-  "ProviderEventId" "character varying(256)"
-  "CapabilityReceiptId" uuid
-  "CapabilityReceiptHash" "character varying(128)"
-  "ReserveVersion" bigint
-  "RiskDecisionId" uuid
-  "KillSwitchEpoch" bigint
-  "JurisdictionCode" "character varying(16)"
-  "ProviderHash" "character varying(128)"
-  "DestinationHash" "character varying(128)"
-  "EvidenceHashes" jsonb [not null]
-  "CompletedAt" timestamp [not null]
-  "Version" bigint [not null]
-
-  Checks {
-    `"State" <> 1 OR ("RewardSoftUnits" > 0 AND "SourceStampId" IS NOT NULL AND "PostingId" IS NOT NULL AND "OutputLotId" IS NOT NULL)` [name: 'ck_economy_ad_reward_completions_issued_binding']
-    `"RewardSoftUnits" >= 0` [name: 'ck_economy_ad_reward_completions_reward_nonnegative']
-    `"State" BETWEEN 1 AND 3` [name: 'ck_economy_ad_reward_completions_state']
-  }
-
-  Indexes {
-    SessionId [pk, name: "PK_economy_ad_reward_completions"]
-    IdempotencyKey [unique, name: "IX_economy_ad_reward_completions_IdempotencyKey"]
-    (Network, PolicyVersion) [name: "IX_economy_ad_reward_completions_Network_PolicyVersion"]
-    ProviderEventId [unique, name: "IX_economy_ad_reward_completions_ProviderEventId"]
-    (UserId, CompletedAt) [name: "IX_economy_ad_reward_completions_UserId_CompletedAt"]
   }
 }
 
@@ -7497,67 +7465,54 @@ Table "DynamicRoleAssignment" {
   }
 }
 
-Table "economy_ad_reward_reconciliations" {
-  "Id" uuid [not null]
-  "TenantId" uuid [not null]
-  "ProviderReportId" uuid [not null]
-  "Network" "character varying(100)" [not null]
-  "ReportId" "character varying(256)" [not null]
-  "Version" integer [not null]
-  "BatchId" "character varying(256)" [not null]
-  "EstimatedRevenueUsdNanos" bigint [not null]
-  "PreviousActualRevenueUsdNanos" bigint [not null]
-  "ActualRevenueUsdNanos" bigint [not null]
-  "ActualDeltaUsdNanos" bigint [not null]
-  "VarianceUsdNanos" bigint [not null]
-  "HistoricalRewardSoftUnits" bigint [not null]
-  "ReconciledAt" timestamp [not null]
-
-  Checks {
-    `"ActualDeltaUsdNanos" = "ActualRevenueUsdNanos" - "PreviousActualRevenueUsdNanos" AND "VarianceUsdNanos" = "ActualRevenueUsdNanos" - "EstimatedRevenueUsdNanos"` [name: 'ck_economy_ad_reward_reconciliations_conservation']
-    `"EstimatedRevenueUsdNanos" >= 0 AND "PreviousActualRevenueUsdNanos" >= 0 AND "ActualRevenueUsdNanos" >= 0 AND "HistoricalRewardSoftUnits" >= 0` [name: 'ck_economy_ad_reward_reconciliations_nonnegative']
-    `"Version" > 0` [name: 'ck_economy_ad_reward_reconciliations_version']
-  }
-
-  Indexes {
-    Id [pk, name: "PK_economy_ad_reward_reconciliations"]
-    ProviderReportId [unique, name: "IX_economy_ad_reward_reconciliations_ProviderReportId"]
-    (TenantId, Network, ReportId, Version) [unique, name: "IX_economy_ad_reward_reconciliations_TenantId_Network_ReportId~"]
-  }
-}
-
-Table "economy_ad_reward_pending_claims" {
+Table "economy_ad_reward_completions" {
   "SessionId" uuid [not null]
   "TenantId" uuid [not null]
-  "SourceStampId" uuid [not null]
-  "CompletionIdempotencyKeyHash" "character varying(128)" [not null]
-  "CompletionRequestHash" "character varying(128)" [not null]
-  "DeferredAt" timestamp [not null]
+  "UserId" uuid [not null]
+  "WalletId" uuid [not null]
+  "Network" "character varying(100)" [not null]
+  "PolicyVersion" bigint [not null]
+  "IdempotencyKey" "character varying(256)" [not null]
+  "State" integer [not null]
+  "RewardSoftUnits" bigint [not null]
+  "SourceStampId" uuid
+  "PostingId" uuid
+  "OutputLotId" uuid
+  "ProviderEventId" "character varying(256)"
+  "CapabilityReceiptId" uuid
+  "CapabilityReceiptHash" "character varying(128)"
+  "ReserveVersion" bigint
+  "RiskDecisionId" uuid
+  "KillSwitchEpoch" bigint
+  "JurisdictionCode" "character varying(16)"
+  "ProviderHash" "character varying(128)"
+  "DestinationHash" "character varying(128)"
+  "EvidenceHashes" jsonb [not null]
+  "CompletedAt" timestamp [not null]
+  "Version" bigint [not null]
+  "CompletionRequestHash" "character varying(128)"
+  "DeferredAt" timestamp
   "ProviderReportId" uuid
   "ConfirmedAt" timestamp
   "ConfirmationIdempotencyKeyHash" "character varying(128)"
   "ConfirmationRequestHash" "character varying(128)"
 
-  Indexes {
-    SessionId [pk, name: "PK_economy_ad_reward_pending_claims"]
-    ProviderReportId [name: "IX_economy_ad_reward_pending_claims_ProviderReportId"]
-    (TenantId, CompletionIdempotencyKeyHash) [unique, name: "IX_economy_ad_reward_pending_claims_TenantId_CompletionIdempot~"]
-    (TenantId, ConfirmationIdempotencyKeyHash) [unique, name: "IX_economy_ad_reward_pending_claims_TenantId_ConfirmationIdemp~"]
+  Checks {
+    `("ConfirmedAt" IS NULL OR "CompletionRequestHash" IS NOT NULL) AND (("CompletionRequestHash" IS NULL) = ("DeferredAt" IS NULL)) AND ("ConfirmationIdempotencyKeyHash" IS NULL OR ("ConfirmedAt" IS NOT NULL AND "ProviderReportId" IS NOT NULL)) AND (("ConfirmationIdempotencyKeyHash" IS NULL) = ("ConfirmationRequestHash" IS NULL))` [name: 'ck_economy_ad_reward_completions_deferred_claim']
+    `"State" <> 1 OR ("RewardSoftUnits" > 0 AND "SourceStampId" IS NOT NULL AND "PostingId" IS NOT NULL AND "OutputLotId" IS NOT NULL)` [name: 'ck_economy_ad_reward_completions_issued_binding']
+    `"RewardSoftUnits" >= 0` [name: 'ck_economy_ad_reward_completions_reward_nonnegative']
+    `"State" BETWEEN 1 AND 3` [name: 'ck_economy_ad_reward_completions_state']
   }
-}
-
-Table "economy_ad_reward_provider_batch_claims" {
-  "Id" uuid [not null]
-  "TenantId" uuid [not null]
-  "ProviderReportId" uuid [not null]
-  "SessionId" uuid [not null]
-  "BatchId" "character varying(256)" [not null]
-  "ClaimedAt" timestamp [not null]
 
   Indexes {
-    Id [pk, name: "PK_economy_ad_reward_provider_batch_claims"]
-    (ProviderReportId, SessionId) [unique, name: "IX_economy_ad_reward_provider_batch_claims_ProviderReportId_Se~"]
-    SessionId [name: "IX_economy_ad_reward_provider_batch_claims_SessionId"]
+    SessionId [pk, name: "PK_economy_ad_reward_completions"]
+    (TenantId, DeferredAt) [name: "ix_economy_ad_reward_completions_deferred_by_tenant"]
+    IdempotencyKey [unique, name: "IX_economy_ad_reward_completions_IdempotencyKey"]
+    (Network, PolicyVersion) [name: "IX_economy_ad_reward_completions_Network_PolicyVersion"]
+    ProviderEventId [unique, name: "IX_economy_ad_reward_completions_ProviderEventId"]
+    ProviderReportId [name: "IX_economy_ad_reward_completions_ProviderReportId"]
+    (TenantId, ConfirmationIdempotencyKeyHash) [unique, name: "IX_economy_ad_reward_completions_TenantId_ConfirmationIdempote~"]
+    (UserId, CompletedAt) [name: "IX_economy_ad_reward_completions_UserId_CompletedAt"]
   }
 }
 
@@ -12743,15 +12698,7 @@ Ref "FK_AssessmentSubmissions_CourseGroups_CourseGroupId":"CourseGroups"."Id" ?<
 
 Ref "FK_DynamicRoleAssignment_DynamicRole_RoleId":"DynamicRole"."Id" <? "DynamicRoleAssignment"."RoleId" [delete: cascade]
 
-Ref "FK_economy_ad_reward_reconciliations_economy_ad_provider_repor~":"economy_ad_provider_reports"."Id" <? "economy_ad_reward_reconciliations"."ProviderReportId" [delete: restrict]
-
-Ref "FK_economy_ad_reward_pending_claims_economy_ad_provider_report~":"economy_ad_provider_reports"."Id" ?<? "economy_ad_reward_pending_claims"."ProviderReportId" [delete: restrict]
-
-Ref "FK_economy_ad_reward_pending_claims_economy_ad_reward_sessions~":"economy_ad_reward_sessions"."Id" <? "economy_ad_reward_pending_claims"."SessionId" [delete: restrict]
-
-Ref "FK_economy_ad_reward_provider_batch_claims_economy_ad_provider~":"economy_ad_provider_reports"."Id" <? "economy_ad_reward_provider_batch_claims"."ProviderReportId" [delete: restrict]
-
-Ref "FK_economy_ad_reward_provider_batch_claims_economy_ad_reward_s~":"economy_ad_reward_sessions"."Id" <? "economy_ad_reward_provider_batch_claims"."SessionId" [delete: restrict]
+Ref "FK_economy_ad_reward_completions_economy_ad_provider_reports_P~":"economy_ad_provider_reports"."Id" ?<? "economy_ad_reward_completions"."ProviderReportId" [delete: restrict]
 
 Ref "FK_economy_bounty_escrow_fragments_economy_bounties_BountyId":"economy_bounties"."Id" <? "economy_bounty_escrow_fragments"."BountyId" [delete: restrict]
 
