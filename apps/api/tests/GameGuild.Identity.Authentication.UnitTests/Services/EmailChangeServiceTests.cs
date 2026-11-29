@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using FluentAssertions;
 using GameGuild.CQRS;
 using GameGuild.Identity.Users;
@@ -16,10 +17,12 @@ public sealed class EmailChangeServiceTests
     private static readonly Guid UserId = Guid.Parse("d5000000-0000-0000-0000-000000000001");
     private static readonly DateTimeOffset Now = new(2026, 11, 28, 12, 0, 0, TimeSpan.Zero);
     private const string CurrentEmail = "owner@example.test";
-    private const string CurrentPassword = "CurrentPass1!";
-    private const string PasswordHash = "$2a$11$hash-of-the-current-password";
     private const string NewEmail = "new@example.test";
     private const string NewEmailMasked = "n***@example.test";
+
+    // Synthetic secrets are built at run time, like every other suite's.
+    private static readonly string CurrentPassword = SyntheticSecret();
+    private static readonly string PasswordHash = "$2a$11$" + Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
 
     private readonly Mock<IUserRepository> _users = new();
     private readonly Mock<IPasswordHasher> _hasher = new();
@@ -27,17 +30,19 @@ public sealed class EmailChangeServiceTests
     private readonly Mock<IPublisher> _publisher = new();
     private readonly List<string> _calls = [];
 
-    private static User Account(string? passwordHash = PasswordHash) =>
-        passwordHash is null
-            ? User.Create(CurrentEmail, "Email change account")
-            : User.CreateWithPassword(CurrentEmail, "Email change account", passwordHash);
+    private static string SyntheticSecret() => "aA7!" + Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
+
+    private static User Account(bool withPassword = true) =>
+        withPassword
+            ? User.CreateWithPassword(CurrentEmail, "Email change account", PasswordHash)
+            : User.Create(CurrentEmail, "Email change account");
 
     private EmailChangeService CreateSut(User account)
     {
         _users.Setup(repository => repository.GetByIdAsync(UserId, It.IsAny<CancellationToken>())).ReturnsAsync(account);
         _hasher.Setup(hasher => hasher.VerifyPassword(PasswordHash, It.IsAny<string>()))
             .Returns<string, string>((_, provided) => provided == CurrentPassword);
-        _users.Setup(repository => repository.ExistsByEmailAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
+        _users.Setup(repository => repository.IsEmailReservedAsync(It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
         _users.Setup(repository => repository.UpdateAsync(account, It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
         _users.Setup(repository => repository.SaveChangesAsync(It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
@@ -118,7 +123,7 @@ public sealed class EmailChangeServiceTests
     public async Task RequestAsync_WithTheWrongPassword_IsRefusedBeforeAnythingIsSent()
     {
         var codes = CaptureCodes();
-        var act = () => Request(CreateSut(Account()), NewEmail, "not-the-password");
+        var act = () => Request(CreateSut(Account()), NewEmail, SyntheticSecret());
 
         await act.Should().ThrowAsync<EmailChangeRejectedException>().WithMessage("*password is incorrect*");
         codes.Should().BeEmpty();
@@ -129,7 +134,7 @@ public sealed class EmailChangeServiceTests
     [Fact]
     public async Task RequestAsync_ForAnAccountWithoutAPassword_IsRefused()
     {
-        var act = () => Request(CreateSut(Account(passwordHash: null)), NewEmail, CurrentPassword);
+        var act = () => Request(CreateSut(Account(withPassword: false)), NewEmail, CurrentPassword);
 
         await act.Should().ThrowAsync<EmailChangeRejectedException>().WithMessage("*Set a password*");
     }
@@ -139,7 +144,7 @@ public sealed class EmailChangeServiceTests
     {
         QueueReturns(Issued());
         var sut = CreateSut(Account());
-        _users.Setup(repository => repository.ExistsByEmailAsync(NewEmail, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        _users.Setup(repository => repository.IsEmailReservedAsync(NewEmail, It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
         var act = () => Request(sut, NewEmail, CurrentPassword);
 
@@ -235,13 +240,34 @@ public sealed class EmailChangeServiceTests
         _store.Setup(store => store.ConfirmAsync(
                 UserId, It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new EmailChangeConfirmed(NewEmail));
-        _users.Setup(repository => repository.ExistsByEmailAsync(NewEmail, It.IsAny<CancellationToken>())).ReturnsAsync(true);
+        _users.Setup(repository => repository.IsEmailReservedAsync(NewEmail, It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
         var act = () => Confirm(sut, "123456");
 
         (await act.Should().ThrowAsync<EmailChangeRejectedException>()).Which.StatusCode.Should().Be(StatusCodes.Status409Conflict);
         account.Email.Should().Be(CurrentEmail);
         _users.Verify(repository => repository.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task ConfirmAsync_WhenTheSaveItselfLosesTheRace_IsRefusedAsAConflictThatSendsTheUserBack()
+    {
+        // The check before the save cannot see a concurrent writer. The index can, and
+        // the repository raises a typed exception. The code is spent by then, so the
+        // answer has to say: start again, with another address.
+        var account = Account();
+        var sut = CreateSut(account);
+        _store.Setup(store => store.ConfirmAsync(
+                UserId, It.IsAny<string>(), It.IsAny<string>(), It.IsAny<DateTimeOffset>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new EmailChangeConfirmed(NewEmail));
+        _users.Setup(repository => repository.SaveChangesAsync(It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new UserAlreadyExistsException(NewEmail));
+
+        var act = () => Confirm(sut, "123456");
+
+        var rejection = (await act.Should().ThrowAsync<EmailChangeRejectedException>()).Which;
+        rejection.StatusCode.Should().Be(StatusCodes.Status409Conflict);
+        rejection.Message.Should().Contain("Request a new code");
     }
 
     private sealed class RecordingLock(List<string> calls) : IStepUpChallengeLock

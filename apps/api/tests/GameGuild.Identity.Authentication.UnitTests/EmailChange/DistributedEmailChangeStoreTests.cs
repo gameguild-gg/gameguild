@@ -1,3 +1,4 @@
+using System.Security.Cryptography;
 using System.Text;
 using FluentAssertions;
 using GameGuild.Identity.Authentication.UnitTests.StepUp;
@@ -19,14 +20,30 @@ public sealed class DistributedEmailChangeStoreTests
 
     private static Guid User(int number) => Guid.Parse($"d4000000-0000-0000-0000-{number:D12}");
 
-    private DistributedEmailChangeStore CreateSut() => new(_cache);
-
     private static string OtherThan(string code) => code == "000000" ? "000001" : "000000";
+
+    // A password hash for the stamp test, built at run time like every other synthetic
+    // secret in these suites.
+    private static string SyntheticHash() => "$2a$11$" + Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
+
+    private Task<EmailChangeIssued?> Issue(Guid userId, string email, DateTimeOffset now) =>
+        Issue(userId, email, Stamp, now);
+
+    private Task<EmailChangeIssued?> Issue(Guid userId, string email, string stamp, DateTimeOffset now) =>
+        new DistributedEmailChangeStore(_cache).IssueAsync(userId, email, stamp, now, CancellationToken.None);
+
+    private Task<EmailChangeConfirmed?> Confirm(Guid userId, string code, DateTimeOffset now) =>
+        Confirm(userId, code, Stamp, now);
+
+    private Task<EmailChangeConfirmed?> Confirm(Guid userId, string code, string stamp, DateTimeOffset now) =>
+        new DistributedEmailChangeStore(_cache).ConfirmAsync(userId, code, stamp, now, CancellationToken.None);
+
+    private Task Forget(Guid userId) => new DistributedEmailChangeStore(_cache).RemoveAsync(userId, CancellationToken.None);
 
     [Fact]
     public async Task IssueAsync_ReturnsASixDigitCodeAndStoresOnlyItsDigest()
     {
-        var issued = await CreateSut().IssueAsync(User(1), NewEmail, Stamp, Now);
+        var issued = await Issue(User(1), NewEmail, Now);
 
         issued.Should().NotBeNull();
         issued!.Code.Should().MatchRegex("^[0-9]{6}$");
@@ -40,113 +57,105 @@ public sealed class DistributedEmailChangeStoreTests
     [Fact]
     public async Task IssueAsync_RefusesASecondRequestInsideTheResendWindow_AndAcceptsOneAfterIt()
     {
-        var sut = CreateSut();
-        await sut.IssueAsync(User(1), NewEmail, Stamp, Now);
+        await Issue(User(1), NewEmail, Now);
 
-        (await sut.IssueAsync(User(1), NewEmail, Stamp, Now.AddSeconds(30))).Should().BeNull("a code was just sent");
-        (await sut.IssueAsync(User(1), NewEmail, Stamp, Now.AddSeconds(60))).Should().NotBeNull();
+        (await Issue(User(1), NewEmail, Now.AddSeconds(30))).Should().BeNull("a code was just sent");
+        (await Issue(User(1), NewEmail, Now.AddSeconds(60))).Should().NotBeNull();
     }
 
     [Fact]
     public async Task IssueAsync_TellsAResendToTheSameAddressApartFromANewRequest()
     {
-        var sut = CreateSut();
-        await sut.IssueAsync(User(1), NewEmail, Stamp, Now);
+        await Issue(User(1), NewEmail, Now);
 
         // The address being left behind was already told about this one.
-        (await sut.IssueAsync(User(1), NewEmail, Stamp, Now.AddSeconds(60)))!.IsFirstRequest.Should().BeFalse();
-        (await sut.IssueAsync(User(1), "another@example.test", Stamp, Now.AddSeconds(120)))!.IsFirstRequest.Should().BeTrue();
+        (await Issue(User(1), NewEmail, Now.AddSeconds(60)))!.IsFirstRequest.Should().BeFalse();
+        (await Issue(User(1), "another@example.test", Now.AddSeconds(120)))!.IsFirstRequest.Should().BeTrue();
     }
 
     [Fact]
     public async Task IssueAsync_KeepsAccountsApart()
     {
-        var sut = CreateSut();
-        await sut.IssueAsync(User(1), NewEmail, Stamp, Now);
+        await Issue(User(1), NewEmail, Now);
 
-        (await sut.IssueAsync(User(2), NewEmail, Stamp, Now))!.IsFirstRequest.Should().BeTrue("another account is not a resend");
+        (await Issue(User(2), NewEmail, Now))!.IsFirstRequest.Should().BeTrue("another account is not a resend");
     }
 
     [Fact]
     public async Task ConfirmAsync_ConsumesTheRightCodeExactlyOnce()
     {
-        var sut = CreateSut();
-        var issued = (await sut.IssueAsync(User(1), NewEmail, Stamp, Now))!;
+        var issued = (await Issue(User(1), NewEmail, Now))!;
 
-        var confirmed = await sut.ConfirmAsync(User(1), " " + issued.Code + " ", Stamp, Now.AddSeconds(1));
+        var confirmed = await Confirm(User(1), " " + issued.Code + " ", Now.AddSeconds(1));
 
         confirmed.Should().Be(new EmailChangeConfirmed(NewEmail));
-        (await sut.ConfirmAsync(User(1), issued.Code, Stamp, Now.AddSeconds(2))).Should().BeNull("a code is single use");
+        (await Confirm(User(1), issued.Code, Now.AddSeconds(2))).Should().BeNull("a code is single use");
     }
 
     [Fact]
     public async Task ConfirmAsync_RejectsAWrongCodeAndKeepsTheRequestLive()
     {
-        var sut = CreateSut();
-        var issued = (await sut.IssueAsync(User(1), NewEmail, Stamp, Now))!;
+        var issued = (await Issue(User(1), NewEmail, Now))!;
 
-        (await sut.ConfirmAsync(User(1), OtherThan(issued.Code), Stamp, Now.AddSeconds(1))).Should().BeNull();
+        (await Confirm(User(1), OtherThan(issued.Code), Now.AddSeconds(1))).Should().BeNull();
 
-        (await sut.ConfirmAsync(User(1), issued.Code, Stamp, Now.AddSeconds(2))).Should().NotBeNull();
+        (await Confirm(User(1), issued.Code, Now.AddSeconds(2))).Should().NotBeNull();
     }
 
     [Fact]
     public async Task ConfirmAsync_FourWrongAttemptsLeaveTheRequestLive_AndTheFifthSpendsIt()
     {
-        var sut = CreateSut();
-        var issued = (await sut.IssueAsync(User(1), NewEmail, Stamp, Now))!;
+        var issued = (await Issue(User(1), NewEmail, Now))!;
         var wrong = OtherThan(issued.Code);
         for (var attempt = 1; attempt <= 4; attempt++)
         {
-            (await sut.ConfirmAsync(User(1), wrong, Stamp, Now.AddSeconds(attempt))).Should().BeNull();
+            (await Confirm(User(1), wrong, Now.AddSeconds(attempt))).Should().BeNull();
         }
 
-        (await sut.ConfirmAsync(User(1), wrong, Stamp, Now.AddSeconds(5))).Should().BeNull();
+        (await Confirm(User(1), wrong, Now.AddSeconds(5))).Should().BeNull();
 
-        (await sut.ConfirmAsync(User(1), issued.Code, Stamp, Now.AddSeconds(6))).Should().BeNull("five wrong codes spend the request");
+        (await Confirm(User(1), issued.Code, Now.AddSeconds(6))).Should().BeNull("five wrong codes spend the request");
     }
 
     [Fact]
     public async Task ConfirmAsync_RejectsAnExpiredCode()
     {
-        var sut = CreateSut();
-        var issued = (await sut.IssueAsync(User(1), NewEmail, Stamp, Now))!;
+        var issued = (await Issue(User(1), NewEmail, Now))!;
 
-        (await sut.ConfirmAsync(User(1), issued.Code, Stamp, Now.AddMinutes(10))).Should().BeNull();
+        (await Confirm(User(1), issued.Code, Now.AddMinutes(10))).Should().BeNull();
     }
 
     [Fact]
     public async Task ConfirmAsync_VoidsTheRequestWhenThePasswordChangedSinceItWasMade()
     {
-        var sut = CreateSut();
-        var issued = (await sut.IssueAsync(User(1), NewEmail, Stamp, Now))!;
+        var issued = (await Issue(User(1), NewEmail, Now))!;
+        var otherStamp = EmailChangePasswordStamp.Of(SyntheticHash());
 
-        (await sut.ConfirmAsync(User(1), issued.Code, "STAMP-OF-A-DIFFERENT-PASSWORD", Now.AddSeconds(1))).Should().BeNull();
-        (await sut.ConfirmAsync(User(1), issued.Code, Stamp, Now.AddSeconds(2)))
+        (await Confirm(User(1), issued.Code, otherStamp, Now.AddSeconds(1))).Should().BeNull();
+        (await Confirm(User(1), issued.Code, Stamp, Now.AddSeconds(2)))
             .Should().BeNull("a password change is final for the request, not a wrong guess");
     }
 
     [Fact]
     public async Task ConfirmAsync_WithNoPendingChange_ReturnsNull()
     {
-        (await CreateSut().ConfirmAsync(User(1), "123456", Stamp, Now)).Should().BeNull();
+        (await Confirm(User(1), "123456", Now)).Should().BeNull();
     }
 
     [Fact]
     public async Task RemoveAsync_ForgetsTheRequestButKeepsTheResendThrottle()
     {
-        var sut = CreateSut();
-        var issued = (await sut.IssueAsync(User(1), NewEmail, Stamp, Now))!;
-        await sut.RemoveAsync(User(1));
+        var issued = (await Issue(User(1), NewEmail, Now))!;
+        await Forget(User(1));
 
-        (await sut.ConfirmAsync(User(1), issued.Code, Stamp, Now.AddSeconds(1))).Should().BeNull();
-        (await sut.IssueAsync(User(1), NewEmail, Stamp, Now.AddSeconds(1))).Should().BeNull("but the resend window stays");
+        (await Confirm(User(1), issued.Code, Now.AddSeconds(1))).Should().BeNull();
+        (await Issue(User(1), NewEmail, Now.AddSeconds(1))).Should().BeNull("but the resend window stays");
     }
 
     [Fact]
     public void PasswordStamp_IsADigestOfTheHash_NotTheHashItself()
     {
-        const string hash = "$2a$11$abcdefghijklmnopqrstuv";
+        var hash = SyntheticHash();
 
         var stamp = EmailChangePasswordStamp.Of(hash);
 

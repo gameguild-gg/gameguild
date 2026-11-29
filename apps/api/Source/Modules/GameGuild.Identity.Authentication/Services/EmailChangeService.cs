@@ -70,7 +70,9 @@ public sealed class EmailChangeService(
             throw new EmailChangeRejectedException("That is already your sign-in email.");
         }
 
-        if (await userRepository.ExistsByEmailAsync(normalized, cancellationToken).ConfigureAwait(false))
+        // Reserved includes a deleted account: its address can never be written again,
+        // so a code must not be sent for it in the first place.
+        if (await userRepository.IsEmailReservedAsync(normalized, cancellationToken).ConfigureAwait(false))
         {
             throw new EmailChangeRejectedException("That email address is already in use.", StatusCodes.Status409Conflict);
         }
@@ -149,15 +151,25 @@ public sealed class EmailChangeService(
         }
 
         // The address may have been taken between the request and now.
-        if (await userRepository.ExistsByEmailAsync(confirmed.NewEmail, cancellationToken).ConfigureAwait(false))
+        if (await userRepository.IsEmailReservedAsync(confirmed.NewEmail, cancellationToken).ConfigureAwait(false))
         {
             throw new EmailChangeRejectedException("That email address is no longer available.", StatusCodes.Status409Conflict);
         }
 
         user.ChangeEmail(confirmed.NewEmail);
         await userRepository.UpdateAsync(user, cancellationToken).ConfigureAwait(false);
-        // A lost race on the email's unique index surfaces as a conflict, not a fault.
-        await userRepository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        try
+        {
+            await userRepository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (UserAlreadyExistsException)
+        {
+            // A writer that took the address between the check above and the save. The
+            // code is spent by now, so the user has to start again with another address.
+            throw new EmailChangeRejectedException(
+                "That email address is no longer available. Request a new code for another address.",
+                StatusCodes.Status409Conflict);
+        }
 
         return new EmailChangeConfirmation(EmailMfaService.MaskEmailAddress(confirmed.NewEmail));
     }

@@ -177,6 +177,19 @@ describe('EmailCard', () => {
     expect(screen.getByRole('button', { name: 'Send a code' })).toBeInTheDocument();
   });
 
+  it('stops offering a confirmation once the code has expired, and says so', async () => {
+    mocks.requestEmailChangeAction.mockResolvedValueOnce({ ...sent, expiresInSeconds: 1 });
+    await askForACode();
+
+    expect(await screen.findByText('The code expired. Ask for a new one, sent to n***@example.com.', {}, settled)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirm new email' })).toBeDisabled();
+    expect(screen.getByLabelText('Code')).toBeDisabled();
+    // The resend window is long over by then, so asking again is the way forward.
+    const resend = await screen.findByRole('button', { name: 'Resend the code' }, settled);
+    await waitFor(() => expect(resend).toBeEnabled(), settled);
+    expect(mocks.confirmEmailChangeAction).not.toHaveBeenCalled();
+  });
+
   it('measures a resend wait against a deadline and rounds a code life for a sentence', () => {
     expect(secondsUntil(61_000, 0)).toBe(61);
     expect(secondsUntil(1_000, 999)).toBe(1);

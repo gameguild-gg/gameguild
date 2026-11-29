@@ -611,6 +611,7 @@
     "confirm": "Confirm new email",
     "resend": "Resend the code",
     "resendIn": "Resend in {seconds}s",
+    "expired": "The code expired. Ask for a new one, sent to {email}.",
     "cancel": "Cancel",
     "confirmed": "Your sign-in email is now {email}.",
     "errors": {

@@ -370,9 +370,13 @@ and one point departs from it on purpose:
 - *One pending change per account*, kept in the distributed cache with the step-up code's
   mechanics (digest only, ten-minute life, five attempts, sixty-second resend window), and
   issued under a per-account advisory lock so two requests cannot both pass the resend
-  check. An address that belongs to another account is a 409 at the request, and again at
-  the confirmation if it was taken in between; a write that loses the race on the email's
-  unique index is translated to the same 409 instead of a server fault.
+  check. The store is a read and then a write, so it is safe only under that lock, and
+  its interface says so. An address that belongs to another account is a 409 at the
+  request, and again at the confirmation if it was taken in between; a write that loses
+  the race on the email's unique index is answered with the same 409 and told to start
+  again, because the code is spent by then. Reserved includes a deleted account: the
+  email index is unfiltered, so its address can never be written again, and the request
+  refuses it instead of sending a code that could not be confirmed.
 - **Departure from the proposal: the new address counts as verified.** The proposal reset
   `IsEmailVerified` so J1's banner re-arms. Receiving the code *is* the proof of the new
   mailbox, and an unverified flag has costs the proposal did not weigh: password reset is
@@ -389,6 +393,8 @@ password, then the code.
 
 - The resend button waits for the number of seconds the API names, after a send and
   after a refusal alike, so the user never meets the throttle by clicking early.
+- The step ends with the code. Once its life is over, the card says the code expired and
+  offers a resend, instead of a confirmation that cannot succeed.
 - The API's reason is shown as written when it gives one. It never names another account.
 - After a confirmed change the card writes the new address into the session through
   `useSession().update()`, so the page shows it without a sign-in. Access tokens issued
