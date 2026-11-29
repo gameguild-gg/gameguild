@@ -40,7 +40,7 @@ public sealed class StepUpEmailCodeServiceTests
             accessor ?? SignedIn(),
             _store,
             emailCodeStore ?? new DistributedStepUpEmailCodeStore(_cache),
-            challengeLock ?? new NoopLock(),
+            challengeLock ?? new RecordingLock(new List<string>()),
             _mfaConfigurations.Object,
             _publisher.Object,
             new FixedClock(now ?? Now));
@@ -80,20 +80,14 @@ public sealed class StepUpEmailCodeServiceTests
         calls.Should().BeEmpty("nothing is locked or issued for an account without the factor");
     }
 
-    private sealed class NoopLock : IStepUpChallengeLock
-    {
-        public Task<T> RunWithEmailCodeLockAsync<T>(
-            Guid _,
-            Func<CancellationToken, Task<T>> criticalSection,
-            CancellationToken cancellationToken = default) => criticalSection(cancellationToken);
-    }
-
+    // Holds the section and lets it through, the way a lock does when nothing else is
+    // queued, and writes down which challenge it held.
     private sealed class RecordingLock(List<string> calls) : IStepUpChallengeLock
     {
         public async Task<T> RunWithEmailCodeLockAsync<T>(
             Guid challengeId,
             Func<CancellationToken, Task<T>> criticalSection,
-            CancellationToken cancellationToken = default)
+            CancellationToken cancellationToken)
         {
             calls.Add("lock " + challengeId.ToString("N"));
             try

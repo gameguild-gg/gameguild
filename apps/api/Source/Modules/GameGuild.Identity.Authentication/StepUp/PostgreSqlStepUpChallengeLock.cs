@@ -17,7 +17,7 @@ public interface IStepUpChallengeLock
     Task<T> RunWithEmailCodeLockAsync<T>(
         Guid challengeId,
         Func<CancellationToken, Task<T>> criticalSection,
-        CancellationToken cancellationToken = default);
+        CancellationToken cancellationToken);
 }
 
 /// <summary>
@@ -46,7 +46,7 @@ public sealed class PostgreSqlStepUpChallengeLock(IApplicationDbContext context)
     public async Task<T> RunWithEmailCodeLockAsync<T>(
         Guid challengeId,
         Func<CancellationToken, Task<T>> criticalSection,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken)
     {
         cancellationToken.ThrowIfCancellationRequested();
 

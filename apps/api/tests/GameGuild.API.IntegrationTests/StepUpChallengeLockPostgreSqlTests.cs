@@ -13,13 +13,15 @@ namespace GameGuild.API.IntegrationTests;
 
 // The lock that holds code requests for one step-up challenge in turn (#1380). Two
 // overlapping requests are only ever two database sessions, so the guarantee is proven
-// against PostgreSQL itself: what the lock excludes, what it leaves independent, and
-// when it lets go. A waiter is observed in pg_locks rather than inferred from a delay.
+// against PostgreSQL itself: what the lock excludes, what it leaves independent, when it
+// lets go, and what a retried transaction does. A waiter is observed in pg_locks rather
+// than inferred from a delay.
 [Collection(ApiPostgreSqlCollection.Name)]
 public sealed class StepUpChallengeLockPostgreSqlTests(ApiPostgreSqlFixture fixture)
 {
     private const string LockNamespace = "step-up:email-code:";
     private static readonly TimeSpan Limit = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan PollInterval = TimeSpan.FromMilliseconds(50);
 
     private readonly DbContextOptions<ApplicationDbContext> options = new DbContextOptionsBuilder<ApplicationDbContext>().UseNpgsql(fixture.ConnectionString).Options;
 
@@ -42,7 +44,8 @@ public sealed class StepUpChallengeLockPostgreSqlTests(ApiPostgreSqlFixture fixt
                 // Held open by the test, the way a slow issue step would hold it.
                 await releaseFirst.Task.WaitAsync(cancellationToken);
                 return "first";
-            });
+            },
+            CancellationToken.None);
         await firstHolds.Task.WaitAsync(Limit);
 
         var secondEntered = false;
@@ -52,7 +55,8 @@ public sealed class StepUpChallengeLockPostgreSqlTests(ApiPostgreSqlFixture fixt
             {
                 secondEntered = true;
                 return Task.FromResult("second");
-            });
+            },
+            CancellationToken.None);
 
         // The second request is queued behind the first — PostgreSQL reports it waiting
         // for this challenge's advisory lock — and has not begun a section of its own.
@@ -77,9 +81,9 @@ public sealed class StepUpChallengeLockPostgreSqlTests(ApiPostgreSqlFixture fixt
         // Each section ends only once the other has begun, so the test cannot finish
         // unless two challenges are locked at the same time.
         var first = new PostgreSqlStepUpChallengeLock(firstContext).RunWithEmailCodeLockAsync(
-            Guid.NewGuid(), cancellationToken => MeetAsync(firstInside, secondInside, cancellationToken));
+            Guid.NewGuid(), cancellationToken => MeetAsync(firstInside, secondInside, cancellationToken), CancellationToken.None);
         var second = new PostgreSqlStepUpChallengeLock(secondContext).RunWithEmailCodeLockAsync(
-            Guid.NewGuid(), cancellationToken => MeetAsync(secondInside, firstInside, cancellationToken));
+            Guid.NewGuid(), cancellationToken => MeetAsync(secondInside, firstInside, cancellationToken), CancellationToken.None);
 
         Assert.Equal(["met", "met"], await Task.WhenAll(first, second).WaitAsync(Limit));
     }
@@ -92,12 +96,12 @@ public sealed class StepUpChallengeLockPostgreSqlTests(ApiPostgreSqlFixture fixt
         var challengeLock = new PostgreSqlStepUpChallengeLock(context);
 
         var act = () => challengeLock.RunWithEmailCodeLockAsync<int>(
-            challengeId, cancellationToken => throw new InvalidOperationException("issue step failed"));
+            challengeId, cancellationToken => throw new InvalidOperationException("issue step failed"), CancellationToken.None);
 
         await Assert.ThrowsAsync<InvalidOperationException>(act);
         // Nothing is left queued behind the failed attempt.
         Assert.Equal(7, await challengeLock
-            .RunWithEmailCodeLockAsync(challengeId, cancellationToken => Task.FromResult(7))
+            .RunWithEmailCodeLockAsync(challengeId, cancellationToken => Task.FromResult(7), CancellationToken.None)
             .WaitAsync(Limit));
     }
 
@@ -111,7 +115,8 @@ public sealed class StepUpChallengeLockPostgreSqlTests(ApiPostgreSqlFixture fixt
         await using var holderTransaction = await holderContext.Database.BeginTransactionAsync(IsolationLevel.ReadCommitted);
         var holder = new PostgreSqlStepUpChallengeLock(holderContext);
 
-        Assert.Equal(1, await holder.RunWithEmailCodeLockAsync(challengeId, cancellationToken => Task.FromResult(1)));
+        Assert.Equal(1, await holder.RunWithEmailCodeLockAsync(
+            challengeId, cancellationToken => Task.FromResult(1), CancellationToken.None));
 
         await using var waiterContext = Context();
         var waiterEntered = false;
@@ -121,7 +126,8 @@ public sealed class StepUpChallengeLockPostgreSqlTests(ApiPostgreSqlFixture fixt
             {
                 waiterEntered = true;
                 return Task.FromResult(2);
-            });
+            },
+            CancellationToken.None);
 
         // The section returned, but the caller's transaction is still open — so the
         // lock is too, and the next request waits instead of racing the resend check.
@@ -151,7 +157,7 @@ public sealed class StepUpChallengeLockPostgreSqlTests(ApiPostgreSqlFixture fixt
         var issues = 0;
 
         var result = await new PostgreSqlStepUpChallengeLock(context).RunWithEmailCodeLockAsync(
-            challengeId, cancellationToken => Task.FromResult(++issues));
+            challengeId, cancellationToken => Task.FromResult(++issues), CancellationToken.None);
 
         Assert.True(failFirstCommit.Commits == 2, $"the transaction ran twice, once to fail and once to commit; it ran {failFirstCommit.Commits}");
         Assert.True(issues == 1, $"the section issued only on the first attempt; it issued {issues}");
@@ -188,16 +194,19 @@ public sealed class StepUpChallengeLockPostgreSqlTests(ApiPostgreSqlFixture fixt
 
     private static async Task UntilAsync(Func<Task<long>> measure, Func<long, bool> done)
     {
-        // Every attempt waits 50 ms; Limit bounds the wait without a clock.
-        for (var attempt = 0; !done(await measure()); attempt++)
+        // Limit, at one attempt every PollInterval. Counted, so no clock is involved.
+        var attempts = (int)(Limit.TotalMilliseconds / PollInterval.TotalMilliseconds);
+        for (var attempt = 0; attempt < attempts; attempt++)
         {
-            if (attempt >= Limit.TotalMilliseconds / 50)
+            if (done(await measure()))
             {
-                throw new TimeoutException("PostgreSQL never reported the queued request.");
+                return;
             }
 
-            await Task.Delay(50);
+            await Task.Delay(PollInterval);
         }
+
+        throw new TimeoutException("PostgreSQL never reported the queued request.");
     }
 
     private async Task<long> SessionsWaitingForAsync(Guid challengeId)
