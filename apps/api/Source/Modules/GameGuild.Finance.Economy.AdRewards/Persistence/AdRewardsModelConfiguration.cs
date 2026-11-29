@@ -37,20 +37,6 @@ internal sealed class AdRewardSessionRow
     public long Version { get; set; }
 }
 
-internal sealed class AdRewardPendingClaimRow
-{
-    public Guid SessionId { get; set; }
-    public Guid TenantId { get; set; }
-    public Guid SourceStampId { get; set; }
-    public string CompletionIdempotencyKeyHash { get; set; } = string.Empty;
-    public string CompletionRequestHash { get; set; } = string.Empty;
-    public DateTimeOffset DeferredAt { get; set; }
-    public Guid? ProviderReportId { get; set; }
-    public DateTimeOffset? ConfirmedAt { get; set; }
-    public string? ConfirmationIdempotencyKeyHash { get; set; }
-    public string? ConfirmationRequestHash { get; set; }
-}
-
 internal sealed class AdRewardCompletionRow
 {
     public Guid SessionId { get; set; }
@@ -77,6 +63,18 @@ internal sealed class AdRewardCompletionRow
     public string EvidenceHashes { get; set; } = "[]";
     public DateTimeOffset CompletedAt { get; set; }
     public long Version { get; set; }
+
+    // #1092 Tier 3: the pending claim folded into the completion it belongs to. A
+    // deferred completion (State = PendingProviderReport at first) was always written
+    // with one, keyed by the same session and the same idempotency hash, so the claim's
+    // own facts live here and CompletionRequestHash tells a completion that carries
+    // one. DeferredAt is kept apart from CompletedAt, which the confirmation rewrites.
+    public string? CompletionRequestHash { get; set; }
+    public DateTimeOffset? DeferredAt { get; set; }
+    public Guid? ProviderReportId { get; set; }
+    public DateTimeOffset? ConfirmedAt { get; set; }
+    public string? ConfirmationIdempotencyKeyHash { get; set; }
+    public string? ConfirmationRequestHash { get; set; }
 }
 
 internal sealed class AdRewardAccumulatorRow
@@ -123,34 +121,17 @@ internal sealed class AdProviderReportRow
     public DateTimeOffset ReceivedAt { get; set; }
     public DateTimeOffset? ProcessedAt { get; set; }
     public string? ProcessingError { get; set; }
-}
 
-internal sealed class AdRewardReconciliationRow
-{
-    public Guid Id { get; set; }
-    public Guid TenantId { get; set; }
-    public Guid ProviderReportId { get; set; }
-    public string Network { get; set; } = string.Empty;
-    public string ReportId { get; set; } = string.Empty;
-    public int Version { get; set; }
-    public string BatchId { get; set; } = string.Empty;
-    public long EstimatedRevenueUsdNanos { get; set; }
-    public long PreviousActualRevenueUsdNanos { get; set; }
-    public long ActualRevenueUsdNanos { get; set; }
-    public long ActualDeltaUsdNanos { get; set; }
-    public long VarianceUsdNanos { get; set; }
-    public long HistoricalRewardSoftUnits { get; set; }
-    public DateTimeOffset ReconciledAt { get; set; }
-}
-
-internal sealed class AdRewardProviderBatchClaimRow
-{
-    public Guid Id { get; set; }
-    public Guid TenantId { get; set; }
-    public Guid ProviderReportId { get; set; }
-    public Guid SessionId { get; set; }
-    public string BatchId { get; set; } = string.Empty;
-    public DateTimeOffset ClaimedAt { get; set; }
+    // #1092 Tier 3: the reconciliation folded into the report it reconciles. A report
+    // has one whenever its import wrote one, in the same transaction; a report without
+    // one keeps all six null, as a missing row did. The deltas stay columns so the
+    // database keeps checking their conservation.
+    public long? EstimatedRevenueUsdNanos { get; set; }
+    public long? PreviousActualRevenueUsdNanos { get; set; }
+    public long? ActualDeltaUsdNanos { get; set; }
+    public long? VarianceUsdNanos { get; set; }
+    public long? HistoricalRewardSoftUnits { get; set; }
+    public DateTimeOffset? ReconciledAt { get; set; }
 }
 
 public sealed class AdRewardsModelConfiguration : IModelConfiguration
@@ -272,21 +253,6 @@ public sealed class AdRewardsModelConfiguration : IModelConfiguration
                 .HasDatabaseName("ux_economy_inbox_tenant_provider_event");
         });
 
-        modelBuilder.Entity<AdRewardPendingClaimRow>(builder =>
-        {
-            builder.ToTable("economy_ad_reward_pending_claims");
-            builder.HasKey(row => row.SessionId);
-            builder.Property(row => row.CompletionIdempotencyKeyHash).HasMaxLength(128);
-            builder.Property(row => row.CompletionRequestHash).HasMaxLength(128);
-            builder.Property(row => row.ConfirmationIdempotencyKeyHash).HasMaxLength(128);
-            builder.Property(row => row.ConfirmationRequestHash).HasMaxLength(128);
-            builder.HasIndex(row => new { row.TenantId, row.CompletionIdempotencyKeyHash }).IsUnique();
-            builder.HasIndex(row => new { row.TenantId, row.ConfirmationIdempotencyKeyHash })
-                .IsUnique().HasFilter("\"ConfirmationIdempotencyKeyHash\" IS NOT NULL");
-            builder.HasOne<AdRewardSessionRow>().WithOne().HasForeignKey<AdRewardPendingClaimRow>(row => row.SessionId).OnDelete(DeleteBehavior.Restrict);
-            builder.HasOne<AdProviderReportRow>().WithMany().HasForeignKey(row => row.ProviderReportId).OnDelete(DeleteBehavior.Restrict);
-        });
-
         // #1092 Tier 2.2: economy_ad_reward_cap_consumptions and
         // economy_ad_reward_budget_consumptions merged into the shared
         // economy_unit_consumptions table (ConsumptionKind = 3 = AdRewardCap
@@ -331,6 +297,15 @@ public sealed class AdRewardsModelConfiguration : IModelConfiguration
                 table.HasCheckConstraint("ck_economy_ad_reward_completions_reward_nonnegative", "\"RewardSoftUnits\" >= 0");
                 table.HasCheckConstraint("ck_economy_ad_reward_completions_state", "\"State\" BETWEEN 1 AND 3");
                 table.HasCheckConstraint("ck_economy_ad_reward_completions_issued_binding", "\"State\" <> 1 OR (\"RewardSoftUnits\" > 0 AND \"SourceStampId\" IS NOT NULL AND \"PostingId\" IS NOT NULL AND \"OutputLotId\" IS NOT NULL)");
+                // #1092 Tier 3: the folded pending claim keeps its shape. A completion is
+                // confirmed by a report only through a claim; the claim's two hashes and
+                // its deferral are written together, the confirmation's two hashes are
+                // written together, and only once a report confirmed it.
+                table.HasCheckConstraint("ck_economy_ad_reward_completions_deferred_claim",
+                    "(\"ConfirmedAt\" IS NULL OR \"CompletionRequestHash\" IS NOT NULL) AND " +
+                    "((\"CompletionRequestHash\" IS NULL) = (\"DeferredAt\" IS NULL)) AND " +
+                    "(\"ConfirmationIdempotencyKeyHash\" IS NULL OR (\"ConfirmedAt\" IS NOT NULL AND \"ProviderReportId\" IS NOT NULL)) AND " +
+                    "((\"ConfirmationIdempotencyKeyHash\" IS NULL) = (\"ConfirmationRequestHash\" IS NULL))");
             });
             builder.HasKey(row => row.SessionId);
             builder.Property(row => row.Network).HasMaxLength(100);
@@ -341,11 +316,22 @@ public sealed class AdRewardsModelConfiguration : IModelConfiguration
             builder.Property(row => row.ProviderHash).HasMaxLength(128);
             builder.Property(row => row.DestinationHash).HasMaxLength(128);
             builder.Property(row => row.EvidenceHashes).HasColumnType("jsonb");
+            builder.Property(row => row.CompletionRequestHash).HasMaxLength(128);
+            builder.Property(row => row.ConfirmationIdempotencyKeyHash).HasMaxLength(128);
+            builder.Property(row => row.ConfirmationRequestHash).HasMaxLength(128);
             builder.Property(row => row.Version).IsConcurrencyToken();
             builder.HasIndex(row => row.IdempotencyKey).IsUnique();
             builder.HasIndex(row => row.ProviderEventId).IsUnique().HasFilter("\"ProviderEventId\" IS NOT NULL");
             builder.HasIndex(row => new { row.UserId, row.CompletedAt });
             builder.HasIndex(row => new { row.Network, row.PolicyVersion });
+            builder.HasIndex(row => new { row.TenantId, row.ConfirmationIdempotencyKeyHash })
+                .IsUnique().HasFilter("\"ConfirmationIdempotencyKeyHash\" IS NOT NULL");
+            // The console lists a tenant's deferred completions by when they were deferred.
+            // The partial index covers exactly what the pending-claim table held.
+            builder.HasIndex(row => new { row.TenantId, row.DeferredAt })
+                .HasFilter("\"CompletionRequestHash\" IS NOT NULL")
+                .HasDatabaseName("ix_economy_ad_reward_completions_deferred_by_tenant");
+            builder.HasOne<AdProviderReportRow>().WithMany().HasForeignKey(row => row.ProviderReportId).OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<AdRewardAccumulatorRow>(builder =>
@@ -382,6 +368,16 @@ public sealed class AdRewardsModelConfiguration : IModelConfiguration
                 table.HasCheckConstraint("ck_economy_ad_provider_reports_version", "\"Version\" > 0");
                 table.HasCheckConstraint("ck_economy_ad_provider_reports_window", "\"PeriodEnd\" > \"PeriodStart\" AND \"ImportedAt\" >= \"PeriodEnd\"");
                 table.HasCheckConstraint("ck_economy_ad_provider_reports_revenue", "\"ActualRevenueUsdNanos\" >= 0");
+                // #1092 Tier 3: the folded reconciliation keeps the two checks it had, for
+                // a report that has one. A report without one keeps all six columns null.
+                table.HasCheckConstraint("ck_economy_ad_provider_reports_reconciliation_shape",
+                    "(\"EstimatedRevenueUsdNanos\" IS NULL) = (\"ReconciledAt\" IS NULL) AND " +
+                    "(\"PreviousActualRevenueUsdNanos\" IS NULL) = (\"ReconciledAt\" IS NULL) AND " +
+                    "(\"ActualDeltaUsdNanos\" IS NULL) = (\"ReconciledAt\" IS NULL) AND " +
+                    "(\"VarianceUsdNanos\" IS NULL) = (\"ReconciledAt\" IS NULL) AND " +
+                    "(\"HistoricalRewardSoftUnits\" IS NULL) = (\"ReconciledAt\" IS NULL)");
+                table.HasCheckConstraint("ck_economy_ad_provider_reports_reconciliation_nonnegative", "\"EstimatedRevenueUsdNanos\" >= 0 AND \"PreviousActualRevenueUsdNanos\" >= 0 AND \"HistoricalRewardSoftUnits\" >= 0");
+                table.HasCheckConstraint("ck_economy_ad_provider_reports_reconciliation_conservation", "\"ActualDeltaUsdNanos\" = \"ActualRevenueUsdNanos\" - \"PreviousActualRevenueUsdNanos\" AND \"VarianceUsdNanos\" = \"ActualRevenueUsdNanos\" - \"EstimatedRevenueUsdNanos\"");
             });
             builder.HasKey(row => row.Id);
             builder.Property(row => row.Id).ValueGeneratedNever();
@@ -395,33 +391,6 @@ public sealed class AdRewardsModelConfiguration : IModelConfiguration
             builder.Property(row => row.ProcessingError).HasMaxLength(256);
             builder.HasIndex(row => new { row.TenantId, row.Network, row.ReportId, row.Version }).IsUnique();
             builder.HasIndex(row => new { row.TenantId, row.Network, row.BatchId, row.Version }).IsUnique();
-        });
-
-        modelBuilder.Entity<AdRewardReconciliationRow>(builder =>
-        {
-            builder.ToTable("economy_ad_reward_reconciliations", table =>
-            {
-                table.HasCheckConstraint("ck_economy_ad_reward_reconciliations_version", "\"Version\" > 0");
-                table.HasCheckConstraint("ck_economy_ad_reward_reconciliations_nonnegative", "\"EstimatedRevenueUsdNanos\" >= 0 AND \"PreviousActualRevenueUsdNanos\" >= 0 AND \"ActualRevenueUsdNanos\" >= 0 AND \"HistoricalRewardSoftUnits\" >= 0");
-                table.HasCheckConstraint("ck_economy_ad_reward_reconciliations_conservation", "\"ActualDeltaUsdNanos\" = \"ActualRevenueUsdNanos\" - \"PreviousActualRevenueUsdNanos\" AND \"VarianceUsdNanos\" = \"ActualRevenueUsdNanos\" - \"EstimatedRevenueUsdNanos\"");
-            });
-            builder.HasKey(row => row.Id);
-            builder.Property(row => row.Id).ValueGeneratedNever();
-            builder.Property(row => row.Network).HasMaxLength(100);
-            builder.Property(row => row.ReportId).HasMaxLength(256);
-            builder.Property(row => row.BatchId).HasMaxLength(256);
-            builder.HasIndex(row => new { row.TenantId, row.Network, row.ReportId, row.Version }).IsUnique();
-            builder.HasOne<AdProviderReportRow>().WithOne().HasForeignKey<AdRewardReconciliationRow>(row => row.ProviderReportId).OnDelete(DeleteBehavior.Restrict);
-        });
-
-        modelBuilder.Entity<AdRewardProviderBatchClaimRow>(builder =>
-        {
-            builder.ToTable("economy_ad_reward_provider_batch_claims");
-            builder.HasKey(row => row.Id);
-            builder.Property(row => row.BatchId).HasMaxLength(256);
-            builder.HasIndex(row => new { row.ProviderReportId, row.SessionId }).IsUnique();
-            builder.HasOne<AdProviderReportRow>().WithMany().HasForeignKey(row => row.ProviderReportId).OnDelete(DeleteBehavior.Restrict);
-            builder.HasOne<AdRewardSessionRow>().WithMany().HasForeignKey(row => row.SessionId).OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

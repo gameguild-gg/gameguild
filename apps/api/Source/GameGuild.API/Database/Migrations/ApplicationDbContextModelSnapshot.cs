@@ -12227,6 +12227,9 @@ namespace GameGuild.API.Database.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.Property<long?>("ActualDeltaUsdNanos")
+                        .HasColumnType("bigint");
+
                     b.Property<long>("ActualRevenueUsdNanos")
                         .HasColumnType("bigint");
 
@@ -12235,10 +12238,16 @@ namespace GameGuild.API.Database.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
+                    b.Property<long?>("EstimatedRevenueUsdNanos")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("EvidenceHash")
                         .IsRequired()
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
+
+                    b.Property<long?>("HistoricalRewardSoftUnits")
+                        .HasColumnType("bigint");
 
                     b.Property<DateTimeOffset>("ImportedAt")
                         .HasColumnType("timestamp with time zone");
@@ -12259,6 +12268,9 @@ namespace GameGuild.API.Database.Migrations
                     b.Property<DateTimeOffset>("PeriodStart")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<long?>("PreviousActualRevenueUsdNanos")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTimeOffset?>("ProcessedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -12267,6 +12279,9 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("character varying(256)");
 
                     b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("ReconciledAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("ReportId")
@@ -12283,6 +12298,9 @@ namespace GameGuild.API.Database.Migrations
 
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid");
+
+                    b.Property<long?>("VarianceUsdNanos")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("VerifiedSessionIds")
                         .IsRequired()
@@ -12301,6 +12319,12 @@ namespace GameGuild.API.Database.Migrations
 
                     b.ToTable("economy_ad_provider_reports", null, t =>
                         {
+                            t.HasCheckConstraint("ck_economy_ad_provider_reports_reconciliation_conservation", "\"ActualDeltaUsdNanos\" = \"ActualRevenueUsdNanos\" - \"PreviousActualRevenueUsdNanos\" AND \"VarianceUsdNanos\" = \"ActualRevenueUsdNanos\" - \"EstimatedRevenueUsdNanos\"");
+
+                            t.HasCheckConstraint("ck_economy_ad_provider_reports_reconciliation_nonnegative", "\"EstimatedRevenueUsdNanos\" >= 0 AND \"PreviousActualRevenueUsdNanos\" >= 0 AND \"HistoricalRewardSoftUnits\" >= 0");
+
+                            t.HasCheckConstraint("ck_economy_ad_provider_reports_reconciliation_shape", "(\"EstimatedRevenueUsdNanos\" IS NULL) = (\"ReconciledAt\" IS NULL) AND (\"PreviousActualRevenueUsdNanos\" IS NULL) = (\"ReconciledAt\" IS NULL) AND (\"ActualDeltaUsdNanos\" IS NULL) = (\"ReconciledAt\" IS NULL) AND (\"VarianceUsdNanos\" IS NULL) = (\"ReconciledAt\" IS NULL) AND (\"HistoricalRewardSoftUnits\" IS NULL) = (\"ReconciledAt\" IS NULL)");
+
                             t.HasCheckConstraint("ck_economy_ad_provider_reports_revenue", "\"ActualRevenueUsdNanos\" >= 0");
 
                             t.HasCheckConstraint("ck_economy_ad_provider_reports_version", "\"Version\" > 0");
@@ -12405,6 +12429,24 @@ namespace GameGuild.API.Database.Migrations
                     b.Property<DateTimeOffset>("CompletedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("CompletionRequestHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("ConfirmationIdempotencyKeyHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("ConfirmationRequestHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTimeOffset?>("ConfirmedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("DeferredAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("DestinationHash")
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
@@ -12447,6 +12489,9 @@ namespace GameGuild.API.Database.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
 
+                    b.Property<Guid?>("ProviderReportId")
+                        .HasColumnType("uuid");
+
                     b.Property<long?>("ReserveVersion")
                         .HasColumnType("bigint");
 
@@ -12484,170 +12529,29 @@ namespace GameGuild.API.Database.Migrations
                         .IsUnique()
                         .HasFilter("\"ProviderEventId\" IS NOT NULL");
 
-                    b.HasIndex("Network", "PolicyVersion");
-
-                    b.HasIndex("UserId", "CompletedAt");
-
-                    b.ToTable("economy_ad_reward_completions", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_economy_ad_reward_completions_issued_binding", "\"State\" <> 1 OR (\"RewardSoftUnits\" > 0 AND \"SourceStampId\" IS NOT NULL AND \"PostingId\" IS NOT NULL AND \"OutputLotId\" IS NOT NULL)");
-
-                            t.HasCheckConstraint("ck_economy_ad_reward_completions_reward_nonnegative", "\"RewardSoftUnits\" >= 0");
-
-                            t.HasCheckConstraint("ck_economy_ad_reward_completions_state", "\"State\" BETWEEN 1 AND 3");
-                        });
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.AdRewards.Persistence.AdRewardPendingClaimRow", b =>
-                {
-                    b.Property<Guid>("SessionId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("CompletionIdempotencyKeyHash")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<string>("CompletionRequestHash")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<string>("ConfirmationIdempotencyKeyHash")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<string>("ConfirmationRequestHash")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<DateTimeOffset?>("ConfirmedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTimeOffset>("DeferredAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("ProviderReportId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("SourceStampId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("TenantId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("SessionId");
-
                     b.HasIndex("ProviderReportId");
 
-                    b.HasIndex("TenantId", "CompletionIdempotencyKeyHash")
-                        .IsUnique();
+                    b.HasIndex("Network", "PolicyVersion");
 
                     b.HasIndex("TenantId", "ConfirmationIdempotencyKeyHash")
                         .IsUnique()
                         .HasFilter("\"ConfirmationIdempotencyKeyHash\" IS NOT NULL");
 
-                    b.ToTable("economy_ad_reward_pending_claims", (string)null);
-                });
+                    b.HasIndex("TenantId", "DeferredAt")
+                        .HasDatabaseName("ix_economy_ad_reward_completions_deferred_by_tenant")
+                        .HasFilter("\"CompletionRequestHash\" IS NOT NULL");
 
-            modelBuilder.Entity("GameGuild.Finance.Economy.AdRewards.Persistence.AdRewardProviderBatchClaimRow", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                    b.HasIndex("UserId", "CompletedAt");
 
-                    b.Property<string>("BatchId")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<DateTimeOffset>("ClaimedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("ProviderReportId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("SessionId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("TenantId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("SessionId");
-
-                    b.HasIndex("ProviderReportId", "SessionId")
-                        .IsUnique();
-
-                    b.ToTable("economy_ad_reward_provider_batch_claims", (string)null);
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.AdRewards.Persistence.AdRewardReconciliationRow", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
-
-                    b.Property<long>("ActualDeltaUsdNanos")
-                        .HasColumnType("bigint");
-
-                    b.Property<long>("ActualRevenueUsdNanos")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("BatchId")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<long>("EstimatedRevenueUsdNanos")
-                        .HasColumnType("bigint");
-
-                    b.Property<long>("HistoricalRewardSoftUnits")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("Network")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<long>("PreviousActualRevenueUsdNanos")
-                        .HasColumnType("bigint");
-
-                    b.Property<Guid>("ProviderReportId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTimeOffset>("ReconciledAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("ReportId")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<Guid>("TenantId")
-                        .HasColumnType("uuid");
-
-                    b.Property<long>("VarianceUsdNanos")
-                        .HasColumnType("bigint");
-
-                    b.Property<int>("Version")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ProviderReportId")
-                        .IsUnique();
-
-                    b.HasIndex("TenantId", "Network", "ReportId", "Version")
-                        .IsUnique();
-
-                    b.ToTable("economy_ad_reward_reconciliations", null, t =>
+                    b.ToTable("economy_ad_reward_completions", null, t =>
                         {
-                            t.HasCheckConstraint("ck_economy_ad_reward_reconciliations_conservation", "\"ActualDeltaUsdNanos\" = \"ActualRevenueUsdNanos\" - \"PreviousActualRevenueUsdNanos\" AND \"VarianceUsdNanos\" = \"ActualRevenueUsdNanos\" - \"EstimatedRevenueUsdNanos\"");
+                            t.HasCheckConstraint("ck_economy_ad_reward_completions_deferred_claim", "(\"ConfirmedAt\" IS NULL OR \"CompletionRequestHash\" IS NOT NULL) AND ((\"CompletionRequestHash\" IS NULL) = (\"DeferredAt\" IS NULL)) AND (\"ConfirmationIdempotencyKeyHash\" IS NULL OR (\"ConfirmedAt\" IS NOT NULL AND \"ProviderReportId\" IS NOT NULL)) AND ((\"ConfirmationIdempotencyKeyHash\" IS NULL) = (\"ConfirmationRequestHash\" IS NULL))");
 
-                            t.HasCheckConstraint("ck_economy_ad_reward_reconciliations_nonnegative", "\"EstimatedRevenueUsdNanos\" >= 0 AND \"PreviousActualRevenueUsdNanos\" >= 0 AND \"ActualRevenueUsdNanos\" >= 0 AND \"HistoricalRewardSoftUnits\" >= 0");
+                            t.HasCheckConstraint("ck_economy_ad_reward_completions_issued_binding", "\"State\" <> 1 OR (\"RewardSoftUnits\" > 0 AND \"SourceStampId\" IS NOT NULL AND \"PostingId\" IS NOT NULL AND \"OutputLotId\" IS NOT NULL)");
 
-                            t.HasCheckConstraint("ck_economy_ad_reward_reconciliations_version", "\"Version\" > 0");
+                            t.HasCheckConstraint("ck_economy_ad_reward_completions_reward_nonnegative", "\"RewardSoftUnits\" >= 0");
+
+                            t.HasCheckConstraint("ck_economy_ad_reward_completions_state", "\"State\" BETWEEN 1 AND 3");
                         });
                 });
 
@@ -39120,42 +39024,12 @@ namespace GameGuild.API.Database.Migrations
                     b.Navigation("FeatureFlag");
                 });
 
-            modelBuilder.Entity("GameGuild.Finance.Economy.AdRewards.Persistence.AdRewardPendingClaimRow", b =>
+            modelBuilder.Entity("GameGuild.Finance.Economy.AdRewards.Persistence.AdRewardCompletionRow", b =>
                 {
                     b.HasOne("GameGuild.Finance.Economy.AdRewards.Persistence.AdProviderReportRow", null)
                         .WithMany()
                         .HasForeignKey("ProviderReportId")
                         .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("GameGuild.Finance.Economy.AdRewards.Persistence.AdRewardSessionRow", null)
-                        .WithOne()
-                        .HasForeignKey("GameGuild.Finance.Economy.AdRewards.Persistence.AdRewardPendingClaimRow", "SessionId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.AdRewards.Persistence.AdRewardProviderBatchClaimRow", b =>
-                {
-                    b.HasOne("GameGuild.Finance.Economy.AdRewards.Persistence.AdProviderReportRow", null)
-                        .WithMany()
-                        .HasForeignKey("ProviderReportId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("GameGuild.Finance.Economy.AdRewards.Persistence.AdRewardSessionRow", null)
-                        .WithMany()
-                        .HasForeignKey("SessionId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.AdRewards.Persistence.AdRewardReconciliationRow", b =>
-                {
-                    b.HasOne("GameGuild.Finance.Economy.AdRewards.Persistence.AdProviderReportRow", null)
-                        .WithOne()
-                        .HasForeignKey("GameGuild.Finance.Economy.AdRewards.Persistence.AdRewardReconciliationRow", "ProviderReportId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("GameGuild.Finance.Economy.Bounties.Persistence.BountyEscrowFragmentRow", b =>
