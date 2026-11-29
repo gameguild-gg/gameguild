@@ -84,12 +84,28 @@ public sealed class CompleteCourseCheckoutCommandHandler(
         var pricing = product.Pricing.FirstOrDefault(entry => entry.IsDefault) ?? product.Pricing.FirstOrDefault();
         var amount = pricing?.GetCurrentPrice() ?? 0m;
         var currency = pricing?.Currency ?? "USD";
+
+        // #1298 J3: a priced product is opened only against a purchase. Its grant comes
+        // from the order that was paid or settled, with that order's id; this endpoint
+        // grants a free product itself, and otherwise enrols a learner who already holds
+        // the product. A payment reference sent by the caller proves nothing.
+        if (amount > 0 && !await entitlementService.HasAccessAsync(
+                request.UserId, request.ProductId, cancellationToken).ConfigureAwait(false))
+        {
+            return CompleteCourseCheckoutOutcome.Failure(
+                StatusCodes.Status402PaymentRequired,
+                "Purchase required",
+                "This course opens once its product has been purchased. A purchase that was just paid may take a moment to be confirmed.");
+        }
+
         var acquisitionType = amount <= 0
             ? ProductAcquisitionType.Free
             : product.Type == ProductType.Subscription
                 ? ProductAcquisitionType.Subscription
                 : ProductAcquisitionType.Purchase;
 
+        // For a priced product the learner holds an active entitlement by now, so the
+        // grant hands back that row untouched, with the order it came from.
         var entitlement = await entitlementService.GrantEntitlementAsync(
             request.UserId,
             request.ProductId,
