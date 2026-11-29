@@ -207,7 +207,7 @@ flowchart TD
         H2(["provider adapters verify completion"])
         H3(["issuance writer post ad reward issuance v1"])
     end
-    D1[("sessions completions pending claims")]
+    D1[("sessions completions provider reports")]
     D2[("journal legs")]
 
     U1 --> H1
