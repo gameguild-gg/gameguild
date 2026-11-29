@@ -188,7 +188,13 @@ learner app; the destructive alert shows the formatted API error otherwise
 - **Course checkout hardcodes `paymentMethod: 'test_card'`**
   (`enrollment.actions.ts:326`) — the dialog presents a payment summary but no
   payment occurs; "Total due today" is display-only. Ship risk if mistaken for a
-  real charge path.
+  real charge path. **Fixed 2026-11-29 (#1298 J3).** The audit understated it: the
+  server granted the priced product with no payment check, so the dialog was not
+  display-only — it was a free pass, for anyone who called the endpoint. The
+  endpoint now grants a free product itself and opens a priced one only against a
+  completed purchase (402 otherwise). The page sends no payment claim: a free
+  product enrolls on the spot, a paid one goes to the marketplace checkout, and
+  "I already purchased this" enters the classroom once the purchase is confirmed.
 - **Currency-policy toggle lacks `aria-pressed`** (`marketplace-checkout-workspace.tsx:28-33`).
 - **Multi-order partial failure leaves completed orders unreported** — the notice
   shows only the failing order; completed ones are visible only after navigating

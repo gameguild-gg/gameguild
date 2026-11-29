@@ -85,6 +85,7 @@ public sealed class CourseControllerCoverageTests
 
     [Theory]
     [InlineData(StatusCodes.Status400BadRequest, typeof(BadRequestObjectResult))]
+    [InlineData(StatusCodes.Status402PaymentRequired, typeof(ObjectResult))]
     [InlineData(StatusCodes.Status404NotFound, typeof(NotFoundObjectResult))]
     [InlineData(StatusCodes.Status409Conflict, typeof(ConflictObjectResult))]
     public async Task CourseCheckoutController_MapsFailureStatusCodes(int statusCode, Type expectedResultType)

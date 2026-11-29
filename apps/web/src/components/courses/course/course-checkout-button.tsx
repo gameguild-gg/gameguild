@@ -16,7 +16,7 @@ import { Button } from '@game-guild/ui/components/button';
 import { completeCourseCheckout, type Product } from '@/lib/courses/actions/enrollment.actions';
 import { getLearnerCourseContentHref } from '@/lib/learner/paths';
 import { cn } from '@/lib/utils';
-import { ArrowRight, CheckCircle2, CreditCard, Loader2, LockKeyhole, ShieldCheck } from 'lucide-react';
+import { ArrowRight, CheckCircle2, CreditCard, Loader2, LockKeyhole, ShieldCheck, ShoppingCart } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useMemo, useState } from 'react';
 
@@ -41,17 +41,25 @@ function formatPrice(product: Product): string {
   }
 }
 
+/**
+ * The course page's route into a course product (#1298 J3). A free product is
+ * enrolled on the spot. A priced one is paid for in the marketplace checkout —
+ * this page takes no payment — and the classroom opens from "I already purchased
+ * this" once the purchase is confirmed. The server decides in both cases.
+ */
 export function CourseCheckoutButton({ courseSlug, products, className, buttonClassName }: CourseCheckoutButtonProps) {
   const router = useRouter();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const [selectedProductId, setSelectedProductId] = useState(products[0]?.id ?? '');
   const [error, setError] = useState<string | null>(null);
+  const [purchaseRequired, setPurchaseRequired] = useState(false);
   const [success, setSuccess] = useState<string | null>(null);
   const selectedProduct = useMemo(
     () => products.find((product) => product.id === selectedProductId) ?? products[0],
     [products, selectedProductId],
   );
+  const isPaid = (selectedProduct?.price ?? 0) > 0;
 
   const handleCheckout = async () => {
     if (!selectedProduct || isSubmitting) return;
@@ -59,12 +67,14 @@ export function CourseCheckoutButton({ courseSlug, products, className, buttonCl
     setIsSubmitting(true);
     setError(null);
     setSuccess(null);
+    setPurchaseRequired(false);
 
     try {
       const result = await completeCourseCheckout(courseSlug, selectedProduct.id);
 
       if (!result.success) {
         setError(result.message);
+        setPurchaseRequired(result.status === 'paymentRequired');
         return;
       }
 
@@ -89,7 +99,7 @@ export function CourseCheckoutButton({ courseSlug, products, className, buttonCl
     <Dialog open={isOpen} onOpenChange={setIsOpen}>
       <div className={cn('flex flex-col gap-3', className)}>
         <DialogTrigger render={<Button size="lg" className={cn('bg-white text-slate-950 hover:bg-slate-200', buttonClassName)} />}>
-          Enroll for {formatPrice(selectedProduct)}
+          {isPaid ? `Buy for ${formatPrice(selectedProduct)}` : 'Enroll for Free'}
           <ArrowRight data-icon="inline-end" />
         </DialogTrigger>
 
@@ -103,9 +113,11 @@ export function CourseCheckoutButton({ courseSlug, products, className, buttonCl
 
       <DialogContent className="max-w-2xl gap-0 overflow-hidden p-0">
         <DialogHeader className="border-b px-6 py-5">
-          <DialogTitle>Complete enrollment</DialogTitle>
+          <DialogTitle>{isPaid ? 'Get this course' : 'Complete enrollment'}</DialogTitle>
           <DialogDescription>
-            Confirm your course access, payment summary, and where you will continue after checkout.
+            {isPaid
+              ? 'Pay for the selected product in the marketplace checkout, then come back here to enter the classroom.'
+              : 'Confirm your free enrollment and where you will continue from.'}
           </DialogDescription>
         </DialogHeader>
 
@@ -155,33 +167,44 @@ export function CourseCheckoutButton({ courseSlug, products, className, buttonCl
 
           <Separator />
 
-          <div className="grid gap-3 text-sm">
-            <div className="flex items-center justify-between gap-4">
-              <span className="text-muted-foreground">Subtotal</span>
-              <span>{formatPrice(selectedProduct)}</span>
-            </div>
-            <div className="flex items-center justify-between gap-4">
-              <span className="text-muted-foreground">Taxes and fees</span>
-              <span>Calculated by provider</span>
-            </div>
-            <div className="flex items-center justify-between gap-4 font-semibold">
-              <span>Total due today</span>
-              <span>{formatPrice(selectedProduct)}</span>
-            </div>
-          </div>
-
-          <Alert>
-            <ShieldCheck className="size-4" />
-            <AlertTitle>Checkout confirmation</AlertTitle>
-            <AlertDescription>
-              Course access is activated only after the selected product is confirmed for your account.
-            </AlertDescription>
-          </Alert>
+          {isPaid ? (
+            <>
+              <div className="grid gap-3 text-sm">
+                <div className="flex items-center justify-between gap-4 font-semibold">
+                  <span>Price</span>
+                  <span>{formatPrice(selectedProduct)}</span>
+                </div>
+              </div>
+              <Alert>
+                <ShoppingCart className="size-4" />
+                <AlertTitle>Payment happens in the marketplace checkout</AlertTitle>
+                <AlertDescription>
+                  This page takes no payment. Once the purchase is confirmed, come back and enter the classroom.
+                </AlertDescription>
+              </Alert>
+            </>
+          ) : (
+            <>
+              <div className="grid gap-3 text-sm">
+                <div className="flex items-center justify-between gap-4 font-semibold">
+                  <span>Due today</span>
+                  <span>{formatPrice(selectedProduct)}</span>
+                </div>
+              </div>
+              <Alert>
+                <ShieldCheck className="size-4" />
+                <AlertTitle>Enrollment confirmation</AlertTitle>
+                <AlertDescription>
+                  This course is free. Your classroom opens as soon as you confirm.
+                </AlertDescription>
+              </Alert>
+            </>
+          )}
 
           {error ? (
             <Alert variant="destructive">
               <LockKeyhole className="size-4" />
-              <AlertTitle>Checkout could not be completed</AlertTitle>
+              <AlertTitle>{purchaseRequired ? 'No completed purchase found' : 'Checkout could not be completed'}</AlertTitle>
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           ) : null}
@@ -191,19 +214,38 @@ export function CourseCheckoutButton({ courseSlug, products, className, buttonCl
           <Button variant="outline" onClick={() => setIsOpen(false)} disabled={isSubmitting}>
             Review course
           </Button>
-          <Button onClick={() => void handleCheckout()} disabled={isSubmitting}>
-            {isSubmitting ? (
-              <>
-                <Loader2 className="size-4 animate-spin" />
-                Completing checkout...
-              </>
-            ) : (
-              <>
-                Confirm and enter classroom
+          {isPaid ? (
+            <>
+              <Button variant="outline" onClick={() => void handleCheckout()} disabled={isSubmitting}>
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="size-4 animate-spin" />
+                    Checking your purchase...
+                  </>
+                ) : (
+                  'I already purchased this'
+                )}
+              </Button>
+              <Button onClick={() => router.push(`/marketplace/${selectedProduct.id}`)} disabled={isSubmitting}>
+                Continue to checkout
                 <ArrowRight data-icon="inline-end" />
-              </>
-            )}
-          </Button>
+              </Button>
+            </>
+          ) : (
+            <Button onClick={() => void handleCheckout()} disabled={isSubmitting}>
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  Enrolling...
+                </>
+              ) : (
+                <>
+                  Enroll and enter classroom
+                  <ArrowRight data-icon="inline-end" />
+                </>
+              )}
+            </Button>
+          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>

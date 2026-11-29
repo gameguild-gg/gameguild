@@ -39,6 +39,7 @@ public sealed class CourseCheckoutController(
 
         return outcome.StatusCode switch
         {
+            StatusCodes.Status402PaymentRequired => StatusCode(StatusCodes.Status402PaymentRequired, outcome.Problem),
             StatusCodes.Status404NotFound => NotFound(outcome.Problem),
             StatusCodes.Status409Conflict => Conflict(outcome.Problem),
             _ => BadRequest(outcome.Problem),
