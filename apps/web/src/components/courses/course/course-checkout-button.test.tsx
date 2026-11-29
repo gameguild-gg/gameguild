@@ -87,6 +87,11 @@ describe('CourseCheckoutButton', () => {
 
   it('enrolls a free course on the spot', async () => {
     const user = userEvent.setup();
+    mocks.completeCourseCheckout.mockResolvedValue({
+      success: true,
+      message: 'Checkout complete. Your course access is active.',
+      learningUrl: '/learn/courses/free-course/content',
+    });
 
     render(<CourseCheckoutButton courseSlug="free-course" products={[freeProduct]} />);
 
@@ -97,7 +102,7 @@ describe('CourseCheckoutButton', () => {
     await user.click(screen.getByRole('button', { name: /enroll and enter classroom/i }));
 
     expect(mocks.completeCourseCheckout).toHaveBeenCalledWith('free-course', 'free-product');
-    expect(mocks.push).toHaveBeenCalledWith('/learn/courses/paid-course/content');
+    expect(mocks.push).toHaveBeenCalledWith('/learn/courses/free-course/content');
   });
 
   it('lets a learner pick a product before the checkout', async () => {
