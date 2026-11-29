@@ -83,7 +83,7 @@ public sealed class StepUpEmailCodeServiceTests
     private sealed class NoopLock : IStepUpChallengeLock
     {
         public Task<T> RunWithEmailCodeLockAsync<T>(
-            Guid challengeId,
+            Guid _,
             Func<CancellationToken, Task<T>> criticalSection,
             CancellationToken cancellationToken = default) => criticalSection(cancellationToken);
     }

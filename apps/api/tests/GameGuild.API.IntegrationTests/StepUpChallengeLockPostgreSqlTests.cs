@@ -1,9 +1,11 @@
 using System.Data;
+using System.Data.Common;
 using GameGuild.API.Database;
 using GameGuild.API.IntegrationTests.Infrastructure;
 using GameGuild.Configuration.ApplicationLayer;
 using GameGuild.Identity.Authentication;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Npgsql;
 using Xunit;
 
@@ -131,6 +133,50 @@ public sealed class StepUpChallengeLockPostgreSqlTests(ApiPostgreSqlFixture fixt
         Assert.True(waiterEntered);
     }
 
+    [Fact]
+    public async Task ATransientFailureAtCommit_RetriesWithoutIssuingASecondTime()
+    {
+        // The database's execution strategy runs the whole transaction again after a
+        // transient failure. A write to the cache survives that failure, so a retried
+        // attempt must finish with what the first one issued instead of issuing again.
+        var challengeId = Guid.NewGuid();
+        var failFirstCommit = new FailFirstCommit();
+        await using var context = new ApplicationDbContext(
+            new DbContextOptionsBuilder<ApplicationDbContext>()
+                .UseNpgsql(fixture.ConnectionString, npgsql => npgsql.EnableRetryOnFailure(1, TimeSpan.Zero, null))
+                .AddInterceptors(failFirstCommit)
+                .Options,
+            null,
+            new UseCaseOperationContextAccessor());
+        var issues = 0;
+
+        var result = await new PostgreSqlStepUpChallengeLock(context).RunWithEmailCodeLockAsync(
+            challengeId, cancellationToken => Task.FromResult(++issues));
+
+        Assert.True(failFirstCommit.Commits == 2, $"the transaction ran twice, once to fail and once to commit; it ran {failFirstCommit.Commits}");
+        Assert.True(issues == 1, $"the section issued only on the first attempt; it issued {issues}");
+        Assert.Equal(1, result);
+    }
+
+    // Fails the first commit the way a lost connection would, which the retrying
+    // strategy treats as transient.
+    private sealed class FailFirstCommit : DbTransactionInterceptor
+    {
+        public int Commits { get; private set; }
+
+        public override ValueTask<InterceptionResult> TransactionCommittingAsync(
+            DbTransaction transaction,
+            TransactionEventData eventData,
+            InterceptionResult result,
+            CancellationToken cancellationToken = default)
+        {
+            Commits++;
+            return Commits == 1
+                ? ValueTask.FromException<InterceptionResult>(new TimeoutException("the connection was lost at commit"))
+                : base.TransactionCommittingAsync(transaction, eventData, result, cancellationToken);
+        }
+    }
+
     private static TaskCompletionSource Signal() => new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     private static async Task<string> MeetAsync(TaskCompletionSource inside, TaskCompletionSource other, CancellationToken cancellationToken)
@@ -142,10 +188,10 @@ public sealed class StepUpChallengeLockPostgreSqlTests(ApiPostgreSqlFixture fixt
 
     private static async Task UntilAsync(Func<Task<long>> measure, Func<long, bool> done)
     {
-        var deadline = DateTime.UtcNow.Add(Limit);
-        while (!done(await measure()))
+        // Every attempt waits 50 ms; Limit bounds the wait without a clock.
+        for (var attempt = 0; !done(await measure()); attempt++)
         {
-            if (DateTime.UtcNow > deadline)
+            if (attempt >= Limit.TotalMilliseconds / 50)
             {
                 throw new TimeoutException("PostgreSQL never reported the queued request.");
             }
