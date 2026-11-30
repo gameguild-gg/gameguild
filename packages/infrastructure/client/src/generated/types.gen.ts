@@ -7347,6 +7347,21 @@ export interface CommerceSubscriptionsSubscriptionDowngradeResult {
   updatedSubscription?: CommerceSubscriptionsSubscription;
 }
 
+/** DTO for subscription invoice */
+export interface CommerceSubscriptionsSubscriptionInvoiceDto {
+  id?: string;
+  amount?: number;
+  currency?: string | null;
+  dueDate?: string | null;
+  externalInvoiceId?: string | null;
+  invoiceDate?: string;
+  invoiceNumber?: string | null;
+  paidDate?: string | null;
+  paymentMethod?: string | null;
+  status?: string | null;
+  subscriptionId?: string;
+}
+
 /** Data model for Commerce Subscriptions Subscription Lifecycle Controller+Auto Renew Request. */
 export interface CommerceSubscriptionsSubscriptionLifecycleControllerAutoRenewInput {
   autoRenew?: boolean;
@@ -23062,6 +23077,29 @@ export interface PagedResultSubscription {
 
 /** Represents a paginated result set with full pagination metadata.
 This is the single canonical pagination type — use it everywhere. */
+export interface PagedResultSubscriptionInvoiceDto {
+  /** Whether there are more items after this page. */
+  hasNextPage?: boolean;
+  /** Whether there are pages before this one. */
+  hasPreviousPage?: boolean;
+  /** The items in the current page. */
+  items?: CommerceSubscriptionsSubscriptionInvoiceDto[] | null;
+  /** Current page number (1-based). */
+  pageNumber?: number;
+  /** Number of items per page. */
+  pageSize?: number;
+  /** Number of items skipped (offset). */
+  skip?: number;
+  /** Number of items requested per page (alias for GameGuild.PagedResult`1.PageSize). */
+  take?: number;
+  /** Total number of items across all pages. */
+  totalCount?: number;
+  /** Total number of pages. */
+  totalPages?: number;
+}
+
+/** Represents a paginated result set with full pagination metadata.
+This is the single canonical pagination type — use it everywhere. */
 export interface PagedResultSubscriptionNotificationDto {
   /** Whether there are more items after this page. */
   hasNextPage?: boolean;
@@ -28581,6 +28619,7 @@ export let CommerceSubscriptionsPreviewSubscriptionPlanChangeInputSchema: z.ZodT
 export let CommerceSubscriptionsSubscriptionSchema: z.ZodType<CommerceSubscriptionsSubscription>;
 export let CommerceSubscriptionsSubscriptionChurnReportDtoSchema: z.ZodType<CommerceSubscriptionsSubscriptionChurnReportDto>;
 export let CommerceSubscriptionsSubscriptionDowngradeResultSchema: z.ZodType<CommerceSubscriptionsSubscriptionDowngradeResult>;
+export let CommerceSubscriptionsSubscriptionInvoiceDtoSchema: z.ZodType<CommerceSubscriptionsSubscriptionInvoiceDto>;
 export let CommerceSubscriptionsSubscriptionLifecycleControllerAutoRenewInputSchema: z.ZodType<CommerceSubscriptionsSubscriptionLifecycleControllerAutoRenewInput>;
 export let CommerceSubscriptionsSubscriptionLifecycleControllerCancelInputSchema: z.ZodType<CommerceSubscriptionsSubscriptionLifecycleControllerCancelInput>;
 export let CommerceSubscriptionsSubscriptionLifecycleControllerDowngradeInputSchema: z.ZodType<CommerceSubscriptionsSubscriptionLifecycleControllerDowngradeInput>;
@@ -30010,6 +30049,7 @@ export let PagedResultRevenueAnomalyAlertSchema: z.ZodType<PagedResultRevenueAno
 export let PagedResultRevenueReconciliationDiscrepancySchema: z.ZodType<PagedResultRevenueReconciliationDiscrepancy>;
 export let PagedResultRevenueReconciliationRunSchema: z.ZodType<PagedResultRevenueReconciliationRun>;
 export let PagedResultSubscriptionSchema: z.ZodType<PagedResultSubscription>;
+export let PagedResultSubscriptionInvoiceDtoSchema: z.ZodType<PagedResultSubscriptionInvoiceDto>;
 export let PagedResultSubscriptionNotificationDtoSchema: z.ZodType<PagedResultSubscriptionNotificationDto>;
 export let PagedResultSupportTicketDtoSchema: z.ZodType<PagedResultSupportTicketDto>;
 export let PagedResultTenantSchema: z.ZodType<PagedResultTenant>;
@@ -36643,6 +36683,21 @@ CommerceSubscriptionsSubscriptionDowngradeResultSchema = z.object({
     .optional(),
   success: z.boolean().optional(),
   updatedSubscription: z.lazy(() => CommerceSubscriptionsSubscriptionSchema).optional(),
+});
+
+/** Zod schema for CommerceSubscriptionsSubscriptionInvoiceDto. DTO for subscription invoice */
+CommerceSubscriptionsSubscriptionInvoiceDtoSchema = z.object({
+  id: z.string().uuid().optional(),
+  amount: z.number().optional(),
+  currency: z.string().nullable().optional(),
+  dueDate: z.string().datetime({ offset: true }).nullable().optional(),
+  externalInvoiceId: z.string().nullable().optional(),
+  invoiceDate: z.string().datetime({ offset: true }).optional(),
+  invoiceNumber: z.string().nullable().optional(),
+  paidDate: z.string().datetime({ offset: true }).nullable().optional(),
+  paymentMethod: z.string().nullable().optional(),
+  status: z.string().nullable().optional(),
+  subscriptionId: z.string().uuid().optional(),
 });
 
 /** Zod schema for CommerceSubscriptionsSubscriptionLifecycleControllerAutoRenewInput. Data model for Commerce Subscriptions Subscription Lifecycle Controller+Auto Renew Request. */
@@ -51783,6 +51838,23 @@ PagedResultSubscriptionSchema = z.object({
   totalPages: z.number().int().optional(),
 });
 
+/** Zod schema for PagedResultSubscriptionInvoiceDto. Represents a paginated result set with full pagination metadata.
+This is the single canonical pagination type — use it everywhere. */
+PagedResultSubscriptionInvoiceDtoSchema = z.object({
+  hasNextPage: z.boolean().optional(),
+  hasPreviousPage: z.boolean().optional(),
+  items: z
+    .array(z.lazy(() => CommerceSubscriptionsSubscriptionInvoiceDtoSchema))
+    .nullable()
+    .optional(),
+  pageNumber: z.number().int().optional(),
+  pageSize: z.number().int().optional(),
+  skip: z.number().int().optional(),
+  take: z.number().int().optional(),
+  totalCount: z.number().int().optional(),
+  totalPages: z.number().int().optional(),
+});
+
 /** Zod schema for PagedResultSubscriptionNotificationDto. Represents a paginated result set with full pagination metadata.
 This is the single canonical pagination type — use it everywhere. */
 PagedResultSubscriptionNotificationDtoSchema = z.object({
@@ -56496,6 +56568,8 @@ export interface CommerceSubscriptionsBillingHistory extends CommerceSubscriptio
 export { CommerceSubscriptionsBillingHistoryDtoSchema as CommerceSubscriptionsBillingHistorySchema };
 export interface CommerceSubscriptionsSubscriptionChurnReport extends CommerceSubscriptionsSubscriptionChurnReportDto {}
 export { CommerceSubscriptionsSubscriptionChurnReportDtoSchema as CommerceSubscriptionsSubscriptionChurnReportSchema };
+export interface CommerceSubscriptionsSubscriptionInvoice extends CommerceSubscriptionsSubscriptionInvoiceDto {}
+export { CommerceSubscriptionsSubscriptionInvoiceDtoSchema as CommerceSubscriptionsSubscriptionInvoiceSchema };
 export interface CommerceSubscriptionsSubscriptionNotification extends CommerceSubscriptionsSubscriptionNotificationDto {}
 export { CommerceSubscriptionsSubscriptionNotificationDtoSchema as CommerceSubscriptionsSubscriptionNotificationSchema };
 export interface CommerceSubscriptionsSubscriptionUsage extends CommerceSubscriptionsSubscriptionUsageDto {}
@@ -56998,6 +57072,8 @@ export interface PagedResultPromoCampaign extends PagedResultPromoCampaignDto {}
 export { PagedResultPromoCampaignDtoSchema as PagedResultPromoCampaignSchema };
 export interface PagedResultPromoCode extends PagedResultPromoCodeDto {}
 export { PagedResultPromoCodeDtoSchema as PagedResultPromoCodeSchema };
+export interface PagedResultSubscriptionInvoice extends PagedResultSubscriptionInvoiceDto {}
+export { PagedResultSubscriptionInvoiceDtoSchema as PagedResultSubscriptionInvoiceSchema };
 export interface PagedResultSubscriptionNotification extends PagedResultSubscriptionNotificationDto {}
 export { PagedResultSubscriptionNotificationDtoSchema as PagedResultSubscriptionNotificationSchema };
 export interface PagedResultSupportTicket extends PagedResultSupportTicketDto {}
