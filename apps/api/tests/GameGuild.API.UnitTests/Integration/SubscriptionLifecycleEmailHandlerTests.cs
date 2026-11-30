@@ -89,6 +89,43 @@ public sealed class SubscriptionLifecycleEmailHandlerTests
             It.IsAny<CancellationToken>()), Times.Once);
     }
 
+    [Fact]
+    public async Task Handle_WhenSubscriptionCancelled_PromisesNeitherAccessNorReactivation()
+    {
+        // Cancelling is immediate and terminal (issue #1429): the mail must not say otherwise.
+        var subscriptionId = Guid.NewGuid();
+        var tenantId = Guid.NewGuid();
+        var subscription = CreateSubscription(tenantId);
+        ConfigureSubscription(subscriptionId, subscription);
+        ConfigureNotification(Result.Success(Notification.Create(
+            subscription.CreatedByUserId,
+            NotificationType.Billing,
+            NotificationChannel.Email,
+            "Your subscription has been cancelled",
+            "UserRequested",
+            tenantId)));
+
+        await HandleAsync(LifecycleEvent.Cancelled, subscriptionId, tenantId);
+
+        _notificationService.Verify(service => service.SendAsync(
+            subscription.CreatedByUserId,
+            NotificationType.Billing,
+            "Your subscription has been cancelled",
+            It.Is<string>(message =>
+                !message.Contains("retain access", StringComparison.OrdinalIgnoreCase)
+                && !message.Contains("reactivate", StringComparison.OrdinalIgnoreCase)
+                && message.Contains("cannot be restored", StringComparison.Ordinal)),
+            NotificationChannel.Email,
+            tenantId,
+            "/billing",
+            NotificationPriority.Normal,
+            subscriptionId,
+            nameof(Subscription),
+            null,
+            null,
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
     [Theory]
     [InlineData(LifecycleEvent.Cancelled)]
     [InlineData(LifecycleEvent.PaymentFailed)]

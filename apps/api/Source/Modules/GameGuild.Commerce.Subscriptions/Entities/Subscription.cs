@@ -297,6 +297,34 @@ public class Subscription : StatefulEntity<SubscriptionStatus>, ISubscription
     public bool IsCancelled { get => Status == SubscriptionStatus.Cancelled; }
 
     /// <summary>
+    ///     The reason recorded when the subscription was suspended by <see cref="Suspend"/>, or
+    ///     null when none was or when the metadata is not JSON. The suspension bookkeeping is
+    ///     written by <see cref="Suspend"/> and removed by <see cref="Reactivate"/>; the payment
+    ///     recovery lifecycle records its well-known reasons there (issue #415).
+    /// </summary>
+    public string? SuspensionReason
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(Metadata)) return null;
+            try
+            {
+                using JsonDocument document = JsonDocument.Parse(Metadata);
+                return document.RootElement.ValueKind == JsonValueKind.Object
+                       && document.RootElement.TryGetProperty("suspensionReason", out JsonElement reason)
+                       && reason.ValueKind == JsonValueKind.String
+                    ? reason.GetString()
+                    : null;
+            }
+            catch (JsonException)
+            {
+                // Metadata that is not JSON carries no reason.
+                return null;
+            }
+        }
+    }
+
+    /// <summary>
     ///     Gets remaining trial days (if in trial)
     /// </summary>
     public int? GetRemainingTrialDays()
@@ -862,9 +890,10 @@ public class Subscription : StatefulEntity<SubscriptionStatus>, ISubscription
     /// <summary>
     ///     Sets auto-renewal preference
     /// </summary>
+    /// <exception cref="SubscriptionCancelledException">The subscription is cancelled, which is terminal (issue #1429).</exception>
     public void SetAutoRenew(bool autoRenew)
     {
-        if (Status == SubscriptionStatus.Cancelled) throw new InvalidOperationException("Cannot change auto-renewal for cancelled subscriptions");
+        if (Status == SubscriptionStatus.Cancelled) throw new SubscriptionCancelledException(Id);
 
         AutoRenew = autoRenew;
     }

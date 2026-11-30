@@ -1199,8 +1199,8 @@ public class SubscriptionTests
         // Act
         var act = () => subscription.SetAutoRenew(true);
 
-        // Assert
-        act.Should().Throw<InvalidOperationException>()
+        // Assert: a domain rule, so the caller answers 422 instead of 500 (issue #1429).
+        act.Should().Throw<SubscriptionCancelledException>()
             .WithMessage("*cancelled*");
     }
 

@@ -87,6 +87,27 @@ public class SuspendSubscriptionCommandHandlerTests
     }
 
     [Fact]
+    public async Task Handle_ShouldRefuseAnOverdueSubscription_AndSaveNothing()
+    {
+        // Arrange: an overdue subscription recovers only by paying (issue #1429).
+        var subscriptionId = Guid.NewGuid();
+        var subscription = CreateActiveSubscription(subscriptionId);
+        subscription.RecordPaymentFailure("card declined", DateTime.UtcNow);
+        var command = new SuspendSubscriptionCommand(subscriptionId, "any reason");
+        _mockRepository
+            .Setup(r => r.GetByIdAsync(subscriptionId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(subscription);
+
+        // Act
+        Func<Task> act = async () => await _handler.Handle(command, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<SubscriptionPaymentOverdueException>();
+        subscription.Status.Should().Be(SubscriptionStatus.PastDue);
+        _mockRepository.Verify(r => r.UpdateAsync(It.IsAny<Subscription>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public async Task Handle_ShouldRaiseDomainEvent_WhenSuspended()
     {
         // Arrange

@@ -17,7 +17,10 @@ public sealed class PauseSubscriptionHandler(IApplicationDbContext context)
             .FirstOrDefaultAsync(s => s.Id == request.SubscriptionId, cancellationToken)
             ?? throw new EntityNotFoundException("Subscription", request.SubscriptionId);
 
-        // Use Suspend() which sets status to Suspended and stores reason in metadata
+        // Pausing suspends: the status turns to Suspended and automatic renewal turns off.
+        // An overdue subscription is refused (issue #1429): suspended, it could then be
+        // resumed as Active with nothing paid.
+        SubscriptionLifecycleGuard.EnsureNotOverdue(subscription);
         subscription.Suspend(request.Reason);
 
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

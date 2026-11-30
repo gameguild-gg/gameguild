@@ -13998,7 +13998,7 @@ export const postSubscriptionsActivateEndpoint = {
 /**
  * Set subscription auto-renew
  *
- * Enables or disables auto-renewal for a subscription.
+ * Enables or disables auto-renewal for a subscription. A cancelled subscription is terminal, so its preference cannot be changed (422).
  */
 export interface PostSubscriptionsAutoRenewInput {
   subscriptionId: string;
@@ -14016,7 +14016,7 @@ export const postSubscriptionsAutoRenewEndpoint = {
 /**
  * Cancel subscription
  *
- * Cancels a subscription with specified reason and effective date.
+ * Cancels a subscription at once: its status turns to Cancelled and the plan's features stop. An effective date only stamps the end date on the record; nothing acts on it. A cancelled subscription is terminal (422 for an expired one).
  */
 export interface PostSubscriptionsCancelInput {
   subscriptionId: string;
@@ -14086,9 +14086,9 @@ export const postSubscriptionsExternalIdsEndpoint = {
 } as const;
 
 /**
- * Pause subscription billing
+ * Pause subscription
  *
- * Pauses billing for a subscription while keeping the subscription active. Useful for temporary payment holds.
+ * Pauses a subscription by suspending it: its features stop and automatic renewal turns off until it is resumed. The end date is not acted on. An overdue subscription is refused (422); it recovers only when its invoice is settled.
  */
 export interface PostSubscriptionsPauseInput {
   subscriptionId: string;
@@ -14106,7 +14106,7 @@ export const postSubscriptionsPauseEndpoint = {
 /**
  * Reactivate subscription
  *
- * Reactivates a suspended or cancelled subscription. The reactivation attempt runs the fraud signal evaluation (the resubscribe path, issue #409): the client IP, device fingerprint and claimed timezone headers feed the change-time risk scoring.
+ * Reactivates a suspended subscription. A cancelled subscription is terminal and cannot be reactivated, and one suspended over a payment is reactivated only by a successful recovery payment (422 otherwise). The reactivation attempt runs the fraud signal evaluation (the resubscribe path, issue #409): the client IP, device fingerprint and claimed timezone headers feed the change-time risk scoring.
  */
 export interface PostSubscriptionsReactivateInput {
   subscriptionId: string;
@@ -14138,9 +14138,9 @@ export const postSubscriptionsRenewEndpoint = {
 } as const;
 
 /**
- * Resume paused subscription billing
+ * Resume subscription
  *
- * Resumes billing for a paused subscription.
+ * Resumes a suspended subscription: its status returns to Active and the automatic renewal recorded before the suspension is restored. Only a suspended subscription resumes (422 otherwise), and never one suspended over a payment: that one is reactivated only by a successful recovery payment.
  */
 export interface PostSubscriptionsResumeInput {
   subscriptionId: string;
@@ -14175,7 +14175,7 @@ export const postSubscriptionsStartTrialEndpoint = {
 /**
  * Suspend subscription
  *
- * Suspends a subscription temporarily.
+ * Suspends a subscription: its features stop and automatic renewal turns off until it is resumed. An overdue subscription is refused (422); it recovers only when its invoice is settled.
  */
 export interface PostSubscriptionsSuspendInput {
   subscriptionId: string;
