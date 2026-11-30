@@ -211,4 +211,77 @@ describe('Subscription server queries', () => {
     expect(data.issue).toBe(SIGN_IN_REQUIRED);
     expect(mocks.billingSubscriptions).not.toHaveBeenCalled();
   });
+
+  it('asks for sign-in when the session itself cannot be read', async () => {
+    mocks.auth.mockRejectedValue(new Error('session store down'));
+
+    const data = await getEconomySubscriptionsData();
+
+    expect(data).toEqual({ subscriptions: [], issue: SIGN_IN_REQUIRED });
+    expect(mocks.createServerClient).not.toHaveBeenCalled();
+  });
+
+  it('binds the client to no tenant when the session has none', async () => {
+    mocks.auth.mockResolvedValue({ user: { id: 'actor' } });
+    mocks.billingSubscriptions.mockResolvedValue(ok({ items: [] }));
+
+    await getEconomySubscriptionsData();
+
+    const config = mocks.createServerClient.mock.calls[0][0] as { tenant: { getTenantId: () => Promise<string | null> } };
+    await expect(config.tenant.getTenantId()).resolves.toBeNull();
+  });
+
+  it('names a failure that comes neither as an Error nor with a message', async () => {
+    mocks.billingSubscriptions.mockRejectedValue('not an error');
+    expect((await getEconomySubscriptionsData()).issue).toBe('Subscriptions: unavailable');
+
+    mocks.billingSubscriptions.mockResolvedValue(fail());
+    expect((await getEconomySubscriptionsData()).issue).toBe('Subscriptions: unavailable');
+  });
+
+  it('treats a page that answers without items as empty', async () => {
+    mocks.billingSubscriptions.mockResolvedValue(ok({ hasNextPage: false }));
+
+    const data = await getEconomySubscriptionsData();
+
+    expect(data).toEqual({ subscriptions: [], issue: null });
+  });
+
+  it('names a plan by nothing when it has neither a name nor an id', async () => {
+    mocks.billingSubscriptions.mockResolvedValue(ok({ items: [{ id: 'sub-1', planId: '' }] }));
+
+    const data = await getEconomySubscriptionsData();
+
+    expect(data.subscriptions[0].planName).toBe('');
+  });
+
+  it('reads everything around the subscription and reports no issue', async () => {
+    mocks.billingSubscription.mockResolvedValue(ok({ id: 'sub-1', planId: 'plan-1' }));
+    mocks.invoices.mockResolvedValue(ok({ items: [{ id: 'inv-1' }] }));
+    mocks.history.mockResolvedValue(ok([{ id: 'entry-1' }]));
+    mocks.usage.mockResolvedValue(ok({ subscriptionId: 'sub-1' }));
+
+    const data = await getEconomySubscriptionDetailData('sub-1');
+
+    expect(data).toEqual({
+      subscription: { id: 'sub-1', planId: 'plan-1' },
+      invoices: [{ id: 'inv-1' }],
+      history: [{ id: 'entry-1' }],
+      usage: { subscriptionId: 'sub-1' },
+      issue: null,
+    });
+  });
+
+  it('keeps the page when the billing history and the usage cannot be read, naming both', async () => {
+    mocks.billingSubscription.mockResolvedValue(ok({ id: 'sub-1', planId: 'plan-1' }));
+    mocks.invoices.mockResolvedValue(ok({ items: [] }));
+    mocks.history.mockRejectedValue(new Error('history down'));
+    mocks.usage.mockResolvedValue(fail('usage down'));
+
+    const data = await getEconomySubscriptionDetailData('sub-1');
+
+    expect(data.history).toEqual([]);
+    expect(data.usage).toBeNull();
+    expect(data.issue).toBe('Billing history: history down · Usage: usage down');
+  });
 });

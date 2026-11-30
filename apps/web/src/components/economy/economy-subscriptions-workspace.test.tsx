@@ -64,4 +64,28 @@ describe('EconomySubscriptionsWorkspace', () => {
     expect(screen.getByText('Subscriptions: billing unavailable')).toBeInTheDocument();
     expect(screen.queryByRole('checkbox')).not.toBeInTheDocument();
   });
+
+  it('shows the price alone when the subscription has no billing cycle', () => {
+    render(<EconomySubscriptionsWorkspace data={{ issue: null, subscriptions: [row({ billingCycle: '' })] }} />);
+
+    expect(screen.getByText(/12[.,]00/)).toBeInTheDocument();
+    expect(screen.queryByText(/·/)).not.toBeInTheDocument();
+  });
+
+  it('says a subscription renews itself, and says nothing when it does not and has no dates', () => {
+    render(
+      <EconomySubscriptionsWorkspace
+        data={{
+          issue: null,
+          subscriptions: [
+            row({ id: 'renewing', planName: 'Renewing', nextBillingDate: null, endDate: null, autoRenew: true }),
+            row({ id: 'manual', planName: 'Manual', nextBillingDate: null, endDate: null, autoRenew: false }),
+          ],
+        }}
+      />,
+    );
+
+    expect(screen.getByText('subscriptions.autoRenews')).toBeInTheDocument();
+    expect(screen.getAllByText(/^subscriptions\.(nextBilling|endsOn|autoRenews)/)).toHaveLength(1);
+  });
 });
