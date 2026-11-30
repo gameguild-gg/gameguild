@@ -5,6 +5,11 @@ Inherit the [checkpoint invariants](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION
 Use the shared [findings register](../05-emception-stabilization/FINDINGS.md)
 for dispositions; this is an execution sequence, not another backlog.
 
+CS-ADR-055 advances only the extracted executor's consumer accounting repair
+from EMC02-B into EMC01-A, using the existing public `onProgramStart` contract.
+It does not complete EMC02-B, change SDK source or waive local/official parity,
+execution-error controls or the rest of this checkpoint.
+
 ## Atomic sequence
 
 | Slice | Specification | Contract / schema | Independent test oracle | Minimum implementation boundary | Terminal quality gate |

@@ -26,8 +26,11 @@ Documentation-only planning executes G-EMC-DOC, not the application stack.
 ## G-EMC-CONTRACT, G-EMC-EXTRACTION and G-EMC-EXECUTOR
 
 EMC00-B delivers the private contract package and its `typecheck`,
-`test:contracts` and `test:boundaries` scripts. Worker build, migration and
-native runtime scripts remain EMC01 deliverables and do not exist yet.
+`test:contracts` and `test:boundaries` scripts. EMC01-A now implements worker
+build, fresh-build Node protocol/artifact checks and `test:runtime:extraction`.
+Its 12-control native gate passes after CS-ADR-055; exact evidence is in the
+shared state, not inferred from the commands below. Migration and complete repair-runtime scripts
+remain later deliverables; missing commands cannot satisfy their gates.
 `test:contracts` validates request/receipt/identity fixtures;
 `test:boundaries` checks target dependencies/re-exports and negative fixtures;
 `test:migration` additionally checks actual consumer cutover and retired paths.
@@ -56,7 +59,10 @@ unchanged initially failing controls. Extraction success cannot pass this gate.
 Use one native process/browser at a time. Strict package checks include Node,
 browser bundle and tests. Tests cover wrong/malformed receipts, historical
 bindings, missing assets, compile/link errors, actual program exits, separate
-preparation/program deadlines, aggregate output and teardown. Record the exact
+preparation/program deadlines, aggregate output and teardown. Preserve the
+program-start oracle: preparation includes the `run` phase until the public
+`onProgramStart` callback; premature, duplicate and missing acknowledgements
+fail closed without increasing exercise limits. Record the exact
 changed-file ESLint command using the workspace's current configuration,
 `--no-inline-config --max-warnings=0`, without hidden suppression baselines.
 

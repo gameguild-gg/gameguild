@@ -1,6 +1,8 @@
 # Emception independence and integration reconciliation
 
-Status: in progress; CODE-EMC-00 delivered, CODE-EMC-01 next. The complete
+Status: in progress; CODE-EMC-00 delivered, EMC01-A qualified with all 12 frozen
+native controls passing. CODE-EMC-01 awaits EMC01-B/C consumer migration/removal.
+The complete
 checkpoint remains mandatory before resuming UX05-A3.
 Decision: CS-ADR-054, 2026-11-30, in the shared
 [decision record](./03-coding-surface/DECISIONS.md).
