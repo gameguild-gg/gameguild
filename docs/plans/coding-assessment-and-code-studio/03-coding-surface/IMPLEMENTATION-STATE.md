@@ -13,27 +13,35 @@ retain historical evidence and do not authorize restarting earlier work.
   to the paused phase. Plan:
   [Emception independence and reconciliation](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md).
 - Baseline: planning committed as `131d6d1462` at user request; implementation
-  starts from a clean worktree on `feature/coding-grading`. Local develop ref
+  starts from a clean worktree on `feature/coding-grading`. EMC01-A starts from
+  `1c8f9ad118`, after both earlier commits. Local develop ref
   is eight commits ahead/63 behind; no remote merge or push requested.
 - Active row/stage: EMC00-A/B delivered; CODE-EMC-00 passed. Inventory is in
   [INVENTORY.md](../emception-independence/INVENTORY.md); public pure DTOs and
   strict package protocol/boundary contracts are implemented and tested.
-  Next stage is EMC01-A executable worker extraction, not UX05 resumption.
-- Completed edit scope: pure public coding wire types, the new private executor
+  EMC01-A executable worker extraction is qualified after the authorized
+  program-start accounting repair, not UX05 resumption. Contracts, mapping,
+  worker, package build and all 12 frozen native controls pass. CODE-EMC-01 is
+  not passed: EMC01-B/C have not started; no application consumer
+  has been switched and no old source/artifact has been removed.
+- EMC00 completed edit scope: pure public coding wire types, the new private executor
   contract package/tests, necessary UI type re-exports/dependency, lock importer
   and existing state/ADR/inventory records. No executable worker, SDK, API,
   application route, migration, authentication or dev-launcher source changed.
-  Next allowed scope is EMC01-A from its subplan; SDK repairs stay EMC02.
+  EMC01-A adds only owned package runtime/build/tests, narrow pure coding
+  exports, workspace links and these records. SDK, IDE, API, routes, migrations,
+  authentication and dev launchers remain unchanged. SDK repairs stay EMC02.
 - Target ownership: new private `grading-executor-code` owns official execution
   integration; generic testing remains in Emception. Remove worker dependence
   on UI internals and expose necessary pure coding contracts. `ui-emception`
   may be adjusted while preserving its public behavior and existing consumers.
-  The package currently owns only contracts; runtime authority has not moved.
+  The package has independent Node/browser build outputs and its technical
+  mapper; live execution authority stays in the old worker until EMC01-B/C.
 - Retrospective: classify all earlier ownership-constrained work, implement
   selected retained-scope repairs before resuming, and preserve explicit product
   deferrals. Keep findings in the existing part-05 register, without a second
   mutable backlog. Part 05 retains residual work and regression obligations.
-- Gates: G-EMC-DOC for this edit. Implementation must pass CODE-EMC-00/01/02/03
+- Gates: the planning edit used G-EMC-DOC. Implementation must pass CODE-EMC-00/01/02/03
   with contract-first evidence, SDK-only/IDE/UI and local/official regressions.
   Documentation validation: installed Node 24.16.0 ran
   `/tmp/coding-emception-plan-audit.mjs` with exit 0: 66 Markdown documents,
@@ -41,7 +49,7 @@ retain historical evidence and do not authorize restarting earlier work.
   all 26 finding dispositions; zero failures. This is the earlier planning
   check; implementation documentation checks are recorded separately below.
   The helper uses installed remark/GFM parsers and is temporary, not a new
-  product CLI. No application build or runtime test was run for this edit;
+  product CLI. No application build or runtime test ran for that planning edit;
   none of the CODE-EMC execution gates is promoted by these document checks.
 - Resume point: UX05-A3 remains nonpassing, zero required cases completed in
   its last run. Its eight cases, UX05-B/C, UX06 and part-04 official/human gates
@@ -50,12 +58,13 @@ retain historical evidence and do not authorize restarting earlier work.
   investigate generic batch/interactive stdin and host requirements in EMC02-A.
   SDK permission does not certify stdin, remove browser constraints or authorize
   a blanket COI change for quiz/video.
-- Next exact action: EMC01-A, move the executable worker/support/bindings/tests
-  into the package, replace UI-internal imports with public pure coding and
-  SDK contracts, and build the package from public SDK outputs. Freeze the
-  native extraction fixture IDs before runtime movement; verify unchanged
-  receipts and retained artifacts. Migrate live consumers in EMC01-B/C before
-  removing the old worker. Do not require later SDK bug fixes to prove a move.
+- Next exact action: EMC01-B consumer cutover, then EMC01-C removal only after
+  the complete consumer inventory passes. EMC01-A now passes all 12 native
+  controls under CS-ADR-055, using the existing public `onProgramStart` rather
+  than charging WASM preparation to the program. SDK/IDE source, the 5-second
+  fixture limit, 120-second preparation guard and frozen expectations are
+  unchanged. Preserve the initial failed runs. Remaining EMC02 SDK/consumer
+  repairs and CODE-EMC-03 still block UX05 resumption.
 - Baseline gate: unchanged eight helper/worker files pass 162 tests, zero
   failures/skips/todos. Sandboxed subprocess capture first fails EPERM; the
   unchanged command passes with local subprocess access. No native/API/host
@@ -80,12 +89,131 @@ retain historical evidence and do not authorize restarting earlier work.
   for the new package and add only the UI workspace link; then
   `pnpm install --offline --frozen-lockfile --ignore-scripts` exits 0 with
   resolution skipped and no downloaded/updated dependency version.
-- Implementation documentation gate: structured remark/GFM audit exits 0 for
+- Initial contract-stage documentation gate: structured remark/GFM audit exits 0 for
   67 documents, 316 local links, nine anchors, four atomic tables/11 rows and
   all 26 findings; no failures. `git diff --check` exits 0. The inventory also
   freezes 12 future native extraction IDs/outcomes without marking them run.
-  Only CODE-EMC-00 is delivered; executable extraction, SDK repairs, independent
-  real consumers and original A3 remain open at their respective gates.
+  At that stage only CODE-EMC-00 is delivered; executable extraction, SDK repairs,
+  independent real consumers and original A3 remain open at their own gates.
+
+### EMC01-A initial qualification evidence, before the accounting repair
+
+- Contract first: typed public-SDK execution ports compile before mapper
+  implementation. The independent nine-case mapper suite first fails because
+  the module is absent, then passes unchanged. Private groups/overlays,
+  standard expectations, scalar harness groups and all five existing native
+  presets keep their technical mapping. No UI sample or engine is copied.
+- Production sources/support/tests/archived locks are staged in the new
+  package while old consumers stay live. Narrow public `coding/contracts` and
+  `coding/native-function-support` replace deep imports. Full strict checking
+  includes Node checked JavaScript, browser TypeScript, build and typed tests.
+- The package build exits 0 from public built SDK outputs, without source
+  aliases or SDK/IDE/toolchain/web rebuild. It emits `dist/node/worker.mjs`,
+  `dist/runtime` and a hash receipt. The Node artifact imports only built-in
+  modules, Playwright and Zod; deployments need no direct TypeScript loading.
+- The complete package gate initially passes 56 Vitest assertions and 148
+  Node assertions after a fresh build. Node tests preserve 136 old assertions,
+  add 11 actual-process malformed/oversize/asset negatives and an integrity/
+  public-import check for the emitted artifacts. No skips or todo cases.
+- Boundary audit: two independent new import-type/JSDoc fixtures initially
+  fail. Add cycle-safe AST/JSDoc traversal; all 16 boundary cases then pass.
+  This does not waive the runtime gate. Final combined checks are recorded
+  after any remaining edits, not inferred from this intermediate run.
+- Baseline native command: `CODE_EXECUTOR_BASELINE=1 taskset -c 0-3 node
+  --test --test-concurrency=1 packages/features/grading-executor-code/tests/
+  runtime-extraction.test.mts` (the file path is one argument) exits 1:
+  11/12 pass, `EMC-EX-FUNCTION-C-CORRECT` fails with sanitized execution error.
+  The same baseline C fixture later passes a diagnostic replay; this is
+  intermittent evidence, not proof that its first failure was fixed.
+- First extracted browser comparison, before the final compiled Node entry
+  replaces the staged source entry, exits 1: 9/12 pass. StdIO correct/wrong
+  and C++ missing-target cases fail with infrastructure execution errors.
+  Their expected receipts remain `[true,true]`, `[false,false]`, `[false,false]`.
+  No receipt/zero grade is fabricated when execution is unavailable.
+- A one-case temporary loader over unchanged source reports only a sanitized
+  `runtime` budget category for the extracted StdIO-correct failure. It changes
+  neither artifacts nor timing and is not acceptance evidence. The confirmed
+  owned timing gap maps to `CS-RUNTIME-PROGRAM-START-BUDGET`; other first-run
+  sanitized errors are not attributed solely by inference.
+- Native controls stay serial, with four-core affinity and OS headroom checks.
+  Every initial case drains the tracked worker/browser processes without
+  harness cleanup. Improve subsequent ownership sampling to walk only owned
+  descendants and check process start identity; no scans/kills of unrelated
+  applications. New runs persist sanitized technical reports under the
+  package's ignored `test-results/extraction`.
+- Original browser source, original grading bundle, SDK public entry and CDN
+  manifest hashes still match the EMC00 inventory exactly. No historical
+  asset has been overwritten or rebound; no backend compatibility alias added.
+- A whole-directory lint invocation mistakenly scans generated third-party
+  bundles and exits 1. Correct the command to explicit source/test globs,
+  without changing any lint rule. Subsequent strict lint also catches an
+  unsafe cleanup rethrow; preserve failure evidence and fix error aggregation
+  at the harness boundary rather than suppressing the rule.
+- Final unaffected gates: executor `test` exits 0 with 58 Vitest / 148 Node
+  assertions after a fresh strict build; zero failures/skips/todos. Coding
+  and grading-adapter-code typechecks each exit 0. The original three
+  coding-cycle helper suites exit 0 with 26/26 cases. Explicit root-source,
+  `src` and `tests` ESLint selection with `--no-inline-config --max-warnings=0`
+  exits 0. Structured document audit: 67 documents, 317 local links, nine
+  anchors, four atomic tables/11 rows, 26 findings, no failures. The package's
+  new imports use only existing locked versions; offline frozen install
+  succeeds without downloads/upgrades. None of these results passes the
+  still-pending native accounting gate or authorizes migration/deletion.
+
+### Authorized EMC01-A program-start accounting repair
+
+- User authorization: advance the consumer timer repair only, without waiting
+  for EMC02-B. This is not SDK repair, live cutover or UX05 resumption.
+- Contract: compile/link and WASM preparation share the existing infrastructure
+  deadline. Only a single `onProgramStart` after `compile -> link -> run` may
+  start the unchanged program deadline. Missing, premature or duplicate start
+  signals fail closed; compile/link failures remain ordinary failed test cases.
+- Scope: new executor budget port, browser callback forwarding and focused
+  regression tests. Aggregate output, existing raw-tool guards, frozen native
+  oracles and original artifacts are unchanged. Evidence follows actual runs.
+- Contract-first gate: the new third callback port compiles strictly; all
+  34 contract cases pass before behavioral implementation. The independent
+  15-case program-start selection then exits 1 with 12 failures and three
+  passes, including both early timeout and missing-ack false success.
+- Repair: the phase observer no longer starts the program timer. The existing
+  SDK callback is forwarded through the browser guard and starts it once only
+  after `run`. Required start acknowledgement, malformed sequencing and aggregate
+  output retain fail-closed behavior even when the test engine catches errors.
+- Cheap gates: both budget/browser suites pass 103/103. The full executor
+  command exits 0 after a fresh strict build: 59 Vitest and 164 Node assertions,
+  no skips/todos. Explicit root-source, `src` and `tests` ESLint with
+  `--no-inline-config --max-warnings=0` exits 0. These mocked checks do not
+  substitute for the separate native evidence below.
+- Native gate: `taskset -c 0-3 pnpm --filter
+  @game-guild/grading-executor-code test:runtime:extraction` exits 0 in 350.18
+  seconds, 12/12 controls, zero failures/skips/todos. Every frozen expected
+  receipt matches: StdIO correct/wrong, compile/link failures, empty output,
+  nonzero expected exit and correct/wrong/missing-target C/C++ functions. All
+  request/manifest hashes match; all worker/browser descendants drain without
+  forced signals or harness cleanup. Candidate evidence:
+  `packages/features/grading-executor-code/test-results/extraction/package-pKNYTo/report.json`.
+- Provenance: the tested entry is built JavaScript `dist/node/worker.mjs`,
+  hash `07517f3f1c1d4f8a7de52acfa0a5af256bc3132b29766206c5db41fce95f57ed`;
+  browser bundle hash is
+  `9ed0132270dece171657ef00b23b9c9e1b0fc7a58083ad042950945ddedb7ecf`.
+  Public SDK entries, original worker/browser source, retained runtime bundle
+  and both CDN manifests still match EMC00's inventory. No SDK/IDE, historical
+  asset, toolchain identity, backend configuration or academic policy changed.
+- Adjacent gates: coding and grading-adapter-code strict typechecks each exit
+  0; the three unchanged coding-cycle helper suites pass 26/26. EMC01-A is
+  qualified, but no live consumer has switched. EMC01-B/C, remaining EMC02
+  parity/error/input/cleanup work and CODE-EMC-03 remain pending; no canonical
+  capability status or A3/C3 failure is promoted by this result.
+- Final source lint command: `pnpm exec eslint --no-inline-config --max-warnings=0
+  packages/features/grading-executor-code/*.mjs
+  packages/features/grading-executor-code/*.ts
+  packages/features/grading-executor-code/src
+  packages/features/grading-executor-code/tests`, exit 0. Final structured doc
+  audit exits 0: 67 documents, 317 local links, nine anchors, four atomic tables,
+  11 rows and 26 finding dispositions. `git diff --check` and the additional
+  whitespace check of all 21 untracked files pass. Independent report audit
+  confirms all 12 unique receipts, expected outcomes, zero signals and clean
+  teardown. No test process remains active from this qualification run.
 
 ## Previous continuation: UX05-A3 host failure diagnosis - 2026-11-25
 

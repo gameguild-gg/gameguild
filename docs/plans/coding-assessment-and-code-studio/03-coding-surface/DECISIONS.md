@@ -1628,6 +1628,32 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   No failed A3/C3 result, original oracle, privacy gate or CS-ADR-050 exception
   is erased or promoted by this decision.
 
+## `CS-ADR-055`. Use actual program start in extracted executor budgets
+
+- Date: 2026-11-30. Status: accepted; EMC01-A consumer repair and frozen native
+  qualification passed. Live consumer cutover and remaining EMC02 parity pending.
+- Context: EMC01-A reproduces a runtime-budget failure before the program
+  starts. The inherited guard charges WASM loading/compilation/instantiation
+  after `onPhase('run')` to the student's allowance. Existing public SDK
+  `onProgramStart` already distinguishes those operations from program entry.
+- Decision: the user authorizes advancing only this EMC02-B consumer repair
+  into EMC01-A. Keep preparation bounded at 120 seconds across compile, link
+  and WASM preparation. Switch to the unchanged exercise timer only on one
+  valid start acknowledgement, after the run phase. Reject missing, premature
+  or duplicate acknowledgements instead of issuing a successful receipt.
+- Boundaries: edit only the new product executor and tests; no SDK, IDE,
+  retained worker/artifact, toolchain identity or grading-policy change. Output
+  remains aggregate, and compile/link student failures keep their outcomes.
+- Gate: typed contract first, independent RED tests, strict package build,
+  unit/boundary/protocol tests and all 12 frozen native controls, serially.
+  Preserve initial failures; do not raise the five-second fixture allowance,
+  skip cases or migrate consumers before acceptance. EMC02 parity remains open.
+- Evidence: typed port gate passes before behavioral RED (12/15 new controls
+  fail); the repaired package then passes 59 Vitest and 164 Node cases, strict
+  build/lint and all 12 native frozen controls without skips or forced cleanup.
+  SDK/IDE source and historical artifacts are unchanged. See the shared state
+  for the exact command, report and emitted artifact hashes.
+
 ## Modelo para novas decisoes
 
 ```text
