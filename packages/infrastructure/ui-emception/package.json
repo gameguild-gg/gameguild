@@ -8,6 +8,7 @@
     "test": "jest --runInBand"
   },
   "dependencies": {
+    "@game-guild/coding": "workspace:^",
     "@gameguild/emception-browser": "workspace:*",
     "@gameguild/emception-ide": "workspace:*",
     "emception": "workspace:*"

@@ -7,6 +7,7 @@
   "private": true,
   "exports": {
     ".": "./src/index.ts",
+    "./assessment-wire": "./src/assessment-wire.ts",
     "./testing": "./src/testing/index.ts"
   },
   "scripts": {

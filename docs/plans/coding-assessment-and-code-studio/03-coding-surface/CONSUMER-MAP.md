@@ -15,7 +15,9 @@ recorded, without declaring C3 green. The earlier part-3 baseline was
 CS-ADR-054 (2026-11-30) authorizes the
 [independence checkpoint](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md): extract
 the official worker, reconcile `ui-emception` contracts/imports and preserve its
-behavior. Current product consumers are not yet migrated by this documentation.
+behavior. EMC00-B extracts pure UI DTOs to public `coding/assessment-wire` and
+preserves the UI's existing type exports; 27 UI tests and strict UI compilation
+pass. The executable worker and its consumers still await EMC01 migration.
 Finding a path does not justify replacing an unrelated UI. Confirm ownership,
 destination and regression evidence for each consumer.
 
@@ -27,7 +29,7 @@ destination and regression evidence for each consumer.
 | Worker browser entry | UI-internal assessment mapping/types and direct coding source imports | public pure coding contracts and SDK/testing exports; no UI dependency |
 | `coding-cycle-toolchain-support`, learner proof and runtime harnesses | relative imports of worker bindings/browser launch helpers | declared executor test-support exports with no server bundle in production learner imports |
 | PR Verify worker build and artifact packaging | `tools/emception/grading/build.mjs` | new package build and independently classified SDK changes |
-| Existing `ui-emception` assessment consumers | UI-owned technical contracts/mappers | compatible public UI adapters where necessary; regression of current consumers |
+| Existing `ui-emception` assessment consumers | public pure coding DTOs re-exported by UI; mapping still UI-owned | type cut completed in EMC00-B; runtime mapping/worker cut remains EMC01 |
 
 EMC00 inventories additional deployment/indirect consumers. EMC01 updates this
 table only after executable migration and checks; no historical runtime is

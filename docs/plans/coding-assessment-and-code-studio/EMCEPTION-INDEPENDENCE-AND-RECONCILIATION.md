@@ -1,6 +1,7 @@
 # Emception independence and integration reconciliation
 
-Status: planned; mandatory checkpoint before resuming UX05-A3.
+Status: in progress; CODE-EMC-00 delivered, CODE-EMC-01 next. The complete
+checkpoint remains mandatory before resuming UX05-A3.
 Decision: CS-ADR-054, 2026-11-30, in the shared
 [decision record](./03-coding-surface/DECISIONS.md).
 
