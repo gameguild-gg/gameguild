@@ -94,6 +94,8 @@ export function EconomySubscriptionActions({
     invoice.id && OPEN_INVOICE.has(invoice.status ?? '') ? [{ id: invoice.id, invoice }] : []);
 
   function run(action: () => Promise<SubscriptionActionResult>) {
+    // A notice belongs to the action it reports: the previous one goes before the next starts.
+    setResult(null);
     startTransition(async () => {
       // The action reports its own failures; a call that never reached it must not leave the page silent either.
       const next = await action().catch(() => CALL_FAILED);
@@ -162,6 +164,7 @@ export function EconomySubscriptionActions({
             </li>
           </ul>
         ) : null}
+        {/* A debt outlives the subscription: an invoice left open by a cancelled or expired one can still be paid. */}
         {owed.length > 0 ? (
           <div className="grid gap-2">
             <p className="text-sm font-medium">{t('subscriptions.actions.retryTitle')}</p>

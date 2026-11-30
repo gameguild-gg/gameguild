@@ -254,7 +254,8 @@ corrected one.
   - **Retry payment** on each `Open` or `PastDue` invoice
     (`POST …/billing/invoices/{id}/retry`) charges the saved payment method again,
     synchronously — the 202 is nominal. When the server refuses, it says why (no bound
-    payment, retries exhausted), and the page shows it.
+    payment, retries exhausted), and the page shows it. A debt outlives the subscription:
+    an invoice left open by a cancelled or expired one can still be paid from its page.
   - A refused transition (422) reaches the client as a generic "Domain Rule Violation", so
     the page names the case from the status, in the reader's language, and keeps the
     server's words only for a refused payment retry.
