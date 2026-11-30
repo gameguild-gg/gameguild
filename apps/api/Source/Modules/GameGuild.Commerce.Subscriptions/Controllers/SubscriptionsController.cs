@@ -131,7 +131,9 @@ public sealed class SubscriptionsController(ISender sender, IActorContextAccesso
         if (expiring == true)
         {
             var expiringResult = await sender.Send(new GetExpiringSubscriptionsQuery(expiringDays), ct).ConfigureAwait(false);
-            // #1298 J3: the query spans every tenant; the caller sees its own only.
+            // #1298 J3: the query spans every tenant. The tenant was resolved above, where
+            // a caller without one was already refused; only a system administrator may
+            // still have none, and every tenant is theirs.
             return Ok(expiringResult.Where(subscription => tenantId is null || subscription.TenantId == tenantId));
         }
 
