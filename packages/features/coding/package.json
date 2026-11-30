@@ -8,6 +8,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./assessment-wire": "./src/assessment-wire.ts",
+    "./contracts": "./src/contracts.ts",
+    "./native-function-support": "./src/native-function-support.ts",
     "./testing": "./src/testing/index.ts"
   },
   "scripts": {

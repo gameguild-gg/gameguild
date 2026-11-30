@@ -7,6 +7,8 @@ import { importViolations } from './import-boundary';
 const root = resolve(import.meta.dirname, '..');
 const repo = resolve(root, '../../..');
 const contractImports = new Set(['@game-guild/coding/assessment-wire', 'zod']);
+const executionImports = new Set([...contractImports, '@game-guild/coding/contracts',
+  '@game-guild/coding/native-function-support', 'emception', 'emception/testing', '@gameguild/emception-browser']);
 const manifestSchema = z.object({
   name: z.string(), private: z.boolean().optional(),
   dependencies: z.record(z.string(), z.string()).optional(),
@@ -26,11 +28,17 @@ describe('executor ownership boundaries', () => {
   it('has an internal contract entry with declared pure dependencies', () => {
     const pkg = manifest(join(root, 'package.json'));
     expect(pkg.private).toBe(true);
-    expect(Object.keys(pkg.dependencies ?? {}).sort()).toEqual(['@game-guild/coding', 'zod']);
-    expect(pkg.exports).toEqual({ './contracts': './src/contracts.ts' });
+    expect(Object.keys(pkg.dependencies ?? {}).sort()).toEqual([
+      '@game-guild/coding', '@gameguild/emception-browser', '@playwright/test', 'emception', 'zod',
+    ]);
+    expect(pkg.exports).toEqual({ './contracts': './src/contracts.ts',
+      './browser-launch-options': './browser-launch-options.mjs', './toolchain-binding': './toolchain-binding.mjs' });
     expect(manifest(join(repo, 'packages/features/coding/package.json')).exports).toHaveProperty('./assessment-wire');
-    for (const file of productionSources(join(root, 'src'))) {
-      expect(importViolations(readFileSync(file, 'utf8'), file, root, contractImports), file).toEqual([]);
+    const runtimeFiles = ['browser.ts', 'execution-plan.ts', 'execution-budget.ts',
+      'worker.mjs', 'browser-launch-options.mjs', 'toolchain-binding.mjs', 'worker-diagnostics.mjs'];
+    for (const file of [...productionSources(join(root, 'src')), ...runtimeFiles.map(file => join(root, file))]) {
+      expect(importViolations(readFileSync(file, 'utf8'), file, root,
+        file.endsWith('/contracts.ts') ? contractImports : new Set([...executionImports, '@playwright/test'])), file).toEqual([]);
     }
   });
 
@@ -45,6 +53,8 @@ describe('executor ownership boundaries', () => {
     "await import(chosenByRequest);",
     "import { x } from '/tmp/internal.ts';",
     "import product = require('@game-guild/emception-ui');",
+    "type HiddenUi = import('@game-guild/emception-ui').CodingAssessmentDefinition;",
+    "/** @type {import('@game-guild/emception-ui').CodingAssessmentDefinition} */ let hiddenUi;",
   ])('rejects UI, academic, private, undeclared or escaping imports: %s', (source) => {
     expect(importViolations(source, join(root, 'src/fixture.ts'), root, contractImports)).not.toEqual([]);
   });
