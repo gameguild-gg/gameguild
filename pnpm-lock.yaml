@@ -539,6 +539,9 @@ importers:
       '@excalidraw/mermaid-to-excalidraw':
         specifier: 3.1.0
         version: 3.1.0
+      '@game-guild/grading-executor-code':
+        specifier: workspace:*
+        version: link:../../packages/features/grading-executor-code
       '@tailwindcss/postcss':
         specifier: ^4
         version: 4.3.3

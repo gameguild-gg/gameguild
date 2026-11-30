@@ -309,8 +309,8 @@ async function bootStack() {
 
   // Reject unusable compiler artifacts before building the grading runtime or
   // creating the isolated application stack.
-  const gradingBuild = spawnSync(process.execPath, ["grading/build.mjs"], {
-    cwd: resolve(REPO_ROOT, "tools/emception"), stdio: "inherit",
+  const gradingBuild = spawnSync(process.execPath, ["build.mjs"], {
+    cwd: resolve(REPO_ROOT, "packages/features/grading-executor-code"), stdio: "inherit",
   });
   if (gradingBuild.status !== 0) throw new Error("Trusted Code runtime build failed.");
 
@@ -378,8 +378,8 @@ async function bootStack() {
     `Authentication__JwtSecretKey=coding-cycle-e2e-jwt-secret-key-at-least-32-characters`,
     `EmailDelivery__Enabled=false`,
     `CodeGradingWorker__NodeExecutable=${process.execPath}`,
-    `CodeGradingWorker__ScriptPath=${resolve(REPO_ROOT, "tools/emception/grading/worker.mjs")}`,
-    `CodeGradingWorker__RuntimeDirectory=${resolve(REPO_ROOT, "tools/emception/artifacts/grading/runtime")}`,
+    `CodeGradingWorker__ScriptPath=${resolve(REPO_ROOT, "packages/features/grading-executor-code/dist/node/worker.mjs")}`,
+    `CodeGradingWorker__RuntimeDirectory=${resolve(REPO_ROOT, "packages/features/grading-executor-code/dist/runtime")}`,
     `CodeGradingWorker__CdnDirectory=${resolve(REPO_ROOT, "apps/web/public/emception")}`,
     ...(CODE_GRADING_BROWSER_CHANNEL ? [`CodeGradingWorker__BrowserChannel=${CODE_GRADING_BROWSER_CHANNEL}`] : []),
     ...(process.env.PLAYWRIGHT_BROWSERS_PATH

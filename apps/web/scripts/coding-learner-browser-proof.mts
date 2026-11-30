@@ -7,7 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { isDeepStrictEqual } from 'node:util';
 import { chromium, expect, type Browser, type BrowserContext, type Locator, type Page, type Worker } from 'playwright/test';
 import type { CodingAssignmentContent, Test } from '../src/lib/coding-assignment/types';
-import { CODE_TOOLCHAIN_V3 } from '../../../tools/emception/grading/toolchain-binding.mjs';
+import { CODE_TOOLCHAIN_V3 } from '@game-guild/grading-executor-code/toolchain-binding';
 import { verifyCodingCycleToolchain } from './coding-cycle-toolchain-support.mjs';
 import { assertRenderedEditorSource } from './coding-cycle-editor-support.mjs';
 import { assertNoHorizontalOverflow, assertSharedAuthCookie, classifyAppHttpFailure } from './learning-browser-e2e-support.mjs';

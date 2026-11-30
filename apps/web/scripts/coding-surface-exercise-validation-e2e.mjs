@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { pipeline } from 'node:stream/promises';
 import { chromium, expect as baseExpect } from 'playwright/test';
 import { buildCodingSurfaceFixture } from './coding-surface-fixture-build.mjs';
-import { createCodeBrowserLaunchOptions } from '../../../tools/emception/grading/browser-launch-options.mjs';
+import { createCodeBrowserLaunchOptions } from '@game-guild/grading-executor-code/browser-launch-options';
 import { verifyCodingCycleToolchain } from './coding-cycle-toolchain-support.mjs';
 
 const expect = baseExpect.configure({ timeout: 125_000 });

@@ -6,7 +6,7 @@ import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, expect } from 'playwright/test';
 import { buildCodingSurfaceFixture } from './coding-surface-fixture-build.mjs';
-import { createCodeBrowserLaunchOptions } from '../../../tools/emception/grading/browser-launch-options.mjs';
+import { createCodeBrowserLaunchOptions } from '@game-guild/grading-executor-code/browser-launch-options';
 
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
 const evidenceRoot = resolve(repo, 'apps/web/test-results/coding-surface-refoundation');
