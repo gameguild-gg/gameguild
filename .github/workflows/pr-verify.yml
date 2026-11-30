@@ -172,7 +172,10 @@ jobs:
         run: bash scripts/ci/verify-repository-policy.sh
       - name: Verify grading and JavaScript runtime contracts
         run: |
-          node tools/emception/grading/build.mjs
+          pnpm --filter emception run build:ts
+          pnpm --filter @gameguild/emception-xterm run build
+          pnpm --filter @gameguild/emception-browser run build
+          pnpm --filter @game-guild/grading-executor-code test
           node --test apps/web/scripts/sync-javascript-runtime.test.mjs
           node --test scripts/ci/tests/dev-runtime-registration.test.mjs scripts/ci/tests/lint-budget.test.mjs
           node --test scripts/ci/tests/eslint-root-config.test.mjs
@@ -455,6 +458,11 @@ jobs:
           pnpm --filter @game-guild/grading-adapter-code typecheck
           pnpm --filter @game-guild/coding-surface test
           pnpm --filter @game-guild/coding-surface typecheck
+      - name: Verify packaged Code executor
+        run: |
+          pnpm --filter @game-guild/grading-executor-code test
+          pnpm --filter @game-guild/grading-executor-code test:consumers
+          pnpm --filter @game-guild/grading-executor-code test:runtime:extraction
       - name: Prepare certificate for disposable API test storage
         run: bash scripts/ci/prepare-data-protection-test-certificate.sh
       - name: Pull pinned coding-cycle PostgreSQL image
@@ -469,7 +477,10 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: coding-assessment-${{ github.event.pull_request.head.sha }}
-          path: apps/web/test-results/coding-cycle
+          path: |
+            apps/web/test-results/coding-cycle
+            packages/features/grading-executor-code/test-results
+            packages/features/grading-executor-code/dist
           if-no-files-found: warn
 
   openapi:

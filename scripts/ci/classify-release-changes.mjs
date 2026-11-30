@@ -33,6 +33,7 @@ function isCodingAssessmentPath(filePath) {
       "packages/features/coding/",
       "packages/features/coding-surface/",
       "packages/features/grading-adapter-code/",
+      "packages/features/grading-executor-code/",
       "apps/api/Source/Modules/GameGuild.Learning.Assessments.CodeAdapter/",
       "apps/api/Source/Modules/GameGuild.Learning.Courses/Models/CodingAssignmentContent/",
       "apps/api/tests/GameGuild.Learning.Assessments.CodeAdapter.UnitTests/",
@@ -49,6 +50,8 @@ function isCodingAssessmentPath(filePath) {
   }
 
   if (filePath.startsWith("apps/web/scripts/coding-cycle-")) return true;
+  if (filePath.startsWith("apps/web/scripts/coding-surface-")) return true;
+  if (filePath.startsWith("apps/web/scripts/coding-learner-")) return true;
   if (filePath.startsWith("apps/web/src/lib/coding-assignment/")) return true;
   if (
     filePath.startsWith("apps/web/src/app/") &&
