@@ -6,7 +6,7 @@ import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { build } from 'vite';
-import { createCodeBrowserLaunchOptions } from '../../../tools/emception/grading/browser-launch-options.mjs';
+import { createCodeBrowserLaunchOptions } from '@game-guild/grading-executor-code/browser-launch-options';
 import { verifyCodingCycleToolchain } from './coding-cycle-toolchain-support.mjs';
 
 // Isolated public-API runtime proof: no Next/API build, accounts or course writes.

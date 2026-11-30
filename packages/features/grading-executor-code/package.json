@@ -15,6 +15,7 @@
     "build": "node build.mjs",
     "test:contracts": "vitest run src/contracts.test.ts --maxWorkers=1",
     "test:boundaries": "vitest run tests/boundaries.test.ts --maxWorkers=1",
+    "test:consumers": "node --test --test-concurrency=1 tests/consumer-contracts.test.mts",
     "test:node": "pnpm run build && node --test --test-concurrency=1 browser-budget.test.mjs browser-launch-options.test.mjs execution-budget.test.mjs toolchain-binding.test.mjs worker-diagnostics.test.mjs tests/worker-protocol.test.mts tests/build-outputs.test.mts",
     "test": "vitest run --maxWorkers=1 && pnpm run test:node",
     "test:runtime:extraction": "node --test --test-concurrency=1 tests/runtime-extraction.test.mts"

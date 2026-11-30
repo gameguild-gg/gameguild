@@ -6,7 +6,7 @@ import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium, expect as baseExpect } from 'playwright/test';
 import { build } from 'vite';
-import { createCodeBrowserLaunchOptions } from '../../../tools/emception/grading/browser-launch-options.mjs';
+import { createCodeBrowserLaunchOptions } from '@game-guild/grading-executor-code/browser-launch-options';
 import { verifyCodingCycleToolchain } from './coding-cycle-toolchain-support.mjs';
 
 // Cold preparation is bounded at 120 s by the owned executor, not Playwright's 5 s default.
