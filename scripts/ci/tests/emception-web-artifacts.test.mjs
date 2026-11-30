@@ -26,6 +26,18 @@ function step(source, name) {
   return next < 0 ? source.slice(start) : source.slice(start, next);
 }
 
+function assertExecutorCommands(source, required) {
+  assert.match(source, /^ {8}run: \|$/m);
+  const commands = source.split('\n').filter(line => /^ {10}\S/.test(line)).map(line => line.trim());
+  let previous = -1;
+  for (const command of required) {
+    const position = commands.indexOf(command);
+    assert.ok(position > previous, `Missing or out-of-order executor command: ${command}`);
+    previous = position;
+  }
+  assert.doesNotMatch(source, /tools\/emception\/grading|toolchain (build|release)|build:emception|emception-ide|continue-on-error:|allow-failure| {8}if:|--no-sandbox/);
+}
+
 function pullRequestBranches(source) {
   const marker = '\n  pull_request:\n';
   const start = source.indexOf(marker);
@@ -50,6 +62,7 @@ function pullRequestBranches(source) {
 const web = job(pr, 'web');
 const coding = job(pr, 'coding');
 const producer = job(emception, 'build-test-package');
+const policy = job(pr, 'repository-policy');
 const acquire = step(web, 'Acquire verified Toolchain release for Web');
 const codingAcquire = step(coding, 'Acquire verified Toolchain release for coding');
 
@@ -126,6 +139,35 @@ test('the coding lane independently acquires and verifies the exact Toolchain re
   assert.ok(coding.indexOf('Acquire verified Toolchain release for coding') < coding.indexOf('Build coding runtime dependencies'));
   assert.ok(coding.indexOf('Verify acquired frozen Toolchain identity') < coding.indexOf('Build coding runtime dependencies'));
   assert.doesNotMatch(codingAcquire + verify, /continue-on-error|allow-failure|\|\| true|--no-sandbox/);
+});
+
+test('repository policy builds only public executor SDK prerequisites before the owned package', () => {
+  const contracts = step(policy, 'Verify grading and JavaScript runtime contracts');
+  assertExecutorCommands(contracts, [
+    'pnpm --filter emception run build:ts',
+    'pnpm --filter @gameguild/emception-xterm run build',
+    'pnpm --filter @gameguild/emception-browser run build',
+    'pnpm --filter @game-guild/grading-executor-code test',
+  ]);
+});
+
+test('coding CI executes packaged native controls and retains their private technical evidence', () => {
+  const native = step(coding, 'Verify packaged Code executor');
+  assertExecutorCommands(native, ['test', 'test:consumers', 'test:runtime:extraction']
+    .map(command => `pnpm --filter @game-guild/grading-executor-code ${command}`));
+  assert.ok(coding.indexOf('Build coding runtime dependencies') < coding.indexOf('Verify packaged Code executor'));
+  assert.ok(coding.indexOf('Verify packaged Code executor') < coding.indexOf('Run coding assessment browser cycle'));
+  assert.doesNotMatch(native, /continue-on-error:|allow-failure| {8}if:|--no-sandbox/);
+  assert.match(step(coding, 'Upload coding assessment evidence'), /packages\/features\/grading-executor-code\/test-results/);
+});
+
+test('executor CI cannot replace an actual required command with an echo, comment or condition', () => {
+  const native = step(coding, 'Verify packaged Code executor');
+  const command = 'pnpm --filter @game-guild/grading-executor-code test:runtime:extraction';
+  for (const replacement of [`echo ${command}`, `# ${command}`, `if false; then ${command}; fi`]) {
+    assert.throws(() => assertExecutorCommands(native.replace(command, replacement), [command]));
+  }
+  assert.throws(() => assertExecutorCommands(native + '\n        if: false', [command]));
 });
 
 test('the producer publishes only after release gates and before the independent browser cycle', () => {
