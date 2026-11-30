@@ -233,8 +233,26 @@ describe('EconomySubscriptionActions', () => {
     expect(screen.queryByRole('switch')).not.toBeInTheDocument();
   });
 
-  it('waits while an action is in flight', async () => {
-    mocks.pause.mockReturnValue(new Promise(() => undefined));
+  it('still lets a cancelled subscription pay what it owes', async () => {
+    mocks.retry.mockResolvedValue(success('paymentRetried'));
+    render(<EconomySubscriptionActions invoices={[invoice()]} subscription={subscription({ status: 'Cancelled' })} />);
+
+    expect(screen.getByText('subscriptions.actions.ended.cancelled')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'subscriptions.actions.retry' }));
+
+    await waitFor(() => expect(mocks.retry).toHaveBeenCalledWith('inv-1'));
+    expect(screen.getByRole('alert')).toHaveTextContent('subscriptions.actions.outcomes.paymentRetried');
+  });
+
+  it('waits while an action is in flight, and gives the controls back when it settles', async () => {
+    // The promise is settled at the end: one left pending for ever keeps every later transition
+    // in this worker pending, which the tests after this one rely on not happening.
+    let finish: (result: { success: boolean; outcome: string; detail: null }) => void = () => undefined;
+    mocks.pause.mockReturnValue(
+      new Promise((resolve) => {
+        finish = resolve;
+      }),
+    );
     render(<EconomySubscriptionActions invoices={[]} subscription={subscription()} />);
 
     fireEvent.click(screen.getByRole('button', { name: 'subscriptions.actions.pause' }));
@@ -245,6 +263,51 @@ describe('EconomySubscriptionActions', () => {
     const renew = screen.getByRole('switch', { name: 'subscriptions.actions.autoRenew' });
     expect(renew).toHaveAttribute('aria-disabled', 'true');
     expect(renew).toHaveAttribute('tabindex', '-1');
+
+    finish(success('paused'));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'subscriptions.actions.cancel' })).toBeEnabled(), { timeout: 4000 });
+  });
+
+  it('clears the previous notice when another action starts, and shows the new one', async () => {
+    mocks.autoRenew.mockResolvedValue(success('autoRenewChanged'));
+    let finishPause: (result: { success: boolean; outcome: string; detail: null }) => void = () => undefined;
+    mocks.pause.mockReturnValue(
+      new Promise((resolve) => {
+        finishPause = resolve;
+      }),
+    );
+    render(<EconomySubscriptionActions invoices={[]} subscription={subscription()} />);
+
+    fireEvent.click(screen.getByRole('switch', { name: 'subscriptions.actions.autoRenew' }));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('subscriptions.actions.outcomes.autoRenewChanged'));
+
+    const pause = screen.getByRole('button', { name: 'subscriptions.actions.pause' });
+    await waitFor(() => expect(pause).toBeEnabled(), { timeout: 4000 });
+    fireEvent.click(pause);
+    fireEvent.click(await screen.findByRole('button', { name: 'subscriptions.actions.pauseConfirm' }));
+
+    await waitFor(() => expect(screen.queryByRole('alert')).not.toBeInTheDocument());
+    finishPause(success('paused'));
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('subscriptions.actions.outcomes.paused'));
+  });
+
+  it.each([
+    ['resume', 'Suspended'],
+    ['switch', 'Active'],
+  ])('gives the controls back once the %s action has completed', async (control, status) => {
+    mocks.resume.mockResolvedValue(success('resumed'));
+    mocks.autoRenew.mockResolvedValue(success('autoRenewChanged'));
+    render(<EconomySubscriptionActions invoices={[]} subscription={subscription({ status: status as CommerceSubscriptionsSubscription['status'] })} />);
+
+    fireEvent.click(
+      control === 'switch'
+        ? screen.getByRole('switch', { name: 'subscriptions.actions.autoRenew' })
+        : screen.getByRole('button', { name: 'subscriptions.actions.resume' }),
+    );
+    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('subscriptions.actions.done'));
+
+    // Under a loaded runner the commit that hands the controls back trails the notice by a moment.
+    await waitFor(() => expect(screen.getByRole('button', { name: 'subscriptions.actions.cancel' })).toBeEnabled(), { timeout: 4000 });
   });
 
   it('reports a call that never reached the action', async () => {
