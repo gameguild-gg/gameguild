@@ -79,7 +79,16 @@ public sealed class EfAuthoritativeMarketplaceOrderReader : IAuthoritativeMarket
             string.IsNullOrWhiteSpace(line.CurrencySnapshot))
         {
             throw new MarketplaceOrderSnapshotException(
-            "The immutable order line snapshot is incomplete.");
+                "The immutable order line snapshot is incomplete.");
+        }
+
+        // An Economy marketplace settlement is a one-time purchase of a product. A subscription
+        // line is not one, and settled as one it would grant a purchase entitlement and nothing
+        // behind it (issue #1435).
+        if (line.IsSubscription)
+        {
+            throw new MarketplaceOrderSnapshotException(
+                "Subscription products require the authoritative subscription checkout.");
         }
 
         var product = await _db.Set<Product>()

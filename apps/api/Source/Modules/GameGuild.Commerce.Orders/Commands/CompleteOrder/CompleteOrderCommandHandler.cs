@@ -51,6 +51,10 @@ public sealed class CompleteOrderCommandHandler(
                     Error.Forbidden(
                         "Orders.EconomyMarketplaceIneligible",
                         "The order is not eligible for Economy Marketplace settlement."));
+            // An Economy settlement grants a one-time purchase; refused here, before Economy is
+            // asked, so the buyer gets the same answer as on the card rail (issue #1435).
+            if (SubscriptionLineOrderGuard.HoldsSubscriptionLine(order))
+                return Result.Failure<OrderOperationResult>(SubscriptionLineOrderGuard.Refusal());
 
             var settlement = request.MarketplaceSettlement;
             var authority = marketplaceSettlementAuthority ?? new DenyOrderMarketplaceSettlementAuthority();
