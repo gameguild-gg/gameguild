@@ -17,6 +17,13 @@ official grading, followed by the owner-reviewed
 [part 05 stabilization and polishing](./05-emception-stabilization-and-polish.md).
 Do not start language expansion to bypass defects in the retained core.
 
+CS-ADR-054 inserts the
+[independence checkpoint](./EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md) before
+the remaining part-03 work. It does not start these language subplans. Future
+official language integrations consume `@game-guild/grading-executor-code`;
+keep product grading outside Emception and reuse the checkpoint's public SDK
+contracts and compatibility evidence.
+
 ## Baseline observada
 
 No baseline atual:

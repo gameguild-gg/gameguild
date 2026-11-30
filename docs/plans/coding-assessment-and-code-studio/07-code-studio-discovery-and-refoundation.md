@@ -36,11 +36,10 @@ private tests, submission, review ou gradebook.
 - nenhuma collection, asset, runner, layout ou schema antigo e requisito;
 - nao recriar editor, filesystem, terminal, canvas ou toolchain ja fornecidos
   pelo Emception;
-- nao alterar `tools/emception/**` sem concluir o baseline 6.0 e o subplano da
-  linguagem correspondente;
-- mesmo depois dessas aprovacoes, solicitar somente capabilities aditivas; o Code
-  Studio deve se adaptar ao Emception e nao mudar defaults ou retirar recursos
-  existentes;
+- novas linguagens exigem o baseline 6.0 e o subplano correspondente; correcoes
+  genericas do SDK seguem CS-ADR-054, sem depender de uma expansao de linguagem;
+- o Code Studio consome contratos publicos; nao levar regras Lexical/GameGuild
+  ao SDK, retirar recursos ou mudar defaults validos para acomodar esta UI;
 - nao alterar `@game-guild/emception-ui` nem `@game-guild/coding-surface` para
   acomodar Code Studio sem uma decisao propria;
 - nao fazer `lexical-surface` importar uma feature concreta;

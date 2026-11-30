@@ -50,13 +50,18 @@ because a package subset passed.
 ## G-POL-NATIVE
 
 ```bash
-pnpm --dir tools/emception exec tsc -p grading/tsconfig.json --pretty false
-node --test --test-concurrency=1 tools/emception/grading/execution-budget.test.mjs tools/emception/grading/browser-budget.test.mjs tools/emception/grading/toolchain-binding.test.mjs tools/emception/grading/worker-diagnostics.test.mjs
+pnpm --filter @game-guild/grading-executor-code typecheck
+pnpm --filter @game-guild/grading-executor-code test
+pnpm --filter @game-guild/grading-executor-code build
+pnpm --filter @game-guild/grading-executor-code test:runtime
 GAMEGUILD_CODE_WORKER_BROWSER_CHANNEL=chrome node apps/web/scripts/coding-surface-workbench-e2e.mjs
 ```
 
-These existing commands are necessary, not sufficient for new findings. Before
-implementation, add named real-artifact missing-target/undefined-import and
+The executor package scripts are deliverables of the preceding independence
+checkpoint; they do not exist merely because they are listed here. Require
+their completed migration before this phase. These gates are necessary, not
+sufficient for new findings. Before implementation, add named real-artifact
+missing-target/undefined-import and
 scalar/phase/budget controls to the existing workbench/official-worker harness,
 with independently frozen expectations and exact reproducible commands in
 state. Require both public preview and actual official worker; simulated

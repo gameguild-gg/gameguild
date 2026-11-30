@@ -7,7 +7,7 @@ Inherit the [coordinator](../05-emception-stabilization-and-polish.md).
 
 | Slice | Specification | Contract / schema | Independent test oracle | Minimum implementation boundary | Terminal quality gate |
 | --- | --- | --- | --- | --- | --- |
-| `POL02-A` | release canvas-owned listeners/resources completely without affecting other consumers | approved public stop/dispose semantics, ownership, idempotency and artifact identity | unchanged five-cycle proof retains the three-listener-per-cycle failure before correction; unrelated page listeners survive | exact owner-authorized disposal source/recipe only; generated bundle manipulation is forbidden | G-POL-CONTRACT for affected ports + G-POL-GRAPHICS + G-POL-UPSTREAM |
+| `POL02-A` | release canvas-owned listeners/resources completely without affecting other consumers | public stop/dispose semantics, ownership, idempotency and artifact identity | unchanged five-cycle proof retains the original failure and verifies the EMC02-C correction; unrelated page listeners survive | regress the checkpoint's generic disposal source/recipe correction; generated bundle manipulation is forbidden | G-POL-CONTRACT for affected ports + G-POL-GRAPHICS + G-POL-UPSTREAM |
 | `POL02-B` | graphics uses actual canvas execution, with truthful available combinations | public canvas/output ports, separate diagnostic versus official support, stdout/stderr compatibility | pixels, motion, input, resize, channel routing, worker/listener/RSS plateau and stop-once pass; no WASI substitute | owned graphics/host integration and focused regressions; preserve IDE/UI/presets | G-POL-GRAPHICS + G-POL-CONSUMERS + affected G-POL-UPSTREAM |
 
 ## Repair scope

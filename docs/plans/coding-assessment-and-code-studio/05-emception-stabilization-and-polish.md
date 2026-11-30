@@ -1,7 +1,13 @@
 # Part 05. Emception integration stabilization and polishing
 
 Status: planned; execution waits for accepted parts 03 and 04.
-Updated: 2026-11-24. Scheduling decisions: CS-ADR-043/050.
+Updated: 2026-11-30. Scheduling decisions: CS-ADR-043/050/054.
+
+The [independence checkpoint](./EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
+now advances selected SDK/integration repairs before UX05-A3 resumes. Part 05
+keeps remaining polishing, the explicit global offline investigation and
+regressions of those repairs after parts 03/04. Its entry is not moved forward,
+and work completed in the checkpoint must not be implemented again here.
 
 ## Invariants and boundaries
 
@@ -14,9 +20,11 @@ Updated: 2026-11-24. Scheduling decisions: CS-ADR-043/050.
    restriction of that product is authorized.
 3. Register every Emception-related finding here, but repair it in its actual
    owner module. A defect in owned composition is not automatically an SDK bug.
-   An upstream change needs a separate, recorded, exact-file authorization from
-   the responsible owner before implementation. Existing narrow authorizations
-   do not extend to new files or artifact recipes by implication.
+   CS-ADR-054 authorizes generic SDK repairs and necessary `ui-emception`
+   integration adjustments with contract-first tests and compatibility evidence.
+   Record the owning files and oracle; do not request approval again merely
+   because a generic repair is upstream. Actual scope/API conflicts, undeclared
+   libraries and unrelated product changes still require a decision.
 4. Coding owns technical contracts; grading owns academic policy and results;
    the host owns identity, persistence and official commands. Local diagnostics
    never become official grades. No new compiler, judge or private SDK import.
@@ -41,8 +49,9 @@ implementation -> terminal quality gate. Validate contracts before behavior.
 | `packages/features/grading-adapter-code/` | pure coding-to-generic-grading translation |
 | `packages/features/coding-surface/` | owned local workbench and public runtime integration |
 | `apps/web/` and owned coding API modules | host composition and authoritative assessment integration |
-| `tools/emception/` | independent upstream; read-only until a specific repair is authorized |
-| `packages/infrastructure/ui-emception/` | preserved UI; regression target, not a refactoring target |
+| `packages/features/grading-executor-code/` | product-owned official executor extracted before UX05 resumes |
+| `tools/emception/` | independent tool; generic contracts/repairs, no GameGuild dependencies |
+| `packages/infrastructure/ui-emception/` | existing UI with compatible contract/import repairs; no automatic redesign |
 
 ```text
 apps/web -> coding-surface -> coding
@@ -50,7 +59,8 @@ apps/web -> coding-surface -> coding
                          -> supported Emception public APIs
 emception-ui -> supported Emception public APIs
 CodeAdapter -> generic assessment ports + authoritative worker boundary
-authorized grading worker -> public runtime + shared pure native composition
+grading-executor-code -> public runtime + public pure coding contracts/composition
+Emception -X-> GameGuild product packages or app configuration
 ```
 
 No arrow reverses into the host. Generic grading and platform modules never
@@ -89,7 +99,7 @@ consolidated; update the [duplication register](./DUPLICATION-REGISTER.md).
 | 5.3 | [Resources and preserved consumers](./05-emception-stabilization/03-resource-stability-and-preserved-consumers.md) | `CODE-POL-03` | repeated-execution proof, compatibility and affected UX acceptance |
 | 5.4 | [Acceptance and language handoff](./05-emception-stabilization/04-acceptance-and-language-handoff.md) | `CODE-POL-04` | core revalidation, reviewed dispositions and explicit authorization to enter part 06 |
 
-Work one atomic row at a time. A blocked upstream repair leaves its gate open;
+Work one atomic row at a time. A failing required repair leaves its gate open;
 independent diagnosis may continue, but no final phase completion is inferred.
 Use existing declared libraries and harnesses. New test cases are planned
 deliverables, not evidence until they run with nonempty required selections.

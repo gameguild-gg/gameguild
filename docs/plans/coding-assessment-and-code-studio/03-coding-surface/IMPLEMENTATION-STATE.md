@@ -1,11 +1,138 @@
 # Coding surface implementation state
 
-Last updated: 2026-11-24.
+Last updated: 2026-11-30.
 
 Only the first active continuation is current. Later continuation sections
 retain historical evidence and do not authorize restarting earlier work.
 
-## Active continuation: UX05-A3 actual-host solving acceptance - 2026-11-24
+## Active continuation: Emception independence checkpoint - 2026-11-30
+
+- Decision: CS-ADR-054 replaces the blanket upstream/retained-UI edit veto with
+  independent SDK contracts, compatibility and public dependency boundaries.
+  User requests extraction first, then previously constrained work, then return
+  to the paused phase. Plan:
+  [Emception independence and reconciliation](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md).
+- Baseline: HEAD `9d5a500b0bce0ec287bb532b497b99d664f71518`; six pre-existing
+  planning changes include the Portuguese summary and A3 diagnosis. Preserve
+  them. No commit, source extraction, SDK repair or service startup is requested
+  by this planning update.
+- Active row/stage: `EMC00-A`, specification pending implementation. This turn
+  updates planning only. New package and quality-gate scripts do not exist yet.
+- Allowed current edits: roadmap/coordinator/governance, inserted subplans,
+  shared state/ADRs, consumer/duplication/gap/findings records and the Portuguese
+  alignment summary. No runtime/application/configuration change.
+- Target ownership: new private `grading-executor-code` owns official execution
+  integration; generic testing remains in Emception. Remove worker dependence
+  on UI internals and expose necessary pure coding contracts. `ui-emception`
+  may be adjusted while preserving its public behavior and existing consumers.
+- Retrospective: classify all earlier ownership-constrained work, implement
+  selected retained-scope repairs before resuming, and preserve explicit product
+  deferrals. Keep findings in the existing part-05 register, without a second
+  mutable backlog. Part 05 retains residual work and regression obligations.
+- Gates: G-EMC-DOC for this edit. Implementation must pass CODE-EMC-00/01/02/03
+  with contract-first evidence, SDK-only/IDE/UI and local/official regressions.
+  Documentation validation: installed Node 24.16.0 ran
+  `/tmp/coding-emception-plan-audit.mjs` with exit 0: 66 Markdown documents,
+  312 local links, nine anchors, four new atomic tables/11 complete rows and
+  all 26 finding dispositions; zero failures. `git diff --check` exits 0.
+  The helper uses installed remark/GFM parsers and is temporary, not a new
+  product CLI. No application build or runtime test was run for this edit;
+  none of the CODE-EMC execution gates is promoted by these document checks.
+- Resume point: UX05-A3 remains nonpassing, zero required cases completed in
+  its last run. Its eight cases, UX05-B/C, UX06 and part-04 official/human gates
+  remain required. CS-ADR-050 remains the specific nonpassing C3 exception.
+- Routing: earlier Code-only isolation proposal is an unselected option;
+  investigate generic batch/interactive stdin and host requirements in EMC02-A.
+  SDK permission does not certify stdin, remove browser constraints or authorize
+  a blanket COI change for quiz/video.
+- Next exact action: execute EMC00-A inventory across parts 01/02 and completed
+  part-03 slices; record executable consumers, frozen artifact ownership and
+  complete finding dispositions, then validate EMC00-B package/SDK contracts.
+
+## Previous continuation: UX05-A3 host failure diagnosis - 2026-11-25
+
+- Entry: user authorized the proposed diagnosis/correction and unchanged A3
+  rerun. HEAD is `9d5a500b0b`; worktree clean at entry. This continues A3, not
+  UX05-B/C or a phase-05 deferral. No commit/push is requested in this turn.
+- Specification: use a bounded read-only navigation/HMR/server-render capture
+  to identify the root of `CS-HOST-FAST-REFRESH-SUSPENSE` before choosing any
+  product fix. Distinguish source changes, HMR protocol, SSR/hydration and
+  infrastructure failures. Preserve the existing failed reports and oracles.
+  Reconcile only the specifically owned leftover test course through reviewed
+  authorized APIs; do not reset data or mutate permissions/credentials.
+- Initial boundary: temporary diagnostic fixtures and the owned harness plus
+  this ledger/ADRs/findings. No speculative SDK/IDE, auth/platform, launcher,
+  global preference, dependency or framework patch is authorized. Once the
+  responsible source is established, record its narrow repair contract and
+  independent RED before implementation. A protected-owner structural change
+  requires a separate decision, not an unreviewed local workaround.
+- Gates: strict contracts, negative tests, exact unsuppressed lint, full web
+  types, documentation audit and unchanged real-host A3 acceptance as
+  applicable. Use one browser/native compiler, OS headroom and CPUs 0-3.
+  Stop test-owned processes; report cleanup and interrupted checks separately.
+- Stage: isolated navigation controls do not reproduce the historical reload.
+  The unchanged full A3 now reaches an independent confirmed stdin failure.
+  A3 remains nonpassing. A Code-only routing/isolation decision was requested
+  from the user; no production repair is implemented pending that choice.
+- Read-only reproduction: `/tmp/coding-a3-hmr-UhaTDQ/events.json` observes the
+  anonymous route, `/tmp/coding-a3-host-reload-fShJAi/report.json` observes
+  current owner authoring, and `/tmp/coding-a3-host-reload-KzfBjx/report.json`
+  observes published-course Validate exercise/learner preview, visible Monaco,
+  native startup and a bounded Stop. They record no page errors/reloads and
+  successful owned fixture cleanup. The native control stops at 20 seconds;
+  it is not a complete program/verdict or A3 pass. HMR carries ordinary built
+  notifications, not reloadPage/serverComponentChanges in these controls.
+  The intermediate preview diagnostic's hidden-Monaco timeout is an oracle
+  mistake: select Code before requiring visibility in the adaptive layout.
+  The first diagnostic also incorrectly expected a scalar Member JWT role;
+  the actual Member/User list is normalized while rejecting any admin role.
+  Neither mistake is a product defect or a relaxation of the existing A3 test.
+- Unchanged full proof: `host-solving-aFYhHO/report.json` exits 1 with zero
+  required A3 cases complete. Unlike the historical run, no browser page error
+  or reload is recorded. The first teacher stdio personal case supplies 4 but
+  receives empty stdout instead of the independently expected `0\n` from the
+  intentionally incorrect starter. The result is an observation, not a grade;
+  expected output was not weakened to empty. Owned content/course cleanup and
+  final worker drainage pass. Resource report
+  `ux05-a3-diagnosis-unchanged-full-resources.json` records 5536-MiB browser peak,
+  minimum 6959 MiB available versus the 4772-MiB reserve, no PSI/OOM or stop.
+- Confirmed owned integration gap: current generic canonical authoring URLs
+  have no COI headers, whereas the old coding-definition URL and learner
+  activity URLs do. At the failing run the worker explicitly warns
+  `SharedArrayBuffer unavailable; interactive WASI stdin will be degraded`
+  (`ux05-a3-diagnosis-dev.log`, original line 6637). Read-only public SDK
+  inspection finds the missing-SAB branch returns EOF for requested stdin;
+  the owned practice runner passes the selected input to the public API.
+  This is `CS-HOST-AUTHORING-STDIN-COI`, not proof that Emception should be
+  patched. A3 cannot close on an EOF-degraded preview. The historical
+  `CS-HOST-FAST-REFRESH-SUSPENSE` remains separately unresolved/not reproduced;
+  no cache, warning, framework or auth fix is claimed.
+- Structural decision requested: isolate only a dedicated Code authoring
+  route, reusing the existing authoring composition/services and redirecting
+  generic Code lesson links, or document/pause A3. The canonical content route
+  is shared by quiz/video/other formats; blanket COI can affect their external
+  embeds. Do not invent a new lesson type, restore the retired editor, alter
+  the SDK/IDE, patch auth/proxy, or apply broad headers before the decision.
+  After approval, specify/compile the route/header contract and independent
+  negatives before the smallest owned integration repair and unchanged A3.
+- Interrupted fixture reconciliation: actual admin sign-in/MFA (no seed,
+  credential, policy or grant mutation) verified the exact old course, creator
+  and two expected content IDs. API revision unpublish/content delete/course
+  unpublish/delete commands succeeded. The initial post-delete GET returned
+  403, not the diagnostic's expected 404; preserve that verification error,
+  do not weaken access checks. Read-side/controller inspection explains why
+  absence must be checked through an authorized listing, not presumed from 403.
+  `ux05-a3-owned-interrupted-cleanup.json` independently confirms absence from
+  the exact creator's active administrative catalog and the public catalog.
+  Original command acknowledgements remain in `ux05-a3-diagnosis-dev.log`.
+  The old cleanup-pending disposition is now reconciled; accounts and normal
+  soft-delete history are intentionally retained. No DB reset or hard delete.
+- No product/SDK/IDE/auth/dependency/launcher source changed in this diagnosis.
+  The stack is stopped while the routing decision is pending. Existing
+  terminal acceptance is historical until any approved source change repeats
+  its required gates; passing diagnostics do not approve A3 or UX05-B/C.
+
+## Previous continuation: UX05-A3 actual-host solving acceptance - 2026-11-24
 
 - Entry: user requested commits and continuation. A2 is delivered as
   `8f5bf4f9c3`, `56453ea6ca` and `1e21fc5912`; the worktree is clean at A3

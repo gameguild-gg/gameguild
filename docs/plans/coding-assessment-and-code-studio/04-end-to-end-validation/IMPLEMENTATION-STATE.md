@@ -1,6 +1,16 @@
 # Estado de implementacao da parte 4
 
-Atualizado: 2026-11-23.
+Atualizado: 2026-11-30.
+
+## Current prerequisite
+
+Part 04 has not started. CS-ADR-054 inserts the
+[Emception independence checkpoint](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
+before resuming UX05-A3. Use the part-03 ledger for that active work. The
+checkpoint advances selected SDK/executor/consumer repairs from the shared
+finding register; part 05 keeps residual work and regressions. No old failing
+gate becomes accepted by this scheduling update. The baseline and older
+priority decisions below remain historical until revalidated at CODE-E2E-00.
 
 ## Post-plan debt handoff
 

@@ -2,6 +2,13 @@
 
 Status: implementado em 2026-11-18; contrato canonicalizado em 2026-11-19.
 
+Ownership update, 2026-11-30: this completed phase retains its original scope
+and evidence below. CS-ADR-054 now schedules a separate
+[independence checkpoint](./EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md) to
+review pure contract exports and necessary `ui-emception` integration changes.
+Its earlier no-edit constraint is not a veto on that checkpoint, nor a reason
+to rerun this phase from scratch.
+
 ## Objetivo
 
 Criar as fronteiras TypeScript que permitem integrar exercicios de codigo ao

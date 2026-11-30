@@ -16,6 +16,12 @@ Pre-requisito adicional: concluir
 com autoria, resolucao e recursos de execucao aceitos. Nao congelar o E2E sobre
 a composicao antiga que injeta formularios no output do workbench.
 
+CS-ADR-054 also requires the
+[independence checkpoint](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md) before
+UX05 resumes. Revalidate its executor package paths, preserved frozen artifacts,
+consumer migration and generic SDK compatibility here; do not reintroduce the
+old product worker under `tools/emception/grading` to run the E2E harness.
+
 Fixture/binding preparation belongs to `CODE-UX-01`; actual synchronization of
 compatible published assets and local preflight belongs to `CODE-UX-03`, before
 runtime execution. There is no mandatory upstream IDE build/publication.
@@ -52,9 +58,9 @@ Here those prerequisites are revalidated, not unlocked for the first time.
 - the official lane verifies the pinned schema-2 assets and any applicable
   exact-source producer provenance; no compulsory new release for UI changes;
 - browser E2E oficial passou sem manifest fabricado ou verificacao relaxada;
-- no unauthorized upstream/retained-UI change; preserve the explicit narrow
-  runtime/worker exceptions and their tests recorded in part 3's governance
-  and ADRs, rather than treating an approved exception as a new blanket veto;
+- SDK changes remain generic and pass the independence/compatibility gates;
+  necessary retained-UI adjustments preserve public behavior and consumers,
+  following CS-ADR-054 rather than the superseded blanket read-only rule;
 - carry the accepted post-plan findings under CS-ADR-039 separately from
   passed core evidence; no hidden skip, false academic verdict or private leak;
 - parte 3 registra `CODE-UI-07` como concluido com link ou run ID da evidencia.

@@ -1,5 +1,12 @@
 # Emception capability gaps for coding surface
 
+Current ownership, 2026-11-30: CS-ADR-054 replaces the earlier protected-source
+veto with generic SDK contracts and preserved-consumer tests. The
+[independence checkpoint](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
+reviews constraints from all preceding slices and completes applicable repairs
+before UX05 resumes. Historical evidence and explicit product limitations below
+remain valid; scheduling is owned by the shared findings register.
+
 Status: public compound-value limitation confirmed in `CODE-UX-01`; initial
 scalar-only scope explicitly accepted by the user on 2026-11-20. Compound
 support remains deferred. Compiler flags/harness and IDE/UI remain preserved;
@@ -19,9 +26,10 @@ Este arquivo registra somente necessidades que nao podem ser atendidas pelos
 entrypoints publicos do Emception instalado. Preferencia de API, conveniencia ou
 codigo existente em um internal nao provam um gap.
 
-Encontrar um gap nao autoriza editar Emception, `@game-guild/emception-ui`, usar
-import `src/**` ou criar alias privado. O executor deve aplicar o
-`EMCEPTION-GATE` do indice da parte 3.
+Encontrar um gap exige contrato e teste independente. CS-ADR-054 permite
+correcao generica no SDK e adaptacao necessaria de `ui-emception`; nao permite
+import `src/**`, alias privado ou dependencia upstream na GameGuild. Aplicar o
+`EMCEPTION-GATE` atualizado do indice da parte 3.
 
 ## Registro
 
@@ -63,11 +71,11 @@ exports instalados antes de afirmar suporte a uma combinacao.
   another application's listeners, rewriting generated glue to hide the leak,
   relaxing the oracle or claiming that deleting a canvas releases document
   closures. Native cleanup remains useful but is not complete disposal.
-- Current disposition: the user explicitly deferred this correction until
-  after parts 03 and 04 (CS-ADR-039). Coordinate the eventual disposal hook/fix
-  with the Emception owner and rerun the unchanged five-cycle oracle. Do not
-  start an iframe redesign, artifact build or global interception now. No
-  external issue has been published; part 05 owns the follow-up disposition.
+- Current disposition: CS-ADR-054 advances this previously deferred correction
+  into EMC02-C before resumption. Use the generic owning runtime/canonical
+  artifact recipe and unchanged five-cycle oracle. No global interception,
+  generated-bundle patch or unrelated iframe redesign. The existing part-05
+  register retains evidence and later regression ownership.
 
 ### `EMC-GAP-002`. Per-exercise memory control
 

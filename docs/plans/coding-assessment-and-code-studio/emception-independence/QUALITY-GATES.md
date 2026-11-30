@@ -1,0 +1,123 @@
+# Independence checkpoint terminal gates
+
+Status: specification, not executed results. Commands run from repository root.
+Apply [governance](../03-coding-surface/06-refoundation/GOVERNANCE.md), root
+AGENTS and the [grading protocol](../../../testing/quiz-grading/AGENT_PROTOCOL.md)
+when changing official execution or learner results.
+
+Use existing declared Node/TypeScript/test/browser tools. All selected required
+tests must run and exit 0. No missing script, empty selection, required skip,
+suppression or infrastructure refusal satisfies a gate. Each row validates its
+contracts before its independent behavioral RED and minimal implementation.
+
+## G-EMC-DOC and G-EMC-BASELINE
+
+```bash
+git diff --check -- docs/plans/coding-assessment-and-code-studio
+node --test --test-concurrency=1 apps/web/scripts/coding-cycle-toolchain-support.test.mjs apps/web/scripts/coding-cycle-editor-support.test.mjs apps/web/scripts/coding-cycle-web-runtime.test.mjs
+```
+
+G-EMC-DOC is the first command plus a recorded structured Markdown audit of
+local links, atomic rows, finding IDs and sequence/authority consistency.
+The second is G-EMC-BASELINE; it is not real compiler readiness. Inspect actual
+artifact identities through the existing preflight before runtime tests.
+Documentation-only planning executes G-EMC-DOC, not the application stack.
+
+## G-EMC-CONTRACT, G-EMC-EXTRACTION and G-EMC-EXECUTOR
+
+The following new package/scripts are deliverables of EMC00-B/EMC01. They do
+not exist yet. `test:contracts` validates request/receipt/identity fixtures;
+`test:boundaries` checks target dependencies/re-exports and negative fixtures;
+`test:migration` additionally checks actual consumer cutover and retired paths.
+`test:runtime:extraction` runs the previously passing native controls frozen in
+EMC00; `test:runtime` includes all applicable repair controls after EMC02.
+Both use existing pinned artifacts. A script cannot return green without its
+cases. Each list is reviewed and versioned, not selected to avoid a failure.
+
+```bash
+pnpm --filter @game-guild/coding typecheck
+pnpm --filter @game-guild/grading-adapter-code typecheck
+pnpm --filter @game-guild/grading-executor-code typecheck
+pnpm --filter @game-guild/grading-executor-code test:contracts
+pnpm --filter @game-guild/grading-executor-code test:boundaries
+pnpm --filter @game-guild/grading-executor-code test
+pnpm --filter @game-guild/grading-executor-code build
+pnpm --filter @game-guild/grading-executor-code test:runtime:extraction
+```
+
+G-EMC-CONTRACT ends at `test:boundaries`. G-EMC-EXTRACTION runs the whole group;
+do not require later SDK repairs to prove a path/package move. G-EMC-MIGRATION
+then requires `pnpm --filter @game-guild/grading-executor-code test:migration`
+after consumer cutover. G-EMC-EXECUTOR runs the whole group plus
+`pnpm --filter @game-guild/grading-executor-code test:runtime`, including the
+unchanged initially failing controls. Extraction success cannot pass this gate.
+Use one native process/browser at a time. Strict package checks include Node,
+browser bundle and tests. Tests cover wrong/malformed receipts, historical
+bindings, missing assets, compile/link errors, actual program exits, separate
+preparation/program deadlines, aggregate output and teardown. Record the exact
+changed-file ESLint command using the workspace's current configuration,
+`--no-inline-config --max-warnings=0`, without hidden suppression baselines.
+
+## G-EMC-SDK
+
+```bash
+pnpm --dir tools/emception typecheck:packages
+pnpm --dir tools/emception test:types:packages
+pnpm --dir tools/emception test:packages
+pnpm --dir tools/emception build:packages
+```
+
+Run relevant contract/type subsets first; these complete groups close changed
+SDK compatibility. Add the exact unsuppressed lint selection for changed SDK
+files to the ledger. Pre-existing touched-file failures remain failures and
+must be repaired in scope, not hidden behind a zero-new-warning claim.
+
+The independent-consumer proof is a required EMC03 deliverable in the existing
+Emception test harness. Its exact invocation and required case IDs must be
+registered before implementation and included in `test:packages`. It consumes
+public built packages without source aliases or product modules. Validate its
+dependency assertions with deliberate forbidden-import fixtures. Real compile,
+stdin, cancel/dispose and affected canvas/IDE controls supplement unit tests.
+
+A source repair requiring generated artifacts follows Emception's canonical
+build/provenance workflow. Local SDK outputs are not a standalone IDE release;
+do not publish artifacts or overwrite retained bundles just to satisfy a test.
+
+## G-EMC-CONSUMERS
+
+```bash
+pnpm --filter @game-guild/coding test --maxWorkers=1
+pnpm --filter @game-guild/grading-adapter-code test --maxWorkers=1
+pnpm --filter @game-guild/coding-surface typecheck
+pnpm --filter @game-guild/coding-surface test --maxWorkers=1
+pnpm --filter @game-guild/emception-ui test
+pnpm --filter @game-guild/web exec tsc --noEmit --pretty false
+```
+
+Also execute the affected G-WEB group and exact host/UI lint from
+[part 3.6 gates](../03-coding-surface/06-refoundation/QUALITY-GATES.md).
+`ui-emception` already uses serial Jest. Add strict contract compilation for any
+new UI-to-domain adapters; don't invent a nonexistent package typecheck script.
+For runtime repairs, use that document's applicable native/graphics/workbench
+proofs and unchanged case IDs; retain screenshots and listener/worker/resource
+measurements. A Jest pass is not an interactive-IDE or real-host pass.
+
+## G-EMC-API and G-EMC-CI
+
+G-EMC-API uses the exact G-API commands in
+[part 3.6 gates](../03-coding-surface/06-refoundation/QUALITY-GATES.md), including
+CodeAdapter/domain tests, the required architecture/security projects and the
+warning-clean complete solution build when backend code/contracts change.
+Run backend launch/configuration regressions even if extraction changes only
+paths. A stale binary does not validate changed code.
+
+```bash
+node --test --test-concurrency=1 scripts/ci/tests/classify-release-changes.test.mjs scripts/ci/tests/pr-required-gate.test.mjs
+python3 -B -m unittest discover -s scripts/ci/tests -p acquire_emception_release_test.py
+```
+
+G-EMC-CI additionally inspects the actual worker build/packaging invocation and
+new-path selections. Preserve exact-source checks for SDK/recipe changes and
+ensure worker-only changes still run grading checks. Before editing Turbo tasks,
+read installed package documentation as AGENTS requires. No remote workflow,
+PR or release is triggered by these local commands.

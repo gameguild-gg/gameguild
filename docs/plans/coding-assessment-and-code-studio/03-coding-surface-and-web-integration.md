@@ -6,7 +6,13 @@ com seis etapas proprias antes da parte 4. A prova grafica local detecta a
 pendencia de cleanup `EMC-GAP-003`; nao ha aceite da nova UI de producao.
 O estado corrente e suas evidencias estao no handoff da parte 3.
 
-Priority decision on 2026-11-23: continue independent core work and carry
+Current priority (CS-ADR-054, 2026-11-30): complete the
+[Emception independence checkpoint](./EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
+before resuming UX05-A3. It separates the official executor, reconciles
+`ui-emception`/product consumers and implements generic repairs previously
+constrained by ownership. Existing phase IDs, failures and later gates remain.
+
+Earlier priority decision on 2026-11-23: continue independent core work and carry
 deferrable findings through the part 4 handoff for repair after both plans.
 See CS-ADR-039/043, the formal [part 05 polishing](./05-emception-stabilization-and-polish.md)
 and its [finding register](./05-emception-stabilization/FINDINGS.md).
@@ -28,7 +34,8 @@ exercicio suportado, como funcao no modelo LeetCode ou entrada e saida.
 `@game-guild/emception-ui` permanece preservado e independente. Quando for
 util, composicao GameGuild existente pode ser copiada para `coding-surface`,
 desde que a origem, a divergencia e o commit-base sejam registrados. A parte 3
-nao modifica, move, deprecia nem remove o package preservado.
+preserva seu comportamento e consumidores. CS-ADR-054 permite os ajustes de
+contratos/imports/composicao necessarios, sem remover ou redesenhar o pacote.
 
 Pre-requisitos:
 
@@ -159,7 +166,8 @@ privacidade, compatibilidade, sequencia ou escopo de outro subplano.
 - a nota oficial e produzida somente pelo pipeline servidor de grading;
 - politica de review pertence a `@game-guild/grading` e nao ao catalogo da UI;
 - nenhum import por `src/**` ou alias privado do Emception e permitido;
-- fontes do Emception e modulos de plataforma nao sao remodelados nesta parte;
+- Emception evolui por contratos genericos testados conforme CS-ADR-054, sem
+  dependencias do produto; modulos de plataforma permanecem protegidos;
 - contratos e persistencia de dominio nossos podem evoluir na 3.6 quando o
   modelo exigir; mudanca fisica de banco exige `SCHEMA-GATE`, migration real e
   preservacao do historico, nunca uma alteracao especulativa.
@@ -269,15 +277,18 @@ Se a superficie precisar de funcao ausente na API publica:
 1. registrar a capability, caso de uso, consumidor e evidencia em
    `EMCEPTION-CAPABILITY-GAPS.md`;
 2. provar que composicao pelos exports publicos nao resolve;
-3. definir fallback ou reducao de escopo;
-4. levar a proposta ao responsavel pelo Emception;
-5. nao importar internals nem editar `tools/emception/**` nesta parte;
-6. nao editar `@game-guild/emception-ui` para expor a capability;
-7. aceitar evolucao upstream somente por decisao separada, aditiva e sujeita ao
-   `EMCEPTION-NON-REGRESSION-GATE` do roadmap.
+3. especificar a melhoria generica e validar seu contrato antes da implementacao;
+4. implementar e testar no SDK independente, sem regras ou imports GameGuild;
+5. consumir apenas exports publicos e ajustar os consumidores necessarios,
+   incluindo `ui-emception`, preservando sua compatibilidade;
+6. executar os gates proprios do SDK, da IDE/UI e da integracao afetada;
+7. pedir decisao somente para conflito estrutural, dependencia nao declarada,
+   mudanca incompativel ou ampliacao do escopo aceito. Limitacao explicita exige
+   evidencia; nao impor reducao de escopo apenas porque o SDK precisa mudar.
 
-Encontrar um gap nao autoriza contorna-lo. O subplano permanece bloqueado no
-ponto afetado enquanto outras tarefas independentes podem continuar.
+CS-ADR-054 substitui o veto geral de edicao. Encontrar um gap nao autoriza
+contorna-lo com um runtime paralelo ou enfraquecer o oracle. O ponto afetado
+continua aberto ate a correcao ou uma decisao explicita de produto.
 
 ## Validacao consolidada
 
@@ -314,5 +325,6 @@ browser usa personas separadas quando cruza author, learner e grader.
 - duplicacoes, divergencias, gaps e decisoes estao registrados;
 - CI valida a nova superficie como consumidor sem redefinir release do
   Emception;
-- fontes do Emception permanecem preservadas; qualquer mudanca necessaria de
+- Emception permanece independente e seus consumidores passam as regressoes;
+  qualquer mudanca necessaria de
   persistencia nossa passou por `SCHEMA-GATE`, migration e validacao de upgrade.

@@ -1,5 +1,11 @@
 # Part 3.6. Coding surface refoundation
 
+Current sequence, 2026-11-30 (CS-ADR-054): pause progression here for the
+[independence and reconciliation checkpoint](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md).
+Extract the official executor, reconcile SDK and UI/product consumers, implement
+the previously constrained repairs and pass its gates before resuming UX05-A3.
+The status/evidence below is retained; no runtime or UX gate is promoted.
+
 Status: in progress; `CODE-UX-01` closed on 2026-11-21. The 3.6.1a interactive prototype
 and its automated audit are implemented. The user approved the prototype
 design and initial scalar-only function scope on 2026-11-20. The baseline
@@ -89,7 +95,18 @@ fixture/cache/resource attempts, cleanup outcomes and exact diagnostics.
 blocks A3 now; no deferral, auth/SDK/launcher change, skip or error waiver is
 introduced. UX05-B/C and human acceptance remain open.
 
-Updated: 2026-11-24.
+2026-11-25 diagnosis: bounded navigation/preview/native-start controls and the
+unchanged full A3 rerun do not reproduce that historical reload; no root fix
+is claimed. The full run instead demonstrates `CS-HOST-AUTHORING-STDIN-COI`:
+generic authoring lacks browser-isolation headers, so the requested preview
+stdin degrades to EOF. All new owned fixture cleanup succeeds, and the older
+interrupted course is reconciled through authorized admin/MFA APIs and active
+catalog checks. The formerly requested isolated-route decision is superseded
+as the immediate next action by CS-ADR-054's SDK/host input investigation.
+No dedicated route is selected yet; preserve quiz/video browser requirements.
+A3 remains nonpassing; no product/Emception/auth/launcher repair is yet made.
+
+Updated: 2026-11-30.
 
 Gate IDs: `CODE-UX-01` through `CODE-UX-06`.
 
@@ -145,8 +162,9 @@ security boundaries; they must not freeze a known UX defect.
 | `@game-guild/grading-adapter-code` and backend CodeAdapter | translate coding evidence into generic grading contracts | change only to support the accepted coding model, with parity tests |
 | `apps/web` and domain write/read paths | auth, tenant, persistence, revisions, routing and authorized commands | integrate the new surface, including necessary domain changes |
 | grading | academic scores, review policy, release and official attempts | preserve ownership; no policy engine in coding-surface |
-| Emception public APIs | runtime, VFS, toolchains, execution and graphics | consume, do not fork or remodel the upstream product |
-| `@game-guild/emception-ui` | independent existing product and its consumers | leave package, aliases and unrelated consumers unchanged |
+| Emception public APIs | runtime, VFS, toolchains, execution and graphics | generic SDK repairs/extensions with own tests and preserved consumers; no product dependencies |
+| `@game-guild/grading-executor-code` | official technical execution integration | extract product worker from Emception, consume public contracts, no UI or academic policy |
+| `@game-guild/emception-ui` | existing UI integration and its consumers | reconcile necessary contracts/imports/composition; preserve public behavior, package and unrelated consumers |
 
 This is not a frontend-only workaround mandate. If a required concept cannot
 roundtrip through the API, fix the owned contract and domain integration, not

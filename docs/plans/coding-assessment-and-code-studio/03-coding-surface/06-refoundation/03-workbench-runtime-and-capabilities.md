@@ -1,5 +1,11 @@
 # 3.6.3. Workbench, runtime and capabilities
 
+Current scheduling (CS-ADR-054): the
+[independence checkpoint](../../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
+advances retained SDK/integration repairs before UX05-A3, including the residual
+SDL cleanup. The dated decisions below retain their original evidence; they
+do not reimpose the superseded upstream edit veto or post-04 repair schedule.
+
 Status: independent UX03-A preparation implemented; broader gate open.
 Gate: `CODE-UX-03`. Depends on `CODE-UX-02`, whose execution acceptance remains
 open. The lazy runtime port, local assets and isolated real-browser boot/
@@ -194,7 +200,8 @@ Apply the budget recorded in `CODE-UX-01`:
   no enabled control leads to an unimplemented runtime path.
 - Lifecycle/resource evidence meets the recorded budget. Failure stays open
   rather than being resolved by increasing resource usage without investigation.
-- Public-import checks and preserved-package regressions show no upstream edit.
+- Public-import checks and preserved-package regressions prove independent SDK
+  contracts and compatibility under CS-ADR-054; generic fixes are permitted.
 
 An artifact or upstream blocker keeps the affected gate open. Do not introduce
 a new exercise family to disguise a missing capability. Next:

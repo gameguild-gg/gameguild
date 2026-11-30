@@ -12,9 +12,26 @@ to part 05 (CS-ADR-050), allowing independent core work with the exception
 recorded, without declaring C3 green. The earlier part-3 baseline was
 `41932100b2031c0ad78d7c02545a73addc6364b3`; it is not refoundation acceptance.
 
-This map distinguishes grading-owned consumers from the preserved independent
-Emception UI. Finding a path does not authorize migrating it. Confirm ownership,
+CS-ADR-054 (2026-11-30) authorizes the
+[independence checkpoint](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md): extract
+the official worker, reconcile `ui-emception` contracts/imports and preserve its
+behavior. Current product consumers are not yet migrated by this documentation.
+Finding a path does not justify replacing an unrelated UI. Confirm ownership,
 destination and regression evidence for each consumer.
+
+## Pending executor extraction
+
+| Consumer | Current dependency | Target / required proof |
+| --- | --- | --- |
+| Backend CodeAdapter process boundary | configured `tools/emception/grading/worker.mjs` and owned runtime bundle | packaged executor paths; same bounded launch and verified receipt contract |
+| Worker browser entry | UI-internal assessment mapping/types and direct coding source imports | public pure coding contracts and SDK/testing exports; no UI dependency |
+| `coding-cycle-toolchain-support`, learner proof and runtime harnesses | relative imports of worker bindings/browser launch helpers | declared executor test-support exports with no server bundle in production learner imports |
+| PR Verify worker build and artifact packaging | `tools/emception/grading/build.mjs` | new package build and independently classified SDK changes |
+| Existing `ui-emception` assessment consumers | UI-owned technical contracts/mappers | compatible public UI adapters where necessary; regression of current consumers |
+
+EMC00 inventories additional deployment/indirect consumers. EMC01 updates this
+table only after executable migration and checks; no historical runtime is
+deleted or rebound to the current worker as a shortcut.
 
 ## Current grading consumers
 
@@ -155,7 +172,7 @@ additive metadata change.
 | --- | --- | --- |
 | dependencia workspace | `apps/web/package.json` | nao remover enquanto houver consumidor preservado |
 | aliases e transpilation | `apps/web/next.config.ts` | nao remover ou remodelar durante a migracao sem prova de ownership exclusivo |
-| package existente | `packages/infrastructure/ui-emception/**` | nao editar, mover, deprecar ou remover nesta parte |
+| package existente | `packages/infrastructure/ui-emception/**` | CS-ADR-054 permits necessary contract/import corrections; preserve package, public behavior and unrelated consumers |
 
 ## Checklist por consumidor
 
