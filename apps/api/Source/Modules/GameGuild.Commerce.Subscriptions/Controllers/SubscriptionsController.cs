@@ -33,9 +33,16 @@ public sealed class SubscriptionsController(ISender sender, IActorContextAccesso
     /// <param name="body">Subscription creation request</param>
     /// <param name="ct">Cancellation token</param>
     /// <returns>Created subscription</returns>
+    /// <remarks>
+    ///     Creates a new subscription with the provided information. A back-office operation
+    ///     until the authoritative subscription checkout exists (issue #1434): nothing here
+    ///     checks that an order was fulfilled, so it is limited to callers who configure
+    ///     monetization. A buyer gets a subscription through checkout only.
+    /// </remarks>
     [HttpPost("v{version:apiVersion}/subscriptions")]
     [EndpointSummary("Create a new subscription")]
     [EndpointDescription("Creates a new subscription with the provided information.")]
+    [RequirePermission(MonetizationPermission.Keys.Configure)]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
