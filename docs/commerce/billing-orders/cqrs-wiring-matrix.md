@@ -119,7 +119,7 @@ Dead wiring: `ProcessBillingWebhookCommand` + validator (`Commands/ProcessBillin
 
 | Route | Command/Query | Validator | Handler | Auth | Rate limit | Unit test | Integration test | HOLE? |
 |-------|---------------|-----------|---------|------|------------|-----------|------------------|-------|
-| POST `v{v}/subscriptions` | `CreateSubscriptionCommand` | `CreateSubscriptionCommandValidator` | `CreateSubscriptionCommandHandler` | any authenticated (+in-controller tenant validation `:41`) | ExpensiveOperations | `Commands/CreateSubscriptionCommandHandlerTests.cs` (+Fraud/Promo variants) | `SubscriptionEndpointIntegrationTests.cs`, `Security/AuthenticationAndTenantIsolationTests.cs` | no |
+| POST `v{v}/subscriptions` | `CreateSubscriptionCommand` | `CreateSubscriptionCommandValidator` | `CreateSubscriptionCommandHandler` | RequirePermission Configure (+in-controller tenant validation) | ExpensiveOperations | `Commands/CreateSubscriptionCommandHandlerTests.cs` (+Fraud/Promo variants), `SubscriptionWritePermissionTests.cs` | `SubscriptionEndpointIntegrationTests.cs`, `Security/AuthenticationAndTenantIsolationTests.cs`, `SubscriptionWritePermissionIntegrationTests.cs` | closed #1434: was "any authenticated", and nothing checks that an order was fulfilled, so a tenant member could mint a paid plan's subscription unpaid |
 | GET `v{v}/subscriptions` | `GetPagedSubscriptionsQuery` (+`GetExpiringSubscriptionsQuery` when `expiring`) | — | `GetPagedSubscriptionsQueryHandler` | any authenticated | Api (action) | `Controllers/SubscriptionsControllerTests.cs` | `SubscriptionEndpointsIntegrationTests.cs` | no |
 | GET `{subscriptionId}` | `GetSubscriptionByIdQuery` | `GetSubscriptionByIdQueryValidator` | `GetSubscriptionByIdQueryHandler` | any authenticated | Api | `Queries/…` validator tests | same | no |
 | PATCH `{subscriptionId}` | `PatchSubscriptionCommand` | **none** | `PatchSubscriptionHandler` | any authenticated | ExpensiveOperations | `Commands/PatchSubscriptionHandlerTests.cs` | — | validator missing; tenant check is in-command only |
@@ -132,7 +132,7 @@ Dead wiring: `ProcessBillingWebhookCommand` + validator (`Commands/ProcessBillin
 |-------|---------------|-----------|---------|------|------------|-----------|------------------|-------|
 | GET `` | `GetPagedSubscriptionsQuery` | — | handler | any authenticated | Api | `Controllers/BillingSubscriptionsAndNotificationsControllerTests.cs` | `SubscriptionEndpointsIntegrationTests.cs` | no |
 | GET `{subscriptionId}` | `GetSubscriptionByIdQuery` | validator | handler | any authenticated | Api | same | same | no |
-| POST `` | `CreateSubscriptionCommand` | validator | `CreateSubscriptionCommandHandler` | any authenticated | ExpensiveOperations | `Commands/CreateSubscriptionCommandHandlerTests.cs` | same | no |
+| POST `` | `CreateSubscriptionCommand` | validator | `CreateSubscriptionCommandHandler` | RequirePermission Configure | ExpensiveOperations | `Commands/CreateSubscriptionCommandHandlerTests.cs`, `SubscriptionWritePermissionTests.cs` | same, `SubscriptionWritePermissionIntegrationTests.cs` | closed #1434: was "any authenticated", the unpaid-subscription door of the row above |
 | POST `{subscriptionId}:renew` | `ProcessSubscriptionRenewalCommand` | validator | handler | any authenticated | ExpensiveOperations | `Commands/ProcessSubscriptionRenewalCommandHandlerTests.cs` | — | no |
 | POST `{subscriptionId}:cancel` | `CancelSubscriptionCommand` | validator | handler | any authenticated | ExpensiveOperations | `Commands/CancelSubscriptionCommandHandlerTests.cs` | — | no |
 
@@ -140,7 +140,7 @@ Dead wiring: `ProcessBillingWebhookCommand` + validator (`Commands/ProcessBillin
 
 | Route | Command/Query | Validator | Handler | Auth | Rate limit | Unit test | Integration test | HOLE? |
 |-------|---------------|-----------|---------|------|------------|-----------|------------------|-------|
-| POST `{id}:activate` | `ActivateSubscriptionCommand` | validator | handler | any authenticated | ExpensiveOperations | `Commands/ActivateSubscriptionCommandHandlerTests.cs` | `SubscriptionEndpointIntegrationTests.cs` | no |
+| POST `{id}:activate` | `ActivateSubscriptionCommand` | validator | handler | RequirePermission Configure | ExpensiveOperations | `Commands/ActivateSubscriptionCommandHandlerTests.cs`, `SubscriptionWritePermissionTests.cs` | `SubscriptionWritePermissionIntegrationTests.cs` | closed #1434: was "any authenticated", and activation is what unlocks the plan, so the create-then-activate pair gave a paid plan away |
 | POST `{id}:start-trial` | `StartSubscriptionTrialCommand` | validator | handler | any authenticated | ExpensiveOperations | `Commands/StartSubscriptionTrialCommandTests.cs` | same | no |
 | POST `{id}:end-trial` | `EndSubscriptionTrialCommand` | validator | handler | any authenticated | ExpensiveOperations | `Commands/EndSubscriptionTrialCommandTests.cs` | same | no |
 | POST `{id}:cancel` | `CancelSubscriptionCommand` | validator | handler | any authenticated | ExpensiveOperations | `Commands/CancelSubscriptionCommandHandlerTests.cs` | same | no |

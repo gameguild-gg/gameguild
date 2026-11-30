@@ -44,7 +44,10 @@ export class CommerceSubscriptionsModule {
   /**
    * Create a new subscription
    *
-   * Creates a new subscription with the provided information.
+   * Creates a new subscription with the provided information. A back-office operation
+   * until the authoritative subscription checkout exists (issue #1434): nothing here
+   * checks that an order was fulfilled, so it is limited to callers who configure
+   * monetization. A buyer gets a subscription through checkout only.
    */
   async postSubscriptions(body: Types.CommerceSubscriptionsSubscriptionsControllerCreateSubscriptionInput): Promise<Result<void, ApiError>> {
     const url = '/api/v1/subscriptions';
@@ -181,7 +184,10 @@ export class CommerceSubscriptionsModule {
   /**
    * Activate subscription
    *
-   * Activates a subscription by ID.
+   * Activates a subscription by ID. A back-office operation (issue #1434): activation is
+   * what unlocks a plan's features, and nothing here checks that anything was paid. A
+   * paid subscription activates itself through its payment; this is limited to callers
+   * who configure monetization.
    */
   async postSubscriptionsActivate(subscriptionId: string): Promise<Result<void, ApiError>> {
     const url = `/api/v1/subscriptions/${subscriptionId}:activate`;
