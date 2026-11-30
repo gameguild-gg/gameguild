@@ -207,6 +207,40 @@ describe('Marketplace server actions', () => {
     expect((await reconcileMarketplaceStripeOrderAction('order', 'pm')).message).toContain('confirmed');
   });
 
+  it('completes a captured order so the buyer receives what was paid for', async () => {
+    // A captured order is paid and nothing more: no webhook completes a marketplace order (#1426).
+    mocks.captureOrder.mockResolvedValueOnce({ ok: true, data: { paymentState: 'Succeeded' } });
+
+    const result = await reconcileMarketplaceStripeOrderAction('order', 'pm');
+
+    expect(result).toEqual({ success: true, message: 'Stripe confirmed payment. Your order is complete.' });
+    expect(mocks.completeOrder).toHaveBeenCalledWith('order');
+  });
+
+  it('does not ask to complete a payment the provider has not confirmed', async () => {
+    mocks.captureOrder.mockResolvedValueOnce({ ok: true, data: { paymentState: 'Pending' } });
+
+    await reconcileMarketplaceStripeOrderAction('order', 'pm');
+
+    expect(mocks.completeOrder).not.toHaveBeenCalled();
+  });
+
+  it('says so when the payment was confirmed but the order could not be completed', async () => {
+    mocks.captureOrder.mockResolvedValueOnce({ ok: true, data: { paymentState: 'Succeeded' } });
+    mocks.completeOrder.mockResolvedValueOnce({ ok: false, error: { message: 'The payment is not reported as settled.' } });
+    expect(await reconcileMarketplaceStripeOrderAction('order', 'pm')).toEqual({
+      success: false,
+      message: 'The payment is not reported as settled.',
+    });
+
+    mocks.captureOrder.mockResolvedValueOnce({ ok: true, data: { paymentState: 'Succeeded' } });
+    mocks.completeOrder.mockResolvedValueOnce({ ok: false, error: { message: null } });
+    expect(await reconcileMarketplaceStripeOrderAction('order', 'pm')).toEqual({
+      success: false,
+      message: 'Payment confirmed, but the order could not be completed yet.',
+    });
+  });
+
   it('rejects every protected mutation when authentication is invalid', async () => {
     const invalidSessions = [Promise.reject(new Error('auth offline')), Promise.resolve((() => undefined)), Promise.resolve({ user: {} })];
     for (const session of invalidSessions) {

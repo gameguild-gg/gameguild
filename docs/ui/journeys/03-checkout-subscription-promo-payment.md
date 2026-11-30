@@ -71,8 +71,15 @@ Cart page hydrates the durable cart (`getMarketplaceCart` → generated
   `redirect: 'if_required'` and `return_url` to the order page
   (`stripe-payment-element.tsx:22-26`), then reconciles server-side via
   `reconcileMarketplaceStripeOrderAction` → generated `postOrdersCapture`
-  (`actions.ts:139-155`). Fulfillment stays webhook-authoritative (message copy at
-  `actions.ts:151-154`).
+  (`actions.ts:139-155`). **Updated 2026-11-30 (#1426):** the reconciliation used
+  to stop at the capture and say that fulfilment "remains webhook-authoritative",
+  but no webhook is wired to a marketplace order, so the entitlement was never
+  granted. It now asks for the completion (`postOrdersComplete`) after a
+  confirmed capture, as the Economy rail does, and reports a refused completion
+  instead of hiding it. Still open on #1426: a payment that redirects for
+  authentication (the return to the order page is not handled), the orders
+  already paid without fulfilment, and completing on the server from the
+  provider's own confirmation.
 - Without `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` the Stripe button is disabled with
   an explanatory line (`marketplace-checkout-workspace.tsx:59`,
   `stripeBlocked` copy).

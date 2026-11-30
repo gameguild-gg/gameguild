@@ -146,12 +146,19 @@ export async function reconcileMarketplaceStripeOrderAction(
   const result = await modules.orders.postOrdersCapture(orderId, { paymentMethodId });
   if (!result.ok) return failure(result.error.message || 'Payment confirmation requires reconciliation.');
   refreshMarketplace();
-  return {
-    success: true,
-    message: result.data.paymentState === 'Succeeded'
-      ? 'Stripe confirmed payment. Fulfillment remains webhook-authoritative.'
-      : 'Stripe confirmation is pending durable reconciliation.',
-  };
+  if (result.data.paymentState !== 'Succeeded') {
+    return { success: true, message: 'Stripe confirmation is pending durable reconciliation.' };
+  }
+
+  // A captured order is paid, and nothing else completes a marketplace order: no webhook is
+  // wired to it. The entitlement is asked for here, as the Economy rail does (#1426). The server
+  // grants it only when the payment authority reports the capture settled, and an order that is
+  // already fulfilled answers success again, so asking twice is safe.
+  const completion = await modules.orders.postOrdersComplete(orderId);
+  if (!completion.ok) {
+    return failure(completion.error.message || 'Payment confirmed, but the order could not be completed yet.');
+  }
+  return { success: true, message: 'Stripe confirmed payment. Your order is complete.' };
 }
 
 export interface SellerProductIntent {
