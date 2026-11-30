@@ -16,6 +16,7 @@ public static class OrdersModule
     {
         // Register repositories
         services.AddScoped<IOrderRepository, OrderRepository>();
+        services.AddScoped<IProviderSettledOrderHandler, ProviderSettledOrderHandler>();
         services.TryAddScoped<IOrderPaymentAuthority, DenyOrderPaymentAuthority>();
         services.TryAddScoped<IOrderPaymentProcessor, DenyOrderPaymentProcessor>();
         services.TryAddScoped<IOrderPaymentIntentPreparer, DenyOrderPaymentIntentPreparer>();

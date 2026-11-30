@@ -17,7 +17,9 @@ namespace GameGuild.Commerce.Billing;
 ///     Runs through the <see cref="IStripeVerifiedEventConsumer"/> extension point, so every
 ///     event arrives from the same verified, idempotent inbox as the dispute reconciliation.
 ///     Events whose payment intent resolves to no local payment are released (<c>false</c>) so
-///     sibling consumers — e.g. the economy top-up consumer — can claim them.
+///     sibling consumers — e.g. the economy top-up consumer — can claim them. A succeeded intent
+///     bound to an order also completes that order, through Orders (<see cref="IProviderSettledOrderHandler"/>),
+///     so fulfilment no longer depends on the buyer's browser (issue #1426).
 /// </summary>
 public sealed class StripePaymentLifecycleEventConsumer(
     IPaymentRepository paymentRepository,
@@ -25,7 +27,8 @@ public sealed class StripePaymentLifecycleEventConsumer(
     IRefundProcessingService refundProcessingService,
     IPaymentRetryPolicyResolver retryPolicyResolver,
     IOptions<PaymentRetryOptions> retryOptions,
-    ILogger<StripePaymentLifecycleEventConsumer> logger) : IStripeVerifiedEventConsumer
+    ILogger<StripePaymentLifecycleEventConsumer> logger,
+    IProviderSettledOrderHandler? providerSettledOrderHandler = null) : IStripeVerifiedEventConsumer
 {
     private const string StripeProvider = "stripe";
 
@@ -116,6 +119,7 @@ public sealed class StripePaymentLifecycleEventConsumer(
                     payment.Status);
             }
 
+            await FulfilBoundOrderAsync(payment, verifiedEvent, cancellationToken).ConfigureAwait(false);
             return true;
         }
 
@@ -154,6 +158,55 @@ public sealed class StripePaymentLifecycleEventConsumer(
         }
 
         return true;
+    }
+
+    /// <summary>
+    ///     The order bound to the payment is completed from the provider's own confirmation, so
+    ///     fulfilment no longer depends on the buyer's browser surviving the redirect (issue #1426).
+    ///     Called whether the payment was just settled or already was, so an order left paid
+    ///     without fulfilment completes on the next delivery of its event. A refusal is logged,
+    ///     not retried; an exception propagates to the inbox, which redelivers.
+    /// </summary>
+    private async Task FulfilBoundOrderAsync(
+        Payment payment,
+        VerifiedStripeWebhookEvent verifiedEvent,
+        CancellationToken cancellationToken)
+    {
+        if (payment.OrderId is not Guid orderId)
+        {
+            return;
+        }
+
+        if (providerSettledOrderHandler is null)
+        {
+            logger.LogWarning(
+                "Stripe succeeded event {EventId} settled payment {PaymentId} for order {OrderId}, but no order handler is registered; the order was not completed",
+                verifiedEvent.EventId,
+                payment.Id,
+                orderId);
+            return;
+        }
+
+        var outcome = await providerSettledOrderHandler.SettleAsync(
+            new ProviderSettledOrderPayment(orderId, payment.TenantId, payment.Id, payment.ExternalPaymentId),
+            cancellationToken).ConfigureAwait(false);
+
+        if (outcome == ProviderSettledOrderOutcome.Fulfilled)
+        {
+            logger.LogInformation(
+                "Order {OrderId} fulfilled from Stripe event {EventId} for payment {PaymentId}",
+                orderId,
+                verifiedEvent.EventId,
+                payment.Id);
+        }
+        else if (outcome != ProviderSettledOrderOutcome.AlreadyFulfilled)
+        {
+            logger.LogWarning(
+                "Stripe succeeded event {EventId} left order {OrderId} unfulfilled: {Outcome}",
+                verifiedEvent.EventId,
+                orderId,
+                outcome);
+        }
     }
 
     /// <summary>
