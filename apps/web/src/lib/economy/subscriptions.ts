@@ -14,19 +14,24 @@ function getApiUrl() {
   return process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 }
 
-// Returns null when there is no signed-in user: the dashboards layout already sends a
-// visitor away, and a session missing here must not turn into an anonymous API call.
-async function createSubscriptionModules() {
+// A client bound to the signed-in user's token and tenant, or null when there is no
+// signed-in user: the dashboards layout already sends a visitor away, and a session
+// missing here must not turn into an anonymous API call.
+export async function createSubscriptionClient() {
   const session = await auth().catch(() => null);
   if (!session || typeof session === 'function' || !session.user?.id) return null;
-  const client = createServerClient({
+  return createServerClient({
     baseUrl: getApiUrl(),
     auth: { getAccessToken: () => getToken() },
     tenant: {
       getTenantId: () => Promise.resolve(session.tenantId ?? null),
     },
   });
+}
 
+async function createSubscriptionModules() {
+  const client = await createSubscriptionClient();
+  if (!client) return null;
   return {
     billing: new GeneratedApi.CommerceSubscriptionsBillingSubscriptionsModule(client),
     subscriptions: new GeneratedApi.CommerceSubscriptionsModule(client),

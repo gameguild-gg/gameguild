@@ -2,6 +2,16 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { EconomySubscriptionDetailData } from '@/lib/economy/subscriptions';
 
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh: vi.fn() }) }));
+vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
+// The actions have their own tests; here only their place on the page is checked.
+vi.mock('@/lib/economy/subscription-actions', () => ({
+  cancelSubscriptionAction: vi.fn(),
+  pauseSubscriptionAction: vi.fn(),
+  resumeSubscriptionAction: vi.fn(),
+  retryInvoicePaymentAction: vi.fn(),
+  setSubscriptionAutoRenewAction: vi.fn(),
+}));
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ href, children, ...props }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
     <a href={href} {...props}>{children}</a>
@@ -125,5 +135,15 @@ describe('EconomySubscriptionDetailWorkspace', () => {
     );
 
     expect(screen.getByText('subscriptions.overLimit')).toBeInTheDocument();
+  });
+
+  it('puts the subscription\'s actions on the page, and a retry next to what is owed', () => {
+    const { unmount } = render(<EconomySubscriptionDetailWorkspace data={data({})} />);
+    expect(screen.getByRole('button', { name: 'subscriptions.actions.cancel' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'subscriptions.actions.retry' })).not.toBeInTheDocument();
+    unmount();
+
+    render(<EconomySubscriptionDetailWorkspace data={data({ invoices: [{ id: 'inv-1', status: 'PastDue', amount: 12 }] })} />);
+    expect(screen.getByRole('button', { name: 'subscriptions.actions.retry' })).toBeInTheDocument();
   });
 });
