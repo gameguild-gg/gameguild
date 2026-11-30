@@ -11,7 +11,7 @@ vi.mock('next-intl', () => ({
   useTranslations: () => (key: string) => ({
     overview: 'Overview', wallet: 'Wallet', topUps: 'Top-ups', transfers: 'Transfers',
     kyc: 'KYC', payouts: 'Payouts', bounties: 'Bounties', adRewards: 'Ad rewards',
-    orders: 'Orders', seller: 'Seller Studio', navigation: 'Economy navigation',
+    orders: 'Orders', subscriptions: 'Subscriptions', seller: 'Seller Studio', navigation: 'Economy navigation',
   }[key] ?? key),
 }));
 vi.mock('next/navigation', () => ({ usePathname: () => mocks.pathname }));
@@ -33,6 +33,7 @@ describe('EconomySelfServiceNavigation', () => {
       '/workspace/economy/bounties',
       '/workspace/economy/ad-rewards',
       '/workspace/economy/orders',
+      '/workspace/economy/subscriptions',
       '/workspace/economy/marketplace/seller',
     ]);
     expect(screen.getByRole('link', { name: 'Wallet' })).toHaveAttribute('aria-current', 'page');
@@ -42,5 +43,11 @@ describe('EconomySelfServiceNavigation', () => {
     mocks.pathname = null;
     render(<EconomySelfServiceNavigation />);
     expect(screen.getByRole('link', { name: 'Overview' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('keeps the Subscriptions tab current on a subscription detail route', () => {
+    mocks.pathname = '/workspace/economy/subscriptions/9d1f2c3a-0000-4000-8000-000000000001';
+    render(<EconomySelfServiceNavigation />);
+    expect(screen.getByRole('link', { name: 'Subscriptions' })).toHaveAttribute('aria-current', 'page');
   });
 });

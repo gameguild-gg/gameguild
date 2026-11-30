@@ -67,7 +67,7 @@ public sealed class SubscriptionBillingController(ISender sender) : BaseApiContr
     [HttpGet("v{version:apiVersion}/subscriptions/{subscriptionId:guid}/invoices")]
     [EndpointSummary("Get subscription invoices")]
     [EndpointDescription("Retrieves the invoice history for a specific subscription.")]
-    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType<PagedResult<SubscriptionInvoiceDto>>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     public async Task<IActionResult> GetSubscriptionInvoices(
         Guid subscriptionId,

@@ -13,7 +13,9 @@ import {
   EconomyPageHeader,
   EconomyWorkspace,
   formatEconomyDate,
+  formatEconomyMoney,
   formatEconomyUnits,
+  statusVariant,
 } from './economy-ui';
 
 describe('Economy presentational surfaces', () => {
@@ -44,6 +46,24 @@ describe('Economy presentational surfaces', () => {
     expect(formatEconomyUnits(1234).replace(/\D/g, '')).toBe('1234');
   });
 
+  it('formats money with the given currency, a default one, and a code the locale does not know', () => {
+    expect(formatEconomyMoney(null)).toBe('Not available');
+    expect(formatEconomyMoney(Number.NaN)).toBe('Not available');
+    // The locale decides the symbol and the separator; the amount is what holds.
+    expect(formatEconomyMoney(12, 'USD')).toMatch(/12[.,]00/);
+    expect(formatEconomyMoney(12, null)).toBe(formatEconomyMoney(12, 'USD'));
+    expect(formatEconomyMoney(12, 'NOT_A_CODE')).toBe('NOT_A_CODE 12');
+  });
+
+  it('reads a status that needs attention as destructive, and a pending one as secondary', () => {
+    expect(statusVariant('Active')).toBe('default');
+    expect(statusVariant('PastDue')).toBe('destructive');
+    expect(statusVariant('Suspended')).toBe('destructive');
+    expect(statusVariant('PendingActivation')).toBe('secondary');
+    expect(statusVariant('Trialing')).toBe('secondary');
+    expect(statusVariant('Cancelled')).toBe('outline');
+  });
+
   it('renders the complete wallet overview with readiness and safe fallback values', () => {
     const data = {
       issue: 'safe read warning',
@@ -58,7 +78,13 @@ describe('Economy presentational surfaces', () => {
     expect(screen.getByText('safe read warning')).toBeInTheDocument();
     expect(screen.getByText('provider ready')).toBeInTheDocument();
     expect(screen.getByText('common.empty')).toBeInTheDocument();
-    expect(screen.getAllByRole('link')).toHaveLength(4);
+    expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+      '/workspace/economy/wallet',
+      '/workspace/economy/kyc',
+      '/workspace/economy/payouts',
+      '/workspace/economy/orders',
+      '/workspace/economy/subscriptions',
+    ]);
 
     rerender(<EconomyOverview data={{ ...data, issue: null, wallet: null, capabilities: [] } as never} />);
     expect(screen.queryByText('safe read warning')).not.toBeInTheDocument();

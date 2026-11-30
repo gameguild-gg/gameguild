@@ -14257,7 +14257,7 @@ export interface GetSubscriptionsInvoicesInput {
     pageSize?: number;
   };
 }
-export type GetSubscriptionsInvoicesOutput = void;
+export type GetSubscriptionsInvoicesOutput = Types.PagedResultSubscriptionInvoiceDto;
 export const getSubscriptionsInvoicesEndpoint = {
   operationId: 'getSubscriptionsInvoices' as const,
   method: 'GET' as const,
