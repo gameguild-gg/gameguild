@@ -1,10 +1,15 @@
 # Part 05 execution state
 
-Updated: 2026-11-24.
+Updated: 2026-11-30.
 
 ## Current checkpoint
 
 - State: planned; execution not started, waiting for required parts 03/04 gates.
+- CS-ADR-054 inserts the independence checkpoint into part 03 before UX05-A3.
+  Selected repairs previously scheduled here move to that checkpoint; this
+  phase retains their regressions and remaining work. Follow the scheduling
+  table in FINDINGS.md. Do not duplicate the active part-03 ledger or declare
+  part 05 started/completed because an earlier checkpoint fixes a finding.
 - Decision: [CS-ADR-043](../03-coding-surface/DECISIONS.md#cs-adr-043-formal-post-04-polishing-and-roadmap-renumbering).
 - Active product work remains in the
   [part 03 ledger](../03-coding-surface/IMPLEMENTATION-STATE.md). Follow its top
@@ -35,14 +40,16 @@ Updated: 2026-11-24.
 
 ## Next exact action
 
-Continue parts 03/04. At their handoff, reconcile every Emception-related finding
+Complete the independence checkpoint, resume UX05-A3 and then parts 03/04.
+At their handoff, reconcile every Emception-related finding
 and the specifically deferred global offline investigation into this register,
 preserving any earlier blocking core status and the technical C3 failure. Once
 core entry is actually accepted with the explicit exception, start
 [5.0](./00-findings-and-owner-triage.md): capture HEAD, worktree, offered
 capabilities, evidence availability and owner approvals. Reproduce the offline
 exception before assuming which preference synchronizer caused it.
-Do not start an SDL artifact fix, interpreter expansion or IDE redesign now.
+The SDL correction now belongs to the checkpoint's EMC02-C. Interpreter
+expansion and IDE redesign are not implicitly included.
 
 ## Handoff record required per atomic row
 

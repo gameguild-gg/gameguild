@@ -3,8 +3,13 @@
 Status: in progress; UX05-A1 offline cases and UX05-A2 shared solving/execution
 are implemented, with A2's scoped closing gates passed in the shared ledger.
 The typed A3 real-host harness and scoped terminal gates are implemented.
-Actual A3 acceptance fails at canonical authoring with Suspense/reload errors;
-no required A3 case completed. B and C remain open. Gate: `CODE-UX-05`.
+Historical A3 acceptance failed at canonical authoring with Suspense/reload
+errors. The 2026-11-25 unchanged rerun does not reproduce them but fails the
+teacher-preview stdin expectation: generic authoring has no COI headers and
+the worker supplies EOF without SharedArrayBuffer. No required A3 case completed.
+CS-ADR-054 now requires the [independence checkpoint](../../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
+before resuming A3; its SDK/host input investigation precedes selecting any new
+route. B and C remain open. Gate: `CODE-UX-05`.
 Depends on `CODE-UX-04`, with the named entry exception below.
 
 Specific entry exception: CS-ADR-050 allows independent core preparation while

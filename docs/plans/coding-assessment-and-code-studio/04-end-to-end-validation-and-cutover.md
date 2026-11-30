@@ -3,6 +3,12 @@
 Status: bloqueado pela refundacao `CODE-UX-01` a `CODE-UX-06`; depois,
 retorna para a entrada `CODE-E2E-00`.
 
+Current prerequisite (CS-ADR-054): complete the
+[Emception independence checkpoint](./EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
+before resuming UX05-A3. This phase then validates the extracted
+`@game-guild/grading-executor-code`, its migrated consumers and the independent
+SDK. It does not repeat the extraction or restore `tools/emception/grading`.
+
 ## Objetivo
 
 Provar o fluxo oficial de coding assessment por contratos, API, browser e
@@ -40,7 +46,8 @@ After the core is accepted, correct/polish recorded noncritical defects in
 in part 06. The [acceptance handoff](./04-end-to-end-validation/06-acceptance-and-develop-integration.md#handoff-to-part-05-stabilization)
 requires every Emception-related finding to link to that phase's register.
 Failed resources remain visibly failed/unavailable and tracked until repaired;
-there is no blanket permission to change Emception or relax a test.
+generic SDK repairs and necessary UI integration corrections follow CS-ADR-054
+and its compatibility gates. No test may be relaxed to conceal a failure.
 
 ## Estado de entrada
 

@@ -1590,6 +1590,44 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   not an exercise budget or launcher change. Retain cache/resource failures;
   no such attempt satisfies A3. See the shared ledger for actual results.
 
+## `CS-ADR-054`. Independent Emception and a product-owned grading executor
+
+- Date: 2026-11-30. Status: accepted policy and sequence; implementation pending.
+- User alignment with the Emception developer: generic SDK repairs/extensions
+  are permitted when Emception remains an independently usable tool. Follow-up
+  authorizes extracting grading into a package, necessary `ui-emception` and
+  product integration adjustments, and revisiting earlier constrained work
+  before resuming the active plan.
+- Decision: insert the [independence checkpoint](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
+  before UX05-A3. Create private `@game-guild/grading-executor-code` under
+  `packages/features`, migrate the official worker/build/tests/bindings and
+  remove imports of UI internals. Public pure coding contracts belong to coding;
+  generic runtime/testing capabilities remain in Emception. No SDK back-import
+  into the product, new compiler/test engine or grading policy in UI.
+- Scope: generic SDK repairs have standing authorization with contract-first
+  tests and consumer compatibility. Necessary `ui-emception` integration edits
+  are allowed; preserve the package, public behavior and unrelated consumers.
+  No blanket IDE redesign, incompatible export removal or product coupling.
+- Sequence: inventory all constraints from parts 01/02 through current UX05;
+  extract and adapt consumers; complete retained-scope SDK/integration repairs;
+  prove independence and regressions; resume unchanged A3, then B/C, UX06/04.
+  The part-05 register stays canonical; residual polishing remains there.
+  Explicit scalar/RAM/product deferrals require a new scope decision before
+  activation. New languages and Code Studio remain parts 06/07.
+- Compatibility: preserve frozen snapshots, historical runtime/lock identities,
+  migrations, known public behavior and normal SDK build/CI provenance. Correct
+  bugs without disguising them as preserved defaults; an actual API/policy
+  conflict still requires a specific compatibility decision.
+- Execution placement stays unchanged: interactive execution in the client,
+  official reexecution in the server-owned worker. The package is internal;
+  no new public CLI, service, npm publication, deployment or PR is implied.
+- Supersedes: blanket read-only/exact-file permission clauses for the SDK/UI
+  and the prior post-04 scheduling of selected ownership-constrained repairs.
+  Earlier narrow exceptions/results remain historical evidence. The isolated
+  Code route is no longer the only contemplated stdin repair and is not selected.
+  No failed A3/C3 result, original oracle, privacy gate or CS-ADR-050 exception
+  is erased or promoted by this decision.
+
 ## Modelo para novas decisoes
 
 ```text

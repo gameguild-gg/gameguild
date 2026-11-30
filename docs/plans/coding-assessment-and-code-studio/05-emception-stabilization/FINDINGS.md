@@ -1,6 +1,6 @@
-# Post-04 Emception findings register
+# Emception findings register
 
-Updated: 2026-11-24. Phase: planned, not executed.
+Updated: 2026-11-30. Part 05 remains planned, not executed.
 
 This is the authoritative mutable register for part 05 dispositions. The
 [part 03 ledger](../03-coding-surface/IMPLEMENTATION-STATE.md) retains original
@@ -8,6 +8,33 @@ commands/results; the [gap inventory](../03-coding-surface/EMCEPTION-CAPABILITY-
 retains public-API evidence; the [runtime audit](../03-coding-surface/RUNTIME-RISK-VALIDATION-2026-11-22.md)
 is historical, not proof that subsequently corrected bugs remain broken.
 New findings from parts 03/04 must be reconciled here before their handoff.
+
+## Independence checkpoint scheduling
+
+CS-ADR-054 inserts the [independence checkpoint](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
+before UX05-A3 resumes. This remains the single findings register. The table
+below advances repair/investigation ownership; existing part-05 references in
+the evidence tables become later regression/remaining-work obligations for
+those rows. No finding changes to fixed through rescheduling.
+
+| Existing or new ID | Checkpoint action before resuming | Later obligation |
+| --- | --- | --- |
+| `CS-EMCEPTION-PRODUCT-COUPLING` | EMC00/01: extract worker/build/bindings into `grading-executor-code`, remove UI-internal imports and reconcile all consumers | 5.0/5.3: verify independent SDK and package boundaries on the reconciled branch |
+| `CS-HOST-AUTHORING-STDIN-COI`, `CS-RUNTIME-STDIN-TRANSPORT` | EMC02-A: prove batch/interactive input contract, remove silent EOF degradation and repair required host capability configuration | unchanged A3, then 5.1/5.3 regression |
+| `CS-RUNTIME-PROGRAM-START-BUDGET`, `CS-RUNTIME-UNRESOLVED-IMPORT` | EMC02-B: finish local/official timing parity and generic false-success/error handling | 5.1 regression, original expectations retained |
+| `EMC-GAP-003`, `CS-RUNTIME-REPEATED-EXECUTION`, `CS-RUNTIME-WORKBENCH-OWNERSHIP` | EMC02-C: complete generic cleanup, repeated-run and shell/program input ownership proofs; repair confirmed defects | 5.2/5.3 regression and any newly identified scope |
+| `CS-EMCEPTION-STRICT-LINT`, `CS-EMCEPTION-DYNAMIC-IMPORT`, `CS-SURFACE-PUBLIC-IDE-BARREL` | EMC02-D: reproduce actual impact, complete touched-file lint and necessary public export/bundler integration repairs | 5.3 broader performance/consumer regression |
+| `CS-RUNTIME-WASI-FILES`, `CS-RUNTIME-FUNCTION-ABI`, `CS-EMCEPTION-DUPLICATION-REVIEW` | EMC00/02-D: review prior filesystem/framing/native-support accommodations, replace only where a justified generic contract improves retained requirements | 5.1/5.3 residual proposals and parity; unavailable capabilities are not enabled by documentation |
+| `CS-RUNTIME-COMPILE-FAILURE`, `CS-RUNTIME-NATIVE-ENTRY`, `CS-RUNTIME-FUNCTION-PREPARATION-BUDGET`, `CS-RUNTIME-OUTPUT-CHANNELS` | EMC01/02/03: keep independent original negative controls across extraction and SDK repairs | existing 5.1/5.2 regressions |
+| `CS-RUNTIME-GRAPHICS`, `CS-RUNTIME-CAPABILITY-MATRIX` | EMC00/02/03: certify retained/offered combinations, including local canvas where affected; unsupported official graphics remains explicit | 5.0-5.3 broaden only through an explicit capability decision |
+| `CS-HOST-FAST-REFRESH-SUSPENSE`, `CS-HOST-PROTECTED-CODING-READ` | keep independent diagnosis and required host regressions; do not blame SDK or fix auth speculatively | affected A3/access gates still block; later 5.0/5.3 follow-up |
+| `EMC-GAP-001`, `EMC-GAP-002`, `CS-INSTRUCTOR-OPTIONAL-CONTROLS` | EMC00 inventories accepted product limitations/proposals; SDK permission alone does not activate them | separate product specification/decision in part 05 |
+| `CS-HOST-OFFLINE-PREFERENCES` | preserve explicit user deferral and nonpassing C3 evidence | unchanged CS-ADR-050 / 5.0 and 5.3 |
+
+The shell-to-program input residue recorded in the phase-extension rationale
+must be included under `CS-RUNTIME-WORKBENCH-OWNERSHIP`; lack of a previous
+standalone finding ID cannot omit its reproducer. EMC00 verifies this inventory
+against all earlier phases and adds omissions without deleting old evidence.
 
 ## Classification rules
 
@@ -33,6 +60,8 @@ incorrect release or overlapping/leaked active execution block the affected
 
 | ID / state | Owner and observable finding | Required disposition / subplan |
 | --- | --- | --- |
+| `CS-EMCEPTION-PRODUCT-COUPLING` / open | GameGuild executor integration owner; `tools/emception/grading/browser.ts` imports UI-internal assessment contracts/mapping and coding source, outside the independent public SDK packages | EMC00/01: extract the product package, publish only necessary pure coding exports, migrate build/API/CI/test consumers and prove no reverse SDK dependency; preserve historical bindings |
+| `CS-RUNTIME-STDIN-TRANSPORT` / open | Emception browser SDK owner; requested stdin without SharedArrayBuffer warns and returns EOF instead of delivering supplied input or an explicit unsupported-input failure | EMC02-A: generic batch/interactive capability and error contract, actual bytes/EOF/cancel tests with and without isolation, plus IDE input compatibility; do not infer that all modes can avoid browser isolation |
 | `EMC-GAP-003` / open | Emception SDL artifact owner; three anonymous document mouse listeners survive each stopped graphical session | 5.2: approved disposal correction and unchanged five-cycle listener/pixel/input/worker/RSS proof; graphics cannot be advertised leak-free meanwhile |
 | `CS-RUNTIME-UNRESOLVED-IMPORT` / open | Emception toolchain owner with coding integration owner; undefined native import can produce run/exit 0; intended policy needs investigation | 5.1: characterize legitimate versus missing imports, reject false-success execution at its real boundary without silently changing compiler defaults; any false official approval blocks the core now |
 | `CS-RUNTIME-GRAPHICS` / partial | coding-surface owner; public SDL canvas renders, but native WASI execution does not execute the required callbacks; local port is not production/official graphics acceptance | 5.2: use only public canvas lifecycle, preserve explicit unavailable official combinations and prove affected host UI before enabling; no invented visual judge |
@@ -44,10 +73,23 @@ incorrect release or overlapping/leaked active execution block the affected
 | `CS-HOST-PROTECTED-CODING-READ` / unverified | Learning host/access owners; real non-admin course-owner authoring triggers server-side `/coding-assignment/full` requests returning 403, while the current draft/publication route succeeds | diagnose the protected read's caller, actor/tenant/policy and actual consumer impact; no relaxed authorization or assumption that null means absent data. Any required private-data read failure blocks its affected gate now, not after 04 |
 | `CS-HOST-OFFLINE-PREFERENCES` / open; investigation explicitly deferred | global web preference owners; the real C3 offline control records uncaught Server Action fetch errors, although all eight functional authoring cases complete | user-approved CS-ADR-050: investigate in 5.0, agree owner/scope, then any approved consumer correction and unchanged full C3 regression in 5.3; retain exit 1 and do not declare C3 passed |
 | `CS-HOST-FAST-REFRESH-SUSPENSE` / open, root cause unverified | web host/coding integration owners; real A3 canonical authoring repeatedly reloads with uncaught Suspense-boundary errors before required solving cases finish. It also fails with sufficient OS headroom; a fresh-cache anonymous control does not prove a durable correction | blocks A3 now: independently correlate HMR/navigation and server-render failures before an owner-scoped repair. Keep 5.0/5.3 follow-up and the final A3 regression, but do not defer required core acceptance, filter errors, relax authorization, downgrade Turbopack or edit upstream merely to make this run green |
+| `CS-HOST-AUTHORING-STDIN-COI` / open, confirmed owned integration gap | Coding/Learning host routing owner; canonical generic authoring lacks the old coding route's COI headers. Real A3 teacher preview requests stdin but the SDK warns SharedArrayBuffer is unavailable and supplies EOF; observed stdout is empty instead of the expected `0\n` | blocks A3: EMC02-A first establishes the generic SDK input contract and actual host requirements, then repairs the responsible boundaries. A dedicated route is an unselected option; no broad quiz/video isolation, auth patch or weakened stdout oracle. 5.0/5.3 retain later regression |
 | `CS-RUNTIME-WASI-FILES` / unavailable | Emception textual WASI owner; `path_open` explicitly returns ENOENT, so creating files inside a student WASI program is not equivalent to the public compiler workspace's file API. UX05-A2's first file-return observation design failed closed, rather than accepting exit zero as a return | 5.0 inventory/document the console-only native capability; any later filesystem extension requires owner approval and 5.1 lifecycle/security/parity proof. CS-ADR-052 uses an owned framed console record instead; no runtime repair or filesystem support is claimed |
 | `CS-SURFACE-PUBLIC-IDE-BARREL` / open, production impact unverified | coding integration and public Emception IDE export owners; isolated UX05-A2 Vite bundling reports three ineffective dynamic imports because the public IDE barrel statically imports browser components. Editing still starts no compiler or toolchain fetch; the roughly 5.97-MB unminified diagnostic bundle is not a measured Next production payload | 5.0 reconcile the actual public export graph and production bundle; 5.3 may adopt a supported narrower export with owner approval. Preserve public API boundaries and Turbopack; no private path, copied runtime, warning suppression or premature performance claim |
 
 ### Current A3 host acceptance blocker
+
+2026-11-25 continuation: bounded current anonymous/owner/published-preview/native
+startup controls do not reproduce the historical Suspense/reload. The unchanged
+full harness reaches a different deterministic failure in
+`host-solving-aFYhHO/report.json`: supplied stdio input produces EOF/empty output.
+The actual worker warning plus read-only SDK/header inspection establish the
+separate `CS-HOST-AUTHORING-STDIN-COI` gap above. The same run has no page errors,
+successful owned cleanup and sufficient OS headroom. Do not claim that the
+historical reload has been fixed, blame its warning, or weaken the stdout
+expectation. Temporary source/acquisition/evidence paths, the historical routing
+proposal and the reconciled older cleanup are recorded in the shared ledger.
+CS-ADR-054 now selects SDK/host reconciliation before a route decision.
 
 `CS-HOST-FAST-REFRESH-SUSPENSE` is distinct from the user-deferred offline
 preference investigation below. It has no deferral approval. The 2026-11-24
@@ -125,7 +167,9 @@ read authorization and human UX acceptance remain distinct claims.
   listener oracle still fails with exit 1. Source diagnosis points to pinned
   `sdl3-runtime.mjs` registrations without removal handles. No global
   EventTarget/document monkey patch, unrelated-listener removal or manufactured
-  artifact is permitted. Existing CS-ADR-038 does not authorize a recipe change.
+  artifact is permitted. CS-ADR-038 originally excluded recipe changes;
+  CS-ADR-054 now permits the necessary generic correction through the canonical
+  recipe/build/ABI process, never a manual generated-bundle edit.
 - `CS-RUNTIME-UNRESOLVED-IMPORT`: retain the
   [original audit](../03-coding-surface/RUNTIME-RISK-VALIDATION-2026-11-22.md).
   The shared native composer catches an absent target, including expected
@@ -178,7 +222,8 @@ read authorization and human UX acceptance remain distinct claims.
   `core/test-d/index.test-d.ts`, reproduced against both HEAD and changed source.
   This is baseline debt, not a regression introduced by the phase extension.
   It remains a nonpassing strict gate until actually rechecked/corrected; a
-  new upstream cleanup requires scope approval, not a retrospective waiver.
+  CS-ADR-054 now assigns the required generic cleanup to EMC02-D; it is not a
+  retrospective waiver or a passing strict-lint result.
   The authorized CS-ADR-046 expansion now also touches `worker-entry.ts` and
   `tool-runner.ts`: exact unsuppressed HEAD/current comparison adds seven
   already-existing any/this-alias errors, while retaining those seven warnings.
@@ -221,10 +266,11 @@ official E2E, repeated-execution and human acceptance remain distinct.
 
 ## Updating an entry
 
-Before implementation, link the approved spec/ADR, exact file set and RED test.
+Before implementation, link the spec/ADR, exact file set and RED test.
 Afterward record command, cases/counts/exits, commit and source/artifact identity,
 original and corrected evidence, affected-consumer regressions and owner/human
-review. A new upstream requirement blocks the row until authorized. A lack of
+review. CS-ADR-054 authorizes in-scope generic repairs; actual scope/API conflicts
+or undeclared dependencies require a decision. A lack of
 memory, artifact provenance or a required executable test is an open gate.
 Only reviewed passing evidence may change `open` to `fixed`; optional deferral
 retains `unavailable` and never becomes `pass` by document editing.

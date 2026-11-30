@@ -1,7 +1,9 @@
 # Registro de duplicacoes entre coding-surface e Emception UI
 
 Status: historical part-1/3 baseline plus ongoing part-3.6 refoundation;
-UX04-C/C2 removes the superseded owned Learning form overlap on 2026-11-24.
+CS-ADR-054 advances the ownership-constrained review into the
+[independence checkpoint](./EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
+before resuming UX05. UX04-C/C2 removed the superseded owned Learning form.
 
 Data: 2026-11-06.
 
@@ -24,14 +26,17 @@ Registrar toda sobreposicao conhecida ou criada entre:
 
 Duplicacao e aceita neste programa para evitar alterar a superficie mantida pelo
 time do Emception. Este documento nao e uma lista automatica de refactors. Ele
-fornece evidencia para uma revisao posterior com o responsavel pelo Emception,
-iniciada na [parte 05 de polimento](./05-emception-stabilization-and-polish.md)
-e retomada no subplano 6.0 e quando uma linguagem criar nova copia. O
-responsavel decidira o que permanece separado e o que pode convergir.
+fornece evidencia para a revisao de contratos e dependencias no checkpoint de
+independencia, com regressao dos consumidores preservados. A
+[parte 05 de polimento](./05-emception-stabilization-and-polish.md) retoma os
+itens residuais, assim como o subplano 6.0 quando houver nova copia. Convergencias
+que mudem APIs ou produtos exigem decisao registrada com o responsavel.
 
 The tracked review is `CS-EMCEPTION-DUPLICATION-REVIEW` in the
-[post-04 findings register](./05-emception-stabilization/FINDINGS.md).
-Review does not authorize consolidation, source removal or an Emception UI edit.
+[shared findings register](./05-emception-stabilization/FINDINGS.md).
+CS-ADR-054 authorizes necessary UI contract/dependency repairs and extraction
+of product execution from Emception. Review does not mandate consolidation,
+removing the UI package or redesigning the standalone IDE.
 
 O registro cobre sobreposicao tecnica, nao preservacao da experiencia de
 produto atual. A composicao exibida hoje como `Coding assignment` em Learning e
@@ -48,8 +53,8 @@ migracao dos consumidores, sem alterar a origem Emception preservada.
 
 Durante as partes 1 a 4:
 
-- nao editar, mover, renomear ou remover arquivos sob
-  `packages/infrastructure/ui-emception`;
+- preservar o package e o comportamento publico de `ui-emception`; ajustes
+  necessarios de contrato/import/composicao seguem CS-ADR-054 com regressao;
 - nao transformar `@game-guild/emception-ui` em dependencia de
   `coding-surface` ou vice-versa;
 - nao extrair helper compartilhado apenas para reduzir linhas duplicadas;
@@ -58,8 +63,18 @@ Durante as partes 1 a 4:
   de `Coding assignment` deve ser reproduzido;
 - registrar cada copia no mesmo commit que a introduzir;
 - corrigir e testar divergencias no novo package sem sincronizacao silenciosa;
-- levar falhas de seguranca que tambem afetem a origem ao responsavel antes de
-  editar o package preservado.
+- corrigir defeitos genericos na origem com contrato e regressao; conflitos
+  estruturais/incompativeis exigem decisao, nao uma alteracao silenciosa.
+
+## Extraction review required by CS-ADR-054
+
+`DUP-EX-001/002/003` must be reconciled during EMC00/01 before creating a second
+canonical mapper in the new executor. Technical contracts belong in public pure
+coding exports; generic build/test machinery stays in Emception. Preserve UI
+input adapters only when their public behavior requires them. Update the rows
+below with actual moves/removals and regression evidence during implementation;
+none is marked converged by this planning decision. Review owned native function
+support/result framing in EMC02-D with the same evidence requirement.
 
 ## Limite da duplicacao de UI
 

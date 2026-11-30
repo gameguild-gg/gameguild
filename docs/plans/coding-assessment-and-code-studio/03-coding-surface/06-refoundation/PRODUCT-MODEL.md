@@ -162,7 +162,7 @@ double-click/retry, actor switch, a later definition edit and unreleased feedbac
 | host wire bridge | evolve in lockstep with TS/backend snapshots | draft function currently asserts a canonical type before it is valid |
 | Learning authoring service | reuse domain persistence/concurrency | existing `program_content_drafts` stores JSON and revision/ETag; no new table is presumed |
 | Monaco, xterm, resizable panels | reuse installed libraries when needed | avoid another editor, shell, terminal emulator or docking framework |
-| Emception APIs/UI and unrelated consumers | preserve | consume public build/workspace/testing/canvas APIs; no upstream refactor or private import |
+| Emception APIs/UI and unrelated consumers | preserve valid behavior and independence | public build/workspace/testing/canvas APIs; generic SDK and necessary UI contract repairs under CS-ADR-054, no private import or product-specific SDK branch |
 
 The authoritative field map and persistence decisions are in
 [DECISIONS.md](../DECISIONS.md), `CS-ADR-014`. Existing tests remain useful for

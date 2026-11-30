@@ -24,8 +24,10 @@ test or a deferral of core grading/security failures.
    that already corrected native phase/ABI/budget issues are regressions, not
    automatically reopened defects.
 3. Assign coding composition, host, grading worker, SDK or artifact ownership.
-   Record a named reviewer and exact permitted files before upstream work.
-   The polishing request alone is not approval to change protected paths.
+   Record the reviewer and exact owning files before work. Reuse the completed
+   independence checkpoint's inventory and evidence; do not reopen fixed rows
+   without a regression. CS-ADR-054 already authorizes generic SDK and necessary
+   UI integration repairs; new scope/compatibility conflicts need a decision.
 4. Freeze independent expected outcomes and required case IDs. Put reproducible
    minimal synthetic controls into the existing harness when their prior local
    archive is not portable. No dependency installation or new human CLI.
