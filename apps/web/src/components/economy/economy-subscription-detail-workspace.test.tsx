@@ -40,6 +40,7 @@ describe('EconomySubscriptionDetailWorkspace', () => {
     ['{"suspensionReason":"payment_retry_exhausted"}', 'subscriptions.dunning.retryExhausted'],
     ['{"suspensionReason":"payment_refund_issued"}', 'subscriptions.dunning.refundIssued'],
     ['{"other":"value"}', 'subscriptions.dunning.suspended'],
+    ['{"suspensionReason":42}', 'subscriptions.dunning.suspended'],
     ['not json', 'subscriptions.dunning.suspended'],
     [null, 'subscriptions.dunning.suspended'],
   ])('explains a suspended subscription from its metadata (%s)', (metadata, expected) => {
@@ -79,5 +80,50 @@ describe('EconomySubscriptionDetailWorkspace', () => {
     expect(screen.getByText('subscriptions.noInvoices')).toBeInTheDocument();
     expect(screen.getByText('subscriptions.noHistory')).toBeInTheDocument();
     expect(screen.queryByText('subscriptions.usage')).not.toBeInTheDocument();
+  });
+
+  it('renders nothing when the subscription was not found; the page says so instead', () => {
+    const { container } = render(<EconomySubscriptionDetailWorkspace data={data({ subscription: null })} />);
+
+    expect(container).toBeEmptyDOMElement();
+  });
+
+  it('treats a subscription without a status as pending, and shows its billing cycle next to the price', () => {
+    render(
+      <EconomySubscriptionDetailWorkspace
+        data={data({ subscription: { id: 'sub-1', planId: 'plan-1', billingCycle: 'Monthly', amount: { amount: 12, currency: 'USD' } } })}
+      />,
+    );
+
+    expect(screen.getByText('subscriptions.statuses.PendingActivation')).toBeInTheDocument();
+    expect(screen.getByText(/12[.,]00 · Monthly/)).toBeInTheDocument();
+  });
+
+  it('lists an invoice by its number or by its id, with its due date, even without a status', () => {
+    render(
+      <EconomySubscriptionDetailWorkspace
+        data={data({
+          invoices: [
+            { invoiceNumber: 'INV-001', amount: 12, currency: 'USD', dueDate: '2026-12-15T00:00:00Z', status: null },
+            { id: 'inv-2', amount: 12, currency: 'USD', status: 'Open' },
+          ],
+          history: [{ billingDate: '2026-11-01T00:00:00Z', description: 'Monthly plan', amount: 12, currency: 'USD' }],
+        })}
+      />,
+    );
+
+    expect(screen.getByText('INV-001')).toBeInTheDocument();
+    expect(screen.getByText('inv-2')).toBeInTheDocument();
+    expect(screen.getByText('Monthly plan')).toBeInTheDocument();
+  });
+
+  it('tells a buyer who went over the plan limit', () => {
+    render(
+      <EconomySubscriptionDetailWorkspace
+        data={data({ usage: { subscriptionId: 'sub-1', usersCount: 6, maxUsers: 5, apiCallsThisMonth: 120, storageUsedMb: 30, isOverLimit: true } })}
+      />,
+    );
+
+    expect(screen.getByText('subscriptions.overLimit')).toBeInTheDocument();
   });
 });
