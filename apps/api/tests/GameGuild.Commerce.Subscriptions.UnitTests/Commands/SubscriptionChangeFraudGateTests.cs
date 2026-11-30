@@ -86,6 +86,8 @@ public class SubscriptionChangeFraudGateTests
     [Fact]
     public async Task Reactivation_Should_Be_Refused_When_The_Gate_Blocks()
     {
+        // Only a suspended subscription is reactivated (issue #1429); the gate sees it after that rule.
+        SuspendForReactivation();
         _fraudDetection
             .Setup(service => service.AssessSubscriptionChangeAsync(
                 It.IsAny<FraudSignalContext>(),
@@ -100,6 +102,12 @@ public class SubscriptionChangeFraudGateTests
             service => service.ReactivateAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()),
             Times.Never,
             "a blocked reactivation never resumes billing");
+    }
+
+    private void SuspendForReactivation()
+    {
+        _subscription.Activate();
+        _subscription.Suspend();
     }
 
     [Fact]
@@ -138,6 +146,8 @@ public class SubscriptionChangeFraudGateTests
     [Fact]
     public async Task Reactivation_Should_Assess_With_The_Attempt_Metadata()
     {
+        // Only a suspended subscription is reactivated (issue #1429); the gate sees it after that rule.
+        SuspendForReactivation();
         FraudSignalContext? captured = null;
         _fraudDetection
             .Setup(service => service.AssessSubscriptionChangeAsync(
