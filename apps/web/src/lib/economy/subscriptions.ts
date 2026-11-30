@@ -14,14 +14,16 @@ function getApiUrl() {
   return process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 }
 
+// Returns null when there is no signed-in user: the dashboards layout already sends a
+// visitor away, and a session missing here must not turn into an anonymous API call.
 async function createSubscriptionModules() {
   const session = await auth().catch(() => null);
+  if (!session || typeof session === 'function' || !session.user?.id) return null;
   const client = createServerClient({
     baseUrl: getApiUrl(),
     auth: { getAccessToken: () => getToken() },
     tenant: {
-      getTenantId: () =>
-        Promise.resolve(session && typeof session !== 'function' ? (session.tenantId ?? null) : null),
+      getTenantId: () => Promise.resolve(session.tenantId ?? null),
     },
   });
 
@@ -46,6 +48,28 @@ async function read<T>(load: () => Promise<Read<T>>): Promise<Read<T>> {
 
 function resultIssue(label: string, result: Read<unknown>) {
   return result.ok ? null : `${label}: ${result.error?.message || 'unavailable'}`;
+}
+
+interface Page<T> {
+  items?: T[] | null;
+  hasNextPage?: boolean;
+}
+
+const PAGE_SIZE = 50;
+const PAGE_CEILING = 10;
+export const SIGN_IN_REQUIRED = 'Sign in to see your subscriptions.';
+
+// Reads page after page up to a ceiling. A page that fails keeps what was read and
+// names the failure; the ceiling says so too, so a cut list never passes for complete.
+async function readPages<T>(label: string, loadPage: (page: number) => Promise<Read<Page<T>>>): Promise<{ items: T[]; issue: string | null }> {
+  const items: T[] = [];
+  for (let page = 1; page <= PAGE_CEILING; page += 1) {
+    const result = await read(() => loadPage(page));
+    if (!result.ok) return { items, issue: resultIssue(label, result) };
+    items.push(...(result.data.items ?? []));
+    if (!result.data.hasNextPage) return { items, issue: null };
+  }
+  return { items, issue: `${label}: showing the first ${items.length}` };
 }
 
 const EXPIRING_WINDOW_DAYS = 30;
@@ -93,12 +117,14 @@ function toRow(subscription: CommerceSubscriptionsSubscription, now: number): Ec
 }
 
 export const getEconomySubscriptionsData = cache(async (): Promise<EconomySubscriptionsData> => {
-  const { billing } = await createSubscriptionModules();
-  const result = await read(() => billing.getBillingSubscriptions({ page: 1, pageSize: 50 }));
+  const modules = await createSubscriptionModules();
+  if (!modules) return { subscriptions: [], issue: SIGN_IN_REQUIRED };
+  const page = await readPages('Subscriptions', (pageNumber) =>
+    modules.billing.getBillingSubscriptions({ page: pageNumber, pageSize: PAGE_SIZE }));
   const now = Date.now();
   return {
-    subscriptions: result.ok ? (result.data.items ?? []).map((item) => toRow(item, now)).filter(notNull) : [],
-    issue: resultIssue('Subscriptions', result),
+    subscriptions: page.items.map((item) => toRow(item, now)).filter(notNull),
+    issue: page.issue,
   };
 });
 
@@ -114,29 +140,33 @@ export interface EconomySubscriptionDetailData {
   issue: string | null;
 }
 
+const NO_DETAIL: EconomySubscriptionDetailData = { subscription: null, invoices: [], history: [], usage: null, issue: null };
+
 export const getEconomySubscriptionDetailData = cache(async (subscriptionId: string): Promise<EconomySubscriptionDetailData> => {
   const id = subscriptionId.trim();
-  if (!id) return { subscription: null, invoices: [], history: [], usage: null, issue: null };
+  if (!id) return NO_DETAIL;
 
-  const { billing, subscriptions } = await createSubscriptionModules();
+  const modules = await createSubscriptionModules();
+  if (!modules) return { ...NO_DETAIL, issue: SIGN_IN_REQUIRED };
+  const { billing, subscriptions } = modules;
   // The by-id read answers only for the caller's tenant, so nothing else is read without it.
   const detail = await read(() => billing.getBillingSubscriptionById(id));
-  if (!detail.ok) return { subscription: null, invoices: [], history: [], usage: null, issue: resultIssue('Subscription', detail) };
+  if (!detail.ok) return { ...NO_DETAIL, issue: resultIssue('Subscription', detail) };
 
   const [invoices, history, usage] = await Promise.all([
-    read(() => subscriptions.getSubscriptionsInvoices(id, { page: 1, pageSize: 50 })),
+    readPages('Invoices', (page) => subscriptions.getSubscriptionsInvoices(id, { page, pageSize: PAGE_SIZE })),
     read(() => subscriptions.getSubscriptionsBillingHistory(id)),
     read(() => subscriptions.getSubscriptionsUsage(id)),
   ]);
   const issues = [
-    resultIssue('Invoices', invoices),
+    invoices.issue,
     resultIssue('Billing history', history),
     resultIssue('Usage', usage),
   ].filter((issue): issue is string => issue !== null);
 
   return {
     subscription: detail.data,
-    invoices: invoices.ok ? (invoices.data.items ?? []) : [],
+    invoices: invoices.items,
     history: history.ok ? history.data : [],
     usage: usage.ok ? usage.data : null,
     issue: issues.length ? issues.join(' · ') : null,
