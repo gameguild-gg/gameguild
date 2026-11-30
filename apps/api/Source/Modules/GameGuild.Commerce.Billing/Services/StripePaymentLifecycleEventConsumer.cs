@@ -165,7 +165,8 @@ public sealed class StripePaymentLifecycleEventConsumer(
     ///     fulfilment no longer depends on the buyer's browser surviving the redirect (issue #1426).
     ///     Called whether the payment was just settled or already was, so an order left paid
     ///     without fulfilment completes on the next delivery of its event. A refusal is logged,
-    ///     not retried; an exception propagates to the inbox, which redelivers.
+    ///     as an error when the money moved and nothing was delivered, and not retried; an
+    ///     exception propagates to the inbox, which redelivers.
     /// </summary>
     private async Task FulfilBoundOrderAsync(
         Payment payment,
@@ -198,6 +199,15 @@ public sealed class StripePaymentLifecycleEventConsumer(
                 orderId,
                 verifiedEvent.EventId,
                 payment.Id);
+        }
+        else if (outcome is ProviderSettledOrderOutcome.PaymentNotSettled or ProviderSettledOrderOutcome.FulfilmentRefused)
+        {
+            // The money moved and the buyer has nothing: it is not retried, so it must be seen.
+            logger.LogError(
+                "Stripe succeeded event {EventId} left order {OrderId} paid without what was bought: {Outcome}. It is not retried; complete it by hand as the order fulfilment runbook describes",
+                verifiedEvent.EventId,
+                orderId,
+                outcome);
         }
         else if (outcome != ProviderSettledOrderOutcome.AlreadyFulfilled)
         {
