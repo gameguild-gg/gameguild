@@ -145,20 +145,28 @@ export async function reconcileMarketplaceStripeOrderAction(
   if (!modules) return failure('Sign in before reconciling payment.');
   const result = await modules.orders.postOrdersCapture(orderId, { paymentMethodId });
   if (!result.ok) return failure(result.error.message || 'Payment confirmation requires reconciliation.');
-  refreshMarketplace();
-  if (result.data.paymentState !== 'Succeeded') {
-    return { success: true, message: 'Stripe confirmation is pending durable reconciliation.' };
+  const confirmed = result.data.paymentState === 'Succeeded';
+  if (confirmed) {
+    // A captured order is paid, and nothing else completes a marketplace order: no webhook is
+    // wired to it. The entitlement is asked for here, as the Economy rail does (#1426). The server
+    // grants it only when the payment authority reports the capture settled, and an order that is
+    // already fulfilled answers success again, so asking twice is safe.
+    const completion = await modules.orders.postOrdersComplete(orderId);
+    if (!completion.ok) {
+      // The money is taken: say so, and let the pages show the order as paid.
+      refreshMarketplace();
+      return failure(`Payment confirmed, but the order could not be completed yet. ${completion.error.message ?? ''}`.trim());
+    }
   }
 
-  // A captured order is paid, and nothing else completes a marketplace order: no webhook is
-  // wired to it. The entitlement is asked for here, as the Economy rail does (#1426). The server
-  // grants it only when the payment authority reports the capture settled, and an order that is
-  // already fulfilled answers success again, so asking twice is safe.
-  const completion = await modules.orders.postOrdersComplete(orderId);
-  if (!completion.ok) {
-    return failure(completion.error.message || 'Payment confirmed, but the order could not be completed yet.');
-  }
-  return { success: true, message: 'Stripe confirmed payment. Your order is complete.' };
+  // After the attempt, so the buyer's pages show the order as it now stands, completed or not.
+  refreshMarketplace();
+  return {
+    success: true,
+    message: confirmed
+      ? 'Stripe confirmed payment. Your order is complete.'
+      : 'Stripe confirmation is pending durable reconciliation.',
+  };
 }
 
 export interface SellerProductIntent {
