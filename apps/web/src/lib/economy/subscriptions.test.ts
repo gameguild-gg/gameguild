@@ -31,7 +31,7 @@ vi.mock('@game-guild/client', () => ({
   },
 }));
 
-import { getEconomySubscriptionDetailData, getEconomySubscriptionsData } from './subscriptions';
+import { getEconomySubscriptionDetailData, getEconomySubscriptionsData, SIGN_IN_REQUIRED } from './subscriptions';
 
 const ok = (data: unknown) => ({ ok: true, data });
 const fail = (message?: string | null) => ({ ok: false, error: { message } });
@@ -154,5 +154,61 @@ describe('Subscription server queries', () => {
 
     expect(data).toEqual({ subscription: null, invoices: [], history: [], usage: null, issue: null });
     expect(mocks.billingSubscription).not.toHaveBeenCalled();
+  });
+
+  it('follows the pages until the list ends', async () => {
+    mocks.billingSubscriptions.mockImplementation(async (query: { page: number }) =>
+      ok({ items: [{ id: `sub-${query.page}`, planId: 'plan' }], hasNextPage: query.page === 1 }));
+
+    const data = await getEconomySubscriptionsData();
+
+    expect(data.issue).toBeNull();
+    expect(data.subscriptions.map((row) => row.id)).toEqual(['sub-1', 'sub-2']);
+    expect(mocks.billingSubscriptions).toHaveBeenCalledTimes(2);
+    expect(mocks.billingSubscriptions).toHaveBeenLastCalledWith({ page: 2, pageSize: 50 });
+  });
+
+  it('says when the page ceiling cuts the list', async () => {
+    mocks.billingSubscriptions.mockImplementation(async (query: { page: number }) =>
+      ok({ items: [{ id: `sub-${query.page}`, planId: 'plan' }], hasNextPage: true }));
+
+    const data = await getEconomySubscriptionsData();
+
+    expect(mocks.billingSubscriptions).toHaveBeenCalledTimes(10);
+    expect(data.subscriptions).toHaveLength(10);
+    expect(data.issue).toBe('Subscriptions: showing the first 10');
+  });
+
+  it('keeps what was read when a later page fails, and names the failure', async () => {
+    mocks.billingSubscription.mockResolvedValue(ok({ id: 'sub-1', planId: 'plan-1' }));
+    mocks.history.mockResolvedValue(ok([]));
+    mocks.usage.mockResolvedValue(ok({}));
+    mocks.invoices.mockImplementation(async (_id: string, query: { page: number }) =>
+      query.page === 1 ? ok({ items: [{ id: 'inv-1' }], hasNextPage: true }) : fail('page two down'));
+
+    const data = await getEconomySubscriptionDetailData('sub-1');
+
+    expect(data.invoices).toEqual([{ id: 'inv-1' }]);
+    expect(data.issue).toBe('Invoices: page two down');
+  });
+
+  it('asks for sign-in instead of calling the API when there is no session', async () => {
+    mocks.auth.mockResolvedValue(null);
+
+    const list = await getEconomySubscriptionsData();
+    const detail = await getEconomySubscriptionDetailData('sub-1');
+
+    expect(list).toEqual({ subscriptions: [], issue: SIGN_IN_REQUIRED });
+    expect(detail).toEqual({ subscription: null, invoices: [], history: [], usage: null, issue: SIGN_IN_REQUIRED });
+    expect(mocks.createServerClient).not.toHaveBeenCalled();
+  });
+
+  it('asks for sign-in when the session has no user', async () => {
+    mocks.auth.mockResolvedValue({ tenantId: 'tenant' });
+
+    const data = await getEconomySubscriptionsData();
+
+    expect(data.issue).toBe(SIGN_IN_REQUIRED);
+    expect(mocks.billingSubscriptions).not.toHaveBeenCalled();
   });
 });
