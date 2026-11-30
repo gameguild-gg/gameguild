@@ -131,7 +131,7 @@ public sealed class ResourcePermissionAuthorizationFilterTests
             .Setup(q => q.HasTenantPermissionAsync(It.IsAny<Guid?>(), It.IsAny<Guid?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
         var filterContext = CreateFilterContext(typeof(MetricsController).GetTypeInfo(),
-            nameof(MetricsController.Get), auditService.Object, permissionQuery.Object, authenticated: true);
+            nameof(MetricsController.Get), auditService.Object, permissionQuery.Object, authenticated: true, subjectId: Guid.NewGuid().ToString());
 
         await new ResourcePermissionAuthorizationFilter(
             NullLogger<ResourcePermissionAuthorizationFilter>.Instance).OnAuthorizationAsync(filterContext);
@@ -164,7 +164,7 @@ public sealed class ResourcePermissionAuthorizationFilterTests
             .Setup(q => q.HasTenantPermissionAsync(It.IsAny<Guid?>(), It.IsAny<Guid?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(false);
         var filterContext = CreateFilterContext(typeof(MetricsController).GetTypeInfo(),
-            nameof(MetricsController.Get), auditService.Object, permissionQuery.Object, authenticated: true);
+            nameof(MetricsController.Get), auditService.Object, permissionQuery.Object, authenticated: true, subjectId: Guid.NewGuid().ToString());
 
         await new ResourcePermissionAuthorizationFilter(
             NullLogger<ResourcePermissionAuthorizationFilter>.Instance).OnAuthorizationAsync(filterContext);
@@ -209,7 +209,7 @@ public sealed class ResourcePermissionAuthorizationFilterTests
             .Setup(q => q.HasTenantPermissionAsync(It.IsAny<Guid?>(), It.IsAny<Guid?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(true);
         var filterContext = CreateFilterContext(typeof(MetricsController).GetTypeInfo(),
-            nameof(MetricsController.Get), auditService.Object, permissionQuery.Object, authenticated: true);
+            nameof(MetricsController.Get), auditService.Object, permissionQuery.Object, authenticated: true, subjectId: Guid.NewGuid().ToString());
 
         var filter = new ResourcePermissionAuthorizationFilter(
             NullLogger<ResourcePermissionAuthorizationFilter>.Instance);
@@ -220,18 +220,44 @@ public sealed class ResourcePermissionAuthorizationFilterTests
         filterContext.Result.Should().BeNull("an audit failure must not change an allow decision");
     }
 
+    [Fact]
+    public async Task OnAuthorizationAsync_ActorWithoutAGuidSubject_IsForbiddenInsteadOfFaulting()
+    {
+        // A tenant but no GUID behind the subject (a service principal, say) holds no permission.
+        // This used to dereference a null and answer 500 instead of a refusal.
+        var auditService = new Mock<IPermissionAuditService>();
+        var permissionQuery = new Mock<IPermissionQueryService>();
+        permissionQuery
+            .Setup(q => q.HasTenantPermissionAsync(It.IsAny<Guid?>(), It.IsAny<Guid?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+        var filterContext = CreateFilterContext(typeof(MetricsController).GetTypeInfo(),
+            nameof(MetricsController.Get), auditService.Object, permissionQuery.Object, authenticated: true,
+            subjectId: "service-principal");
+
+        var act = () => new ResourcePermissionAuthorizationFilter(
+            NullLogger<ResourcePermissionAuthorizationFilter>.Instance).OnAuthorizationAsync(filterContext);
+
+        await act.Should().NotThrowAsync();
+        filterContext.Result.Should().BeOfType<ObjectResult>()
+            .Which.StatusCode.Should().Be(StatusCodes.Status403Forbidden);
+        permissionQuery.Verify(
+            q => q.HasTenantPermissionAsync(It.IsAny<Guid?>(), It.IsAny<Guid?>(), It.IsAny<string>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+    }
+
     private static AuthorizationFilterContext CreateFilterContext(
         TypeInfo controllerType,
         string actionName,
         IPermissionAuditService auditService,
         IPermissionQueryService permissionQueryService,
-        bool authenticated)
+        bool authenticated,
+        string subjectId)
     {
         var actor = new ActorContext
         {
             IsAuthenticated = authenticated,
             ActorKind = ActorKind.User,
-            SubjectId = Guid.NewGuid().ToString(),
+            SubjectId = subjectId,
             TenantId = Guid.NewGuid(),
             Permissions = new HashSet<string>(StringComparer.OrdinalIgnoreCase),
             Roles = new HashSet<string>()

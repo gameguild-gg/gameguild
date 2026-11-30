@@ -1,6 +1,7 @@
 using Asp.Versioning;
 using GameGuild.Configuration.PresentationLayer.RateLimiting;
 using GameGuild.CQRS;
+using GameGuild.Identity.Authorization;
 using GameGuild.Identity.Context.Actors;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -53,6 +54,10 @@ public sealed class BillingSubscriptionsController(ISender sender, IActorContext
 
     [HttpPost]
     [EndpointSummary("Create billing subscription")]
+    // A back-office operation until the authoritative subscription checkout exists (issue #1434):
+    // nothing here checks that an order was fulfilled, so it is limited to callers who configure
+    // monetization.
+    [RequirePermission(MonetizationPermission.Keys.Configure)]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]

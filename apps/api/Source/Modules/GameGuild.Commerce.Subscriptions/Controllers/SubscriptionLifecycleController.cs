@@ -1,6 +1,7 @@
 using Asp.Versioning;
 using GameGuild.Configuration.PresentationLayer.RateLimiting;
 using GameGuild.CQRS;
+using GameGuild.Identity.Authorization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -30,12 +31,20 @@ public sealed class SubscriptionLifecycleController(ISender sender) : BaseApiCon
     /// <param name="subscriptionId">Subscription ID</param>
     /// <param name="ct">Cancellation token</param>
     /// <returns>No content on success</returns>
+    /// <remarks>
+    ///     Activates a subscription by ID. A back-office operation (issue #1434): activation is
+    ///     what unlocks a plan's features, and nothing here checks that anything was paid. A
+    ///     paid subscription activates itself through its payment; this is limited to callers
+    ///     who configure monetization.
+    /// </remarks>
     [HttpPost("v{version:apiVersion}/subscriptions/{subscriptionId:guid}:activate")]
     [EndpointSummary("Activate subscription")]
     [EndpointDescription("Activates a subscription by ID.")]
+    [RequirePermission(MonetizationPermission.Keys.Configure)]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> ActivateSubscription(Guid subscriptionId, CancellationToken ct)
     {
         await sender.Send(new ActivateSubscriptionCommand(subscriptionId), ct).ConfigureAwait(false);
