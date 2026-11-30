@@ -765,6 +765,15 @@ the tenant-scoped list and by-id read (`getBillingSubscriptions`,
 (`getSubscriptionsInvoices`, `getSubscriptionsBillingHistory`, `getSubscriptionsUsage`).
 The figures above are the audit snapshot and were not recomputed.
 
+Update 2026-11-30 (#1298 J3, second step, PR #1430): the subscription's page now also writes,
+through the generated client (`lib/economy/subscription-actions.ts`): cancel
+(`postSubscriptionsCancel`), automatic renewal (`postSubscriptionsAutoRenew`), pause
+(`postSubscriptionsPause`) and resume (`postSubscriptionsResume`), and the retry of an
+open or overdue invoice (`postBillingInvoicesRetry`, `commerce-billing-invoices`).
+Still without a caller among the lifecycle actions: activate, suspend, reactivate, renew,
+upgrade, downgrade, end trial, start trial, the pricing preview, and the billing twin of
+cancel.
+
 ## Gaps (process and tooling, with file:line)
 
 - **G1** — A repository-wide controller-to-client parity check would need to use
