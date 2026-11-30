@@ -520,8 +520,8 @@ public class AuthenticationAndTenantIsolationTests : IClassFixture<WebApplicatio
             amount: new Money(29.99m, "USD"),
             startDate: DateTime.UtcNow
         );
-        // The expiring query wants an active subscription that ends within the window;
-        // both are otherwise set by the lifecycle, which this fixture does not drive.
+        // An active subscription ending inside the window: the lifecycle would set both,
+        // and this fixture does not drive it.
         typeof(Subscription).GetProperty(nameof(Subscription.Status))!.SetValue(subscription, SubscriptionStatus.Active);
         typeof(Subscription).GetProperty(nameof(Subscription.EndDate))!.SetValue(subscription, DateTime.UtcNow.AddDays(3));
 

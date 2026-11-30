@@ -176,6 +176,18 @@ public class SubscriptionsControllerTests
     }
 
     [Fact]
+    public async Task GetSubscriptions_ShouldReturnBadRequest_WhenExpiringIsRequestedWithoutTenantContext()
+    {
+        // The expiring branch shows every tenant to a caller with no tenant, so the
+        // caller must have been refused before it: only a system administrator gets there.
+        var controller = CreateController(Mock.Of<ISender>(), CreateAuthenticatedActorContext(null));
+
+        var result = await controller.GetSubscriptions(expiring: true, expiringDays: 14);
+
+        result.Should().BeOfType<BadRequestObjectResult>();
+    }
+
+    [Fact]
     public async Task CheckSubscriptionExistsById_ShouldReturnNotFound_WhenSubscriptionDoesNotExist()
     {
         var sender = new Mock<ISender>();

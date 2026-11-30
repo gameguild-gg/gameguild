@@ -22,12 +22,12 @@ public sealed class SubscriptionTenantScopeFilter(
     /// <summary>
     ///     The route parameter every subscription endpoint is addressed by.
     /// </summary>
-    public const string RouteParameterName = "subscriptionId";
+    public static string RouteParameterName => "subscriptionId";
 
     /// <summary>
     ///     The key under which the loaded subscription is kept on the request.
     /// </summary>
-    public const string ItemKey = "GameGuild.Commerce.Subscriptions.Subscription";
+    public static string ItemKey => "GameGuild.Commerce.Subscriptions.Subscription";
 
     /// <inheritdoc />
     public async Task OnAuthorizationAsync(AuthorizationFilterContext context)
