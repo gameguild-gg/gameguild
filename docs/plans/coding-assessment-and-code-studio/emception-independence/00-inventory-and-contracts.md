@@ -1,6 +1,7 @@
 # Inventory and contracts
 
-Status: planned. Gate: `CODE-EMC-00`.
+Status: delivered on 2026-11-30. Gate: `CODE-EMC-00` passed for inventory and
+contracts only; executable extraction remains CODE-EMC-01.
 Inherit the [checkpoint invariants](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md).
 
 ## Atomic sequence
@@ -11,6 +12,11 @@ Inherit the [checkpoint invariants](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION
 | `EMC00-B` | separate execution integration from the independent tool | typed request/receipt/errors, frozen bindings, public coding exports and allowed package graph | schema fixtures reject altered receipts, unknown identities and private-data projection; dependency fixtures reject UI/app imports and reverse SDK dependencies | new package manifest/strict contract fixtures and necessary pure exports only | G-EMC-CONTRACT before runtime implementation |
 
 ## Inventory requirements
+
+Captured implementation inventory:
+[INVENTORY.md](./INVENTORY.md). It records actual consumers, artifact/source
+hashes, the canonical backend versus retained historical helper discrepancy,
+earlier phase dispositions and extraction/repair control separation.
 
 Capture HEAD, worktree, local SDK/package versions, source and built-artifact
 hashes. Read the current SDK architecture and build documentation. Record what
@@ -61,3 +67,21 @@ regress in EMC01, and known failing repair controls required by EMC02/03.
 Keep the latter reports red; do not turn a known faulty result into an expected
 success. Contract fixtures validate the target graph now; checking that every
 live consumer has migrated belongs to EMC01-C, not this preimplementation gate.
+
+## Delivery evidence
+
+EMC00-A captures consumers, artifact hashes and all earlier dispositions in the
+inventory. EMC00-B delivers public `coding/assessment-wire`, compatible UI type
+re-exports and private `grading-executor-code/contracts`. The process protocol
+remains schema 1. The envelope validates transport only, retaining backend
+ownership of complete definition validation. Runtime/build scripts remain EMC01.
+
+Contract/type, strict lint and boundary checks pass: 33 protocol cases and 14
+dependency cases, including independent forbidden-import fixtures. An added
+TypeScript import-equals control first failed because the auditor missed that
+syntax; the unchanged control passes after fixing traversal. Adjacent coding,
+adapter and retained UI regressions pass. Exact commands/counts/exits are in the
+[shared ledger](../03-coding-surface/IMPLEMENTATION-STATE.md).
+
+No official execution, artifact acquisition, SDK repair, server startup or new
+persona acceptance was performed. This gate does not close A3 or CODE-EMC-01/02/03.

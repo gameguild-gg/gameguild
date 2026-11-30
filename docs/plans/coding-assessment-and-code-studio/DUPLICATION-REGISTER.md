@@ -123,8 +123,8 @@ Emception, `@game-guild/emception-ui` ou suas APIs existentes.
 
 | ID | Estado | Capacidade | Locais | Diferenca conhecida | Tratamento neste programa |
 | --- | --- | --- | --- | --- | --- |
-| `DUP-EX-001` | `existing` | wire contract de coding assignment | `packages/infrastructure/ui-emception/src/assessment/types.ts`; `apps/web/src/lib/coding-assignment/types.ts` | a app possui guards e formas obrigatorias mais estritas; a UI possui tipos permissivos para composicao | preservar ambos; usar como evidencia para o contrato novo |
-| `DUP-EX-002` | `existing` | contrato TypeScript/C# de coding | os dois arquivos anteriores; DTOs sob `GameGuild.Learning.Courses/Models/CodingAssignmentContent`; `CodeAssessmentTypeAdapter.cs` | espelhamento entre runtimes, nao copia literal | validar por fixtures; nao tentar compartilhar codigo entre linguagens |
+| `DUP-EX-001` | `diverged` | wire contract de coding assignment | public `coding/assessment-wire`, re-exported by UI `assessment/types.ts`; `apps/web/src/lib/coding-assignment/types.ts` | app guards retain the stricter complete shape; the existing permissive UI types now have a pure owner | EMC00-B extracts only the type declarations; preserved UI exports/typecheck and all 27 UI cases pass; no new wire version or automatic host-parser consolidation |
+| `DUP-EX-002` | `existing` | contrato TypeScript/C# de coding | pure coding wire types and host guards above; DTOs sob `GameGuild.Learning.Courses/Models/CodingAssignmentContent`; `CodeAssessmentTypeAdapter.cs` | espelhamento entre runtimes, nao copia literal | validar por fixtures; nao tentar compartilhar codigo entre linguagens |
 | `DUP-EX-003` | `existing` | execucao de testes de coding | `ui-emception/src/assessment/plan.ts`; `ui-emception/src/assessment/session.ts`; worker backend de code | preview browser e grading servidor possuem autoridades distintas | manter separados e provar paridade de contrato, nao de implementacao |
 
 ## Copias previstas para a nova implementacao

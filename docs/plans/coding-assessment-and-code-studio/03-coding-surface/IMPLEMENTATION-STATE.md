@@ -12,19 +12,23 @@ retain historical evidence and do not authorize restarting earlier work.
   User requests extraction first, then previously constrained work, then return
   to the paused phase. Plan:
   [Emception independence and reconciliation](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md).
-- Baseline: HEAD `9d5a500b0bce0ec287bb532b497b99d664f71518`; six pre-existing
-  planning changes include the Portuguese summary and A3 diagnosis. Preserve
-  them. No commit, source extraction, SDK repair or service startup is requested
-  by this planning update.
-- Active row/stage: `EMC00-A`, specification pending implementation. This turn
-  updates planning only. New package and quality-gate scripts do not exist yet.
-- Allowed current edits: roadmap/coordinator/governance, inserted subplans,
-  shared state/ADRs, consumer/duplication/gap/findings records and the Portuguese
-  alignment summary. No runtime/application/configuration change.
+- Baseline: planning committed as `131d6d1462` at user request; implementation
+  starts from a clean worktree on `feature/coding-grading`. Local develop ref
+  is eight commits ahead/63 behind; no remote merge or push requested.
+- Active row/stage: EMC00-A/B delivered; CODE-EMC-00 passed. Inventory is in
+  [INVENTORY.md](../emception-independence/INVENTORY.md); public pure DTOs and
+  strict package protocol/boundary contracts are implemented and tested.
+  Next stage is EMC01-A executable worker extraction, not UX05 resumption.
+- Completed edit scope: pure public coding wire types, the new private executor
+  contract package/tests, necessary UI type re-exports/dependency, lock importer
+  and existing state/ADR/inventory records. No executable worker, SDK, API,
+  application route, migration, authentication or dev-launcher source changed.
+  Next allowed scope is EMC01-A from its subplan; SDK repairs stay EMC02.
 - Target ownership: new private `grading-executor-code` owns official execution
   integration; generic testing remains in Emception. Remove worker dependence
   on UI internals and expose necessary pure coding contracts. `ui-emception`
   may be adjusted while preserving its public behavior and existing consumers.
+  The package currently owns only contracts; runtime authority has not moved.
 - Retrospective: classify all earlier ownership-constrained work, implement
   selected retained-scope repairs before resuming, and preserve explicit product
   deferrals. Keep findings in the existing part-05 register, without a second
@@ -34,7 +38,8 @@ retain historical evidence and do not authorize restarting earlier work.
   Documentation validation: installed Node 24.16.0 ran
   `/tmp/coding-emception-plan-audit.mjs` with exit 0: 66 Markdown documents,
   312 local links, nine anchors, four new atomic tables/11 complete rows and
-  all 26 finding dispositions; zero failures. `git diff --check` exits 0.
+  all 26 finding dispositions; zero failures. This is the earlier planning
+  check; implementation documentation checks are recorded separately below.
   The helper uses installed remark/GFM parsers and is temporary, not a new
   product CLI. No application build or runtime test was run for this edit;
   none of the CODE-EMC execution gates is promoted by these document checks.
@@ -45,9 +50,42 @@ retain historical evidence and do not authorize restarting earlier work.
   investigate generic batch/interactive stdin and host requirements in EMC02-A.
   SDK permission does not certify stdin, remove browser constraints or authorize
   a blanket COI change for quiz/video.
-- Next exact action: execute EMC00-A inventory across parts 01/02 and completed
-  part-03 slices; record executable consumers, frozen artifact ownership and
-  complete finding dispositions, then validate EMC00-B package/SDK contracts.
+- Next exact action: EMC01-A, move the executable worker/support/bindings/tests
+  into the package, replace UI-internal imports with public pure coding and
+  SDK contracts, and build the package from public SDK outputs. Freeze the
+  native extraction fixture IDs before runtime movement; verify unchanged
+  receipts and retained artifacts. Migrate live consumers in EMC01-B/C before
+  removing the old worker. Do not require later SDK bug fixes to prove a move.
+- Baseline gate: unchanged eight helper/worker files pass 162 tests, zero
+  failures/skips/todos. Sandboxed subprocess capture first fails EPERM; the
+  unchanged command passes with local subprocess access. No native/API/host
+  runtime acceptance is inferred from these tests.
+- Contract evidence: `pnpm --filter @game-guild/grading-executor-code
+  test:contracts` exits 0 (33 cases); `test:boundaries` exits 0 (14 cases).
+  Boundary RED: the import-equals fixture initially fails with 13/14 passing;
+  fix the AST auditor and retain the unchanged fixture, then 14/14 pass.
+  Guard fixtures cover UI/academic/private imports, re-exports, type imports,
+  require/dynamic import, path escapes and reverse SDK dependencies.
+- Type gates: `pnpm --filter @game-guild/{coding,grading-adapter-code,
+  grading-executor-code} typecheck` were run as three separate commands,
+  each exit 0. `pnpm --filter @game-guild/emception-ui exec tsc --noEmit
+  --pretty false` exits 0. No relaxed type options or suppressions.
+- Adjacent regression: coding 147/147; grading-adapter-code 16/16; existing
+  `emception-ui` serial Jest 27/27 across seven suites, all exit 0.
+- Lint: `pnpm exec eslint --no-inline-config --max-warnings=0` over new
+  coding wire types, executor `src`/`tests`/Vitest config and UI type re-export
+  exits 0. `git diff --check` exits 0.
+- Install: the initial unlocked offline resolution cannot find cached registry
+  metadata for std-env 4.3.0. Reuse the exact existing coding importer versions
+  for the new package and add only the UI workspace link; then
+  `pnpm install --offline --frozen-lockfile --ignore-scripts` exits 0 with
+  resolution skipped and no downloaded/updated dependency version.
+- Implementation documentation gate: structured remark/GFM audit exits 0 for
+  67 documents, 316 local links, nine anchors, four atomic tables/11 rows and
+  all 26 findings; no failures. `git diff --check` exits 0. The inventory also
+  freezes 12 future native extraction IDs/outcomes without marking them run.
+  Only CODE-EMC-00 is delivered; executable extraction, SDK repairs, independent
+  real consumers and original A3 remain open at their respective gates.
 
 ## Previous continuation: UX05-A3 host failure diagnosis - 2026-11-25
 

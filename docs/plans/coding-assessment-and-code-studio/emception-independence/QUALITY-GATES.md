@@ -25,8 +25,10 @@ Documentation-only planning executes G-EMC-DOC, not the application stack.
 
 ## G-EMC-CONTRACT, G-EMC-EXTRACTION and G-EMC-EXECUTOR
 
-The following new package/scripts are deliverables of EMC00-B/EMC01. They do
-not exist yet. `test:contracts` validates request/receipt/identity fixtures;
+EMC00-B delivers the private contract package and its `typecheck`,
+`test:contracts` and `test:boundaries` scripts. Worker build, migration and
+native runtime scripts remain EMC01 deliverables and do not exist yet.
+`test:contracts` validates request/receipt/identity fixtures;
 `test:boundaries` checks target dependencies/re-exports and negative fixtures;
 `test:migration` additionally checks actual consumer cutover and retired paths.
 `test:runtime:extraction` runs the previously passing native controls frozen in

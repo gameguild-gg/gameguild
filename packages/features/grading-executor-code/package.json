@@ -1,0 +1,26 @@
+{
+  "name": "@game-guild/grading-executor-code",
+  "version": "4.4.0",
+  "description": "Internal authoritative coding execution integration",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "exports": {
+    "./contracts": "./src/contracts.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit --pretty false",
+    "test:contracts": "vitest run src/contracts.test.ts --maxWorkers=1",
+    "test:boundaries": "vitest run tests/boundaries.test.ts --maxWorkers=1",
+    "test": "vitest run --maxWorkers=1"
+  },
+  "dependencies": {
+    "@game-guild/coding": "workspace:^",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26",
+    "typescript": "^6.0.3",
+    "vitest": "^5.0.5"
+  }
+}
