@@ -154,3 +154,54 @@ public interface IOrderPaymentAuthority
         OrderPaymentBinding binding,
         CancellationToken cancellationToken = default);
 }
+
+/// <summary>
+/// A payment the provider itself confirmed as succeeded, bound to one order (issue #1426).
+/// </summary>
+public sealed record ProviderSettledOrderPayment(
+    Guid OrderId,
+    Guid TenantId,
+    Guid PaymentId,
+    string? ExternalPaymentId);
+
+/// <summary>
+/// What Orders did with a payment the provider confirmed (issue #1426).
+/// </summary>
+public enum ProviderSettledOrderOutcome
+{
+    /// <summary>The order was marked paid against the payment and fulfilled.</summary>
+    Fulfilled,
+
+    /// <summary>The order was already fulfilled; nothing changed.</summary>
+    AlreadyFulfilled,
+
+    /// <summary>No order has that identifier.</summary>
+    OrderNotFound,
+
+    /// <summary>The order belongs to another tenant than the payment.</summary>
+    TenantMismatch,
+
+    /// <summary>The order is bound to a different payment; it was left alone.</summary>
+    BoundToAnotherPayment,
+
+    /// <summary>The order is in a state that cannot be paid, or its lines cannot be fulfilled.</summary>
+    NotEligible,
+
+    /// <summary>Payments did not confirm the payment as settled for this order.</summary>
+    PaymentNotSettled,
+
+    /// <summary>The fulfilment was refused, by stock or by the entitlement; the order stays paid.</summary>
+    FulfilmentRefused,
+}
+
+/// <summary>
+/// Orders' side of a payment the provider confirmed (issue #1426): the order bound to that
+/// payment is marked paid and, once Payments reports the payment settled, fulfilled. Called by
+/// the provider's webhook, so fulfilment no longer depends on the buyer's browser.
+/// </summary>
+public interface IProviderSettledOrderHandler
+{
+    Task<ProviderSettledOrderOutcome> SettleAsync(
+        ProviderSettledOrderPayment payment,
+        CancellationToken cancellationToken);
+}

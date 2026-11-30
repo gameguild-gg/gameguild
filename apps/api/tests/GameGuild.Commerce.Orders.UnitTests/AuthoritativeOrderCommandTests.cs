@@ -606,6 +606,36 @@ public sealed class AuthoritativeOrderCommandTests
     }
 
     [Fact]
+    public async Task CompleteOrder_OrderFulfilledWhileWaitingForTheLock_AnswersDuplicate()
+    {
+        // The provider's webhook can fulfil the order while the buyer's completion is in
+        // flight (issue #1426). The callback plays the reload: by the time the lock is ours,
+        // the row says fulfilled.
+        var order = OrderTestFactory.CreatePendingOrder();
+        OrderTestFactory.AddLineItem(order, Guid.NewGuid(), "Starter course", 45m);
+        order.MarkAsPaidPendingFulfillment(Guid.NewGuid(), "pi_confirmed");
+        var repository = RepositoryWith(order, withLineItems: true);
+        var entitlementService = new Mock<IEntitlementService>();
+        var dbContext = new Mock<IApplicationDbContext>();
+        dbContext.Setup(db => db.BeginTransactionAsync(It.IsAny<CancellationToken>()))
+            .Callback(() => order.MarkAsFulfilled())
+            .ReturnsAsync(new RecordingDbContextTransaction());
+        var handler = new CompleteOrderCommandHandler(
+            repository.Object,
+            entitlementService.Object,
+            dbContext.Object,
+            OrderTestFactory.CreatePaymentAuthority(),
+            CreateActor(order.UserId, order.TenantId!.Value));
+
+        var result = await handler.Handle(new CompleteOrderCommand(order.Id), CancellationToken.None);
+
+        result.IsSuccess.Should().BeTrue();
+        result.Value.WasDuplicate.Should().BeTrue();
+        entitlementService.VerifyNoOtherCalls();
+        repository.Verify(mock => mock.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public async Task CompleteOrder_RejectsSubscriptionWithoutSubscriptionAuthority()
     {
         var order = OrderTestFactory.CreatePendingOrder();

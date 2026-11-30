@@ -76,10 +76,13 @@ Cart page hydrates the durable cart (`getMarketplaceCart` → generated
   but no webhook is wired to a marketplace order, so the entitlement was never
   granted. It now asks for the completion (`postOrdersComplete`) after a
   confirmed capture, as the Economy rail does, and reports a refused completion
-  instead of hiding it. Still open on #1426: a payment that redirects for
-  authentication (the return to the order page is not handled), the orders
-  already paid without fulfilment, and completing on the server from the
-  provider's own confirmation.
+  instead of hiding it. **Completed on the server as well (2026-11-30, #1426):**
+  Stripe's `payment_intent.succeeded` webhook now marks the order paid against
+  the payment and fulfils it, so a payment that redirected for authentication
+  no longer depends on the page, and an order left paid without fulfilment
+  completes when its event is delivered again. The return to the order page is
+  still not handled by the page itself; it no longer needs to be. See
+  `docs/commerce/billing-orders/order-fulfilment-from-stripe-webhook.md`.
 - Without `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY` the Stripe button is disabled with
   an explanatory line (`marketplace-checkout-workspace.tsx:59`,
   `stripeBlocked` copy).
