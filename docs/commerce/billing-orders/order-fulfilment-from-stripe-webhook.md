@@ -33,3 +33,16 @@ WHERE "Status" = 8;
 To replay one, resend its event: in the Stripe dashboard, find the delivery of the `payment_intent.succeeded` event for the order's PaymentIntent and resend it. It goes through the same signature verification and inbox as any other delivery, and the consumer completes the order. Stripe keeps events for a limited time (thirty days when this was written), so an older order cannot be replayed this way.
 
 An order whose event can no longer be resent needs an in-process call to `IProviderSettledOrderHandler.SettleAsync` with the order and its payment identifiers. There is no staff endpoint for it on purpose: completion through the API is limited to the order's own buyer, and that boundary stays as it is.
+
+## When the fulfilment is refused
+
+The handler charges nothing and does not retry a refusal. Two outcomes are logged at error level, because the money moved and the buyer has nothing:
+
+- `FulfilmentRefused`: stock could no longer satisfy a line, or the entitlement could not be granted. The order stays paid.
+- `PaymentNotSettled`: Payments did not report the payment as settled for exactly this order, tenant, amount and currency. Look at the payment row before anything else.
+
+The log line names the order. Once the cause is fixed, complete it through the in-process call described above; sending the event again does the same.
+
+## Two writers at once
+
+The buyer's completion and the provider's confirmation can arrive for the same order together. An order carries no concurrency token, so the fulfilment core takes the order's transaction-scoped advisory lock and reloads the row before granting anything: whoever gets the lock second finds the order fulfilled and stops. That covers fulfilment. It does not cover every write to an order: a capture whose charge was in flight while the webhook fulfilled the order can still write the order back to paid for a moment, in the browser flow that completes right after capturing. A concurrency token on `Order` is what closes that, and it is not in this change.

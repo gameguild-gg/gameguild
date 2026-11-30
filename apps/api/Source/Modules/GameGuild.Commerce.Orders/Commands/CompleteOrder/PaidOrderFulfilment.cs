@@ -53,8 +53,9 @@ internal static class PaidOrderFulfilment
     }
 
     /// <summary>
-    /// Fulfils an order that is paid and bound to a payment. The caller has already made sure
-    /// the order is in that state; Payments has the last word on whether it is settled.
+    /// Fulfils an order that is paid and bound to a payment. The order's status is read again
+    /// under its lock, because the buyer's completion and the provider's confirmation can
+    /// arrive together (issue #1426); Payments has the last word on whether it is settled.
     /// </summary>
     internal static async Task<Result<OrderOperationResult>> FulfilAsync(
         Order order,
@@ -85,6 +86,27 @@ internal static class PaidOrderFulfilment
 
         try
         {
+            // Whoever gets the order's lock second reloads the row and finds the order as the
+            // first left it, so nothing is granted or committed twice.
+            await OrderFulfilmentLock.AcquireAsync(dependencies.DbContext, order.Id, cancellationToken).ConfigureAwait(false);
+            await OrderFulfilmentLock.ReloadAsync(dependencies.DbContext, order, cancellationToken).ConfigureAwait(false);
+
+            if (order.Status is OrderStatus.Fulfilled or OrderStatus.Completed)
+            {
+                await transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
+                return Result.Success(OrderOperationResult.FromOrder(order, wasDuplicate: true));
+            }
+
+            // The payment checked as settled must still be the one on the order.
+            if (order.Status != OrderStatus.Paid || order.PaymentId.GetValueOrDefault() != binding.PaymentId)
+            {
+                await transaction.RollbackAsync(cancellationToken).ConfigureAwait(false);
+                return Result.Failure<OrderOperationResult>(
+                    Error.Forbidden(
+                        "Orders.PaymentAuthorityRequired",
+                        "Only an order already bound and marked paid by Payments can be completed."));
+            }
+
             // Inventory decrement (issue #401): convert reservations into definitive stock
             // decrements inside the same transaction as entitlement fulfillment. Untracked
             // products (the digital-goods default) are skipped by the service.

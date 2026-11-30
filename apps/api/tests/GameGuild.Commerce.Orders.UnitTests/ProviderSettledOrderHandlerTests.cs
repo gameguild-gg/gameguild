@@ -62,6 +62,38 @@ public class ProviderSettledOrderHandlerTests
         order.Status.Should().Be(OrderStatus.Fulfilled);
     }
 
+    [Fact]
+    public async Task SettleAsync_OrderFulfilledWhileWaitingForTheLock_IsLeftToTheFirst()
+    {
+        // The buyer's completion and the provider's confirmation can arrive together (issue #1426).
+        // The callback plays the reload: by the time the lock is ours, the row says fulfilled.
+        var order = OrderTestFactory.CreatePendingOrder();
+        OrderTestFactory.AddLineItem(order, Guid.NewGuid(), "Tracked print", 40m);
+        var paymentId = Guid.NewGuid();
+        order.MarkAsPaidPendingFulfillment(paymentId, "pi_confirmed");
+        var harness = CreateHarness(order, isSettled: true);
+        harness.DbContext
+            .Setup(db => db.BeginTransactionAsync(It.IsAny<CancellationToken>()))
+            .Callback(() => order.MarkAsFulfilled())
+            .ReturnsAsync(harness.Transaction);
+        var inventory = new Mock<IProductInventoryService>();
+        inventory
+            .Setup(service => service.TryCommitSaleAsync(It.IsAny<IReadOnlyCollection<(Guid ProductId, int Quantity)>>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(true);
+        var handler = new ProviderSettledOrderHandler(
+            harness.Repository.Object, harness.Entitlements.Object, harness.DbContext.Object, OrderTestFactory.CreatePaymentAuthority(), inventory.Object);
+
+        var outcome = await handler.SettleAsync(SettledPayment(order, paymentId), CancellationToken.None);
+
+        outcome.Should().Be(ProviderSettledOrderOutcome.AlreadyFulfilled);
+        inventory.Verify(
+            service => service.TryCommitSaleAsync(It.IsAny<IReadOnlyCollection<(Guid ProductId, int Quantity)>>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+        harness.Entitlements.VerifyNoOtherCalls();
+        harness.Transaction.CommitCalled.Should().BeFalse();
+        harness.Transaction.RollbackCalled.Should().BeTrue();
+    }
+
     [Theory]
     [InlineData(OrderStatus.Fulfilled)]
     [InlineData(OrderStatus.Completed)]

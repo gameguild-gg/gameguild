@@ -92,7 +92,11 @@ public sealed class ProviderSettledOrderHandler : IProviderSettledOrderHandler
         var result = await PaidOrderFulfilment.FulfilAsync(order, dependencies, cancellationToken).ConfigureAwait(false);
         if (result.IsSuccess)
         {
-            return ProviderSettledOrderOutcome.Fulfilled;
+            // A duplicate means someone else fulfilled it first: the buyer's browser, or an
+            // earlier delivery of this same event.
+            return result.Value.WasDuplicate
+                ? ProviderSettledOrderOutcome.AlreadyFulfilled
+                : ProviderSettledOrderOutcome.Fulfilled;
         }
 
         return result.Error.Code switch
