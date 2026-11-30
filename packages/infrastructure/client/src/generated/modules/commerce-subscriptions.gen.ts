@@ -523,7 +523,10 @@ export class CommerceSubscriptionsModule {
    *
    * Retrieves the invoice history for a specific subscription.
    */
-  async getSubscriptionsInvoices(subscriptionId: string, query?: { page?: number; pageSize?: number }): Promise<Result<void, ApiError>> {
+  async getSubscriptionsInvoices(
+    subscriptionId: string,
+    query?: { page?: number; pageSize?: number },
+  ): Promise<Result<Types.PagedResultSubscriptionInvoiceDto, ApiError>> {
     const url = `/api/v1/subscriptions/${subscriptionId}/invoices`;
 
     const result = await this.client.request({
@@ -533,7 +536,13 @@ export class CommerceSubscriptionsModule {
       requiresAuth: true,
     });
 
-    return result as Result<void, ApiError>;
+    // Validate response
+    if (result.ok) {
+      const validatedData = safeParse(Types.PagedResultSubscriptionInvoiceDtoSchema, result.data, 'response');
+      return { ok: true, data: validatedData };
+    }
+
+    return result;
   }
 
   /**
