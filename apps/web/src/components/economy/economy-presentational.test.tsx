@@ -58,7 +58,13 @@ describe('Economy presentational surfaces', () => {
     expect(screen.getByText('safe read warning')).toBeInTheDocument();
     expect(screen.getByText('provider ready')).toBeInTheDocument();
     expect(screen.getByText('common.empty')).toBeInTheDocument();
-    expect(screen.getAllByRole('link')).toHaveLength(4);
+    expect(screen.getAllByRole('link').map((link) => link.getAttribute('href'))).toEqual([
+      '/workspace/economy/wallet',
+      '/workspace/economy/kyc',
+      '/workspace/economy/payouts',
+      '/workspace/economy/orders',
+      '/workspace/economy/subscriptions',
+    ]);
 
     rerender(<EconomyOverview data={{ ...data, issue: null, wallet: null, capabilities: [] } as never} />);
     expect(screen.queryByText('safe read warning')).not.toBeInTheDocument();

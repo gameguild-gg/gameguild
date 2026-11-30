@@ -13,6 +13,7 @@ const destinations = [
   { href: '/workspace/economy/kyc', key: 'kyc' },
   { href: '/workspace/economy/payouts', key: 'payouts' },
   { href: '/workspace/economy/orders', key: 'orders' },
+  { href: '/workspace/economy/subscriptions', key: 'subscriptions' },
 ] as const;
 
 export function EconomyOverview({ data }: { data: EconomyWorkspaceData }) {
