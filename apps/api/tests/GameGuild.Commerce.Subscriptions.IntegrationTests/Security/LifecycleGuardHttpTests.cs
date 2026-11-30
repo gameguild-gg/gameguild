@@ -172,6 +172,37 @@ public class LifecycleGuardHttpTests : IClassFixture<WebApplicationFactory<GameG
         (await ReadSubscriptionAsync(subscriptionId)).Status.Should().Be(SubscriptionStatus.PendingActivation);
     }
 
+    [Fact]
+    public async Task Pausing_WithAnEndDate_Answers400_AndLeavesItAlone()
+    {
+        // A pause has no end date; one used to be accepted and ignored.
+        var tenantId = Guid.NewGuid();
+        var subscriptionId = await SeedSubscriptionAsync(tenantId, SubscriptionStatus.Active);
+
+        var response = await Client(tenantId)
+            .PostAsJsonAsync($"/api/v1/subscriptions/{subscriptionId}:pause", new { PauseUntil = DateTime.UtcNow.AddDays(30) });
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await ReadSubscriptionAsync(subscriptionId)).Status.Should().Be(SubscriptionStatus.Active);
+    }
+
+    [Theory]
+    [InlineData("pause")]
+    [InlineData("suspend")]
+    public async Task PausingOrSuspending_WithThePaymentRecoverysOwnReason_Answers400_AndLeavesItAlone(string action)
+    {
+        // Only the payment recovery lifecycle records its well-known reasons: a buyer who recorded
+        // one would be read back as suspended over a payment, and refused a resume.
+        var tenantId = Guid.NewGuid();
+        var subscriptionId = await SeedSubscriptionAsync(tenantId, SubscriptionStatus.Active);
+
+        var response = await Client(tenantId)
+            .PostAsJsonAsync($"/api/v1/subscriptions/{subscriptionId}:{action}", new { Reason = PaymentDunningReasons.RetryExhausted });
+
+        response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
+        (await ReadSubscriptionAsync(subscriptionId)).Status.Should().Be(SubscriptionStatus.Active);
+    }
+
     private HttpClient Client(Guid tenantId)
     {
         var client = _factory.CreateClient();
@@ -230,7 +261,10 @@ public class LifecycleGuardHttpTests : IClassFixture<WebApplicationFactory<GameG
 
         // The lifecycle would set these; this fixture does not drive it, it starts from the state under test.
         typeof(Subscription).GetProperty(nameof(Subscription.Status))!.SetValue(subscription, status);
-        if (metadata is not null) subscription.UpdateMetadata(metadata);
+        if (metadata is not null)
+        {
+            subscription.UpdateMetadata(metadata);
+        }
 
         dbContext.Set<Subscription>().Add(subscription);
         await dbContext.SaveChangesAsync();
