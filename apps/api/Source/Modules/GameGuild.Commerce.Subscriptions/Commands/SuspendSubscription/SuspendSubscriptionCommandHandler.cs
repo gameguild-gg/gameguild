@@ -17,6 +17,10 @@ public sealed class SuspendSubscriptionCommandHandler(ISubscriptionRepository su
         SuspendSubscriptionCommand request,
         CancellationToken cancellationToken)
     {
+        // An overdue subscription is refused (issue #1429): suspended, it could then be
+        // resumed as Active with nothing paid. So is one of the payment recovery's own reasons.
+        SubscriptionLifecycleGuard.EnsureCanBeSuspended(subscription, request.Reason);
+
         subscription.Suspend(request.Reason);
         return Task.CompletedTask;
     }

@@ -198,7 +198,7 @@ export class CommerceSubscriptionsModule {
   /**
    * Set subscription auto-renew
    *
-   * Enables or disables auto-renewal for a subscription.
+   * Enables or disables auto-renewal for a subscription. A cancelled subscription is terminal, so its preference cannot be changed (422).
    */
   async postSubscriptionsAutoRenew(
     subscriptionId: string,
@@ -222,7 +222,7 @@ export class CommerceSubscriptionsModule {
   /**
    * Cancel subscription
    *
-   * Cancels a subscription with specified reason and effective date.
+   * Cancels a subscription at once: its status turns to Cancelled and the plan's features stop. An effective date only stamps the end date on the record; nothing acts on it. A cancelled subscription is terminal (422 for an expired one).
    */
   async postSubscriptionsCancel(
     subscriptionId: string,
@@ -322,9 +322,9 @@ export class CommerceSubscriptionsModule {
   }
 
   /**
-   * Pause subscription billing
+   * Pause subscription
    *
-   * Pauses billing for a subscription while keeping the subscription active. Useful for temporary payment holds.
+   * Pauses a subscription by suspending it: its features stop and automatic renewal turns off until it is resumed. A pause has no end date, so one is refused (400) rather than ignored. An overdue subscription is refused (422); it recovers only when its invoice is settled. The payment recovery's own reasons are refused (400): only it records them.
    */
   async postSubscriptionsPause(
     subscriptionId: string,
@@ -348,7 +348,7 @@ export class CommerceSubscriptionsModule {
   /**
    * Reactivate subscription
    *
-   * Reactivates a suspended or cancelled subscription. The reactivation attempt runs the fraud signal evaluation (the resubscribe path, issue #409): the client IP, device fingerprint and claimed timezone headers feed the change-time risk scoring.
+   * Reactivates a suspended subscription. A cancelled subscription is terminal and cannot be reactivated, and one suspended over a payment is reactivated only by a successful recovery payment (422 otherwise). The reactivation attempt runs the fraud signal evaluation (the resubscribe path, issue #409): the client IP, device fingerprint and claimed timezone headers feed the change-time risk scoring.
    */
   async postSubscriptionsReactivate(subscriptionId: string): Promise<Result<void, ApiError>> {
     const url = `/api/v1/subscriptions/${subscriptionId}:reactivate`;
@@ -380,9 +380,9 @@ export class CommerceSubscriptionsModule {
   }
 
   /**
-   * Resume paused subscription billing
+   * Resume subscription
    *
-   * Resumes billing for a paused subscription.
+   * Resumes a suspended subscription: its status returns to Active and the automatic renewal recorded before the suspension is restored. Only a suspended subscription resumes (422 otherwise), and never one suspended over a payment: that one is reactivated only by a successful recovery payment.
    */
   async postSubscriptionsResume(subscriptionId: string): Promise<Result<void, ApiError>> {
     const url = `/api/v1/subscriptions/${subscriptionId}:resume`;
@@ -423,7 +423,7 @@ export class CommerceSubscriptionsModule {
   /**
    * Suspend subscription
    *
-   * Suspends a subscription temporarily.
+   * Suspends a subscription: its features stop and automatic renewal turns off until it is resumed. An overdue subscription is refused (422); it recovers only when its invoice is settled. The payment recovery's own reasons are refused (400): only it records them.
    */
   async postSubscriptionsSuspend(
     subscriptionId: string,

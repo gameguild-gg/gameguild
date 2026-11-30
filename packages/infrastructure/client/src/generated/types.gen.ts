@@ -7304,6 +7304,11 @@ Prevents payment processing race conditions (e.g., concurrent renewal and cancel
   /** When the subscription started/became active */
   startDate?: string;
   status?: CommerceSubscriptionsSubscriptionStatus;
+  /** The reason recorded when the subscription was suspended by M:GameGuild.Commerce.Subscriptions.Subscription.Suspend(System.String), or
+null when none was or when the metadata is not JSON. The suspension bookkeeping is
+written by M:GameGuild.Commerce.Subscriptions.Subscription.Suspend(System.String) and removed by M:GameGuild.Commerce.Subscriptions.Subscription.Reactivate; the payment
+recovery lifecycle records its well-known reasons there (issue #415). */
+  suspensionReason?: string | null;
   tenantId?: string | null;
   /** Trial end date (if applicable) */
   trialEndDate?: string | null;
@@ -36645,6 +36650,7 @@ CommerceSubscriptionsSubscriptionSchema = z.object({
   rowVersion: z.string().nullable().optional(),
   startDate: z.string().datetime({ offset: true }).optional(),
   status: z.lazy(() => CommerceSubscriptionsSubscriptionStatusSchema).optional(),
+  suspensionReason: z.string().nullable().optional(),
   tenantId: z.string().uuid().nullable().optional(),
   trialEndDate: z.string().datetime({ offset: true }).nullable().optional(),
   updatedAt: z.string().datetime({ offset: true }),
