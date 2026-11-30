@@ -42,10 +42,10 @@ internal static class PaidOrderFulfilment
                 "The paid order does not contain authoritative payable line-item snapshots.");
         }
 
-        if (order.LineItems.Any(lineItem => lineItem.IsSubscription))
+        if (SubscriptionLineOrderGuard.HoldsSubscriptionLine(order))
         {
             return Error.Forbidden(
-                "Orders.SubscriptionAuthorityRequired",
+                SubscriptionLineOrderGuard.ErrorCode,
                 "Subscription fulfillment requires an authoritative Subscriptions binding.");
         }
 

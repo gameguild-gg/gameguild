@@ -25,6 +25,10 @@ public sealed class PrepareOrderPaymentIntentCommandHandler(
             return Result.Failure<OrderPaymentIntentPreparation>(Error.Conflict("Orders.InvalidStatus", $"Cannot prepare payment in {order.Status} status."));
         if (order.Total <= 0 || order.LineItems.Count == 0 || order.TenantId is null)
             return Result.Failure<OrderPaymentIntentPreparation>(Error.Validation("Orders.InvalidPayableOrder", "The order is not payable."));
+        // Refused before anything moves: once an intent exists the buyer can confirm it, and no
+        // rail delivers a subscription line (issue #1435).
+        if (SubscriptionLineOrderGuard.HoldsSubscriptionLine(order))
+            return Result.Failure<OrderPaymentIntentPreparation>(SubscriptionLineOrderGuard.Refusal());
 
         if (order.Status == OrderStatus.Pending)
         {

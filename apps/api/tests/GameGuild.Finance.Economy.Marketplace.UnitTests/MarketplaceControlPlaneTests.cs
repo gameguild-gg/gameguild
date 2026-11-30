@@ -252,6 +252,22 @@ public sealed class MarketplaceControlPlaneTests
             .Should().ThrowAsync<MarketplaceOrderSnapshotException>();
     }
 
+    [Fact]
+    public async Task AuthoritativeOrderReader_RejectsASubscriptionLine()
+    {
+        // An Economy marketplace settlement is a one-time purchase; a subscription line settled
+        // as one would grant a purchase entitlement and nothing behind it (issue #1435).
+        await using var context = await CommerceSnapshotContext.CreateAsync();
+        var seeded = SeedCommerceOrder(context);
+        context.Entry(seeded.Line).Property(nameof(OrderLineItem.IsSubscription)).CurrentValue = true;
+        await context.SaveChangesAsync();
+        var reader = new EfAuthoritativeMarketplaceOrderReader(context);
+
+        await FluentActions.Awaiting(() => reader.ReadAsync(seeded.TenantId, seeded.BuyerId, seeded.Order.Id).AsTask())
+            .Should().ThrowAsync<MarketplaceOrderSnapshotException>()
+            .WithMessage("Subscription products require the authoritative subscription checkout.");
+    }
+
     [Theory]
     [InlineData("missing")]
     [InlineData("creator-null")]
