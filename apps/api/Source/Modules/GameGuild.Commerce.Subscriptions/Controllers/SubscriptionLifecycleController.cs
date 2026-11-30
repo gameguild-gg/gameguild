@@ -95,10 +95,11 @@ public sealed class SubscriptionLifecycleController(ISender sender) : BaseApiCon
     /// <returns>No content on success</returns>
     [HttpPost("v{version:apiVersion}/subscriptions/{subscriptionId:guid}:cancel")]
     [EndpointSummary("Cancel subscription")]
-    [EndpointDescription("Cancels a subscription with specified reason and effective date.")]
+    [EndpointDescription("Cancels a subscription at once: its status turns to Cancelled and the plan's features stop. An effective date only stamps the end date on the record; nothing acts on it. A cancelled subscription is terminal (422 for an expired one).")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> CancelSubscription(Guid subscriptionId, [FromBody] CancelRequest body, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(body);
@@ -115,10 +116,11 @@ public sealed class SubscriptionLifecycleController(ISender sender) : BaseApiCon
     /// <returns>No content on success</returns>
     [HttpPost("v{version:apiVersion}/subscriptions/{subscriptionId:guid}:suspend")]
     [EndpointSummary("Suspend subscription")]
-    [EndpointDescription("Suspends a subscription temporarily.")]
+    [EndpointDescription("Suspends a subscription: its features stop and automatic renewal turns off until it is resumed. An overdue subscription is refused (422); it recovers only when its invoice is settled. The payment recovery's own reasons are refused (400): only it records them.")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> SuspendSubscription(Guid subscriptionId, [FromBody] SuspendRequest body, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(body);
@@ -127,18 +129,19 @@ public sealed class SubscriptionLifecycleController(ISender sender) : BaseApiCon
     }
 
     /// <summary>
-    ///     Pause subscription billing
+    ///     Pause subscription
     /// </summary>
     /// <param name="subscriptionId">Subscription ID</param>
     /// <param name="body">Pause configuration</param>
     /// <param name="ct">Cancellation token</param>
     /// <returns>No content on success</returns>
     [HttpPost("v{version:apiVersion}/subscriptions/{subscriptionId:guid}:pause")]
-    [EndpointSummary("Pause subscription billing")]
-    [EndpointDescription("Pauses billing for a subscription while keeping the subscription active. Useful for temporary payment holds.")]
+    [EndpointSummary("Pause subscription")]
+    [EndpointDescription("Pauses a subscription by suspending it: its features stop and automatic renewal turns off until it is resumed. A pause has no end date, so one is refused (400) rather than ignored. An overdue subscription is refused (422); it recovers only when its invoice is settled. The payment recovery's own reasons are refused (400): only it records them.")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> PauseSubscription(Guid subscriptionId, [FromBody] PauseSubscriptionRequest body, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(body);
@@ -147,17 +150,18 @@ public sealed class SubscriptionLifecycleController(ISender sender) : BaseApiCon
     }
 
     /// <summary>
-    ///     Resume paused subscription billing
+    ///     Resume subscription
     /// </summary>
     /// <param name="subscriptionId">Subscription ID</param>
     /// <param name="ct">Cancellation token</param>
     /// <returns>No content on success</returns>
     [HttpPost("v{version:apiVersion}/subscriptions/{subscriptionId:guid}:resume")]
-    [EndpointSummary("Resume subscription billing")]
-    [EndpointDescription("Resumes billing for a paused subscription.")]
+    [EndpointSummary("Resume subscription")]
+    [EndpointDescription("Resumes a suspended subscription: its status returns to Active and the automatic renewal recorded before the suspension is restored. Only a suspended subscription resumes (422 otherwise), and never one suspended over a payment: that one is reactivated only by a successful recovery payment.")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> ResumeSubscription(Guid subscriptionId, CancellationToken ct)
     {
         await sender.Send(new ResumeSubscriptionCommand(subscriptionId), ct).ConfigureAwait(false);
@@ -172,7 +176,7 @@ public sealed class SubscriptionLifecycleController(ISender sender) : BaseApiCon
     /// <returns>No content on success</returns>
     [HttpPost("v{version:apiVersion}/subscriptions/{subscriptionId:guid}:reactivate")]
     [EndpointSummary("Reactivate subscription")]
-    [EndpointDescription("Reactivates a suspended or cancelled subscription. The reactivation attempt runs the fraud signal evaluation (the resubscribe path, issue #409): the client IP, device fingerprint and claimed timezone headers feed the change-time risk scoring.")]
+    [EndpointDescription("Reactivates a suspended subscription. A cancelled subscription is terminal and cannot be reactivated, and one suspended over a payment is reactivated only by a successful recovery payment (422 otherwise). The reactivation attempt runs the fraud signal evaluation (the resubscribe path, issue #409): the client IP, device fingerprint and claimed timezone headers feed the change-time risk scoring.")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -300,10 +304,11 @@ public sealed class SubscriptionLifecycleController(ISender sender) : BaseApiCon
     /// <returns>No content on success</returns>
     [HttpPost("v{version:apiVersion}/subscriptions/{subscriptionId:guid}:auto-renew")]
     [EndpointSummary("Set subscription auto-renew")]
-    [EndpointDescription("Enables or disables auto-renewal for a subscription.")]
+    [EndpointDescription("Enables or disables auto-renewal for a subscription. A cancelled subscription is terminal, so its preference cannot be changed (422).")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     public async Task<IActionResult> SetSubscriptionAutoRenew(Guid subscriptionId, [FromBody] AutoRenewRequest body, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(body);

@@ -16,7 +16,9 @@ public sealed class ResumeSubscriptionHandler(IApplicationDbContext context)
             .FirstOrDefaultAsync(s => s.Id == request.SubscriptionId, cancellationToken)
             ?? throw new EntityNotFoundException("Subscription", request.SubscriptionId);
 
-        // Use Reactivate() which sets status back to Active and clears metadata
+        // Only a suspended subscription resumes, and never one suspended over a payment:
+        // that suspension is lifted by a successful recovery payment and by nothing else (#1429).
+        SubscriptionLifecycleGuard.EnsureResumable(subscription);
         subscription.Reactivate();
 
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
