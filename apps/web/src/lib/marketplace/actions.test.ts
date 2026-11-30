@@ -215,6 +215,8 @@ describe('Marketplace server actions', () => {
 
     expect(result).toEqual({ success: true, message: 'Stripe confirmed payment. Your order is complete.' });
     expect(mocks.completeOrder).toHaveBeenCalledWith('order');
+    // The pages are refreshed after the completion, so the buyer sees the order as it now stands.
+    expect(mocks.revalidatePath.mock.invocationCallOrder[0]).toBeGreaterThan(mocks.completeOrder.mock.invocationCallOrder[0]);
   });
 
   it('does not ask to complete a payment the provider has not confirmed', async () => {
@@ -223,6 +225,7 @@ describe('Marketplace server actions', () => {
     await reconcileMarketplaceStripeOrderAction('order', 'pm');
 
     expect(mocks.completeOrder).not.toHaveBeenCalled();
+    expect(mocks.revalidatePath).toHaveBeenCalled();
   });
 
   it('says so when the payment was confirmed but the order could not be completed', async () => {
@@ -230,8 +233,9 @@ describe('Marketplace server actions', () => {
     mocks.completeOrder.mockResolvedValueOnce({ ok: false, error: { message: 'The payment is not reported as settled.' } });
     expect(await reconcileMarketplaceStripeOrderAction('order', 'pm')).toEqual({
       success: false,
-      message: 'The payment is not reported as settled.',
+      message: 'Payment confirmed, but the order could not be completed yet. The payment is not reported as settled.',
     });
+    expect(mocks.revalidatePath.mock.invocationCallOrder[0]).toBeGreaterThan(mocks.completeOrder.mock.invocationCallOrder[0]);
 
     mocks.captureOrder.mockResolvedValueOnce({ ok: true, data: { paymentState: 'Succeeded' } });
     mocks.completeOrder.mockResolvedValueOnce({ ok: false, error: { message: null } });
