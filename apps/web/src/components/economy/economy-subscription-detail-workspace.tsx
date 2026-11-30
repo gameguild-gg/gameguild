@@ -1,5 +1,6 @@
 'use client';
 
+import { PAYMENT_REFUND_ISSUED, PAYMENT_RETRY_EXHAUSTED, subscriptionSuspensionReason } from '@/lib/economy/subscription-state';
 import type { EconomySubscriptionDetailData } from '@/lib/economy/subscriptions';
 import { Link } from '@/i18n/navigation';
 import { Alert, AlertDescription, AlertTitle } from '@game-guild/ui/components/alert';
@@ -9,6 +10,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { AlertTriangle } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
+import { EconomySubscriptionActions } from './economy-subscription-actions';
 import {
   EconomyIssue,
   EconomyPageHeader,
@@ -19,31 +21,13 @@ import {
   statusVariant,
 } from './economy-ui';
 
-// The reasons the payments module writes into a subscription's metadata when it
-// suspends one (IPaymentDunningLifecycleService).
-const RETRIES_EXHAUSTED = 'payment_retry_exhausted';
-const REFUND_ISSUED = 'payment_refund_issued';
-
 type Translate = (key: string) => string;
-
-function suspensionReason(metadata?: string | null): string | null {
-  if (!metadata) return null;
-  try {
-    const parsed: unknown = JSON.parse(metadata);
-    if (parsed != null && typeof parsed === 'object' && 'suspensionReason' in parsed) {
-      const reason = (parsed as { suspensionReason?: unknown }).suspensionReason;
-      return typeof reason === 'string' ? reason : null;
-    }
-  } catch {
-    // Metadata that is not JSON carries no reason.
-  }
-  return null;
-}
 
 /**
  * One subscription (#1298 J3): what it costs, where its period stands, its invoices,
  * billing history and usage. When a payment is overdue or retries ran out, a notice
- * says so in words — the state the billing workspace never showed before.
+ * says so in words — the state the billing workspace never showed before — and the
+ * actions below it say what the buyer can do about it.
  */
 export function EconomySubscriptionDetailWorkspace({ data }: { data: EconomySubscriptionDetailData }) {
   const t = useTranslations('economy');
@@ -61,7 +45,7 @@ export function EconomySubscriptionDetailWorkspace({ data }: { data: EconomySubs
       <Link className="text-sm text-muted-foreground underline-offset-4 hover:underline" href="/workspace/economy/subscriptions">
         {t('subscriptions.title')}
       </Link>
-      <DunningNotice reason={suspensionReason(subscription.metadata)} status={status} t={t} />
+      <DunningNotice reason={subscriptionSuspensionReason(subscription.metadata)} status={status} t={t} />
       <EconomyIssue issue={data.issue} />
 
       <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
@@ -75,6 +59,8 @@ export function EconomySubscriptionDetailWorkspace({ data }: { data: EconomySubs
         <Fact label={t('subscriptions.nextBilling')}>{formatEconomyDate(subscription.nextBillingDate)}</Fact>
         <Fact label={t('subscriptions.autoRenews')}>{subscription.autoRenew ? t('common.yes') : t('common.no')}</Fact>
       </section>
+
+      <EconomySubscriptionActions invoices={data.invoices} subscription={subscription} />
 
       <Card>
         <CardHeader>
@@ -192,11 +178,11 @@ function DunningNotice({ reason, status, t }: { reason: string | null; status: s
   const body =
     status === 'PastDue'
       ? t('subscriptions.dunning.pastDue')
-      : reason === RETRIES_EXHAUSTED
+      : reason === PAYMENT_RETRY_EXHAUSTED
         ? t('subscriptions.dunning.retryExhausted')
-        : reason === REFUND_ISSUED
-          ? t('subscriptions.dunning.refundIssued')
-          : t('subscriptions.dunning.suspended');
+        : reason === PAYMENT_REFUND_ISSUED
+        ? t('subscriptions.dunning.refundIssued')
+        : t('subscriptions.dunning.suspended');
   return (
     <Alert variant="destructive">
       <AlertTriangle className="size-4" aria-hidden="true" />

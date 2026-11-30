@@ -865,9 +865,48 @@
       "dunning": {
         "title": "Esta assinatura precisa de um pagamento",
         "pastDue": "A última cobrança não foi concluída. Quite a fatura em aberto para restaurar esta assinatura.",
-        "retryExhausted": "Várias tentativas de pagamento falharam e a assinatura foi suspensa. Atualize sua forma de pagamento ou tente novamente para retomar.",
+        "retryExhausted": "Várias tentativas de pagamento falharam e a assinatura foi suspensa. Tente o pagamento abaixo para retomá-la.",
         "refundIssued": "Um reembolso foi emitido e a assinatura foi suspensa.",
         "suspended": "Esta assinatura está suspensa."
+      },
+      "actions": {
+        "title": "Gerenciar esta assinatura",
+        "description": "Cada ação entra em vigor imediatamente.",
+        "autoRenew": "Renovar automaticamente",
+        "pause": "Pausar assinatura",
+        "pauseTitle": "Pausar esta assinatura?",
+        "pauseBody": "Pausar suspende a assinatura agora: os recursos do plano param de funcionar e a renovação automática é desligada, até você retomar.",
+        "pauseConfirm": "Pausar",
+        "resume": "Retomar assinatura",
+        "cancel": "Cancelar assinatura",
+        "cancelTitle": "Cancelar esta assinatura?",
+        "cancelBody": "Cancelar encerra a assinatura agora: os recursos do plano param de funcionar imediatamente e a renovação automática é desligada. Uma assinatura cancelada não pode ser restaurada.",
+        "cancelConfirm": "Cancelar assinatura",
+        "keep": "Manter assinatura",
+        "settleFirst": "Esta assinatura tem uma fatura em aberto. Pague-a antes de retomar.",
+        "retryTitle": "Faturas em aberto",
+        "retryHint": "Uma nova tentativa cobra novamente a forma de pagamento salva, agora.",
+        "retry": "Tentar pagamento novamente",
+        "done": "Concluído",
+        "notDone": "Não concluído",
+        "ended": {
+          "cancelled": "Esta assinatura foi cancelada. Para ter o plano novamente, compre-o de novo na loja.",
+          "expired": "Esta assinatura expirou. Para ter o plano novamente, compre-o de novo na loja."
+        },
+        "outcomes": {
+          "cancelled": "Assinatura cancelada. Os recursos do plano foram interrompidos.",
+          "autoRenewChanged": "Renovação automática atualizada.",
+          "paused": "Assinatura pausada. Os recursos do plano e a renovação automática ficam desligados até você retomar.",
+          "resumed": "Assinatura retomada.",
+          "paymentRetried": "Pagamento tentado com a forma de pagamento salva. A fatura e a assinatura são atualizadas em instantes.",
+          "signIn": "Entre na sua conta antes de alterar esta assinatura.",
+          "notFound": "Esta assinatura não está mais disponível para você. Recarregue a página.",
+          "notBuyer": "Somente quem comprou esta assinatura pode fazer isso.",
+          "stateChanged": "O estado da assinatura mudou e isto não pode mais ser feito. Recarregue a página.",
+          "rateLimited": "Muitas tentativas. Aguarde um momento e tente de novo.",
+          "failed": "Não foi possível alterar a assinatura. Tente de novo.",
+          "paymentFailed": "Não foi possível tentar o pagamento novamente."
+        }
       }
     },
     "seller": {

@@ -11,8 +11,7 @@ import { EconomyIssue, EconomyPageHeader, EconomyWorkspace, formatEconomyDate, f
 
 /**
  * The buyer's subscriptions (#1298 J3): what each one costs, when it bills again and
- * whether it is in trouble. Read-only; the lifecycle actions come with the recovery
- * panel that follows.
+ * whether it is in trouble. The actions live on each subscription's own page.
  */
 export function EconomySubscriptionsWorkspace({ data }: { data: EconomySubscriptionsData }) {
   const t = useTranslations('economy');
