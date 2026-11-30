@@ -691,6 +691,7 @@
       "bounties": "Bounties",
       "adRewards": "Ad rewards",
       "orders": "Orders",
+      "subscriptions": "Subscriptions",
       "seller": "Seller Studio"
     },
     "common": {
@@ -823,6 +824,51 @@
     "orders": {
       "title": "Orders",
       "description": "Immutable order snapshots, payment state, entitlements, and refunds."
+    },
+    "subscriptions": {
+      "title": "Subscriptions",
+      "description": "Plans you are billed for: status, next billing date, invoices and usage.",
+      "empty": "You have no subscriptions yet.",
+      "expiringOnly": "Expiring soon only",
+      "plan": "Plan",
+      "unnamedPlan": "Untitled plan",
+      "status": "Status",
+      "amount": "Amount",
+      "nextBilling": "Next billing",
+      "currentPeriod": "Current period",
+      "autoRenews": "Renews automatically",
+      "endsOn": "Ends {date}",
+      "detail": "Subscription",
+      "invoices": "Invoices",
+      "invoiceNumber": "Invoice",
+      "issued": "Issued",
+      "due": "Due",
+      "paid": "Paid",
+      "noInvoices": "No invoices yet.",
+      "history": "Billing history",
+      "entry": "Entry",
+      "noHistory": "No billing history yet.",
+      "usage": "Usage",
+      "users": "Seats in use",
+      "apiCalls": "API calls this month",
+      "storageMb": "Storage used (MB)",
+      "overLimit": "Over limit",
+      "statuses": {
+        "PendingActivation": "Pending activation",
+        "Active": "Active",
+        "Trialing": "Trial",
+        "PastDue": "Payment overdue",
+        "Suspended": "Suspended",
+        "Cancelled": "Cancelled",
+        "Expired": "Expired"
+      },
+      "dunning": {
+        "title": "This subscription needs a payment",
+        "pastDue": "The last charge did not go through. Settle the outstanding invoice to restore this subscription.",
+        "retryExhausted": "Several payment attempts failed, so the subscription is suspended. Update your payment method or retry the payment to resume.",
+        "refundIssued": "A refund was issued, so the subscription is suspended.",
+        "suspended": "This subscription is suspended."
+      }
     },
     "seller": {
       "title": "Seller Studio",

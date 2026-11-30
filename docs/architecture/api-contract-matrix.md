@@ -758,6 +758,13 @@ Many of these are deliberately-generated admin/compliance surfaces (ADR-20260821
 excludes operational consoles), so "no web caller" ≠ "delete" — but they are the
 deprecation-review backlog this matrix exists to track.
 
+Update 2026-11-30 (#1298 J3): `commerce-subscriptions` is no longer fully dead. The
+billing workspace reads it through the generated client (`lib/economy/subscriptions.ts`):
+the tenant-scoped list and by-id read (`getBillingSubscriptions`,
+`getBillingSubscriptionById`), and invoices, billing history and usage
+(`getSubscriptionsInvoices`, `getSubscriptionsBillingHistory`, `getSubscriptionsUsage`).
+The figures above are the audit snapshot and were not recomputed.
+
 ## Gaps (process and tooling, with file:line)
 
 - **G1** — A repository-wide controller-to-client parity check would need to use

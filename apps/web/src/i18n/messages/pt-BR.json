@@ -691,6 +691,7 @@
       "bounties": "Recompensas",
       "adRewards": "Anúncios premiados",
       "orders": "Pedidos",
+      "subscriptions": "Assinaturas",
       "seller": "Estúdio do vendedor"
     },
     "common": {
@@ -823,6 +824,51 @@
     "orders": {
       "title": "Pedidos",
       "description": "Snapshots imutáveis do pedido, pagamento, direitos e reembolsos."
+    },
+    "subscriptions": {
+      "title": "Assinaturas",
+      "description": "Planos pelos quais você é cobrado: status, próxima cobrança, faturas e uso.",
+      "empty": "Você ainda não tem assinaturas.",
+      "expiringOnly": "Somente a expirar",
+      "plan": "Plano",
+      "unnamedPlan": "Plano sem nome",
+      "status": "Status",
+      "amount": "Valor",
+      "nextBilling": "Próxima cobrança",
+      "currentPeriod": "Período atual",
+      "autoRenews": "Renova automaticamente",
+      "endsOn": "Termina em {date}",
+      "detail": "Assinatura",
+      "invoices": "Faturas",
+      "invoiceNumber": "Fatura",
+      "issued": "Emitida em",
+      "due": "Vence em",
+      "paid": "Paga em",
+      "noInvoices": "Ainda não há faturas.",
+      "history": "Histórico de cobrança",
+      "entry": "Lançamento",
+      "noHistory": "Ainda não há histórico de cobrança.",
+      "usage": "Uso",
+      "users": "Assentos em uso",
+      "apiCalls": "Chamadas de API neste mês",
+      "storageMb": "Armazenamento usado (MB)",
+      "overLimit": "Acima do limite",
+      "statuses": {
+        "PendingActivation": "Aguardando ativação",
+        "Active": "Ativa",
+        "Trialing": "Em teste",
+        "PastDue": "Pagamento em atraso",
+        "Suspended": "Suspensa",
+        "Cancelled": "Cancelada",
+        "Expired": "Expirada"
+      },
+      "dunning": {
+        "title": "Esta assinatura precisa de um pagamento",
+        "pastDue": "A última cobrança não foi concluída. Quite a fatura em aberto para restaurar esta assinatura.",
+        "retryExhausted": "Várias tentativas de pagamento falharam e a assinatura foi suspensa. Atualize sua forma de pagamento ou tente novamente para retomar.",
+        "refundIssued": "Um reembolso foi emitido e a assinatura foi suspensa.",
+        "suspended": "Esta assinatura está suspensa."
+      }
     },
     "seller": {
       "title": "Estúdio do vendedor",
