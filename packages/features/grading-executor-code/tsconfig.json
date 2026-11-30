@@ -12,9 +12,12 @@
     "noUnusedLocals": true,
     "noUnusedParameters": true,
     "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
+    "allowJs": true,
+    "checkJs": true,
     "skipLibCheck": true,
     "types": ["node"]
   },
-  "include": ["src/**/*.ts", "tests/**/*.ts"],
+  "include": ["src/**/*.ts", "tests/**/*.ts", "tests/**/*.mts", "browser.ts", "execution-budget.ts", "execution-plan.ts", "worker.mjs", "browser-launch-options.mjs", "worker-diagnostics.mjs", "toolchain-binding.mjs", "build.mjs"],
   "exclude": ["node_modules", "dist"]
 }

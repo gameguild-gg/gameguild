@@ -1,6 +1,7 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import type { CodingAssessmentDefinition } from '@game-guild/coding/assessment-wire';
 import { codingContractFixture } from '@game-guild/coding/testing';
+import type { CodeBudgetedOperation } from '../execution-budget';
 import { parseCodingLearnerDelivery, projectCodingDefinitionForLearner } from '@game-guild/coding';
 import {
   codeWorkerEnvelopeSchema,
@@ -37,6 +38,15 @@ const receipt = { schemaVersion: 1, requestHash: 'a'.repeat(64), manifestHash: '
 const expected = { requestHash: 'a'.repeat(64), testCount: 2 };
 
 describe('existing worker protocol', () => {
+  it('separates streamed output, execution phases and actual program entry in the consumer port', () => {
+    type Observers = Parameters<CodeBudgetedOperation['execute']>;
+    expectTypeOf<Observers>().toEqualTypeOf<[
+      (chunk: Uint8Array) => void,
+      (phase: 'compile' | 'link' | 'run') => void,
+      () => void,
+    ]>();
+  });
+
   it('keeps the existing pure DTO, schema and submitted-file contracts', () => {
     expectTypeOf<CodeWorkerDefinition>().toExtend<CodingAssessmentDefinition>();
     expectTypeOf<CodeWorkerRequest['schemaVersion']>().toEqualTypeOf<1>();

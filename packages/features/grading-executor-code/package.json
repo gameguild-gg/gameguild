@@ -6,21 +6,30 @@
   "type": "module",
   "license": "UNLICENSED",
   "exports": {
-    "./contracts": "./src/contracts.ts"
+    "./contracts": "./src/contracts.ts",
+    "./browser-launch-options": "./browser-launch-options.mjs",
+    "./toolchain-binding": "./toolchain-binding.mjs"
   },
   "scripts": {
     "typecheck": "tsc --noEmit --pretty false",
+    "build": "node build.mjs",
     "test:contracts": "vitest run src/contracts.test.ts --maxWorkers=1",
     "test:boundaries": "vitest run tests/boundaries.test.ts --maxWorkers=1",
-    "test": "vitest run --maxWorkers=1"
+    "test:node": "pnpm run build && node --test --test-concurrency=1 browser-budget.test.mjs browser-launch-options.test.mjs execution-budget.test.mjs toolchain-binding.test.mjs worker-diagnostics.test.mjs tests/worker-protocol.test.mts tests/build-outputs.test.mts",
+    "test": "vitest run --maxWorkers=1 && pnpm run test:node",
+    "test:runtime:extraction": "node --test --test-concurrency=1 tests/runtime-extraction.test.mts"
   },
   "dependencies": {
     "@game-guild/coding": "workspace:^",
+    "@gameguild/emception-browser": "workspace:*",
+    "@playwright/test": "^1.64.1",
+    "emception": "workspace:*",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26",
     "typescript": "^6.0.3",
+    "vite": "^8.3.2",
     "vitest": "^5.0.5"
   }
 }
