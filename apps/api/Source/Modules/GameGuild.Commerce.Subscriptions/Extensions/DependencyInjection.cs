@@ -174,6 +174,10 @@ public static class DependencyInjection
 
         services.AddHostedService<MonthlyStatementDispatchBackgroundService>();
 
+        // Tenant scope for every endpoint addressed by a subscription id (#1298 J3).
+        services.AddOptions<Microsoft.AspNetCore.Mvc.MvcOptions>()
+            .Configure(options => options.Filters.Add<SubscriptionTenantScopeFilter>());
+
         // Monthly statement email renderer: regenerates PDF/CSV artifacts at send time (REGEN-IS-CANONICAL).
         services.AddScoped<IEmailRenderer, MonthlyStatementRenderer>();
 
