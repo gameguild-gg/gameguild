@@ -135,6 +135,47 @@ public class SubscriptionsControllerTests
     }
 
     [Fact]
+    public async Task GetSubscriptions_ShouldReturnOnlyTheCallersSubscriptions_WhenExpiringIsRequested()
+    {
+        var tenantId = Guid.NewGuid();
+        var own = CreateSubscription(tenantId);
+        var foreign = CreateSubscription(Guid.NewGuid());
+        var sender = new Mock<ISender>();
+        sender
+            .Setup(service => service.Send(
+                It.Is<GetExpiringSubscriptionsQuery>(query => query.Days == 14),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { own, foreign });
+
+        var controller = CreateController(sender.Object, CreateAuthenticatedActorContext(tenantId));
+
+        var result = (OkObjectResult)await controller.GetSubscriptions(expiring: true, expiringDays: 14);
+
+        ((IEnumerable<Subscription>)result.Value!).Should().Equal(own);
+        sender.VerifyAll();
+    }
+
+    [Fact]
+    public async Task GetSubscriptions_ShouldReturnEveryTenantsSubscriptions_WhenSystemAdminRequestsExpiring()
+    {
+        var own = CreateSubscription(Guid.NewGuid());
+        var foreign = CreateSubscription(Guid.NewGuid());
+        var sender = new Mock<ISender>();
+        sender
+            .Setup(service => service.Send(
+                It.Is<GetExpiringSubscriptionsQuery>(query => query.Days == 14),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new[] { own, foreign });
+
+        var controller = CreateController(sender.Object, CreateAuthenticatedActorContext(null, "SystemAdmin"));
+
+        var result = (OkObjectResult)await controller.GetSubscriptions(expiring: true, expiringDays: 14);
+
+        ((IEnumerable<Subscription>)result.Value!).Should().Equal(own, foreign);
+        sender.VerifyAll();
+    }
+
+    [Fact]
     public async Task CheckSubscriptionExistsById_ShouldReturnNotFound_WhenSubscriptionDoesNotExist()
     {
         var sender = new Mock<ISender>();

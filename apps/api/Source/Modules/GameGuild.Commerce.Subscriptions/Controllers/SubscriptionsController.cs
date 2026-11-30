@@ -131,7 +131,8 @@ public sealed class SubscriptionsController(ISender sender, IActorContextAccesso
         if (expiring == true)
         {
             var expiringResult = await sender.Send(new GetExpiringSubscriptionsQuery(expiringDays), ct).ConfigureAwait(false);
-            return Ok(expiringResult);
+            // #1298 J3: the query spans every tenant; the caller sees its own only.
+            return Ok(expiringResult.Where(subscription => tenantId is null || subscription.TenantId == tenantId));
         }
 
         var result = await sender.Send(new GetPagedSubscriptionsQuery(page, pageSize, status, tenantId, planId), ct).ConfigureAwait(false);
