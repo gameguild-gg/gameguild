@@ -98,13 +98,18 @@ learner app; the destructive alert shows the formatted API error otherwise
   finding **F2**, issue #1217. The pending `fix/client-broken-calls` PR replaces
   the loader with the generated `CommerceProductsPromoCampaignsModule` and adds
   the destructive-alert fallback the convention requires.
-- **Subscription** — absent. `commerce-subscriptions`'s 26 endpoints have no web
-  caller (matrix F8); the storefront explicitly filters Subscription products out
-  (`[productId]/page.tsx:37-38`); no checkout surface posts to a
-  subscriptions-create endpoint.
-- **Dunning / PastDue** — there is no `PastDue` string anywhere in `apps/web/src`
-  and no payment-retry/healing UI; the Stripe reconcile message distinguishes
-  only `Succeeded` vs pending reconciliation (`actions.ts:150-154`).
+- **Subscription** — the buyer's manage side exists since 2026-11-30 (#1298 J3, D4):
+  the billing workspace at `/workspace/economy/subscriptions` lists the caller's
+  subscriptions and shows each one's status, period, invoices, billing history and
+  usage (PR #1428), with cancel, automatic renewal, pause, resume and a payment retry
+  on its page (PR #1430). The purchase side is still absent: the storefront filters
+  Subscription products out (`[productId]/page.tsx:37-38`) and no checkout surface
+  posts to a subscriptions-create endpoint.
+- **Dunning / PastDue** — **Fixed 2026-11-30 (#1298 J3, D4)** for the buyer's view: a
+  PastDue or Suspended subscription carries a notice in words on its page, and each
+  open or overdue invoice has a retry, which charges the saved payment method again.
+  Resuming is withheld from a suspension over a payment on purpose: the server lets a
+  suspended subscription return to Active without one (#1429).
 
 ## Error states shown by the UI
 
@@ -180,11 +185,16 @@ learner app; the destructive alert shows the formatted API error otherwise
   user who receives a campaign code has nowhere to type it.
 - **No subscription purchase path at all.** The journey's "subscription create
   with promo" leg does not exist: storefront filters Subscription products
-  (`[productId]/page.tsx:37-38`), checkout only settles one-shot orders, and
-  nothing links the 26 subscription endpoints to a component.
+  (`[productId]/page.tsx:37-38`) and checkout only settles one-shot orders.
+  **Updated 2026-11-30 (#1298 J3, D4):** the manage side now calls the subscription
+  endpoints — list, detail, invoices, history, usage (PR #1428), cancel, auto-renew,
+  pause, resume (PR #1430) — so the gap is the purchase leg and upgrade or
+  downgrade, not the whole set.
 - **No dunning / PastDue healing UX.** Zero `PastDue` references in `apps/web/src`;
   a failed renewal surfaces nowhere — the user's only signal would be a
   subsequently failing checkout or an order stuck in the workspace orders list.
+  **Fixed 2026-11-30 (#1298 J3, D4):** the subscription's page names the state and
+  offers the retry (PR #1430).
 - **Course checkout hardcodes `paymentMethod: 'test_card'`**
   (`enrollment.actions.ts:326`) — the dialog presents a payment summary but no
   payment occurs; "Total due today" is display-only. Ship risk if mistaken for a

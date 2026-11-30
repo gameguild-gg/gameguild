@@ -865,9 +865,48 @@
       "dunning": {
         "title": "This subscription needs a payment",
         "pastDue": "The last charge did not go through. Settle the outstanding invoice to restore this subscription.",
-        "retryExhausted": "Several payment attempts failed, so the subscription is suspended. Update your payment method or retry the payment to resume.",
+        "retryExhausted": "Several payment attempts failed, so the subscription is suspended. Retry the payment below to resume it.",
         "refundIssued": "A refund was issued, so the subscription is suspended.",
         "suspended": "This subscription is suspended."
+      },
+      "actions": {
+        "title": "Manage this subscription",
+        "description": "Each action takes effect at once.",
+        "autoRenew": "Renew automatically",
+        "pause": "Pause subscription",
+        "pauseTitle": "Pause this subscription?",
+        "pauseBody": "Pausing suspends the subscription now: its features stop working and automatic renewal turns off, until you resume it.",
+        "pauseConfirm": "Pause",
+        "resume": "Resume subscription",
+        "cancel": "Cancel subscription",
+        "cancelTitle": "Cancel this subscription?",
+        "cancelBody": "Cancelling ends the subscription now: its features stop working at once and automatic renewal turns off. A cancelled subscription cannot be restored.",
+        "cancelConfirm": "Cancel subscription",
+        "keep": "Keep it",
+        "settleFirst": "This subscription has an outstanding invoice. Pay it before resuming.",
+        "retryTitle": "Outstanding invoices",
+        "retryHint": "A retry charges your saved payment method again, now.",
+        "retry": "Retry payment",
+        "done": "Done",
+        "notDone": "Not completed",
+        "ended": {
+          "cancelled": "This subscription is cancelled. To get the plan again, buy it again from the store.",
+          "expired": "This subscription expired. To get the plan again, buy it again from the store."
+        },
+        "outcomes": {
+          "cancelled": "Subscription cancelled. Its features have stopped.",
+          "autoRenewChanged": "Automatic renewal updated.",
+          "paused": "Subscription paused. Its features and its automatic renewal are off until you resume it.",
+          "resumed": "Subscription resumed.",
+          "paymentRetried": "Payment attempted with your saved payment method. The invoice and the subscription update in a moment.",
+          "signIn": "Sign in before changing this subscription.",
+          "notFound": "This subscription is no longer available to you. Reload the page.",
+          "notBuyer": "Only the person who bought this subscription can do that.",
+          "stateChanged": "The subscription's state changed, so this can no longer be done. Reload the page.",
+          "rateLimited": "Too many attempts. Wait a moment and try again.",
+          "failed": "The subscription could not be changed. Try again.",
+          "paymentFailed": "The payment could not be retried."
+        }
       }
     },
     "seller": {
