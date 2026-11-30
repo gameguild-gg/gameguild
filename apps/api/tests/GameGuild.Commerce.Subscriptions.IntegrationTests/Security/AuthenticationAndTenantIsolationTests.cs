@@ -328,6 +328,85 @@ public class AuthenticationAndTenantIsolationTests : IClassFixture<WebApplicatio
         content.Should().NotContain(tenant1SubscriptionId.ToString());
     }
 
+    [Theory]
+    [InlineData("GET", "/api/v1/billing/subscriptions/{0}")]
+    [InlineData("GET", "/api/v1/subscriptions/{0}/invoices")]
+    [InlineData("GET", "/api/v1/subscriptions/{0}/usage")]
+    [InlineData("GET", "/api/v1/subscriptions/{0}/billing-history")]
+    public async Task SubscriptionReads_AnotherTenantsSubscription_ReturnsNotFound(string method, string route)
+    {
+        // #1298 J3: every endpoint addressed by a subscription id is scoped to the
+        // caller's tenant, not only the by-id read.
+        var tenant1Id = Guid.NewGuid();
+        var subscriptionId = await SeedSubscriptionForTenantAsync(tenant1Id);
+        var tenant2Id = Guid.NewGuid();
+        await EnsureTenantMembershipAsync(tenant2Id);
+
+        using var request = new HttpRequestMessage(new HttpMethod(method), string.Format(route, subscriptionId));
+        var response = await CreateAuthenticatedClientWithTenant(tenant2Id).SendAsync(request);
+
+        response.StatusCode.Should().Be(HttpStatusCode.NotFound);
+    }
+
+    [Theory]
+    [InlineData("/api/v1/billing/subscriptions/{0}")]
+    [InlineData("/api/v1/subscriptions/{0}/invoices")]
+    [InlineData("/api/v1/subscriptions/{0}/usage")]
+    [InlineData("/api/v1/subscriptions/{0}/billing-history")]
+    public async Task SubscriptionReads_OwnSubscription_AreAnswered(string route)
+    {
+        var tenant1Id = Guid.NewGuid();
+        var subscriptionId = await SeedSubscriptionForTenantAsync(tenant1Id);
+
+        var response = await CreateAuthenticatedClientWithTenant(tenant1Id).GetStringAsync(string.Format(route, subscriptionId));
+
+        response.Should().NotBeNullOrWhiteSpace();
+    }
+
+    [Fact]
+    public async Task CancelSubscription_AnotherTenantsSubscription_ReturnsNotFound_AndLeavesItAlone()
+    {
+        var tenant1Id = Guid.NewGuid();
+        var subscriptionId = await SeedSubscriptionForTenantAsync(tenant1Id);
+        var tenant2Id = Guid.NewGuid();
+        await EnsureTenantMembershipAsync(tenant2Id);
+
+        var refused = await CreateAuthenticatedClientWithTenant(tenant2Id)
+            .PostAsJsonAsync($"/api/v1/subscriptions/{subscriptionId}:cancel", new { Reason = "UserRequested" });
+
+        refused.StatusCode.Should().Be(HttpStatusCode.NotFound);
+        (await ReadSubscriptionStatusAsync(subscriptionId)).Should().NotBe(SubscriptionStatus.Cancelled);
+
+        var cancelled = await CreateAuthenticatedClientWithTenant(tenant1Id)
+            .PostAsJsonAsync($"/api/v1/subscriptions/{subscriptionId}:cancel", new { Reason = "UserRequested" });
+
+        cancelled.StatusCode.Should().Be(HttpStatusCode.NoContent);
+        (await ReadSubscriptionStatusAsync(subscriptionId)).Should().Be(SubscriptionStatus.Cancelled);
+    }
+
+    [Fact]
+    public async Task GetExpiringSubscriptions_ReturnsOnlyTheCallersTenantsSubscriptions()
+    {
+        var tenant1Id = Guid.NewGuid();
+        var tenant1SubscriptionId = await SeedExpiringSubscriptionForTenantAsync(tenant1Id);
+        var tenant2Id = Guid.NewGuid();
+        await SeedExpiringSubscriptionForTenantAsync(tenant2Id);
+        await EnsureTenantMembershipAsync(tenant2Id);
+
+        var content = await CreateAuthenticatedClientWithTenant(tenant2Id).GetStringAsync("/api/v1/subscriptions?expiring=true");
+
+        content.Should().Contain(tenant2Id.ToString());
+        content.Should().NotContain(tenant1SubscriptionId.ToString());
+    }
+
+    private async Task<SubscriptionStatus> ReadSubscriptionStatusAsync(Guid subscriptionId)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        var subscription = await dbContext.Set<Subscription>().AsNoTracking().SingleAsync(item => item.Id == subscriptionId);
+        return subscription.Status;
+    }
+
     #endregion
 
     #region E.2 Tests: Webhook Signature Validation
@@ -417,6 +496,34 @@ public class AuthenticationAndTenantIsolationTests : IClassFixture<WebApplicatio
             amount: new Money(29.99m, "USD"),
             startDate: DateTime.UtcNow
         );
+
+        dbContext.Set<Subscription>().Add(subscription);
+        await dbContext.SaveChangesAsync();
+
+        return subscription.Id;
+    }
+
+    private async Task<Guid> SeedExpiringSubscriptionForTenantAsync(Guid tenantId)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+
+        await EnsureTenantMembershipAsync(dbContext, tenantId);
+
+        var planId = await SeedSubscriptionPlanAsync(dbContext);
+
+        var subscription = new Subscription(
+            tenantId: tenantId,
+            planId: planId,
+            createdByUserId: Guid.NewGuid(),
+            billingCycle: BillingCycle.Monthly,
+            amount: new Money(29.99m, "USD"),
+            startDate: DateTime.UtcNow
+        );
+        // An active subscription ending inside the window: the lifecycle would set both,
+        // and this fixture does not drive it.
+        typeof(Subscription).GetProperty(nameof(Subscription.Status))!.SetValue(subscription, SubscriptionStatus.Active);
+        typeof(Subscription).GetProperty(nameof(Subscription.EndDate))!.SetValue(subscription, DateTime.UtcNow.AddDays(3));
 
         dbContext.Set<Subscription>().Add(subscription);
         await dbContext.SaveChangesAsync();
