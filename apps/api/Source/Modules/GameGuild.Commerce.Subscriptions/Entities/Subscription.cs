@@ -306,7 +306,11 @@ public class Subscription : StatefulEntity<SubscriptionStatus>, ISubscription
     {
         get
         {
-            if (string.IsNullOrWhiteSpace(Metadata)) return null;
+            if (string.IsNullOrWhiteSpace(Metadata))
+            {
+                return null;
+            }
+
             try
             {
                 using JsonDocument document = JsonDocument.Parse(Metadata);
@@ -893,7 +897,10 @@ public class Subscription : StatefulEntity<SubscriptionStatus>, ISubscription
     /// <exception cref="SubscriptionCancelledException">The subscription is cancelled, which is terminal (issue #1429).</exception>
     public void SetAutoRenew(bool autoRenew)
     {
-        if (Status == SubscriptionStatus.Cancelled) throw new SubscriptionCancelledException(Id);
+        if (Status == SubscriptionStatus.Cancelled)
+        {
+            throw new SubscriptionCancelledException(Id);
+        }
 
         AutoRenew = autoRenew;
     }

@@ -1,6 +1,5 @@
 using FluentAssertions;
 using GameGuild.Commerce.Payments;
-
 using Xunit;
 
 namespace GameGuild.Commerce.Subscriptions.UnitTests.Commands;
@@ -10,27 +9,46 @@ namespace GameGuild.Commerce.Subscriptions.UnitTests.Commands;
 /// </summary>
 public class SubscriptionLifecycleGuardTests
 {
-    [Fact]
-    public void EnsureNotOverdue_ShouldRefuseAnOverdueSubscription_AndNameIt()
+    [Theory]
+    [InlineData("any reason")]
+    [InlineData(null)]
+    public void EnsureCanBeSuspended_ShouldRefuseAnOverdueSubscription_AndNameIt(string? reason)
     {
         var subscription = CreateActiveSubscription();
         subscription.RecordPaymentFailure("card declined", DateTime.UtcNow);
 
-        var act = () => SubscriptionLifecycleGuard.EnsureNotOverdue(subscription);
+        var act = () => SubscriptionLifecycleGuard.EnsureCanBeSuspended(subscription, reason);
 
         act.Should().Throw<SubscriptionPaymentOverdueException>()
             .Which.SubscriptionId.Should().Be(subscription.Id);
     }
 
     [Theory]
-    [InlineData(true)]
-    [InlineData(false)]
-    public void EnsureNotOverdue_ShouldLetAnActiveOrSuspendedSubscriptionThrough(bool suspended)
+    [InlineData(PaymentDunningReasons.RetryExhausted)]
+    [InlineData(PaymentDunningReasons.RefundIssued)]
+    public void EnsureCanBeSuspended_ShouldRefuseThePaymentRecoverysOwnReasons(string reason)
     {
+        // A buyer who recorded one would be read back as suspended over a payment, and refused a resume.
         var subscription = CreateActiveSubscription();
-        if (suspended) subscription.Suspend("policy hold");
 
-        var act = () => SubscriptionLifecycleGuard.EnsureNotOverdue(subscription);
+        var act = () => SubscriptionLifecycleGuard.EnsureCanBeSuspended(subscription, reason);
+
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("*reserved*")
+            .And.ParamName.Should().Be("reason");
+        subscription.Status.Should().Be(SubscriptionStatus.Active);
+    }
+
+    [Theory]
+    [InlineData("going on vacation")]
+    [InlineData("Payment failed")]
+    [InlineData(null)]
+    public void EnsureCanBeSuspended_ShouldLetAnyOtherReasonThrough(string? reason)
+    {
+        // Only the recovery's exact well-known reasons are reserved: free text that resembles them is not.
+        var subscription = CreateActiveSubscription();
+
+        var act = () => SubscriptionLifecycleGuard.EnsureCanBeSuspended(subscription, reason);
 
         act.Should().NotThrow();
     }
@@ -73,11 +91,22 @@ public class SubscriptionLifecycleGuardTests
         act.Should().Throw<SubscriptionPaymentOverdueException>();
     }
 
+    [Fact]
+    public void EnsureResumable_ShouldRefuseACancelledSubscription_ByItsOwnRule_AndNameIt()
+    {
+        var subscription = CreateActiveSubscription();
+        subscription.Cancel(CancellationReason.UserRequested);
+
+        var act = () => SubscriptionLifecycleGuard.EnsureResumable(subscription);
+
+        act.Should().Throw<SubscriptionCancelledException>()
+            .Which.SubscriptionId.Should().Be(subscription.Id);
+    }
+
     [Theory]
     [InlineData(SubscriptionStatus.PendingActivation)]
     [InlineData(SubscriptionStatus.Active)]
     [InlineData(SubscriptionStatus.Trialing)]
-    [InlineData(SubscriptionStatus.Cancelled)]
     [InlineData(SubscriptionStatus.Expired)]
     public void EnsureResumable_ShouldRefuseAStateThatWasNeverSuspended(SubscriptionStatus status)
     {

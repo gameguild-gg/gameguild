@@ -108,6 +108,24 @@ public class SuspendSubscriptionCommandHandlerTests
     }
 
     [Fact]
+    public async Task Handle_ShouldRefuseThePaymentRecoverysOwnReasons_AndSaveNothing()
+    {
+        // Arrange: only the payment recovery lifecycle records its well-known reasons (issue #1429).
+        var subscriptionId = Guid.NewGuid();
+        var command = new SuspendSubscriptionCommand(subscriptionId, GameGuild.Commerce.Payments.PaymentDunningReasons.RetryExhausted);
+        _mockRepository
+            .Setup(r => r.GetByIdAsync(subscriptionId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(CreateActiveSubscription(subscriptionId));
+
+        // Act
+        Func<Task> act = async () => await _handler.Handle(command, CancellationToken.None);
+
+        // Assert
+        await act.Should().ThrowAsync<ArgumentException>();
+        _mockRepository.Verify(r => r.UpdateAsync(It.IsAny<Subscription>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public async Task Handle_ShouldRaiseDomainEvent_WhenSuspended()
     {
         // Arrange

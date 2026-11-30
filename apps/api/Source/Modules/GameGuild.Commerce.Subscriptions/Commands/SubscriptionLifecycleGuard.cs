@@ -4,18 +4,28 @@ namespace GameGuild.Commerce.Subscriptions;
 ///     What the buyer-facing lifecycle actions accept, beyond what the state machine allows
 ///     (issue #1429). A suspension over a payment is lifted only by a successful recovery
 ///     payment (<see cref="GameGuild.Commerce.Payments.IPaymentDunningLifecycleService"/>), so
-///     resume and reactivate refuse it. And an overdue subscription that could be suspended
+///     resume and reactivate refuse it; and an overdue subscription that could be suspended
 ///     would then resume as Active with nothing paid, so pause and suspend refuse it, and so
 ///     do resume and reactivate. The recovery path itself does not come through here.
 /// </summary>
 internal static class SubscriptionLifecycleGuard
 {
-    /// <summary>For pause and suspend: an overdue subscription recovers only by paying.</summary>
-    internal static void EnsureNotOverdue(Subscription subscription)
+    /// <summary>
+    ///     For pause and suspend. An overdue subscription recovers only by paying. And the
+    ///     payment recovery's reasons are its own: a buyer who recorded one would be read
+    ///     back as suspended over a payment, and refused a resume.
+    /// </summary>
+    internal static void EnsureCanBeSuspended(Subscription subscription, string? reason)
     {
         if (subscription.Status == SubscriptionStatus.PastDue)
         {
             throw new SubscriptionPaymentOverdueException(subscription.Id);
+        }
+
+        if (reason is GameGuild.Commerce.Payments.PaymentDunningReasons.RetryExhausted
+            or GameGuild.Commerce.Payments.PaymentDunningReasons.RefundIssued)
+        {
+            throw new ArgumentException("The reason is reserved for the payment recovery lifecycle.", nameof(reason));
         }
     }
 
@@ -25,7 +35,11 @@ internal static class SubscriptionLifecycleGuard
     /// </summary>
     internal static void EnsureResumable(Subscription subscription)
     {
-        EnsureNotOverdue(subscription);
+        if (subscription.Status == SubscriptionStatus.PastDue)
+        {
+            throw new SubscriptionPaymentOverdueException(subscription.Id);
+        }
+
         if (subscription.Status == SubscriptionStatus.Suspended)
         {
             if (IsSuspendedForPayment(subscription))
@@ -36,7 +50,12 @@ internal static class SubscriptionLifecycleGuard
             return;
         }
 
-        // Every other state is refused here rather than left to Reactivate(): the state machine
+        if (subscription.Status == SubscriptionStatus.Cancelled)
+        {
+            throw new SubscriptionCancelledException(subscription.Id);
+        }
+
+        // Anything else is refused here rather than left to Reactivate(): the state machine
         // would let a trialing or a pending subscription through, and neither was ever suspended.
         throw new InvalidStateTransitionException(nameof(Subscription), subscription.Status.ToString(), nameof(SubscriptionStatus.Active));
     }

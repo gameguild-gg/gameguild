@@ -116,7 +116,7 @@ public sealed class SubscriptionLifecycleController(ISender sender) : BaseApiCon
     /// <returns>No content on success</returns>
     [HttpPost("v{version:apiVersion}/subscriptions/{subscriptionId:guid}:suspend")]
     [EndpointSummary("Suspend subscription")]
-    [EndpointDescription("Suspends a subscription: its features stop and automatic renewal turns off until it is resumed. An overdue subscription is refused (422); it recovers only when its invoice is settled.")]
+    [EndpointDescription("Suspends a subscription: its features stop and automatic renewal turns off until it is resumed. An overdue subscription is refused (422); it recovers only when its invoice is settled. The payment recovery's own reasons are refused (400): only it records them.")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
@@ -137,7 +137,7 @@ public sealed class SubscriptionLifecycleController(ISender sender) : BaseApiCon
     /// <returns>No content on success</returns>
     [HttpPost("v{version:apiVersion}/subscriptions/{subscriptionId:guid}:pause")]
     [EndpointSummary("Pause subscription")]
-    [EndpointDescription("Pauses a subscription by suspending it: its features stop and automatic renewal turns off until it is resumed. The end date is not acted on. An overdue subscription is refused (422); it recovers only when its invoice is settled.")]
+    [EndpointDescription("Pauses a subscription by suspending it: its features stop and automatic renewal turns off until it is resumed. A pause has no end date, so one is refused (400) rather than ignored. An overdue subscription is refused (422); it recovers only when its invoice is settled. The payment recovery's own reasons are refused (400): only it records them.")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]

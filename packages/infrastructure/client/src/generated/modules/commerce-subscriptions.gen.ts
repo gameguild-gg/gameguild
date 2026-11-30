@@ -324,7 +324,7 @@ export class CommerceSubscriptionsModule {
   /**
    * Pause subscription
    *
-   * Pauses a subscription by suspending it: its features stop and automatic renewal turns off until it is resumed. The end date is not acted on. An overdue subscription is refused (422); it recovers only when its invoice is settled.
+   * Pauses a subscription by suspending it: its features stop and automatic renewal turns off until it is resumed. A pause has no end date, so one is refused (400) rather than ignored. An overdue subscription is refused (422); it recovers only when its invoice is settled. The payment recovery's own reasons are refused (400): only it records them.
    */
   async postSubscriptionsPause(
     subscriptionId: string,
@@ -423,7 +423,7 @@ export class CommerceSubscriptionsModule {
   /**
    * Suspend subscription
    *
-   * Suspends a subscription: its features stop and automatic renewal turns off until it is resumed. An overdue subscription is refused (422); it recovers only when its invoice is settled.
+   * Suspends a subscription: its features stop and automatic renewal turns off until it is resumed. An overdue subscription is refused (422); it recovers only when its invoice is settled. The payment recovery's own reasons are refused (400): only it records them.
    */
   async postSubscriptionsSuspend(
     subscriptionId: string,
