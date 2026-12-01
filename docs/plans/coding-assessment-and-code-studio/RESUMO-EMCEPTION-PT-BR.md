@@ -12,7 +12,10 @@ transformar sua IDE em um produto exclusivo de grading.
 A diretriz atual, registrada em CS-ADR-054, permite melhorias genéricas no SDK
 e ajustes necessários em `ui-emception`, preservando seus consumidores. O
 Emception deve funcionar sem depender da GameGuild. O inventário e os contratos
-da separação já foram implementados; o worker executável ainda será movido.
+da separação e o pacote executável já foram implementados; os consumidores
+próprios usam o pacote e a prova real pelo backend passou. A retirada dos fontes
+antigos foi validada com os 12 controles nativos e nova prova pelo backend;
+os reparos genéricos do SDK continuam pendentes.
 
 Comparação: ancestral comum `e0567d4224` com a referência local
 `origin/develop`, sem atribuir a nós funcionalidades herdadas.
@@ -21,14 +24,14 @@ Comparação: ancestral comum `e0567d4224` com a referência local
 
 | Área | Alteração e motivo |
 | --- | --- |
-| Executor de grading em `tools/emception/grading` | Consome ambiente, arquivo inicial, toolchain e limites congelados; valida caminhos e encerra execuções que ultrapassam limites. Falha de infraestrutura não vira aprovação ou nota zero inventada. |
+| Executor de grading, agora em `packages/features/grading-executor-code` | Consome ambiente, arquivo inicial, toolchain e limites congelados; valida caminhos e encerra execuções que ultrapassam limites. Falha de infraestrutura não vira aprovação ou nota zero inventada. A pasta antiga continha essa integração do produto, não o SDK independente. |
 | Resultado da execução no SDK | O campo opcional `phase` distingue compilação, linkedição e execução. Corrigimos o resultado de falha do linker e impedimos que o motor público aprove uma compilação malsucedida por coincidir com saída esperada vazia. |
 | Notificação de etapas no SDK | O callback opcional `onPhase` permite separar a preparação, limitada a 120 segundos por compilação/execução, do tempo do programa. Permanecem os tetos de 30 segundos de programa e 2.000.000 bytes de saída combinada. |
 | Início efetivo do programa no SDK | O callback opcional `onProgramStart` avisa após preparar o WASM, antes dos construtores/entrada. A validação local já o utiliza; sua adoção/paridade nos demais consumidores continua pendente. |
 | Saída do canvas | Separamos `stdout` e `stderr`, preservando consumidores que usam um único callback. |
 | Encerramento do canvas SDL | A chamada de encerramento nativo e a liberação mesmo diante de erro removeram 26 dos 29 listeners acumulados por ciclo. **Os três restantes continuam sendo uma falha aberta.** |
 | Testes e build do executor | Acrescentamos testes das extensões e compatibilidade. Identidades históricas são verificadas contra seus próprios artefatos, não contra a versão atual; o build inclui os novos testes. |
-| Primeira etapa da separação | Os tipos técnicos puros passaram a `coding/assessment-wire`; a UI preserva seus exports. O pacote privado `grading-executor-code` já contém contratos e testes do protocolo. O worker atual e o SDK ainda não foram movidos ou corrigidos nesta etapa. |
+| Separação da integração | Os tipos técnicos puros passaram a `coding/assessment-wire`; a UI preserva seus exports. O pacote privado `grading-executor-code` contém worker, mapper, build, contratos e testes. Nossos launchers e CI usam o pacote. Locks arquivados e bundles históricos são preservados. Esta extração não corrige, por si, a entrada e os demais problemas abertos no SDK. |
 
 Não alteramos o código da interface da IDE, os presets de compilação, os flags
 dos compiladores nem os binários das toolchains. Não adicionamos linguagens.

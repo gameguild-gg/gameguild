@@ -50,7 +50,13 @@ E2E success or discard existing required UX work.
 Essa baseline e evidencia historica, nao valor permanente. O executor deve
 atualiza-la antes de iniciar implementacao.
 
-## Gates
+## Historical gate snapshot
+
+This table belongs to the baseline above, not the current part-03 status.
+The active ledger records later UX03/04 work, the paused UX05-A3 obligation
+and the independence checkpoint. Authentication and full-build failures below
+have subsequent passing evidence; they are preserved here as earlier results,
+not current blockers. Part 04 still requires its own entry revalidation.
 
 | Etapa | Estado | Evidencia ou bloqueio |
 | --- | --- | --- |

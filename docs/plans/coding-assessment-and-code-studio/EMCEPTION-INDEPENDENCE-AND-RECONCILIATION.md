@@ -1,11 +1,11 @@
 # Emception independence and integration reconciliation
 
-Status: in progress; CODE-EMC-00 delivered, EMC01-A qualified with all 12 frozen
-native controls passing. EMC01-B has migrated the owned consumers/CI; its
-qualification is incomplete because G-EMC-API has an unchanged external
-Authentication failure. EMC01-C removal has not started. The complete
-checkpoint remains mandatory before resuming UX05-A3; current evidence is in
-the shared implementation state.
+Status: in progress; CODE-EMC-00 and CODE-EMC-01 passed. EMC01-A/B/C qualify the
+packaged worker, actual C# backend invocation and retirement of old product
+sources, preserving all 12 native controls and historical artifact identities.
+The former Authentication failure was corrected separately in `bfdb5c5115`.
+Next: EMC02-A stdin contract/repair. CODE-EMC-02/03 remain mandatory before
+resuming UX05-A3; exact evidence is in the shared implementation state.
 Decision: CS-ADR-054, 2026-11-30, in the shared
 [decision record](./03-coding-surface/DECISIONS.md).
 

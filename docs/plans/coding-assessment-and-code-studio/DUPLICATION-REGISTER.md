@@ -85,14 +85,15 @@ worker's build choice now consists only of a public SDK preset and fixed output,
 not a copied UI sample/workspace. Pure DTOs and native composition use public
 coding subpaths. No generic compiler/test engine was copied.
 
-Worker/support/tests/locks are temporarily copied alongside the old source
-until EMC01-B qualification and EMC01-C removal. This is staging, not a second
-maintained execution engine or a compatibility shim. EMC01-A now passes all 12
-frozen native controls after CS-ADR-055; initial failures stay in the ledger.
-Owned launcher/helper and CI paths use the new package under EMC01-B; consumer
-checks pass, but its qualification retains the external Authentication failure
-in G-EMC-API. No old runtime bytes were relabeled and no old source/artifact
-has yet been removed. EMC01-C is not authorized by these partial results.
+Worker/support/tests/locks were initially staged alongside the old source,
+not maintained as a second execution engine or compatibility shim. EMC01-A
+passes all 12 frozen controls after CS-ADR-055; initial failures stay in the
+ledger. EMC01-B qualifies owned launcher/helper/CI paths and actual backend
+execution after the separate Authentication correction. EMC01-C now retires
+the 16 old product sources/copies and the baseline selector; fresh native
+qualification passes all 12 cases, and the backend probe passes 3/3 again.
+Archived lock hashes and historical runtime
+bytes are preserved, not relabeled or replaced with the current worker.
 
 ## Limite da duplicacao de UI
 
@@ -168,9 +169,17 @@ target pelo path real, registrar o commit exato de origem e descrever o delta.
 | `DUP-PL-012` | `diverged` | testes sob `ui-emception/src/assessment` e `src/components` | `packages/features/coding-surface/src/*.test.ts*` | privacy, modos, storage e boundary | testes originais permanecem; destino valida o contrato canonico |
 | `DUP-PL-013` | `diverged` | mocks sob `ui-emception/src/__mocks__` | mock local em `coding-surface.test.tsx` | fronteira publica do IDE | mock minimo do entrypoint publico, sem copiar internals |
 | `DUP-PL-014` | `diverged` | preserved assessment wire types/preset mapping; baseline `6d90892224` | web `execution-configuration.ts`, Courses coding execution DTO/validator and authorized grading `browser.ts` | explicit frozen environment, limits, entry and toolchain mapping | web uses the coding parser; independent C# and worker guards mirror the wire rules. Worker path normalization deliberately mirrors `coding/src/paths.ts`, reusing its own budget/frozen-binding constants (CS-ADR-032). CS-ADR-036 narrowly permits only the pure function composer, not other feature implementation imports. Negative/import-boundary tests protect this duplication; no IDE/UI/public-runtime extraction |
-| `DUP-PL-015` | `diverged` | current-identity metadata checks in `tools/emception/grading/toolchain-binding.mjs`; baseline `4a212cd7ff` | `coding-surface/src/runtime-session.ts` and `runtime-capabilities.ts` | manifest release/ABI/lock/receipt preflight before lazy boot; configured frozen identity check for local operation eligibility | reuses the public manifest parser and coding constants; eligibility does not claim manifest/receipt verification; no import of the worker artifact, preserved UI or private runtime; mismatch/legacy negatives; preparation, not official execution (CS-ADR-033/035) |
+| `DUP-PL-015` | `diverged` | current-identity metadata checks in the historical `tools/emception/grading/toolchain-binding.mjs`; baseline `4a212cd7ff`, now owned by `grading-executor-code/toolchain-binding.mjs` | `coding-surface/src/runtime-session.ts` and `runtime-capabilities.ts` | manifest release/ABI/lock/receipt preflight before lazy boot; configured frozen identity check for local operation eligibility | reuses the public manifest parser and coding constants; eligibility does not claim manifest/receipt verification; no import of the worker artifact, preserved UI or private runtime; mismatch/legacy negatives; preparation, not official execution (CS-ADR-033/035) |
 | `DUP-PL-016` | `diverged` | public `emception/testing` scalar harness/type mapping and report grammar at baseline `c733a556c3` | `coding/src/native-function-support.ts`, surface `execution-plan.ts`, official grading `browser.ts` | native scalar ABI declarations, C call/report template and small canonical-to-public-harness type maps | CS-ADR-036 explicitly approves owned composition: C++ reuses the unchanged public generator; C emits its existing console grammar through the unchanged engine/parser. Pure shared source composition prevents preview/official template drift; the separate typed transport maps preserve dependency direction. Runtime parity, private-scope/cleanup negatives and native literal validation are required. No compound encoding, copied compiler, SDK/IDE/UI refactor or upstream synchronization |
 | `DUP-PL-017` | `diverged` | grading preparation-budget policy at baseline `b07338ce46`; existing surface visible-output bound | `coding-surface/src/graphics-session.ts` | 120-second infrastructure preparation and 100,000-character diagnostic retention | local graphics owns its timers/channels and frozen student limit, not official grades or the worker's watchdog. Reuses the existing lazy runtime and public canvas compiler/lifecycle; no copied compiler, harness, event system or UI. The calibration source is synthetic and not copied from Emception UI. CS-ADR-038; listener cleanup remains EMC-GAP-003 |
+
+EMC01 extracts the official worker mapping to
+`grading-executor-code/execution-plan.ts` using public coding/SDK exports. The
+retained UI's assessment mapping remains UI-owned and unchanged; it is not
+the executor's dependency. This intentional transport-mapping duplication is
+covered by `DUP-PL-014/016` and separate package/UI tests. Removing the old
+product worker directory does not remove or redesign `emception-ui`, the
+independent SDK/testing engine, or its other consumers.
 
 ## Composicoes web afetadas
 

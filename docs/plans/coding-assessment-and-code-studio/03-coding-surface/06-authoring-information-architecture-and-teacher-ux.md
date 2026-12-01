@@ -10,8 +10,10 @@ Status: in progress; `CODE-UX-01` closed on 2026-11-21. The 3.6.1a interactive p
 and its automated audit are implemented. The user approved the prototype
 design and initial scalar-only function scope on 2026-11-20. The baseline
 documentation/contract audit passed. UX02-A contracts and UX02-B persistence
-preparation are implemented/tested in scope; their broader G-API gate remains
-open for its external Authentication failure and official-runtime fidelity.
+preparation are implemented/tested in scope. Their earlier external
+Authentication failure was corrected separately in `bfdb5c5115`, with strict
+full-solution and required security tests passing. Remaining official-runtime
+fidelity and whole-phase acceptance still depend on the active checkpoint.
 UX02-C/WB-B configuration/wire/backend/client, historical-worker checks and
 the strict full-solution build pass after the develop merge. Configurable
 exercise RAM is explicitly deferred by user approval (CS-ADR-029), not enforced.

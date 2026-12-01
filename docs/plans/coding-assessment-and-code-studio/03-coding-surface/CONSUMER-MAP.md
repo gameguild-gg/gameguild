@@ -17,23 +17,26 @@ CS-ADR-054 (2026-11-30) authorizes the
 the official worker, reconcile `ui-emception` contracts/imports and preserve its
 behavior. EMC00-B extracts pure UI DTOs to public `coding/assessment-wire` and
 preserves the UI's existing type exports; 27 UI tests and strict UI compilation
-pass. The executable worker and its consumers still await EMC01 migration.
+pass. EMC01-A/B package the worker and migrate its owned consumers; the real
+backend-to-package proof passes. EMC01-C retires old sources; all 12 fresh native
+controls and the repeated backend proof pass. Exact evidence is in the shared state.
 Finding a path does not justify replacing an unrelated UI. Confirm ownership,
 destination and regression evidence for each consumer.
 
-## Pending executor extraction
+## Executor extraction ownership
 
 | Consumer | Current dependency | Target / required proof |
 | --- | --- | --- |
-| Backend CodeAdapter process boundary | configured `tools/emception/grading/worker.mjs` and owned runtime bundle | packaged executor paths; same bounded launch and verified receipt contract |
-| Worker browser entry | UI-internal assessment mapping/types and direct coding source imports | public pure coding contracts and SDK/testing exports; no UI dependency |
-| `coding-cycle-toolchain-support`, learner proof and runtime harnesses | relative imports of worker bindings/browser launch helpers | declared executor test-support exports with no server bundle in production learner imports |
-| PR Verify worker build and artifact packaging | `tools/emception/grading/build.mjs` | new package build and independently classified SDK changes |
-| Existing `ui-emception` assessment consumers | public pure coding DTOs re-exported by UI; mapping still UI-owned | type cut completed in EMC00-B; runtime mapping/worker cut remains EMC01 |
+| Backend CodeAdapter process boundary | deployment-owned `grading-executor-code/dist/node/worker.mjs` and private runtime | bounded launcher/receipt tests plus actual C# correct/wrong/missing-asset controls pass; full application cycle remains later |
+| Worker browser entry | package-owned mapping and public pure coding/SDK/testing exports | no UI dependency; strict boundaries/build and native qualification |
+| `coding-cycle-toolchain-support`, learner proof and runtime harnesses | declared public package helper exports | 19 consumer controls pass, with no executor import in production browser/UI sources |
+| PR Verify worker build and artifact packaging | package build, migration and native checks | independently classified SDK changes and exact-source producer controls retained |
+| Existing `ui-emception` assessment consumers | public pure coding DTOs re-exported by UI; mapping still UI-owned | type cut completed; 27 retained UI tests pass in B; no UI source removal or redesign |
 
-EMC00 inventories additional deployment/indirect consumers. EMC01 updates this
-table only after executable migration and checks; no historical runtime is
-deleted or rebound to the current worker as a shortcut.
+EMC00 inventories additional deployment/indirect consumers. These owned paths
+are migrated; deployment-owned installations must configure their own package
+paths explicitly. No historical runtime is deleted or rebound as a shortcut.
+The later retained-scope SDK repairs and full application/human gates remain.
 
 ## Current grading consumers
 

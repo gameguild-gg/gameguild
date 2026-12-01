@@ -1,6 +1,8 @@
 # SDK and consumer reconciliation
 
-Status: planned. Gate: `CODE-EMC-02`. Requires `CODE-EMC-01`.
+Status: ready for EMC02-A contract/RED; implementation not started.
+Gate: `CODE-EMC-02`. Requires `CODE-EMC-01`, now qualified with actual backend
+invocation, removal/migration checks and all 12 unchanged native controls.
 Inherit the [checkpoint invariants](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md).
 Use the shared [findings register](../05-emception-stabilization/FINDINGS.md)
 for dispositions; this is an execution sequence, not another backlog.

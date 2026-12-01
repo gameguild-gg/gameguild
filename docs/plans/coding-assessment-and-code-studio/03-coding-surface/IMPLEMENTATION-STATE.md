@@ -21,11 +21,15 @@ retain historical evidence and do not authorize restarting earlier work.
   strict package protocol/boundary contracts are implemented and tested.
   EMC01-A executable worker extraction is qualified after the authorized
   program-start accounting repair, not UX05 resumption. Contracts, mapping,
-  worker, package build and all 12 frozen native controls pass. CODE-EMC-01 is
-  not passed: EMC01-B is in progress; EMC01-C has not started. The owned
+  worker, package build and all 12 frozen native controls pass.
+  CODE-EMC-01 passed. EMC01-B is qualified; EMC01-C retirement and closing
+  qualification are complete. The owned
   launcher/helpers and CI now select the owned package. Consumer/unit/type
-  checks pass, but G-EMC-API has an unchanged external Authentication failure;
-  consumer acceptance is not complete. No old source/artifact has been removed.
+  checks pass. Authentication's former external failure was corrected separately
+  in `bfdb5c5115`; its qualification evidence is recorded below. The real
+  backend-to-package execution proof now passes all three required controls.
+  The 16 superseded product source files are removed; copied archived locks
+  and historical runtime bundles are preserved.
 - EMC00 completed edit scope: pure public coding wire types, the new private executor
   contract package/tests, necessary UI type re-exports/dependency, lock importer
   and existing state/ADR/inventory records. No executable worker, SDK, API,
@@ -62,17 +66,16 @@ retain historical evidence and do not authorize restarting earlier work.
   investigate generic batch/interactive stdin and host requirements in EMC02-A.
   SDK permission does not certify stdin, remove browser constraints or authorize
   a blanket COI change for quiz/video.
-- Next exact action: EMC01-B qualification remains open on the external
-  Authentication gate. The selected API architecture/security tests pass;
-  hand off the Authentication reproducer to its owner and repeat that gate
-  after its resolution, without claiming whole-suite or application acceptance;
-  do not patch auth, change timezone to make the gate green or remove the old
-  source in EMC01-C before consumer acceptance. EMC01-A passes all 12 native
-  controls under CS-ADR-055, using the existing public `onProgramStart` rather
-  than charging WASM preparation to the program. SDK/IDE source, the 5-second
-  fixture limit, 120-second preparation guard and frozen expectations are
-  unchanged. Preserve the initial failed runs. Remaining EMC02 SDK/consumer
-  repairs and CODE-EMC-03 still block UX05 resumption.
+- Next exact action: EMC02-A, characterize the public batch/interactive stdin
+  contracts and host requirements, then record independent byte/EOF/error/
+  cancellation RED before a minimal generic SDK repair. Begin with the retained
+  `CS-RUNTIME-STDIN-TRANSPORT` / `CS-HOST-AUTHORING-STDIN-COI` reproducer, not a
+  speculative route or broad COI header change. CODE-EMC-01 is the ownership
+  extraction gate, not whole-application acceptance or SDK repair. Preserve
+  archived artifacts and prior failures. The five-second fixture allowance,
+  120-second preparation guard, existing public program-start callback and
+  frozen expectations are unchanged. Remaining EMC02 repairs and CODE-EMC-03
+  still block UX05 resumption and its original eight A3 cases.
 - Baseline gate: unchanged eight helper/worker files pass 162 tests, zero
   failures/skips/todos. Sandboxed subprocess capture first fails EPERM; the
   unchanged command passes with local subprocess access. No native/API/host
@@ -335,6 +338,131 @@ retain historical evidence and do not authorize restarting earlier work.
   `cf734e3138`; CI/classification/provenance controls as `3946270c12`.
   Documentation records qualification limits separately. No push, old-source
   removal, source-release publication or next-phase implementation was performed.
+
+### EMC01-B qualification continuation
+
+- Entry: clean `feature/coding-grading` at `bfdb5c5115`; the user deferred the
+  isolated Authentication MR and requested continuation of this plan. No merge,
+  push, release or unrelated service shutdown is part of this continuation.
+- Superseding Authentication evidence: the authorized UTC parsing correction
+  reproduces nine failures before the fix in Sao Paulo and passes all 21
+  email-code cases afterwards in Sao Paulo, UTC and Tokyo. The complete normal-
+  environment Authentication suite passes 4763/4763, Authorization 2815/2815,
+  selected non-database API architecture/security 459/459. Full solution strict
+  build passes with zero warnings/errors. Those results belong to the preceding
+  focused correction, not a new coding application/browser run.
+- Atomic specification: `test:runtime:api` builds a test-only C# console probe
+  against the real CodeAdapter and uses the compiled package/private runtime.
+  Its contract accepts a frozen request on stdin and deployment-owned paths on
+  argv, returning only technical pass flags and the backend receipt hash.
+  Required cases are `EMC-API-STDIO-CORRECT`, `EMC-API-STDIO-WRONG`, and
+  `EMC-API-MISSING-ASSETS`. Preserve the extraction fixtures' expected values;
+  no production C#, schema, route, credential or academic-policy edit is needed.
+- Allowed edits: package test probe/runner/scripts and shared checkpoint docs;
+  later EMC01-C adds migration tests before source removal. No native execution
+  gate is inferred from contracts or the previously accepted direct-Node proof.
+  Evidence follows terminal execution, with heavy groups serial and CPU/OS
+  headroom preserved.
+- Contract gate: executor strict TypeScript exits 0 before implementation. The
+  first probe restore fails NU1902 because the external test project lacks the
+  API's shared ASP.NET Core framework. Import its existing central dependency
+  file and declare that same framework, matching the repository's offline-tool
+  pattern; restore then succeeds without the obsolete Cbor package. No version
+  pin, audit rule or production API project is changed. Initial strict C# build
+  passes with zero warnings/errors, then all three behavioral tests fail against
+  the deliberately unimplemented probe. Bootstrap failures are not the RED.
+- Minimum implementation: deserialize using public API contracts, invoke the
+  actual `CodeGradingWorker`, and emit only its technical receipt. The StdIO
+  fixtures add the API-required explicit `ExerciseType` discriminator; sources,
+  input/output expectations and extraction fixtures are unchanged. No fallback
+  deserializer or duplicate launcher is introduced.
+- Runtime gate: `taskset -c 0-3 pnpm --filter
+  @game-guild/grading-executor-code test:runtime:api` exits 0, three passed,
+  zero skipped/todo, 113.73 seconds after an 8.90-second strict incremental
+  build (zero warnings/errors). Correct/wrong receipts match the frozen flags;
+  an absent private runtime fails without output/receipt. This is actual backend
+  process integration, not a database, persona or full application cycle.
+- Closing B checks: strict executor typecheck exits 0; `test:consumers` passes
+  19/19; exact new-runner ESLint with `--no-inline-config --max-warnings=0`
+  exits 0. Earlier B adjacent/CI gates remain as recorded above, supplemented
+  by the separately qualified Authentication fix. EMC01-B is qualified.
+
+### EMC01-C retirement and closing qualification
+
+- Contract: the new package is the sole executable owner. No current launcher,
+  helper, workflow or runtime proof resolves the old grading source/output.
+  Keep actual historical runtime bytes in place and copied archived locks at
+  their captured SHA-256 identities; remove no migration or frozen submission.
+- Independent migration oracle: old source directory absent, current production
+  consumers and extraction runner free of retired paths/baseline switches,
+  archived lock hashes unchanged. Deliberate legacy-path fixtures must fail the
+  auditor; current package paths must pass. Compile tests and record RED before
+  deleting any source. Required case IDs start `EMC-MIGRATION-`.
+- Allowed implementation: retire the 16 superseded grading source/test/build/
+  lock-copy files, remove the temporary baseline switch, activate the migration
+  check in owned CI, and update current ownership/docs. Generic SDK/runtime/IDE
+  source and canonical toolchain artifacts remain unchanged in this slice.
+- RED: strict TypeScript passes before edits; `test:migration` exits 1 with
+  26/28 passing. The two failures are the still-present source directory and
+  native runner's old baseline selector. Four deliberate legacy-path fixtures
+  validate the auditor, including Windows spelling. The strengthened CI oracle
+  separately fails 1/15 because the migration command is absent. A preceding
+  sandbox subprocess-capture failure is not counted as that RED.
+- Implementation: remove only the inventoried 16 sources/copy files; remove
+  their now-empty directories with `rmdir`, not recursive artifact cleanup.
+  Native extraction always selects `dist/node/worker.mjs` and `dist/runtime`.
+  The workflow requires migration in addition to its existing package,
+  consumers and native commands. Negative tests may retain retired spellings;
+  historical documents/failed reports keep their original evidence.
+- Initial GREEN: `test:migration` passes 28/28, zero skips/todos; strengthened
+  CI artifact-policy tests pass 15/15. Package `test` passes 59 Vitest and 164
+  Node cases after a fresh strict build, zero skips/todos. SDK package
+  typechecks, public type tests and builds all exit 0, without changing source
+  or publishing an IDE/toolchain release. Current native results follow below.
+- SDK suite detail: scripts 199/199, core 276/276, browser 68/69 with one
+  existing opt-in `facade.smoke.test.mjs` not executed (`EMCEPTION_SMOKE` is not
+  enabled), webcomponent 7/7 and IDE 26/26, zero failures. Xterm's existing test
+  command is a build, not an additional counted test suite. Preserve npm's
+  existing unknown-pnpm-env warnings as advisory output. Do not count the
+  opt-in smoke as a pass or infer standalone/interactive acceptance from these
+  Node results; the original EMC03 obligations remain distinct.
+- Final native GREEN after removal and public SDK rebuild: `taskset -c 0-3
+  pnpm --filter @game-guild/grading-executor-code test:runtime:extraction`
+  exits 0, all 12 frozen IDs pass, zero skips/todos, 454.66 seconds. Candidate
+  report: `packages/features/grading-executor-code/test-results/extraction/
+  package-RuQEdB/report.json` (one path). The independent report audit confirms
+  exact case order/outcomes, request/manifest integrity, zero signals and clean
+  owned child/browser teardown for every case, without forced cleanup.
+- Actual backend proof repeated after retirement: `test:runtime:api` exits 0,
+  all three required IDs pass, zero skips/todos, 93.03 seconds; its preceding
+  strict build takes 6.72 seconds with zero warnings/errors. This closes the
+  path cutover, not academic score/review/release or authenticated host A3.
+- Preserved identities: emitted Node worker and browser hashes remain
+  `07517f3f1c1d4f8a7de52acfa0a5af256bc3132b29766206c5db41fce95f57ed`
+  and `9ed0132270dece171657ef00b23b9c9e1b0fc7a58083ad042950945ddedb7ecf`.
+  Both CDN manifests retain `f4b9f7944f4def6678cafa7895bb0f766255683e60b0abcd306196a01a581dd8`.
+  The retained historical grading bundle still hashes to
+  `82c863ef812bf933d0b13aa7c8b5aa48556ed1b5c0949d1c71d1ae5e907c93d9`;
+  both moved lock hashes match the inventory. No fallback, historical identity
+  rebinding, SDK/IDE/UI source or canonical recipe edit is introduced.
+- Closing contracts/consumer gates: coding and grading-adapter-code typechecks
+  each exit 0; retained `emception-ui` strict compilation exits 0 and serial
+  Jest passes 27/27 in seven suites. Final migration rerun passes 28/28. Exact
+  changed-source ESLint command exits 0 with `--no-inline-config --max-warnings=0`
+  over `tests/{runtime-api.test.mts,migration.test.mts,runtime-extraction.test.mts}`
+  in the executor and `scripts/ci/tests/emception-web-artifacts.test.mjs`.
+  No lint rule, type constraint or test expectation was relaxed.
+- Final G-EMC-CI: the four registered Node suites (classification, required gate,
+  web artifacts and producer policy) pass 120/120; acquisition/provenance Python
+  suite passes 37/37. Intentional duplicate-ZIP negative warnings stay visible.
+  No remote CI run, PR, merge, deployment or package publication was triggered.
+- Documentation: structured audit passes 67 documents, 317 local links, nine
+  anchors, four atomic tables/11 rows and all 26 finding dispositions. Its first
+  replay catches a temporary checker still expecting the old B handoff; require
+  the expected current stage explicitly and validate C/02 handoff instead,
+  preserving link/finding/authority checks and original phase evidence.
+  `git diff --check` passes. CODE-EMC-01 is qualified; no canonical capability
+  promotion or claim that the earlier A3/C3 failures are fixed follows.
 
 ## Previous continuation: UX05-A3 host failure diagnosis - 2026-11-25
 
