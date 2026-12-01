@@ -156,7 +156,8 @@ export const createCodingProgramSession: CodingProgramSessionFactory = options =
           ...runOptions, signal: run.abort.signal,
           stdout: bytes => output(run, 'stdout', bytes),
           stderr: bytes => output(run, 'stderr', bytes),
-          stdin: run.phase === 'execution' ? () => readByte(run) : undefined,
+          stdin: run.phase !== 'execution' ? undefined
+            : run.input.kind === 'batch' ? Uint8Array.from(run.bytes) : () => readByte(run),
         });
       },
     };
