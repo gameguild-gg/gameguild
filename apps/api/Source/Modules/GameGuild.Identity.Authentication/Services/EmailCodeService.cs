@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -50,7 +51,11 @@ public class EmailCodeService(
         var throttleKey = ThrottleKeyPrefix + emailDigest;
 
         var lastIssuedRaw = await cache.GetStringAsync(throttleKey).ConfigureAwait(false);
-        if (DateTime.TryParse(lastIssuedRaw, out var lastIssued) &&
+        if (DateTime.TryParse(
+                lastIssuedRaw,
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
+                out var lastIssued) &&
             SystemClock.UtcNow - lastIssued < ResendThrottleWindow)
         {
             logger.LogWarning(
