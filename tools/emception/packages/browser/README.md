@@ -40,6 +40,20 @@ When `manifestUrl` is omitted, the Browser loads the matching version of
 `@gameguild/emception-toolchain` from its pinned jsDelivr URL. To self-host,
 copy that package's `cdn/` directory and pass the resulting manifest URL.
 
+Metadata-only tooling can import the public manifest entry in Node or a
+browser without loading worker bootstrap code or raw runtime assets:
+
+```ts
+import { parseManifest } from '@gameguild/emception-browser/manifest';
+
+const manifest = parseManifest(metadata, {
+  expectedRuntimeAbi: 'emception-browser-v1',
+});
+```
+
+This entry preserves the same schema and ABI validation used by the browser
+runtime. The existing package-root exports remain available.
+
 ## Standalone native execution
 
 The native WASI path resolves only declared, supported WASI/environment imports.
