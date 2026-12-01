@@ -4,9 +4,10 @@ Status: in progress; CODE-EMC-00 and CODE-EMC-01 passed. EMC01-A/B/C qualify the
 packaged worker, actual C# backend invocation and retirement of old product
 sources, preserving all 12 native controls and historical artifact identities.
 The former Authentication failure was corrected separately in `bfdb5c5115`.
-EMC02-A input repair is qualified by strict and real-browser/native/consumer
-gates, including the public IDE terminal transport. Next: EMC02-B execution
-errors and timing parity; no full IDE or original host A3 acceptance is inferred.
+EMC02-A input and EMC02-B execution/error/budget repairs are qualified by strict,
+real-browser/native/consumer and actual backend gates, including public IDE
+terminal transport. Next: EMC02-C cleanup and input ownership. No full IDE or
+original host A3 acceptance is inferred.
 CODE-EMC-02/03 remain mandatory before
 resuming UX05-A3; exact evidence is in the shared implementation state.
 Decision: CS-ADR-054, 2026-11-30, in the shared

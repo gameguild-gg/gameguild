@@ -1712,6 +1712,39 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   plain/isolated contexts, including public xterm/Enter, with clean disposal.
   Preserve the initial binary failure/report and exact commands in the ledger.
 
+## `CS-ADR-058`. Reject fabricated native execution and account actual entry
+
+- Date: 2026-12-01. Status: EMC02-B qualified; not CODE-EMC-02 or UX05 completion.
+- Context: unknown native imports returned zero, missing entry succeeded and
+  constructor traps/exits were swallowed. The owned text consumer charged the
+  early run phase as student execution; preview accepted invalid phase order
+  and could turn a runtime timeout into a numeric diagnostic.
+- Decision: resolve declared generic imports only, validate executable entry
+  before acknowledging it and preserve constructor traps/real exits. Retain
+  legitimate environment/WASI semantics with independent controls; never
+  restore an arbitrary zero-return fallback to make native programs pass.
+  Preparation stays bounded at 120 seconds, with the unchanged exercise timer
+  starting at the public native acknowledgement, not artifact preparation.
+  Owned consumers reject inconsistent/missing observations explicitly.
+- Boundary: generic SDK implementation and owned consumers in their respective
+  packages, using existing public types. No grading schema/policy, auth, IDE
+  UI, compiler/preset, historical identity or host header changes. Tool failures
+  still return nonzero results; transport failures keep their error channel.
+- Auditor correction: an unavailable runtime capability discovered after native
+  start must reject through the existing SDK feature-error/runError channel,
+  not become exit 1 and a zero-grade receipt. Strengthen the timezone oracle
+  and add an actual official no-receipt control before that minimum correction.
+  Preserve real abort/trap/exit ToolResults; no new wire schema is required.
+- Evidence: contract/type checks precede independent tiny-WASM RED (13/20),
+  program-clock RED (4/37) and preview-state RED (6/24). Focused GREEN results
+  and the first actual C++ streams failure are preserved in the shared state.
+  Stronger unavailability controls first reproduce an improper official/backend
+  receipt, then the existing feature-error channel removes that false result.
+  Final 37 focused, 29 SDK-browser observations, 15 official native, four actual
+  backend, six actual local-port and complete SDK/consumer/type/lint/CI gates
+  pass. Failures are retained; no frozen oracle/deadline or identity is relaxed.
+  See [EXECUTION-CONTRACT.md](../emception-independence/EXECUTION-CONTRACT.md).
+
 ## Modelo para novas decisoes
 
 ```text

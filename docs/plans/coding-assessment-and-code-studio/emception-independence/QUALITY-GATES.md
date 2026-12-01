@@ -30,7 +30,8 @@ EMC00-B delivers the private contract package and its `typecheck`,
 build, fresh-build Node protocol/artifact checks and `test:runtime:extraction`.
 Its 12-control native gate passes after CS-ADR-055; exact evidence is in the
 shared state, not inferred from the commands below. EMC01-C now supplies
-`test:migration`; complete repair-runtime scripts remain later deliverables.
+`test:migration`; EMC02-B supplies `test:runtime` with its three new refusal
+controls plus those 12. EMC02-C/D must add their applicable repair controls.
 Missing commands cannot satisfy their gates.
 `test:contracts` validates request/receipt/identity fixtures;
 `test:boundaries` checks target dependencies/re-exports and negative fixtures;
@@ -98,6 +99,27 @@ Enter normalization, not a claim of all standalone IDE UI acceptance (EMC03).
 Real WASI unit controls separately preserve default/terminal CR-to-LF and
 explicit raw CR semantics. Preserve failed binary/no-SAB reports in the ledger.
 
+EMC02-B retains those 20 observations and adds nine separate execution
+observations to the same public-SDK browser proof, without compiling a second
+parallel stack. `pnpm --filter @gameguild/emception-browser test:execution:browser`
+runs that complete proof: `EMC-EXEC-NATIVE-{C-MISSING,CPP-MISSING,CPP-STREAMS,
+CTOR-EXIT,CTOR-TRAP,ABORT,TIMEZONE,COMPILE,LINK}`. Assert exact phase/start order, real exits,
+output and worker cleanup. The tiny-WASM contract group is:
+
+```bash
+node --test --test-concurrency=1 tools/emception/packages/browser/tests/execution.test.mjs tools/emception/packages/browser/tests/program-start.test.mjs tools/emception/packages/browser/tests/stdin-wasi.test.mjs
+```
+
+The owned `test:runtime` command now runs `EMC-EXEC-OFFICIAL-C`,
+`EMC-EXEC-OFFICIAL-CPP` and `EMC-EXEC-OFFICIAL-TIMEZONE`, followed by all 12 frozen extraction controls. The
+requested function exists but calls an unresolved symbol, including a frozen
+case expecting zero. Both negatives require the exact sanitized execution
+failure and no receipt, not a boolean wrong-answer estimate. The timezone
+control also proves this after a valid native acknowledgement: SDK capability
+failure cannot become a completed student result. Shared test-only
+process/hash/cleanup assertions stay identical to the extraction gate. Future
+EMC02-C/D controls must be added before claiming the full checkpoint passed.
+
 The owned text-port regression keeps its six original controls. Its harness
 waits for the existing bounded preparation phase before starting the original
 20-second prompt/input deadline. Run the typed helper contract and its six
@@ -113,6 +135,24 @@ The isolated JS contract check uses the existing web Node declarations and
 library-check setting, without changing tsconfig. Keep the original output,
 EOF, cancellation, failure and worker-disposal assertions. The first 20-second
 failure while still building remains evidence, not a silently retried pass.
+
+The exact EMC02-B changed-file strict lint selection is:
+
+```bash
+pnpm exec eslint --no-inline-config --max-warnings=0 \
+  tools/emception/packages/browser/src/tool-runner.ts \
+  tools/emception/packages/browser/tests/execution.test.mjs \
+  tools/emception/packages/browser/runtime-tests/stdin.test.mjs \
+  packages/features/coding-surface/src/program-session.ts \
+  packages/features/coding-surface/src/program-session.test.ts \
+  packages/features/coding-surface/src/local-execution.ts \
+  packages/features/coding-surface/src/preview-runner.test.ts \
+  packages/features/coding-surface/src/practice-runner.test.ts \
+  packages/features/grading-executor-code/tests/native-probe.mts \
+  packages/features/grading-executor-code/tests/runtime-extraction.test.mts \
+  packages/features/grading-executor-code/tests/runtime-execution.test.mts \
+  packages/features/grading-executor-code/tests/runtime-api.test.mts
+```
 
 The existing browser `facade.smoke.test.mjs` is opt-in through
 `EMCEPTION_SMOKE=1` and is not executed by the normal Node suite. Record that
@@ -172,8 +212,10 @@ pnpm --filter @game-guild/grading-executor-code test:runtime:api
 
 This B-stage integration proof compiles a test-only C# console consumer of the
 existing `CodeGradingWorker`, then invokes the actual packaged Node/browser
-worker. Required IDs are `EMC-API-STDIO-CORRECT`, `EMC-API-STDIO-WRONG` and
-`EMC-API-MISSING-ASSETS`. The two positive transport cases retain the frozen
+worker. Required IDs are `EMC-API-STDIO-CORRECT`, `EMC-API-STDIO-WRONG`,
+`EMC-API-MISSING-ASSETS` and EMC02-B's `EMC-API-CAPABILITY-UNAVAILABLE`.
+The last case requires backend refusal rather than an invented student grade
+after native entry. The two positive transport cases retain the frozen
 extraction fixtures' pass flags. The missing-installation case must fail without
 a receipt. No database, HTTP listener, authentication or full application cycle
 is involved; this proves the process integration, not learner acceptance.

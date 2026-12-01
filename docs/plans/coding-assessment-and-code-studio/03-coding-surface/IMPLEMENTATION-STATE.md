@@ -1,6 +1,6 @@
 # Coding surface implementation state
 
-Last updated: 2026-11-30.
+Last updated: 2026-12-01.
 
 Only the first active continuation is current. Later continuation sections
 retain historical evidence and do not authorize restarting earlier work.
@@ -30,10 +30,11 @@ retain historical evidence and do not authorize restarting earlier work.
   backend-to-package execution proof now passes all three required controls.
   The 16 superseded product source files are removed; copied archived locks
   and historical runtime bundles are preserved.
-- EMC02-A passed. Finite/interactive SDK input and the owned batch consumer are
+- EMC02-A passed. EMC02-B passed. Finite/interactive SDK input, native execution
+  semantics and owned local/official budget consumers are
   qualified by strict contracts, independent RED/GREEN, real-browser/terminal,
   complete SDK/consumer and unchanged native/backend regressions. CODE-EMC-02
-  stays open for B/C/D; CODE-EMC-03 and original A3 remain required.
+  stays open for C/D; CODE-EMC-03 and original A3 remain required.
 - EMC00 completed edit scope: pure public coding wire types, the new private executor
   contract package/tests, necessary UI type re-exports/dependency, lock importer
   and existing state/ADR/inventory records. No executable worker, SDK, API,
@@ -66,18 +67,193 @@ retain historical evidence and do not authorize restarting earlier work.
 - Resume point: UX05-A3 remains nonpassing, zero required cases completed in
   its last run. Its eight cases, UX05-B/C, UX06 and part-04 official/human gates
   remain required. CS-ADR-050 remains the specific nonpassing C3 exception.
-- Routing: earlier Code-only isolation proposal is an unselected option;
-  investigate generic batch/interactive stdin and host requirements in EMC02-A.
-  SDK permission does not certify stdin, remove browser constraints or authorize
-  a blanket COI change for quiz/video.
-- Next exact action: EMC02-B, characterize valid versus undefined native imports
-  and the remaining compile/link/run/start/error contract before independent
-  RED and minimal generic repair. Reconcile local/official preparation/program
-  accounting, including the text program-session's remaining run-phase timer.
-  Do not confuse the harness wait repair below with a runtime timer fix.
-  Keep the five-second frozen fixture allowance, bounded 120-second preparation,
-  public onProgramStart, output caps and all 12 extraction oracles. B/C/D and
-  CODE-EMC-03 still block UX05 resumption and its original eight A3 cases.
+- Routing: finite input repair required no new host route/headers. Interactive
+  transport still declares isolation explicitly; the earlier Code-only route
+  remains an unselected option. No blanket quiz/video COI change is authorized.
+- Next exact action: EMC02-C, reproduce the unchanged five-cycle canvas
+  listener/pixel/input/worker/RSS oracle, then characterize actual repeated
+  native run/cancel/context switches and shell-to-program stdin ownership before
+  the minimum generic repair. Use canonical SDK/recipe provenance, not generated
+  bundle edits or unrelated-listener removal. Preserve all 12 extraction oracles,
+  unchanged program/output limits and bounded preparation. C/D and CODE-EMC-03
+  still block UX05 resumption and its original eight A3 cases.
+
+### EMC02-B closing qualification - 2026-12-01
+
+- B1/B2/B3 passed after Builder implementation and adversarial self-audit, not
+  independent human review. Contract and rationale are in
+  [EXECUTION-CONTRACT.md](../emception-independence/EXECUTION-CONTRACT.md) and
+  CS-ADR-058. The chronological evidence below retains every initial failure,
+  the stronger capability-error oracle and the pre-correction grade receipts.
+- Generic boundary: only declared native imports resolve. Missing entry and
+  unsupported imports cannot fabricate success; constructor traps/exits stop
+  correctly. Known C/WASI exits and valid C++ streams retain their results.
+  Unsupported exceptions/timezone reject through the existing SDK error channel,
+  including after entry, rather than producing a numeric student result.
+- Owned clocks start at actual native entry, not the early run phase. Preparation
+  stays bounded at 120 seconds; exercise allowances are unchanged. Preserve
+  pending input at the transition, reject missing/duplicate/expired evidence,
+  and check aggregate UTF-8 capture/streams without double counting per channel.
+- Required focused group: 37/37 actual tiny-WASM/start/raw-input controls, no
+  skips. Final public SDK native/browser proof: 29/29 observations (20 original
+  input/terminal, nine execution), 159.52 seconds, zero page errors/owned workers.
+  Report: `tools/emception/packages/browser/test-results/stdin/browser-BYYa1C/report.json`.
+  This is not every IDE workflow or the original authenticated host A3.
+- Serial final closing batch: all 25 exact commands exit 0, four CPU cores on
+  the 12-core host, no forced heap/RAM ceiling, OS tuning or unrelated cleanup.
+  Complete SDK types/tsd/tests/build pass: scripts 199, core 280, browser 114 plus
+  the unchanged one opt-in smoke skip, webcomponent seven and IDE 26. Xterm's
+  existing test script builds; no invented test count. Required native cases
+  all run. The optional facade smoke is explicitly not executed.
+- Executor: strict build/types, contracts 34, boundaries 16, complete 59 Vitest /
+  164 Node and migration/consumer 28 pass. `test:runtime` passes 15/15 in 375.74
+  seconds: three explicit no-receipt failures plus all 12 frozen requests with
+  exact outcomes/hashes. No owned child requires forced cleanup. Reports under
+  `packages/features/grading-executor-code`: `test-results/execution/package-BaQtJb/report.json`
+  and `test-results/extraction/package-fQ5uve/report.json`.
+- Actual backend gate passes 4/4 in 86.18 seconds, including unavailable
+  capability after native entry. Current C# probe/dependency build: 5.14 seconds,
+  zero warnings/errors. This is the real existing launcher, not an HTTP/API,
+  DB/auth or full solution/application acceptance claim.
+- Final actual local port passes all six original controls with unchanged
+  stdout/stderr, real exits, input/EOF, cancellation, compile failure, program
+  timeout and worker teardown. Zero page errors or workers remain. Report:
+  `apps/web/test-results/coding-surface-refoundation/runtime/program-syxQVE/report.json`.
+- Consumers: coding 147, adapter 16, surface 438 across 32 files, retained UI 27
+  across seven suites and exact 12-file G-WEB 227 pass. Coding/adapter/executor/
+  surface/UI/web strict types pass. Exact strict lint command is recorded in
+  the checkpoint gates; no inline config/suppression or compiler relaxation.
+  Existing JSDOM canvas and Next engine advisories remain visible.
+- CI policy: four Node suites 120/120 and Python acquisition 37/37 pass.
+  Existing ineffective dynamic-import warnings stay EMC02-D; no bundler downgrade
+  or suppression. Artifact identity checks retain canonical CDN/archived hashes.
+  No preset/compiler/recipe, IDE UI, production API/schema/migration/auth,
+  host route/header, dev launcher, package release, push or MR changes.
+- Closing structured audit verifies the exact frozen request/manifest hashes,
+  three genuine no-receipt failures, ordered 29 SDK observations and six clean
+  local cases. Documentation audit exits 0: 69 documents, 323 local links,
+  nine anchors, five atomic tables/14 complete rows and all 26 finding
+  dispositions; no failures. `git diff --check` exits 0. No dotnet/csc process
+  remains from the probes. Historical CDN/bundle/archived-lock hashes are intact.
+- Implementation commits: SDK `2cd2d66620`, local consumers `6b4455939e`,
+  native/backend proofs `0e9abee993`, from clean `8c0b452c2f`. Documentation is
+  committed separately at the user's request. CODE-EMC-02 C/D, CODE-EMC-03,
+  original A3, the specific offline C3 exception and part-04 official/human gates
+  remain open. Do not treat this bounded runtime qualification as those gates.
+
+### EMC02-B chronological contract and failure evidence
+
+- Baseline: clean `8c0b452c2f`, aligned with the local origin tracking ref.
+  No fetch/merge/push or application/database reset is requested. Original A3
+  and all later gates remain pending.
+- Earlier active slice: B3/Auditor closing. These historical pending statements
+  are superseded only by the closing qualification above. See
+  [EXECUTION-CONTRACT.md](../emception-independence/EXECUTION-CONTRACT.md)
+  for the B1/B2/B3 order, acceptance and allowed dependency direction.
+- Allowed files: generic browser ToolRunner and its own tests/public contract
+  assertions; owned surface program/preview consumers and tests in B2; existing
+  browser/packaged-worker proof harnesses and scripts in B3; these records.
+  Extend that set only for a demonstrated dependency. No API/schema/migration,
+  authentication, host route/header, IDE layout, preset/compiler or dev-launcher
+  changes are planned.
+- Diagnosis: `runWasi` installs arbitrary zero-return unknown imports, treats
+  absent entry as exit zero and swallows constructor traps/exits. Real prior
+  C++ reports also import legitimate `env.emscripten_resize_heap`; preserve its
+  existing failure-to-grow return, not a generic unknown-import fallback.
+  The text program session still starts its student clock on `onPhase('run')`.
+  Preserve the previous harness-only wait repair and its failed report.
+- The sequence validates strict contract exports, independently reproduces B1
+  with actual tiny WASM, then closes B2 consumer guards and B3 native proofs.
+  Closing gates remain explicit below, not inferred from written source.
+- Contract checks: complete SDK strict types and core tsd exit 0 before B1
+  behavior changes; unchanged surface strict types exit 0 before B2 tests.
+  Sandboxed pnpm/captured Node tests initially refuse access/capture; the same
+  commands run with authorized local tool/cache access. These refusals are
+  not behavioral RED or runtime evidence.
+- B1 RED/GREEN: all 20 tiny WASM fixtures validate before executing. Initial
+  13 failures include fabricated unknown imports, absent entry, swallowed
+  constructor trap/exit; seven existing legitimate-import/exit controls pass.
+  After the resolver/entry-only repair, all 29 execution/start/raw-stdin tests
+  pass. Exact touched-file strict lint exits 0. No preset or toolchain changes.
+- B2 independent RED: 33/37 program-session cases pass; four new controls
+  reproduce early run-phase expiry, missing/duplicate acknowledgement and an
+  expired preparation misclassified as execution timeout. Minimum consumer
+  repair now uses the existing public native observer; qualification pending.
+- B2 program group now passes 37/37 with the full unchanged exercise allowance
+  starting at actual entry. Preview's independent phase/terminal/timeout group
+  first fails 6/24; strict contracts remain valid. Minimum owned guard repair
+  and accurate compile/link/run mock sequences pass all 97 focused program,
+  preview and practice cases. Required full gates/native qualification follow.
+- B3 allowed test-only dependency expansion: share the existing native worker
+  harness in `grading-executor-code/tests/native-probe.mts` so both the unchanged
+  12 frozen requests and new unresolved-import negatives retain identical
+  receipt/hash/process ownership assertions. Do not duplicate or relax them.
+  Extend the existing independent SDK input/browser proof with separate actual
+  execution observations; all original 20 input observations remain required.
+- B3 first native browser run fails explicitly at the legitimate C++ streams
+  control after both compiled unresolved-import negatives pass. Preserve
+  `tools/emception/packages/browser/test-results/stdin/browser-0Ybh36/report.json`.
+  No start acknowledgement is observed. Capture the actual native diagnostic
+  before selecting a repair; do not restore an arbitrary zero-return fallback,
+  replace the streams control or claim original A2/A3 completion from this run.
+- Follow-up diagnosis preserves `browser-QcnR1B` (`env.__cxa_throw`) and
+  `browser-fYghjB` (`env._abort_js`, full descriptors include `_tzset_js`). Read
+  the pinned Emscripten core/time sources from the existing Brotli tar without
+  changing an artifact. Explicit used/unused tiny-WASM controls first fail
+  2/2 and 4/4, then all 35 focused execution/start/input controls pass.
+  Native abort terminates; exceptions/timezone stay explicitly unavailable on
+  invocation. No fake zero implementation, blanket import allowlist or full
+  exception/timezone capability is claimed.
+- B2 audit: tool timeout flags independently fail 2/39 before repair, then the
+  complete surface suite passes 432/432. A subsequent independent prefetch
+  control fails 1/40: actual start cleared an already waiting stdin reader.
+  Preserve the waiting state at the start transition; rerun full/native gates.
+- Compiled constructor qualification next identifies legitimate `env.exit`;
+  preserve `browser-FsH4YR`. Independent main/constructor controls first fail
+  2/5. Route this declared alias to the existing exact process-exit operation.
+  The final tiny-WASM/start/raw-input group passes 37/37, without required skips.
+  The prefetch repair passes all 100 focused surface cases.
+- First complete independent SDK browser proof exits 0 in 191.95 seconds: all 20 original
+  input/terminal observations plus all nine execution observations, clean owned
+  workers and zero page errors. Report:
+  `tools/emception/packages/browser/test-results/stdin/browser-MQymQP/report.json`.
+  Valid C++ streams produce exact `8\n`; constructor exit/trap, abort,
+  unavailable timezone, compile/link and both unresolved imports retain their
+  exact native oracles. Earlier failures are not replaced or relabeled.
+- Complete SDK `typecheck:packages`, `test:types:packages`, `test:packages`
+  and `build:packages` each exit 0. The existing optional browser facade smoke
+  remains the one unexecuted opt-in, not a required native observation. Public
+  package builds do not publish a standalone IDE/toolchain release.
+- Fresh private executor `test` exits 0 (59 Vitest, 164 Node, strict current
+  SDK/build). `test:runtime` exits 0, 14/14, 382.88 seconds: both actual C/C++
+  unresolved-function-body controls produce the exact sanitized failure and
+  no receipt; all 12 frozen requests retain their original hashes/outcomes.
+  No owned process needs forced cleanup. Reports: `test-results/execution/
+  package-MB7yVO/report.json` and `test-results/extraction/package-cKUobv/report.json`
+  under `packages/features/grading-executor-code` (each is one path).
+- Final Auditor identifies that unavailable capabilities after entry must be
+  SDK errors, not program exit 1. This strengthens the initial timezone oracle;
+  do not use the preceding 29-observation/14-case passes as final B closure.
+  Before repair, two of six tiny-WASM used/unused controls fail the stronger
+  rejection contract. Actual official timezone RED fails 1/1 in 35.47 seconds:
+  `test-results/execution/package-XzBSf2/report.json` records an improper grade
+  receipt instead of execution unavailability. Preserve it. Propagate the
+  existing RuntimeFeatureUnavailableError through the existing runError channel,
+  without changing wire types, while real abort/traps/exits remain ToolResults.
+  The final gate now requires three no-receipt controls plus all 12 frozen cases.
+- The real C# launcher independently reproduces the same wrong receipt before
+  the package rebuild: `EMC-API-CAPABILITY-UNAVAILABLE` fails 1/1 in 23.33 seconds
+  (exit 0 instead of refusal). Its new final oracle requires exit 1, empty
+  stdout and the existing sanitized probe failure, without production API edits.
+- Captured-output Audit independently fails 3/44 then 4/45 before minimum repair.
+  Count missing capture bytes per channel/invocation without duplicating streams;
+  aggregate across compile/link/run. All 105 focused consumer cases pass.
+  The actual six-case port passes twice (`program-PAX01a`, then final consumer
+  `program-xUss7C`, both below the existing web runtime evidence root), no page
+  errors or remaining workers. Repeat with the final SDK capability repair.
+- Initial actual backend gate passes 3/3 in 79.29 seconds; its current C# probe
+  and dependencies build warning-clean in 3m13.81s. Repeat native/backend closing
+  checks after the above SDK correction. No production API code is edited.
 
 ### EMC02-A early contract and RED/GREEN evidence
 
