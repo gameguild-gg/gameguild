@@ -14,6 +14,7 @@
  * Each tool is compiled as a standalone Emscripten module (MODULARIZE + EXPORT_ES6).
  */
 
+import { RuntimeFeatureUnavailableError } from 'emception';
 import { SUBPROCESS_SHIM } from './emscripten/subprocess-shim.js';
 import { loadModuleFactory } from './loader/wasm-module.js';
 import { mountVFSFS, type VFSFSRuntime } from './vfs/emscripten-vfsfs.js';
@@ -2822,9 +2823,8 @@ sys.excepthook = _hook
    *
    * When emcc compiles to a .wasm output, it produces a standalone binary that
    * uses WASI (WebAssembly System Interface) imports for I/O.  This method
-   * provides fd_write (stdout/stderr), proc_exit, and stubs for the remaining
-   * WASI snapshot_preview1 imports so that simple programs (printf, return 0)
-   * can execute directly in the browser without Node.js.
+   * provides the declared WASI functions and supported environment imports.
+   * Unknown imports fail instead of fabricating successful function returns.
    */
   private async runWasi(argv: string[], options: RunOptions = {}): Promise<ToolResult> {
     const tTotal = performance.now();
@@ -3067,6 +3067,14 @@ sys.excepthook = _hook
       sock_send: () => 63,
       sock_shutdown: () => 63,
     };
+    const environmentImports: Record<string, WasiImportFn> = {
+      exit: proc_exit,
+      // Emscripten expects 0 when this runtime refuses heap growth.
+      emscripten_resize_heap: () => 0,
+      __cxa_throw: () => { throw new RuntimeFeatureUnavailableError('C++ exceptions are unavailable in the standalone WASI runtime'); },
+      _abort_js: () => { throw new WebAssembly.RuntimeError('Native code called abort()'); },
+      _tzset_js: () => { throw new RuntimeFeatureUnavailableError('Timezone initialization is unavailable in the standalone WASI runtime'); },
+    };
 
     // 3. Compile and instantiate
 
@@ -3122,34 +3130,26 @@ sys.excepthook = _hook
       const importObject: Record<string, Record<string, WebAssembly.ImportValue>> = {};
 
       for (const imp of importDescs) {
-        if (!importObject[imp.module]) {
-          importObject[imp.module] = {};
-        }
-        if (imp.module === 'wasi_snapshot_preview1' || imp.module === 'wasi_unstable') {
-          const fn: WasiImportFn =
-            wasiImports[imp.name] ??
-            (() => {
-              console.warn(`${LOG_PREFIX}   WASI stub called: ${imp.module}.${imp.name}`);
-              return 0;
-            });
-          importObject[imp.module][imp.name] = fn;
-        } else if (imp.kind === 'memory') {
+        let value: WebAssembly.ImportValue;
+        if (imp.kind === 'function' && (imp.module === 'wasi_snapshot_preview1' || imp.module === 'wasi_unstable')
+          && Object.hasOwn(wasiImports, imp.name)) {
+          value = wasiImports[imp.name];
+        } else if (imp.module === 'env' && imp.kind === 'function' && Object.hasOwn(environmentImports, imp.name)) {
+          value = environmentImports[imp.name];
+        } else if (imp.module === 'env' && imp.kind === 'memory' && imp.name === 'memory') {
           const mem = new WebAssembly.Memory({ initial: 256, maximum: 16384 });
-          importObject[imp.module][imp.name] = mem;
+          value = mem;
           memory = mem;
-        } else if (imp.kind === 'table') {
-          importObject[imp.module][imp.name] = new WebAssembly.Table({
+        } else if (imp.module === 'env' && imp.kind === 'table' && imp.name === '__indirect_function_table') {
+          value = new WebAssembly.Table({
             initial: 0,
             element: 'anyfunc',
           });
         } else {
-          // Stub unknown import (Emscripten env functions, etc.)
-          importObject[imp.module][imp.name] = () => {
-            // Only warn once per import to avoid log spam
-            console.warn(`${LOG_PREFIX}   Unknown import stub: ${imp.module}.${imp.name}`);
-            return 0;
-          };
+          throw new Error(`Unsupported WASI import: ${imp.module}.${imp.name} (${imp.kind})`);
         }
+        importObject[imp.module] ??= {};
+        importObject[imp.module][imp.name] = value;
       }
 
       console.log(`${LOG_PREFIX}   Instantiating WASM...`);
@@ -3167,21 +3167,21 @@ sys.excepthook = _hook
       console.log(`${LOG_PREFIX}   WASM exports: [${exportNames.join(', ')}]`);
 
       // 4. Call _start (WASI entry point) or main
-      const startFn = instance.exports._start as (() => unknown) | undefined;
-      const mainFn = instance.exports.main as ((argc: number, argv: number) => number) | undefined;
-      const initFn = instance.exports.__wasm_call_ctors as (() => void) | undefined;
+      const startFn = instance.exports._start;
+      const mainFn = instance.exports.main;
+      const initFn = instance.exports.__wasm_call_ctors;
+      if ((startFn !== undefined && typeof startFn !== 'function')
+        || (mainFn !== undefined && typeof mainFn !== 'function')
+        || (initFn !== undefined && typeof initFn !== 'function')) {
+        throw new Error('WASI entry and constructor exports must be functions');
+      }
+      if (!startFn && !mainFn) throw new Error('WASI executable has no _start or main entry');
 
       // Module preparation is infrastructure; constructors are already user code.
-      if (startFn || mainFn || initFn) options.onProgramStart?.();
+      options.onProgramStart?.();
 
       // Call global constructors if present
-      if (initFn) {
-        try {
-          initFn();
-        } catch {
-          /* ok */
-        }
-      }
+      if (initFn) initFn();
 
       // The entry point may return a Promise when Asyncify is used
       // (e.g. fd_read blocking on stdin)
@@ -3216,13 +3216,14 @@ sys.excepthook = _hook
             throw e;
           }
         }
-      } else {
-        console.warn(`${LOG_PREFIX}   No _start or main export found`);
-        exitCode = 0;
       }
 
       console.log(`${LOG_PREFIX} ===== WASI COMPLETE: exitCode=${exitCode}, total=${elapsed(tTotal)} =====`);
     } catch (e) {
+      if (e instanceof RuntimeFeatureUnavailableError) {
+        options.onStderr?.(e.message);
+        throw e;
+      }
       if (e instanceof WasiExit) {
         exitCode = e.code;
         console.log(`${LOG_PREFIX} ===== WASI COMPLETE (proc_exit): exitCode=${exitCode}, total=${elapsed(tTotal)} =====`);
