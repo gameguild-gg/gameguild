@@ -4,8 +4,8 @@ Atualizado em 1 de dezembro de 2026. Branch: `feature/coding-grading`.
 Referência histórica do inventário: `9d5a500b0b`; diagnóstico atual registrado no
 [estado de execução](./03-coding-surface/IMPLEMENTATION-STATE.md).
 
-**Preservamos a interface da IDE e `@game-guild/emception-ui`, mas alteramos
-partes do SDK e do executor de grading com autorizações pontuais.** O objetivo
+**Preservamos o layout da IDE e `@game-guild/emception-ui`, mas alteramos
+partes internas do SDK/IDE e separamos o executor de grading.** O objetivo
 foi consumir o Emception por uma interface própria, `coding-surface`, sem
 transformar sua IDE em um produto exclusivo de grading.
 
@@ -15,8 +15,9 @@ Emception deve funcionar sem depender da GameGuild. O inventário e os contratos
 da separação e o pacote executável já foram implementados; os consumidores
 próprios usam o pacote e a prova real pelo backend passou. A retirada dos fontes
 antigos foi validada com os 12 controles nativos e nova prova pelo backend;
-os reparos de entrada e de execução/tempos também foram implementados e validados. Os demais
-reparos do SDK e a validação completa do host continuam pendentes.
+os reparos de entrada, execução/tempos e filas/encerramento do terminal também
+foram implementados e validados. Limpeza gráfica, estabilidade de execuções
+aquecidas e a validação completa do host continuam pendentes.
 
 Comparação: ancestral comum `e0567d4224` com a referência local
 `origin/develop`, sem atribuir a nós funcionalidades herdadas.
@@ -36,19 +37,24 @@ Comparação: ancestral comum `e0567d4224` com a referência local
 | Testes e build do executor | Acrescentamos testes das extensões e compatibilidade. Identidades históricas são verificadas contra seus próprios artefatos, não contra a versão atual; o build inclui os novos testes. |
 | Separação da integração | Os tipos técnicos puros passaram a `coding/assessment-wire`; a UI preserva seus exports. O pacote privado `grading-executor-code` contém worker, mapper, build, contratos e testes. Nossos launchers e CI usam o pacote. Locks arquivados e bundles históricos são preservados. Esta extração não corrige, por si, a entrada e os demais problemas abertos no SDK. |
 | Entrada finita e interativa no SDK | Texto UTF-8 e bytes completos viajam em uma mensagem própria, sem depender de isolamento e sem adicionar quebra de linha. EOF é diferente de transporte indisponível. A entrada interativa continua usando memória compartilhada e falha explicitamente quando ela falta. O modo raw preserva CR/LF em dados completos; o Enter do terminal mantém seu comportamento anterior. |
-| Encerramento da entrada por execução | Ao terminar, falhar ou encerrar o cliente, o SDK fecha o canal daquela execução e cancela sua espera de entrada. Um callback atrasado não pode enviar bytes ao programa encerrado nem desligar a entrada do próximo. Isso não corrige automaticamente a fila própria da IDE ou seus listeners. |
-| Consumidor e provas atuais | O coding-surface passa bytes completos para batch e callback apenas para entrada interativa. A rodada final validou 36 observações reais do SDK, 15 controles oficiais nativos, quatro pelo launcher C# e seis de programa local. Os 12 controles congelados mantêm resultados e identidades. Isso não substitui o percurso original de autoria A3. |
+| Encerramento da entrada por execução | Ao terminar, falhar ou encerrar o cliente, o SDK fecha o canal daquela execução e cancela sua espera de entrada. Um callback atrasado não pode enviar bytes ao programa encerrado nem desligar a entrada do próximo. |
+| Fila e recursos do terminal | A IDE reutiliza o TTY público do boot, sem guardar outra cópia permanente das teclas. Cada programa tem seu leitor; linhas vazias, espaços e tab continuam válidos. Stop, falha de boot e unmount liberam recursos próprios, sem encerrar a API ou o terminal fornecidos pelo chamador. O shell em thread principal também termina ao receber EOF, em vez de continuar consultando uma entrada encerrada. |
+| Estado interno da IDE | Retiramos mutações de renderização e validamos a restauração do rascunho antes da primeira gravação. Mantemos as chaves/formato de storage, arquivos e imagens. Isso corrige falhas de lint na composição tocada, sem reescrever o layout nem alegar que opções antigas ainda não conectadas passaram a funcionar. |
+| Consumidor e provas atuais | O coding-surface passa bytes completos para batch e callback apenas para entrada interativa. A rodada final passou nos 32 comandos obrigatórios: 67 controles focados, 37 observações reais do SDK, nove da IDE independente com Monaco, 15 controles oficiais nativos, quatro pelo launcher C# e seis de programa local, além das suítes completas dos consumidores. Os 12 controles congelados mantêm resultados e identidades. Isso não substitui o percurso original de autoria A3. |
 
-Não alteramos o código da interface da IDE, os presets de compilação, os flags
-dos compiladores nem os binários das toolchains. Não adicionamos linguagens.
+Alteramos a composição interna de boot, entrada e estado da IDE, mas não seu
+layout, os presets de compilação, os flags dos compiladores nem os binários
+das toolchains. Não adicionamos linguagens.
 Os arquivos auxiliares para chamar funções C/C++ pertencem ao nosso domínio
 `coding` e são consumidos pelo executor; não substituem o compilador ou o motor
 público de testes do Emception.
 
 Controles reais de edição/abas, terminal, compilação, entrada e canvas sustentam
 compatibilidade nesses cenários, **não certificação completa da IDE ou do
-grading**. O lint estrito dos arquivos tocados pelo reparo de entrada passou,
+grading**. O lint estrito dos 19 arquivos de código/teste desta correção passou,
 sem supressões; a análise de todos os demais arquivos upstream continua pendente.
+As capturas desktop/mobile mostram o layout preservado, inclusive limitações
+de espaço no explorer/abas em tela estreita. Isso não certifica toda a UX mobile.
 
 Detalhes: [justificativa das etapas de execução](./03-coding-surface/EMCEPTION-PHASE-EXTENSION-RATIONALE.md),
 [justificativa do início do programa](./03-coding-surface/EMCEPTION-PROGRAM-START-RATIONALE.md)
@@ -67,8 +73,10 @@ e [decisões e autorizações](./03-coding-surface/DECISIONS.md).
 3. Em andamento: corrigir e testar as limitações antes contidas pelas restrições
    de ownership, mantendo o SDK independente e a IDE utilizável. Entrada,
    imports/falhas e paridade de tempos têm as provas previstas para o mínimo
-   C/C++ WASI; o primeiro reparo de encerramento da entrada também foi validado.
-   Fila/listeners da IDE, limpeza gráfica e execuções repetidas continuam pendentes.
+   C/C++ WASI. O encerramento da entrada e a fila compartilhada do terminal da
+   IDE também foram validados. O próximo passo é medir execuções nativas
+   aquecidas, cancelamento e troca de contexto. A limpeza gráfica continua
+   reprovando seu teste original; não é considerada resolvida por esses reparos.
 4. Pendente: validar SDK, IDE/UI e integração. Só então retomar UX05-A3 e concluir o fluxo
    oficial das partes 03/04. Testes locais não substituem esse percurso.
 
@@ -90,9 +98,12 @@ A revisão antecipada inclui:
   de RSS pós-limpeza. A causa da memória ainda não foi confirmada. Preservar
   artefatos congelados: a correção precisa do caminho canônico de fonte/build
   do SDL, não de edição manual do bundle instalado.
-- **Compatibilidade da IDE:** investigar a entrada antiga do shell que chega
-  ao programa seguinte, reproduzida tanto antes quanto depois de nossa
-  extensão; repetir os controles dos consumidores preservados.
+- **Compatibilidade da IDE:** manter a regressão da entrada antiga do shell
+  que chegava ao programa seguinte, agora reproduzida e corrigida. As nove
+  provas reais incluem reabertura do rascunho, Stop/recuperação e API injetada
+  ainda utilizável pelo chamador após unmount. A compatibilidade ampla segue
+  obrigatória; opções declaradas mas ainda não conectadas estão explicitadas
+  no README da IDE, sem serem apresentadas como novas funcionalidades prontas.
 - **Qualidade e integração:** tratar lint e avisos de bundle no módulo responsável.
   Leitura protegida e recarregamentos/Suspense exigem análise do host, não culpa
   presumida do SDK. O recarregamento histórico não se repetiu no último

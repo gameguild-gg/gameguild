@@ -5,84 +5,208 @@ Last updated: 2026-12-01.
 Only the first active continuation is current. Later continuation sections
 retain historical evidence and do not authorize restarting earlier work.
 
-## Active continuation: Emception independence checkpoint - 2026-11-30
+## Active continuation: Emception independence checkpoint - 2026-12-01
 
 - Decision: CS-ADR-054 replaces the blanket upstream/retained-UI edit veto with
   independent SDK contracts, compatibility and public dependency boundaries.
-  User requests extraction first, then previously constrained work, then return
-  to the paused phase. Plan:
+  Complete extraction, then previously constrained work, then return to the
+  paused phase. Plan:
   [Emception independence and reconciliation](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md).
-- Baseline: planning committed as `131d6d1462` at user request; implementation
-  starts from a clean worktree on `feature/coding-grading`. EMC01-A starts from
-  `1c8f9ad118`, after both earlier commits. Local develop ref
-  is eight commits ahead/63 behind; no remote merge or push requested.
-- Active row/stage: EMC00-A/B delivered; CODE-EMC-00 passed. Inventory is in
-  [INVENTORY.md](../emception-independence/INVENTORY.md); public pure DTOs and
-  strict package protocol/boundary contracts are implemented and tested.
-  EMC01-A executable worker extraction is qualified after the authorized
-  program-start accounting repair, not UX05 resumption. Contracts, mapping,
-  worker, package build and all 12 frozen native controls pass.
-  CODE-EMC-01 passed. EMC01-B is qualified; EMC01-C retirement and closing
-  qualification are complete. The owned
-  launcher/helpers and CI now select the owned package. Consumer/unit/type
-  checks pass. Authentication's former external failure was corrected separately
-  in `bfdb5c5115`; its qualification evidence is recorded below. The real
-  backend-to-package execution proof now passes all three required controls.
-  The 16 superseded product source files are removed; copied archived locks
-  and historical runtime bundles are preserved.
-- EMC02-A passed. EMC02-B passed. Finite/interactive SDK input, native execution
-  semantics and owned local/official budget consumers are
-  qualified by strict contracts, independent RED/GREEN, real-browser/terminal,
-  complete SDK/consumer and unchanged native/backend regressions. CODE-EMC-02
-  stays open for C/D; CODE-EMC-03 and original A3 remain required.
-- EMC02-C is partial. C2's first SDK per-run input-lifetime repair is qualified
-  by 36 real public-browser observations and complete consumer/native/backend
-  regressions. C1's original listener/RSS gate still fails. IDE-specific queues,
-  terminal subscription disposal and C3 warmed execution remain required.
-- EMC00 completed edit scope: pure public coding wire types, the new private executor
-  contract package/tests, necessary UI type re-exports/dependency, lock importer
-  and existing state/ADR/inventory records. No executable worker, SDK, API,
-  application route, migration, authentication or dev-launcher source changed.
-  EMC01-A adds only owned package runtime/build/tests, narrow pure coding
-  exports, workspace links and these records. SDK, IDE, API, routes, migrations,
-  authentication and dev launchers remain unchanged. SDK repairs stay EMC02.
-- Target ownership: new private `grading-executor-code` owns official execution
-  integration; generic testing remains in Emception. Remove worker dependence
-  on UI internals and expose necessary pure coding contracts. `ui-emception`
-  may be adjusted while preserving its public behavior and existing consumers.
-  The package has independent Node/browser build outputs and its technical
-  mapper; the owned coding-cycle launcher selects its compiled worker during
-  EMC01-B. An actual application cycle is not inferred from path/unit checks;
-  deployment-owned API configuration and academic authority remain unchanged.
-- Retrospective: classify all earlier ownership-constrained work, implement
-  selected retained-scope repairs before resuming, and preserve explicit product
-  deferrals. Keep findings in the existing part-05 register, without a second
-  mutable backlog. Part 05 retains residual work and regression obligations.
-- Gates: the planning edit used G-EMC-DOC. Implementation must pass CODE-EMC-00/01/02/03
-  with contract-first evidence, SDK-only/IDE/UI and local/official regressions.
-  Documentation validation: installed Node 24.16.0 ran
-  `/tmp/coding-emception-plan-audit.mjs` with exit 0: 66 Markdown documents,
-  312 local links, nine anchors, four new atomic tables/11 complete rows and
-  all 26 finding dispositions; zero failures. This is the earlier planning
-  check; implementation documentation checks are recorded separately below.
-  The helper uses installed remark/GFM parsers and is temporary, not a new
-  product CLI. No application build or runtime test ran for that planning edit;
-  none of the CODE-EMC execution gates is promoted by these document checks.
+- Qualified prerequisites: CODE-EMC-00 passed. CODE-EMC-01 passed.
+  EMC01-B is qualified; EMC01-C retirement and closing qualification are
+  complete. The private executor owns the worker/build/mapper; launchers and
+  CI select it. Archived locks/bundles retain their identities. Inventory:
+  [INVENTORY.md](../emception-independence/INVENTORY.md). Authentication's
+  former failure was corrected separately in `bfdb5c5115`.
+- EMC02-A passed. EMC02-B passed. Finite/interactive input, native execution
+  errors and local/official budget consumers retain their contract-first,
+  real-runtime and backend proofs. Preserve all 12 extraction oracles unchanged.
+- EMC02-C is partial. The first per-run repair remains qualified; the separate
+  C2 shared-queue/subscription slice is qualified by 67 focused controls,
+  37 public-SDK observations and nine actual standalone IDE observations,
+  plus complete consumer/native/backend regressions. Do not repeat these
+  repairs or infer C1/C3 completion from them.
+- C1 remains nonpassing: `graphics-gkGmUC/report.json` retains listeners
+  18/21/24/27/30 and a 145,756,160-byte RSS increase beyond its 128 MiB bound.
+  Zero workers do not waive either failure. Reconcile canonical SDL source/
+  build prerequisites before selecting a proven artifact repair; do not patch
+  retained bundles or fabricate compiler identity. C3 warmed live execution
+  and its resource measurements have not been qualified.
+- Current change scope: generic SDK TTY/boot/shell lifetime, private standalone
+  IDE input/state composition and their tests/docs. Layout, compiler presets,
+  toolchain binaries, product grading policy, API/auth/schema, routes/headers,
+  dependencies and dev launchers are unchanged. The IDE still uses public
+  SDK contracts; injected APIs and supplied terminals stay caller-owned.
+- Closing qualification: all 32 required commands exit 0. Exact commands are
+  in [QUALITY-GATES.md](../emception-independence/QUALITY-GATES.md); current
+  reports and unchanged-artifact audits are recorded immediately below.
+  Existing opt-in smoke skips/advisories remain explicit. No full API solution
+  build, production host cycle, whole-IDE or human acceptance is inferred.
+- Ownership: generic testing remains in independent Emception. Official
+  integration stays in private `grading-executor-code`; interactive execution
+  stays in the client. `ui-emception` and its consumers remain preserved.
+  Reconcile earlier accommodations in D and pass CODE-EMC-03 before resuming.
+  Keep all remaining dispositions in the existing part-05 register, not a
+  second backlog or a blanket deferral of mandatory core gates.
 - Resume point: UX05-A3 remains nonpassing, zero required cases completed in
   its last run. Its eight cases, UX05-B/C, UX06 and part-04 official/human gates
   remain required. CS-ADR-050 remains the specific nonpassing C3 exception.
 - Routing: finite input repair required no new host route/headers. Interactive
   transport still declares isolation explicitly; the earlier Code-only route
   remains an unselected option. No blanket quiz/video COI change is authorized.
-- Next exact action: EMC02-C, continue C2 with the original standalone IDE
-  shell-to-program residue and terminal subscription lifecycle. Validate its
-  owning public contracts, reproduce independently, then implement the minimum
-  generic owner repair. Do not repeat the qualified per-run channel fix. C1
-  still needs a canonical SDL source/build repair and unchanged five-cycle
-  listener/RSS acceptance; do not edit retained bundles or fabricate identity.
-  C3 warmed native run/cancel/context-switch measurements also remain required.
-  Preserve all 12 extraction oracles and unchanged exercise/preparation limits.
-  C/D and CODE-EMC-03 still block original A3 and UX05 resumption.
+- Next exact action: EMC02-C3, validate typed fixture/resource contracts and
+  independent negative controls, then measure five actual warmed native run
+  cycles, cancel/rerun, context replacement and unmount with exact output,
+  worker/listener ownership and memory observations. Preserve the existing
+  exercise/preparation limits and OS headroom. C1's original canonical SDL
+  repair and listener/RSS gate remain separately mandatory; then finish D
+  and CODE-EMC-03. Do not resume original A3/UX05 yet.
+
+### EMC02-C2 shared queue closing qualification - 2026-12-01
+
+- Qualified scope: shared shell/program queue and terminal subscription/input
+  lifetime, including main-thread shell EOF. Contracts compile before logic;
+  independent bounded REDs and the actual stale-shell failure precede repair.
+  Builder then adversarial self-audit, not an independent auditor or human
+  approval. CS-ADR-060 records the generic ownership decision.
+- Final sequential qualification: all 32 required commands exit 0, four CPU
+  cores, no forced heap/RAM cap, dependency install, data/service reset or dev
+  launcher change. The first eight gates ran against the identical final
+  production source before an IDE-proof-only worker-classification correction;
+  the IDE proof and all remaining 23 commands ran after that correction.
+  No failed run is silently promoted or removed.
+- Complete SDK tests/types/tsd/builds pass: scripts 199, core 280, browser 142
+  plus the unchanged one opt-in smoke skip, webcomponent seven and IDE 47.
+  The focused six-file lifecycle group passes 67/67 without skips. Strict
+  lifecycle and TSX fixture contracts pass; exact 19-file lint passes with
+  `--no-inline-config --max-warnings=0`, without suppressions.
+- Actual public built SDK: all 37 observations pass in 170.09 seconds. The
+  prior 20 input, nine native and seven lifecycle observations are identical;
+  the additional main-thread EOF heartbeat passes. No page errors or owned
+  SDK workers remain. Report:
+  `tools/emception/packages/browser/test-results/stdin/browser-9XE0gX/report.json`.
+- Actual built standalone IDE: nine required observations pass in 173.41
+  seconds, with Monaco editing, native compilation, terminal/Enter, blank/
+  repeated input, Stop/recovery, unmount, saved-draft reopening and injected
+  caller API reuse. Report:
+  `tools/emception/packages/ide/test-results/input/browser-gj0UBZ/report.json`.
+  Seven worker snapshots identify the real SDK entry/name and actual installed
+  Monaco bootstrap/module hashes. Own unmount leaves zero SDK workers; the
+  injected worker survives only until caller disposal; both closed contexts
+  leave zero total workers. Zero page errors. Desktop/mobile screenshots retain
+  the existing layout, including narrow mobile explorer/tab clipping; they do
+  not certify all responsive IDE UX or C3 warmed resource stability.
+- Complete consumer gates: executor 34 contracts/16 boundaries, 59 Vitest and
+  164 Node tests, migration 28, actual consumers 19; coding 147, adapter 16,
+  surface 438 across 32 files, retained UI 27 across seven suites and web 227
+  across 12 files. Their strict type checks pass. CI: 120 Node and 37 Python
+  acquisition tests; launcher group 26. Existing npm/framework/dynamic-import,
+  client-directive and test-fixture advisories remain visible, not suppressed.
+- Official native: 15/15 in 449.87 seconds; reports
+  `packages/features/grading-executor-code/test-results/execution/package-I1pJEi/report.json`
+  and `packages/features/grading-executor-code/test-results/extraction/package-RGBLxb/report.json`.
+  All observations match the preceding qualified reports, including request/
+  manifest hashes, actual exits, receipts/refusals and clean teardown. Actual
+  C# process integration: current probe build 6.31 seconds, zero warnings/errors;
+  4/4 tests in 102.25 seconds. No HTTP/auth/DB or full solution build claim.
+- Original local six pass with exact prior output/exit/failure outcomes, zero
+  workers and no page errors:
+  `apps/web/test-results/coding-surface-refoundation/runtime/program-odMAN6/report.json`.
+  `coldContextPerControl: true` and `repeatedMountPlateau: false` remain explicit;
+  this is not the warmed execution proof required next.
+- Structured artifact audit passes: current SDK/IDE source, built-module,
+  harness, entry and installed Monaco hashes match their reports; complete
+  previous SDK/native observations and six local outcomes are unchanged. Both
+  CDN manifests, the historical grading bundle, v1/v2 archived locks and the
+  original graphics harness retain all six recorded identities.
+- Closing document gate: the structured temporary audit exits 0 for 70
+  Markdown documents, 326 local links, nine anchors, six atomic tables/17
+  complete rows and all 26 finding dispositions. It additionally requires
+  unique CS-ADR-060, the scoped C2 result and an explicit C3 handoff. Uses the
+  installed remark/GFM parsers; no new product CLI or canonical capability
+  update. `git diff --check` exits 0.
+- Remaining: C1 still fails its unchanged listener/RSS oracle; C3, D and
+  CODE-EMC-03 remain required. Original A3 and the named offline-preference
+  exception keep their status. Existing unwired IDE options remain documented,
+  not silently presented as implemented. No capability-status promotion,
+  commit, push, merge, release or MR was requested/performed in this turn.
+- Subsequent user-requested commit handoff: SDK correction `eed6166d16` and
+  standalone IDE integration/proof `f0aae66063` are committed separately.
+  The qualification documents form the next responsibility-scoped commit;
+  no push/merge/release is requested. Continue EMC02-C3 from that clean scope.
+
+### EMC02-C2 queue/subscription continuation - 2026-12-01
+
+Historical implementation evidence below is superseded only by the bounded
+C2 shared-queue closing qualification above, not by C1/C3 or full IDE acceptance.
+
+- Entry: clean `e6f481fc8b`, six existing local commits; user requests plan
+  continuation, not a push/merge/release. First C2 per-run repair stays qualified.
+- New bounded scope and contracts are in the lifecycle specification. Reuse
+  the shared boot TTY in the IDE, drain normal input once and release owned
+  terminal subscriptions/readers on termination or failed startup. Injected
+  APIs and supplied terminals stay caller-owned. Preserve the earlier paired
+  shell-to-program failure; contracts and independent RED precede logic.
+- C1's original graphics/listener/RSS failure and C3/D/EMC03 remain open. No
+  original A3, release, official application or human acceptance is inferred.
+- Contracts pass before behavior. Initial focused RED: all 23 existing input
+  controls pass and five new lifetime controls fail; five additional startup/
+  shell-queue controls independently fail. Actual unchanged IDE RED:
+  `tools/emception/packages/ide/test-results/input/browser-JoiWYw/report.json`
+  receives `IDE_GOT:echo SHELL_COMPATIBILITY` instead of the new answer, with
+  the answer subsequently treated as a shell command. Preserve this report.
+- Implementation: explicit bridge disposal and opt-in worker-owned IO cleanup,
+  single normal-queue forwarding, shared IDE bridge and per-run line reader.
+  Pending input settles on EOF; blank/whitespace lines are not discarded.
+  Injected API lifetime remains the host's. No public wire/preset/toolchain,
+  product grading, application route, auth/schema or layout changes.
+- Harness preparation failures remain distinct: initial Monaco resolution
+  used the wrong peer context and non-exported package metadata, then Vite
+  library-mode React lacked NODE_ENV. Use the installed peer's public entry
+  and a normal production build definition, without a dependency install.
+  `browser-60xqb8` preserves the runtime preparation failure. The first fixed
+  replay `browser-bSubZV` shows the correct answer but fails the display oracle
+  because xterm logs CRLF; normalize CRLF only in that display assertion, not
+  in SDK output, native program or expected answer. No deadline is increased.
+- Strict lint initially fails with 14 errors/eight warnings in the touched
+  pre-existing IDE owner. Root corrections move debug mutations out of render,
+  use typed terminal output mirroring and restore validated existing draft
+  state lazily. This also restores React's dependency analysis without changing
+  memo dependencies or disabling rules. All 15 current code/test files pass
+  strict `--no-inline-config --max-warnings=0`; framework config advisories
+  remain visible. Focused input/lifecycle/storage group: 56/56, no skips.
+- Full closing SDK/IDE/browser/consumer/native qualification was still in progress;
+  CS-ADR-060 records scope, ownership and the necessary lint dependencies.
+- First full pipeline exits 0 for all 29 commands. SDK: scripts 199, core 280,
+  browser 132 plus unchanged one opt-in smoke skip, webcomponent seven, IDE 46.
+  Real SDK 36 (`browser-zz3XOd`), real IDE nine (`browser-qssPx7`, 171.32s),
+  official native 15 (`execution/package-kwYt1K`, `extraction/package-bpJIf1`,
+  389.64s), actual C# four (build 3m15.95s, zero warnings/errors; tests 82.06s)
+  and original local six (`program-LhX8m6`) pass. This is retained evidence
+  before the final shell/LineBuffer audit repair, not that repair's closing gate.
+- Final owner audit finds MiniShell's main-thread readLine ignores EOF and
+  can poll a newly disposed bridge forever. Bounded independent negatives
+  prove nine shell failures (including partial commands and escape sequences)
+  without hanging the OS; the normal command control passes. Another negative
+  proves the private copied line editor drops a valid tab. Reuse the existing
+  public LineBuffer instead of repairing another copy. Both contracts compile
+  before this minimal repair. A new real main-thread EOF heartbeat supplements
+  the previous 36 observations; no prior case/oracle is removed.
+- The bare TSX fixture check initially lacks CSS declarations. The same strict
+  check passes using installed Vite's official `--types vite/client`, without
+  a suppression, missing-module stub or dependency change. Final gates include
+  that exact fixture type command.
+- `browser-jiqMCv` preserves an intermediate harness failure: a total-worker
+  count mistakenly combines the toolchain with the shared Monaco host worker.
+  The final fixture records worker URL/name at every ownership transition,
+  requires zero SDK workers after own unmount, retains an injected caller's
+  runtime until caller disposal and requires zero total workers after each
+  context closes. This is not permission to ignore an extra toolchain worker.
+- `browser-eR7bZY` preserves another harness-only failure: the metadata checker
+  guessed Monaco's worker filename, but the installed peer uses a hashed asset.
+  Final checking parses the bootstrap with the existing TypeScript AST,
+  resolves one actual installed Monaco module and verifies its hash. Unknown
+  workers still fail. No dependency, SDK implementation or oracle was relaxed.
 
 ### EMC02-C first repair closing qualification - 2026-12-01
 

@@ -1770,6 +1770,53 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   listener/RSS failure, separate IDE queues/subscriptions and C3 warm-memory
   acceptance remain open. Exact reports/results belong in the ledger.
 
+## `CS-ADR-060`. One terminal input owner and explicit bridge lifetime
+
+- Date: 2026-12-01. Status: accepted; closing qualification recorded in the ledger.
+- Contract first: the C2 queue/subscription specification and strict lifecycle
+  contracts precede logic. The original independent IDE proof reproduces
+  `fgets` receiving the previous shell command, then treating the intended
+  program answer as another shell command. Ten new focused failures separately
+  expose reader/subscription, worker ownership and startup cleanup defects.
+- Decision: the standalone IDE reuses the existing public `bootInWorker` TTY
+  and `wrapWorkerClient` facade. An injected API retains caller ownership and
+  receives a separate IDE-owned input bridge, not another runtime. Each run
+  owns a line reader; valid blank lines remain valid and EOF terminates it.
+  Replacement releases only the old owner, including late finalizers.
+- Generic extension: idempotent `TTYBridge.dispose` releases its subscriptions
+  and readers, never a supplied terminal or direct host listeners. An optional
+  explicit WorkerClient `releaseIO` callback ties boot-owned input to that
+  client's lifetime without taking IO ownership from old two-argument callers.
+  Worker boot consumes the normal queue once instead of duplicating raw input.
+  Failed startup terminates owned resources; no wire or product schema changes.
+- Necessary strict-lint dependency: render-time debug mutations and effect-time
+  initial restoration prevented React analysis. Publish/debug-cleanup through
+  effects; restore the existing draft in lazy initialization using a private
+  validated parser. Preserve storage keys/format, file policies and static
+  images. Remove unused local prop bindings, not public prop declarations or
+  features; no new functionality is inferred for previously unwired options.
+- Alternatives rejected: clearing/hiding program output, ignoring blank lines,
+  another permanent IDE queue, globally intercepting terminal/document events,
+  disposing caller-owned APIs or suppressing the lint failure. No compiler,
+  preset, artifact, product grading, auth/schema or UI layout change is needed.
+- Evidence: actual RED report `ide/test-results/input/browser-JoiWYw/report.json`;
+  67 focused controls pass after the final audit repair. The first corrected
+  replay retains its CRLF display-assertion failure separately; normalizing
+  CRLF only in the display assertion does not alter native output or make the
+  original stale-shell observation valid. Final 37 real SDK and nine actual
+  IDE observations, complete SDK/consumer checks, 15 official native, four
+  backend and six local-program controls pass. Exact reports, the 32-command
+  closing result and remaining C1/C3 gates stay explicit in the shared ledger.
+- Closing audit: MiniShell is another owner of the generic bridge. Preserve its
+  public start promise but stop on synchronous/asynchronous EOF, discard a
+  partial command and end incomplete escape reads. Nine bounded negatives
+  establish the defect without an actual CPU-starving test. Reuse the public
+  LineBuffer for private IDE line editing after its valid-tab negative, instead
+  of creating a second implementation. The real main-thread heartbeat is an
+  additional required SDK observation, not a replacement for the original 36.
+- Affects: EMC02-C2 and EMC03 compatibility regressions, not C1 graphics,
+  C3 memory stability, whole-IDE acceptance or original authoring A3 completion.
+
 ## Modelo para novas decisoes
 
 ```text

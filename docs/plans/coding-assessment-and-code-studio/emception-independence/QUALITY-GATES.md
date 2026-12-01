@@ -172,6 +172,55 @@ pnpm exec eslint --no-inline-config --max-warnings=0 tools/emception/packages/br
 C1 retains the original five-cycle command and all its failed listener/RSS
 criteria. A successful C2 command cannot replace or waive that graphics gate.
 
+The separate C2 shared-queue/subscription slice retains all 36 SDK observations
+and adds `EMC-LIFE-SHELL-EOF`: main-thread public boot, bridge disposal, a live
+heartbeat, preserved host terminal and zero SDK workers/page errors. Its nine
+standalone IDE observations use actual built public packages and Monaco:
+`EMC-LIFE-IDE-{SHELL,STDIN,BLANK,REPEAT,STOP,RECOVERY,UNMOUNT,RESTORE,INJECTED}`.
+Preserve the original stale-shell RED and valid empty/whitespace/tab inputs.
+Own/injected runtime lifetimes and every editor/compiler worker are classified
+and checked; a guessed worker filename or total-count exclusion is not proof.
+The Node group must execute all 67 controls without skips. Exact contracts,
+focused group and real IDE command, in that order before closing full groups:
+
+```bash
+pnpm --filter @gameguild/emception-browser exec tsc --ignoreConfig --strict --noEmit --skipLibCheck --target es2022 --module esnext --moduleResolution bundler tests/lifecycle.test-d.ts src/emscripten/raw-imports.d.ts
+pnpm --filter @gameguild/emception-ide exec tsc --ignoreConfig --strict --noEmit --skipLibCheck --target es2022 --module esnext --moduleResolution bundler --jsx react-jsx --types vite/client runtime-tests/input-entry.tsx
+node --test --test-concurrency=1 tools/emception/packages/browser/tests/stdin.test.mjs tools/emception/packages/browser/tests/tty-bridge.test.mjs tools/emception/packages/browser/tests/boot-lifecycle.test.mjs tools/emception/packages/browser/tests/shell-lifecycle.test.mjs tools/emception/packages/ide/tests/ide-terminal.test.mjs tools/emception/packages/ide/tests/ide-workspace-state.test.mjs
+pnpm --filter @gameguild/emception-browser test:stdin:browser
+pnpm --filter @gameguild/emception-ide test:input:browser
+```
+
+The TSX fixture uses installed Vite's official CSS declarations, not a missing
+module stub or a suppressed type failure. The exact 19-file strict lint gate is:
+
+```bash
+pnpm exec eslint --no-inline-config --max-warnings=0 \
+  tools/emception/packages/xterm/src/bridge.ts \
+  tools/emception/packages/browser/src/boot.ts \
+  tools/emception/packages/browser/src/worker-client.ts \
+  tools/emception/packages/browser/src/createEmception.ts \
+  tools/emception/packages/browser/src/shell.ts \
+  tools/emception/packages/browser/tests/tty-bridge.test.mjs \
+  tools/emception/packages/browser/tests/stdin.test.mjs \
+  tools/emception/packages/browser/tests/boot-lifecycle.test.mjs \
+  tools/emception/packages/browser/tests/shell-lifecycle.test.mjs \
+  tools/emception/packages/browser/tests/lifecycle.test-d.ts \
+  tools/emception/packages/browser/runtime-tests/stdin.test.mjs \
+  tools/emception/packages/browser/runtime-tests/stdin-entry.mjs \
+  tools/emception/packages/ide/src/components/ide-terminal.ts \
+  tools/emception/packages/ide/src/components/ide-workspace-state.ts \
+  tools/emception/packages/ide/src/components/Ide.tsx \
+  tools/emception/packages/ide/tests/ide-terminal.test.mjs \
+  tools/emception/packages/ide/tests/ide-workspace-state.test.mjs \
+  tools/emception/packages/ide/runtime-tests/input-entry.tsx \
+  tools/emception/packages/ide/runtime-tests/input.test.mjs
+```
+
+Close with complete G-EMC-SDK, G-EMC-CONSUMERS, G-EMC-CI and the unchanged
+15 native/four backend/six local-program controls. Neither the 37 SDK nor nine
+IDE observations replaces C1's original graphics or C3's warmed memory gate.
+
 The existing browser `facade.smoke.test.mjs` is opt-in through
 `EMCEPTION_SMOKE=1` and is not executed by the normal Node suite. Record that
 upstream skip explicitly, not as a passed real-worker test. EMC01's required
