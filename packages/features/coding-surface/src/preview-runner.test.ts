@@ -16,7 +16,7 @@ describe('bounded preview uses the public test engine', () => {
     expect(fixture.api.runTests).not.toHaveBeenCalled();
     expect(fixture.disposed).toHaveBeenCalledTimes(1);
     fixture.api.compileAndRun.mockImplementationOnce(async (_source, options) => {
-      options?.onPhase?.('run');
+      enterRunPhase(options);
       options?.onProgramStart?.();
       return toolResult('wrong\n');
     });
@@ -33,7 +33,7 @@ describe('bounded preview uses the public test engine', () => {
       limits: fixture.options.definition.limits,
     };
     fixture.api.compileAndRun.mockImplementation(async (_source, options) => {
-      options?.onPhase?.('run');
+      enterRunPhase(options);
       options?.onProgramStart?.();
       expect(options?.build).toHaveProperty('sources');
       expect(fixture.writes.some(([path]) => path.startsWith('/tmp/gameguild-function-'))).toBe(true);
@@ -60,14 +60,14 @@ describe('bounded preview uses the public test engine', () => {
 
   it('requires the program-start callback that establishes the student execution deadline', async () => {
     const fixture = setup();
-    fixture.api.compileAndRun.mockResolvedValueOnce(toolResult('ready\n'));
+    fixture.api.compileAndRun.mockImplementationOnce(async (_source, options) => { enterRunPhase(options); return toolResult('ready\n'); });
     await expect(runCodingPreview(fixture.options)).rejects.toMatchObject({ message: expect.stringContaining('program-start') });
   });
 
   it('does not accept the early run stage as proof of actual program start', async () => {
     const fixture = setup();
     fixture.api.compileAndRun.mockImplementationOnce(async (_source, options) => {
-      options?.onPhase?.('run');
+      enterRunPhase(options);
       return toolResult('ready\n');
     });
     await expect(runCodingPreview(fixture.options)).rejects.toMatchObject({ message: expect.stringContaining('program-start') });
@@ -80,7 +80,7 @@ describe('bounded preview uses the public test engine', () => {
     const preparing = deferred<void>();
     const prepared = deferred<void>();
     fixture.api.compileAndRun.mockImplementationOnce(async (_source, options) => {
-      options?.onPhase?.('run');
+      enterRunPhase(options);
       preparing.resolve();
       await prepared.promise;
       options?.onProgramStart?.();
@@ -100,7 +100,11 @@ describe('bounded preview uses the public test engine', () => {
 
   it.each(['compile', 'link'] as const)('does not certify a broken %s stage as a detected incorrect solution', async (phase) => {
     const fixture = setup();
-    fixture.api.compileAndRun.mockResolvedValueOnce({ ...toolResult(), phase, exitCode: 1, stderr: 'invalid source' });
+    fixture.api.compileAndRun.mockImplementationOnce(async (_source, options) => {
+      options?.onPhase?.('compile');
+      if (phase === 'link') options?.onPhase?.('link');
+      return { ...toolResult(), phase, exitCode: 1, stderr: 'invalid source' };
+    });
     await expect(runCodingPreview({ ...fixture.options, requireSuccessfulBuild: true })).rejects.toMatchObject({
       message: `Solution ${phase === 'compile' ? 'compilation' : 'linking'} failed (exit 1).\ninvalid source`,
     });
@@ -126,7 +130,7 @@ describe('bounded preview uses the public test engine', () => {
     let begin: (() => void) | undefined;
     fixture.api.compileAndRun.mockImplementation(async (_source, options) => {
       begin = () => {
-        options?.onPhase?.('run');
+        enterRunPhase(options);
         options?.onProgramStart?.();
         started.resolve();
       };
@@ -193,7 +197,7 @@ describe('bounded preview uses the public test engine', () => {
     const exited = deferred<void>();
     const restored = deferred<void>();
     fixture.api.compileAndRun.mockImplementation(async (_source, options) => {
-      options?.onPhase?.('run');
+      enterRunPhase(options);
       options?.onProgramStart?.();
       const listener = fixture.api.on.mock.calls.find(([event]) => event === 'exit')?.[1];
       listener?.({ exitCode: 0, durationMs: 1 });
@@ -246,6 +250,40 @@ describe('bounded preview uses the public test engine', () => {
     await expect(runCodingPreview(fixture.options)).rejects.toMatchObject({ message: expect.stringContaining('unavailable') });
     expect(fixture.createRuntime).not.toHaveBeenCalled();
   });
+
+  it.each([
+    { phases: ['run'] }, { phases: ['compile', 'run'] },
+    { phases: ['compile', 'compile', 'link', 'run'] }, { phases: ['compile', 'link', 'run', 'link'] },
+  ] satisfies Array<{ phases: Array<'compile' | 'link' | 'run'> }>)('EMC-PREVIEW-PHASE: rejects invalid order $phases', async ({ phases }) => {
+    const fixture = setup();
+    fixture.api.compileAndRun.mockImplementationOnce(async (_source, options) => {
+      for (const phase of phases) options?.onPhase?.(phase);
+      options?.onProgramStart?.();
+      return toolResult('ready\n');
+    });
+    await expect(runCodingPreview(fixture.options)).rejects.toMatchObject({ message: expect.stringContaining('execution phase') });
+    expect(fixture.disposed).toHaveBeenCalled();
+  });
+
+  it('EMC-PREVIEW-TERMINAL: terminal metadata must match the actual sequence', async () => {
+    const fixture = setup();
+    fixture.api.compileAndRun.mockImplementationOnce(async (_source, options) => {
+      enterRunPhase(options);
+      options?.onProgramStart?.();
+      return { ...toolResult('ready\n'), phase: 'link' };
+    });
+    await expect(runCodingPreview(fixture.options)).rejects.toMatchObject({ message: expect.stringContaining('terminal execution phase') });
+  });
+
+  it('EMC-PREVIEW-TIMED-OUT: a runtime timeout is not a numeric wrong-answer diagnostic', async () => {
+    const fixture = setup();
+    fixture.api.compileAndRun.mockImplementationOnce(async (_source, options) => {
+      enterRunPhase(options);
+      options?.onProgramStart?.();
+      return { ...toolResult('ready\n'), timedOut: true };
+    });
+    await expect(runCodingPreview(fixture.options)).rejects.toMatchObject({ message: expect.stringContaining('execution-timeout') });
+  });
 });
 
 function setup() {
@@ -274,7 +312,7 @@ function setup() {
     },
     run: forbidden,
     compileAndRun: vi.fn<BrowserEmceptionAPI['compileAndRun']>(async (_source, options) => {
-      options?.onPhase?.('run');
+      enterRunPhase(options);
       options?.onProgramStart?.();
       return toolResult('ready\n');
     }),
@@ -300,6 +338,12 @@ function setup() {
 
 function toolResult(stdout = ''): ToolResult {
   return { stdout, stderr: '', exitCode: 0, timedOut: false, durationMs: 1, phase: 'run' };
+}
+
+function enterRunPhase(options: Parameters<BrowserEmceptionAPI['compileAndRun']>[1]) {
+  options?.onPhase?.('compile');
+  options?.onPhase?.('link');
+  options?.onPhase?.('run');
 }
 
 function deferred<T>() {

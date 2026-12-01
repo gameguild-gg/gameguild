@@ -1,5 +1,5 @@
 import { parseCodingLearnerDelivery, type CodingLearnerDelivery } from '@game-guild/coding';
-import type { BrowserEmceptionAPI } from '@gameguild/emception-browser';
+import type { BrowserEmceptionAPI, CompilePhase } from '@gameguild/emception-browser';
 import { ToolchainPreset } from 'emception';
 import type { CodingProgramFailureReason, CodingProgramInput, CodingProgramSessionFactory, CodingProgramSessionState } from './program-session-types';
 import { resolveCodingRuntimeCapabilities } from './runtime-capabilities';
@@ -21,6 +21,7 @@ interface ProgramRun {
   timer: ReturnType<typeof setTimeout>;
   deadline: number;
   phase: 'preparation' | 'execution';
+  stage?: CompilePhase;
   bytes: number[];
   offset: number;
   inputBytes: number;
@@ -135,6 +136,17 @@ export const createCodingProgramSession: CodingProgramSessionFactory = options =
     return new Promise(resolve => { run.waiting = resolve; });
   }
 
+  function startProgram(run: ProgramRun) {
+    if (run.abort.signal.aborted || disposed || active !== run) return;
+    if (Date.now() >= run.deadline) { fail(run, run.phase === 'preparation' ? 'preparation-timeout' : 'execution-timeout'); return; }
+    if (run.stage !== 'run' || run.phase === 'execution') { fail(run, 'runtime-failed'); return; }
+    clearTimeout(run.timer);
+    run.phase = 'execution';
+    run.deadline = Date.now() + delivery.limits.timeLimitMs;
+    run.timer = setTimeout(() => fail(run, 'execution-timeout'), delivery.limits.timeLimitMs);
+    state = { candidateKey, status: 'running', waitingForInput: run.waiting !== undefined, output: state.output };
+  }
+
   async function execute(run: ProgramRun, sourcePath: string) {
     assertCurrent(run);
     const api = await run.runtime.acquire();
@@ -150,15 +162,26 @@ export const createCodingProgramSession: CodingProgramSessionFactory = options =
     // Keep the public preset pipeline intact; only adapt its process I/O ports.
     const executor: BrowserEmceptionAPI = {
       ...api,
-      run(cmd, argv, runOptions) {
+      async run(cmd, argv, runOptions) {
         assertCurrent(run);
-        return api.run(cmd, argv, {
+        let stdoutBytes = 0;
+        let stderrBytes = 0;
+        const result = await api.run(cmd, argv, {
           ...runOptions, signal: run.abort.signal,
-          stdout: bytes => output(run, 'stdout', bytes),
-          stderr: bytes => output(run, 'stderr', bytes),
-          stdin: run.phase !== 'execution' ? undefined
+          stdout: bytes => { stdoutBytes += bytes.byteLength; output(run, 'stdout', bytes); },
+          stderr: bytes => { stderrBytes += bytes.byteLength; output(run, 'stderr', bytes); },
+          stdin: run.stage !== 'run' ? undefined
             : run.input.kind === 'batch' ? Uint8Array.from(run.bytes) : () => readByte(run),
+          ...(cmd === 'wasi-run' ? { onProgramStart: () => startProgram(run) } : {}),
         });
+        assertCurrent(run);
+        if (result.timedOut) throw new ProgramFailure(run.phase === 'preparation' ? 'preparation-timeout' : 'execution-timeout');
+        if (result.stdout.length + result.stderr.length > delivery.limits.outputLimitBytes) throw new ProgramFailure('output-limit');
+        const encoder = new TextEncoder();
+        run.outputBytes += Math.max(0, encoder.encode(result.stdout).byteLength - stdoutBytes)
+          + Math.max(0, encoder.encode(result.stderr).byteLength - stderrBytes);
+        if (run.outputBytes > delivery.limits.outputLimitBytes) throw new ProgramFailure('output-limit');
+        return result;
       },
     };
     const source = delivery.files.find(file => file.path === sourcePath);
@@ -168,16 +191,15 @@ export const createCodingProgramSession: CodingProgramSessionFactory = options =
       cwd: '/home/user', paths: { sourcePath, objectPath: '/tmp/gameguild-program.o', wasmPath: '/tmp/gameguild-program.wasm' },
       onPhase(phase) {
         assertCurrent(run);
-        if (phase !== 'run') return;
-        clearTimeout(run.timer);
-        run.phase = 'execution';
-        run.deadline = Date.now() + delivery.limits.timeLimitMs;
-        run.timer = setTimeout(() => fail(run, 'execution-timeout'), delivery.limits.timeLimitMs);
-        status('running');
+        const expected = run.stage === undefined ? 'write' : run.stage === 'write' ? 'compile'
+          : run.stage === 'compile' ? 'link' : run.stage === 'link' ? 'run' : undefined;
+        if (phase !== expected) throw new ProgramFailure('runtime-failed');
+        run.stage = phase;
       },
     });
     assertCurrent(run);
     if (executed.finalPhase !== 'run') throw new ProgramFailure(executed.finalPhase === 'compile' ? 'compile-failed' : 'link-failed');
+    if (run.phase !== 'execution') throw new ProgramFailure('runtime-failed');
     retain('stdout', run.decoders.stdout.decode());
     retain('stderr', run.decoders.stderr.decode());
     run.exitCode = executed.exitCode;

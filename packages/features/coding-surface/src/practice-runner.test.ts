@@ -149,9 +149,11 @@ describe('personal/public execution through one bounded public runtime', () => {
     async (failure) => {
       const f = setup(failure === 'missing return' ? 'function' : 'standard-io');
       f.api.compileAndRun.mockImplementationOnce(async (_source, options) => {
-        if (failure !== 'missing start') {
+        options?.onPhase?.('compile');
+        if (failure !== 'compile') options?.onPhase?.('link');
+        if (failure !== 'compile' && failure !== 'link') {
           options?.onPhase?.('run');
-          options?.onProgramStart?.();
+          if (failure !== 'missing start') options?.onProgramStart?.();
         }
         return {
           ...toolResult(),
@@ -160,7 +162,9 @@ describe('personal/public execution through one bounded public runtime', () => {
           ...(failure === 'timeout' ? { timedOut: true } : {}),
         };
       });
-      await expect(runCodingPractice(f.options)).rejects.toBeInstanceOf(Error);
+      const pending = runCodingPractice(f.options);
+      await expect(pending).rejects.toBeInstanceOf(Error);
+      if (failure === 'missing start') await expect(pending).rejects.toMatchObject({ message: expect.stringContaining('program-start') });
       expect(f.dispose).toHaveBeenCalled();
       expect(f.whenDisposed).toHaveBeenCalled();
     },
@@ -307,6 +311,8 @@ function setup(family: 'standard-io' | 'function' = 'standard-io', language: 'c'
 }
 
 function acknowledge(options: Parameters<BrowserEmceptionAPI['compileAndRun']>[1], result: Partial<ToolResult> = {}): ToolResult {
+  options?.onPhase?.('compile');
+  options?.onPhase?.('link');
   options?.onPhase?.('run');
   options?.onProgramStart?.();
   return { ...toolResult(), ...result };
