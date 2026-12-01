@@ -1592,7 +1592,8 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
 
 ## `CS-ADR-054`. Independent Emception and a product-owned grading executor
 
-- Date: 2026-11-30. Status: accepted policy and sequence; implementation pending.
+- Date: 2026-11-30. Status: accepted policy and sequence; extraction qualified,
+  SDK reconciliation/resumption pending.
 - User alignment with the Emception developer: generic SDK repairs/extensions
   are permitted when Emception remains an independently usable tool. Follow-up
   authorizes extracting grading into a package, necessary `ui-emception` and
@@ -1653,6 +1654,35 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   build/lint and all 12 native frozen controls without skips or forced cleanup.
   SDK/IDE source and historical artifacts are unchanged. See the shared state
   for the exact command, report and emitted artifact hashes.
+
+## `CS-ADR-056`. Qualify the backend cutover before retiring product sources
+
+- Date: 2026-11-30. Status: accepted execution of CS-ADR-054; B/C qualified,
+  complete CODE-EMC-01 passed.
+- Context: path/AST launcher checks and direct Node native receipts alone do
+  not demonstrate that the actual C# `CodeGradingWorker` invokes the package.
+  Authentication's earlier external gate was fixed separately in `bfdb5c5115`.
+- Decision: add a test-only console probe referencing the real CodeAdapter,
+  using its public contracts, existing central dependency pins and ASP.NET Core
+  framework. Frozen StdIO correct/wrong results and an absent-installation
+  refusal qualify process integration without an HTTP server, persona or DB.
+  Keep the full application cycle separate. No copied launcher, new product
+  dependency, weakened audit or production API change is introduced.
+- Retirement: only after that B proof and an independent migration RED remove
+  the 16 superseded product source/build/test/copy files. Keep archived locks
+  in the product package with identical hashes; keep historical runtime bundles
+  and failing evidence. Remove the temporary old-worker test selector, not add
+  a compatibility shim. CI requires migration along with existing gates.
+- Generic scope: no SDK/IDE/UI source or compiler/toolchain recipe is changed
+  by this retirement. Generic testing stays upstream. The opt-in upstream
+  browser smoke remains explicitly unexecuted in normal Node tests; real native
+  extraction cases run separately, while standalone/interactive proof remains
+  EMC03. Input/error/lifecycle SDK repairs remain EMC02, not extraction claims.
+- Evidence: strict contracts/build before the unimplemented-probe RED (0/3),
+  then actual backend process GREEN (3/3). Migration RED has 2/28 failures;
+  source/selector removal makes all 28 pass. CI RED identifies its missing
+  migration command, then 15/15 pass. Final commands/artifact identities are
+  recorded in the shared ledger, without relabeling earlier failures.
 
 ## Modelo para novas decisoes
 

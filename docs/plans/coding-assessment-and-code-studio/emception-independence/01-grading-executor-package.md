@@ -1,18 +1,19 @@
 # Grading executor package and consumers
 
-Status: EMC01-A qualified; strict contract/build/unit/protocol checks and all 12
-frozen native controls pass after CS-ADR-055. EMC01-B owned consumer/CI cutover
-is implemented, but qualification is incomplete: G-EMC-API has an unchanged
-external Authentication failure. EMC01-C not started; the complete CODE-EMC-01
-gate has not passed.
+Status: CODE-EMC-01 passed. EMC01-A/B/C are qualified: strict package checks,
+all 12 frozen native controls after removal, real C# backend invocation,
+migration/CI/SDK regressions and documentation audit pass. The earlier external
+Authentication failure was corrected separately in `bfdb5c5115`. This is
+extraction acceptance, not completion of the remaining SDK repairs or A3.
 Gate: `CODE-EMC-01`. Requires `CODE-EMC-00`.
 Inherit the [checkpoint invariants](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md).
 
 Current evidence and the accepted sequencing decision (CS-ADR-055) are in the
 [shared state](../03-coding-surface/IMPLEMENTATION-STATE.md). The worker is
 implemented in the new package; owned launcher/helper and CI paths are migrated
-under EMC01-B, pending its remaining gates. Neither the old implementation nor
-retained artifacts have been removed. Existing deployment-owned API settings
+under EMC01-B. EMC01-C removes only the superseded implementation and its
+test-only baseline selector; historical artifacts and copied lock identities
+are preserved. Existing deployment-owned API settings
 remain required; no defaults or old-path fallback were introduced.
 
 The user authorized advancing only the EMC02-B consumer accounting repair into

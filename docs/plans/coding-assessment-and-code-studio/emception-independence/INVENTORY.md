@@ -5,6 +5,17 @@ after committing the checkpoint plans. The local `origin/develop` reference
 is eight commits ahead and 63 behind this branch; no fetch or merge was made.
 This inventory describes inspected source, not new runtime acceptance.
 
+## Current cutover note
+
+The captured paths below are historical source inventory, not commands to run
+after EMC01-C. The current executable owner is
+`packages/features/grading-executor-code`; B qualifies its actual C# backend
+invocation, and C retires the inventoried old sources after independent RED.
+The two archived lock copies keep their captured hashes in the package.
+Historical `artifacts/grading/runtime` bytes stay in place but are not a live
+fallback. Current qualification, native reruns and remaining SDK obligations
+are recorded in the shared implementation state.
+
 ## Ownership and dependency cut
 
 `tools/emception/grading/browser.ts` imports UI-internal plan/preset/types and

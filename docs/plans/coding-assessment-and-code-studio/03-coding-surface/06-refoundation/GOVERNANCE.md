@@ -104,9 +104,9 @@ Emception SDK/IDE -X-> GameGuild features, apps, emception-ui or executor
 Callback ports invert control without reversing these imports. Existing
 third-party dependencies are not authorization to install another library.
 Check public exports and declared dependencies before planning their use.
-The product-specific wrapper currently lives in `tools/emception/grading`;
-CS-ADR-054 requires moving it out, with its tests/build and consumers. Its
-wire/path guards retain independent negative tests. Generic test engines and
+The product-specific wrapper now lives in `grading-executor-code`; EMC01
+extracts its tests/build and migrates consumers before retiring old sources.
+Its wire/path guards retain independent negative tests. Generic test engines and
 runtime mechanics stay upstream. Review earlier native support/framing
 accommodations in the checkpoint; do not replace correct product composition
 solely to reduce duplication or introduce academic policy into the SDK.

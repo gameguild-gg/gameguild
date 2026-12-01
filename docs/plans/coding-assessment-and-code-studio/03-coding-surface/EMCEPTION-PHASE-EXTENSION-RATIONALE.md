@@ -89,7 +89,12 @@ No IDE implementation file changed.
 | [Result validator](../../../../tools/emception/packages/core/src/runtime/tool-result.ts) | Accepts omission and the three declared values; rejects malformed metadata rather than accepting an undocumented stage. |
 | [Browser facade](../../../../tools/emception/packages/browser/src/createEmception.ts) | Preserves the known stage for inline and multi-file builds. Selects the actual failed linker result instead of the preceding successful compiler result. Rejects an impossible pipeline outcome without inventing execution. |
 | [Existing test engine](../../../../tools/emception/packages/core/src/testing/engine.ts) | Prevents tagged compile/link outcomes from satisfying stdio, file-based stdio or doctest program assertions. Keeps existing timeout precedence and hidden-path redaction. |
-| [Official grading boundary](../../../../tools/emception/grading/browser.ts) | Requires valid stage metadata for official compile-and-run execution. Missing/unknown metadata is unavailable infrastructure, not an invented passing receipt or a learner's zero score. |
+| [Official grading boundary, now product-owned](../../../../packages/features/grading-executor-code/browser.ts) | Requires valid stage metadata for official compile-and-run execution. Missing/unknown metadata is unavailable infrastructure, not an invented passing receipt or a learner's zero score. |
+
+EMC01 later extracts the last row into the product package and retires its old
+source directory. This document preserves the original extension rationale;
+current execution evidence and remaining parity obligations are in the shared
+implementation state. The move does not change generic SDK stage contracts.
 
 The core and browser changes contain no course, assessment, rubric, score,
 reviewer, tenant or release-policy implementation. They describe execution

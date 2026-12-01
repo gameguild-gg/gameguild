@@ -29,8 +29,9 @@ EMC00-B delivers the private contract package and its `typecheck`,
 `test:contracts` and `test:boundaries` scripts. EMC01-A now implements worker
 build, fresh-build Node protocol/artifact checks and `test:runtime:extraction`.
 Its 12-control native gate passes after CS-ADR-055; exact evidence is in the
-shared state, not inferred from the commands below. Migration and complete repair-runtime scripts
-remain later deliverables; missing commands cannot satisfy their gates.
+shared state, not inferred from the commands below. EMC01-C now supplies
+`test:migration`; complete repair-runtime scripts remain later deliverables.
+Missing commands cannot satisfy their gates.
 `test:contracts` validates request/receipt/identity fixtures;
 `test:boundaries` checks target dependencies/re-exports and negative fixtures;
 `test:migration` additionally checks actual consumer cutover and retired paths.
@@ -80,6 +81,13 @@ SDK compatibility. Add the exact unsuppressed lint selection for changed SDK
 files to the ledger. Pre-existing touched-file failures remain failures and
 must be repaired in scope, not hidden behind a zero-new-warning claim.
 
+The existing browser `facade.smoke.test.mjs` is opt-in through
+`EMCEPTION_SMOKE=1` and is not executed by the normal Node suite. Record that
+upstream skip explicitly, not as a passed real-worker test. EMC01's required
+real-worker evidence is its complete frozen 12-case browser process gate and
+the B-stage backend proof; all those cases must execute without skips. EMC03
+still requires its distinct standalone public-SDK consumer and IDE/input proof.
+
 The independent-consumer proof is a required EMC03 deliverable in the existing
 Emception test harness. Its exact invocation and required case IDs must be
 registered before implementation and included in `test:packages`. It consumes
@@ -124,6 +132,21 @@ CodeAdapter/domain tests, the required architecture/security projects and the
 warning-clean complete solution build when backend code/contracts change.
 Run backend launch/configuration regressions even if extraction changes only
 paths. A stale binary does not validate changed code.
+
+```bash
+pnpm --filter @game-guild/grading-executor-code test:runtime:api
+```
+
+This B-stage integration proof compiles a test-only C# console consumer of the
+existing `CodeGradingWorker`, then invokes the actual packaged Node/browser
+worker. Required IDs are `EMC-API-STDIO-CORRECT`, `EMC-API-STDIO-WRONG` and
+`EMC-API-MISSING-ASSETS`. The two positive transport cases retain the frozen
+extraction fixtures' pass flags. The missing-installation case must fail without
+a receipt. No database, HTTP listener, authentication or full application cycle
+is involved; this proves the process integration, not learner acceptance.
+The probe shares the API's central dependency pins and ASP.NET Core framework;
+it does not copy the launcher or add production dependencies. Build the current
+executor first and run native controls serially with OS memory headroom.
 
 ```bash
 node --test --test-concurrency=1 scripts/ci/tests/classify-release-changes.test.mjs scripts/ci/tests/pr-required-gate.test.mjs

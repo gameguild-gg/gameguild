@@ -145,8 +145,9 @@ before closing the atomic row:
    pass; prior command timeouts remain in the historical record. Preserve OS
    headroom, analyzers, migrations and current binaries; do not hand-edit
    generated output. No dev:fast change or IDE deployment is required.
-4. Retain CS-ADR-031's reconciled historical-worker assertions and the external
-   Authentication failure with its recorded disposition. CS-ADR-034 resolves
+4. Retain CS-ADR-031's reconciled historical-worker assertions and the earlier
+   Authentication failure evidence; its separate correction and passing gates
+   are recorded under `bfdb5c5115` in the shared ledger. CS-ADR-034 resolves
    both user decisions and supplies scoped phase/initial-file proof; resolve
    remaining function/graphics/import findings before claiming WB-B
    official execution fidelity; forwarding mocks cannot close this acceptance.
