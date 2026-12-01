@@ -6,10 +6,11 @@ sources, preserving all 12 native controls and historical artifact identities.
 The former Authentication failure was corrected separately in `bfdb5c5115`.
 EMC02-A input and EMC02-B execution/error/budget repairs are qualified by strict,
 real-browser/native/consumer and actual backend gates, including public IDE
-terminal transport. EMC02-C is partial: first C2 per-run input-lifetime repair
-is qualified; C1 listener/RSS, remaining IDE input/subscriptions and C3 warmed
-execution still require proof. Continue C2. No full IDE or original host A3
-acceptance is inferred.
+terminal transport. EMC02-C is partial: C2 per-run input and shared terminal
+queue/subscription lifetime are qualified by 67 focused controls, 37 SDK and
+nine actual standalone IDE observations plus complete regressions. C1 still
+fails its original listener/RSS gate; C3 warmed execution/resources remains
+required. Continue C3. No full IDE or original host A3 acceptance is inferred.
 CODE-EMC-02/03 remain mandatory before
 resuming UX05-A3; exact evidence is in the shared implementation state.
 Decision: CS-ADR-054, 2026-11-30, in the shared
