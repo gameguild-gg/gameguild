@@ -71,13 +71,91 @@ retain historical evidence and do not authorize restarting earlier work.
   test, artifact replacement or new passing capability is claimed. Preserve
   all 26 original finding IDs/states and original evidence; the old register path only
   redirects. Actual SDK work resumes at the next action after this review.
-- Next exact action: EMC02-D, independently diagnose renderer-RSS observation
-  reproducibility and the retained TAR catalog defect, then reconcile the
+- Next exact action: EMC02-D2, independently diagnose renderer-RSS observation
+  reproducibility. D1 qualifies the TAR source/public-consumer repair, not a
+  regenerated retained distribution. Preserve its original catalog failure.
+  After D2, reconcile the
   remaining public export/bundler/lint and earlier ABI/filesystem accommodations
   through their actual owners. Specify each contract and failing control before
   its minimum repair. Keep C1's bounded source/candidate proof, all failed
   reports and the unchanged default; no universal memory or release acceptance.
   Complete D and CODE-EMC-03 before original A3/UX05; no part-05 gate is inserted.
+
+### EMC02-D1 bounded archive qualification - 2026-12-01
+
+- Commits requested before this continuation are complete: `26b40ba8d5`,
+  `75b36b34c5`, `65c1a9031d` and documentation `778c696bd7`. Worktree was clean.
+- CS-ADR-064 and ARCHIVE-CONTRACT specify the smallest writer/reader repair.
+  Manifest inventory: 9,740 non-symlink paths, 16 longer than 100 bytes, none
+  longer than 256 bytes, max 110. No PAX implementation or new dependency needed.
+- Existing APIs compile before implementation. The canonical writer now uses
+  UTF-8 USTAR name/prefix fields; paths that cannot be represented fail instead
+  of being truncated. LazyFS validates headers, full paths and selected content
+  before its IndexedDB batch and module URLs. Only the bundle recipe cache key
+  advances, preventing old receipts from silently reusing the defective writer.
+  RSS remains independently open; no repeated graphics run for a favorable
+  first-memory baseline and no complete EMC02-D qualification inferred.
+- Progress: contracts pass strict compilation before implementation. Original
+  owners fail 28/32 controls (`archive/red.tap`). Writer/reader, independent
+  parser/Python, candidate and selector controls now pass 63/63
+  (`archive/green-final.tap`). Additional Unicode/cache-identity REDs were
+  observed before their minimum repairs. Short archive bytes retain SHA-256
+  `3ca3fd6d4d1cec061cbb2170b511df331a070963f62b36ed82b2d7251359ba09`.
+- Current real archive proof: `tools/emception/packages/browser/test-results/archive/browser-FG9Xmq/report.json`.
+  Seven observations use the public built SDK, 21 synthetic files (including
+  all 16 retained long names), a manifest alias, actual IndexedDB and reloads
+  refusing network archive requests. Historical truncated names, changed bytes
+  and incomplete payloads fail without persisted files. This is explicitly a
+  catalog fixture, not regeneration or certification of the retained release.
+- Closing batch: `tools/emception/packages/browser/test-results/archive/qualification-PNIY8q/report.json`.
+  All 14 commands exit 0, serially with CPU affinity 0-3: complete SDK tests
+  (scripts 252, core 280, browser 203/one unchanged opt-in smoke skip,
+  webcomponent seven, IDE 47), all public builds, coding 147, adapter 16,
+  surface types/438, retained UI 27, full web types, affected host 89, actual
+  archives, SDK/IDE browser replays and fresh official worker build/native 15.
+  Additional complete host composition selection passes 227/227 across 12 files.
+  SDK package typecheck, type tests and final strict archive/recipe/candidate
+  compilation pass separately. The final command enables existing JS imports
+  through `--allowJs`; an initial incomplete invocation without that flag
+  fails at the already-declared glue module, not at a changed TS contract.
+- Public SDK replay: `tools/emception/packages/browser/test-results/stdin/browser-Ls9WgO/report.json`,
+  20 input, nine execution, seven run-lifetime and one shell-EOF observation;
+  zero page errors. Standalone IDE: `tools/emception/packages/ide/test-results/input/browser-A3EJiP/report.json`,
+  nine observations, preserved supplied API, and zero workers after both owned
+  and injected contexts close. These are fresh affected-consumer controls,
+  not a claim of every IDE feature or the original application A3/human flow.
+- Fresh authoritative native evidence: `packages/features/grading-executor-code/test-results/execution/package-TvivLG/report.json`
+  retains all three no-receipt refusals; `packages/features/grading-executor-code/test-results/extraction/package-mwAUnH/report.json`
+  retains all 12 frozen controls. No fixture/expected outcome, official binding,
+  artifact version, API/data/schema or migration changes.
+- Strict lint passes for all 12 changed TS/JS implementation and test files
+  without inline suppressions. Remove five pre-existing unused debug locals/
+  parameters in the touched VFS owner; retain its public sync-read signature.
+  Existing framework-detection advisories remain visible. CI contracts pass
+  120 Node and 37 Python controls, including expected duplicate-ZIP warnings.
+  No complete API build, C# probe or host E2E is claimed: backend/launch contracts
+  are unchanged, and the paused original application proof remains required.
+- Provenance: D1's reader/writer/entry/harness hashes match its fresh browser
+  report. C1 receipt sources are verified at their qualified `778c696bd7`
+  snapshot because D1 changes the bundle key in the same recipe file. Do not
+  rewrite that historical receipt or label its graphics report a fresh D1 run.
+  Retained manifests, compressed bundles, historical runtime and frozen locks
+  stay unchanged. The old candidate still reports 16 lost paths; regenerating
+  them needs actual canonical source bytes, never guessed suffixes/content.
+- D1 is qualified only for this source and bounded consumer scope. Next D2
+  distinguishes live SDK references, worker/native teardown, browser allocator/
+  cache residency and timing. Preserve five cycles, the original first-sample
+  baseline, 128 MiB RSS and five-second cleanup bounds and all failed reports.
+  Do not repeat D1, broaden thresholds or promote CODE-EMC-02/03 by this result.
+- Commits: `a83f703502` owns the source/Node controls; `c03665d159` owns the
+  public browser proof, package test command and README. Closing read-only audit
+  passes 72 documents, 338 local links, 12 anchors, seven atomic tables/20 rows
+  and all 28 scheduled findings, preserving the original 26 IDs/states except
+  the previously qualified EMC-GAP-003 advancement. Current source/build/proof
+  hashes and historical C1/frozen identities are checked separately. Command:
+  `env PATH=/home/miguel/.nvm/versions/node/v24.16.0/bin:/usr/bin:/bin node /tmp/coding-emception-sdk-first-plan-audit.mjs EMC02-D2`.
+  `git diff --check` exits 0. No push, merge, release, database reset or
+  publication is performed; the documentation handoff is committed separately.
 
 ### EMC02-C1 bounded candidate qualification - 2026-12-01
 

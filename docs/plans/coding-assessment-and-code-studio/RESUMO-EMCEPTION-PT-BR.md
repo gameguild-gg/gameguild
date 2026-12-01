@@ -21,7 +21,9 @@ os reparos de entrada, execução/tempos e filas/encerramento do terminal també
 foram implementados e validados. A prova delimitada de cinco execuções nativas
 aquecidas também passou, sem outro reparo no código de produção. A correção
 dos três listeners gráficos restantes foi compilada e validada num candidato
-local. A variação da memória do renderer, o catálogo TAR e a validação completa
+local. Também corrigimos o escritor/leitor TAR e comprovamos a leitura pelo SDK
+com IndexedDB real, preservando a distribuição antiga sem tentar reconstruir
+seus nomes perdidos. A variação da memória do renderer e a validação completa
 do host continuam pendentes na reconciliação atual.
 
 Comparação: ancestral comum `e0567d4224` com a referência local
@@ -40,6 +42,7 @@ Comparação: ancestral comum `e0567d4224` com a referência local
 | Saída do canvas | Separamos `stdout` e `stderr`, preservando consumidores que usam um único callback. |
 | Encerramento do canvas SDL | Após remover 26 dos 29 listeners por ciclo, corrigimos os três restantes no fonte SDL que os registrava sem removê-los. O candidato local manteve 15 listeners constantes nos cinco ciclos; o mesmo teste com a distribuição antiga ainda registra 18/21/24/27/30. Preservamos os listeners do host e de outras instâncias. A distribuição publicada ainda não foi substituída. |
 | Build e metadados do candidato SDL | A receita oficial recompila a biblioteca ligada ao programa e o par runtime/WASM, registrando hashes reais de fonte, descritor, receita e saídas. O novo export público `/manifest` permite validar metadados no Node sem carregar o bootstrap do browser. O candidato tem identidade própria e seleção explícita; isso não publica uma IDE nem altera automaticamente o grading oficial. |
+| Arquivos TAR e filesystem público | O escritor usa os campos padrão de nome/prefixo USTAR, contando bytes UTF-8 em vez de cortar caracteres. O leitor preserva o caminho completo e verifica os dados antes de gravar no IndexedDB. Testes independentes e sete observações reais comprovam leitura, cache após reload e recusa de arquivos inválidos. A chave da receita de bundles foi atualizada para não reutilizar o escritor defeituoso. Os 16 nomes perdidos da distribuição antiga não são adivinhados nem apresentados como recuperados. |
 | Testes e build do executor | Acrescentamos testes das extensões e compatibilidade. Identidades históricas são verificadas contra seus próprios artefatos, não contra a versão atual; o build inclui os novos testes. |
 | Separação da integração | Os tipos técnicos puros passaram a `coding/assessment-wire`; a UI preserva seus exports. O pacote privado `grading-executor-code` contém worker, mapper, build, contratos e testes. Nossos launchers e CI usam o pacote. Locks arquivados e bundles históricos são preservados. Esta extração não corrige, por si, a entrada e os demais problemas abertos no SDK. |
 | Entrada finita e interativa no SDK | Texto UTF-8 e bytes completos viajam em uma mensagem própria, sem depender de isolamento e sem adicionar quebra de linha. EOF é diferente de transporte indisponível. A entrada interativa continua usando memória compartilhada e falha explicitamente quando ela falta. O modo raw preserva CR/LF em dados completos; o Enter do terminal mantém seu comportamento anterior. |
@@ -85,8 +88,11 @@ e [decisões e autorizações](./03-coding-surface/DECISIONS.md).
    IDE também foram validados. A prova de execuções nativas aquecidas,
    cancelamento e troca de contexto passou no C3. A correção gráfica canônica
    agora tem prova delimitada do candidato e controle negativo com o SDL antigo.
-   O próximo passo é o EMC02-D: esclarecer a reprodutibilidade da medição de
-   memória e corrigir o catálogo TAR, além de reconciliar as demais adaptações.
+   O D1 corrigiu o escritor/leitor TAR e passou nas regressões atuais do SDK,
+   IDE e executor. O próximo passo é o EMC02-D2: esclarecer a reprodutibilidade
+   da medição de memória, depois reconciliar as demais adaptações. A recuperação
+   do catálogo antigo exige regenerar os arquivos a partir de fontes reais
+   verificadas, sem alterar retroativamente as identidades publicadas.
 4. Pendente: validar SDK, IDE/UI e integração. Só então retomar UX05-A3 e concluir o fluxo
    oficial das partes 03/04. Testes locais não substituem esse percurso.
 
@@ -112,8 +118,10 @@ A revisão antecipada inclui:
   um resultado favorável. Os artefatos publicados permanecem intactos.
 - **Empacotamento:** o pacote atual contém 16 nomes TAR truncados que não
   correspondem ao catálogo completo. O candidato preserva essas entradas e
-  informa explicitamente a limitação. Corrigir o escritor/leitor canônico e
-  comprovar caminhos e conteúdos pertence ao EMC02-D, sem alterar releases antigas.
+  informa explicitamente a limitação. O D1 corrigiu o escritor/leitor canônico,
+  validando caminhos e conteúdos por controles independentes e pelo SDK real,
+  sem alterar releases antigas. Isso não transforma os bytes de teste em fontes
+  reais dos 16 arquivos nem certifica toda a distribuição retida.
 - **Estabilidade nativa:** a prova do C3 manteve o mesmo worker nos cinco ciclos
   e terminou sem workers próprios nem listeners de sessão. Preservou os limites
   e manteve pelo menos 9835 MiB de memória disponível no SO.

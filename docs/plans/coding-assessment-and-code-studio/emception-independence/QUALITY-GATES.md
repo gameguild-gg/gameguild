@@ -365,6 +365,28 @@ A source repair requiring generated artifacts follows Emception's canonical
 build/provenance workflow. Local SDK outputs are not a standalone IDE release;
 do not publish artifacts or overwrite retained bundles just to satisfy a test.
 
+## EMC02-D1 archive qualification
+
+Follow [ARCHIVE-CONTRACT.md](./ARCHIVE-CONTRACT.md) before implementation.
+Compile existing API contracts first; writer/reader tests must fail against
+the original owners. Cross-check with the installed `tar` parser and Python's
+standard `tarfile`, not a fixture generated only by the repaired writer.
+
+```bash
+pnpm --dir tools/emception exec tsc --ignoreConfig --strict --noEmit --skipLibCheck --allowImportingTsExtensions --types node --target es2022 --module nodenext --moduleResolution nodenext scripts/tests/deterministic-tar.test-d.ts packages/browser/tests/lazyfs-archive.test-d.ts
+pnpm --dir tools/emception exec tsc --ignoreConfig --strict --noEmit --skipLibCheck --allowJs --allowImportingTsExtensions --types node --target es2022 --module nodenext --moduleResolution nodenext scripts/tests/deterministic-tar.test-d.ts packages/browser/tests/lazyfs-archive.test-d.ts packages/browser/runtime-tests/archive-entry.ts scripts/lib/canvas-candidate.ts scripts/toolchain/recipes.ts
+node --test --test-concurrency=1 tools/emception/scripts/tests/deterministic-tar.test.mjs tools/emception/packages/browser/tests/lazyfs-archive.test.mjs
+pnpm --filter @gameguild/emception-browser test:archive:browser
+pnpm exec eslint --no-inline-config --max-warnings=0 tools/emception/scripts/lib/deterministic-tar.ts tools/emception/scripts/toolchain/recipes.ts tools/emception/scripts/tests/deterministic-tar.test-d.ts tools/emception/scripts/tests/deterministic-tar.test.mjs tools/emception/scripts/lib/canvas-candidate.ts tools/emception/scripts/tests/canvas-candidate.test.mjs tools/emception/packages/browser/src/vfs/lazy.ts tools/emception/packages/browser/tests/lazyfs-archive.test-d.ts tools/emception/packages/browser/tests/lazyfs-archive.test.mjs tools/emception/packages/browser/tests/fixtures/ustar-fixture.mjs tools/emception/packages/browser/runtime-tests/archive-entry.ts tools/emception/packages/browser/runtime-tests/archive.test.mjs
+```
+
+After focused qualification run G-EMC-SDK, G-EMC-CONSUMERS and G-EMC-CI. Include
+the existing candidate/selector regressions and preserve malformed retained
+archive fixtures. The browser gate must use built public packages, actual
+IndexedDB and independently produced archives, including refusal of a file
+whose original suffix was already truncated. No source aliases/product imports.
+No published asset replacement or complete catalog/RSS claim follows from D1.
+
 ## G-EMC-CONSUMERS
 
 EMC01-B also supplies the typed actual-consumer inventory. Run it against the
