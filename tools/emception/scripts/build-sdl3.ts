@@ -29,6 +29,7 @@ import shell from 'shelljs';
 import { getEmsdkDir, setupEmsdk } from './lib/emsdk.ts';
 import { enableBuildKeepalive } from './lib/keepalive.ts';
 import { loadToolchainStateSync, lockedVersion } from './toolchain/config.ts';
+import { prepareSdl3Port } from './lib/sdl3-port.ts';
 
 enableBuildKeepalive('build-sdl3');
 
@@ -36,11 +37,26 @@ const ROOT = process.cwd();
 const P = toolchainPaths(ROOT);
 shell.config.fatal = true;
 
-const EMSDK_VERSION = lockedVersion(loadToolchainStateSync(ROOT).lock, 'emsdk');
+const { lock } = loadToolchainStateSync(ROOT);
+const EMSDK_VERSION = lockedVersion(lock, 'emsdk');
 setupEmsdk(EMSDK_VERSION);
 
 const EMSDK_DIR = getEmsdkDir();
 const EMCC = path.join(EMSDK_DIR, 'upstream', 'emscripten', 'emcc');
+const sdl3Source = lock.tools.sdl3.source;
+if (sdl3Source.kind !== 'emsdk-component') throw new Error('SDL3 must use the pinned SDK port.');
+// The derived lock contentHash identifies the SDK archive, not sdl3.py.
+// Pin the reviewed descriptor separately before running its source acquisition.
+const descriptorHashes: Readonly<Record<string, string>> = {
+    '5.0.7': '28ed572698174bc4548a674503aa03937e5485e81c888fda99b75e3c9e383a53',
+};
+const descriptorHash = descriptorHashes[EMSDK_VERSION];
+if (!descriptorHash) throw new Error(`SDL3 descriptor needs review for SDK ${EMSDK_VERSION}.`);
+const preparedPort = prepareSdl3Port({
+    emsdkDirectory: EMSDK_DIR,
+    expectedEmsdkVersion: EMSDK_VERSION,
+    expectedDescriptorHash: descriptorHash,
+});
 
 const SYSROOT = P.sysroot;
 const SYSROOT_LIB = path.join(SYSROOT, 'usr', 'lib');
@@ -232,3 +248,13 @@ if (fs.existsSync(sdl3PortPy)) {
 }
 
 console.log('>>> SDL3 build complete.');
+fs.writeFileSync(path.join(SYSROOT_LIB, 'sdl3-source.json'), JSON.stringify({
+    schemaVersion: 1,
+    emsdkVersion: EMSDK_VERSION,
+    version: preparedPort.version,
+    archiveUrl: preparedPort.archiveUrl,
+    archiveSha512: preparedPort.archiveSha512,
+    descriptorHash: preparedPort.descriptorHash,
+    mouseSourceHashBefore: preparedPort.mouseSourceHashBefore,
+    mouseSourceHashAfter: preparedPort.mouseSourceHashAfter,
+}, null, 2) + '\n');

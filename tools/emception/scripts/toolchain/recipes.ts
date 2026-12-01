@@ -83,9 +83,9 @@ export const TOOLCHAIN_RECIPES: Readonly<Record<string, BuildRecipe>> = {
   ),
   sdl3: scriptRecipe(
     'sdl3', ['warmup'], ['emsdk', 'sdl3'],
-    [sysroot('usr/lib/libSDL3.a'), sysroot('usr/lib/emscripten/sdl3-runtime.mjs'), sysroot('usr/lib/emscripten/sdl3-runtime.wasm')],
+    [sysroot('usr/lib/libSDL3.a'), sysroot('usr/lib/emscripten/cache-lib/wasm32-emscripten/libSDL3.a'), sysroot('usr/lib/emscripten/sdl3-runtime.mjs'), sysroot('usr/lib/emscripten/sdl3-runtime.wasm'), sysroot('usr/lib/sdl3-source.json')],
     'recipe:sdl3',
-    'sdl3:expected-experimental-diagnostic-v2',
+    'sdl3:owned-document-mouse-listeners-v3',
   ),
   imgui: scriptRecipe(
     'imgui', ['sdl3'], ['emsdk', 'sdl3', 'imgui'],
