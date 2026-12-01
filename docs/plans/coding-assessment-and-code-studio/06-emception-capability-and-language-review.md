@@ -12,10 +12,10 @@ Este arquivo define ordem, gates comuns e estado. Cada linguagem possui um
 subplano proprio e pode ser aprovada, adiada ou rejeitada sem bloquear as
 demais. Nenhum subplano autoriza mudanca destrutiva no Emception.
 
-Required entry (CS-ADR-041/043): parts 1 to 4 have proved basic coding through
-official grading, followed by the owner-reviewed
-[part 05 stabilization and polishing](./05-emception-stabilization-and-polish.md).
-Do not start language expansion to bypass defects in the retained core.
+Required entry (CS-ADR-041/062): parts 1 to 4 have proved basic coding through
+official grading and the independence checkpoint is accepted. Part 05 is
+archived and supplies no prerequisite. Resolve defects affecting the retained
+core and the selected language baseline before expanding that capability.
 
 CS-ADR-054 inserts the
 [independence checkpoint](./EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md) before
@@ -62,7 +62,7 @@ substituir os contratos existentes.
 
 | ID | Subplano | Dependencia | Entrega |
 | --- | --- | --- | --- |
-| 0 | [`00-shared-capability-baseline`](./06-emception-language-expansion/00-shared-capability-baseline.md) | official core proof in parts 01-04 and accepted part 05 | baseline e modelo aditivo de extensao aprovados |
+| 0 | [`00-shared-capability-baseline`](./06-emception-language-expansion/00-shared-capability-baseline.md) | official core proof in parts 01-04 and accepted independence checkpoint | baseline e modelo aditivo de extensao aprovados |
 | 1 | [`01-javascript`](./06-emception-language-expansion/01-javascript.md) | subplano 00 | runtime JavaScript isolado |
 | 2 | [`02-typescript`](./06-emception-language-expansion/02-typescript.md) | subplanos 00 e 01 | toolchain TypeScript sobre runtime aprovado |
 | 3 | [`03-ruby`](./06-emception-language-expansion/03-ruby.md) | subplano 00 | runtime Ruby isolado |
@@ -97,8 +97,11 @@ como executor academico.
 
 ### `EMC-OWNER-GATE`
 
-O responsavel pelo Emception aprova extension point, runtime, ownership,
-versionamento e distribuicao antes de qualquer mudanca de producao.
+Registrar extension point, runtime, ownership, versionamento e distribuicao
+na baseline e no subplano da linguagem para revisao do responsavel. Decisoes
+de novo runtime/dependencia ou contrato incompativel continuam explicitas.
+A implementacao dentro do escopo aprovado segue SDK-first e nao pede nova
+autorizacao a cada arquivo interno; preservar arquitetura e provar compatibilidade.
 
 ### `EMCEPTION-NON-REGRESSION-GATE`
 

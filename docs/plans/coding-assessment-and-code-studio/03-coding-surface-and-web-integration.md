@@ -6,18 +6,18 @@ com seis etapas proprias antes da parte 4. A prova grafica local detecta a
 pendencia de cleanup `EMC-GAP-003`; nao ha aceite da nova UI de producao.
 O estado corrente e suas evidencias estao no handoff da parte 3.
 
-Current priority (CS-ADR-054, 2026-11-30): complete the
+Current priority (CS-ADR-054/062, 2026-12-01): complete the
 [Emception independence checkpoint](./EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
 before resuming UX05-A3. It separates the official executor, reconciles
 `ui-emception`/product consumers and implements generic repairs previously
 constrained by ownership. Existing phase IDs, failures and later gates remain.
 
-Earlier priority decision on 2026-11-23: continue independent core work and carry
-deferrable findings through the part 4 handoff for repair after both plans.
-See CS-ADR-039/043, the formal [part 05 polishing](./05-emception-stabilization-and-polish.md)
-and its [finding register](./05-emception-stabilization/FINDINGS.md).
-This permits independent implementation, not false gate completion or deferral
-of privacy, official-grade correctness, submission integrity or worker ownership.
+CS-ADR-062 retires the part-05 polishing schedule and older blanket upstream
+restrictions. Prioritize the SDK; make necessary surgical internal corrections
+in the actual owner with compatibility tests. Keep the
+[finding register](./emception-independence/FINDINGS.md), fix in-scope defects
+with their affected obligation and preserve explicit separate product deferrals.
+No repair waits for a future polishing phase merely because it touches Emception.
 
 ## Objetivo
 

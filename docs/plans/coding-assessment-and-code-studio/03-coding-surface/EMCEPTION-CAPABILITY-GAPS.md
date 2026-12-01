@@ -1,6 +1,6 @@
 # Emception capability gaps for coding surface
 
-Current ownership, 2026-11-30: CS-ADR-054 replaces the earlier protected-source
+Current ownership, 2026-12-01: CS-ADR-054/062 replace the earlier protected-source
 veto with generic SDK contracts and preserved-consumer tests. The
 [independence checkpoint](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
 reviews constraints from all preceding slices and completes applicable repairs
@@ -15,9 +15,10 @@ explicitly authorized minimum public execution-phase metadata extension.
 Per-exercise memory control remains unsupported; the user explicitly approved
 deferring that capability in this delivery (CS-ADR-029).
 
-Post-04 disposition is now centralized in the formal
-[part 05 findings register](../05-emception-stabilization/FINDINGS.md)
-(CS-ADR-043). This file preserves public-boundary diagnosis and historical
+Disposition is centralized in the
+[shared findings register](../emception-independence/FINDINGS.md)
+(CS-ADR-062). Part 05 is archived, not a repair prerequisite. This file preserves
+public-boundary diagnosis and historical
 evidence, not a competing repair-status backlog. Link each new gap there with
 its stable ID, owner and required oracle. A core safety/grading failure still
 blocks the current phase immediately; registering a gap never waives its gate.
@@ -74,8 +75,10 @@ exports instalados antes de afirmar suporte a uma combinacao.
 - Current disposition: CS-ADR-054 advances this previously deferred correction
   into EMC02-C before resumption. Use the generic owning runtime/canonical
   artifact recipe and unchanged five-cycle oracle. No global interception,
-  generated-bundle patch or unrelated iframe redesign. The existing part-05
-  register retains evidence and later regression ownership.
+  retained-bundle patch or unrelated iframe redesign. CS-ADR-062 allows a
+  surgical native-source/recipe repair and an explicitly selected, verified
+  local candidate through the existing harness with its original oracles.
+  The shared register retains evidence and affected regression ownership.
 
 ### `EMC-GAP-002`. Per-exercise memory control
 

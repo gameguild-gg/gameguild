@@ -1,10 +1,13 @@
 # Part 3.6. Coding surface refoundation
 
-Current sequence, 2026-11-30 (CS-ADR-054): pause progression here for the
+Current sequence, 2026-12-01 (CS-ADR-054/062): pause progression here for the
 [independence and reconciliation checkpoint](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md).
 Extract the official executor, reconcile SDK and UI/product consumers, implement
 the previously constrained repairs and pass its gates before resuming UX05-A3.
 The status/evidence below is retained; no runtime or UX gate is promoted.
+Prioritize SDK improvements and necessary surgical internal repairs while
+preserving Emception architecture and working consumers. Part 05 is archived;
+it is neither a future repair queue nor a prerequisite for this work.
 
 Status: in progress; `CODE-UX-01` closed on 2026-11-21. The 3.6.1a interactive prototype
 and its automated audit are implemented. The user approved the prototype
@@ -70,8 +73,9 @@ check or launcher default was changed. Current API architecture/security
 execution passes all 302 selected cases. The C3 rerun proves both-family
 publication/reopen and completes all eight functional cases, but uncaught
 offline Server Action fetch errors keep the error-free gate nonpassing.
-The user explicitly deferred that external/global investigation to part 05
-(CS-ADR-050). Independent core work, including scoped UX05 preparation, may
+The user explicitly deferred that external/global investigation (CS-ADR-050).
+CS-ADR-062 removes its former part-05 assignment; retain a separate owner
+follow-up. Independent core work, including scoped UX05 preparation, may
 continue with this exception recorded; do not suppress errors or call C3 green.
 Human acceptance, other entry requirements and broader phase/runtime gates
 remain open. Neither compilation, old failed evidence nor a stale binary
@@ -93,8 +97,8 @@ Actual acceptance remains nonpassing: canonical authoring repeatedly reloads
 with Suspense-boundary errors before required A3 cases complete, including a
 control with sufficient OS headroom. The shared ledger retains the failed
 fixture/cache/resource attempts, cleanup outcomes and exact diagnostics.
-`CS-HOST-FAST-REFRESH-SUSPENSE` is recorded for owner triage in part 05 but
-blocks A3 now; no deferral, auth/SDK/launcher change, skip or error waiver is
+`CS-HOST-FAST-REFRESH-SUSPENSE` is recorded for owner diagnosis and
+blocks A3 now; no speculative auth/SDK/launcher change, skip or error waiver is
 introduced. UX05-B/C and human acceptance remain open.
 
 2026-11-25 diagnosis: bounded navigation/preview/native-start controls and the

@@ -27,13 +27,15 @@ Registrar toda sobreposicao conhecida ou criada entre:
 Duplicacao e aceita neste programa para evitar alterar a superficie mantida pelo
 time do Emception. Este documento nao e uma lista automatica de refactors. Ele
 fornece evidencia para a revisao de contratos e dependencias no checkpoint de
-independencia, com regressao dos consumidores preservados. A
-[parte 05 de polimento](./05-emception-stabilization-and-polish.md) retoma os
-itens residuais, assim como o subplano 6.0 quando houver nova copia. Convergencias
+independencia, com regressao dos consumidores preservados. CS-ADR-062 retira
+a fase de polimento da sequencia: EMC02-D revisa as acomodacoes atuais e cada
+fase consumidora registra novas divergencias, inclusive o subplano 6.0.
+Duplicacao nao deve substituir uma correcao generica necessaria do SDK.
+Convergencias
 que mudem APIs ou produtos exigem decisao registrada com o responsavel.
 
 The tracked review is `CS-EMCEPTION-DUPLICATION-REVIEW` in the
-[shared findings register](./05-emception-stabilization/FINDINGS.md).
+[shared findings register](./emception-independence/FINDINGS.md).
 CS-ADR-054 authorizes necessary UI contract/dependency repairs and extraction
 of product execution from Emception. Review does not mandate consolidation,
 removing the UI package or redesigning the standalone IDE.

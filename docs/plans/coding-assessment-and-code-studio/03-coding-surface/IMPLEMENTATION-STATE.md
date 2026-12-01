@@ -7,8 +7,11 @@ retain historical evidence and do not authorize restarting earlier work.
 
 ## Active continuation: Emception independence checkpoint - 2026-12-01
 
-- Decision: CS-ADR-054 replaces the blanket upstream/retained-UI edit veto with
-  independent SDK contracts, compatibility and public dependency boundaries.
+- Decision: CS-ADR-054 and CS-ADR-062 replace the blanket upstream/retained-UI edit veto
+  and automatic polishing schedule with SDK-first repairs, compatibility and
+  public dependency boundaries. Necessary internal corrections are surgical
+  in their architectural owner, with public-SDK and affected-consumer tests.
+  Generic source/recipe/test changes do not require repeated permission.
   Complete extraction, then previously constrained work, then return to the
   paused phase. Plan:
   [Emception independence and reconciliation](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md).
@@ -28,20 +31,23 @@ retain historical evidence and do not authorize restarting earlier work.
   for bounded same-worker native execution, cancellation/replacement and
   measured resource ownership by 39 oracle controls and ten real observations.
   Do not repeat C2/C3 or infer C1 completion from them.
-- C1 remains nonpassing: `graphics-gkGmUC/report.json` retains listeners
+- Original EMC02-C1 failure: `graphics-gkGmUC/report.json` retains listeners
   18/21/24/27/30 and a 145,756,160-byte RSS increase beyond its 128 MiB bound.
   Zero workers do not waive either failure. Reconcile canonical SDL source/
   build prerequisites before selecting a proven artifact repair; do not patch
   retained bundles or fabricate compiler identity. This is distinct from the
-  corrected observer-baseline error in the C3 test harness.
-- Current C3 change scope: private SDK fixture/contracts/oracle/harness, its
+  corrected observer-baseline error in the C3 test harness. CS-ADR-063's
+  source/candidate proof now passes five cycles with 15 constant listeners;
+  the default still fails at 18/21/24/27/30. Earlier RSS failures remain open
+  as `CS-EMCEPTION-RSS-OBSERVATION` for D, not erased by the passing run.
+- Prior qualified C3 change scope: private SDK fixture/contracts/oracle/harness, its
   package script and documentation. No additional production SDK/IDE repair
   was needed. The preceding TTY/boot/shell and IDE input/state repairs remain
   committed and unchanged. Layout, compiler presets,
   toolchain binaries, product grading policy, API/auth/schema, routes/headers,
   dependencies and dev launchers are unchanged. The IDE still uses public
   SDK contracts; injected APIs and supplied terminals stay caller-owned.
-- Closing qualification: all 36 required commands exit 0. Exact commands are
+- Prior C3 closing qualification: all 36 required commands exit 0. Exact commands are
   in [QUALITY-GATES.md](../emception-independence/QUALITY-GATES.md); current
   reports and unchanged-artifact audits are recorded immediately below.
   Existing opt-in smoke skips/advisories remain explicit. No full API solution
@@ -52,21 +58,178 @@ retain historical evidence and do not authorize restarting earlier work.
   integration stays in private `grading-executor-code`; interactive execution
   stays in the client. `ui-emception` and its consumers remain preserved.
   Reconcile earlier accommodations in D and pass CODE-EMC-03 before resuming.
-  Keep all remaining dispositions in the existing part-05 register, not a
-  second backlog or a blanket deferral of mandatory core gates.
+  Keep all dispositions in [the single findings register](../emception-independence/FINDINGS.md).
+  Part 05 and its execution gates are archived proposals, not active
+  prerequisites or a reason to defer necessary SDK/internal corrections.
 - Resume point: UX05-A3 remains nonpassing, zero required cases completed in
   its last run. Its eight cases, UX05-B/C, UX06 and part-04 official/human gates
   remain required. CS-ADR-050 remains the specific nonpassing C3 exception.
 - Routing: finite input repair required no new host route/headers. Interactive
   transport still declares isolation explicitly; the earlier Code-only route
   remains an unselected option. No blanket quiz/video COI change is authorized.
-- Next exact action: EMC02-C1, reconcile canonical SDL source/build prerequisites,
-  validate a generic cleanup contract and independent negative before its
-  minimum owning-source/recipe repair, then rerun the unchanged original
-  graphics listener/pixel/input/worker/RSS gate. A missing local emsdk/sysroot
-  is not yet an established external blocker. Do not edit retained bundles,
-  invent artifact identity, waive limits or postpone this mandatory gate to
-  part 05. Then finish D and CODE-EMC-03. Do not resume original A3/UX05 yet.
+- Prior planning revision: planning Markdown only. No production repair, build, runtime
+  test, artifact replacement or new passing capability is claimed. Preserve
+  all 26 original finding IDs/states and original evidence; the old register path only
+  redirects. Actual SDK work resumes at the next action after this review.
+- Next exact action: EMC02-D, independently diagnose renderer-RSS observation
+  reproducibility and the retained TAR catalog defect, then reconcile the
+  remaining public export/bundler/lint and earlier ABI/filesystem accommodations
+  through their actual owners. Specify each contract and failing control before
+  its minimum repair. Keep C1's bounded source/candidate proof, all failed
+  reports and the unchanged default; no universal memory or release acceptance.
+  Complete D and CODE-EMC-03 before original A3/UX05; no part-05 gate is inserted.
+
+### EMC02-C1 bounded candidate qualification - 2026-12-01
+
+- CS-ADR-063's SDL source repair is verified in the canonical local candidate;
+  this does not replace the deployed/default toolchain or certify general
+  renderer memory stability. All previous reports remain. Technical builder
+  and adversarial self-audit are not an independent human capability review.
+- Contracts and implementation types pass in strict NodeNext checks, including
+  the actual SDL build/recipe and canonical candidate helper. Exact changed-file
+  ESLint passes without inline suppression. SDK `typecheck:packages`,
+  `test:types:packages`, `test:packages` and `build:packages` all exit 0.
+  Scripts include 231 tests; core 280, browser 182 passes/one existing opt-in
+  smoke skip, webcomponent seven and IDE 47. Four new observer Node controls
+  pass separately after that complete batch. No required native proof is skipped.
+- Focused source/port 14, candidate/selector 24 and public manifest entry one
+  pass. The new metadata-only public export avoids loading browser bootstrap
+  Python from Node. Root exports, IDE UI and existing consumer APIs stay intact.
+- The first proposed Chrome `Memory.prepareForLeakDetection` fails independently
+  in `browser-j1Xybf`; it is not adopted or silently retried as success.
+  The implemented test-only observer sends browser cache pressure and page GC,
+  refusing live workers before any command. `browser-G3XKgX/report.json` proves
+  554,037,248 bytes of growth while 512 MiB remains reachable, preserved values,
+  536,551,424 bytes reclaimed after release, and a live worker whose heartbeat
+  continues after observer refusal with zero cleanup calls. Four oracle unit
+  controls and strict fixture types/lint pass. This cannot prove that the real
+  graphics RSS variability is fixed; do not make that causal claim.
+- Positive: `runtime/graphics-yDKHU4/report.json`, exit 0. All five compiled
+  SDL cycles preserve exact colors, a moving 20-pixel marker, space-key stdout
+  without stderr contamination, desktop/mobile framing and zero page errors.
+  Every unmount has one document/22 nodes, 15 listeners and zero owned workers.
+  Cleanup is 522/481/441/561/458 ms, under the original five-second bound.
+  Qualified RSS is 4083.27/1238.88/1249.68/4169.69/3572.85 MiB, maximum growth
+  86.42 MiB under the unchanged 128-MiB bound. Raw page-only samples also pass
+  in this run. Minimum available OS memory is 8795.44 MiB. No RAM/heap cap.
+- Negative: identical final harness with the unchanged default produces
+  `runtime/graphics-LzReND/report.json`, exit 1 only for `eventListenerPlateau`:
+  18/21/24/27/30 listeners. Pixels/input/channels, worker disposal, OS headroom
+  and this run's RSS check pass. Browser collection does not erase live SDL
+  callbacks. No fallback to this default is allowed for invalid candidates.
+- Earlier candidate `graphics-gnnb4G` and diagnostic `graphics-ITatmP` fail RSS
+  despite correct listener cleanup. The passing run starts with higher RSS;
+  collection does not explain that difference. Record the open reproducibility
+  finding in D before EMC03, preserve first-baseline comparison and all limits,
+  and do not rerun merely to obtain a favorable baseline. Native/allocator/
+  observer ownership needs independent evidence before another correction.
+- G-EMC-CI passes 120 Node and 37 acquisition Python controls. Existing npm,
+  framework/pages, dynamic-import and intentionally duplicated ZIP fixture
+  advisories remain visible. There is no complete API build, new official
+  native/backend acceptance, original A3, whole-IDE or human UX claim here.
+- Additional `CS-EMCEPTION-ARCHIVE-CATALOG` records 16 retained TAR entries with
+  truncated paths. C1's incremental candidate preserves them and every other
+  unrelated archive entry, records the incomplete base catalog and verifies
+  replacement deltas. D owns their actual canonical writer/reader repair.
+- Closing audit passes: source/build/provenance hashes, candidate parent/recipe/
+  profile/content and unchanged-entry deltas agree; both retained manifests,
+  archived locks and the historical grading bundle keep their captured hashes.
+  Actual positive/negative reports share the final harness hash and match
+  current source/built SDK files. The independent observer's source hash also
+  matches its real control. No source/receipt substitution or default promotion.
+  Structured Markdown audit passes 71 documents, 332 local links, 12 anchors,
+  six atomic tables/17 rows and 28 findings. All original 26 IDs remain; only
+  EMC-GAP-003's result state advances to partial source/candidate verification.
+  New archive/RSS findings stay open. Exact read-only audit command:
+  `env PATH=/home/miguel/.nvm/versions/node/v24.16.0/bin:/usr/bin:/bin node /tmp/coding-emception-sdk-first-plan-audit.mjs EMC02-D`.
+  `git diff --check` exits 0. This qualification did not publish or promote the
+  candidate. The subsequent requested commits are recorded below.
+
+### EMC02-C1 reviewed commit handoff - 2026-12-01
+
+- User requested separate commits before continuing EMC02-D. Source repair:
+  `26b40ba8d5`; public metadata and verified local candidate: `75b36b34c5`;
+  graphics selection and independent memory controls: `65c1a9031d`.
+- The focused source/port/candidate/selection/manifest/observer group is replayed
+  against these changes: 43 controls pass, zero skips, exit 0. Historical real
+  browser reports remain historical, not claimed as newly rerun by this check.
+- No push, merge, release or replacement of retained assets. Next remains
+  EMC02-D, contract-first: diagnose RSS reproducibility and repair the actual
+  TAR writer/reader boundary, then the other assigned accommodations.
+
+### EMC02-C1 source repair and local candidate - 2026-12-01
+
+- CS-ADR-063 records the source cause, independent-tool repair, public metadata
+  entry and candidate boundary. Contracts compile before implementation. The
+  original pinned source reproduces three listeners surviving quit; source/
+  port controls pass 14/14 and candidate/selection controls pass 24/24, plus
+  the separate public-manifest Node entry control. Closing gates remain open.
+- Canonical local SDK 5.0.7 and SDL source are available. The SDL recipe
+  rebuilds all 181 port inputs, the native archive and matching runtime pair
+  with four CPU cores. It emits an actual recipe receipt plus portable SDL
+  descriptor/archive/source hashes. The first build attempts expose and fix
+  two preparation assumptions: the derived lock hash identifies the SDK
+  archive; its version file contains a JSON string. No lock is rewritten.
+- Candidate: `tools/emception/artifacts/toolchain/candidates/sdl3-mouse-BCn5nA/cdn`.
+  Parent manifest SHA-256 is
+  `f4b9f7944f4def6678cafa7895bb0f766255683e60b0abcd306196a01a581dd8`;
+  candidate manifest `13613011e5980fe158ffca5867a790ef8e77fa1c92c3b2fcce2d94bb376a3336`;
+  receipt `a5bbf9ca8f3e4f5b8d43f2e3b387c9527379b8e4caacb825e916b0141df7353e`;
+  fingerprint `68b805b4245881c40a82e7a95a583c053df8ffd18d5464fdd9c91301c16e3893`.
+  Rebuild only selected SDL/cache/runtime entries, preserve every unrelated
+  entry and keep source/parent/recipe/profile/content identities explicit.
+- The first candidate assembly fails on 16 truncated/unmapped TAR paths in
+  the retained base. The current incremental candidate preserves their raw
+  entries and reports `fullBaseCatalogVerified: false`; independent delta
+  checks forbid changing unrelated content. New finding
+  `CS-EMCEPTION-ARCHIVE-CATALOG` is assigned to EMC02-D; this behavior does not
+  claim those paths are available or that the packaging defect is corrected.
+- Actual `runtime/graphics-gnnb4G/report.json` exits 1: all five cycles retain
+  15 listeners, one document/22 nodes, correct pixels/movement/keyboard/channels
+  and zero workers. Original post-cleanup RSS is 1248.88/4094.19/2184.13/3578.12/
+  4074.07 MiB, exceeding the unchanged 128-MiB growth bound. Cleanup samples
+  occur at 268/274/285/310/270 ms. Minimum OS headroom is 9731.55 MiB.
+  Listener correctness is supported; that attempt remains nonpassing. The
+  bounded qualification above supersedes scheduling, never its failed result.
+- The diagnostic adds process IDs/types/RSS and 750/1500/3000-ms samples
+  while retaining the original 200-ms sample and original acceptance formula.
+  Determine memory ownership/lifetime before a source or oracle correction.
+  No threshold increase, removed cycle, filtered browser error, renderer reset,
+  IDE/official capability promotion or clean C1 claim is permitted.
+- Current changes are uncommitted. No push, merge, release, API/data reset,
+  schema/migration, auth or dev-launcher change. Interactive execution stays
+  in the client. D, CODE-EMC-03 and original A3 remain required after C1.
+
+### SDK-first planning reconciliation - 2026-12-01
+
+- CS-ADR-062 records the user's clarification: improve the SDK first; allow
+  necessary small internal repairs while preserving independent architecture
+  and existing behavior. Keep product exercise/grading rules outside Emception.
+- The architecture reference remains `tools/emception/docs/architecture.md`:
+  core contracts, browser runtime, terminal adaptation, presentation and
+  generated artifacts keep their separate ownership. No opportunistic redesign.
+- Withdraw the former part-05 schedule and its dependent entry gates. Preserve
+  archived proposal files and existing 06/07 numbering. Move the mutable
+  register to `emception-independence/FINDINGS.md`, with a documentation redirect
+  from its former path; no finding is deleted or reclassified as passed.
+- Existing scalar-only, exercise-RAM and optional instructor-control scopes
+  remain. CS-ADR-050's unrelated global preference follow-up keeps its owner,
+  explicit deferral and nonpassing authoring C3 result, without a phase number.
+- C1's failed listener/RSS evidence, qualified C2/C3 and remaining D/EMC03/A3
+  gates are unchanged. Test/source selection may evolve with independent
+  controls and canonical candidate provenance, without lowering acceptance.
+- Required documentation gate: local link/anchor and atomic-row audit, stable
+  finding IDs/result states compared with HEAD, current sequence/authority
+  consistency, documentation-only diff and `git diff --check`. Runtime gates
+  are not executed for this planning-only revision.
+- Documentation audit passed: 71 Markdown documents, 332 local links,
+  12 heading anchors, six atomic tables/17 rows and all 26 finding IDs with
+  exactly the same result states as HEAD; zero failures. Exact command:
+  `env PATH=/home/miguel/.nvm/versions/node/v24.16.0/bin:/usr/bin:/bin node /tmp/coding-emception-sdk-first-plan-audit.mjs EMC02-C1`.
+  The helper is local read-only evidence, not a new committed CLI. Its first
+  run stopped at sandbox `spawnSync git EPERM`; the permitted read-only rerun
+  completed with exit 0. The audit verifies the retained C3 report without
+  claiming a new runtime execution. `git diff --check` also exits 0.
 
 ### EMC02-C3 closing qualification - 2026-12-01
 
@@ -1874,7 +2037,7 @@ repair's historical pending statements, not C1/C2 remainder/C3 obligations.
   context evidence. No further global-code approval is needed merely to record
   or honor the deferral; a later repair still needs its actual owner's scope.
 - Other observations remain visible in the
-  [findings register](../05-emception-stabilization/FINDINGS.md): repeated
+  [findings register](../emception-independence/FINDINGS.md): repeated
   pre-existing dynamic-import warnings from the Emception browser's
   `node-tool.js` (`CS-EMCEPTION-DYNAMIC-IMPORT`) and server-side requests to the
   protected coding full-definition endpoint returning 403 for this Member
@@ -2591,7 +2754,7 @@ their Emception debt remains linked to the formal part 05 register.
   uses installed local Monaco assets; it does not certify a host's loader or
   private preview/official workflow. Recorded debt remains assigned to the
   formal [part 05](../05-emception-stabilization-and-polish.md); its
-  [finding register](../05-emception-stabilization/FINDINGS.md) owns dispositions.
+  [finding register](../emception-independence/FINDINGS.md) owns dispositions.
 - Final G-DOC: 49 documents, 197 local links, seven atomic tables/25 complete
   rows, zero failures; whitespace audit passes. Every task-required command
   session is complete and all owned browser/fixture servers are closed.
@@ -2606,7 +2769,7 @@ Current scheduling clarification (CS-ADR-043): the previously unnumbered
 post-04 repair checkpoint is now [part 05](../05-emception-stabilization-and-polish.md).
 Language expansion is part 06 and Code Studio is part 07. All Emception-related
 findings, including later discoveries, link to the single
-[post-04 register](../05-emception-stabilization/FINDINGS.md). That register
+[post-04 register](../emception-independence/FINDINGS.md). That register
 owns future dispositions; this ledger retains part 03 execution and original
 evidence. The table below is the preserved scheduling snapshot, not a second
 mutable backlog. No repair or phase gate is completed by this documentation.
@@ -3556,7 +3719,7 @@ the clarification alone did not close any execution gate. No push was requested.
 ## Deferred corrections and instructor controls - 2026-11-22
 
 Historical proposals and evidence follow. Their post-04 disposition now lives
-in [part 05 FINDINGS.md](../05-emception-stabilization/FINDINGS.md), including
+in [part 05 FINDINGS.md](../emception-independence/FINDINGS.md), including
 `CS-INSTRUCTOR-OPTIONAL-CONTROLS`. Reconcile new findings there, preserving the
 source evidence here. Later native phase/ABI/budget and channel corrections
 are regression obligations, not all still-open bugs (CS-ADR-043).

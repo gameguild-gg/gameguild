@@ -5,13 +5,17 @@ coding-surface e parte 4 bloqueada ate o gate 3.6.
 
 Data: 2026-11-06.
 
-Atualizado: 2026-11-30.
+Atualizado: 2026-12-01.
 
-Prioridade atual (CS-ADR-054): pausar o avanco de UX05 e executar o
+Prioridade atual (CS-ADR-054/062): pausar o avanco de UX05 e executar o
 [checkpoint de independencia do Emception e reconciliacao](./EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md).
 Extrair `@game-guild/grading-executor-code`, ajustar os consumidores incluindo
 `ui-emception`, concluir as correcoes antes limitadas pela fronteira upstream
 e validar as regressoes. Depois retomar UX05-A3, ainda nao aprovado.
+Priorizar o SDK; se a causa estiver em um componente interno, corrigi-lo de
+forma cirurgica, respeitando a arquitetura e o comportamento valido existente.
+A antiga parte 05 de polimento foi retirada da sequencia ativa. Nenhum reparo
+necessario espera por ela apenas por tocar o Emception.
 
 Resumo em portugues para alinhamento com o responsavel pelo Emception:
 [alteracoes realizadas, pendencias e propostas](./RESUMO-EMCEPTION-PT-BR.md).
@@ -183,30 +187,29 @@ AIReview.
 | 3 | [`03`](./03-coding-surface-and-web-integration.md) | coding-surface paralela e composicao web; seis subplanos, com seis etapas adicionais dentro da refundacao 3.6 | contrato coerente; autoria e resolucao completas no corte aceito; runtime comprovado; aceite humano; emception-ui preservado |
 | 3.R | [Emception independence checkpoint](./EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md) | executor separado, SDK generico, consumidores e pendencias reconciliados | obrigatorio agora, antes de retomar UX05-A3; nao renumera os planos |
 | 4 | [`04`](./04-end-to-end-validation-and-cutover.md) | E2E, auditoria de capabilities e aceite do cutover ja realizado | `CODE-UI-07`, fluxo oficial e negativos de acesso aprovados |
-| 5 | [`05`](./05-emception-stabilization-and-polish.md) | stabilization and polishing of Emception integration, with owner-reviewed repairs | parts 03/04 accepted; confirmed retained defects repaired, original oracles and preserved consumers validated |
-| 6 | [`06`](./06-emception-capability-and-language-review.md) | orquestracao da expansao aditiva de linguagens | parte 05 aceita, baseline comum aprovada e decisao independente por linguagem |
-| 7 | [`07`](./07-code-studio-discovery-and-refoundation.md) | descoberta e eventual refundacao do Code Studio | parte 05 aceita; decisao explicita de produto e arquitetura e baseline de linguagens pertinente |
+| 6 | [`06`](./06-emception-capability-and-language-review.md) | orquestracao da expansao aditiva de linguagens | partes 03/04 e checkpoint aceitos, baseline comum aprovada e decisao independente por linguagem |
+| 7 | [`07`](./07-code-studio-discovery-and-refoundation.md) | descoberta e eventual refundacao do Code Studio | decisao explicita de produto e arquitetura, estabilidade dos contratos consumidos e baseline de linguagens pertinente |
 
 Nao se inicia a fase 2 enquanto a fase 1 estiver apenas parcialmente definida.
-As fases 5, 6 e 7 nao bloqueiam o fluxo inicial nas linguagens ja suportadas.
-O checkpoint 3.R antecipa as correcoes afetadas pela nova diretriz; a parte 05
-mantem os itens restantes e suas regressoes, sem implementar a mesma correcao
-duas vezes. Novas linguagens e mudancas de escopo continuam em suas fases.
+As fases 6 e 7 nao bloqueiam o fluxo inicial nas linguagens ja suportadas.
+O checkpoint 3.R conclui as correcoes afetadas pela nova diretriz. Outros
+defeitos em escopo sao corrigidos na fase afetada, com regressao dos consumidores.
+O numero 05 fica reservado ao [plano arquivado](./05-emception-stabilization-and-polish.md),
+sem execucao ou gate obrigatorio. Mantemos os numeros 06/07 para nao quebrar
+referencias. Novas linguagens e mudancas de escopo continuam em suas fases.
 
-### Core proof, then part 05 stabilization before language expansion
+### Core proof and repairs in the affected phase
 
-Original disposition on 2026-11-23 (CS-ADR-041/043): finish the basic coding/grading
-core in parts 03/04, then correct and polish recorded defects in the formal
-part 05 before starting language expansion in part 06. Prove simple `function`
-and `standard-io` exercises through
+CS-ADR-062 withdraws the scheduled polishing phase from CS-ADR-043. Preserve
+CS-ADR-041's required basic coding/grading proof in parts 03/04. Prove simple
+`function` and `standard-io` exercises through
 authoring, publication, a real learner attempt, official review, release and
 learner result retrieval. A local execution, unit count or standalone IDE
 does not prove official grading.
 
 The [part 4 acceptance plan](./04-end-to-end-validation/06-acceptance-and-develop-integration.md)
-defines the mandatory core oracle and handoff to
-[part 05](./05-emception-stabilization-and-polish.md). Keep the
-[single post-04 findings register](./05-emception-stabilization/FINDINGS.md):
+defines the mandatory core oracle and evidence handoff. Keep the
+[single findings register](./emception-independence/FINDINGS.md):
 errors remain errors, unsupported resources remain explicitly unavailable and
 each confirmed defect retains its reproducer, owner and repair oracle. Do not
 hide failures, reduce assertions or silently cancel existing required UX work.
@@ -215,13 +218,12 @@ into the mandatory independence checkpoint before resuming UX05-A3. Generic
 repairs have standing authorization with contract/compatibility evidence;
 unrelated products and incompatible scope changes still require a decision.
 
-Part 05 has atomic subplans, terminal gates and its own execution
-[state.md](./05-emception-stabilization/state.md). Parts 03/04 keep their original
-evidence and phase progress; all new Emception findings link into the post-04
-register. Core correctness/security/ownership failures still block their source
-gate immediately. Optional extensions are not disguised as repairs.
-CS-ADR-043 renumbers the former language part 05 to 06 and Code Studio part 06
-to 07; nested part 3.6 and its UX gate IDs are unchanged.
+Use the [SDK-first policy](./EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md#sdk-first-repair-policy)
+to select a public-contract correction or a surgical internal repair. Contract,
+independent failing test, implementation and compatibility gates belong to the
+same repair. Parts 03/04 retain their original evidence and progress. Optional
+extensions and explicit unrelated-product deferrals remain separate; no future
+polishing phase is presumed. Nested part 3.6 and its UX gate IDs are unchanged.
 
 A parte 3 possui sequencia interna obrigatoria: caracterizacao e decisoes,
 fundacao do package, perfis e personas, integracao web com CI e consolidacao do
@@ -259,9 +261,10 @@ na mesma linha de trabalho ate o fechamento do catalogo E2E da parte 04. Somente
 depois de todos os gates dessas quatro partes passarem sera aberto um PR unico
 para `develop`, contendo dominio, adapters, backend, superficie e validacao.
 
-Part 05 repairs use separately scoped, validated PRs to `develop`, coordinated
-with the Emception owner for upstream changes. They do not silently enlarge or
-replace the integrated parts 01-04 PR. Final part 05 acceptance precedes languages.
+Keep generic SDK/internal repairs and product integration in reviewable commits,
+with the Emception architecture and compatibility evidence available to its
+maintainer. PR review is not a repeated permission gate for each in-scope fix.
+No separate part-05 delivery or new release is required to validate these fixes.
 
 A parte 06 usa outra cadencia: cada linguagem e uma entrega independente. O
 suporte e implementado e validado integralmente em sua propria branch; depois,
@@ -337,7 +340,9 @@ rollback operacional. Nao se altera snapshot sem migration correspondente.
 ### `EMCEPTION-GATE`
 
 Ausencia de uma API publica do Emception vira um achado com contrato generico,
-teste independente e correcao no modulo responsavel, conforme CS-ADR-054.
+teste independente e correcao no modulo responsavel, conforme CS-ADR-054/062.
+Priorizar o SDK; uma causa interna comprovada recebe reparo cirurgico na camada
+correta, mantendo sua arquitetura e compatibilidade.
 Nao reduzir o escopo apenas porque a correcao e upstream; nao criar copia do
 runtime, import privado ou regra de produto no SDK. Pedir decisao para conflito
 estrutural, dependencia nao declarada, ampliacao de escopo ou incompatibilidade
@@ -345,8 +350,7 @@ real. Revalidar a tool independente e todos os consumidores afetados.
 
 ### `EMCEPTION-NON-REGRESSION-GATE`
 
-Mesmo depois de uma evolucao upstream ser aprovada, ela so pode entrar neste
-programa quando:
+Uma evolucao generica autorizada por CS-ADR-054/062 fecha seu gate quando:
 
 - introduzir capacidades aditivas/opt-in ou corrigir defeitos com contratos e
   regressoes, preservando defaults validos;
@@ -366,17 +370,19 @@ executada como parte do grading.
 O cutover deste programa ja trocou, na parte 3, somente os fluxos de grading
 explicitamente selecionados para `coding-surface`. A parte 4 valida e aceita
 essa integracao; nao executa uma segunda migracao. O gate nao autoriza remover
-ou modificar `@game-guild/emception-ui`, seus aliases, testes, o coding
-assignment preservado ou demais consumidores. Qualquer cleanup posterior exige
-trabalho separado e evidencia de cobertura equivalente.
+ou redesenhar `@game-guild/emception-ui`, o coding assignment preservado ou
+demais consumidores. Ajustes compativeis de contrato, import, composicao e
+testes seguem CS-ADR-054/062. Remocao posterior exige trabalho separado e
+evidencia de cobertura equivalente.
 
 ### `DUPLICATION-GATE`
 
 Copias entre `emception-ui` e `coding-surface` sao permitidas e nao bloqueiam a
 entrega. Cada copia deve registrar origem, destino, motivo, divergencias e
-responsavel no registro de duplicacoes. Nenhuma sincronizacao ou abstracao
-compartilhada sera criada sem revisao posterior com o responsavel pelo
-Emception.
+responsavel no registro de duplicacoes. EMC02-D avalia se ha contrato publico
+generico que justifique convergencia, com regressao dos consumidores e registro
+da decisao. A permissao de melhorar o SDK nao obriga consolidar UIs nem manter
+uma duplicacao usada apenas para contornar um defeito corrigivel no SDK.
 
 ### `DISCOVERY-GATE`
 
@@ -408,15 +414,15 @@ review, release ou resultado learner tambem seguem
 | `CODE-BACKEND` | pendente | plano 02 concluido |
 | `CODE-SURFACE` | pendente | plano 03 concluido |
 | `CODE-E2E` | pendente | plano 04 concluido |
-| `CODE-POLISH` | planned; waits for parts 03/04 | part 05 gates and owner/human acceptance |
-| `EMCEPTION-BASELINE` | blocked by part 05 | subplano 6.0 aprovado |
+| `CODE-POLISH` | withdrawn from active sequence (CS-ADR-062) | archived proposal, not a passed or required gate |
+| `EMCEPTION-BASELINE` | blocked by parts 03/04 and independence checkpoint | subplano 6.0 aprovado; relevant defects resolved |
 | `EMCEPTION-JAVASCRIPT` | bloqueado por baseline | subplano 6.1 classificado |
 | `EMCEPTION-TYPESCRIPT` | bloqueado por baseline e JavaScript | subplano 6.2 classificado |
 | `EMCEPTION-RUBY` | bloqueado por baseline | subplano 6.3 classificado |
 | `EMCEPTION-SQL` | bloqueado por baseline | subplano 6.4 classificado |
 | `EMCEPTION-CSHARP` | bloqueado por baseline | subplano 6.5 classificado |
 | `CODE-STUDIO-DISCOVERY` | pendente | decisao registrada pelo plano 07 |
-| `DUPLICATION-REGISTER` | atualizado pela parte 1 | atualizado a cada copia; revisao pos-04 na parte 5 e por linguagem na parte 6 |
+| `DUPLICATION-REGISTER` | atualizado pela parte 1 | atualizado a cada copia; reconciliacao em EMC02-D e nas fases consumidoras |
 
 O estado desta tabela deve ser atualizado ao final de cada fase, junto com os
 comandos executados e os blockers restantes. Um plano so recebe estado

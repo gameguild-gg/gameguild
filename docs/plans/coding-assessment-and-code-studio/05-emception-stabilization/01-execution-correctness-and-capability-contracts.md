@@ -1,6 +1,11 @@
 # 5.1. Native execution correctness and capability contracts
 
-Status: planned. Gate: `CODE-POL-01`. Depends on `CODE-POL-00`.
+Archived by CS-ADR-062 on 2026-12-01; not an active execution plan or prerequisite.
+The rows and commands below retain the former proposal only. Use the current
+[SDK-first checkpoint](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md) and
+[findings register](../emception-independence/FINDINGS.md) for actual work.
+
+Historical status: planned. Gate: `CODE-POL-01`. Depends on `CODE-POL-00`.
 Inherit the [coordinator](../05-emception-stabilization-and-polish.md).
 
 ## Atomic execution

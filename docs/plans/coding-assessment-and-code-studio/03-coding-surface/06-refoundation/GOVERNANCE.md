@@ -16,7 +16,7 @@ Adopted: 2026-11-19, by explicit product instruction (Meta-Harness).
    Localized labels must retain that explicit exercise scope.
 3. The host owns authentication, persistence, concurrency, routing and official
    commands. Packages consume typed ports; they do not import app internals.
-4. CS-ADR-054 (2026-11-30) governs Emception ownership: evolve the independent
+4. CS-ADR-054/062 govern Emception ownership: evolve the independent
    SDK through generic public contracts and its own tests. No dependency on
    GameGuild features/apps or product-specific behavior belongs upstream.
    Consume public exports; no private import or competing runtime/test engine.
@@ -29,6 +29,11 @@ Adopted: 2026-11-19, by explicit product instruction (Meta-Harness).
    require repeated permission. Incompatible contracts, undeclared libraries
    and genuine scope conflicts still require a recorded decision. Preserve
    canonical artifact builds, historical identities and CI provenance.
+   Apply the [SDK-first repair policy](../../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md#sdk-first-repair-policy):
+   investigate the public SDK first and correct the actual internal owner
+   surgically when necessary. Core, browser, terminal, IDE and artifact layers
+   keep their existing responsibilities. No file-location veto or mandatory
+   polishing phase may defer an in-scope defect or force a consumer workaround.
 5. Preserve published revisions, submitted files and historical migrations.
    Inventory actual stored data before changing interpretation. A necessary
    storage change follows `SCHEMA-GATE`, with a real migration and upgrade proof.
@@ -151,29 +156,28 @@ An external failure is recorded with its reproducer and owner. It is not waived
 or relabeled green; unaffected checks may proceed within their own boundary.
 Do not broaden this workstream into unrelated authentication/economy fixes.
 
-CS-ADR-039 records the user's explicit core-plan priority: defer noncritical
-findings until after parts 03/04, retain failed evidence
-and continue independent core work. It is not a blanket gate waiver. Private
+CS-ADR-062 supersedes the blanket post-03/04 repair schedule from CS-ADR-039/043.
+Keep failed evidence and continue independent core work, but fix confirmed
+in-scope SDK/integration defects with their affected obligation. Private
 projection, official verdict/submission/release correctness and actual worker
 ownership remain mandatory; an affected optional capability is not silently
 promoted while its recorded oracle fails.
 
-CS-ADR-043 formalizes the repair checkpoint as
-[part 05](../../05-emception-stabilization-and-polish.md). Keep post-04 finding
-dispositions in its [register](../../05-emception-stabilization/FINDINGS.md),
-and part 03 implementation/evidence in its existing ledger. CS-ADR-054 now
-inserts the [independence checkpoint](../../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
-before resuming UX05-A3 and advances selected SDK/integration repairs from that
-register. This does not move a blocking core defect into debt or erase a failure.
+Part 05 is archived planning material, not an active phase or extra gate.
+Keep findings in the [shared register](../../emception-independence/FINDINGS.md)
+and progress/evidence in the existing part-03 ledger. Complete the
+[independence checkpoint](../../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
+before resuming UX05-A3. No rescheduling changes a technical result.
 
 CS-ADR-050 records the user's specific deferral of global preference offline
-investigation to part 05. Carry that named exception when continuing independent
+investigation, originally assigned to part 05. That phase is no longer scheduled;
+carry this named external exception with its owner when continuing independent
 parts 03/04 core work or handing it off; the C3 technical result stays nonpassing
 until its unchanged error-free oracle passes. This scheduling decision changes
 no test, human-acceptance requirement, repair ownership or core privacy/grading/
 authorization/release/worker-safety gate. Do not ask again whether to fix those
-global components now; investigation is scheduled for 5.0 with any later repair
-subject to its actual owner's approval.
+global components now; it needs a separately scoped follow-up, not an invented
+replacement phase. Any later repair stays with its actual owner.
 
 ## Negative constraints
 
@@ -185,6 +189,10 @@ subject to its actual owner's approval.
   Do not expand existing exceptions. Unrelated baseline debt stays visible.
 - No weakening assertions, accepting private leaks, broad timeout increases,
   retries that hide a defect, `passWithNoTests`, or required test skips to pass.
+  Harness code may change to test current source/local candidates or correct a
+  demonstrated oracle defect with independent negative controls. Preserve raw
+  failures, required behavior and limits; do not confuse test preservation with
+  a blanket prohibition on test edits.
 - No package back-imports into the host, new platform/domain coupling, generic
   grading knowledge of coding types, or academic policy implemented in UI.
 - No teacher secrets in a learner fixture, browser cache or preview. No real

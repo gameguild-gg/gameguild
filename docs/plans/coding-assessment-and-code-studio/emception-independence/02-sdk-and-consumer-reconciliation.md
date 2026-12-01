@@ -5,13 +5,19 @@ native and actual backend regressions passed. EMC02-C is partial: C2 per-run
 and shared-queue/subscription repairs qualified, including nine actual
 standalone IDE observations. C3 bounded native lifetime/resources is qualified
 by 39 oracle controls, ten real SDK observations and full consumer/native/
-backend regressions, without another production repair. Original C1 graphics
-listener/RSS remains nonpassing. Continue C1, then D and CODE-EMC-03; do not
+backend regressions, without another production repair. C1's source/candidate
+proof passes all five cycles and the retained SDL remains a failing control.
+The earlier RSS failures are not explained by that pass; D must reconcile
+observation reproducibility and the base TAR catalog before final acceptance.
+Continue D and CODE-EMC-03; do not
 repeat C2/C3 or infer host/whole-IDE acceptance. CODE-EMC-02 is not passed.
 Gate: `CODE-EMC-02`. Requires `CODE-EMC-01`, now qualified with actual backend
 invocation, removal/migration checks and all 12 unchanged native controls.
 Inherit the [checkpoint invariants](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md).
-Use the shared [findings register](../05-emception-stabilization/FINDINGS.md)
+Apply CS-ADR-062's SDK-first rule: investigate public behavior, then fix the
+smallest actual SDK/internal owner with compatibility evidence. The retired
+part-05 schedule is not a reason to retain a workaround or defer these rows.
+Use the shared [findings register](../emception-independence/FINDINGS.md)
 for dispositions; this is an execution sequence, not another backlog.
 
 CS-ADR-055 advances only the extracted executor's consumer accounting repair
@@ -91,3 +97,10 @@ approval for each file. Canonical artifact recipe changes must follow Emception'
 own build/ABI/provenance process. Never edit a generated published bundle or
 silently change a compiler preset to make a test pass. A genuine compatibility
 conflict or undeclared dependency pauses only the affected repair for a decision.
+
+CS-ADR-062 also permits focused test/build improvements needed to validate an
+internal repair. Record independent negative controls and the unchanged
+behavioral/resource acceptance criteria. Source-file hashes document which
+harness ran; they are not a permanent prohibition on modifying that harness.
+Complete regressions with the repair and its affected consumers, not in a
+compulsory future polishing batch.
