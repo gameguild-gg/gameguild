@@ -136,6 +136,7 @@ export const TOOLCHAIN_RECIPES: Readonly<Record<string, BuildRecipe>> = {
     'bundles', ['manifest', 'brotli'], ['brotli'],
     ['artifacts/toolchain/release/cdn/manifest.json'],
     'recipe:bundles',
+    'bundles:ustar-prefix-v2',
   ),
   assert: scriptRecipe(
     'assert', ['bundles'], [], [],

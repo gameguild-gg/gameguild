@@ -145,7 +145,6 @@ export class LazyFS implements IFileSystem {
   }
 
   async readFile(path: string): Promise<Uint8Array | null> {
-    const { P, fmtSize } = LazyFS;
     const normalized = this.normalizePath(path);
     const entry = this.manifest.files[normalized];
     if (!entry) {
@@ -153,25 +152,19 @@ export class LazyFS implements IFileSystem {
     }
     if (entry.symlink) {
       const target = this.resolveSymlink(normalized, entry.symlink);
-      //console.log(`${P} readFile: ${normalized} — symlink → ${target}`);
       return this.readFile(target);
     }
     const idbCached = await this.idbGet(normalized);
     if (idbCached && idbCached.hash === entry.hash) {
-      //console.log(`${P} readFile: ${normalized} — IDB CACHE HIT (${fmtSize(idbCached.data.length)})`);
       return idbCached.data;
     }
     if (this.pendingFetches.has(normalized)) {
-      //console.log(`${P} readFile: ${normalized} — COALESCING with pending fetch`);
       return this.pendingFetches.get(normalized)!;
     }
-    //console.log(`${P} readFile: ${normalized} — CDN FETCH (expected ${fmtSize(entry.size)})`);
-    const t0 = performance.now();
     const fetchPromise = this.fetchFile(normalized, entry);
     this.pendingFetches.set(normalized, fetchPromise);
     try {
       const data = await fetchPromise;
-      //console.log(`${P} readFile: ${normalized} — fetched ${fmtSize(data.length)} in ${(performance.now() - t0).toFixed(1)}ms`);
       return data;
     } finally {
       this.pendingFetches.delete(normalized);
@@ -204,7 +197,7 @@ export class LazyFS implements IFileSystem {
   }
 
   private async loadBundle(bundleName: string, triggeredBy?: string): Promise<void> {
-    const { P, fmtSize } = LazyFS;
+    const { P } = LazyFS;
     const bundle = this.manifest.bundles[bundleName];
     if (!bundle) throw new Error(`Bundle not found: ${bundleName}`);
     if (this.loadedBundles.has(bundleName)) {
@@ -279,31 +272,53 @@ export class LazyFS implements IFileSystem {
 
   private async extractTar(data: Uint8Array): Promise<void> {
     const idbEntries: Array<{ path: string; data: Uint8Array; hash: string }> = [];
+    const modules: Array<{ path: string; data: Uint8Array }> = [];
+    const names = new Set<string>();
     let offset = 0;
     while (offset < data.length) {
-      const header = data.slice(offset, offset + 512);
+      if (offset + 512 > data.length) throw new Error('Truncated TAR header');
+      const header = data.subarray(offset, offset + 512);
       offset += 512;
       if (header.every((b) => b === 0)) break;
-      const name = '/' + this.readTarString(header, 0, 100).replace(/\0+$/, '');
-      const size = parseInt(this.readTarString(header, 124, 12), 8) || 0;
+      const checksumText = this.readTarString(header, 148, 8).trim();
+      let checksum = 0;
+      for (let index = 0; index < 512; index++) checksum += index >= 148 && index < 156 ? 32 : header[index];
+      if (!/^[0-7]+$/.test(checksumText) || checksum !== parseInt(checksumText, 8)) throw new Error('Invalid TAR header checksum');
+      const sizeText = this.readTarString(header, 124, 12).trim();
+      if (!/^[0-7]+$/.test(sizeText)) throw new Error('Invalid TAR size');
+      const size = parseInt(sizeText, 8);
+      const paddedSize = Math.ceil(size / 512) * 512;
+      if (!Number.isSafeInteger(size) || offset + paddedSize > data.length) throw new Error('Truncated TAR payload');
       const typeFlag = header[156];
-      const content = data.slice(offset, offset + size);
-      offset += Math.ceil(size / 512) * 512;
+      const content = data.subarray(offset, offset + size);
+      offset += paddedSize;
+      if (typeFlag === 120 || typeFlag === 103 || typeFlag === 76 || typeFlag === 75) throw new Error('Unsupported TAR metadata; USTAR required');
       if (typeFlag === 48 || typeFlag === 0) {
+        const prefix = this.readTarString(header, 257, 6) === 'ustar' ? this.readTarString(header, 345, 155) : '';
+        const filename = this.readTarString(header, 0, 100);
+        const relative = (prefix ? `${prefix}/${filename}` : filename).replace(/^(?:\.\/)+/, '');
+        if (!relative || relative.includes('\\') || relative.split('/').some(part => !part || part === '.' || part === '..')) throw new Error('Invalid TAR path');
+        const name = `/${relative}`;
+        if (names.has(name)) throw new Error(`Duplicate TAR path: ${name}`);
+        names.add(name);
         const fileData = new Uint8Array(content);
         const entry = this.manifest.files[name];
         if (entry?.hash) {
+          if ((entry.size !== undefined && entry.size !== size) || await this.computeHash(fileData) !== entry.hash) {
+            throw new Error(`TAR content hash/size mismatch: ${name}`);
+          }
           idbEntries.push({ path: name, data: fileData, hash: entry.hash });
         }
         // Create blob URLs for module files (.wasm, .mjs, .js) so that
         // import() and fetch() work for bundled tool binaries.
         if (name.endsWith('.wasm') || name.endsWith('.mjs') || name.endsWith('.js')) {
-          this.createBlobUrl(name, fileData);
+          modules.push({ path: name, data: fileData });
         }
       }
     }
     // Batch-write all extracted files to IDB in a single transaction
     await this.idbPutBatch(idbEntries);
+    for (const entry of modules) this.createBlobUrl(entry.path, entry.data);
   }
 
   async exists(path: string): Promise<boolean> {
@@ -364,6 +379,7 @@ export class LazyFS implements IFileSystem {
    * (via Asyncify hooks) to load from IDB/CDN on demand.
    */
   readFileSync(_path: string): Uint8Array | null {
+    void _path;
     return null;
   }
 
@@ -539,7 +555,7 @@ export class LazyFS implements IFileSystem {
   private readTarString(buf: Uint8Array, offset: number, len: number): string {
     const slice = buf.slice(offset, offset + len);
     const end = slice.indexOf(0);
-    return new TextDecoder().decode(end >= 0 ? slice.slice(0, end) : slice);
+    return new TextDecoder('utf-8', { fatal: true }).decode(end >= 0 ? slice.slice(0, end) : slice);
   }
 
   private async computeHash(data: Uint8Array): Promise<string> {

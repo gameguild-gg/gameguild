@@ -199,11 +199,7 @@ export const createCanvasToolchainCandidate: CreateCanvasToolchainCandidate = as
       manifest.files[file] = { ...manifest.files[file], hash: hash(replacement), size: replacement.length };
     }
     verifyArchiveDelta(originalFiles, files, new Set(selectedFiles));
-    const entries = files.map(entry => {
-      if (Buffer.byteLength(entry.path.slice(1)) > 100) throw new Error(`Candidate tar path exceeds canonical writer support: ${entry.path}`);
-      return entry;
-    });
-    const compressed = await compress(createDeterministicTar(entries), { params: {
+    const compressed = await compress(createDeterministicTar(files), { params: {
       [constants.BROTLI_PARAM_QUALITY]: 11, [constants.BROTLI_PARAM_LGWIN]: 24,
     } });
     await writeFile(outputFile, compressed, { flag: 'wx' });
