@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -157,6 +158,66 @@ public sealed class EmailCodeServiceTests : IDisposable
 
         var renewed = await _service.GenerateEmailCodeAsync(userId, Email);
         renewed.Should().NotBeNull().And.NotBe(first);
+    }
+
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(59_999, true)]
+    [InlineData(60_000, false)]
+    [InlineData(60_001, false)]
+    public async Task GenerateEmailCodeAsync_UsesTheExactUtcResendWindow(int elapsedMilliseconds, bool expectedThrottled)
+    {
+        var userId = Guid.NewGuid();
+        await _service.GenerateEmailCodeAsync(userId, Email);
+        _clock.AdvanceBy(TimeSpan.FromMilliseconds(elapsedMilliseconds));
+
+        var result = await _service.GenerateEmailCodeAsync(userId, Email);
+
+        (result is null).Should().Be(expectedThrottled);
+    }
+
+    [Theory]
+    [InlineData("2026-10-09T12:00:00.0000000Z")]
+    [InlineData("2026-10-09T09:00:00.0000000-03:00")]
+    [InlineData("2026-10-09T17:30:00.0000000+05:30")]
+    public async Task GenerateEmailCodeAsync_UsesTheCachedInstantRegardlessOfOffset(string timestamp)
+    {
+        var throttleKey = "emailcode:throttle:" + Convert.ToHexString(
+            SHA256.HashData(Encoding.UTF8.GetBytes(Email)));
+        await _cache.SetStringAsync(throttleKey, timestamp);
+        _clock.AdvanceBy(TimeSpan.FromSeconds(59));
+
+        var throttled = await _service.GenerateEmailCodeAsync(Guid.NewGuid(), Email);
+
+        (throttled is null).Should().BeTrue();
+
+        _clock.AdvanceBy(TimeSpan.FromSeconds(1));
+        var renewed = await _service.GenerateEmailCodeAsync(Guid.NewGuid(), Email);
+
+        (renewed is not null).Should().BeTrue();
+    }
+
+    [Theory]
+    [InlineData("en-US")]
+    [InlineData("pt-BR")]
+    [InlineData("ar-SA")]
+    public async Task GenerateEmailCodeAsync_ParsesCachedUtcTimestampRegardlessOfCulture(string cultureName)
+    {
+        var previousCulture = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(cultureName);
+            var userId = Guid.NewGuid();
+            await _service.GenerateEmailCodeAsync(userId, Email);
+
+            var throttled = await _service.GenerateEmailCodeAsync(userId, Email);
+
+            (throttled is null).Should().BeTrue();
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previousCulture;
+        }
     }
 
     [Fact]
