@@ -117,6 +117,28 @@ This is a bounded SDK lifetime proof, not every runtime, graphical cleanup,
 per-program RAM enforcement or a complete application workflow. It uses one
 local browser with OS memory headroom, without an application/API stack.
 
+## Archive-backed filesystem
+
+`LazyFS` reads ordinary short-name TAR and POSIX USTAR prefix/name fields.
+USTAR fields are measured in UTF-8 bytes (name 100, prefix 155), not JavaScript
+character count. The canonical bundle writer preserves those full paths and
+fails explicitly when a path cannot be represented; it does not emit PAX or
+GNU long-name extensions. Older archives with lost name suffixes cannot be
+reconstructed from their manifest: those files remain unavailable until a
+verified build regenerates the archive from its source files.
+
+Selected files must match their manifest size/hash. Invalid header checksums,
+truncated data, unsafe/duplicate paths and unsupported long-name metadata
+reject extraction before its IndexedDB batch is written. Other valid short
+files in a retained archive remain readable when an unrelated historical entry
+has no matching manifest path. Existing public filesystem APIs stay unchanged.
+
+The independent `test:archive:browser` proof consumes built public packages
+and actual IndexedDB without an application service. Python-generated USTAR
+and the canonical writer are checked across cold reads, symlinks, reload-cache
+reuse and invalid archives. These are bounded format/consumer checks, not a
+certification of every file in a retained release or graphical memory stability.
+
 ## Canvas API
 
 The public `canvas` surface keeps generated glue and raw WebAssembly concerns
