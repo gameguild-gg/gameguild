@@ -48,3 +48,17 @@ This is intentionally a thin shim. The actual stream wiring lives in `emception`
 - Type unions `XtermStdinInput` / `XtermStdoutSink` that extend `StdinInput` / `StdoutSink` (from `emception`) so TS callers get autocomplete.
 
 The xterm peer dep lives **here only** so non-terminal embeds (headless graders, the bare `<emception-run>` custom element) don't pay the bundle cost.
+
+## TTY bridge lifetime
+
+`TTYBridge.dispose()` is idempotent. It releases its input subscription and
+observers registered through its `onData`, clears queued bytes and settles
+pending normal/exclusive readers with `-1` (EOF). A supplied `Terminal` and
+listeners registered directly on that terminal remain caller-owned. A bridge
+constructed from a container also owns and disposes the terminal it created.
+
+Repeated `enterExclusiveStdin()` calls preserve the current exclusive reader.
+Exiting exclusive input cancels those readers but preserves a pending normal
+shell reader. An exclusive read outside its active lifetime returns EOF.
+Disposing an `onData` observer alone still does not disable bridge routing,
+and the returned disposable keeps its original terminal identity.

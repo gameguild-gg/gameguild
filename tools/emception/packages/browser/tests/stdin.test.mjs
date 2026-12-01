@@ -11,7 +11,7 @@ function withoutSharedMemory(t) {
   t.after(() => Object.defineProperty(globalThis, 'SharedArrayBuffer', descriptor));
 }
 
-function fixture(t, io = new HeadlessIOProvider()) {
+function fixture(t, io = new HeadlessIOProvider(), releaseIO) {
   const channel = new MessageChannel();
   const target = new EventTarget();
   channel.port1.on('message', data => target.dispatchEvent(new MessageEvent('message', { data })));
@@ -20,7 +20,7 @@ function fixture(t, io = new HeadlessIOProvider()) {
     addEventListener: (...args) => target.addEventListener(...args),
     removeEventListener: (...args) => target.removeEventListener(...args),
     terminate: () => channel.port1.close(),
-  }, io);
+  }, io, releaseIO);
   t.after(() => { client.terminate(); channel.port2.close(); });
   return { client,
     sent: () => new Promise(resolve => channel.port2.once('message', resolve)),
@@ -232,4 +232,19 @@ test('EMC-LIFE-INPUT-TERMINATE: a late reader cannot restore ownership or reopen
   assert.equal(Atomics.load(run.control, 2), 1);
   assert.equal(Atomics.load(run.control, 1), 0);
   assert.deepEqual(input.state(), before, 'Late input changed disposed terminal state');
+});
+
+test('EMC-LIFE-WORKER-IO: explicit IO cleanup runs exactly once without taking caller-owned IO', t => {
+  let releases = 0;
+  let callerDisposals = 0;
+  const io = new HeadlessIOProvider();
+  io.dispose = () => { callerDisposals++; };
+  const owner = fixture(t, io, () => { releases++; });
+  owner.client.terminate();
+  owner.client.terminate();
+  assert.equal(releases, 1);
+  assert.equal(callerDisposals, 0, 'Explicit callback is the only disposal authority');
+  const borrower = fixture(t, io);
+  borrower.client.terminate();
+  assert.equal(callerDisposals, 0);
 });

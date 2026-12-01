@@ -52,7 +52,8 @@ export class WorkerClient {
      */
     private readonly activeStdinChannels = new Set<StdinChannel>();
 
-    constructor(worker: Worker, io: WorkerBootOptions['io']) {
+    /** releaseIO is opt-in: existing callers keep ownership of their IO provider. */
+    constructor(worker: Worker, io: WorkerBootOptions['io'], private readonly releaseIO?: () => void) {
         this.io = io;
         this.orch = new WorkerOrchestrator(workerTransport(worker), {
             onShellOutput: (t) => io.writeLine(t),
@@ -170,6 +171,7 @@ export class WorkerClient {
 
         // Dispose the orchestrator (terminates the worker transport).
         this.orch.dispose();
+        this.releaseIO?.();
     }
 
     /* ---------------------------------------------------------------- */
@@ -365,7 +367,7 @@ export class WorkerClient {
         } else {
             byte = result;
         }
-        if (byte !== null) {
+        if (byte !== null && byte !== -1 && !this.orch.isDisposed) {
             // Shell stdin uses id 0.
             this.orch.sendStdinByte(0, byte);
         }

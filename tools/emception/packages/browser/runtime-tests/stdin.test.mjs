@@ -14,9 +14,10 @@ await mkdir(evidenceRoot, { recursive: true });
 const evidence = await mkdtemp(resolve(evidenceRoot, 'browser-'));
 const output = resolve(evidence, 'runtime');
 const digest = async file => createHash('sha256').update(await readFile(file)).digest('hex');
-const report = { candidateOnly: true, passed: false, observations: [], executionObservations: [], lifecycleObservations: [],
+const report = { candidateOnly: true, passed: false, observations: [], executionObservations: [], lifecycleObservations: [], shellLifecycleObservations: [],
   manifestHash: await digest(resolve(assets, 'manifest.json')),
-  sdkHashes: Object.fromEntries(await Promise.all(['createEmception.js', 'worker-client.js', 'worker-entry.js']
+  ttyHash: await digest(resolve(root, '../xterm/dist/bridge.js')),
+  sdkHashes: Object.fromEntries(await Promise.all(['createEmception.js', 'worker-client.js', 'worker-entry.js', 'boot.js', 'shell.js']
     .map(async file => [file, await digest(resolve(root, 'dist', file))]))), errors: [] };
 const persist = () => writeFile(resolve(evidence, 'report.json'), JSON.stringify(report, null, 2) + '\n');
 await persist();
@@ -299,6 +300,16 @@ test('EMC-STDIN-BROWSER: actual public SDK preserves batch input and interactive
             assert.equal(stopped.result, undefined);
             assert.equal(await page.evaluate(() => window.ttyRuntime.tty.isExclusiveStdin), false);
             report.lifecycleObservations.push({ id: 'EMC-LIFE-INPUT-TERMINATE', passed: true });
+            const legacyShell = await page.evaluate(async () => {
+              const { boot } = await import('/runtime/stdin.js');
+              const runtime = await boot('/cdn/manifest.json', window.terminal);
+              runtime.tty.dispose();
+              await new Promise(resolve => setTimeout(resolve, 25));
+              window.terminal.writeln('HOST_TERMINAL_RETAINED');
+              return { normal: runtime.tty.readByte(), exclusive: runtime.tty.readByteExclusive(), responsive: true };
+            });
+            assert.deepEqual(legacyShell, { normal: -1, exclusive: -1, responsive: true });
+            report.shellLifecycleObservations.push({ id: 'EMC-LIFE-SHELL-EOF', passed: true, ...legacyShell });
           } finally {
             await page.evaluate(() => { window.ttyRuntime.client.terminate(); window.terminal.dispose(); });
           }
@@ -313,6 +324,7 @@ test('EMC-STDIN-BROWSER: actual public SDK preserves batch input and interactive
     assert.equal(report.observations.length, 20, 'All original input controls must execute');
     assert.equal(report.executionObservations.length, 9, 'All native execution controls must execute');
     assert.equal(report.lifecycleObservations.length, 7, 'All input-lifetime controls must execute');
+    assert.equal(report.shellLifecycleObservations.length, 1, 'Main-thread shell disposal must keep the document responsive');
     assert.deepEqual(report.errors, []);
     report.passed = true;
   } catch (error) {
