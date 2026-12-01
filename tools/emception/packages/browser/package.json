@@ -45,6 +45,7 @@
     "test": "npm run build && node ../../scripts/run-node-tests.mjs tests",
     "test:stdin:browser": "node --test --test-concurrency=1 runtime-tests/stdin.test.mjs",
     "test:execution:browser": "node --test --test-concurrency=1 runtime-tests/stdin.test.mjs",
+    "test:lifecycle:browser": "node --test --test-concurrency=1 runtime-tests/lifecycle.test.mjs",
     "clean": "node -e \"const fs=require('fs');for(const path of ['dist','tsconfig.tsbuildinfo'])fs.rmSync(path,{recursive:true,force:true})\""
   },
   "dependencies": {
