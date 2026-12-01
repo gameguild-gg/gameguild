@@ -151,7 +151,8 @@ test('candidate preserves and reports an unmapped entry already present in the b
   const files = [
     { path: setup.pair[0], data: Buffer.from('old glue') },
     { path: setup.pair[1], data: wasm },
-    { path: file, data: opaque },
+    // Keep the historical malformed name independent of the repaired writer.
+    { path: file.slice(0, 101), data: opaque },
   ];
   const data = brotliCompressSync(createDeterministicTar(files));
   await writeFile(path.join(setup.options.baseDirectory, 'usr/lib/runtime.tar.br'), data);
@@ -165,6 +166,29 @@ test('candidate preserves and reports an unmapped entry already present in the b
   const receipt = JSON.parse(await readFile(path.join(setup.options.outputDirectory, 'candidate-receipt.json'), 'utf8'));
   assert.equal(receipt.fullBaseCatalogVerified, false);
   assert.deepEqual(receipt.baseCatalogWarnings.runtime, [`/${file.slice(1, 101)}`]);
+  assert.deepEqual(result.manifest.files[file], setup.manifest.files[file]);
+  await verifyCanvasToolchainCandidate(result.directory, result.parentManifestHash);
+});
+
+test('candidate preserves a valid prefixed USTAR entry without imposing the old name-only limit', async context => {
+  const setup = await fixture(context);
+  const file = `/usr/lib/emscripten/${'long-directory/'.repeat(6)}header.h`;
+  const content = Buffer.from('correctly named source content');
+  const data = brotliCompressSync(createDeterministicTar([
+    { path: setup.pair[0], data: Buffer.from('old glue') },
+    { path: setup.pair[1], data: wasm },
+    { path: file, data: content },
+  ]));
+  await writeFile(path.join(setup.options.baseDirectory, 'usr/lib/runtime.tar.br'), data);
+  setup.manifest.files[file] = { hash: hash(content), size: content.length, executable: false, bundle: 'runtime', priority: 'normal' };
+  setup.manifest.bundles.runtime.files.push(file);
+  setup.manifest.bundles.runtime.hash = hash(data);
+  setup.manifest.bundles.runtime.size = data.length;
+  await writeFile(path.join(setup.options.baseDirectory, 'manifest.json'), JSON.stringify(setup.manifest));
+  const { createCanvasToolchainCandidate, verifyCanvasToolchainCandidate } = await import('../lib/canvas-candidate.ts');
+  const result = await createCanvasToolchainCandidate(setup.options);
+  const receipt = JSON.parse(await readFile(path.join(setup.options.outputDirectory, 'candidate-receipt.json'), 'utf8'));
+  assert.deepEqual(receipt.baseCatalogWarnings.runtime, []);
   assert.deepEqual(result.manifest.files[file], setup.manifest.files[file]);
   await verifyCanvasToolchainCandidate(result.directory, result.parentManifestHash);
 });
