@@ -55,3 +55,25 @@ test('EMC-API-MISSING-ASSETS: the backend refuses an absent deployment installat
   assert.equal(child.stdout, '');
   assert.equal(child.stderr.trim(), 'Packaged executor probe refused execution.');
 });
+
+test('EMC-API-CAPABILITY-UNAVAILABLE: a runtime feature failure cannot become a backend grade receipt', { timeout: 320_000 }, () => {
+  const fixture = extractionCases[0];
+  assert.ok(fixture);
+  const file = fixture.request.definition.Data.Files['main.cpp'];
+  assert.ok(file);
+  const memory = readFileSync('/proc/meminfo', 'utf8');
+  const available = Number(/MemAvailable:\s+(\d+)/.exec(memory)?.[1]);
+  const total = Number(/MemTotal:\s+(\d+)/.exec(memory)?.[1]);
+  assert.ok(available > Math.max(2 * 1024 * 1024, total * 0.15), 'Insufficient OS memory headroom.');
+  const request = { ...fixture.request, definition: { ...fixture.request.definition,
+    Data: { ...fixture.request.definition.Data, Files: { ...fixture.request.definition.Data.Files,
+      'main.cpp': { ...file, Content: 'extern "C" void tzset(void); int main(){tzset();return 0;}' },
+    } },
+  } };
+  const child = invoke(request);
+  assert.equal(child.error, undefined);
+  assert.equal(child.signal, null);
+  assert.equal(child.status, 1);
+  assert.equal(child.stdout, '');
+  assert.equal(child.stderr.trim(), 'Packaged executor probe refused execution.');
+});
