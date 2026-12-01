@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import type { PatchSdl3Source } from './sdl3-port-contract.ts';
 
 interface RequiredSourceEdit {
   readonly label: string;
@@ -25,6 +26,82 @@ function patchFile(root: string, relativePath: string, edits: readonly RequiredS
   if (changed) fs.writeFileSync(filename, source, 'utf8');
   return changed;
 }
+
+// SDL 3.4.2 installs anonymous document listeners outside Emscripten's registry.
+// Keep their handles on the owning module so SDL_Quit can release them.
+export const patchSdl3Source: PatchSdl3Source = (sourceRoot) => {
+  const filename = path.join(sourceRoot, 'src/video/emscripten/SDL_emscriptenmouse.c');
+  const source = fs.readFileSync(filename, 'utf8');
+  const edits: readonly RequiredSourceEdit[] = [
+    {
+      label: 'SDL mouse initialization ownership',
+      before: "        var SDL3 = Module['SDL3'];\n        SDL3['mouse_x'] = 0;",
+      after: "        var SDL3 = Module['SDL3'];\n"
+        + "        // Emception compatibility: own and release document mouse callbacks.\n"
+        + "        if (SDL3['documentMouseListeners']) return;\n"
+        + "        var listeners = SDL3['documentMouseListeners'] = {};\n"
+        + "        SDL3['mouse_x'] = 0;",
+    },
+    {
+      label: 'SDL mouse move handle',
+      before: "        document.addEventListener('mousemove', function(e) {\n"
+        + "            // Reacquire from object in case it changed for some reason\n"
+        + "            var SDL3 = Module['SDL3'];\n"
+        + "            SDL3['mouse_x'] = e.clientX;\n"
+        + "            SDL3['mouse_y'] = e.clientY;\n"
+        + "        });",
+      after: "        listeners['mousemove'] = function(e) {\n"
+        + "            // Reacquire from object in case it changed for some reason\n"
+        + "            var SDL3 = Module['SDL3'];\n"
+        + "            SDL3['mouse_x'] = e.clientX;\n"
+        + "            SDL3['mouse_y'] = e.clientY;\n"
+        + "        };\n"
+        + "        document.addEventListener('mousemove', listeners['mousemove']);",
+    },
+    ...(['mousedown', 'mouseup'] as const).map((event) => ({
+      label: `SDL ${event} handle`,
+      before: `        document.addEventListener('${event}', function(e) {\n`
+        + "            // Reacquire from object in case it changed for some reason\n"
+        + "            var SDL3 = Module['SDL3'];\n"
+        + "            if (0 <= e.button && e.button < SDL3['mouse_buttons'].length) {\n"
+        + `                SDL3['mouse_buttons'][e.button] = ${event === 'mousedown' ? 'true' : 'false'};\n`
+        + "            }\n"
+        + "        });",
+      after: `        listeners['${event}'] = function(e) {\n`
+        + "            // Reacquire from object in case it changed for some reason\n"
+        + "            var SDL3 = Module['SDL3'];\n"
+        + "            if (0 <= e.button && e.button < SDL3['mouse_buttons'].length) {\n"
+        + `                SDL3['mouse_buttons'][e.button] = ${event === 'mousedown' ? 'true' : 'false'};\n`
+        + "            }\n"
+        + "        };\n"
+        + `        document.addEventListener('${event}', listeners['${event}']);`,
+    })),
+    {
+      label: 'SDL mouse document listener disposal',
+      before: 'void Emscripten_QuitMouse(void)\n{\n}',
+      after: 'void Emscripten_QuitMouse(void)\n{\n'
+        + '    /* Emception compatibility: mirror Emscripten_InitMouse ownership. */\n'
+        + '    MAIN_THREAD_EM_ASM({\n'
+        + "        var SDL3 = Module['SDL3'];\n"
+        + "        var listeners = SDL3 && SDL3['documentMouseListeners'];\n"
+        + '        if (!listeners) return;\n'
+        + "        document.removeEventListener('mousemove', listeners['mousemove']);\n"
+        + "        document.removeEventListener('mousedown', listeners['mousedown']);\n"
+        + "        document.removeEventListener('mouseup', listeners['mouseup']);\n"
+        + "        delete SDL3['documentMouseListeners'];\n"
+        + '    });\n'
+        + '}',
+    },
+  ];
+  const exactlyOnce = (text: string) => source.split(text).length === 2;
+  if (edits.every(edit => exactlyOnce(edit.after) && !source.includes(edit.before))) return false;
+  if (!edits.every(edit => exactlyOnce(edit.before) && !source.includes(edit.after))) {
+    throw new Error(`SDL document mouse cleanup: unsupported upstream source shape in ${filename}`);
+  }
+  const patched = edits.reduce((text, edit) => text.replace(edit.before, edit.after), source);
+  fs.writeFileSync(filename, patched, 'utf8');
+  return true;
+};
 
 export function patchRaylibSource(sourceRoot: string): boolean {
   const miniaudioChanged = patchFile(sourceRoot, 'src/external/miniaudio.h', [
