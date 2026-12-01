@@ -1,7 +1,7 @@
 # SDK and consumer reconciliation
 
-Status: EMC02-A qualified. Real public-browser/terminal, complete SDK/consumer,
-native and actual backend regressions passed. EMC02-B is next; B/C/D and
+Status: EMC02-A and EMC02-B qualified. Real public-browser/terminal, complete SDK/consumer,
+native and actual backend regressions passed. EMC02-C is next; C/D and
 CODE-EMC-03 remain required. CODE-EMC-02 is not passed.
 Gate: `CODE-EMC-02`. Requires `CODE-EMC-01`, now qualified with actual backend
 invocation, removal/migration checks and all 12 unchanged native controls.
@@ -25,6 +25,11 @@ execution-error controls or the rest of this checkpoint.
 
 Split a row into independently tested repairs in the shared state when needed;
 never implement all runtime changes before validating their contracts.
+
+[EXECUTION-CONTRACT.md](./EXECUTION-CONTRACT.md) splits EMC02-B into import/entry
+semantics, owned clock parity and real native qualification. It preserves the
+existing result/start types and legitimate imports; it is not a linker-policy
+change or permission to manufacture unknown functions.
 
 ## Current stdin blocker
 
