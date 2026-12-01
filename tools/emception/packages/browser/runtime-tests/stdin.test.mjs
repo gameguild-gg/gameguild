@@ -14,7 +14,7 @@ await mkdir(evidenceRoot, { recursive: true });
 const evidence = await mkdtemp(resolve(evidenceRoot, 'browser-'));
 const output = resolve(evidence, 'runtime');
 const digest = async file => createHash('sha256').update(await readFile(file)).digest('hex');
-const report = { candidateOnly: true, passed: false, observations: [],
+const report = { candidateOnly: true, passed: false, observations: [], executionObservations: [],
   manifestHash: await digest(resolve(assets, 'manifest.json')),
   sdkHashes: Object.fromEntries(await Promise.all(['createEmception.js', 'worker-client.js', 'worker-entry.js']
     .map(async file => [file, await digest(resolve(root, 'dist', file))]))), errors: [] };
@@ -116,6 +116,72 @@ test('EMC-STDIN-BROWSER: actual public SDK preserves batch input and interactive
           assert.equal(result.stderr, '', `${fixture.id} stderr`);
           report.observations.push({ id: fixture.id, isolated, exitCode: result.exitCode, passed: true });
         }
+        if (!isolated) {
+          const nativeCases = [
+            { id: 'EMC-EXEC-NATIVE-C-MISSING', language: 'c', phase: 'run', exitCode: 1, starts: 0, stdout: '', stderr: 'Unsupported WASI import:',
+              source: 'extern int missing_native_symbol(int); int twice(int x){return missing_native_symbol(x);} int main(){return twice(0);}' },
+            { id: 'EMC-EXEC-NATIVE-CPP-MISSING', language: 'cpp', phase: 'run', exitCode: 1, starts: 0, stdout: '', stderr: 'Unsupported WASI import:',
+              source: 'extern int missing_native_symbol(int); int twice(int x){return missing_native_symbol(x);} int main(){return twice(0);}' },
+            { id: 'EMC-EXEC-NATIVE-CPP-STREAMS', language: 'cpp', phase: 'run', exitCode: 0, starts: 1, stdout: '8\n', stderr: '',
+              source: '#include <iostream>\nint main(){int x=0;std::cin>>x;std::cout<<x*2<<"\\n";return 0;}' },
+            { id: 'EMC-EXEC-NATIVE-CTOR-EXIT', language: 'c', phase: 'run', exitCode: 7, starts: 1, stdout: '', stderr: '',
+              source: '#include <stdlib.h>\n__attribute__((constructor)) void before(){exit(7);} int main(){return 0;}' },
+            { id: 'EMC-EXEC-NATIVE-CTOR-TRAP', language: 'c', phase: 'run', exitCode: 1, starts: 1, stdout: '', stderr: 'unreachable',
+              source: '__attribute__((constructor)) void before(){__builtin_trap();} int main(){return 0;}' },
+            { id: 'EMC-EXEC-NATIVE-ABORT', language: 'c', phase: 'run', exitCode: 1, starts: 1, stdout: '', stderr: 'Native code called abort()',
+              source: '#include <stdlib.h>\nint main(){abort();return 0;}' },
+            { id: 'EMC-EXEC-NATIVE-TIMEZONE', language: 'c', phase: 'run', starts: 1, error: 'Timezone initialization is unavailable',
+              source: 'void tzset(void); int main(){tzset();return 0;}' },
+            { id: 'EMC-EXEC-NATIVE-COMPILE', language: 'c', phase: 'compile', starts: 0,
+              source: 'int main( invalid syntax' },
+            { id: 'EMC-EXEC-NATIVE-LINK', language: 'c', phase: 'link', starts: 0,
+              source: 'int another_function(){return 0;}' },
+          ];
+          for (const fixture of nativeCases) {
+            const observation = await page.evaluate(async current => {
+              const { ToolchainPreset } = await import('/runtime/stdin.js');
+              const sourcePath = `/home/user/execution.${current.language === 'c' ? 'c' : 'cpp'}`;
+              await window.em.workspace.writeFile(sourcePath, current.source);
+              const events = [];
+              let result;
+              let error;
+              try { result = await window.em.compileAndRun(undefined, {
+                stdin: '4', build: { toolchain: current.language === 'c' ? ToolchainPreset.C : ToolchainPreset.CPP,
+                  sources: [sourcePath], output: '/home/user/execution.wasm' },
+                onPhase: phase => events.push(phase), onProgramStart: () => events.push('program-start'),
+              }); } catch (cause) {
+                error = cause instanceof Error ? { name: cause.name, message: cause.message }
+                  : { name: 'UnknownThrownValue', message: String(cause) };
+              }
+              const bytes = await window.em.workspace.readFile('/home/user/execution.wasm');
+              const imports = bytes ? WebAssembly.Module.imports(await WebAssembly.compile(bytes)) : [];
+              return { result, error, events, imports };
+            }, fixture);
+            const { result, events } = observation;
+            report.lastNativeObservation = { id: fixture.id, ...observation };
+            await persist();
+            const phases = fixture.phase === 'compile' ? ['compile'] : fixture.phase === 'link' ? ['compile', 'link'] : ['compile', 'link', 'run'];
+            assert.deepEqual(events, [...phases, ...(fixture.starts ? ['program-start'] : [])], fixture.id);
+            if (fixture.error) {
+              assert.equal(result, undefined, 'Unavailable SDK capability produced a program result');
+              assert.equal(observation.error?.name, 'EmceptionError', fixture.id);
+              assert.ok(observation.error?.message.includes(fixture.error), fixture.id);
+              report.executionObservations.push({ id: fixture.id, error: observation.error, events, passed: true });
+              await persist();
+              continue;
+            }
+            assert.equal(observation.error, undefined, fixture.id);
+            assert.equal(result.phase, fixture.phase, fixture.id);
+            assert.equal(result.timedOut, false, fixture.id);
+            if (fixture.exitCode === undefined) assert.notEqual(result.exitCode, 0, fixture.id);
+            else assert.equal(result.exitCode, fixture.exitCode, fixture.id);
+            if (fixture.stdout !== undefined) assert.equal(result.stdout, fixture.stdout, fixture.id);
+            if (fixture.stderr === '') assert.equal(result.stderr, '', fixture.id);
+            else if (fixture.stderr) assert.ok(result.stderr.includes(fixture.stderr), fixture.id);
+            report.executionObservations.push({ id: fixture.id, phase: result.phase, exitCode: result.exitCode, events, passed: true });
+            await persist();
+          }
+        }
         const startInteractive = () => page.evaluate(() => {
           window.inputRequested = false;
           window.pending = window.em.run('wasi-run', ['/home/user/echo.wasm'], { stdin: () => {
@@ -179,6 +245,8 @@ test('EMC-STDIN-BROWSER: actual public SDK preserves batch input and interactive
         console.log(`SDK stdin ${isolated ? 'isolated' : 'plain'} controls passed`);
       } finally { await context.close(); }
     }
+    assert.equal(report.observations.length, 20, 'All original input controls must execute');
+    assert.equal(report.executionObservations.length, 9, 'All native execution controls must execute');
     assert.deepEqual(report.errors, []);
     report.passed = true;
   } catch (error) {

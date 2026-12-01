@@ -40,6 +40,35 @@ When `manifestUrl` is omitted, the Browser loads the matching version of
 `@gameguild/emception-toolchain` from its pinned jsDelivr URL. To self-host,
 copy that package's `cdn/` directory and pass the resulting manifest URL.
 
+## Standalone native execution
+
+The native WASI path resolves only declared, supported WASI/environment imports.
+Unknown names, namespaces or import kinds return a nonzero result before user
+entry; they are not replaced with zero-return functions. A native executable
+requires a function `_start` or `main`. Constructor failures stop execution;
+constructor `proc_exit` and actual main exit codes are preserved.
+
+`onPhase('run')` precedes artifact loading and WASM preparation. Optional
+`onProgramStart` fires after preparation, immediately before constructors or
+entry, only for a valid native executable. A consumer implementing separate
+budgets must not charge preparation as program execution. The observer does
+not itself implement timeouts, and old callers can omit it.
+
+The linked Emscripten heap helper explicitly refuses growth with return zero.
+Native abort terminates with an error. Catchable C++ exceptions and timezone
+initialization are not implemented in this standalone path: their linked
+runtime imports can be present, but calling them rejects through the existing
+SDK error channel, without producing a program result. They must not become a
+student wrong-answer/zero-grade estimate. Native abort/traps still return real
+nonzero tool results. This does not affect the separate canvas glue/runtime.
+
+`test:execution:browser` runs the same complete public-SDK proof as
+`test:stdin:browser`, retaining all 20 input observations and nine independent
+compiled native execution observations. They include valid C++ streams,
+unresolved C/C++ calls, constructor trap/exit, abort, explicit unavailable
+timezone initialization and compile/link failures. No toolchain release or
+application service is started by that local test.
+
 ## Canvas API
 
 The public `canvas` surface keeps generated glue and raw WebAssembly concerns
