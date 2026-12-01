@@ -179,42 +179,49 @@ export async function bootInWorker(
   console.log(`${P} TTYBridge: reusing existing Terminal=${isTerminalInstance}`);
   const tty = new TTYBridge(terminalContainerOrTerminal);
 
-  // Create the Worker.
-  // Next.js / webpack: `new Worker(new URL(...), { type: 'module' })` triggers
-  // the bundler's worker plugin to create a separate entry point.
-  const worker = new Worker(
-    new URL('./worker-entry', import.meta.url),
-    { type: 'module', name: 'emception-toolchain' },
-  );
+  let worker: Worker | undefined;
+  let client: import('./worker-client.js').WorkerClient | undefined;
+  let disposed = false;
+  try {
+    const activeWorker = new Worker(
+      new URL('./worker-entry', import.meta.url),
+      { type: 'module', name: 'emception-toolchain' },
+    );
+    worker = activeWorker;
+    const { WorkerClient } = await import('./worker-client.js');
+    const activeClient = new WorkerClient(activeWorker, tty, () => {
+      disposed = true;
+      tty.dispose();
+    });
+    client = activeClient;
+    const absoluteManifestUrl = new URL(manifestUrl, self.location.href).href;
+    console.log(`${P} Sending boot message to Worker...`);
+    await activeClient.boot(absoluteManifestUrl);
+    console.log(`${P} ===== BOOT (Worker mode) COMPLETE in ${ms(t0)} =====`);
 
-  // Create the client proxy
-  const { WorkerClient } = await import('./worker-client.js');
-  const client = new WorkerClient(worker, tty);
-
-  // Resolve to absolute URL — Workers may not share the page's base URL,
-  // so relative paths like "/cdn/manifest.json" would fail in fetch().
-  const absoluteManifestUrl = new URL(manifestUrl, self.location.href).href;
-
-  // Boot inside the Worker
-  console.log(`${P} Sending boot message to Worker...`);
-  await client.boot(absoluteManifestUrl);
-  console.log(`${P} ===== BOOT (Worker mode) COMPLETE in ${ms(t0)} =====`);
-
-  // Forward terminal keystrokes to the Worker (for the shell REPL).
-  // We hook at the xterm.js level: every character the user types gets
-  // sent to the Worker as individual bytes.  The Worker's IOProvider
-  // queues them for the MiniShell REPL.
-  // When exclusive stdin is active (a WASI program is reading stdin),
-  // keystrokes are routed through TTYBridge.readByteExclusive → feedStdin
-  // instead, so we must NOT also send them to the shell (id: 0).
-  tty.onData((data: string) => {
-    if (tty.isExclusiveStdin) return;
-    for (let i = 0; i < data.length; i++) {
-      worker.postMessage({ type: 'stdin', id: 0, byte: data.charCodeAt(i) });
+    // Consume the normal queue once. Exclusive input remains in the same
+    // bridge's program channel and never reaches this shell reader.
+    const forwardShellInput = async () => {
+      while (!disposed) {
+        const byte = await tty.readByte();
+        if (disposed || byte === null || byte === -1) return;
+        activeWorker.postMessage({ type: 'stdin', id: 0, byte });
+      }
+    };
+    void forwardShellInput().catch(error => {
+      if (disposed) return;
+      tty.writeError(`Terminal input failed: ${error instanceof Error ? error.message : String(error)}`);
+      activeClient.terminate();
+    });
+    return { client: activeClient, tty };
+  } catch (error) {
+    if (client) client.terminate();
+    else {
+      worker?.terminate();
+      tty.dispose();
     }
-  });
-
-  return { client, tty };
+    throw error;
+  }
 }
 
 export { LineBuffer } from 'emception';
@@ -233,4 +240,3 @@ export { clearModuleCache, loadModuleFactory } from './loader/wasm-module.js';
 export type { RunOptions, ToolResult } from './tool-runner.js';
 export type { VFSManager } from './vfs/index.js';
 export { createVFSManager, detectAsyncStrategy, MiniShell, ToolRunner, TTYBridge };
-

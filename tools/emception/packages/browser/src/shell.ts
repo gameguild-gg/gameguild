@@ -34,6 +34,7 @@ export class MiniShell {
     while (true) {
       this.tty.write(`\x1b[32m${this.cwd}\x1b[0m $ `);
       const line = await this.readLine();
+      if (line === null) return;
       if (!line.trim()) continue;
       this.addHistory(line.trim());
       const exitCode = await this.execute(line.trim());
@@ -369,21 +370,15 @@ export class MiniShell {
     this.historyIndex = -1;
   }
 
-  private async readLine(): Promise<string> {
+  private async readLine(): Promise<string | null> {
     let line = '';
     let cursor = 0;
     this.historyIndex = -1;
     let savedLine = '';
 
     while (true) {
-      const b = this.tty.readByte();
-      const byte =
-        b === null
-          ? null
-          : typeof (b as Promise<number>).then === 'function'
-            ? await (b as Promise<number>)
-            : (b as number);
-      if (byte === null) continue;
+      const byte = await this.tty.readByte();
+      if (byte === null || byte === -1) return null;
 
       // CR / LF => submit
       if (byte === 13 || byte === 10) {
@@ -403,11 +398,11 @@ export class MiniShell {
 
       // Escape sequences (arrow keys)
       if (byte === 27) {
-        const b2 = this.tty.readByte();
-        const next = typeof (b2 as Promise<number>).then === 'function' ? await (b2 as Promise<number>) : (b2 as number);
+        const next = await this.tty.readByte();
+        if (next === null || next === -1) return null;
         if (next === 91) {
-          const b3 = this.tty.readByte();
-          const code = typeof (b3 as Promise<number>).then === 'function' ? await (b3 as Promise<number>) : (b3 as number);
+          const code = await this.tty.readByte();
+          if (code === null || code === -1) return null;
           if (code === 65) {
             // Up arrow — history previous
             if (this.history.length > 0) {

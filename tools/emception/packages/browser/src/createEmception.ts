@@ -128,10 +128,17 @@ export async function createEmception(opts: CreateEmceptionOptions = {}): Promis
         type: 'module',
         name: 'emception-toolchain-headless',
     });
-    const client = new WorkerClient(worker, io);
-    const absoluteManifestUrl = new URL(manifestUrl, self.location.href).href;
-    await client.boot(absoluteManifestUrl);
-    return wrap(client);
+    let client: WorkerClient | undefined;
+    try {
+        client = new WorkerClient(worker, io);
+        const absoluteManifestUrl = new URL(manifestUrl, self.location.href).href;
+        await client.boot(absoluteManifestUrl);
+        return wrap(client);
+    } catch (error) {
+        if (client) client.terminate();
+        else worker.terminate();
+        throw error;
+    }
 }
 
 function wrap(client: WorkerClient): BrowserEmceptionAPI {

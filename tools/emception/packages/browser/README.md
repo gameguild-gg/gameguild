@@ -78,6 +78,16 @@ hook. Seven additional public-browser controls cover return before EOF,
 repeated/nonzero execution, SDK error/recovery, shell return and disposal.
 This does not certify every IDE-specific terminal queue or graphical cleanup.
 
+`bootInWorker` owns its TTY bridge, not a supplied xterm terminal. Terminating
+its client or rejecting startup releases that bridge's subscriptions and
+pending readers. The shell consumes the bridge's normal queue once; foreground
+input uses its separate exclusive queue. Internal `WorkerClient` composition
+can provide an explicit third `releaseIO` callback; two-argument callers retain
+IO ownership. The standalone IDE reuses the public boot result's bridge rather
+than collecting another permanent copy of terminal input. The main-thread
+`MiniShell` also stops on EOF, including incomplete escape sequences, without
+executing an unfinished command or polling a disposed bridge.
+
 ## Canvas API
 
 The public `canvas` surface keeps generated glue and raw WebAssembly concerns

@@ -11,6 +11,8 @@ import type { IOProvider } from 'emception';
 export class TTYBridge implements IOProvider {
   private terminal: Terminal;
   private ownsTerminal: boolean;
+  private disposed = false;
+  private readonly subscriptions = new Set<ReturnType<Terminal['onData']>>();
   private inputBuffer: number[] = [];
   private inputResolvers: Array<(byte: number) => void> = [];
   private _echoStdin = false;
@@ -44,7 +46,8 @@ export class TTYBridge implements IOProvider {
       this.terminal.open(containerOrTerminal as HTMLElement);
       this.ownsTerminal = true;
     }
-    this.terminal.onData((data: string) => {
+    this.subscriptions.add(this.terminal.onData((data: string) => {
+      if (this.disposed) return;
       for (let i = 0; i < data.length; i++) {
         const byte = data.charCodeAt(i);
         // Echo to terminal when stdin echo is enabled (for interactive programs)
@@ -78,13 +81,14 @@ export class TTYBridge implements IOProvider {
           }
         }
       }
-    });
+    }));
   }
 
   /**
    * Called by Emscripten's stdin hook. Returns one byte or a Promise that resolves with a byte.
    */
   readByte(): number | null | Promise<number> {
+    if (this.disposed) return -1;
     if (this.inputBuffer.length > 0) {
       return this.inputBuffer.shift()!;
     }
@@ -95,7 +99,10 @@ export class TTYBridge implements IOProvider {
 
   /** Subscribe to raw terminal input after the bridge's own byte routing. */
   onData(listener: (data: string) => void): ReturnType<Terminal['onData']> {
-    return this.terminal.onData(listener);
+    if (this.disposed) throw new Error('TTYBridge is disposed');
+    const subscription = this.terminal.onData(listener);
+    this.subscriptions.add(subscription);
+    return subscription;
   }
 
   writeLine(text: string): void {
@@ -134,6 +141,7 @@ export class TTYBridge implements IOProvider {
    * program is waiting for stdin.
    */
   enterExclusiveStdin(): void {
+    if (this.disposed || this._exclusiveStdin) return;
     this._exclusiveStdin = true;
     this._exclusiveBuffer.length = 0;
     this._exclusiveResolvers.length = 0;
@@ -154,11 +162,26 @@ export class TTYBridge implements IOProvider {
 
   /** Read a byte from the exclusive stdin channel (only valid during exclusive mode). */
   readByteExclusive(): number | null | Promise<number> {
+    if (this.disposed || !this._exclusiveStdin) return -1;
     if (this._exclusiveBuffer.length > 0) {
       return this._exclusiveBuffer.shift()!;
     }
     return new Promise<number>((resolve) => {
       this._exclusiveResolvers.push(resolve);
     });
+  }
+
+  /** Release bridge-owned input and readers, retaining a caller-owned terminal. */
+  dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
+    this.setStdinEcho(false);
+    this.exitExclusiveStdin();
+    this.inputBuffer.length = 0;
+    for (const resolve of this.inputResolvers) resolve(-1);
+    this.inputResolvers.length = 0;
+    for (const subscription of this.subscriptions) subscription.dispose();
+    this.subscriptions.clear();
+    if (this.ownsTerminal) this.terminal.dispose();
   }
 }
