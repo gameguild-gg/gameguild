@@ -11,7 +11,7 @@ function withoutSharedMemory(t) {
   t.after(() => Object.defineProperty(globalThis, 'SharedArrayBuffer', descriptor));
 }
 
-function fixture(t) {
+function fixture(t, io = new HeadlessIOProvider()) {
   const channel = new MessageChannel();
   const target = new EventTarget();
   channel.port1.on('message', data => target.dispatchEvent(new MessageEvent('message', { data })));
@@ -20,7 +20,7 @@ function fixture(t) {
     addEventListener: (...args) => target.addEventListener(...args),
     removeEventListener: (...args) => target.removeEventListener(...args),
     terminate: () => channel.port1.close(),
-  }, new HeadlessIOProvider());
+  }, io);
   t.after(() => { client.terminate(); channel.port2.close(); });
   return { client,
     sent: () => new Promise(resolve => channel.port2.once('message', resolve)),
@@ -134,4 +134,102 @@ test('EMC-STDIN-READER-ERROR: an invalid chunk callback rejects and closes its c
   assert.ok(outcome, 'invalid reader data was silently coerced to a byte');
   assert.ok(outcome.error instanceof TypeError);
   assert.equal(Atomics.load(new Int32Array(control), 2), 1);
+});
+
+function ownedInput() {
+  let exclusive = false;
+  let echo = false;
+  let exits = 0;
+  return {
+    io: {
+      writeLine() {}, write() {}, clear() {}, writeError() {}, readByte: () => null,
+      enterExclusiveStdin() { exclusive = true; },
+      exitExclusiveStdin() { exclusive = false; exits++; },
+      setStdinEcho(value) { echo = value; },
+    },
+    state: () => ({ exclusive, echo, exits }),
+  };
+}
+
+async function openInput(f, read) {
+  const sent = f.sent();
+  const pending = f.client.run('wasi-run', ['program.wasm'], { stdin: read });
+  const outcome = pending.then(result => ({ result }), error => ({ error }));
+  const request = await sent;
+  const control = new SharedArrayBuffer(12);
+  const data = new SharedArrayBuffer(64);
+  f.receive({ type: 'stdinRequest', id: request.id, controlBuffer: control, dataBuffer: data });
+  return { request, outcome, control: new Int32Array(control), data: new Uint8Array(data) };
+}
+
+for (const terminal of ['runResult', 'runError']) {
+  test(`EMC-LIFE-INPUT-${terminal}: terminal response closes a still-pending reader before returning`, async t => {
+    const input = ownedInput();
+    const f = fixture(t, input.io);
+    let started;
+    const reading = new Promise(resolve => { started = resolve; });
+    const run = await openInput(f, () => { started(); return new Promise(() => {}); });
+    await reading;
+    assert.deepEqual(input.state(), { exclusive: true, echo: true, exits: 0 });
+    f.receive(terminal === 'runResult'
+      ? { type: terminal, id: run.request.id, exitCode: 7, stdout: 'done', stderr: '' }
+      : { type: terminal, id: run.request.id, error: 'runtime unavailable', name: 'EmceptionError' });
+    const outcome = await run.outcome;
+    if (terminal === 'runResult') assert.equal(outcome.result?.exitCode, 7);
+    else assert.equal(outcome.error?.message, 'runtime unavailable');
+    assert.equal(Atomics.load(run.control, 2), 1, 'Completed RPC left its input channel open');
+    assert.deepEqual(input.state(), { exclusive: false, echo: false, exits: 1 });
+  });
+}
+
+for (const late of ['resolve', 'reject']) {
+  test(`EMC-LIFE-INPUT-LATE-${late}: the old reader cannot release the next owner's terminal`, async t => {
+    const input = ownedInput();
+    const f = fixture(t, input.io);
+    let finishOld;
+    let started;
+    const reading = new Promise(resolve => { started = resolve; });
+    const old = await openInput(f, () => {
+      started();
+      return new Promise((resolve, reject) => { finishOld = late === 'resolve' ? () => resolve(88) : () => reject(new Error('late old reader')); });
+    });
+    await reading;
+    f.receive({ type: 'runResult', id: old.request.id, exitCode: 0, stdout: '', stderr: '' });
+    await old.outcome;
+    let finishNew;
+    let startNew;
+    const newReading = new Promise(resolve => { startNew = resolve; });
+    const current = await openInput(f, () => {
+      startNew(); return new Promise(resolve => { finishNew = resolve; });
+    });
+    await newReading;
+    const before = input.state();
+    assert.equal(before.exclusive, true);
+    finishOld();
+    await new Promise(resolve => setImmediate(resolve));
+    assert.deepEqual(input.state(), before, 'Stale reader changed the new terminal owner');
+    assert.equal(Atomics.load(old.control, 1), 0, 'Late bytes entered the completed run');
+    assert.equal(Atomics.load(current.control, 2), 0);
+    finishNew(null);
+    f.receive({ type: 'runResult', id: current.request.id, exitCode: 0, stdout: 'new', stderr: '' });
+    assert.equal((await current.outcome).result?.stdout, 'new');
+  });
+}
+
+test('EMC-LIFE-INPUT-TERMINATE: a late reader cannot restore ownership or reopen a closed channel', async t => {
+  const input = ownedInput();
+  const f = fixture(t, input.io);
+  let finish;
+  let started;
+  const reading = new Promise(resolve => { started = resolve; });
+  const run = await openInput(f, () => { started(); return new Promise(resolve => { finish = resolve; }); });
+  await reading;
+  f.client.terminate();
+  assert.ok((await run.outcome).error);
+  const before = input.state();
+  finish(88);
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(Atomics.load(run.control, 2), 1);
+  assert.equal(Atomics.load(run.control, 1), 0);
+  assert.deepEqual(input.state(), before, 'Late input changed disposed terminal state');
 });
