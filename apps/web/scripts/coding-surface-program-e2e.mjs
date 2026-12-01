@@ -8,6 +8,7 @@ import { chromium } from 'playwright';
 import { build } from 'vite';
 import { createCodeBrowserLaunchOptions } from '@game-guild/grading-executor-code/browser-launch-options';
 import { verifyCodingCycleToolchain } from './coding-cycle-toolchain-support.mjs';
+import { waitForCodingProgramInput } from './coding-program-proof-support.mjs';
 
 // One isolated runtime calibration. No Next/API build, users or course writes.
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
@@ -102,10 +103,7 @@ try {
       window.completion = window.program.run(input).then(() => null, error => error.message);
     }, testCase.input);
     if (testCase.input.kind === 'interactive') {
-      await page.waitForFunction(() => {
-        const current = window.program.getState();
-        return current.waitingForInput && current.output.stdout === 'Name? ';
-      }, undefined, { timeout: 20_000 });
+      await waitForCodingProgramInput(page, 'Name? ');
       const prompted = await page.evaluate(() => window.program.getState());
       assert.equal(prompted.output.stdout, 'Name? ');
       assert.equal(prompted.status, 'running');

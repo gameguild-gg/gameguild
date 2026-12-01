@@ -35,6 +35,20 @@ describe('public text execution and input', () => {
     await session.dispose();
   });
 
+  it('uses finite SDK input for batch runs without requesting an isolated interactive transport', async () => {
+    const fixture = setup();
+    fixture.execute.mockImplementation(async options => {
+      const input = options?.stdin;
+      if (!(input instanceof Uint8Array)) throw new Error('Batch input must use finite bytes.');
+      expect([...input]).toEqual([52, 13, 10]);
+      return result();
+    });
+    const session = createCodingProgramSession(fixture.options);
+    await session.run({ kind: 'batch', text: '4\r\n' });
+    expect(session.getState().status).toBe('completed');
+    await session.dispose();
+  });
+
   it('accepts input only after the real program requests it, then delivers more input and EOF', async () => {
     const fixture = setup();
     fixture.execute.mockImplementation(async options => {
@@ -326,6 +340,7 @@ function emit(options: BrowserRunOptions | undefined, channel: 'stdout' | 'stder
 
 async function readAll(options: BrowserRunOptions | undefined) {
   const stdin = options?.stdin;
+  if (stdin instanceof Uint8Array) return [...stdin];
   if (typeof stdin !== 'function') throw new Error('Missing public interactive input callback.');
   const bytes: number[] = [];
   while (true) {
