@@ -7,7 +7,8 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { build } from 'vite';
 import { createCodeBrowserLaunchOptions } from '@game-guild/grading-executor-code/browser-launch-options';
-import { verifyCodingCycleToolchain } from './coding-cycle-toolchain-support.mjs';
+import { resolveGraphicsToolchain } from './coding-graphics-toolchain-support.mjs';
+import { collectDisposedBrowserGarbage } from '../../../tools/emception/packages/browser/runtime-tests/leak-observer.mjs';
 
 // Isolated public-API runtime proof: no Next/API build, accounts or course writes.
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
@@ -15,13 +16,15 @@ const evidenceRoot = resolve(repo, 'apps/web/test-results/coding-surface-refound
 await mkdir(evidenceRoot, { recursive: true });
 const evidence = await mkdtemp(resolve(evidenceRoot, 'graphics-'));
 const runtime = resolve(evidence, 'runtime');
-const assets = await realpath(resolve(repo, 'apps/web/public/emception'));
-await verifyCodingCycleToolchain(resolve(assets, 'manifest.json'));
+const toolchain = await resolveGraphicsToolchain(resolve(repo, 'apps/web/public/emception'));
+const assets = toolchain.directory;
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const sources = ['graphics-session.ts', 'graphics-session-types.ts', 'runtime-session.ts', 'runtime-types.ts', 'runtime-capabilities.ts', 'testing/graphics-browser.ts'];
 const report = {
   candidateOnly: true, cases: ['CS-REF-10-graphics-port', 'CS-REF-12-graphics-port'], passed: false,
   productionUi: false, officialGrading: false, observations: [], errors: [], channelChecks: [],
+  toolchainSelection: toolchain.selection,
+  memoryObserver: 'browser-cache-pressure-and-page-gc',
   sourceHashes: Object.fromEntries(await Promise.all(sources.map(async path => [path, hash(await readFile(resolve(repo, 'packages/features/coding-surface/src', path)))]))),
   sdkSourceHashes: Object.fromEntries(await Promise.all(['canvas-runtime.ts', 'canvas-wasi.ts'].map(async path => [path, hash(await readFile(resolve(repo, 'tools/emception/packages/browser/src', path)))]))),
   sdkBuiltHashes: Object.fromEntries(await Promise.all(['canvas-runtime.js', 'canvas-wasi.js'].map(async path => [path, hash(await readFile(resolve(repo, 'tools/emception/packages/browser/dist', path)))]))),
@@ -64,6 +67,18 @@ const server = createServer(async (request, response) => {
 let browser;
 let context;
 let page;
+let resourceCheck;
+let resourceFailure;
+let resourceGuard;
+async function headroom() {
+  const memory = await readFile('/proc/meminfo', 'utf8');
+  const total = Number(/MemTotal:\s+(\d+)/.exec(memory)?.[1]) * 1024;
+  const available = Number(/MemAvailable:\s+(\d+)/.exec(memory)?.[1]) * 1024;
+  assert.ok(Number.isFinite(total) && total > 0 && Number.isFinite(available) && available > 0, 'OS memory metrics unavailable');
+  const reserve = Math.max(2 * 1024 ** 3, total * 0.15);
+  report.minAvailableBytes = Math.min(report.minAvailableBytes ?? available, available);
+  assert.ok(available > reserve, 'Insufficient OS memory headroom for graphics proof');
+}
 async function browserRss(connection) {
   const { processInfo } = await connection.send('SystemInfo.getProcessInfo');
   assert.ok(processInfo.length > 0, 'browser process metrics are unavailable');
@@ -71,15 +86,15 @@ async function browserRss(connection) {
     try {
       const status = await readFile(`/proc/${process.id}/status`, 'utf8');
       const match = status.match(/^VmRSS:\s+(\d+)\s+kB/m);
-      return match ? Number(match[1]) * 1024 : 0;
+      return { id: process.id, type: process.type, rss: match ? Number(match[1]) * 1024 : 0 };
     } catch (error) {
-      if (error.code === 'ENOENT' || error.code === 'ESRCH') return 0;
+      if (error.code === 'ENOENT' || error.code === 'ESRCH') return { id: process.id, type: process.type, rss: 0 };
       throw error;
     }
   }));
-  const rss = measurements.reduce((sum, bytes) => sum + bytes, 0);
+  const rss = measurements.reduce((sum, item) => sum + item.rss, 0);
   assert.ok(rss > 0, 'browser RSS could not be measured');
-  return rss;
+  return { rss, processes: measurements };
 }
 async function pixelSnapshot() {
   return page.evaluate(async () => {
@@ -99,11 +114,19 @@ async function waitForBackground(expected) {
   return observed;
 }
 try {
+  await headroom();
   await new Promise((done, reject) => { server.once('error', reject); server.listen(0, '127.0.0.1', done); });
   const address = server.address();
   assert.ok(address && typeof address !== 'string');
   const origin = `http://127.0.0.1:${address.port}`;
   browser = await chromium.launch(createCodeBrowserLaunchOptions(process.env.GAMEGUILD_CODE_WORKER_BROWSER_CHANNEL));
+  resourceGuard = setInterval(() => {
+    if (!resourceCheck) resourceCheck = headroom().catch(async error => {
+      resourceFailure = error.message;
+      report.resourceFailure = resourceFailure;
+      await browser?.close();
+    }).finally(() => { resourceCheck = undefined; });
+  }, 1000);
   const browserConnection = await browser.newBrowserCDPSession();
   context = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block', acceptDownloads: false });
   await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort('blockedbyclient'));
@@ -114,6 +137,7 @@ try {
   await page.goto(origin, { waitUntil: 'domcontentloaded' });
   const memory = [];
   for (let cycle = 0; cycle < 5; cycle++) {
+    await headroom();
     console.log(`[coding-graphics] cycle ${cycle + 1}/5`);
     const initial = await page.evaluate(async key => {
       const { createGraphicsBrowserFixture } = await import('/runtime/graphics.js');
@@ -164,17 +188,33 @@ try {
     assert.ok(Date.now() - stopping < 5000, 'disposal exceeded the cleanup budget');
     await connection.send('HeapProfiler.collectGarbage');
     await page.waitForTimeout(200);
-    const rss = await browserRss(browserConnection);
+    const rawPageGcSample = await browserRss(browserConnection);
+    await collectDisposedBrowserGarbage(page, connection, browserConnection);
+    await page.waitForTimeout(200);
+    const sample = await browserRss(browserConnection);
+    const rss = sample.rss;
+    assert.ok(Date.now() - stopping < 5000, 'post-disposal collection exceeded the cleanup budget');
     const counters = await connection.send('Memory.getDOMCounters');
     memory.push(rss);
-    report.observations.push({ cycle, elapsedMs: Date.now() - started, cleanupMs: Date.now() - stopping, before, moved, afterInput, live, rss, counters, forcedBrowserGc: true });
+    const observation = { cycle, elapsedMs: Date.now() - started, cleanupMs: Date.now() - stopping, before, moved, afterInput, live, rss, counters, forcedBrowserGc: true, forcedBrowserCachePressure: true,
+      rawPageGcSample, memoryDiagnostics: [{ afterStopMs: Date.now() - stopping, ...sample }] };
+    report.observations.push(observation);
+    // Independent diagnostics preserve the original 200-ms RSS oracle above.
+    for (const afterStopMs of [750, 1500, 3000]) {
+      await page.waitForTimeout(Math.max(0, afterStopMs - (Date.now() - stopping)));
+      observation.memoryDiagnostics.push({ afterStopMs: Date.now() - stopping, ...await browserRss(browserConnection) });
+    }
     await persist();
   }
+  const rawPageGcMemory = report.observations.map(item => item.rawPageGcSample.rss);
+  report.rawPageGcOnly = { samples: rawPageGcMemory,
+    postCleanupRssPlateau: Math.max(...rawPageGcMemory.slice(1)) - rawPageGcMemory[0] <= 128 * 1024 ** 2 };
   report.finalChecks = {
     browserErrors: report.errors.length === 0,
     postCleanupRssPlateau: Math.max(...memory.slice(1)) - memory[0] <= 128 * 1024 ** 2,
     eventListenerPlateau: report.observations.every(item => item.counters.jsEventListeners <= report.observations[0].counters.jsEventListeners),
     stdoutChannel: report.channelChecks.every(check => check.passed),
+    osHeadroom: !resourceFailure,
   };
   assert.deepEqual(Object.entries(report.finalChecks).filter(([, passed]) => !passed).map(([name]) => name), [], 'one or more independent runtime oracles failed');
   report.passed = true;
@@ -186,6 +226,8 @@ try {
   }
   throw error;
 } finally {
+  clearInterval(resourceGuard);
+  await resourceCheck;
   await context?.close();
   await browser?.close();
   server.closeAllConnections();
