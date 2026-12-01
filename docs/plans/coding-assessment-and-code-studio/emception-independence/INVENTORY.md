@@ -96,7 +96,7 @@ No archived historical deployment is certified by files or unit tests alone.
 
 ## Earlier phase reconciliation
 
-Use the single [findings register](../05-emception-stabilization/FINDINGS.md)
+Use the single [findings register](../emception-independence/FINDINGS.md)
 for mutable status. Its 26 IDs map to checkpoint rows or explicit deferrals.
 This table records the inspected design decisions rather than a second backlog.
 
@@ -108,10 +108,10 @@ This table records the inspected design decisions rather than a second backlog.
 | ADR-036 | C/C++ scalar support templates, weak startup/target, owned native ABI composition | retain valid owned source composition; review generic upstream need in EMC02-D with actual parity controls before replacement |
 | ADR-037/046 | preparation/run stage separation and precise actual-program acknowledgement | EMC02-B closes standalone/official parity; keep 120-second bounded preparation, existing 30-second/output caps and unchanged timing oracles |
 | ADR-038/039/040 | canvas channels/cleanup, remaining SDL listeners, deferred repeated runs and shell input residue | EMC02-C repairs generic lifecycle through canonical source/recipe; original five-cycle listener oracle and native repeated-run/cancel checks |
-| ADR-041/042/043 | basic official core priority, lazy workbench, later polish schedule | SDK fixes move to this checkpoint; basic official submission/review/release and later residual polish stay mandatory |
+| ADR-041/042/043/062 | basic official core priority and lazy workbench; former polishing schedule withdrawn | SDK/internal repairs and regressions belong to this checkpoint and affected consumer gates; official submission/review/release stay mandatory |
 | ADR-044/045 | offline author tasks, reference/incorrect candidates, redacted preview | preserve owned composition/private boundaries; no runtime boot from forms; same real-host controls |
 | ADR-047/048/049 | current-contract document preparation, host cutover and authoritative publication version | preserve concurrency/private-data/acknowledgement contracts; migration has no authorization/schema shortcut |
-| ADR-050 | global offline preferences exception | retain nonpassing C3; explicit user deferral remains part 05, no speculative global fix |
+| ADR-050/062 | global offline preferences exception; obsolete phase assignment removed | retain nonpassing authoring C3 and separate owner-scoped follow-up; no speculative global fix |
 | ADR-051/052 | personal cases without an invented oracle; framed scalar return after WASI `path_open` failure | retain valid public-channel observation for now; generic filesystem/transport evaluation is EMC02-D, no automatic scope extension |
 | ADR-053 / actual A3 | stdin silently becomes EOF without SAB; historical Suspense reload unresolved | EMC02-A fixes generic input semantics/host requirements; route isolation remains unselected; rerun original eight A3 cases after checkpoint |
 | public import/lint audit | touched strict-lint debt, dynamic imports, IDE barrel size | EMC02-D proves actual effect, repairs owned source/exports and runs strict checks; no webpack downgrade or suppression |

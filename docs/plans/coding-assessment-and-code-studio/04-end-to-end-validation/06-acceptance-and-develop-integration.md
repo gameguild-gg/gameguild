@@ -28,7 +28,7 @@ Studio.
 9. Abrir um unico PR para `develop` cobrindo as partes 01 a 04, com comandos,
    resultados, case IDs, riscos e blockers aceitos.
 10. Reconcile all Emception-related findings into the
-    [part 05 register](../05-emception-stabilization/FINDINGS.md), preserving
+    [shared register](../emception-independence/FINDINGS.md), preserving
     IDs, source evidence, owners, failures and repair oracles. Critical core
     defects still block part 04 and cannot be accepted as post-plan debt.
 
@@ -88,39 +88,27 @@ evidencia de cobertura equivalente. Um bug encontrado pelo programa deve ser
 corrigido no modulo owner e revalidado; nao reduzir o catalogo para obter
 verde.
 
-## Handoff to part 05 stabilization
+## Findings and next work
 
-Order explicitly accepted by the user (CS-ADR-041/043): complete required basic
-grading proof in part 04, then correct and polish recorded noncritical defects
-in [part 05](../05-emception-stabilization-and-polish.md), before language
-expansion in part 06. Keep the
-[single post-04 findings register](../05-emception-stabilization/FINDINGS.md)
-as the disposition source. Part 03 retains its historical evidence and current
-implementation progress, not a competing mutable post-plan backlog.
+CS-ADR-062 withdraws the automatic polishing phase. Keep the
+[single findings register](../emception-independence/FINDINGS.md) as the
+disposition source; the original ledgers preserve evidence and phase progress.
 
-For each confirmed defect, preserve the original failure and user-facing
-limitation, select its owner and repair scope, validate the contract, reproduce
-an independent RED, implement the minimum correction and run applicable strict
-gates plus neighboring/preserved-consumer regressions. Obtain the Emception
-owner's scoped review before an upstream change. This checkpoint authorizes
-no runtime/IDE refactoring, artifact rewriting or platform/schema change.
-Optional future enhancements are not covert repairs.
+Correct confirmed in-scope defects during the phase whose obligation they
+affect. Follow the SDK-first policy: public contract and failing reproducer,
+minimum SDK or necessary internal repair, strict gates and affected-consumer
+regressions. Preserve architecture and working behavior. Generic repairs have
+standing authorization; a real incompatible contract or unrelated scope needs
+a separate decision. No new permission round is triggered by an upstream path.
 
-Part 05 exit, not part 04's evidence of completion, requires:
+Acceptance must still prove the basic official core after corrections. Record
+open failures and actual unavailable capabilities accurately; unresolved required
+behavior cannot be relabeled optional. Keep instructor/learner/IDE compatibility
+and relevant desktop/mobile proof, exact commands/exits and human acceptance.
+Optional extensions and the explicitly deferred global-preference issue retain
+their owners and limitations, without being assigned to an invented phase.
 
-- the part 04 basic-core E2E proof still passes after corrections;
-- confirmed defects in retained/offered functionality are fixed with their
-  original oracles and regressions, not removed assertions;
-- unsupported future capabilities remain explicitly unavailable with an
-  owner-reviewed disposition, never mislabeled as implemented support;
-- applicable G-SURFACE/G-WEB/G-API/G-RUNTIME and preserved Emception regressions
-  return 0 for each repair; a required failure keeps that repair open;
-- desktop/mobile and instructor/learner task review verifies affected UX;
-  pending human feedback is not automatically accepted;
-- the ledger records exact commands/results and final owner/human review.
-
-Do not infer completion from this document or defer a core failure to part 05.
-The [part 05 subplans and state](../05-emception-stabilization/state.md) own
-repair execution after entry. They preserve the integrated parts 01-04 PR
-strategy; later repairs use scoped PRs and do not promote canonical capability
-status without human review. Part 06 cannot bypass an open part 05 exit gate.
+Part 06 starts only after its core/checkpoint prerequisites and language baseline
+are satisfied; part 07 keeps its separate discovery decision. Neither requires
+an archived CODE-POL gate. The integrated parts 01-04 PR and per-language PR
+strategy remain. No capability status is promoted by this scheduling change.

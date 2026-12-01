@@ -17,7 +17,7 @@ priority decisions below remain historical until revalidated at CODE-E2E-00.
 CS-ADR-039 in part 3 records the user's priority: complete core parts 03/04
 before deferrable artifact/enhancement work. CS-ADR-043 formalizes that work as
 part 05. Reuse the single
-[post-04 findings register](../05-emception-stabilization/FINDINGS.md),
+[post-04 findings register](../emception-independence/FINDINGS.md),
 not a second mutable status list. Preserve failed graphics-cleanup evidence;
 do not skip a core E2E failure or report graphics as leak-free. At acceptance,
 list accepted limitations, exact failing oracles, owners and repair actions

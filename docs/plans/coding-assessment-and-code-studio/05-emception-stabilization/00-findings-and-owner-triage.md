@@ -1,6 +1,11 @@
 # 5.0. Findings, baseline and owner triage
 
-Status: planned. Gate: `CODE-POL-00`.
+Archived by CS-ADR-062 on 2026-12-01; not an active execution plan or prerequisite.
+The rows and commands below retain the former proposal only. Use the current
+[SDK-first checkpoint](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md) and
+[findings register](../emception-independence/FINDINGS.md) for actual work.
+
+Historical status: planned. Gate: `CODE-POL-00`.
 Prerequisite: accepted part 04, not merely passing local execution.
 Inherit the [coordinator](../05-emception-stabilization-and-polish.md).
 The core handoff must explicitly carry CS-ADR-050's deferred global offline

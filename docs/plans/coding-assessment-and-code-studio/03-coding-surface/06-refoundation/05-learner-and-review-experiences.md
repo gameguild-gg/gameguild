@@ -13,7 +13,8 @@ route. B and C remain open. Gate: `CODE-UX-05`.
 Depends on `CODE-UX-04`, with the named entry exception below.
 
 Specific entry exception: CS-ADR-050 allows independent core preparation while
-the global preference offline finding awaits part 05 investigation. Carry the
+the global preference offline finding awaits separately scoped owner investigation.
+CS-ADR-062 removes the former part-05 schedule. Carry the
 exception explicitly; it neither closes C3 nor waives human acceptance, other
 entry requirements or any learner/grading/security gate in this subplan.
 
@@ -80,7 +81,7 @@ Boundary decision: [CS-ADR-051](../DECISIONS.md#cs-adr-051-prepare-learner-cases
    `host-solving-yCHX3G/report.json` is nonpassing due to Suspense/reload errors,
    even with sufficient OS headroom; owned content/course cleanup succeeds.
    `CS-HOST-FAST-REFRESH-SUSPENSE` must be diagnosed before A3 can close. Its
-   part-05 registration is not a core-gate deferral or a generalization of
+   findings-register entry is not a core-gate deferral or a generalization of
    CS-ADR-050. Keep prior fixture/resource failures and the exact next action
    in the single ledger; do not relax a required assertion or skip preview.
 

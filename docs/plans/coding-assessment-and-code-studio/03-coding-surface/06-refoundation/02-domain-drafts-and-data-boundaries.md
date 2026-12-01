@@ -130,8 +130,10 @@ before closing the atomic row:
 
 1. Apply the accepted `EMC-GAP-002` deferral (`CS-ADR-029`): configurable RAM
    remains explicitly unavailable in this delivery. Preserve historical data;
-   do not silently persist/ignore a configured unsupported value. No upstream
-   runtime or IDE change is authorized. WB-A retains legacy fixed defaults;
+   do not silently persist/ignore a configured unsupported value. This row does
+   not implement RAM enforcement; necessary generic runtime/SDK repairs follow
+   CS-ADR-062 rather than a blanket upstream veto. WB-A retains legacy fixed
+   defaults;
    WB-B maps explicit published time/output with an unavailable RAM capability.
    This is contract/composition evidence, not native execution acceptance.
 2. Trace and roundtrip limits, explicit entry point, environment and frozen

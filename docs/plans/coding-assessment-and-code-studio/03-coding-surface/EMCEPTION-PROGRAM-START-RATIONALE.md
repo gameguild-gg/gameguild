@@ -98,13 +98,14 @@ in the touched upstream files. An unsuppressed comparison against the then-HEAD
 produces identical diagnostics and no new findings; new tests are lint-clean.
 Do not present this as a passing strict upstream lint gate or repair unrelated
 upstream declarations under this authorization. Their disposition remains in
-the [part 05 register](../05-emception-stabilization/FINDINGS.md).
+the [shared register](../emception-independence/FINDINGS.md), with current
+EMC02/EMC03 repair and regression ownership under CS-ADR-062.
 
 ## Remaining boundaries
 
 This extension does not itself migrate the Learning host, write official
 results or change the standalone program/official grading budget consumers.
 Parts 03/04 must prove their current timing/parity separately before claiming
-complete execution/core grading. The [program-start finding](../05-emception-stabilization/FINDINGS.md)
+complete execution/core grading. The [program-start finding](../emception-independence/FINDINGS.md)
 retains that obligation; registering it for later regression cannot waive an
 affected part 03/04 gate. No broader SDK repair is authorized by this document.

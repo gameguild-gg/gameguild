@@ -1,6 +1,11 @@
 # 5.4. Acceptance and language-expansion handoff
 
-Status: planned. Gate: `CODE-POL-04`. Depends on `CODE-POL-03`.
+Archived by CS-ADR-062 on 2026-12-01; not an active execution plan or prerequisite.
+The rows and commands below retain the former proposal only. Use the current
+[SDK-first checkpoint](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md) and
+[findings register](../emception-independence/FINDINGS.md) for actual work.
+
+Historical status: planned. Gate: `CODE-POL-04`. Depends on `CODE-POL-03`.
 Inherit the [coordinator](../05-emception-stabilization-and-polish.md).
 
 ## Atomic execution

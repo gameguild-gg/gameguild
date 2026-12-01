@@ -23,6 +23,100 @@ The second is G-EMC-BASELINE; it is not real compiler readiness. Inspect actual
 artifact identities through the existing preflight before runtime tests.
 Documentation-only planning executes G-EMC-DOC, not the application stack.
 
+CS-ADR-062 additionally requires this documentation audit to verify: the SDK-first
+policy and architecture reference; no active part-05 prerequisite; one findings
+register with all IDs and result states preserved; compatible surgical internal
+repairs permitted; and the exact C1 -> D -> CODE-EMC-03 -> UX05-A3 resume point.
+Archived plans and historical ADRs are evidence, not current scheduling rules.
+
+## Test and local candidate evolution
+
+EMC02-C1 starts with the independent SDL source/port contract below. The patch
+owns exactly its three document mouse callbacks, preserves coordinates/buttons,
+supports repeated init/quit and simultaneous modules, and cannot remove host
+listeners. Unknown or partially changed source shapes fail before a write.
+Preparation verifies the pinned SDK descriptor, acquires its hash-checked source
+through the SDK port API, and invalidates only SDL's compiled cache before an
+actual recipe rebuild, including recovery from an interrupted prior build.
+The recipe receipt must include the real patched-source identity and linked
+library/runtime pair. No successful source test qualifies the real graphics gate.
+
+```bash
+pnpm --dir tools/emception exec tsc --ignoreConfig --strict --noEmit --skipLibCheck --target es2022 --module nodenext --moduleResolution nodenext scripts/tests/sdl3-port.test-d.ts
+node --test --test-concurrency=1 tools/emception/scripts/tests/sdl3-source.test.mjs tools/emception/scripts/tests/sdl3-port.test.mjs
+pnpm exec eslint --no-inline-config --max-warnings=0 tools/emception/scripts/lib/sdl3-port-contract.ts tools/emception/scripts/lib/sdl3-port.ts tools/emception/scripts/lib/source-compatibility.ts tools/emception/scripts/tests/sdl3-port.test-d.ts tools/emception/scripts/tests/sdl3-source.test.mjs tools/emception/scripts/tests/sdl3-port.test.mjs tools/emception/scripts/build-sdl3.ts tools/emception/scripts/toolchain/recipes.ts
+```
+
+C1's local canvas candidate uses verified unchanged base bundles plus outputs
+from the actual same-lock recipe receipt. Apply the existing canonical canvas
+glue patcher to the newly generated pair, record source/recipe/parent/output
+hashes, rebuild only affected bundles, and derive a fresh manifest fingerprint
+and candidate receipt. Keep the default release and frozen official identity.
+Reject empty selection, mismatched parent/manifest/receipt/ABI/profile/content,
+incomplete pairs, stale recipe outputs and in-place output. The selected
+candidate is a test artifact, never an automatic official binding promotion.
+Some retained base TAR paths are already truncated and unmapped. Keep those
+entries byte-for-byte in their original order, verify the exact before/after
+delta for each replacement, and record catalog warnings plus
+`fullBaseCatalogVerified: false`. This preserves that independent failure for
+EMC02-D; it does not repair or certify the full inherited file catalog.
+
+```bash
+pnpm --dir tools/emception exec tsc --ignoreConfig --strict --noEmit --skipLibCheck --target es2022 --module nodenext --moduleResolution nodenext scripts/tests/canvas-candidate.test-d.ts
+node --test --test-concurrency=1 tools/emception/scripts/tests/canvas-candidate.test.mjs apps/web/scripts/coding-graphics-toolchain-support.test.mjs
+pnpm exec eslint --no-inline-config --max-warnings=0 tools/emception/scripts/lib/canvas-candidate-contract.ts tools/emception/scripts/lib/canvas-candidate.ts tools/emception/scripts/tests/canvas-candidate.test-d.ts tools/emception/scripts/tests/canvas-candidate.test.mjs apps/web/scripts/coding-graphics-toolchain-support.mjs apps/web/scripts/coding-graphics-toolchain-support.test.mjs apps/web/scripts/coding-surface-graphics-e2e.mjs
+```
+
+Required outcomes and coverage are preserved, not every harness byte. A focused
+test change may select an explicitly identified canonical local build candidate
+or correct a proven harness defect with an independent reproducer/negatives.
+Keep the original failing report, thresholds and consumer expectations. Record
+both the old and new source/artifact hashes; a test edit alone cannot pass C1.
+
+For a candidate selector, require negative tests for absent/mismatched manifest,
+ABI/profile/hash and accidental fallback to the default release, plus a valid
+candidate and unchanged default-selection control. Verify matching generated
+pairs and the native library actually linked. Register the exact focused
+contract/test/lint commands before implementation; missing commands or tests
+remain an open gate. Run the real five-cycle graphics oracle against the
+candidate with the existing listener/pixel/input/channel/worker/RSS limits.
+Retained releases and official binding checks remain intact. Candidate proof,
+consumer compatibility and release/official integration are separate evidence.
+
+C1 memory diagnosis preserves `graphics-gnnb4G` and `graphics-ITatmP`, including
+the original page-GC-only RSS failures. Before adopting Chrome's explicit
+browser-wide cache-pressure/GC observer, validate its contract, refusals and
+an independent real-browser control with physically touched, still-reachable
+ArrayBuffer/WASM allocations above 128 MiB. It must retain those allocations
+and refuse live workers before sending observer commands. Use the documented
+`Memory.simulatePressureNotification` and page heap collection; never call
+`Memory.prepareForLeakDetection`, whose worker termination could mask a leak
+and whose unsupported renderer service fails in `browser-j1Xybf`. Retain
+five cycles, original raw samples and 128-MiB/five-second limits. Until both
+the independent control and real graphics pass, the memory gate stays open.
+
+```bash
+pnpm --filter @gameguild/emception-browser exec tsc --ignoreConfig --strict --noEmit --skipLibCheck --target es2022 --module nodenext --moduleResolution nodenext tests/leak-observer.test-d.ts
+node --test --test-concurrency=1 tools/emception/packages/browser/tests/leak-observer.test.mjs
+node --test --test-concurrency=1 tools/emception/packages/browser/runtime-tests/leak-observer.test.mjs
+```
+
+Qualify the candidate and original default separately with the same five-cycle
+graphics harness. The default must still reject the retained SDL listener leak;
+browser collection cannot remove its live callbacks. Candidate observation
+keeps raw page-only samples in the report, then uses the independently checked
+browser cache-pressure/page-GC sample under the original cleanup and RSS bounds.
+
+```bash
+EMCEPTION_GRAPHICS_CANDIDATE_DIR=/absolute/path/to/verified/candidate/cdn node apps/web/scripts/coding-surface-graphics-e2e.mjs
+node apps/web/scripts/coding-surface-graphics-e2e.mjs
+```
+
+An internal source/build recipe repair uses its own shape, idempotence and
+unknown-input controls and canonical build receipts. No direct retained-bundle edit or
+manufactured identity is acceptable. These changes have standing authorization
+under the checkpoint's SDK-first policy; they are not deferred to part 05.
+
 ## G-EMC-CONTRACT, G-EMC-EXTRACTION and G-EMC-EXECUTOR
 
 EMC00-B delivers the private contract package and its `typecheck`,

@@ -53,9 +53,11 @@ they are not hidden behind misleading function or I/O labels.
 Compound function values are a material benchmark gap, not cosmetic polish.
 The current local harness tests explicitly reject array arguments and returns.
 Determine whether a supported public path and official executor can provide
-them before exposing UI controls. If not, record an upstream request and obtain
-explicit acceptance of the limited algorithm scope; do not claim full LeetCode
-parity. Do not edit Emception or encode arrays as unexplained strings to mask it.
+them before exposing UI controls. The user accepted the initial scalar-only
+scope (CS-ADR-015); retain that limitation without claiming full LeetCode parity.
+Any later compound-value extension needs its own specification and parity
+tests. Generic SDK/internal work is permitted under CS-ADR-062; encoding arrays
+as unexplained strings is not a substitute for a real contract.
 
 Canvas integration uses existing graphics APIs, but a visualization does not
 establish correctness. No custom game referee, algorithm animation engine or

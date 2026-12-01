@@ -38,11 +38,13 @@ replacement with SystemAdmin is allowed.
 
 `CS-HOST-FAST-REFRESH-SUSPENSE` remains a separate finding until diagnosed or
 retested with an explicit disposition. The retained global offline exception
-CS-ADR-050 remains a nonpassing C3 result scheduled for part 05. Neither becomes
+CS-ADR-050 remains a nonpassing authoring C3 result with a separate owner-scoped
+follow-up; CS-ADR-062 removes its former part-05 assignment. Neither becomes
 fixed because the executor moved or stdin was corrected.
 
 Part 04 keeps the full official submission/review/release/learner-result proof.
-Part 05 revalidates repairs completed here and handles remaining findings;
+Part 05 is archived, with no execution or extra acceptance dependency. Required
+repair regressions close here and in the affected part-03/04 consumer gates;
 parts 06/07 remain language expansion and Code Studio discovery. Update future
 command paths and ownership references so a later session cannot return to the
 retired executor or old blanket read-only policy.

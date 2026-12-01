@@ -15,7 +15,9 @@ Provar o fluxo oficial de coding assessment por contratos, API, browser e
 personas reais. A parte 3 ja realizou a integracao dos consumidores de grading
 com `@game-guild/coding-surface`; esta parte valida e aceita esse cutover. Ela
 nao executa uma segunda migracao, nao remove o coding assignment preservado e
-nao altera o Emception para acomodar o harness.
+nao altera resultados esperados para acomodar uma falha. Defeitos genericos
+do SDK ou de seus componentes internos seguem a politica SDK-first, com
+correcao pontual no owner e provas de compatibilidade.
 
 O resultado deve dizer, com evidencia reproduzivel:
 
@@ -25,7 +27,7 @@ O resultado deve dizer, com evidencia reproduzivel:
 - se autoria, test run, tentativa, review e release concordam entre UI e API;
 - se `function` e `standard-io` usam o mesmo pipeline oficial sem fallback.
 
-## Required basic core and subsequent stabilization
+## Required basic core and repair ownership
 
 CS-ADR-041 records the user's acceptance order: by the end of part 04, prove
 simple code through official grading, not only local execution. Use a scalar
@@ -41,10 +43,11 @@ results and worker ownership remain required. Preserve other accepted UX
 requirements; this baseline is not permission to delete them from the catalog.
 The local runtime proofs and preserved IDE do not close this acceptance.
 
-After the core is accepted, correct/polish recorded noncritical defects in
-[part 05](./05-emception-stabilization-and-polish.md), before language expansion
-in part 06. The [acceptance handoff](./04-end-to-end-validation/06-acceptance-and-develop-integration.md#handoff-to-part-05-stabilization)
-requires every Emception-related finding to link to that phase's register.
+CS-ADR-062 withdraws part 05 from the active sequence. The
+[acceptance handoff](./04-end-to-end-validation/06-acceptance-and-develop-integration.md#findings-and-next-work)
+requires every Emception-related finding to retain its owner, evidence and
+affected gate in the single register. Fix confirmed in-scope defects with the
+obligation they affect; no automatic post-04 polishing step is scheduled.
 Failed resources remain visibly failed/unavailable and tracked until repaired;
 generic SDK repairs and necessary UI integration corrections follow CS-ADR-054
 and its compatibility gates. No test may be relaxed to conceal a failure.
@@ -282,5 +285,6 @@ silenciosamente para fazer o teste passar.
 - a branch final reconciliada com `develop` passa pelos gates aplicaveis antes
   do PR integrado das partes 01 a 04.
 - mandatory basic-core cases have actual official score/release/learner
-  evidence, not only local or mocked results; carry genuine noncritical debt
-  to owner-reviewed part 05, without hiding failures or deferring core defects.
+  evidence, not only local or mocked results; retain separately scoped optional
+  work and external exceptions in the findings register, without hiding failures
+  or deferring required SDK/core corrections to an unscheduled polishing phase.

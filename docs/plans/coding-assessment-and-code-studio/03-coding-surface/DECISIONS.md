@@ -1147,7 +1147,7 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   part 05 repairs use separately scoped, validated develop PRs, coordinated
   with the upstream owner when applicable. No independent IDE release is added.
 - References: [part 05](../05-emception-stabilization-and-polish.md),
-  [findings](../05-emception-stabilization/FINDINGS.md),
+  [findings](../emception-independence/FINDINGS.md),
   [state](../05-emception-stabilization/state.md).
 
 ## `CS-ADR-044`. Controlled offline instructor task views
@@ -1861,6 +1861,99 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   memory efficiency, C1 graphical cleanup, whole IDE or application acceptance.
 - Affects: EMC02-C3. C1's original listener/RSS gate, D, CODE-EMC-03 and the
   original A3/human/official acceptance obligations remain independently open.
+
+## `CS-ADR-062`. SDK-first repairs and retirement of the polishing schedule
+
+- Date: 2026-12-01. Status: accepted by the user's explicit clarification.
+- Context: CS-ADR-054 already permits generic Emception improvements, but
+  several plans still send defects to part 05 or imply another permission
+  round for internal files, test harnesses and local artifact candidates.
+  This contradicts the intended independent-tool architecture.
+- Decision: investigate the public SDK first. Correct its implementation or,
+  when evidence identifies an internal cause, the smallest owning runtime,
+  native source, recipe or consumer. Preserve core/browser/terminal/IDE/artifact
+  responsibilities, public behavior and existing consumers. Generic APIs must
+  work without GameGuild; grading policy and integration remain outside.
+- Authorization: ordinary in-scope source, recipe, test and compatible public
+  contract repairs do not require repeated approval. Genuine incompatible
+  contracts, undeclared dependencies, destructive operations or unrelated
+  scope still require an explicit decision. Record file scope and rationale.
+- Evidence: contract/schema -> independent RED -> minimal implementation ->
+  strict terminal and affected-consumer gates. Test code may evolve to select
+  a verified local candidate or correct a proven oracle defect; preserve failed
+  baseline reports, mandatory outcomes, resource bounds and negative controls.
+  Build candidates through the canonical process with real hashes/provenance;
+  never overwrite/relabel retained releases or bypass identity validation.
+- Scheduling: withdraw part 05 from the active sequence, retaining its files
+  as archived proposals. Move the single findings register to the independence
+  directory; preserve all existing IDs and result states. Complete EMC02-C1,
+  EMC02-D and CODE-EMC-03, resume UX05-A3, then finish parts 03/04.
+  Later in-scope defects belong to their affected phase. No automatic future
+  polishing gate blocks language expansion or Code Studio discovery.
+- Existing scope: keep scalar-only and RAM/assistance decisions, separate
+  language plans and CS-ADR-050's unrelated global-preferences deferral. That
+  exception loses its obsolete phase assignment, not its owner or failed
+  authoring C3 result. This decision enables no new capability by itself.
+- Supersedes: automatic post-03/04 deferral and part-05 scheduling in
+  CS-ADR-039/043 and older file-location vetoes. Clarifies CS-ADR-054.
+  Historical ADRs/results and parts 06/07 numbering remain intact.
+- Validation: documentation consistency only in this revision. C1 remains
+  nonpassing; no new runtime repair, test pass or release is claimed.
+
+## `CS-ADR-063`. SDL source ownership and explicit local canvas candidates
+
+- Date: 2026-12-01. Status: bounded source/candidate proof qualified;
+  observation reproducibility remains open in EMC02-D.
+- Cause: SDL 3.4.2's `Emscripten_InitMouse` installs three anonymous document
+  callbacks while `Emscripten_QuitMouse` is empty. Both the runtime factory and
+  the separately linked application's SDL archive carry native EM_ASM source.
+- Repair: preserve callback identities on the owning SDL module and remove
+  exactly those identities on quit. Keep coordinates/buttons, unrelated host
+  listeners, two simultaneous modules and repeated init/quit covered by
+  independent controls. Unknown/partial source shapes fail atomically.
+- Build: acquire through the pinned SDK port API and its archive SHA-512,
+  apply the source repair, invalidate only SDL's compiled cache, and rebuild
+  through the canonical SDL recipe. Record descriptor/source/output hashes.
+  The SDL derived lock hash identifies the SDK archive, not `sdl3.py`; preserve
+  that lock and separately pin the reviewed 5.0.7 port descriptor.
+- Candidate: verify the original manifest/bundles and actual same-lock recipe
+  outputs, apply the existing canonical glue transformations to the new pair,
+  replace only the selected entries and derive fresh receipt/manifest/profile
+  identities. Preserve every unrelated archive entry byte-for-byte, including
+  pre-existing unmapped entries; record those catalog defects explicitly.
+  This does not qualify the entire base catalog or promote an official binding.
+- Public boundary: add compatible `@gameguild/emception-browser/manifest` so
+  Node tooling can parse metadata without importing the browser barrel's raw
+  Python bootstrap asset. Keep the existing root exports and consumers.
+- Selection: the graphics harness defaults to the retained release. An
+  explicit `EMCEPTION_GRAPHICS_CANDIDATE_DIR` must pass parent, receipt,
+  manifest, ABI/profile, bundle, replacement and unrelated-content checks;
+  invalid selections fail before launching a browser, without fallback.
+- Evidence: contracts pass before implementation; original SDL source
+  reproduces the leak. Initial focused source/port controls pass 14/14;
+  candidate/selection controls pass 24/24 plus the public-entry control.
+  Real `graphics-gnnb4G` keeps 15 listeners in all five cycles, correct
+  pixels/input/channels and zero workers, but the unchanged RSS oracle fails.
+  Preserve that exit 1. Diagnostic `graphics-ITatmP` also fails RSS. The final
+  candidate `graphics-yDKHU4` passes all five cycles with 15 listeners and
+  the unchanged bounds, while the identical harness rejects the retained
+  default `graphics-LzReND` only for its 18/21/24/27/30 listeners.
+- Observer: the first `Memory.prepareForLeakDetection` control fails on the
+  renderer service and is not adopted. The explicit browser cache-pressure/
+  page-GC observer has four unit controls and a real independent control:
+  reachable 512-MiB ArrayBuffer/WASM memory survives, released references
+  become reclaimable, and an active worker is refused before any command.
+  It never terminates a worker to satisfy a disposal assertion. Preserve
+  original page-GC samples and all earlier failures. The final candidate's
+  raw samples also pass because its initial RSS is higher: collection has
+  not demonstrated the cause or a durable fix. Assign that reproducibility
+  question to `CS-EMCEPTION-RSS-OBSERVATION` in D before final acceptance.
+- Additional finding: the retained base has 16 unmapped, truncated TAR paths
+  in `emscripten-core`. Record `CS-EMCEPTION-ARCHIVE-CATALOG` for EMC02-D;
+  candidate preservation is not an upstream archive-format correction.
+- Independence: no exercise/grading/Learning/auth vocabulary or policy enters
+  Emception. No IDE redesign, runtime preset, frozen release, grading binding,
+  data/schema or migration changes. SDK/consumer regressions remain required.
 
 ## Modelo para novas decisoes
 

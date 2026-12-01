@@ -10,12 +10,17 @@ terminal transport. EMC02-C is partial: C2 per-run input and shared terminal
 queue/subscription lifetime are qualified by 67 focused controls, 37 SDK and
 nine actual standalone IDE observations plus complete regressions. C3 bounded
 native lifetime/resources now passes 39 oracle controls, ten real observations
-and complete regressions without another production repair. C1 still fails its
-original listener/RSS gate; continue canonical SDL cleanup/build reconciliation,
-then D. No full IDE, graphics or original host A3 acceptance is inferred.
+and complete regressions without another production repair. C1's canonical SDL
+source repair and local candidate pass the bounded five-cycle graphics gate;
+the same harness still rejects the retained SDL's 18/21/24/27/30 listeners.
+Earlier RSS failures remain evidence: renderer-RSS sampling reproducibility
+and the newly observed base TAR catalog defect are explicit EMC02-D obligations.
+Continue D before CODE-EMC-03. No full IDE, deployed graphics, universal memory
+stability or original host A3 acceptance is inferred.
 CODE-EMC-02/03 remain mandatory before
 resuming UX05-A3; exact evidence is in the shared implementation state.
-Decision: CS-ADR-054, 2026-11-30, in the shared
+Decisions: CS-ADR-054 and CS-ADR-062 (SDK-first scope and scheduling clarification,
+2026-12-01), in the shared
 [decision record](./03-coding-surface/DECISIONS.md).
 
 ## Invariants and boundaries
@@ -45,6 +50,10 @@ Decision: CS-ADR-054, 2026-11-30, in the shared
    reset data, reinterpret a historical submission or invent compatibility for
    disposable implementation drafts.
 7. SDK fixes use public contracts and the existing runtime/test engines.
+   Investigate the SDK first. When the cause belongs to a runtime, native
+   library, build recipe or IDE consumer, make the smallest correction in that
+   owner and expose it through the existing public boundary. Do not compensate
+   for an internal defect with a second runtime or a product-specific SDK API.
    Preserve valid behavior; a demonstrated bug may be corrected without keeping
    its faulty result as a default. Incompatible API/policy changes need a recorded
    compatibility decision, not a hidden grading-specific branch.
@@ -58,6 +67,64 @@ original authorizations and results. Ordinary generic repairs no longer require
 repeated permission; structural requirement conflicts, new undeclared libraries,
 destructive compatibility changes and unrelated products still require a decision.
 Use the [Meta-Harness](./03-coding-surface/06-refoundation/GOVERNANCE.md).
+
+## SDK-first repair policy
+
+Follow Emception's own [architecture](../../../tools/emception/docs/architecture.md):
+core contracts and engines remain runtime-neutral; the browser package owns
+workers, transport and browser execution; xterm owns byte-stream adaptation;
+the IDE and presentation adapters consume public APIs; toolchain recipes own
+generated artifacts and matching glue/WASM profiles. These are architectural
+boundaries, not a ban on editing the implementation behind them.
+
+For every confirmed in-scope defect:
+
+1. Specify the observable failure through the public SDK and identify its owner.
+   Prefer an existing public contract; extend it generically only when necessary.
+2. Validate that contract and an independent failing test before implementation.
+   Name the affected default behavior, public consumers and negative controls.
+3. Repair the owning SDK implementation. If evidence locates the cause deeper,
+   record the exact source/recipe/consumer files and perform that surgical
+   internal correction. Unrelated refactoring or IDE redesign is outside it.
+4. Prove the correction through public packages and the affected IDE/UI/product
+   consumers. Preserve working behavior, resource ownership and architecture.
+   Finish the required terminal gates before marking the finding resolved.
+
+Generic SDK and necessary internal repairs have standing authorization. Updating
+the file list, adding a focused regression or using a local build candidate
+does not require another permission round. Ask only for an actual conflicting
+requirement, incompatible public contract, new undeclared dependency, destructive
+operation or unrelated scope. Record ordinary technical choices in the ledger.
+
+Tests may evolve to execute changed source and independently identified local
+candidates. Preserve required cases, behavioral expectations and resource bounds;
+keep the failing baseline. A proven harness defect needs its own reproducer and
+negative controls before correcting the oracle. Test code is not immutable.
+
+If a repair requires regenerated artifacts, use the canonical source/build
+process in an isolated output with source, recipe and content hashes. Verify
+matching glue/WASM and manifest/ABI compatibility. A candidate must be explicitly
+selected and reported as a candidate; old releases keep their bytes and identity,
+and the default published selection stays intact. Do not relabel old binaries,
+patch a retained bundle or weaken identity checks. Local proof does not require
+publishing an IDE/release and does not promote the official grading binding.
+
+## Scheduling by affected obligation
+
+Part 05 polishing is withdrawn from the active sequence by CS-ADR-062. Its
+documents remain historical planning material, not a waiting room for SDK
+repairs, an extra gate or a requirement to implement the same correction twice.
+No polishing phase is scheduled now. Keep the existing part numbers for stable
+references; any later polishing proposal must be scoped from actual remaining
+evidence, rather than automatically activated after part 04.
+
+Retain the qualified EMC02-C1 candidate proof, finish EMC02-D reconciliation and CODE-EMC-03
+regressions, then resume UX05-A3 and parts 03/04. Repair further in-scope defects
+in the phase whose obligation they affect. Scheduling follows failure impact
+and ownership, not whether the source lives under `tools/emception`.
+Explicitly deferred product capabilities and unrelated global preferences keep
+their recorded limitations and owners; they are neither enabled nor scheduled
+into a replacement polishing phase by this clarification.
 
 ## Directory topology and dependency graph
 
@@ -118,13 +185,14 @@ and public editor exports for justified generic improvements. Keep a sound owned
 composition when it expresses product needs; do not rewrite it solely because
 the SDK is now editable. The inventory must explain each retained accommodation.
 
-The single [findings register](./05-emception-stabilization/FINDINGS.md) owns
+The single [findings register](./emception-independence/FINDINGS.md) owns
 scheduling and evidence. Explicit product deferrals (compound signatures,
 per-program RAM), new languages, assistance controls and unrelated global
 preferences are reviewed but are not silently activated by ownership permission.
-Any proposal to change those accepted scopes is recorded separately. Part 05
-retains remaining polishing and regressions of repairs completed here; it does
-not require implementing the same fix twice. Parts 06/07 retain their purposes.
+Any proposal to change those accepted scopes is recorded separately. Required
+regressions close with their repair and the actual consumer phases; there is no
+post-04 polishing dependency. Parts 06/07 retain their purposes and their own
+entry requirements, including relevant unresolved capability defects.
 
 ## Memory and handoff
 

@@ -95,9 +95,10 @@ Existing conditional producer/provenance checks remain intact when applicable.
    `tools/emception/packages/core/src/testing/functional/harness.test.ts`
    currently asserts rejection of Array parameters/returns. This is evidence
    of a limitation in that path, not proof that every public path was inspected.
-   Record whether a supported path exists; otherwise open an upstream/product
-   decision through `EMCEPTION-GATE`. Do not patch upstream or disguise values
-   as strings. Track the outcome under `CS-REF-18`.
+   Record whether a supported path exists; retain the accepted scalar-only
+   scope until a compound-value extension has its own specification. Generic
+   SDK/internal work follows CS-ADR-062 and `EMCEPTION-GATE`; do not disguise
+   compound values as strings. Track the outcome under `CS-REF-18`.
 8. Define a resource budget from the measured development machine: one active
    execution per surface, lazy runtime boot, bounded logs and explicit memory,
    startup and cleanup observations. Record measurable acceptance thresholds

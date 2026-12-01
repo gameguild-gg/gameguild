@@ -5,9 +5,10 @@ Status: planejado; bloqueia todos os subplanos de linguagem.
 Orquestrador: [`Parte 6`](../06-emception-capability-and-language-review.md).
 
 Entry requires the official basic-core proof from parts 01-04 and completion
-of [part 05 stabilization](../05-emception-stabilization-and-polish.md)
-(CS-ADR-041/043). This subplan must not bypass unresolved defects in the retained
-coding/grading core by starting language expansion instead.
+of the [independence checkpoint](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
+(CS-ADR-041/062). Part 05 is archived. This subplan must resolve defects affecting
+its retained core/baseline before starting language expansion; use the SDK-first
+policy for necessary generic or surgical internal repairs.
 
 ## Objetivo
 

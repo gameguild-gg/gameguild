@@ -35,7 +35,8 @@ eight functional cases, including both-family publication/reopen, and the
 desktop/mobile captures have been inspected. It still correctly exits 1 for
 uncaught offline Server Action fetch failures; global preference synchronizers
 need owner diagnosis/authorization before alteration. The user explicitly
-deferred investigation to part 05 (CS-ADR-050), allowing independent core
+deferred investigation to its global owner (CS-ADR-050); CS-ADR-062 withdraws
+the former part-05 schedule, allowing independent core
 continuation with the exception recorded. Keep C3 and human acceptance open,
 retain failed reports and the unchanged error-free oracle.
 Do not waive the invariant, reuse an old binary or reclassify the pending proof

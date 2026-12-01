@@ -50,8 +50,9 @@ private tests, submission, review ou gradebook.
 
 - partes 1 a 4 concluidas ou estaveis o suficiente para nao confundir assessment
   com studio;
-- parte 05 de estabilizacao aceita; baseline comum e decisao dos subplanos de
-  linguagem pertinentes da parte 6;
+- checkpoint de independencia aceito e contratos consumidos estaveis; baseline
+  comum e decisao dos subplanos de linguagem pertinentes da parte 6. A antiga
+  parte 05 esta arquivada e nao e pre-requisito (CS-ADR-062);
 - inventario atual de consumidores do Code Studio antigo;
 - disponibilidade do responsavel de produto para responder ao discovery.
 

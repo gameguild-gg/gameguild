@@ -9,16 +9,20 @@ partes internas do SDK/IDE e separamos o executor de grading.** O objetivo
 foi consumir o Emception por uma interface própria, `coding-surface`, sem
 transformar sua IDE em um produto exclusivo de grading.
 
-A diretriz atual, registrada em CS-ADR-054, permite melhorias genéricas no SDK
-e ajustes necessários em `ui-emception`, preservando seus consumidores. O
+A diretriz atual, registrada em CS-ADR-054/062, prioriza melhorias genéricas no
+SDK. Quando a causa está em um componente interno, permite uma correção
+cirúrgica no responsável, com testes que preservem o que funciona. Também
+permite ajustes necessários em `ui-emception`, preservando seus consumidores. O
 Emception deve funcionar sem depender da GameGuild. O inventário e os contratos
 da separação e o pacote executável já foram implementados; os consumidores
 próprios usam o pacote e a prova real pelo backend passou. A retirada dos fontes
 antigos foi validada com os 12 controles nativos e nova prova pelo backend;
 os reparos de entrada, execução/tempos e filas/encerramento do terminal também
 foram implementados e validados. A prova delimitada de cinco execuções nativas
-aquecidas também passou, sem outro reparo no código de produção. A limpeza
-gráfica e a validação completa do host continuam pendentes.
+aquecidas também passou, sem outro reparo no código de produção. A correção
+dos três listeners gráficos restantes foi compilada e validada num candidato
+local. A variação da memória do renderer, o catálogo TAR e a validação completa
+do host continuam pendentes na reconciliação atual.
 
 Comparação: ancestral comum `e0567d4224` com a referência local
 `origin/develop`, sem atribuir a nós funcionalidades herdadas.
@@ -34,7 +38,8 @@ Comparação: ancestral comum `e0567d4224` com a referência local
 | Imports e falhas reais | Imports inexistentes e executáveis sem entrada deixam de aparentar sucesso. Falhas/saídas dos construtores não são ignoradas. Preservamos os imports legítimos necessários ao C/C++ básico, sem liberar qualquer símbolo desconhecido. |
 | Capacidade ausente não é nota zero | Exceções C++ capturáveis e inicialização de timezone continuam indisponíveis neste caminho WASI. Se forem chamadas, o SDK falha pelo canal de erro e o executor/backend não emitem recibo de nota. Abort, trap e saídas reais do programa continuam distintos disso. |
 | Saída do canvas | Separamos `stdout` e `stderr`, preservando consumidores que usam um único callback. |
-| Encerramento do canvas SDL | A chamada de encerramento nativo e a liberação mesmo diante de erro removeram 26 dos 29 listeners acumulados por ciclo. **Os três restantes continuam sendo uma falha aberta.** |
+| Encerramento do canvas SDL | Após remover 26 dos 29 listeners por ciclo, corrigimos os três restantes no fonte SDL que os registrava sem removê-los. O candidato local manteve 15 listeners constantes nos cinco ciclos; o mesmo teste com a distribuição antiga ainda registra 18/21/24/27/30. Preservamos os listeners do host e de outras instâncias. A distribuição publicada ainda não foi substituída. |
+| Build e metadados do candidato SDL | A receita oficial recompila a biblioteca ligada ao programa e o par runtime/WASM, registrando hashes reais de fonte, descritor, receita e saídas. O novo export público `/manifest` permite validar metadados no Node sem carregar o bootstrap do browser. O candidato tem identidade própria e seleção explícita; isso não publica uma IDE nem altera automaticamente o grading oficial. |
 | Testes e build do executor | Acrescentamos testes das extensões e compatibilidade. Identidades históricas são verificadas contra seus próprios artefatos, não contra a versão atual; o build inclui os novos testes. |
 | Separação da integração | Os tipos técnicos puros passaram a `coding/assessment-wire`; a UI preserva seus exports. O pacote privado `grading-executor-code` contém worker, mapper, build, contratos e testes. Nossos launchers e CI usam o pacote. Locks arquivados e bundles históricos são preservados. Esta extração não corrige, por si, a entrada e os demais problemas abertos no SDK. |
 | Entrada finita e interativa no SDK | Texto UTF-8 e bytes completos viajam em uma mensagem própria, sem depender de isolamento e sem adicionar quebra de linha. EOF é diferente de transporte indisponível. A entrada interativa continua usando memória compartilhada e falha explicitamente quando ela falta. O modo raw preserva CR/LF em dados completos; o Enter do terminal mantém seu comportamento anterior. |
@@ -46,7 +51,8 @@ Comparação: ancestral comum `e0567d4224` com a referência local
 
 Alteramos a composição interna de boot, entrada e estado da IDE, mas não seu
 layout, os presets de compilação, os flags dos compiladores nem os binários
-das toolchains. Não adicionamos linguagens.
+retidos/publicados das toolchains. Geramos apenas um candidato SDL local
+recompilado e identificado. Não adicionamos linguagens.
 Os arquivos auxiliares para chamar funções C/C++ pertencem ao nosso domínio
 `coding` e são consumidos pelo executor; não substituem o compilador ou o motor
 público de testes do Emception.
@@ -77,9 +83,10 @@ e [decisões e autorizações](./03-coding-surface/DECISIONS.md).
    imports/falhas e paridade de tempos têm as provas previstas para o mínimo
    C/C++ WASI. O encerramento da entrada e a fila compartilhada do terminal da
    IDE também foram validados. A prova de execuções nativas aquecidas,
-   cancelamento e troca de contexto passou no C3. O próximo passo é corrigir
-   a limpeza gráfica pelo caminho canônico de fonte/build do SDL: ela continua
-   reprovando seu teste original e não é resolvida pelas provas de terminal/WASI.
+   cancelamento e troca de contexto passou no C3. A correção gráfica canônica
+   agora tem prova delimitada do candidato e controle negativo com o SDL antigo.
+   O próximo passo é o EMC02-D: esclarecer a reprodutibilidade da medição de
+   memória e corrigir o catálogo TAR, além de reconciliar as demais adaptações.
 4. Pendente: validar SDK, IDE/UI e integração. Só então retomar UX05-A3 e concluir o fluxo
    oficial das partes 03/04. Testes locais não substituem esse percurso.
 
@@ -95,12 +102,18 @@ A revisão antecipada inclui:
 - **Execução:** manter as regressões dos imports/falhas e limites já corrigidos;
   ampliar somente capacidades realmente implementadas. Exceções C++ e timezone
   não podem ser declarados disponíveis por carregarem imports conhecidos.
-- **Canvas e recursos:** corrigir os três listeners restantes e repetir o teste
-  gráfico original, incluindo sua medição de memória. A reprodução
-  original voltou a registrar 18/21/24/27/30 listeners e também reprovou o limite
-  de RSS pós-limpeza. A causa da memória ainda não foi confirmada. Preservar
-  artefatos congelados: a correção precisa do caminho canônico de fonte/build
-  do SDL, não de edição manual do bundle instalado.
+- **Canvas e recursos:** preservar a correção dos três listeners e sua prova
+  real de cinco ciclos. Duas execuções anteriores do mesmo candidato reprovaram
+  o RSS; a posterior passou com uma referência inicial de memória mais alta.
+  Isso não demonstra que a causa da variação foi corrigida. Os resultados brutos
+  e o limite de 128 MiB continuam registrados; o EMC02-D precisa esclarecer o
+  responsável antes da aceitação final. O observador de teste preserva 512 MiB
+  ainda referenciados e recusa workers ativos; não encerra workers para forçar
+  um resultado favorável. Os artefatos publicados permanecem intactos.
+- **Empacotamento:** o pacote atual contém 16 nomes TAR truncados que não
+  correspondem ao catálogo completo. O candidato preserva essas entradas e
+  informa explicitamente a limitação. Corrigir o escritor/leitor canônico e
+  comprovar caminhos e conteúdos pertence ao EMC02-D, sem alterar releases antigas.
 - **Estabilidade nativa:** a prova do C3 manteve o mesmo worker nos cinco ciclos
   e terminou sem workers próprios nem listeners de sessão. Preservou os limites
   e manteve pelo menos 9835 MiB de memória disponível no SO.
@@ -119,18 +132,21 @@ A revisão antecipada inclui:
   Leitura protegida e recarregamentos/Suspense exigem análise do host, não culpa
   presumida do SDK. O recarregamento histórico não se repetiu no último
   diagnóstico, mas não está declarado corrigido. Preferências globais offline
-  mantêm seu adiamento explícito para a parte 05.
+  mantêm seu adiamento explícito ao responsável, sem fase atribuída.
 - **Capacidades:** confirmar cada combinação oferecida de linguagem, ambiente
   e saída. Arrays/matrizes em assinaturas, RAM configurável e filesystem do
   programa WASI continuam indisponíveis; não são promessas do mínimo inicial.
 
-O [registro de achados](./05-emception-stabilization/FINDINGS.md) mantém as
-falhas, evidências e decisões. A
-[parte 05 de estabilização](./05-emception-stabilization-and-polish.md) continua
-após 03/04, com polimento residual e regressões, sem repetir correções já aceitas.
+O [registro de achados](./emception-independence/FINDINGS.md) mantém as
+falhas, evidências e decisões. A antiga
+[parte 05](./05-emception-stabilization-and-polish.md) foi arquivada como proposta;
+não há fase de polimento agendada agora. Corrigimos os defeitos necessários na
+etapa afetada, priorizando o SDK e preservando a arquitetura do Emception.
+Testes podem evoluir para validar um build candidato local identificado, mantendo
+os critérios de comportamento, os limites e as evidências anteriores.
 Problemas de correção, segurança ou grading bloqueiam seu teste atual;
-registrá-los não libera esse teste.
-Depois da estabilização, a [parte 06](./06-emception-capability-and-language-review.md)
+registrá-los não libera esse teste. Após o checkpoint e as partes 03/04, a
+[parte 06](./06-emception-capability-and-language-review.md)
 prevê JavaScript, TypeScript, Ruby, SQL e C#, cada qual com validação e PR
 próprios. Isso ainda não foi implementado.
 

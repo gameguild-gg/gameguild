@@ -5,10 +5,12 @@ contract-first independent RED/GREEN, 67 focused controls, 37 public-SDK and
 nine standalone IDE observations, plus complete SDK/consumer/native/backend
 regressions. C3 is qualified for its bounded SDK-only native lifetime proof:
 39 oracle controls, ten real observations and complete consumer/native/backend
-regressions pass. No additional production repair was required. C1 is reproduced
-and nonpassing; the complete EMC02-C gate has not passed. Continue C1 without
-repeating qualified C2/C3 or inferring whole-IDE/host/graphics acceptance.
-Inherit CS-ADR-054, the checkpoint dependency graph and existing limits.
+regressions pass. No additional production repair was required. C1's canonical
+SDL repair and local candidate pass the bounded five-cycle proof; the same
+harness still rejects the unchanged default's accumulating listeners. Earlier
+renderer-RSS failures remain an explicit observation-reproducibility issue in D.
+No universal memory, deployed graphics or whole-IDE/host acceptance follows.
+Inherit CS-ADR-054/062, the checkpoint dependency graph and existing limits.
 The shared implementation ledger remains the only progress record.
 
 ## Invariants and boundaries
@@ -23,6 +25,9 @@ The shared implementation ledger remains the only progress record.
   with supported-shape/idempotence tests and build/provenance evidence.
   Existing frozen CDN, requests, locks and receipts retain their identities.
   A candidate artifact is not an automatically accepted deployment/release.
+  The SDK is the first diagnostic boundary. If the retained native SDL source
+  owns a missing cleanup, repair that source/recipe surgically and rebuild its
+  matching outputs; do not force a browser workaround to avoid internal edits.
 - Shell and program input have distinct ownership. A handoff releases the
   completed program's pending readers and stale bytes without consuming new
   program input. A pending normal shell reader remains suspended during
@@ -45,7 +50,7 @@ The shared implementation ledger remains the only progress record.
 
 | Slice | Specification | Contract / schema | Independent test oracle | Minimum implementation boundary | Terminal quality gate |
 | --- | --- | --- | --- | --- | --- |
-| `EMC02-C1` | release graphical resources without affecting unrelated listeners | existing canvas stop/dispose contract; canonical runtime cleanup ownership if required | original five-cycle pixels, keyboard, channel, worker, listener and 128 MiB RSS plateau; explicit unsupported artifact remains a failure | public canvas lifecycle and proven canonical glue recipe dependency only | SDK strict types and tsd first; independent cleanup/recipe RED; original graphics proof; complete G-EMC-SDK and G-EMC-CI |
+| `EMC02-C1` | release graphical resources without affecting unrelated listeners | public canvas stop/dispose, internal/native cleanup ownership, reproducible candidate artifact selection | original five-cycle pixels, keyboard, channel, worker, listener and 128 MiB RSS plateau; unsupported/misidentified candidate fails | owning SDK source or surgical native SDL/recipe repair as demonstrated; focused tests and explicit candidate selection in the graphics harness | SDK strict types and tsd first; independent cleanup/recipe/candidate RED; real graphics proof with preserved oracles; complete G-EMC-SDK and G-EMC-CI |
 | `EMC02-C2` | make shell/program handoff deterministic | existing terminal/exclusive-stdin contract; only a demonstrated additive generic contract if necessary | stale shell bytes do not enter program; pending old readers settle; real terminal, Enter, cancel/dispose and no-input regressions | generic owning terminal bridge/SDK and their tests, no product shell special case | strict public types before behavior; focused independent unit RED/GREEN; actual public terminal proof and affected SDK packages |
 | `EMC02-C3` | qualify repeated live native execution and context replacement | existing execution/result/cancellation/session contracts and observed resource ownership | five actual warmed run cycles, cancel then rerun, context switch and unmount; exact output, zero orphan workers and measured memory/listeners | existing owning lifecycle and runtime proof harnesses only | typed fixture contracts; independent negative controls; real sequential repeated-run proof plus original local/native regressions |
 
@@ -201,6 +206,21 @@ listener accounting, change expected pixels/input or infer full A3/IDE
 acceptance from this isolated local proof.
 
 Record allowed file expansion and exact commands before each implementation.
+CS-ADR-062 authorizes necessary source/recipe and harness changes under the
+[SDK-first policy](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md#sdk-first-repair-policy).
+For C1, first record the unchanged published baseline. The harness may then
+select a local canonical build candidate explicitly, recording source, recipe,
+manifest/profile and binary hashes without replacing its default release.
+Verify matching glue/WASM and relevant native libraries; changing only a
+factory while linked SDL code remains stale cannot prove the repair.
+Preserve all five cycles, expectations and resource bounds. Wrong/absent
+candidate identity must fail before execution. Test this selection separately
+before relying on its result. No product schemas or test-specific behavior
+belong in the SDK; consumer-only fixture selection stays in its harness.
+If packaging has a missing generic extension point, specify and test the
+smallest canonical build change rather than patching published output.
+There is no new approval gate merely because those files are internal.
+
 Do not introduce a new dependency, broaden timeouts, silently return success,
 skip a required case or change the official compiler binding to pass C1.
 An unavailable canonical build prerequisite is distinct from a behavioral

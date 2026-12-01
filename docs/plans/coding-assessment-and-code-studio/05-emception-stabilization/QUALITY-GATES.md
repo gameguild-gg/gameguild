@@ -1,6 +1,11 @@
 # Part 05 terminal quality gates
 
-Status: command contract, not executed product results.
+Archived by CS-ADR-062 on 2026-12-01; not an active execution plan or prerequisite.
+The rows and commands below retain the former proposal only. Use the current
+[SDK-first checkpoint](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md) and
+[findings register](../emception-independence/FINDINGS.md) for actual work.
+
+Historical status: command contract, not executed product results.
 Inherit the [coordinator](../05-emception-stabilization-and-polish.md) and
 [existing strict gates](../03-coding-surface/06-refoundation/QUALITY-GATES.md).
 Commands run from the repository root. Use installed tools and existing configs;
