@@ -3,9 +3,11 @@
 Status: EMC02-A and EMC02-B qualified. Real public-browser/terminal, complete SDK/consumer,
 native and actual backend regressions passed. EMC02-C is partial: C2 per-run
 and shared-queue/subscription repairs qualified, including nine actual
-standalone IDE observations. Original C1 graphics listener/RSS remains
-nonpassing; C3 warmed execution/resources is still required. Continue C3;
-C1/D and CODE-EMC-03 remain required. CODE-EMC-02 is not passed.
+standalone IDE observations. C3 bounded native lifetime/resources is qualified
+by 39 oracle controls, ten real SDK observations and full consumer/native/
+backend regressions, without another production repair. Original C1 graphics
+listener/RSS remains nonpassing. Continue C1, then D and CODE-EMC-03; do not
+repeat C2/C3 or infer host/whole-IDE acceptance. CODE-EMC-02 is not passed.
 Gate: `CODE-EMC-02`. Requires `CODE-EMC-01`, now qualified with actual backend
 invocation, removal/migration checks and all 12 unchanged native controls.
 Inherit the [checkpoint invariants](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md).

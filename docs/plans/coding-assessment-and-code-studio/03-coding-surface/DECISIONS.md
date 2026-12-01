@@ -1817,6 +1817,51 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
 - Affects: EMC02-C2 and EMC03 compatibility regressions, not C1 graphics,
   C3 memory stability, whole-IDE acceptance or original authoring A3 completion.
 
+## `CS-ADR-061`. Measure warmed native lifetime independently of graphics
+
+- Date: 2026-12-01. Status: accepted proof design; runtime result belongs in
+  the shared ledger, not inferred from this decision.
+- Context: existing six local-program controls use cold contexts and offline
+  editor cycles do not measure repeated compiler execution. C2 qualifies
+  input/subscription lifetime, not C3 memory stability or C1 graphical cleanup.
+- Decision: a private SDK-only typed fixture performs one warm-up plus five
+  full C++ compile/link/run cycles in the same document and exact worker.
+  Distinct compiled source markers and executable hashes, native start/order,
+  exact stdin/stdout/stderr/exits and real worker identities are mandatory.
+  Cancellation disposes the actual pending public session, then reruns and
+  replaces it without overlapping workers or accepting old callbacks.
+- Resource oracle: retain the first warmed baseline and every raw sample.
+  Use existing 128 MiB browser-RSS and 8 MiB page-heap growth bounds and no
+  headless DOM/listener growth. Page GC is explicit; it does not imply worker
+  GC or prove that every RSS increase is a leak. Missing metrics fail closed.
+  Preserve OS headroom and preparation/program/cleanup budgets; no RAM cap,
+  memory-pressure flags, cold-context substitution or threshold inflation.
+- Ownership: new contracts/oracle/fixture/harness are private browser tests;
+  depend only on built independent public packages. No production SDK, IDE,
+  product adapter, compiler/artifact or API modification is assumed necessary.
+  Record an actual defect before a minimum owning-source correction.
+- Evidence before browser execution: strict contracts, oracle and native
+  fixture types pass; 34 deterministic positive/mutated-observation controls
+  and five-file strict lint pass without suppression. Initial absent-oracle
+  test failure and fixture type mismatches are harness preparation evidence,
+  not reproduced SDK bugs. Async reader EOF follows the existing `-1` type.
+- Observer correction: the first two real reports retain their failure. CDP
+  identifies Playwright hit-target/global-listener observers and xterm's
+  shared scheduler in the still-live host. The initial reference preceded
+  their initialization. Add an independent host-only control before SDK
+  creation, retain all three raw setup stages and require zero workers/CDN
+  acquisition. Count all listeners; unmount must return to that initialized
+  host. The expanded 39-control oracle refuses an already booted baseline or
+  missing metrics. Do not alter SDK disposal or relax resource limits to
+  compensate for the harness's original ownership error.
+- Qualification: all ten real observations and all 36 closing commands exit
+  0; source is test-only, committed as `9fa922ea37`. The first warmed RSS
+  reference, all raw samples and both failed observer-baseline reports remain
+  in the ledger. This qualifies bounded native session ownership, not universal
+  memory efficiency, C1 graphical cleanup, whole IDE or application acceptance.
+- Affects: EMC02-C3. C1's original listener/RSS gate, D, CODE-EMC-03 and the
+  original A3/human/official acceptance obligations remain independently open.
+
 ## Modelo para novas decisoes
 
 ```text

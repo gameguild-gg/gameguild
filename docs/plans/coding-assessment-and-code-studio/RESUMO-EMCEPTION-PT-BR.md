@@ -16,8 +16,9 @@ da separação e o pacote executável já foram implementados; os consumidores
 próprios usam o pacote e a prova real pelo backend passou. A retirada dos fontes
 antigos foi validada com os 12 controles nativos e nova prova pelo backend;
 os reparos de entrada, execução/tempos e filas/encerramento do terminal também
-foram implementados e validados. Limpeza gráfica, estabilidade de execuções
-aquecidas e a validação completa do host continuam pendentes.
+foram implementados e validados. A prova delimitada de cinco execuções nativas
+aquecidas também passou, sem outro reparo no código de produção. A limpeza
+gráfica e a validação completa do host continuam pendentes.
 
 Comparação: ancestral comum `e0567d4224` com a referência local
 `origin/develop`, sem atribuir a nós funcionalidades herdadas.
@@ -40,7 +41,8 @@ Comparação: ancestral comum `e0567d4224` com a referência local
 | Encerramento da entrada por execução | Ao terminar, falhar ou encerrar o cliente, o SDK fecha o canal daquela execução e cancela sua espera de entrada. Um callback atrasado não pode enviar bytes ao programa encerrado nem desligar a entrada do próximo. |
 | Fila e recursos do terminal | A IDE reutiliza o TTY público do boot, sem guardar outra cópia permanente das teclas. Cada programa tem seu leitor; linhas vazias, espaços e tab continuam válidos. Stop, falha de boot e unmount liberam recursos próprios, sem encerrar a API ou o terminal fornecidos pelo chamador. O shell em thread principal também termina ao receber EOF, em vez de continuar consultando uma entrada encerrada. |
 | Estado interno da IDE | Retiramos mutações de renderização e validamos a restauração do rascunho antes da primeira gravação. Mantemos as chaves/formato de storage, arquivos e imagens. Isso corrige falhas de lint na composição tocada, sem reescrever o layout nem alegar que opções antigas ainda não conectadas passaram a funcionar. |
-| Consumidor e provas atuais | O coding-surface passa bytes completos para batch e callback apenas para entrada interativa. A rodada final passou nos 32 comandos obrigatórios: 67 controles focados, 37 observações reais do SDK, nove da IDE independente com Monaco, 15 controles oficiais nativos, quatro pelo launcher C# e seis de programa local, além das suítes completas dos consumidores. Os 12 controles congelados mantêm resultados e identidades. Isso não substitui o percurso original de autoria A3. |
+| Consumidor e provas de entrada | O coding-surface passa bytes completos para batch e callback apenas para entrada interativa. O C2 passou nos 32 comandos: 67 controles focados, 37 observações reais do SDK, nove da IDE com Monaco e regressões nativas/C#/locais e dos consumidores. O código e os builds usados nessas provas reais permanecem idênticos; as 37/nove não foram reexecutadas na rodada do C3. |
+| Execuções aquecidas e recursos | O C3 acrescentou contratos e testes, não outro reparo de produção: um aquecimento e cinco compilações/linkedições/execuções C++ no mesmo worker, cancelamento, nova sessão, troca e encerramento. Passaram 39 controles do verificador, dez observações reais e os 36 comandos da qualificação, incluindo novos testes nativos/C#/locais. Não houve workers órfãos ou sobrepostos; saída, memória medida e listeners respeitaram seus limites. Isso não comprova memória baixa, ausência universal de vazamentos ou o percurso original A3. |
 
 Alteramos a composição interna de boot, entrada e estado da IDE, mas não seu
 layout, os presets de compilação, os flags dos compiladores nem os binários
@@ -51,7 +53,7 @@ público de testes do Emception.
 
 Controles reais de edição/abas, terminal, compilação, entrada e canvas sustentam
 compatibilidade nesses cenários, **não certificação completa da IDE ou do
-grading**. O lint estrito dos 19 arquivos de código/teste desta correção passou,
+grading**. O lint estrito dos 19 arquivos do C2 e cinco novos do C3 passou,
 sem supressões; a análise de todos os demais arquivos upstream continua pendente.
 As capturas desktop/mobile mostram o layout preservado, inclusive limitações
 de espaço no explorer/abas em tela estreita. Isso não certifica toda a UX mobile.
@@ -74,9 +76,10 @@ e [decisões e autorizações](./03-coding-surface/DECISIONS.md).
    de ownership, mantendo o SDK independente e a IDE utilizável. Entrada,
    imports/falhas e paridade de tempos têm as provas previstas para o mínimo
    C/C++ WASI. O encerramento da entrada e a fila compartilhada do terminal da
-   IDE também foram validados. O próximo passo é medir execuções nativas
-   aquecidas, cancelamento e troca de contexto. A limpeza gráfica continua
-   reprovando seu teste original; não é considerada resolvida por esses reparos.
+   IDE também foram validados. A prova de execuções nativas aquecidas,
+   cancelamento e troca de contexto passou no C3. O próximo passo é corrigir
+   a limpeza gráfica pelo caminho canônico de fonte/build do SDL: ela continua
+   reprovando seu teste original e não é resolvida pelas provas de terminal/WASI.
 4. Pendente: validar SDK, IDE/UI e integração. Só então retomar UX05-A3 e concluir o fluxo
    oficial das partes 03/04. Testes locais não substituem esse percurso.
 
@@ -92,12 +95,20 @@ A revisão antecipada inclui:
 - **Execução:** manter as regressões dos imports/falhas e limites já corrigidos;
   ampliar somente capacidades realmente implementadas. Exceções C++ e timezone
   não podem ser declarados disponíveis por carregarem imports conhecidos.
-- **Canvas e recursos:** corrigir os três listeners restantes e medir execuções
-  repetidas, memória, cancelamento e troca/encerramento de contexto. A reprodução
+- **Canvas e recursos:** corrigir os três listeners restantes e repetir o teste
+  gráfico original, incluindo sua medição de memória. A reprodução
   original voltou a registrar 18/21/24/27/30 listeners e também reprovou o limite
   de RSS pós-limpeza. A causa da memória ainda não foi confirmada. Preservar
   artefatos congelados: a correção precisa do caminho canônico de fonte/build
   do SDL, não de edição manual do bundle instalado.
+- **Estabilidade nativa:** a prova do C3 manteve o mesmo worker nos cinco ciclos
+  e terminou sem workers próprios nem listeners de sessão. Preservou os limites
+  e manteve pelo menos 9835 MiB de memória disponível no SO.
+  Dois testes anteriores reprovaram por comparar a página final com uma página
+  ainda sem os observadores do Playwright/módulo importado. Os relatórios foram
+  preservados; corrigimos a referência do teste com controles independentes,
+  sem filtrar listeners ou modificar o SDK. Isso não explica nem corrige os
+  três listeners acumulados a cada ciclo gráfico do C1.
 - **Compatibilidade da IDE:** manter a regressão da entrada antiga do shell
   que chegava ao programa seguinte, agora reproduzida e corrigida. As nove
   provas reais incluem reabertura do rascunho, Stop/recuperação e API injetada
