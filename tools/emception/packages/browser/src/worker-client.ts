@@ -12,8 +12,14 @@
  */
 
 import type { IOProvider } from 'emception';
-import { WorkerOrchestrator, workerTransport } from 'emception';
+import { CrossOriginIsolationError, WorkerOrchestrator, workerTransport } from 'emception';
 import type { RunOptions, ToolResult } from './tool-runner.js';
+
+/** Worker transport options; finite bytes become a reader only inside the worker. */
+export interface WorkerClientRunOptions extends RunOptions {
+    /** Cannot coexist with the interactive stdin reader. */
+    stdinBytes?: Uint8Array;
+}
 
 export interface WorkerBootOptions {
     manifestUrl: string;
@@ -79,17 +85,30 @@ export class WorkerClient {
     /*  ToolRunner-compatible API                                        */
     /* ---------------------------------------------------------------- */
 
-    async run(tool: string, argv: string[], options: RunOptions = {}): Promise<ToolResult> {
-        return await this.orch.run(tool, argv, {
+    async run(tool: string, argv: string[], options: WorkerClientRunOptions = {}): Promise<ToolResult> {
+        if (options.stdinBytes !== undefined && options.stdin !== undefined) {
+            throw new TypeError('Finite stdinBytes cannot coexist with interactive stdin.');
+        }
+        if (options.stdin && typeof SharedArrayBuffer === 'undefined') {
+            throw new CrossOriginIsolationError('Interactive stdin requires SharedArrayBuffer and cross-origin isolation. Use finite string or Uint8Array stdin for batch execution.');
+        }
+        let rejectInput: (error: unknown) => void = () => {};
+        const inputFailure = new Promise<never>((_resolve, reject) => { rejectInput = reject; });
+        const execution = this.orch.run(tool, argv, {
             env: options.env,
             cwd: options.cwd,
             onStdout: options.onStdout,
             onStderr: options.onStderr,
             onProgramStart: options.onProgramStart,
             wantStdin: !!options.stdin,
-            onStdinRequest: options.stdin ? (ctrl, data) => this.feedStdin(ctrl, data, options.stdin!) : undefined,
+            stdinBytes: options.stdinBytes,
+            stdinMode: options.stdinMode,
+            onStdinRequest: options.stdin ? (ctrl, data) => {
+                void this.feedStdin(ctrl, data, options.stdin!).catch(rejectInput);
+            } : undefined,
             hints: options.hints,
         });
+        return await Promise.race([execution, inputFailure]);
     }
 
     async getFile(path: string): Promise<Uint8Array | null> {
@@ -152,7 +171,7 @@ export class WorkerClient {
         this.io.enterExclusiveStdin?.();
         this.io.setStdinEcho?.(true);
 
-        const feed = async () => {
+        try {
             while (this.activeStdinChannels.has(channel)) {
                 const byteOrPromise = stdinFn();
                 let byte: number | null;
@@ -163,17 +182,19 @@ export class WorkerClient {
                 }
 
                 if (byte === null || byte === -1 || !this.activeStdinChannels.has(channel)) break;
+                if (!Number.isInteger(byte) || byte < 0 || byte > 255) {
+                    throw new TypeError('Interactive stdin reader must return a byte, null or -1 for EOF.');
+                }
                 const wrote = await this.writeByteToSharedChannel(channel, byte);
                 if (!wrote) break;
             }
 
+        } finally {
             this.io.setStdinEcho?.(false);
             this.io.exitExclusiveStdin?.();
             this.closeSharedChannel(channel);
             this.activeStdinChannels.delete(channel);
-        };
-
-        feed();
+        }
     }
 
     private async feedShellStdin(controlBuffer: SharedArrayBuffer, dataBuffer: SharedArrayBuffer): Promise<void> {

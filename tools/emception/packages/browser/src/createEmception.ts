@@ -25,7 +25,7 @@
  * `boot()` / `bootInWorker()` exports remain available for advanced use.
  */
 
-import { HeadlessIOProvider, ToolchainPreset } from 'emception';
+import { HeadlessIOProvider, RuntimeFeatureUnavailableError, ToolchainPreset } from 'emception';
 import type {
     EmceptionAPI,
     EmceptionEventListener,
@@ -42,7 +42,7 @@ import type {
 import { DEFAULT_MANIFEST_URL } from './manifest.js';
 import { createCanvasAPI } from './canvas.js';
 import type { CanvasAPI } from './canvas.js';
-import type { RunOptions as WorkerRunOptions } from './tool-runner.js';
+import type { WorkerClientRunOptions as WorkerRunOptions } from './worker-client.js';
 import { WorkerClient } from './worker-client.js';
 
 /**
@@ -136,7 +136,6 @@ export async function createEmception(opts: CreateEmceptionOptions = {}): Promis
 
 function wrap(client: WorkerClient): BrowserEmceptionAPI {
     const encoder = new TextEncoder();
-    const decoder = new TextDecoder();
     const toBytes = (data: Uint8Array | string): Uint8Array =>
         typeof data === 'string' ? encoder.encode(data) : data;
 
@@ -174,15 +173,13 @@ function wrap(client: WorkerClient): BrowserEmceptionAPI {
         }
         if (typeof opts.onProgramStart === 'function') browser.onProgramStart = opts.onProgramStart;
         if (typeof opts.stdin === 'string') {
-            const bytes = encoder.encode(opts.stdin.endsWith('\n') ? opts.stdin : opts.stdin + '\n');
-            let i = 0;
-            browser.stdin = () => (i < bytes.length ? bytes[i++] : null);
+            browser.stdinBytes = encoder.encode(opts.stdin === 'none' ? '' : opts.stdin);
         } else if (opts.stdin instanceof Uint8Array) {
-            const bytes = opts.stdin;
-            let i = 0;
-            browser.stdin = () => (i < bytes.length ? bytes[i++] : null);
+            browser.stdinBytes = new Uint8Array(opts.stdin);
         } else if (typeof opts.stdin === 'function') {
             browser.stdin = opts.stdin as () => number | null | Promise<number>;
+        } else if (opts.stdin !== undefined) {
+            throw new RuntimeFeatureUnavailableError('Browser stdin supports finite string/Uint8Array input or an interactive byte reader; stream inputs are unavailable.');
         }
         return browser;
     }
@@ -221,15 +218,15 @@ function wrap(client: WorkerClient): BrowserEmceptionAPI {
         switch: async (name: string) => { currentWorkspaceName = name; },
         reset: async () => client.resetVfs(),
         readFile: (path: string) => client.getFile(path),
-        writeFile: async (path: string, data: Uint8Array | string, _meta?: Partial<FileEntry>) =>
+        writeFile: async (path: string, data: Uint8Array | string) =>
             client.writeFile(path, toBytes(data)),
         deleteFile: (path: string) => client.deleteFile(path),
-        listFiles: async (_opts?) => walkDir(mountPath()),
-        setVisibility: async (_path: string, _v: FileEntry['visibility']) => { /* metadata-only, no-op */ },
+        listFiles: async () => walkDir(mountPath()),
+        setVisibility: async () => { /* metadata-only, no-op */ },
         getBuild: async () => currentBuild,
         setBuild: async (build: WorkspaceBuildConfig) => { currentBuild = build; },
         exportZip: async () => { throw new Error('exportZip is not supported in the browser embedder'); },
-        importZip: async (_blob: Blob) => { throw new Error('importZip is not supported in the browser embedder'); },
+        importZip: async () => { throw new Error('importZip is not supported in the browser embedder'); },
     };
 
     const api: EmceptionAPI = {
@@ -237,7 +234,10 @@ function wrap(client: WorkerClient): BrowserEmceptionAPI {
         run,
         compileAndRun: async (sourceOrFiles?, opts?) => {
             const { compileAndRun: pipeline, TOOLCHAIN_PRESETS } = await import('./presets.js');
-            const stdinStr = typeof opts?.stdin === 'string' && opts.stdin !== 'none' ? opts.stdin : undefined;
+            const stdin = opts?.stdin;
+            if (stdin !== undefined && typeof stdin !== 'string' && !(stdin instanceof Uint8Array)) {
+                throw new RuntimeFeatureUnavailableError('Browser compileAndRun stdin requires finite string or Uint8Array input.');
+            }
             let stdoutBuf = '';
             let stderrBuf = '';
             const onStdout = sinkToCallback(opts?.stdout, encoder, (s) => { stdoutBuf += s; });
@@ -314,7 +314,7 @@ function wrap(client: WorkerClient): BrowserEmceptionAPI {
                     const executed = await run('wasi-run', ['wasi-run', wasmPath], {
                         ...runOptions,
                         ...(opts?.onProgramStart ? { onProgramStart: opts.onProgramStart } : {}),
-                        ...(stdinStr === undefined ? {} : { stdin: stdinStr }),
+                        ...(stdin === undefined ? {} : { stdin }),
                     });
                     return { ...executed, phase: 'run' };
                 } finally {
@@ -333,7 +333,7 @@ function wrap(client: WorkerClient): BrowserEmceptionAPI {
                         ? sourceOrFiles[0]!
                         : (opts?.sources?.[0] ?? ''),
                 cwd: opts?.cwd,
-                stdin: stdinStr,
+                stdin,
                 onStdout,
                 onStderr,
                 onPhase: (phase: import('./presets.js').CompilePhase) => {

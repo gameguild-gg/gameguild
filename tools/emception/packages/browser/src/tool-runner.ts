@@ -76,6 +76,8 @@ export interface RunOptions {
   /** Native WASI only: after preparation, before constructors/entry. */
   onProgramStart?: () => void;
   stdin?: () => number | null | Promise<number>;
+  /** Preserve input bytes; the existing terminal mode normalizes CR to LF. */
+  stdinMode?: 'raw' | 'terminal';
   /**
    * When true, the tool invocation is an info/version query (e.g. --version).
    * setupProcessFS will skip mounting VFSFS since the tool doesn't need
@@ -364,6 +366,10 @@ interface EmscriptenInstance {
     unlink(path: string): void;
     isDir(mode: number): boolean;
     symlink(target: string, path: string): void;
+    streams?: Array<{
+      tty?: { output: number[] };
+      stream_ops: Record<string, unknown>;
+    } | undefined>;
   };
   callMain?(argv: string[]): number;
   EXITSTATUS?: number;
@@ -1615,8 +1621,7 @@ export class ToolRunner {
     // onStdout/onStderr immediately, giving the user a live terminal.
     if (isInteractive) {
       try {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const streams = (instance.FS as any).streams;
+        const streams = instance.FS.streams;
         if (streams) {
           for (const fd of [1, 2]) {
             const stream = streams[fd];
@@ -1628,8 +1633,8 @@ export class ToolRunner {
             const origOps = stream.stream_ops;
             stream.stream_ops = {
               ...origOps,
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              write: (s: any, buffer: Uint8Array, offset: number, length: number) => {
+              write: (stream: unknown, buffer: Uint8Array, offset: number, length: number) => {
+                void stream;
                 if (!length) return 0;
                 const text = new TextDecoder().decode(buffer.subarray(offset, offset + length));
                 console.log(`${LOG_PREFIX}   [TTY-fd${fd}] write ${length}B: ${JSON.stringify(text.slice(0, 120))}`);
@@ -2216,9 +2221,6 @@ sys.excepthook = _hook
       // calls Module["subprocessDispatch"]() via Asyncify.handleAsync.
       // After it resolves, the glue opens the file normally (FS.open).
       {
-        // eslint-disable-next-line @typescript-eslint/no-this-alias
-        const toolRunner = this;
-
         moduleConfig['subprocessDispatch'] = async (): Promise<void> => {
           if (!instanceRef) {
             console.error(`${LOG_PREFIX}   [dispatch] No instance ref — cannot dispatch subprocess`);
@@ -2239,7 +2241,7 @@ sys.excepthook = _hook
 
           console.log(`${LOG_PREFIX}   [subprocess] Dispatching: ${request.cmd.slice(0, 120)}...`);
 
-          const parts = toolRunner.parseCommand(request.cmd);
+          const parts = this.parseCommand(request.cmd);
           if (parts.length === 0) {
             instanceRef.FS.writeFile('/tmp/__dispatch_subprocess__', '0');
             instanceRef.FS.writeFile('/tmp/.subprocess_stdout', '');
@@ -2263,7 +2265,7 @@ sys.excepthook = _hook
           const subStdout: string[] = [];
           const subStderr: string[] = [];
           try {
-            const subResult = await toolRunner.run(parts[0], parts, {
+            const subResult = await this.run(parts[0], parts, {
               cwd: request.cwd || options.cwd,
               onStdout: (t: string) => subStdout.push(t),
               onStderr: (t: string) => subStderr.push(t),
@@ -2310,8 +2312,7 @@ sys.excepthook = _hook
         // CRITICAL: also set on the live instance Module — moduleConfig was
         // copied during factory() init, so post-init mutations don't reach
         // the Module object captured by the glue's closure.
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (instance as any)['subprocessDispatch'] = moduleConfig['subprocessDispatch'];
+        instance['subprocessDispatch'] = moduleConfig['subprocessDispatch'];
 
         console.log(
           `${LOG_PREFIX}   Installed subprocess dispatch via subprocessDispatch hook (Module["subprocessDispatch"] = ${typeof (instance as unknown as Record<string, unknown>)['subprocessDispatch']})`,
@@ -2926,7 +2927,7 @@ sys.excepthook = _hook
     console.log(`${LOG_PREFIX}   [WASI-STDIN] stdinProvider=${stdinProvider ? 'SET' : 'NULL'}`);
 
     // Synchronous fd_read for standalone WASI binaries.
-    // The worker provides stdin through a SharedArrayBuffer-backed callback,
+    // The worker provides a finite reader or a SharedArrayBuffer-backed callback,
     // so a call here can block until a byte is available without falling
     // through to EOF or leaking the keystrokes back to the shell.
     const fd_read = (fd: number, iovsPtr: number, iovsLen: number, nreadPtr: number): number => {
@@ -2961,7 +2962,7 @@ sys.excepthook = _hook
           return 0;
         }
 
-        out[0] = byte === 13 ? 10 : byte;
+        out[0] = options.stdinMode !== 'raw' && byte === 13 ? 10 : byte;
         mem.setUint32(nreadPtr, 1, true);
         return 0;
       }
