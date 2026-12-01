@@ -81,7 +81,7 @@ export async function withCodingLocalRuntime<T>(options: CodingLocalExecutionOpt
           phase = 'preparation';
           arm(preparationLimitMs);
           let bytes = 0;
-          let runStageStarted = false;
+          let stage: 'compile' | 'link' | 'run' | undefined;
           let runStarted = false;
           const countOutput = (chunk: Uint8Array) => {
             if (abort.signal.aborted) return;
@@ -96,13 +96,15 @@ export async function withCodingLocalRuntime<T>(options: CodingLocalExecutionOpt
             stderr: countOutput,
             onPhase(next) {
               check();
+              const expected = stage === undefined ? 'compile' : stage === 'compile' ? 'link' : stage === 'link' ? 'run' : undefined;
+              if (next !== expected) throw new Error('Coding preview received an invalid execution phase sequence.');
+              stage = next;
               compileOptions?.onPhase?.(next);
-              if (next === 'run') runStageStarted = true;
             },
             onProgramStart() {
               if (!abort.signal.aborted && Date.now() >= deadline) expired();
               if (abort.signal.aborted) return;
-              if (!runStageStarted || runStarted) {
+              if (stage !== 'run' || runStarted) {
                 cancel(new Error('Coding preview received an invalid program-start acknowledgement.'));
                 return;
               }
@@ -114,6 +116,11 @@ export async function withCodingLocalRuntime<T>(options: CodingLocalExecutionOpt
           });
           check();
           if (!result.phase) throw new Error('Coding preview returned no terminal execution phase.');
+          if (result.phase !== stage) throw new Error('Coding preview returned an invalid terminal execution phase.');
+          if (result.timedOut) {
+            cancel(new Error(`Coding preview ${phase}-timeout.`));
+            check();
+          }
           if (options.requireSuccessfulBuild && result.phase !== 'run') {
             throw new Error(
               `Solution ${result.phase === 'compile' ? 'compilation' : 'linking'} failed (exit ${result.exitCode}).${result.stderr ? `\n${result.stderr}` : ''}`,

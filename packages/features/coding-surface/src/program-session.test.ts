@@ -208,6 +208,62 @@ describe('public text execution and input', () => {
     await session.dispose();
   });
 
+  it('EMC-BUDGET-CAPTURE: returned UTF-8 output cannot bypass an absent stream', async () => {
+    const fixture = setup();
+    fixture.options.delivery.limits.outputLimitBytes = 3;
+    fixture.execute.mockResolvedValueOnce({ ...result(), stdout: '\u00e9\u00e9' });
+    const session = createCodingProgramSession(fixture.options);
+    const outcome = await session.run({ kind: 'batch', text: '' }).catch((cause: unknown) => cause);
+    const state = session.getState();
+    await session.dispose();
+    expect(outcome).toMatchObject({ message: expect.stringContaining('output-limit') });
+    expect(state).toMatchObject({ status: 'failed', reason: 'output-limit' });
+  });
+
+  it('EMC-BUDGET-CAPTURE-AGGREGATE: capture remains bounded across compile and link', async () => {
+    const fixture = setup();
+    fixture.options.delivery.limits.outputLimitBytes = 3;
+    fixture.api.run.mockResolvedValueOnce({ ...result(), stdout: 'ab' }).mockResolvedValueOnce({ ...result(), stderr: 'cd' });
+    const session = createCodingProgramSession(fixture.options);
+    const outcome = await session.run({ kind: 'batch', text: '' }).catch((cause: unknown) => cause);
+    await session.dispose();
+    expect(outcome).toMatchObject({ message: expect.stringContaining('output-limit') });
+    expect(fixture.execute).not.toHaveBeenCalled();
+  });
+
+  it('EMC-BUDGET-CAPTURE-PARTIAL: partial callbacks do not conceal larger returned capture', async () => {
+    const fixture = setup();
+    fixture.options.delivery.limits.outputLimitBytes = 3;
+    fixture.execute.mockImplementationOnce(async options => { emit(options, 'stdout', 'a'); return { ...result(), stdout: 'abcd' }; });
+    const session = createCodingProgramSession(fixture.options);
+    const outcome = await session.run({ kind: 'batch', text: '' }).catch((cause: unknown) => cause);
+    await session.dispose();
+    expect(outcome).toMatchObject({ message: expect.stringContaining('output-limit') });
+  });
+
+  it('EMC-BUDGET-CAPTURE-EXACT: captured streams at the byte boundary are not counted twice', async () => {
+    const fixture = setup();
+    fixture.options.delivery.limits.outputLimitBytes = 4;
+    fixture.execute.mockImplementationOnce(async options => {
+      emit(options, 'stdout', 'ab'); emit(options, 'stderr', 'cd');
+      return { ...result(), stdout: 'ab', stderr: 'cd' };
+    });
+    const session = createCodingProgramSession(fixture.options);
+    await session.run({ kind: 'batch', text: '' });
+    expect(session.getState()).toMatchObject({ status: 'completed', output: { stdout: 'ab', stderr: 'cd' } });
+    await session.dispose();
+  });
+
+  it('EMC-BUDGET-CAPTURE-CHANNELS: one captured channel cannot hide a different streamed channel', async () => {
+    const fixture = setup();
+    fixture.options.delivery.limits.outputLimitBytes = 3;
+    fixture.execute.mockImplementationOnce(async options => { emit(options, 'stdout', 'ab'); return { ...result(), stderr: 'cd' }; });
+    const session = createCodingProgramSession(fixture.options);
+    const outcome = await session.run({ kind: 'batch', text: '' }).catch((cause: unknown) => cause);
+    await session.dispose();
+    expect(outcome).toMatchObject({ message: expect.stringContaining('output-limit') });
+  });
+
   it('bounds visible output independently of the larger actual program output budget', async () => {
     const fixture = setup();
     fixture.execute.mockImplementation(async options => { emit(options, 'stdout', 'a'.repeat(60_000)); emit(options, 'stderr', 'b'.repeat(60_000)); return result(); });
@@ -311,6 +367,119 @@ describe('public text execution and input', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
 
+  it('EMC-BUDGET-COLD: waits for actual native start, not the early run phase', async () => {
+    vi.useFakeTimers();
+    const fixture = setup();
+    const prepared = deferred<void>();
+    fixture.api.run.mockImplementation(async (cmd, _argv, options) => {
+      if (cmd !== 'wasi-run') return result();
+      await prepared.promise;
+      options?.onProgramStart?.();
+      return fixture.execute(options);
+    });
+    fixture.execute.mockImplementation(async options => { await readAll(options); return result(); });
+    const session = createCodingProgramSession(fixture.options);
+    const running = session.run({ kind: 'interactive' }).catch((cause: unknown) => cause);
+    await drain();
+    await vi.advanceTimersByTimeAsync(31_000);
+    const beforeStart = session.getState();
+    prepared.resolve();
+    await drain();
+    const afterStart = session.getState();
+    await vi.advanceTimersByTimeAsync(30_001);
+    const outcome = await running;
+    await session.dispose();
+    expect(beforeStart.status).toBe('building');
+    expect(afterStart.status).toBe('running');
+    expect(outcome).toMatchObject({ message: expect.stringContaining('execution-timeout') });
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('EMC-BUDGET-MISSING: a run result without actual entry cannot certify completion', async () => {
+    const fixture = setup({ acknowledgeStart: false });
+    const session = createCodingProgramSession(fixture.options);
+    const outcome = await session.run({ kind: 'batch', text: '' }).catch((cause: unknown) => cause);
+    const state = session.getState();
+    await session.dispose();
+    expect(outcome).toMatchObject({ message: expect.stringContaining('runtime-failed') });
+    expect(state).toMatchObject({ status: 'failed', reason: 'runtime-failed' });
+  });
+
+  it('EMC-BUDGET-PREFETCH: actual start preserves an already pending public stdin request', async () => {
+    const fixture = setup({ acknowledgeStart: false });
+    fixture.api.run.mockImplementation(async (cmd, _argv, options) => {
+      if (cmd !== 'wasi-run') return result();
+      const reader = options?.stdin;
+      if (typeof reader !== 'function') throw new Error('Missing interactive byte reader.');
+      const first = reader();
+      options?.onProgramStart?.();
+      expect(await first).toBe(65);
+      return result();
+    });
+    const session = createCodingProgramSession(fixture.options);
+    const running = session.run({ kind: 'interactive' });
+    await vi.waitFor(() => expect(session.getState().status).toBe('running'));
+    const waitingAtStart = session.getState().waitingForInput;
+    session.writeInput('A');
+    await running;
+    await session.dispose();
+    expect(waitingAtStart).toBe(true);
+  });
+
+  it('EMC-BUDGET-DUPLICATE: a repeated acknowledgement fails rather than resetting the clock', async () => {
+    const fixture = setup();
+    fixture.execute.mockImplementation(async options => { options?.onProgramStart?.(); return result(); });
+    const session = createCodingProgramSession(fixture.options);
+    const outcome = await session.run({ kind: 'batch', text: '' }).catch((cause: unknown) => cause);
+    const state = session.getState();
+    await session.dispose();
+    expect(outcome).toMatchObject({ message: expect.stringContaining('runtime-failed') });
+    expect(state).toMatchObject({ status: 'failed', reason: 'runtime-failed' });
+  });
+
+  it('EMC-BUDGET-EXPIRED-START: delayed timer dispatch cannot renew expired preparation', async () => {
+    vi.useFakeTimers();
+    const fixture = setup({ acknowledgeStart: false });
+    fixture.execute.mockImplementation(async options => {
+      vi.setSystemTime(Date.now() + 120_001);
+      options?.onProgramStart?.();
+      return result();
+    });
+    const session = createCodingProgramSession(fixture.options);
+    const outcome = await session.run({ kind: 'batch', text: '' }).catch((cause: unknown) => cause);
+    const state = session.getState();
+    await session.dispose();
+    expect(outcome).toMatchObject({ message: expect.stringContaining('preparation-timeout') });
+    expect(state).toMatchObject({ status: 'failed', reason: 'preparation-timeout' });
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it.each([false, true])('EMC-BUDGET-EXACT: actual program elapsed boundary is checked even without timer dispatch: %j', async expired => {
+    vi.useFakeTimers();
+    const fixture = setup();
+    fixture.options.delivery.limits.timeLimitMs = 5000;
+    fixture.execute.mockImplementation(async () => { vi.setSystemTime(Date.now() + (expired ? 5000 : 4999)); return result(7); });
+    const session = createCodingProgramSession(fixture.options);
+    const outcome = await session.run({ kind: 'batch', text: '' }).catch((cause: unknown) => cause);
+    const state = session.getState();
+    await session.dispose();
+    if (expired) expect(outcome).toMatchObject({ message: expect.stringContaining('execution-timeout') });
+    else expect(state).toMatchObject({ status: 'completed', exitCode: 7 });
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it.each(['preparation', 'execution'] as const)('EMC-BUDGET-TOOL-TIMEOUT: a flagged %s timeout is not a successful result', async phase => {
+    const fixture = setup();
+    if (phase === 'preparation') fixture.api.run.mockResolvedValueOnce({ ...result(), timedOut: true });
+    else fixture.execute.mockResolvedValueOnce({ ...result(), timedOut: true });
+    const session = createCodingProgramSession(fixture.options);
+    const outcome = await session.run({ kind: 'batch', text: '' }).catch((cause: unknown) => cause);
+    const state = session.getState();
+    await session.dispose();
+    expect(outcome).toMatchObject({ message: expect.stringContaining(`${phase}-timeout`) });
+    expect(state).toMatchObject({ status: 'failed', reason: `${phase}-timeout` });
+  });
+
   it('waits for a cancelled run to settle, not just the runtime disposal method', async () => {
     const fixture = setup();
     const finished = deferred<ToolResult>();
@@ -351,7 +520,7 @@ async function readAll(options: BrowserRunOptions | undefined) {
   }
 }
 
-function setup() {
+function setup({ acknowledgeStart = true } = {}) {
   const forbidden = () => { throw new Error('Unexpected test, graphics or academic execution.'); };
   const execute = vi.fn<(options?: BrowserRunOptions) => Promise<ToolResult>>().mockResolvedValue(result());
   const api = {
@@ -360,7 +529,11 @@ function setup() {
       writeFile: vi.fn<BrowserEmceptionAPI['workspace']['writeFile']>().mockResolvedValue(undefined), deleteFile: forbidden,
       listFiles: forbidden, setVisibility: forbidden, getBuild: forbidden, setBuild: forbidden, exportZip: forbidden, importZip: forbidden,
     },
-    run: vi.fn<BrowserEmceptionAPI['run']>().mockImplementation(async (cmd, _argv, options) => cmd === 'wasi-run' ? execute(options) : result()),
+    run: vi.fn<BrowserEmceptionAPI['run']>().mockImplementation(async (cmd, _argv, options) => {
+      if (cmd !== 'wasi-run') return result();
+      if (acknowledgeStart) options?.onProgramStart?.();
+      return execute(options);
+    }),
     compileAndRun: forbidden, runTests: forbidden, on: forbidden, dispose: forbidden,
     canvas: { build: forbidden, start: forbidden, buildAndStart: forbidden, stop: forbidden },
   } satisfies BrowserEmceptionAPI;
