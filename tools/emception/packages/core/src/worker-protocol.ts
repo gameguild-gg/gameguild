@@ -29,6 +29,10 @@ export interface RunMessage {
         env?: Record<string, string>;
         cwd?: string;
         wantStdin?: boolean;
+        /** Finite byte input copied per invocation; mutually exclusive with wantStdin. */
+        stdinBytes?: Uint8Array;
+        /** Terminal CR normalization is the legacy default; finite bytes always use raw mode. */
+        stdinMode?: 'raw' | 'terminal';
         /** Opt in to a correlated native program-start notification. */
         wantProgramStart?: boolean;
         /** Opaque hints forwarded to ToolRunner (e.g. which CDN bundles are needed). */
@@ -152,6 +156,14 @@ export interface RunResultMessage {
     stderr: string;
 }
 
+/** Transport/runtime failure, distinct from a completed program's exit code. */
+export interface RunErrorMessage {
+    type: 'runError';
+    id: number;
+    error: string;
+    name: 'CrossOriginIsolationError' | 'EmceptionError';
+}
+
 /** getFile result. data is null when file not found. */
 export interface GetFileResultMessage {
     type: 'getFileResult';
@@ -241,6 +253,7 @@ export type WorkerToMainMessage =
     | StdinRequestMessage
     | ShellStdinRequestMessage
     | RunResultMessage
+    | RunErrorMessage
     | GetFileResultMessage
     | WriteFileResultMessage
     | DeleteFileResultMessage

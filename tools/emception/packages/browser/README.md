@@ -69,7 +69,21 @@ its matched runtime factory, construct browser imports, and manage lifecycle.
 
 ## Cross-origin isolation
 
-Toolchain Workers require `SharedArrayBuffer`. Serve
+Finite native WASI input does not require `SharedArrayBuffer`: pass a string
+or Uint8Array as `stdin`. Strings use UTF-8; bytes, CR/LF and the absence of
+a trailing newline are preserved. No newline is appended. Empty input,
+omitted input and the existing `'none'` sentinel reach EOF immediately. Use
+bytes to send the literal word `none` rather than selecting that sentinel.
+
+Interactive byte-reader callbacks require `SharedArrayBuffer` and reject with
+`CrossOriginIsolationError` if unavailable; they never silently become EOF.
+The existing terminal CR-to-LF behavior remains the default for interactive
+WASI readers. Low-level runtime callers can opt into `stdinMode: 'raw'`;
+finite worker payloads always use raw mode. Browser chunk callbacks, streams
+and async iterables are not implemented by this facade and are not silently
+discarded; `compileAndRun` accepts finite input only.
+
+Interactive input and threaded runtimes still need isolation. Serve
 `Cross-Origin-Opener-Policy: same-origin` and
 `Cross-Origin-Embedder-Policy: require-corp`, or use the supplied preflight and
 service worker:
@@ -79,6 +93,22 @@ import { ensureCrossOriginIsolated } from '@gameguild/emception-browser';
 
 await ensureCrossOriginIsolated();
 ```
+
+Do not infer that every tool or graphics mode can operate without isolation.
+Dispose the API to cancel an owned worker waiting for interactive input.
+Per-run AbortSignal/timeouts are not implemented by this browser facade.
+
+The standalone local compiler/input proof consumes the public built SDK with
+the existing toolchain at `tools/emception/artifacts/toolchain/release/cdn`:
+
+```bash
+pnpm --filter @gameguild/emception-browser test:stdin:browser
+```
+
+It covers both isolated and non-isolated documents plus the public xterm input
+transport used by the IDE. It does not certify every IDE UI workflow or change
+the installed toolchain/release. Build the current public core/browser packages
+first; the test starts only an ephemeral local asset server and Chrome.
 
 ## Stable surface
 

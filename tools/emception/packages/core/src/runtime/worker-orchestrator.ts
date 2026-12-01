@@ -28,10 +28,12 @@ import type {
   ListDirResultMessage,
   MainToWorkerMessage,
   ResetVfsResultMessage,
+  RunErrorMessage,
   RunResultMessage,
   WorkerToMainMessage,
   WriteFileResultMessage,
 } from '../worker-protocol.js';
+import { CrossOriginIsolationError, EmceptionError } from '../errors.js';
 import { BootHandshake } from './boot-handshake.js';
 import type { RpcTransport } from './rpc-channel.js';
 import { RpcChannel } from './rpc-channel.js';
@@ -59,6 +61,10 @@ export interface WorkerRunOptions {
   onProgramStart?: () => void;
   /** If true, the worker will allocate a SAB stdin channel and send `stdinRequest`. */
   wantStdin?: boolean;
+  /** Finite input, independent of shared memory; cannot coexist with wantStdin. */
+  stdinBytes?: Uint8Array;
+  /** Preserve raw input bytes or normalize terminal CR, defaulting to terminal. */
+  stdinMode?: 'raw' | 'terminal';
   /**
    * Called when the worker sends `stdinRequest` for this specific run.
    * Takes priority over `WorkerOrchestratorOptions.onStdinRequest`.
@@ -220,6 +226,13 @@ export class WorkerOrchestrator {
    * before the final result is resolved.
    */
   async run(tool: string, argv: string[], options: WorkerRunOptions = {}): Promise<WorkerToolResult> {
+    if (options.stdinBytes !== undefined && options.wantStdin) {
+      throw new TypeError('Finite stdinBytes cannot coexist with interactive stdin.');
+    }
+    if (options.stdinBytes !== undefined && !(options.stdinBytes instanceof Uint8Array)) {
+      throw new TypeError('Finite stdinBytes must be a Uint8Array.');
+    }
+    const stdinBytes = options.stdinBytes === undefined ? undefined : new Uint8Array(options.stdinBytes);
     let capturedId = -1;
 
     const responsePromise = this.rpc.request(
@@ -242,17 +255,24 @@ export class WorkerOrchestrator {
             env: options.env,
             cwd: options.cwd,
             wantStdin: options.wantStdin ?? false,
+            ...(stdinBytes === undefined ? {} : { stdinBytes }),
+            ...(options.stdinMode === undefined ? {} : { stdinMode: options.stdinMode }),
             ...(options.onProgramStart === undefined ? {} : { wantProgramStart: true }),
             hints: options.hints,
           },
         };
       },
-      undefined,
+      stdinBytes === undefined ? undefined : [stdinBytes.buffer],
       `run(${tool})`,
     );
 
     try {
-      const msg = (await responsePromise) as RunResultMessage;
+      const msg = (await responsePromise) as RunResultMessage | RunErrorMessage;
+      if (msg.type === 'runError') {
+        throw msg.name === 'CrossOriginIsolationError'
+          ? new CrossOriginIsolationError(msg.error)
+          : new EmceptionError(msg.error);
+      }
       return {
         exitCode: msg.exitCode,
         stdout: msg.stdout,
@@ -446,12 +466,13 @@ export class WorkerOrchestrator {
 function extractResponseId(msg: WorkerToMainMessage): number | undefined {
   switch (msg.type) {
     case 'runResult':
+    case 'runError':
     case 'getFileResult':
     case 'writeFileResult':
     case 'deleteFileResult':
     case 'listDirResult':
     case 'resetVfsResult':
-      return (msg as RunResultMessage | GetFileResultMessage | WriteFileResultMessage | DeleteFileResultMessage | ListDirResultMessage | ResetVfsResultMessage).id;
+      return msg.id;
     default:
       return undefined;
   }

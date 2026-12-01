@@ -20,6 +20,9 @@ import type {
     WorkspaceOptions,
     WorkspaceSeed,
     WorkspaceSeedPolicy,
+    WorkerRunOptions,
+    MainToWorkerMessage,
+    WorkerToMainMessage,
 } from 'emception';
 import { ToolchainPreset } from 'emception';
 import {
@@ -89,6 +92,16 @@ expectType<(() => void) | undefined>(runOpts.onProgramStart);
 expectAssignable<RunOptions>({ onProgramStart: () => undefined });
 expectError<RunOptions>({ onProgramStart: 'now' });
 
+expectAssignable<WorkerRunOptions>({ stdinBytes: new Uint8Array([0, 255]) });
+expectAssignable<WorkerRunOptions>({ stdinMode: 'raw' });
+expectError<WorkerRunOptions>({ stdinMode: 'guess' });
+expectError<WorkerRunOptions>({ stdinBytes: 'text' });
+expectAssignable<MainToWorkerMessage>({ type: 'run', id: 1, tool: 'wasi-run', argv: [],
+    options: { stdinBytes: new Uint8Array() } });
+expectAssignable<WorkerToMainMessage>({ type: 'runError', id: 1, error: 'Input unavailable',
+    name: 'CrossOriginIsolationError' });
+expectError<WorkerToMainMessage>({ type: 'runError', id: 1, error: 'Input unavailable', name: 'Success' });
+
 const compileOpts: CompileOptions = {};
 expectAssignable<CompileOptions>(runOpts);
 expectAssignable<CompileOptions>({ onProgramStart: () => undefined });
@@ -123,7 +136,7 @@ expectAssignable<TestCase>(stdioCase);
 
 const customCase: TestCase = {
     kind: 'custom',
-    run: async (_em: EmceptionAPI): Promise<TestCaseResult> => ({
+    run: async (): Promise<TestCaseResult> => ({
         name: 'my test',
         passed: true,
         durationMs: 0,

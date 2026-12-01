@@ -527,8 +527,8 @@ export interface CompileAndRunOptions {
     cwd?: string;
     /** Override the default `/home/user/main.{cpp,o,wasm}` paths. */
     paths?: Partial<CompilePaths>;
-    /** Stdin payload for the run step. Sent byte-by-byte, EOF after exhaustion. */
-    stdin?: string;
+    /** Exact finite UTF-8/byte input for the run step, followed by EOF. */
+    stdin?: string | Uint8Array;
     /** Forwarded to each `api.run` call. */
     onStdout?: (text: string) => void;
     onStderr?: (text: string) => void;
@@ -564,6 +564,22 @@ export async function compileAndRun(client: WorkerClient | EmceptionAPI, opts: C
         onStdout: opts.onStdout,
         onStderr: opts.onStderr,
     };
+    const decoder = new TextDecoder();
+    const runTool = (tool: string, argv: string[], stdin?: string | Uint8Array): Promise<ToolResult> => {
+        if ('workspace' in client) {
+            return client.run(tool, argv, {
+                cwd,
+                ...(opts.onStdout ? { stdout: bytes => opts.onStdout!(decoder.decode(bytes)) } : {}),
+                ...(opts.onStderr ? { stderr: bytes => opts.onStderr!(decoder.decode(bytes)) } : {}),
+                ...(stdin === undefined ? {} : { stdin }),
+            });
+        }
+        return client.run(tool, argv, {
+            ...runOpts,
+            ...(stdin === undefined ? {} : { stdinBytes: typeof stdin === 'string'
+                ? new TextEncoder().encode(stdin === 'none' ? '' : stdin) : stdin }),
+        });
+    };
 
     opts.onPhase?.('write');
     if ('workspace' in client) {
@@ -573,35 +589,23 @@ export async function compileAndRun(client: WorkerClient | EmceptionAPI, opts: C
     }
 
     opts.onPhase?.('compile');
-    const compile = await client.run(preset.compileTool, preset.compileArgv(paths), runOpts as any);
+    const compile = await runTool(preset.compileTool, preset.compileArgv(paths));
     if (compile.exitCode !== 0) {
         return { finalPhase: 'compile', exitCode: compile.exitCode, compile };
     }
 
     opts.onPhase?.('link');
-    const link = await client.run(preset.linkTool, preset.linkArgv(paths), runOpts as any);
+    const link = await runTool(preset.linkTool, preset.linkArgv(paths));
     if (link.exitCode !== 0) {
         return { finalPhase: 'link', exitCode: link.exitCode, compile, link };
     }
 
     opts.onPhase?.('run');
-    const stdinFn = makeStdinFeeder(opts.stdin);
-    const run = await client.run('wasi-run', ['wasi-run', paths.wasmPath], {
-        ...runOpts,
-        stdin: stdinFn,
-    } as any);
+    const run = await runTool('wasi-run', ['wasi-run', paths.wasmPath], opts.stdin);
     return { finalPhase: 'run', exitCode: run.exitCode, compile, link, run };
 }
 
 function dirname(path: string): string {
     const i = path.lastIndexOf('/');
     return i <= 0 ? '.' : path.slice(0, i);
-}
-
-function makeStdinFeeder(stdin: string | undefined): (() => number | null) | undefined {
-    if (stdin === undefined) return undefined;
-    const enc = new TextEncoder();
-    const bytes = enc.encode(stdin.endsWith('\n') ? stdin : stdin + '\n');
-    let i = 0;
-    return () => (i >= bytes.length ? null : bytes[i++]!);
 }

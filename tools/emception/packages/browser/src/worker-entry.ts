@@ -11,7 +11,7 @@
  */
 
 import type { IOProvider, MainToWorkerMessage, WorkerToMainMessage } from 'emception';
-import { OverlayFS } from 'emception';
+import { CrossOriginIsolationError, EmceptionError, OverlayFS } from 'emception';
 import { detectAsyncStrategy } from './async-bridge.js';
 import { ManifestCompatibilityError, parseManifest } from './manifest.js';
 import { FetchBridge } from './net/fetch-bridge.js';
@@ -23,6 +23,18 @@ import type { FSManifest } from './vfs/lazy.js';
 import { LazyFS } from './vfs/lazy.js';
 
 const P = '[Emception:Worker]';
+
+interface BrotliModule {
+  _malloc(size: number): number;
+  _free(pointer: number): void;
+  HEAPU8: Uint8Array;
+  HEAPU32: Uint32Array;
+  cwrap(name: string, result: 'number' | 'string' | null, arguments_: string[]): unknown;
+}
+
+interface BrotliFactory {
+  default(options: { wasmBinary: ArrayBuffer; locateFile(path: string): string }): Promise<BrotliModule>;
+}
 
 // Forward Worker console output to the main thread so Playwright
 // (and DevTools) can capture [Emception:*] logs from the Worker.
@@ -98,8 +110,7 @@ async function fetchManifestWithRetry(manifestUrl: string, attempts = 3): Promis
 // Patch fetch so relative URLs (starting with /) are resolved
 // against the page origin instead of the Worker's blob URL.
 const nativeFetch = self.fetch.bind(self);
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-(self as any).fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+self.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
   if (typeof input === 'string' && input.startsWith('/') && pageOrigin) {
     input = `${pageOrigin}${input}`;
   }
@@ -343,18 +354,23 @@ async function handleRun(
   id: number,
   tool: string,
   argv: string[],
-  options: { env?: Record<string, string>; cwd?: string; wantStdin?: boolean; wantProgramStart?: boolean; hints?: { bundlesNeeded?: string[] } },
+  options: Extract<MainToWorkerMessage, { type: 'run' }>['options'],
 ): Promise<void> {
-  if (!runner) {
-    post({ type: 'runResult', id, exitCode: 1, stdout: '', stderr: 'Worker not booted' });
-    return;
-  }
-
-  // Create a stdin provider that waits for bytes from the main thread
-  let stdinFn: (() => number | null | Promise<number>) | undefined;
   let sharedStdin: SharedStdinChannel | null = null;
-  if (options.wantStdin) {
-    if (typeof SharedArrayBuffer !== 'undefined') {
+  try {
+    if (!runner) throw new EmceptionError('Worker not booted');
+    let stdinFn: (() => number) | undefined;
+    if (options.stdinBytes !== undefined) {
+      if (!(options.stdinBytes instanceof Uint8Array) || options.wantStdin) {
+        throw new TypeError('Finite stdinBytes must be bytes and cannot coexist with interactive stdin.');
+      }
+      const bytes = options.stdinBytes;
+      let offset = 0;
+      stdinFn = () => bytes[offset++] ?? -1;
+    } else if (options.wantStdin) {
+      if (typeof SharedArrayBuffer === 'undefined') {
+        throw new CrossOriginIsolationError('Interactive stdin requires SharedArrayBuffer and cross-origin isolation.');
+      }
       sharedStdin = createSharedStdinChannel();
       stdinFn = () => sharedStdin!.readByte();
       post({
@@ -363,25 +379,24 @@ async function handleRun(
         controlBuffer: sharedStdin.controlBuffer,
         dataBuffer: sharedStdin.dataBuffer,
       });
-    } else {
-      console.warn(`${P} SharedArrayBuffer unavailable; interactive WASI stdin will be degraded`);
-      stdinFn = () => -1;
     }
+    const result = await runner.run(tool, argv, {
+      env: options.env,
+      cwd: options.cwd,
+      onStdout: (text) => post({ type: 'stdout', id, text }),
+      onStderr: (text) => post({ type: 'stderr', id, text }),
+      ...(options.wantProgramStart ? { onProgramStart: () => post({ type: 'programStart', id }) } : {}),
+      stdin: stdinFn,
+      stdinMode: options.stdinBytes === undefined ? options.stdinMode : 'raw',
+      hints: options.hints,
+    });
+    post({ type: 'runResult', id, exitCode: result.exitCode, stdout: result.stdout, stderr: result.stderr });
+  } catch (error) {
+    post({ type: 'runError', id, error: error instanceof Error ? error.message : String(error),
+      name: error instanceof CrossOriginIsolationError ? 'CrossOriginIsolationError' : 'EmceptionError' });
+  } finally {
+    sharedStdin?.close();
   }
-
-  const result = await runner.run(tool, argv, {
-    env: options.env,
-    cwd: options.cwd,
-    onStdout: (text) => post({ type: 'stdout', id, text }),
-    onStderr: (text) => post({ type: 'stderr', id, text }),
-    ...(options.wantProgramStart ? { onProgramStart: () => post({ type: 'programStart', id }) } : {}),
-    stdin: stdinFn,
-    hints: options.hints,
-  });
-
-  sharedStdin?.close();
-
-  post({ type: 'runResult', id, exitCode: result.exitCode, stdout: result.stdout, stderr: result.stderr });
 }
 
 /* ------------------------------------------------------------------ */
@@ -432,7 +447,7 @@ self.onmessage = async (ev: MessageEvent<MainToWorkerMessage>) => {
           const jsBlob = new Blob([jsText], { type: 'text/javascript' });
           const jsBlobUrl = URL.createObjectURL(jsBlob);
 
-          const brotliMod = (await import(/* @vite-ignore */ /* webpackIgnore: true */ jsBlobUrl)) as any;
+          const brotliMod = (await import(/* @vite-ignore */ /* webpackIgnore: true */ jsBlobUrl)) as BrotliFactory;
           if (typeof brotliMod.default !== 'function') {
             URL.revokeObjectURL(jsBlobUrl);
             throw new Error(
@@ -440,7 +455,7 @@ self.onmessage = async (ev: MessageEvent<MainToWorkerMessage>) => {
               `-sMODULARIZE=1 -sEXPORT_ES6=1 (see tools/emception/scripts/build-brotli.ts).`,
             );
           }
-          const brotliModule: any = await brotliMod.default({
+          const brotliModule = await brotliMod.default({
             wasmBinary,
             // Defensive: if the factory ever tries to fetch on its own, point
             // it back at the same URL we already validated.
