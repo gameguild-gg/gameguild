@@ -1955,6 +1955,33 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   Emception. No IDE redesign, runtime preset, frozen release, grading binding,
   data/schema or migration changes. SDK/consumer regressions remain required.
 
+## `CS-ADR-064`. Preserve complete USTAR paths at their actual owners
+
+- Date: 2026-12-01. Status: source and bounded public-consumer proof qualified.
+- Cause: the canonical TAR writer slices a name to 100 characters instead of
+  encoding a USTAR prefix. The browser reader ignores the prefix field. Sixteen
+  retained real paths exceed 100 bytes; all fit ordinary USTAR, max 110 bytes.
+- Decision: repair those two existing owners, preserve short archive bytes and
+  existing public APIs, and reject unrepresentable/unsafe input explicitly.
+  No new runtime dependency, format version, release identity or product import.
+- Proof: [ARCHIVE-CONTRACT.md](../emception-independence/ARCHIVE-CONTRACT.md)
+  defines type-first writer/reader/browser slices, installed-parser/Python
+  independent controls, real IndexedDB and historical malformed negatives.
+- Scope: source writer, LazyFS extraction and their tests. Retained distributions
+  remain immutable; the SDL candidate does not gain an invented full-catalog
+  qualification. RSS diagnosis and all remaining EMC02-D/EMC03 gates stay open.
+- Results: original owners fail 28/32 controls; final focused group passes 63/63.
+  Seven real public-SDK/IndexedDB observations preserve 21 exact-content
+  synthetic files, all 16 affected retained names, symlink and reload-cache
+  behavior, and three malformed negatives. Fourteen closing commands pass,
+  including 37 fresh SDK/nine IDE observations and 15 frozen/native refusals;
+  complete host composition also passes 227/227. Exact evidence is in the ledger.
+  Recipe cache invalidation and UTF-8 rejection have their own prior REDs.
+- Provenance: D1 source/build hashes are current. Earlier C1 receipt sources
+  refer to `778c696bd7`, not to the changed bundle key in today's recipe file.
+  Historical artifact bytes/identities remain intact. Do not reconstruct lost
+  release data from synthetic fixtures or call RSS reproducibility solved.
+
 ## Modelo para novas decisoes
 
 ```text

@@ -13,9 +13,12 @@ native lifetime/resources now passes 39 oracle controls, ten real observations
 and complete regressions without another production repair. C1's canonical SDL
 source repair and local candidate pass the bounded five-cycle graphics gate;
 the same harness still rejects the retained SDL's 18/21/24/27/30 listeners.
-Earlier RSS failures remain evidence: renderer-RSS sampling reproducibility
-and the newly observed base TAR catalog defect are explicit EMC02-D obligations.
-Continue D before CODE-EMC-03. No full IDE, deployed graphics, universal memory
+Earlier RSS failures remain evidence. EMC02-D1 qualifies the canonical USTAR
+writer/public-VFS repair with independent controls, actual IndexedDB and fresh
+SDK/IDE/official-native regressions. Retained truncated archives remain
+immutable, not reconstructed or certified. Continue EMC02-D2's renderer-RSS
+diagnosis and the remaining D accommodations before CODE-EMC-03.
+No full IDE, deployed graphics, universal memory
 stability or original host A3 acceptance is inferred.
 CODE-EMC-02/03 remain mandatory before
 resuming UX05-A3; exact evidence is in the shared implementation state.

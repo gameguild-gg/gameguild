@@ -7,9 +7,10 @@ standalone IDE observations. C3 bounded native lifetime/resources is qualified
 by 39 oracle controls, ten real SDK observations and full consumer/native/
 backend regressions, without another production repair. C1's source/candidate
 proof passes all five cycles and the retained SDL remains a failing control.
-The earlier RSS failures are not explained by that pass; D must reconcile
-observation reproducibility and the base TAR catalog before final acceptance.
-Continue D and CODE-EMC-03; do not
+The earlier RSS failures are not explained by that pass. EMC02-D1 now qualifies
+the TAR writer/public-VFS source repair and bounded fixture/consumer regressions;
+the retained catalog remains incomplete until regeneration from real sources.
+Continue EMC02-D2's RSS diagnosis, remaining D work and CODE-EMC-03; do not
 repeat C2/C3 or infer host/whole-IDE acceptance. CODE-EMC-02 is not passed.
 Gate: `CODE-EMC-02`. Requires `CODE-EMC-01`, now qualified with actual backend
 invocation, removal/migration checks and all 12 unchanged native controls.
@@ -32,10 +33,14 @@ execution-error controls or the rest of this checkpoint.
 | `EMC02-A` | make input availability and errors explicit for batch and interactive execution | generic stdin/capability contract, UTF-8/EOF/cancellation and required browser isolation | supplied input is read exactly, empty differs from unavailable, absent SAB cannot silently turn supplied bytes into EOF; IDE interactive input remains functional | public SDK worker transport/runtime plus owned host configuration when required | G-EMC-SDK plus focused real input proof and G-EMC-CONSUMERS |
 | `EMC02-B` | complete retained execution/error and timing semantics | compile/link/run/start/error/result contract, bounded preparation and program deadlines | missing target/undefined import cannot falsely pass; valid imports/exits preserved; cold preparation does not consume the student's program budget | generic SDK fixes and local/official consumers in their respective owners | G-EMC-SDK plus G-EMC-EXECUTOR and native parity proofs |
 | `EMC02-C` | complete session cleanup and input ownership | generic idempotent disposal, terminal handoff, cancellation and observed resource ownership | original five-cycle canvas listener oracle; repeated native runs/cancels/context switches; shell input never leaks into a later program | runtime cleanup and canonical artifact recipe when proven necessary; existing owning consumer lifecycle | G-EMC-SDK plus original graphics/stability oracles and G-EMC-CI |
-| `EMC02-D` | reconcile earlier accommodations and finish generic integration quality | public export/transport contracts and explicit retained versus replaced compositions | standalone consumer works without GameGuild; touched SDK strict lint and supported Turbopack imports pass; scalar function outputs agree locally/officially | required SDK exports, pure coding support and `ui-emception`/surface integration only | G-EMC-SDK plus G-EMC-CONTRACT, G-EMC-CONSUMERS and G-EMC-EXECUTOR |
+| `EMC02-D` | reconcile archive/resource findings and earlier accommodations; finish generic integration quality | existing archive/VFS, public export/transport contracts and explicit retained versus replaced compositions | full USTAR names/content, reproducible resource observations, independent consumer, strict SDK lint, supported Turbopack imports and scalar local/official parity | actual SDK/artifact owner for proven generic defects; pure coding and retained-UI/surface consumers in their own boundaries | G-EMC-SDK plus G-EMC-CONTRACT, G-EMC-CONSUMERS and G-EMC-EXECUTOR |
 
 Split a row into independently tested repairs in the shared state when needed;
 never implement all runtime changes before validating their contracts.
+
+[ARCHIVE-CONTRACT.md](./ARCHIVE-CONTRACT.md) defines the qualified D1 source/
+public-consumer slice. Preserve its malformed retained-archive control and
+separate full-catalog regeneration from the independently open D2 RSS diagnosis.
 
 [LIFECYCLE-CONTRACT.md](./LIFECYCLE-CONTRACT.md) splits EMC02-C into graphical
 cleanup, terminal handoff and actual repeated execution, preserving the
