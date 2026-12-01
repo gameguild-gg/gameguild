@@ -30,6 +30,10 @@ retain historical evidence and do not authorize restarting earlier work.
   backend-to-package execution proof now passes all three required controls.
   The 16 superseded product source files are removed; copied archived locks
   and historical runtime bundles are preserved.
+- EMC02-A passed. Finite/interactive SDK input and the owned batch consumer are
+  qualified by strict contracts, independent RED/GREEN, real-browser/terminal,
+  complete SDK/consumer and unchanged native/backend regressions. CODE-EMC-02
+  stays open for B/C/D; CODE-EMC-03 and original A3 remain required.
 - EMC00 completed edit scope: pure public coding wire types, the new private executor
   contract package/tests, necessary UI type re-exports/dependency, lock importer
   and existing state/ADR/inventory records. No executable worker, SDK, API,
@@ -66,16 +70,121 @@ retain historical evidence and do not authorize restarting earlier work.
   investigate generic batch/interactive stdin and host requirements in EMC02-A.
   SDK permission does not certify stdin, remove browser constraints or authorize
   a blanket COI change for quiz/video.
-- Next exact action: EMC02-A, characterize the public batch/interactive stdin
-  contracts and host requirements, then record independent byte/EOF/error/
-  cancellation RED before a minimal generic SDK repair. Begin with the retained
-  `CS-RUNTIME-STDIN-TRANSPORT` / `CS-HOST-AUTHORING-STDIN-COI` reproducer, not a
-  speculative route or broad COI header change. CODE-EMC-01 is the ownership
-  extraction gate, not whole-application acceptance or SDK repair. Preserve
-  archived artifacts and prior failures. The five-second fixture allowance,
-  120-second preparation guard, existing public program-start callback and
-  frozen expectations are unchanged. Remaining EMC02 repairs and CODE-EMC-03
-  still block UX05 resumption and its original eight A3 cases.
+- Next exact action: EMC02-B, characterize valid versus undefined native imports
+  and the remaining compile/link/run/start/error contract before independent
+  RED and minimal generic repair. Reconcile local/official preparation/program
+  accounting, including the text program-session's remaining run-phase timer.
+  Do not confuse the harness wait repair below with a runtime timer fix.
+  Keep the five-second frozen fixture allowance, bounded 120-second preparation,
+  public onProgramStart, output caps and all 12 extraction oracles. B/C/D and
+  CODE-EMC-03 still block UX05 resumption and its original eight A3 cases.
+
+### EMC02-A early contract and RED/GREEN evidence
+
+- Extraction is committed as `4f6008b9bc` (implementation/tests/retirement) and
+  `b0579d3e3a` (qualification and handoff), at the user's request. No push or
+  isolated authentication PR was requested; that PR remains deferred.
+- Qualified input changes are committed as `93a7aada37` (generic SDK) and
+  `500ae6dd8e` (owned batch consumer and typed proof-phase wait). Evidence below
+  was executed before those commits against identical source contents. This
+  documentation closes the handoff; no push, release or MR was performed.
+- Contract first: the public additive wire options/error DTOs and tsd assertions
+  pass before behavior changes. The typed byte payload belongs to the browser
+  WorkerClient transport, not compiler configuration. ToolRunner is unchanged
+  at this first payload stage; the later real binary failure requires its
+  separately typed raw mode below. See
+  [STDIN-CONTRACT.md](../emception-independence/STDIN-CONTRACT.md).
+- Independent RED: 15/17 new facade/MessageChannel controls fail, including
+  finite payload, no-SAB failure and correlated error delivery; existing
+  interactive/disposal controls pass. A first test cleanup produced additional
+  pending-rejection noise; the unchanged behavioral oracles repeat 15 failures
+  after test-owned rejection handlers remove that noise, before implementation.
+- Minimum repair: finite strings/bytes are copied per invocation, not silently
+  appended with newline or converted to a shared-memory callback. The worker
+  reads them synchronously to EOF without SAB. Interactive callbacks still use
+  SAB and fail explicitly when absent; transport failures reject the correlated
+  run instead of returning a program exit. No COI route/header/preset or
+  toolchain change. Unsupported stream inputs are explicit, not discarded.
+- Initial GREEN: 17/17 pass. A separate invalid callback reproducer then fails
+  1/15; validate each byte, close its channel in finally and propagate reader
+  failure. Together with the conflict control all 19 focused tests now pass,
+  no skips/todos. Public core/browser builds exit 0.
+- Strict lint first reports existing any/unused debt in the files considered.
+  Keep stdinBytes at its transport owner; later type the Brotli/TTY module ABI,
+  replace presets' any casts with typed calls, remove unused parameters and
+  replace the lexical-this alias without changing its behavior. No rule or
+  type configuration is relaxed. Final closing results follow below.
+- Real-browser harness first fails before runtime from an incorrect relative
+  CDN path (`tools/artifacts`); fix the test-owned path only. No input behavior
+  is inferred from that infrastructure failure. Browser proof was still pending
+  at this early stage; its initial failure and closing result follow below.
+
+### EMC02-A closing qualification
+
+- The next native report, `tools/emception/packages/browser/test-results/stdin/
+  browser-dlOwgn/report.json` (one path), passes UTF-8 then fails binary CR:
+  `13` becomes `10`. Preserve this as a real SDK defect. A 123-byte actual WASI
+  control independently fails raw while terminal/default pass. Validate the
+  additive mode contract, then preserve terminal normalization and use raw for
+  finite bytes; 3/3 pass. Final focused transport/WASI group: 22/22, no skips.
+- `pnpm --filter @gameguild/emception-browser test:stdin:browser` exits 0 in
+  122.16 seconds, all 20 required observations, zero page errors/owned workers
+  after disposal. UTF-8/binary/NUL/CR/LF/EOF/large input, exact wrong/correct
+  `4 -> 0\n` / `4 -> 8\n`, interactive availability/bytes/disposal and public
+  xterm/Enter pass in their specified document contexts. Report:
+  `tools/emception/packages/browser/test-results/stdin/browser-eMKkvB/report.json`.
+  This is not original host A3 or every standalone IDE workflow.
+- Owned consumer: independent batch-port RED has 30/31 pass. Correct the new
+  test's optional-argument typing and JSDOM cross-realm byte comparison without
+  changing expected bytes, then repeat typed RED on the original callback.
+  Pass captured finite bytes for batch only, retaining interactive readers.
+  The complete 31-case file passes output/EOF/cancellation limits; no academic
+  policy or private/public delivery shape changes.
+- Additional actual-consumer regression initially times out at 20 seconds
+  with last state `building`, before input: `program-4I7mpf/report.json` under
+  `apps/web/test-results/coding-surface-refoundation/runtime`. Preparation is
+  already bounded at 120 seconds. A typed harness helper and six independent
+  RED/GREEN controls separate that wait from the original 20-second prompt
+  deadline. Its isolated JS check uses existing Node declarations and a checked
+  optional fixture guard, no any/global declaration/suppression. Real replay
+  passes all six original controls, zero page errors/remaining workers:
+  `program-VmXPMB/report.json` in the same directory. Prompt controls take
+  25-27 seconds including compile, explaining the premature harness timeout.
+  Program allowances/output oracles stay fixed; runtime timer repair stays B.
+- G-EMC-SDK: `typecheck:packages`, `test:types:packages`, `test:packages` and
+  `build:packages` each exit 0. Scripts 199/199, core 280/280, browser 86 pass
+  plus the unchanged one opt-in smoke skip, webcomponent 7/7, IDE 26/26.
+  Required new real-browser tests run separately without skips; the old
+  optional smoke is explicitly not executed. SDK builds are not releases.
+- Consumers: executor `test` passes fresh strict build, 59 Vitest/164 Node;
+  migration/consumer 28/28. Coding 147/147, adapter 16/16, surface 418/418
+  across 32 files, retained UI 27/27 plus strict tsc, exact 12-file G-WEB group
+  227/227. Surface/web strict types pass. Existing JSDOM missing-canvas advisory
+  remains visible; no new dependency is installed.
+- Native replay after SDK rebuild: `test:runtime:extraction` exits 0, 12/12,
+  349.42 seconds, zero skips/todos/forced owned-process cleanup. Report:
+  `packages/features/grading-executor-code/test-results/extraction/package-g1Jmb4/report.json`.
+  Structured audit verifies IDs/order, exact flags, request/manifest hashes,
+  valid receipts, normal exits and cleanup against the unchanged fixtures.
+- Real backend: `test:runtime:api` exits 0, 3/3, 102.53 seconds. The preceding
+  current C# probe/dependency build exits 0, zero warnings/errors, 3m40.45s.
+  Correct/wrong and missing-installation outcomes stay unchanged.
+- Exact touched SDK/surface and harness ESLint selections pass with
+  `--no-inline-config --max-warnings=0`. Existing Next engine directory/React
+  advisories remain visible; whole unchanged-SDK lint stays EMC02-D. CI policy
+  four Node suites pass 120/120; Python acquisition controls 37/37. No remote
+  workflow is triggered. Structured closing audit exits 0: 68 documents,
+  319 local links, nine anchors, four atomic tables/11 rows and all 26 finding
+  dispositions, no failures. `git diff --check` exits 0.
+- Canonical CDN manifests and historical grading bundle keep inventory hashes.
+  No preset/compiler/recipe/CDN, UI implementation, API/schema/migration/auth,
+  dev launcher or host route/header source changes. No full API solution or
+  production web build/authenticated course cycle is claimed for this SDK edit.
+  Original A3, offline C3 exception, CODE-EMC-02 B/C/D, CODE-EMC-03 and part-04
+  official/human gates retain all requirements and prior failed evidence.
+
+### EMC00 initial contract evidence
+
 - Baseline gate: unchanged eight helper/worker files pass 162 tests, zero
   failures/skips/todos. Sandboxed subprocess capture first fails EPERM; the
   unchanged command passes with local subprocess access. No native/API/host

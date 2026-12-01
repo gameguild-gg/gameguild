@@ -1684,6 +1684,34 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   migration command, then 15/15 pass. Final commands/artifact identities are
   recorded in the shared ledger, without relabeling earlier failures.
 
+## `CS-ADR-057`. Separate finite input from interactive terminal transport
+
+- Date: 2026-11-30. Status: implemented; focused unit/WASI and real browser
+  qualification passed. Complete SDK/consumer closing gates are recorded in
+  the shared state; CODE-EMC-02 and original host A3 are not inferred.
+- Context: finite facade input was converted to a callback requiring SAB; the
+  worker silently returned EOF without it. An independent browser binary
+  control then proved that WASI also changed CR to LF for finite bytes.
+- Decision: retain the existing public string/byte API, copy finite bytes in
+  each low-level worker request and read them synchronously to EOF. Interactive
+  callbacks retain shared-memory transport and explicit isolation requirements.
+  A correlated runError rejects an unavailable runtime instead of inventing a
+  program exit. Unsupported browser stream input is rejected explicitly.
+- Raw/terminal contract: finite payloads always select raw byte semantics.
+  Additive low-level stdinMode preserves default terminal CR normalization for
+  existing readers. No preset, compiler, exercise limit, CDN/lock identity,
+  historical bundle, IDE UI or blanket host-header change is introduced.
+- Consumer: coding-surface batch runs supply their already-captured bytes;
+  only interactive runs request a reader. No academic adapter/policy or
+  private/public delivery shape changes. Existing timing/lifecycle findings
+  remain EMC02-B/C, including previously unimplemented per-run browser signals.
+- Evidence: 15/17 initial transport controls fail before implementation;
+  an invalid-reader control separately fails before repair; all 19 then pass.
+  Actual WASI raw CR fails independently while default/terminal pass, then all
+  three pass. The actual built public SDK passes 20 browser observations in
+  plain/isolated contexts, including public xterm/Enter, with clean disposal.
+  Preserve the initial binary failure/report and exact commands in the ledger.
+
 ## Modelo para novas decisoes
 
 ```text

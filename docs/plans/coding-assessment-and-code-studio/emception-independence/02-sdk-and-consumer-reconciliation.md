@@ -1,6 +1,8 @@
 # SDK and consumer reconciliation
 
-Status: ready for EMC02-A contract/RED; implementation not started.
+Status: EMC02-A qualified. Real public-browser/terminal, complete SDK/consumer,
+native and actual backend regressions passed. EMC02-B is next; B/C/D and
+CODE-EMC-03 remain required. CODE-EMC-02 is not passed.
 Gate: `CODE-EMC-02`. Requires `CODE-EMC-01`, now qualified with actual backend
 invocation, removal/migration checks and all 12 unchanged native controls.
 Inherit the [checkpoint invariants](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md).
@@ -26,15 +28,22 @@ never implement all runtime changes before validating their contracts.
 
 ## Current stdin blocker
 
-The observed host lacks COI on generic authoring, and the SDK substitutes EOF
-when requested stdin requires unavailable SharedArrayBuffer. Treat these as
-two boundaries: host capability configuration and SDK input semantics.
+[STDIN-CONTRACT.md](./STDIN-CONTRACT.md) specifies EMC02-A1/A2, exact byte/EOF
+semantics, explicit interactive unavailability, cancellation ownership and
+the additive low-level protocol before implementation. Follow its atomic
+order and preserve all required real-browser/IDE controls.
 
-First characterize batch input already known before execution versus ongoing
-interactive input. Prefer a supported generic batch transport when it can be
-implemented correctly with the current runtime. Do not promise that every
-runtime or interactive mode can operate without isolation. Unsupported input
-must produce a clear error, not an empty successful observation.
+At entry the host lacked COI on generic authoring, and the SDK substituted EOF
+when requested stdin required unavailable SharedArrayBuffer. These remain
+distinct host-capability and SDK-input boundaries; preserve the initial failure.
+
+EMC02-A implements copied finite input in the worker request, exact raw-byte
+reads and explicit unavailable interactive input. Both document modes pass the
+20 real-browser controls, including public terminal/Enter compatibility. The
+owned batch consumer uses finite bytes rather than an interactive callback.
+No host route/header change was needed for these finite native cases. Do not
+promise that every runtime or interactive mode can operate without isolation.
+Unsupported input remains an error, not an empty successful observation.
 
 If isolation is still required, implement the smallest justified host solution
 with non-Code embed/auth/navigation regression tests. The previously suggested

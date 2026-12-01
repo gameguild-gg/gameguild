@@ -1,7 +1,7 @@
 # Emception na integração de exercícios de código
 
 Atualizado em 30 de novembro de 2026. Branch: `feature/coding-grading`.
-Referência da implementação: `9d5a500b0b`; diagnóstico atual registrado no
+Referência histórica do inventário: `9d5a500b0b`; diagnóstico atual registrado no
 [estado de execução](./03-coding-surface/IMPLEMENTATION-STATE.md).
 
 **Preservamos a interface da IDE e `@game-guild/emception-ui`, mas alteramos
@@ -15,7 +15,8 @@ Emception deve funcionar sem depender da GameGuild. O inventário e os contratos
 da separação e o pacote executável já foram implementados; os consumidores
 próprios usam o pacote e a prova real pelo backend passou. A retirada dos fontes
 antigos foi validada com os 12 controles nativos e nova prova pelo backend;
-os reparos genéricos do SDK continuam pendentes.
+o reparo de entrada genérica também foi implementado e validado. Os demais
+reparos do SDK e a validação completa do host continuam pendentes.
 
 Comparação: ancestral comum `e0567d4224` com a referência local
 `origin/develop`, sem atribuir a nós funcionalidades herdadas.
@@ -32,6 +33,8 @@ Comparação: ancestral comum `e0567d4224` com a referência local
 | Encerramento do canvas SDL | A chamada de encerramento nativo e a liberação mesmo diante de erro removeram 26 dos 29 listeners acumulados por ciclo. **Os três restantes continuam sendo uma falha aberta.** |
 | Testes e build do executor | Acrescentamos testes das extensões e compatibilidade. Identidades históricas são verificadas contra seus próprios artefatos, não contra a versão atual; o build inclui os novos testes. |
 | Separação da integração | Os tipos técnicos puros passaram a `coding/assessment-wire`; a UI preserva seus exports. O pacote privado `grading-executor-code` contém worker, mapper, build, contratos e testes. Nossos launchers e CI usam o pacote. Locks arquivados e bundles históricos são preservados. Esta extração não corrige, por si, a entrada e os demais problemas abertos no SDK. |
+| Entrada finita e interativa no SDK | Texto UTF-8 e bytes completos viajam em uma mensagem própria, sem depender de isolamento e sem adicionar quebra de linha. EOF é diferente de transporte indisponível. A entrada interativa continua usando memória compartilhada e falha explicitamente quando ela falta. O modo raw preserva CR/LF em dados completos; o Enter do terminal mantém seu comportamento anterior. |
+| Consumidor e provas de entrada | O coding-surface passa bytes completos para batch e callback apenas para entrada interativa. Foram validados 20 controles reais de SDK, 12 controles congelados do executor e os seis controles reais de programa. A espera do harness passou a separar preparação e pedido de entrada, sem aumentar o limite do programa. |
 
 Não alteramos o código da interface da IDE, os presets de compilação, os flags
 dos compiladores nem os binários das toolchains. Não adicionamos linguagens.
@@ -41,8 +44,8 @@ público de testes do Emception.
 
 Controles reais de edição/abas, terminal, compilação, entrada e canvas sustentam
 compatibilidade nesses cenários, **não certificação completa da IDE ou do
-grading**. O lint estrito upstream ainda tem erros e avisos preexistentes,
-sem supressões.
+grading**. O lint estrito dos arquivos tocados pelo reparo de entrada passou,
+sem supressões; a análise de todos os demais arquivos upstream continua pendente.
 
 Detalhes: [justificativa das etapas de execução](./03-coding-surface/EMCEPTION-PHASE-EXTENSION-RATIONALE.md),
 [justificativa do início do programa](./03-coding-surface/EMCEPTION-PROGRAM-START-RATIONALE.md)
@@ -53,21 +56,23 @@ e [decisões e autorizações](./03-coding-surface/DECISIONS.md).
 **Antes de retomar as partes 03 e 04**, executar o
 [checkpoint de independência](./EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md):
 
-1. Inventariar contratos, consumidores e pendências das fases anteriores.
-2. Extrair o executor oficial para `@game-guild/grading-executor-code`, em
+1. Concluído: inventariar contratos, consumidores e pendências das fases anteriores.
+2. Concluído: extrair o executor oficial para `@game-guild/grading-executor-code`, em
    `packages/features`, eliminando dependências de arquivos internos de UI.
    Ajustar API, build, CI, nossos consumidores e `ui-emception` quando necessário.
    O motor técnico genérico `emception/testing` continua no Emception.
-3. Corrigir e testar as limitações antes contidas pelas restrições de ownership,
-   mantendo o SDK independente e a IDE utilizável.
-4. Validar SDK, IDE/UI e integração. Só então retomar UX05-A3 e concluir o fluxo
+3. Em andamento: corrigir e testar as limitações antes contidas pelas restrições
+   de ownership, mantendo o SDK independente e a IDE utilizável. Entrada já tem
+   provas locais; imports indefinidos, paridade de tempos e lifecycle continuam.
+4. Pendente: validar SDK, IDE/UI e integração. Só então retomar UX05-A3 e concluir o fluxo
    oficial das partes 03/04. Testes locais não substituem esse percurso.
 
-O bloqueio atual envolve **duas responsabilidades**: a rota de autoria não
-tem isolamento para `SharedArrayBuffer`, e o worker degrada a entrada solicitada
-para EOF quando esse recurso falta. Primeiro investigaremos a entrada completa
-e a interativa no contrato genérico do SDK. Uma rota isolada continua sendo uma
-opção, não uma decisão tomada; não aplicar cabeçalhos globalmente a quiz/vídeo.
+O bloqueio original de entrada teve **duas fronteiras**: a rota sem isolamento
+e o SDK devolvendo EOF silencioso. A entrada completa agora funciona sem
+isolamento nas provas reais, e a interativa exige o recurso explicitamente.
+Não precisamos criar rota ou mudar cabeçalhos para esse reparo. O teste original
+de autoria A3 continua obrigatório após o checkpoint, sem presumir que foi
+resolvido por uma prova isolada. Não aplicar cabeçalhos globalmente a quiz/vídeo.
 
 A revisão antecipada inclui:
 
@@ -107,7 +112,7 @@ ou reescrita da IDE.
 | Proposta | Qualidade adicional e cuidado necessário |
 | --- | --- |
 | Contrato público de execução e capacidades | Consolidar etapas, início, cancelamento e limites reduziria divergências entre consumidores. Correção e nota permaneceriam fora do SDK. |
-| Entrada sem degradação silenciosa | Avaliar entrada completa sem `SharedArrayBuffer`; no mínimo, rejeitar entrada indisponível em vez de fornecer EOF. Preservar a entrada interativa da IDE. |
+| Normalização ampliada de entrada | O reparo atual resolve entrada completa e byte callbacks, sem EOF silencioso. Streams, callbacks de chunks, Unicode/IME e todo o fluxo da IDE ainda exigem suas especificações/provas, sem presumir suporte por causa dos casos básicos. |
 | Encerramento completo de sessões gráficas | Expor liberação verificável de todos os listeners no runtime/artefato que os cria, beneficiando também a IDE. |
 | Execuções repetidas com menor custo | Avaliar cache, reutilização de artefatos e reset seguro. Pode reduzir espera/memória, sem vazamento entre usuários/exercícios; o ganho precisa ser medido. |
 | Harness público com valores compostos | Transporte tipado de arrays, matrizes e estruturas aproximaria os exercícios do LeetCode e reduziria templates próprios. Exige paridade browser/servidor. |

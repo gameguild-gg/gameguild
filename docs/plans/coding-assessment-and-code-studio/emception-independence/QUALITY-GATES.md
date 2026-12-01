@@ -81,6 +81,39 @@ SDK compatibility. Add the exact unsuppressed lint selection for changed SDK
 files to the ledger. Pre-existing touched-file failures remain failures and
 must be repaired in scope, not hidden behind a zero-new-warning claim.
 
+EMC02-A additionally runs these exact input controls after a fresh public
+core/browser build, without SDK source aliases or product modules:
+
+```bash
+node --test --test-concurrency=1 tools/emception/packages/core/tests/stdin.test.mjs tools/emception/packages/browser/tests/stdin.test.mjs tools/emception/packages/browser/tests/stdin-wasi.test.mjs
+pnpm --filter @gameguild/emception-browser test:stdin:browser
+```
+
+The browser command runs `EMC-STDIN-{UTF8,BINARY,EMPTY,NONE,OMITTED,LARGE,
+WRONG,CORRECT}` in both document contexts, `EMC-STDIN-INTERACTIVE-UNAVAILABLE`
+without isolation, and `EMC-STDIN-INTERACTIVE-{BYTES,DISPOSE}` plus
+`EMC-STDIN-IDE-TERMINAL` with isolation. Require all 20 observations and clean
+worker disposal. The terminal proof uses the public xterm/boot boundary and
+Enter normalization, not a claim of all standalone IDE UI acceptance (EMC03).
+Real WASI unit controls separately preserve default/terminal CR-to-LF and
+explicit raw CR semantics. Preserve failed binary/no-SAB reports in the ledger.
+
+The owned text-port regression keeps its six original controls. Its harness
+waits for the existing bounded preparation phase before starting the original
+20-second prompt/input deadline. Run the typed helper contract and its six
+independent controls before the real replay, not increase program allowances:
+
+```bash
+pnpm --filter @game-guild/web exec tsc --ignoreConfig --allowJs --checkJs --strict --noEmit --skipLibCheck --types node --target es2022 --module nodenext --moduleResolution nodenext scripts/coding-program-proof-support.mjs
+node --test --test-concurrency=1 apps/web/scripts/coding-program-proof-support.test.mjs
+node apps/web/scripts/coding-surface-program-e2e.mjs
+```
+
+The isolated JS contract check uses the existing web Node declarations and
+library-check setting, without changing tsconfig. Keep the original output,
+EOF, cancellation, failure and worker-disposal assertions. The first 20-second
+failure while still building remains evidence, not a silently retried pass.
+
 The existing browser `facade.smoke.test.mjs` is opt-in through
 `EMCEPTION_SMOKE=1` and is not executed by the normal Node suite. Record that
 upstream skip explicitly, not as a passed real-worker test. EMC01's required
