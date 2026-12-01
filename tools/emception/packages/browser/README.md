@@ -88,6 +88,21 @@ than collecting another permanent copy of terminal input. The main-thread
 `MiniShell` also stops on EOF, including incomplete escape sequences, without
 executing an unfinished command or polling a disposed bridge.
 
+The workspace's native lifecycle proof runs after building the public packages:
+
+```bash
+pnpm --filter @gameguild/emception-browser test:lifecycle:browser
+```
+
+It performs one warm-up and five full C++ builds/runs on the same worker,
+then checks dispose/restart, replacement, late stdin and final unmount. Raw
+browser RSS, page heap, listener and worker measurements are retained. Its
+host-only control initializes automation and imports the SDK without booting
+a session or fetching compiler assets; all host listeners remain counted.
+This is a bounded SDK lifetime proof, not every runtime, graphical cleanup,
+per-program RAM enforcement or a complete application workflow. It uses one
+local browser with OS memory headroom, without an application/API stack.
+
 ## Canvas API
 
 The public `canvas` surface keeps generated glue and raw WebAssembly concerns
