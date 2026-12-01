@@ -36,7 +36,8 @@ Comparação: ancestral comum `e0567d4224` com a referência local
 | Testes e build do executor | Acrescentamos testes das extensões e compatibilidade. Identidades históricas são verificadas contra seus próprios artefatos, não contra a versão atual; o build inclui os novos testes. |
 | Separação da integração | Os tipos técnicos puros passaram a `coding/assessment-wire`; a UI preserva seus exports. O pacote privado `grading-executor-code` contém worker, mapper, build, contratos e testes. Nossos launchers e CI usam o pacote. Locks arquivados e bundles históricos são preservados. Esta extração não corrige, por si, a entrada e os demais problemas abertos no SDK. |
 | Entrada finita e interativa no SDK | Texto UTF-8 e bytes completos viajam em uma mensagem própria, sem depender de isolamento e sem adicionar quebra de linha. EOF é diferente de transporte indisponível. A entrada interativa continua usando memória compartilhada e falha explicitamente quando ela falta. O modo raw preserva CR/LF em dados completos; o Enter do terminal mantém seu comportamento anterior. |
-| Consumidor e provas atuais | O coding-surface passa bytes completos para batch e callback apenas para entrada interativa. A rodada final validou 29 observações reais do SDK, 15 controles oficiais nativos, quatro pelo launcher C# e seis de programa local. Os 12 controles congelados mantêm resultados e identidades. Isso não substitui o percurso original de autoria A3. |
+| Encerramento da entrada por execução | Ao terminar, falhar ou encerrar o cliente, o SDK fecha o canal daquela execução e cancela sua espera de entrada. Um callback atrasado não pode enviar bytes ao programa encerrado nem desligar a entrada do próximo. Isso não corrige automaticamente a fila própria da IDE ou seus listeners. |
+| Consumidor e provas atuais | O coding-surface passa bytes completos para batch e callback apenas para entrada interativa. A rodada final validou 36 observações reais do SDK, 15 controles oficiais nativos, quatro pelo launcher C# e seis de programa local. Os 12 controles congelados mantêm resultados e identidades. Isso não substitui o percurso original de autoria A3. |
 
 Não alteramos o código da interface da IDE, os presets de compilação, os flags
 dos compiladores nem os binários das toolchains. Não adicionamos linguagens.
@@ -66,7 +67,8 @@ e [decisões e autorizações](./03-coding-surface/DECISIONS.md).
 3. Em andamento: corrigir e testar as limitações antes contidas pelas restrições
    de ownership, mantendo o SDK independente e a IDE utilizável. Entrada,
    imports/falhas e paridade de tempos têm as provas previstas para o mínimo
-   C/C++ WASI; limpeza de sessões e execuções repetidas são o próximo passo.
+   C/C++ WASI; o primeiro reparo de encerramento da entrada também foi validado.
+   Fila/listeners da IDE, limpeza gráfica e execuções repetidas continuam pendentes.
 4. Pendente: validar SDK, IDE/UI e integração. Só então retomar UX05-A3 e concluir o fluxo
    oficial das partes 03/04. Testes locais não substituem esse percurso.
 
@@ -83,7 +85,11 @@ A revisão antecipada inclui:
   ampliar somente capacidades realmente implementadas. Exceções C++ e timezone
   não podem ser declarados disponíveis por carregarem imports conhecidos.
 - **Canvas e recursos:** corrigir os três listeners restantes e medir execuções
-  repetidas, memória, cancelamento e troca/encerramento de contexto.
+  repetidas, memória, cancelamento e troca/encerramento de contexto. A reprodução
+  original voltou a registrar 18/21/24/27/30 listeners e também reprovou o limite
+  de RSS pós-limpeza. A causa da memória ainda não foi confirmada. Preservar
+  artefatos congelados: a correção precisa do caminho canônico de fonte/build
+  do SDL, não de edição manual do bundle instalado.
 - **Compatibilidade da IDE:** investigar a entrada antiga do shell que chega
   ao programa seguinte, reproduzida tanto antes quanto depois de nossa
   extensão; repetir os controles dos consumidores preservados.

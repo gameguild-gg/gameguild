@@ -1,6 +1,6 @@
 # Emception findings register
 
-Updated: 2026-11-30. Part 05 remains planned, not executed.
+Updated: 2026-12-01. Part 05 remains planned, not executed.
 
 This is the authoritative mutable register for part 05 dispositions. The
 [part 03 ledger](../03-coding-surface/IMPLEMENTATION-STATE.md) retains original
@@ -170,6 +170,13 @@ read authorization and human UX acceptance remain distinct claims.
   artifact is permitted. CS-ADR-038 originally excluded recipe changes;
   CS-ADR-054 now permits the necessary generic correction through the canonical
   recipe/build/ABI process, never a manual generated-bundle edit.
+  EMC02-C's unchanged replay, `runtime/graphics-gkGmUC/report.json`, again
+  records 18/21/24/27/30 listeners and clean workers/correct output/input/pixels.
+  It additionally fails the original RSS plateau: 3,725,979,648 bytes first,
+  3,871,735,808 maximum. Memory root cause remains unverified. Source inspection
+  confirms anonymous mouse handlers in the pinned glue and separately linked
+  application's decoded SDL EM_ASM. Local emsdk/raw/staged sysroot is absent;
+  do not patch retained bundles or declare the canonical repair complete.
 - `CS-RUNTIME-UNRESOLVED-IMPORT`: retain the
   [original audit](../03-coding-surface/RUNTIME-RISK-VALIDATION-2026-11-22.md).
   The shared native composer catches an absent target, including expected
@@ -262,7 +269,7 @@ official E2E, repeated-execution and human acceptance remain distinct.
 | `CS-RUNTIME-FUNCTION-ABI` / regression-required | CS-ADR-036: shared owned native C/C++ composition; scalar preview/final-worker parity passes | 5.1; ordinary function-only solutions need no transport boilerplate; helpers, four scalar types, wrong/missing/zero controls agree in preview and official execution |
 | `CS-RUNTIME-FUNCTION-PREPARATION-BUDGET` / regression-required | CS-ADR-028/037: bounded preparation separate from student-run timeout and output | 5.1; cold valid compile/link, finite/infinite student program, run-start/missing-phase and aggregate byte/channel controls; no blanket timeout increase |
 | `CS-RUNTIME-OUTPUT-CHANNELS` / regression-required | CS-ADR-038: canvas fd 1/2 routing and native cleanup of 26 listener registrations per cycle | 5.2; stdout/stderr stay separate, single-sink callers remain compatible, native stop runs once; residual EMC-GAP-003 stays open independently |
-| `CS-RUNTIME-WORKBENCH-OWNERSHIP` / regression-required | CS-ADR-040/042: lazy compiler, input/EOF, cancellation acknowledgement, teardown barriers and stale-result invalidation | 5.3; offline Monaco fetches no compiler, one execution owner, no late callbacks/submission capture across scopes, actual cleanup before restart |
+| `CS-RUNTIME-WORKBENCH-OWNERSHIP` / partial, first C2 input-lifetime repair qualified | CS-ADR-040/042/059: completed/error RPC releases its SDK input channel; late readers cannot affect another owner. Five independent REDs, 36 real SDK observations and complete consumer/native/backend regressions pass | Retain separate IDE shell queues/subscriptions, C1 graphics and C3 warmed live execution requirements. 5.3 still requires offline Monaco with no compiler, one owner, no late callbacks/capture across scopes and actual cleanup before restart; this bounded repair is not whole-workbench acceptance |
 
 ## Updating an entry
 

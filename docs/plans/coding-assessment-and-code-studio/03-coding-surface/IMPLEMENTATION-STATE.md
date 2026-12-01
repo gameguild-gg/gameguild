@@ -35,6 +35,10 @@ retain historical evidence and do not authorize restarting earlier work.
   qualified by strict contracts, independent RED/GREEN, real-browser/terminal,
   complete SDK/consumer and unchanged native/backend regressions. CODE-EMC-02
   stays open for C/D; CODE-EMC-03 and original A3 remain required.
+- EMC02-C is partial. C2's first SDK per-run input-lifetime repair is qualified
+  by 36 real public-browser observations and complete consumer/native/backend
+  regressions. C1's original listener/RSS gate still fails. IDE-specific queues,
+  terminal subscription disposal and C3 warmed execution remain required.
 - EMC00 completed edit scope: pure public coding wire types, the new private executor
   contract package/tests, necessary UI type re-exports/dependency, lock importer
   and existing state/ADR/inventory records. No executable worker, SDK, API,
@@ -70,13 +74,140 @@ retain historical evidence and do not authorize restarting earlier work.
 - Routing: finite input repair required no new host route/headers. Interactive
   transport still declares isolation explicitly; the earlier Code-only route
   remains an unselected option. No blanket quiz/video COI change is authorized.
-- Next exact action: EMC02-C, reproduce the unchanged five-cycle canvas
-  listener/pixel/input/worker/RSS oracle, then characterize actual repeated
-  native run/cancel/context switches and shell-to-program stdin ownership before
-  the minimum generic repair. Use canonical SDK/recipe provenance, not generated
-  bundle edits or unrelated-listener removal. Preserve all 12 extraction oracles,
-  unchanged program/output limits and bounded preparation. C/D and CODE-EMC-03
-  still block UX05 resumption and its original eight A3 cases.
+- Next exact action: EMC02-C, continue C2 with the original standalone IDE
+  shell-to-program residue and terminal subscription lifecycle. Validate its
+  owning public contracts, reproduce independently, then implement the minimum
+  generic owner repair. Do not repeat the qualified per-run channel fix. C1
+  still needs a canonical SDL source/build repair and unchanged five-cycle
+  listener/RSS acceptance; do not edit retained bundles or fabricate identity.
+  C3 warmed native run/cancel/context-switch measurements also remain required.
+  Preserve all 12 extraction oracles and unchanged exercise/preparation limits.
+  C/D and CODE-EMC-03 still block original A3 and UX05 resumption.
+
+### EMC02-C first repair closing qualification - 2026-12-01
+
+- Qualified scope: CS-ADR-059's per-run browser input lifetime, not the entire
+  C2 row, C1/C3 or CODE-EMC-02. Contract-first types/tsd and five independent
+  behavioral failures precede the minimum SDK-only correction. Builder then
+  adversarial self-audit; no independent human acceptance is claimed.
+- A terminal result/error or client termination closes the request's channel,
+  cancels its SDK reader wait and releases only its terminal ownership. Late
+  resolve/reject cannot feed a completed request or disable the next owner.
+  Preserve caller promises, existing IO hooks and all public wire signatures.
+  Per-read cancellation avoids retaining a pending handler for every byte.
+- All 23 focused stdin/TTY controls pass, no skips. The final public built-SDK
+  proof passes all 36 observations: 20 unchanged input, nine unchanged native
+  execution and seven new lifecycle controls, in 197.54 seconds. Actual
+  one-byte programs return with a prefetched reader pending, retain exact
+  output/nonzero exits, refuse unavailable runtime features, recover and return
+  shell input; terminating pending input cannot fabricate a result. Zero page
+  errors and owned workers remain. Report:
+  `tools/emception/packages/browser/test-results/stdin/browser-SUX5kO/report.json`.
+- Complete SDK package tests, strict types, public tsd and all public builds
+  exit 0. Browser: 119 passed plus its unchanged one opt-in smoke skip;
+  webcomponent seven, IDE 26. Scripts/core/xterm chain passes; xterm's existing
+  test builds it. This is not every standalone IDE workflow.
+- Final serial batch: all 24 commands exit 0, four CPU cores, no forced heap/RAM
+  cap, service/data reset, new dependency or dev-launcher change. Exact command
+  groups are in the checkpoint gates. Executor contracts 34, boundaries 16,
+  complete 59 Vitest / 164 Node and migration 28 pass. Coding 147, adapter 16,
+  surface 438 across 32 files, retained UI 27 across seven suites and their
+  strict types/web types pass. Exact three-file strict lint passes without
+  suppression. Existing framework and dynamic-import advisories remain visible.
+- Official native gate: 15/15, no skips, 410.45 seconds. Twelve frozen
+  requests/outcomes and three genuine no-receipt failures remain identical to
+  the B closing reports; no forced signal/cleanup. Reports:
+  `packages/features/grading-executor-code/test-results/execution/package-py2dg8/report.json`
+  and `packages/features/grading-executor-code/test-results/extraction/package-e65cyD/report.json`.
+  Real C# process gate: warning/error-clean current probe build and 4/4 tests
+  in 102.16 seconds. No HTTP/auth/DB or full solution build claim.
+- Original six local-port controls pass with exact prior output/exit/failure
+  states and zero owned workers/page errors:
+  `apps/web/test-results/coding-surface-refoundation/runtime/program-SEYdNM/report.json`.
+  Its cold-context-per-control and no repeated-mount plateau flags remain
+  explicit; this does not qualify C3 warmed compiler memory.
+- Additional exact 12-file G-WEB group: 227/227. CI policy: 120 Node and 37
+  Python acquisition tests pass. Structured audit compares complete old/new
+  frozen observations and the six local outcomes, verifies the 36 SDK
+  observations/current built hashes and retains all artifact identities.
+- Remaining failures: original C1 report `graphics-gkGmUC` fails both listener
+  plateau (18/21/24/27/30) and its 128 MiB RSS bound. The final runtime pipeline
+  does not substitute for that nonpassing graphics gate. No canonical SDL
+  source/build, compiler/preset, retained artifact, IDE/UI implementation,
+  production API/schema/auth or host route/header was modified here.
+- Continue C2's separate queues/subscriptions, reconcile canonical C1 build
+  prerequisites and prove C3 before D/EMC03. Original A3, named C3 offline
+  exception, official/human part-04 gates and canonical capability review
+  retain their prior status. No push, release or MR was requested/performed.
+- Qualified SDK repair is committed as `9aae592382`; contracts/evidence are
+  committed separately at the user's request. Final document audit exits 0:
+  70 Markdown documents, 325 local links, nine anchors, six complete atomic
+  tables/17 rows and all 26 finding dispositions. `git diff --check` exits 0.
+  Final identity checks retain both CDN manifests, the historical grading
+  bundle, archived v1/v2 locks and original graphics harness exactly.
+
+### EMC02-C chronological entry and failure evidence - 2026-12-01
+
+The closing qualification above supersedes only the first input-lifetime
+repair's historical pending statements, not C1/C2 remainder/C3 obligations.
+
+- User requested commits and continuation. Previous work is committed in four
+  responsibility-scoped commits: `2cd2d66620`, `6b4455939e`, `0e9abee993` and
+  `39217d2615`. Clean baseline for C: `39217d2615`; no push/merge requested.
+- Specification: [LIFECYCLE-CONTRACT.md](../emception-independence/LIFECYCLE-CONTRACT.md)
+  splits C into graphics cleanup, terminal handoff and actual repeated runs.
+  Start C1 with strict SDK contracts and the unchanged original graphics oracle.
+- Initial allowed files: this contract/state, browser canvas runtime and its
+  existing tests, canonical `scripts/lib/glue-patches.mjs` and its tests if the
+  actual generated shape requires it. Recipe/build/provenance dependencies must
+  be recorded before expansion. No original harness edit, frozen CDN/lock
+  overwrite, UI redesign, auth/schema or dev launcher changes.
+- Local prerequisites: pinned CDN exists; local emsdk and staged/raw sysroot
+  do not. Inspect canonical build paths before deciding how an independently
+  identified candidate could be built. Missing prerequisites are not permission
+  to patch a retained artifact or rebind official historical execution.
+- C1 diagnosis reads the pinned SDL glue without modifying/extracting it:
+  its mousemove/mousedown/mouseup handlers close over Module and are anonymous
+  document registrations. The decoded application EM_ASM also comes from the
+  pinned SDL native library; patching only the factory's baked-in table does
+  not prove cleanup of separately linked programs. Canonical source/build
+  prerequisites need reconciliation; C1 remains open, not falsely green.
+- C2 first independent scope: `browser/src/worker-client.ts`, its existing
+  `tests/stdin.test.mjs` and public `runtime-tests/stdin.test.mjs`, plus the
+  existing contract/README/state. Validate current public types first (passed),
+  then test result/error while a reader is pending, stale completion after
+  another owner starts and terminate. Preserve existing raw/batch/terminal
+  observations; no IDE layout/custom queue repair is inferred from this step.
+- C1 original replay exits 1 after all five real render/input/cleanup cycles.
+  `apps/web/test-results/coding-surface-refoundation/runtime/graphics-gkGmUC/report.json`
+  retains listener counts 18/21/24/27/30, zero surviving workers and correct
+  channels/pixels/animation/mobile framing. This run also fails the original
+  128 MiB post-cleanup RSS plateau (first 3,725,979,648; max 3,871,735,808 bytes).
+  The memory cause is not established; neither failure is waived. Original
+  harness SHA-256 remains `a9e7de32a8253155573e2226a3f4bee42e988a6f5ff5579e821ce1b3d81ee5df`.
+- C2 independent RED: five new controls fail, all 15 original stdin controls
+  pass. Completed/error RPC leaves the SAB open; late resolved bytes enter a
+  completed run; a late rejected reader disables the next owner's echo/input;
+  terminate is followed by duplicate ownership release. Minimum repair binds
+  input pumping to its RPC lifetime, closes that channel before returning and
+  ignores late readers without modifying another owner's terminal state.
+- First expanded public-browser replay retains a harness failure:
+  `tools/emception/packages/browser/test-results/stdin/browser-3TwypO/report.json`.
+  All nine execution controls and 19 input observations completed, but the new
+  fixture tried to compile after the original interactive-dispose control had
+  disposed that API. This is test preparation ordering, not a product failure.
+  Move only that fixture preparation before disposal; retain all original
+  cases/assertions. Do not remove or weaken the disposal control.
+- Builder/Auditor review: cancellation must not retain one pending handler per
+  interactive byte for the whole run. Allocate the cancellation race per
+  asynchronous read and release its current resolver; preserve synchronous
+  EOF/input behavior. Native browser replay and final regressions use the fresh
+  SDK build, not the earlier intermediate output.
+- Complete SDK package test command exits 0 after this final source change:
+  browser 119 passed plus its unchanged one opt-in smoke skip; webcomponent
+  seven and IDE 26 passed. The complete scripts/core/xterm chain also passes;
+  xterm's existing test builds it. This is package compatibility, not an IDE
+  interactive acceptance claim or a waiver of C1/C3. Runtime replay follows.
 
 ### EMC02-B closing qualification - 2026-12-01
 
