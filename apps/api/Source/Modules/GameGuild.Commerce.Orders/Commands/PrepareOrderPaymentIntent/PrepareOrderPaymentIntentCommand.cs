@@ -28,7 +28,9 @@ public sealed class PrepareOrderPaymentIntentCommandHandler(
         // Refused before anything moves: once an intent exists the buyer can confirm it, and no
         // rail delivers a subscription line (issue #1435).
         if (SubscriptionLineOrderGuard.HoldsSubscriptionLine(order))
+        {
             return Result.Failure<OrderPaymentIntentPreparation>(SubscriptionLineOrderGuard.Refusal());
+        }
 
         if (order.Status == OrderStatus.Pending)
         {
