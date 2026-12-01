@@ -2,9 +2,12 @@
 
 Private GameGuild integration package. EMC01-A adds the authoritative worker,
 its technical mapper, budgets, frozen bindings and separate Node/browser builds.
-The application still uses `tools/emception/grading` until native acceptance
-and EMC01-B/C consumer cutover. Do not remove that source or its retained assets
-early. CS-ADR-055's program-start budget repair passes strict package checks
+The repository's coding-cycle launcher and browser-proof helpers now use this
+package. EMC01-B consumer checks pass, but qualification remains incomplete on
+an unchanged external Authentication test failure in G-EMC-API; see the shared
+[implementation state](../../../docs/plans/coding-assessment-and-code-studio/03-coding-surface/IMPLEMENTATION-STATE.md).
+The old `tools/emception/grading` source remains until EMC01-C. Do not remove
+that source or its retained assets early. CS-ADR-055's budget repair passes strict package checks
 and all 12 frozen native extraction controls. That qualifies EMC01-A only;
 it does not complete consumer migration, SDK repairs or application acceptance.
 
@@ -38,6 +41,7 @@ builds/releases the IDE, toolchain or web app and uses no SDK source aliases.
 pnpm --filter @game-guild/grading-executor-code typecheck
 pnpm --filter @game-guild/grading-executor-code test:contracts
 pnpm --filter @game-guild/grading-executor-code test:boundaries
+pnpm --filter @game-guild/grading-executor-code test:consumers
 pnpm --filter @game-guild/grading-executor-code test
 pnpm --filter @game-guild/grading-executor-code build
 pnpm --filter @game-guild/grading-executor-code test:runtime:extraction
@@ -66,8 +70,40 @@ compatibility shim or treat historical metadata as supported backend execution.
 
 ## Deployment boundary
 
-EMC01-B will configure deployment-owned absolute paths to `dist/node/worker.mjs`,
-`dist/runtime` and the immutable toolchain CDN. Request data never selects a
-script or artifact directory. The API continues to own authorized execution,
+The coding-cycle harness configures deployment-owned absolute paths to
+`dist/node/worker.mjs`, `dist/runtime` and the immutable toolchain CDN. The API
+has no repository-relative default or old-path fallback. Other installations
+must explicitly configure these server-only settings using their own paths:
+
+```dotenv
+CodeGradingWorker__NodeExecutable=/absolute/path/to/node
+CodeGradingWorker__ScriptPath=/absolute/checkout/packages/features/grading-executor-code/dist/node/worker.mjs
+CodeGradingWorker__RuntimeDirectory=/absolute/checkout/packages/features/grading-executor-code/dist/runtime
+CodeGradingWorker__CdnDirectory=/absolute/verified/toolchain/cdn
+```
+
+Install the package's declared runtime dependencies beside the built worker,
+and retain its matching browser bundle and build receipt. Do not expose those
+private build outputs through web public assets. `GAMEGUILD_CODE_WORKER_BROWSER_CHANNEL`
+is internal to the child process; configure the API's reviewed
+`CodeGradingWorker__BrowserChannel=chrome` only when using installed Chrome.
+No setting disables the mandatory browser sandbox.
+
+Request data never selects a script or artifact directory. The API owns authorized execution,
 receipt verification, grading, review and release. Interactive code still runs
 in the learner's browser, not in this server integration.
+
+Clean CI builds the public SDK prerequisites before this package, using their
+existing scripts, without building/releasing the IDE or compiler toolchain:
+
+```bash
+pnpm --filter emception run build:ts
+pnpm --filter @gameguild/emception-xterm run build
+pnpm --filter @gameguild/emception-browser run build
+pnpm --filter @game-guild/grading-executor-code test
+```
+
+The web workspace declares this package as a development dependency for its
+Node-only browser proofs. Consumer tests reject an executor import from web,
+coding-surface or the retained UI runtime. CI selects coding checks for this
+package; real SDK/toolchain changes still require exact-source provenance.

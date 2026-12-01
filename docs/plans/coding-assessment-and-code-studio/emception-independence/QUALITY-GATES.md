@@ -93,7 +93,13 @@ do not publish artifacts or overwrite retained bundles just to satisfy a test.
 
 ## G-EMC-CONSUMERS
 
+EMC01-B also supplies the typed actual-consumer inventory. Run it against the
+real launcher/helper imports and configured compiled paths; it must reject
+private executor imports in web/surface/retained-UI runtime sources. This is
+path/dependency acceptance, not a substitute for an actual application cycle.
+
 ```bash
+pnpm --filter @game-guild/grading-executor-code test:consumers
 pnpm --filter @game-guild/coding test --maxWorkers=1
 pnpm --filter @game-guild/grading-adapter-code test --maxWorkers=1
 pnpm --filter @game-guild/coding-surface typecheck
@@ -121,6 +127,7 @@ paths. A stale binary does not validate changed code.
 
 ```bash
 node --test --test-concurrency=1 scripts/ci/tests/classify-release-changes.test.mjs scripts/ci/tests/pr-required-gate.test.mjs
+node --test --test-concurrency=1 scripts/ci/tests/emception-web-artifacts.test.mjs tools/emception/scripts/tests/ci-release-policy.test.mjs
 python3 -B -m unittest discover -s scripts/ci/tests -p acquire_emception_release_test.py
 ```
 
