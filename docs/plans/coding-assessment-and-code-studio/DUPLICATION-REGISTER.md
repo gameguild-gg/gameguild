@@ -85,11 +85,14 @@ worker's build choice now consists only of a public SDK preset and fixed output,
 not a copied UI sample/workspace. Pure DTOs and native composition use public
 coding subpaths. No generic compiler/test engine was copied.
 
-Worker/support/tests/locks are temporarily copied alongside the live old source
-until EMC01-A native qualification and EMC01-B/C cutover. This is staging, not a
-second maintained execution engine or a compatibility shim. No application
-consumer has switched, no old runtime bytes were relabeled, and the native
-program-timer failure remains explicit in the shared ledger.
+Worker/support/tests/locks are temporarily copied alongside the old source
+until EMC01-B qualification and EMC01-C removal. This is staging, not a second
+maintained execution engine or a compatibility shim. EMC01-A now passes all 12
+frozen native controls after CS-ADR-055; initial failures stay in the ledger.
+Owned launcher/helper and CI paths use the new package under EMC01-B; consumer
+checks pass, but its qualification retains the external Authentication failure
+in G-EMC-API. No old runtime bytes were relabeled and no old source/artifact
+has yet been removed. EMC01-C is not authorized by these partial results.
 
 ## Limite da duplicacao de UI
 
@@ -140,7 +143,7 @@ Emception, `@game-guild/emception-ui` ou suas APIs existentes.
 | --- | --- | --- | --- | --- | --- |
 | `DUP-EX-001` | `diverged` | wire contract de coding assignment | public `coding/assessment-wire`, re-exported by UI `assessment/types.ts`; `apps/web/src/lib/coding-assignment/types.ts` | app guards retain the stricter complete shape; the existing permissive UI types now have a pure owner | EMC00-B extracts only the type declarations; preserved UI exports/typecheck and all 27 UI cases pass; no new wire version or automatic host-parser consolidation |
 | `DUP-EX-002` | `existing` | contrato TypeScript/C# de coding | pure coding wire types and host guards above; DTOs sob `GameGuild.Learning.Courses/Models/CodingAssignmentContent`; `CodeAssessmentTypeAdapter.cs` | espelhamento entre runtimes, nao copia literal | validar por fixtures; nao tentar compartilhar codigo entre linguagens |
-| `DUP-EX-003` | `diverged` | UI assessment mapping and old worker composition | preserved `ui-emception/src/assessment/{plan,session}.ts`; executor `execution-plan.ts` | preview and official execution have different trust/scope and grading authority | EMC01-A uses pure DTO/public SDK imports, preserves standard/function/private-overlay controls and reuses the generic engine; native acceptance remains pending before consumer cutover |
+| `DUP-EX-003` | `diverged` | UI assessment mapping and old worker composition | preserved `ui-emception/src/assessment/{plan,session}.ts`; executor `execution-plan.ts` | preview and official execution have different trust/scope and grading authority | EMC01-A uses pure DTO/public SDK imports, reuses the generic engine and passes all 12 frozen native controls; B migrates owned launcher/helpers, with full qualification still pending its external API gate before C removal |
 
 ## Copias previstas para a nova implementacao
 

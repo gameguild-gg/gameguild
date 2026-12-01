@@ -1,15 +1,19 @@
 # Grading executor package and consumers
 
 Status: EMC01-A qualified; strict contract/build/unit/protocol checks and all 12
-frozen native controls pass after CS-ADR-055. EMC01-B/C not started; the complete
-CODE-EMC-01 gate has not passed.
+frozen native controls pass after CS-ADR-055. EMC01-B owned consumer/CI cutover
+is implemented, but qualification is incomplete: G-EMC-API has an unchanged
+external Authentication failure. EMC01-C not started; the complete CODE-EMC-01
+gate has not passed.
 Gate: `CODE-EMC-01`. Requires `CODE-EMC-00`.
 Inherit the [checkpoint invariants](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md).
 
 Current evidence and the accepted sequencing decision (CS-ADR-055) are in the
 [shared state](../03-coding-surface/IMPLEMENTATION-STATE.md). The worker is
-implemented in the new package but no live API/CI consumer has been cut over;
-neither the old implementation nor retained artifacts have been removed.
+implemented in the new package; owned launcher/helper and CI paths are migrated
+under EMC01-B, pending its remaining gates. Neither the old implementation nor
+retained artifacts have been removed. Existing deployment-owned API settings
+remain required; no defaults or old-path fallback were introduced.
 
 The user authorized advancing only the EMC02-B consumer accounting repair into
 EMC01-A: use existing public `onProgramStart`, not `onPhase('run')`, to start

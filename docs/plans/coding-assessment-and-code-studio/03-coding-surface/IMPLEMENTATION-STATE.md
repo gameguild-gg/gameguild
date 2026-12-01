@@ -22,8 +22,10 @@ retain historical evidence and do not authorize restarting earlier work.
   EMC01-A executable worker extraction is qualified after the authorized
   program-start accounting repair, not UX05 resumption. Contracts, mapping,
   worker, package build and all 12 frozen native controls pass. CODE-EMC-01 is
-  not passed: EMC01-B/C have not started; no application consumer
-  has been switched and no old source/artifact has been removed.
+  not passed: EMC01-B is in progress; EMC01-C has not started. The owned
+  launcher/helpers and CI now select the owned package. Consumer/unit/type
+  checks pass, but G-EMC-API has an unchanged external Authentication failure;
+  consumer acceptance is not complete. No old source/artifact has been removed.
 - EMC00 completed edit scope: pure public coding wire types, the new private executor
   contract package/tests, necessary UI type re-exports/dependency, lock importer
   and existing state/ADR/inventory records. No executable worker, SDK, API,
@@ -36,7 +38,9 @@ retain historical evidence and do not authorize restarting earlier work.
   on UI internals and expose necessary pure coding contracts. `ui-emception`
   may be adjusted while preserving its public behavior and existing consumers.
   The package has independent Node/browser build outputs and its technical
-  mapper; live execution authority stays in the old worker until EMC01-B/C.
+  mapper; the owned coding-cycle launcher selects its compiled worker during
+  EMC01-B. An actual application cycle is not inferred from path/unit checks;
+  deployment-owned API configuration and academic authority remain unchanged.
 - Retrospective: classify all earlier ownership-constrained work, implement
   selected retained-scope repairs before resuming, and preserve explicit product
   deferrals. Keep findings in the existing part-05 register, without a second
@@ -58,8 +62,12 @@ retain historical evidence and do not authorize restarting earlier work.
   investigate generic batch/interactive stdin and host requirements in EMC02-A.
   SDK permission does not certify stdin, remove browser constraints or authorize
   a blanket COI change for quiz/video.
-- Next exact action: EMC01-B consumer cutover, then EMC01-C removal only after
-  the complete consumer inventory passes. EMC01-A now passes all 12 native
+- Next exact action: EMC01-B qualification remains open on the external
+  Authentication gate. The selected API architecture/security tests pass;
+  hand off the Authentication reproducer to its owner and repeat that gate
+  after its resolution, without claiming whole-suite or application acceptance;
+  do not patch auth, change timezone to make the gate green or remove the old
+  source in EMC01-C before consumer acceptance. EMC01-A passes all 12 native
   controls under CS-ADR-055, using the existing public `onProgramStart` rather
   than charging WASM preparation to the program. SDK/IDE source, the 5-second
   fixture limit, 120-second preparation guard and frozen expectations are
@@ -214,6 +222,119 @@ retain historical evidence and do not authorize restarting earlier work.
   whitespace check of all 21 untracked files pass. Independent report audit
   confirms all 12 unique receipts, expected outcomes, zero signals and clean
   teardown. No test process remains active from this qualification run.
+
+### EMC01-B consumer cutover
+
+- Entry: the user requested commits and continuation. Implementation was
+  committed as `562c475716`; evidence/decisions as `00454fdfca`. Worktree clean
+  before this slice. No push, merge or release requested.
+- Specification: Node-only browser proofs import the package's public helpers.
+  The coding cycle builds the package and supplies absolute `dist/node/worker.mjs`
+  and `dist/runtime` paths to the existing backend launcher. The API retains
+  deployment-owned configuration, credential-free child processes and frozen
+  receipt validation; no new backend defaults, policy or database changes.
+- Contract-first: existing package exports and API launcher options stay the
+  contract. Compile them before independent consumer RED. Add a typed inventory
+  test for the real script imports/configuration and a guard against executor
+  imports from web/learner/surface/UI runtime sources. The web harness dependency
+  is development-only; no server executor is bundled into an activity.
+- B1: move declared helper imports and harness build/configuration paths;
+  preserve preflight-before-data ordering and current UI behavior. B2: select
+  owned grading checks for executor paths and build public SDK prerequisites
+  before the independent executor in clean CI, without changing SDK source,
+  producer provenance or creating a toolchain/IDE release. B3: run the specified
+  consumer, host, backend-launch/security and CI gates, recording failures.
+- Negative restrictions: do not remove `tools/emception/grading` or retained
+  assets yet (EMC01-C), relax types/lint, add aliases or dependencies not already
+  available in the workspace, skip required controls or claim actual-host A3.
+- Gate commands: strict executor contracts and the new typed consumer inventory;
+  G-EMC-CONSUMERS / affected G-WEB; G-EMC-API launcher and required domain/security
+  projects; G-EMC-CI including classifier and exact-source negative controls.
+  Do heavy groups serially and retain OS headroom. Evidence follows real runs.
+- Independent RED: the initial 18 consumer controls have 11 failures; the five
+  classifier additions and two workflow controls fail before the path/CI edits.
+  The final browser-import negative exposes a JSDoc hole (five pass, one fails).
+  Reuse the existing cycle-safe AST/JSDoc reader rather than another parser;
+  all 19 final consumer controls pass, including type/import/require/re-export
+  negatives. The 16 existing package boundary controls still pass unchanged.
+- Implementation: eight Node-only helper imports use declared public package
+  subpaths; the real cycle builds the independent package and configures
+  absolute compiled-worker/private-runtime paths. The web dependency is dev-only.
+  Existing API settings/launcher validation, public CDN, preflight-before-data,
+  sandbox and frozen identities are unchanged. No SDK/IDE/API C# source changes.
+- CI: repository policy builds only the public SDK prerequisites before the
+  executor. The coding lane runs package, consumer and all 12 native controls,
+  retaining technical artifacts. Executor/browser-proof changes select coding;
+  worker-only changes do not require a Toolchain source release, but mixed
+  SDK/recipe changes retain exact-source provenance. No producer exemption,
+  full IDE release, remote workflow or deployment was introduced.
+- Completed consumer checks (each exit 0, no required skips): coding 147/147,
+  grading-adapter-code 16/16, coding-surface 417/417, retained UI 27/27. Surface,
+  full web and typed learner-proof TypeScript commands pass. Affected G-WEB
+  bridge/authoring tests pass 89/89. JSDOM's existing canvas-context warning is
+  not hidden or treated as real canvas acceptance.
+- Completed CI checks: the combined consumer/classifier/workflow/required-gate/
+  toolchain-helper/producer-policy Node command passes 153/153, exit 0.
+  `python3 -B -m unittest discover -s scripts/ci/tests -p
+  acquire_emception_release_test.py` passes 37/37; duplicate-ZIP warnings belong
+  to intentional negative fixtures. Offline frozen install with ignored lifecycle
+  scripts exits 0, without registry downloads or version churn.
+- Backend checks use `dotnet test <project> --no-restore --nologo -m:1
+  -p:UseSharedCompilation=false --verbosity quiet --logger
+  "console;verbosity=minimal"`, four-core affinity, sequential builds. CodeAdapter
+  passes 194/194 (including launcher/configuration/receipt negatives), Courses
+  1227/1227, Assessments 453/453 and Authorization 2815/2815; each exits 0,
+  zero skips. The final quoted logger invocation is the counted CodeAdapter
+  run; an earlier unquoted semicolon invocation is not exit-code evidence.
+- API architecture/security exits 0, 459/459, zero skips, after rebuilding its
+  host dependencies. Its explicit filter is
+  `(FullyQualifiedName~Architecture|FullyQualifiedName~Security|FullyQualifiedName~Authorization)&FullyQualifiedName!~Database`.
+  Unrelated Docker/PostgreSQL database tests and the full API suite were not
+  run; this scope changes no backend/schema/migration source. This is the
+  required selected architecture/security regression, not all API acceptance.
+- External failure: Authentication exits 1 with 4752 passed, one failed, zero
+  skips. `EmailCodeServiceTests.GenerateEmailCodeAsync_ThrottlesResendsWithinSixtySeconds`
+  expects an immediate resend to be refused but receives a new code. Its isolated
+  normal-environment replay also fails; the same unchanged test with child-only
+  `TZ=UTC` passes. No generated code/credential is retained in this record.
+  Read-only inspection finds `EmailCodeService.cs` parses a stored UTC timestamp
+  with default `DateTime.TryParse`, then subtracts that local-clock value from
+  `SystemClock.UtcNow`. This timezone-sensitive arithmetic is the indicated
+  cause, not an executor regression. No Authentication/SharedKernel/test file,
+  timezone configuration or CI workaround was changed. G-EMC-API stays nonpassing;
+  the owner must resolve/review this failure before complete B acceptance.
+- Runtime scope: public core/xterm/browser SDK prerequisite builds exit 0 and
+  reproduce the accepted native report's SDK/worker/browser hashes exactly.
+  The earlier 12/12 real native report remains valid for those bytes; no new
+  native or full host/browser-cycle run is claimed in B. No full solution/web
+  build was needed for these Node-only configuration changes; no backend source,
+  schema, migration, credentials or developer service was changed. Required A3,
+  SDK repairs, CODE-EMC-03 and part-04 acceptance remain pending.
+- Final executor verification after the AST reader extraction: `pnpm --filter
+  @game-guild/grading-executor-code test` exits 0 with 59 Vitest and 164 Node
+  assertions, zero skips/todos, including a fresh strict build and actual
+  compiled-process protocol negatives. Its build receipt still matches the
+  previously qualified worker/browser/SDK hashes; no new runtime acceptance
+  was inferred from the unit rerun.
+- Final strict root ESLint exits 0 over `consumer-contracts.test.mts`,
+  `import-boundary.ts`, the classifier and its/workflow tests, using
+  `--no-inline-config --max-warnings=0`. The nine changed web scripts pass the
+  same strict command from `apps/web`; a first mixed-workspace invocation failed
+  parser-root discovery and was corrected without any config/rule suppression.
+  YAML parses successfully. A Prettier check exits 1 for the workflow, but
+  structured comparison shows both HEAD and the current file already differ
+  from its formatting; no unrelated workflow reformat was added. That advisory
+  is not reported as a passed formatting check.
+- G-EMC-DOC structured audit exits 0: 67 documents, 317 valid local links,
+  nine anchors, four atomic tables/11 complete rows and 26 finding dispositions.
+  `git diff --check` and the new consumer file's whitespace check pass. No
+  Authentication defect was added to the Emception findings register, and no
+  canonical capability status was changed. B's external API failure remains
+  visible rather than being recategorized as a passing extraction/CI gate.
+- Review boundaries: consumer/configuration/test changes are committed as
+  `cf734e3138`; CI/classification/provenance controls as `3946270c12`.
+  Documentation records qualification limits separately. No push, old-source
+  removal, source-release publication or next-phase implementation was performed.
 
 ## Previous continuation: UX05-A3 host failure diagnosis - 2026-11-25
 

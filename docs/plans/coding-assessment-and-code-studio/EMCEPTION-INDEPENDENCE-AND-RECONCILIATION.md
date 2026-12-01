@@ -1,9 +1,11 @@
 # Emception independence and integration reconciliation
 
 Status: in progress; CODE-EMC-00 delivered, EMC01-A qualified with all 12 frozen
-native controls passing. CODE-EMC-01 awaits EMC01-B/C consumer migration/removal.
-The complete
-checkpoint remains mandatory before resuming UX05-A3.
+native controls passing. EMC01-B has migrated the owned consumers/CI; its
+qualification is incomplete because G-EMC-API has an unchanged external
+Authentication failure. EMC01-C removal has not started. The complete
+checkpoint remains mandatory before resuming UX05-A3; current evidence is in
+the shared implementation state.
 Decision: CS-ADR-054, 2026-11-30, in the shared
 [decision record](./03-coding-surface/DECISIONS.md).
 
