@@ -3,8 +3,11 @@
 Status: C2 per-run and shared-queue/subscription repairs qualified with
 contract-first independent RED/GREEN, 67 focused controls, 37 public-SDK and
 nine standalone IDE observations, plus complete SDK/consumer/native/backend
-regressions. C1 is reproduced and nonpassing; C3 remains unqualified. The
-complete EMC02-C gate has not passed. Continue C3 without repeating C2.
+regressions. C3 is qualified for its bounded SDK-only native lifetime proof:
+39 oracle controls, ten real observations and complete consumer/native/backend
+regressions pass. No additional production repair was required. C1 is reproduced
+and nonpassing; the complete EMC02-C gate has not passed. Continue C1 without
+repeating qualified C2/C3 or inferring whole-IDE/host/graphics acceptance.
 Inherit CS-ADR-054, the checkpoint dependency graph and existing limits.
 The shared implementation ledger remains the only progress record.
 
@@ -127,6 +130,62 @@ module, with its source hash recorded; unknown or duplicate workers fail.
 Own unmount leaves no SDK worker, an injected API survives until caller
 disposal, and closing either browser context leaves no worker of any owner.
 Screenshots document the preserved layout, not full responsive UX acceptance.
+
+## C3 warmed native execution proof
+
+Use only built public SDK packages in the existing browser runtime-test harness.
+One isolated browser document first compiles/links/runs a C++ stdin program as
+warm-up, then performs five more full compile/link/run cycles with the same SDK
+instance and exact same worker. Change the source's cycle marker, retain the
+same source/output paths and require each newly compiled marker and finite
+input's exact output, separate stderr, one native-start acknowledgement and
+`compile -> link -> run -> program-start` order. Replaying only a cached WASM
+file, remounting an offline editor or using a cold context per cycle cannot pass.
+
+Measure browser-process RSS, page heap and DOM/listener counters after explicit
+page GC at the warm-up baseline and each of the five cycles. Preserve raw
+samples; page GC is not claimed to collect the worker heap. Reuse the existing
+128 MiB browser-RSS and 8 MiB page-heap growth bounds, comparing every cycle to
+that first warmed baseline. Headless DOM/listener counts must not grow. Missing,
+nonfinite or nonpositive memory metrics fail, rather than becoming zero.
+These are proof-wide stability bounds, not advertised per-program RAM limits.
+
+Cancellation uses the existing public session `dispose()` contract, not an
+assumed implementation of every declared RunOptions signal/timeout. Start an
+actual native stdin wait, observe its prompt and native-start event, then
+dispose and require rejection without a completed result and zero workers
+within the existing five-second cleanup budget. Rerun in a fresh SDK instance
+in the same document. Replace another waiting session only after its worker
+ends; the replacement must compile/run its own marker with no late old input
+or output. Finally dispose/unmount, clear fixture references and verify zero
+owned workers and no residual session listeners. The host baseline must be
+taken after initializing the automation observers and importing the public
+consumer module, but before creating an SDK session. Preserve all three raw
+stages (bare page, automation, module import); require zero workers and zero
+compiler/CDN requests throughout this independent host-only control. Existing
+Playwright interceptors and xterm's module-global scheduler belong to that
+still-live host, not to a disposed SDK session. Count all listeners without
+subtraction/filtering and require final unmount to return to that initialized
+host baseline. Record their CDP handler ownership, not a guessed exclusion.
+Context/browser closure must also
+complete. No cancellation may be reported as a passing answer or numeric grade.
+
+Required IDs: `EMC-LIFE-NATIVE-WARM-{1,2,3,4,5}` and
+`EMC-LIFE-NATIVE-{CANCEL,RERUN,REPLACE,UNMOUNT,RESOURCES}`. A pure test-only
+typed oracle must reject absent/duplicate cycles, changed worker/session,
+wrong phase/start/output/exit, missing resources and excessive resource growth
+before the real proof runs. A deliberate invalid observation is a harness
+negative, not a claim that a product defect was reproduced.
+
+Allowed initial files: private `packages/browser/runtime-tests/lifecycle-*`,
+their Node tests under `packages/browser/tests`, the browser package script and
+README, and the checkpoint's existing state/ADR/gates/findings. No production
+SDK/IDE, compiler/artifact, product, route or API change is assumed necessary.
+Any actual failure is recorded before expanding into its proven owning source.
+Guard OS headroom with the existing greater of 2 GiB and 15% of total memory;
+run one browser/compiler sequentially on four CPUs, without a heap/RAM cap or
+memory-pressure flags. Insufficient headroom is an incomplete failed proof.
+C1's original graphics/listener/RSS failure remains independently mandatory.
 
 ## Initial evidence and negative constraints
 

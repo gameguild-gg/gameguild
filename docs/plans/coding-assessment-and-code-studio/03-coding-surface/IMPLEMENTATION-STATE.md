@@ -24,24 +24,30 @@ retain historical evidence and do not authorize restarting earlier work.
 - EMC02-C is partial. The first per-run repair remains qualified; the separate
   C2 shared-queue/subscription slice is qualified by 67 focused controls,
   37 public-SDK observations and nine actual standalone IDE observations,
-  plus complete consumer/native/backend regressions. Do not repeat these
-  repairs or infer C1/C3 completion from them.
+  plus complete consumer/native/backend regressions. EMC02-C3 is qualified
+  for bounded same-worker native execution, cancellation/replacement and
+  measured resource ownership by 39 oracle controls and ten real observations.
+  Do not repeat C2/C3 or infer C1 completion from them.
 - C1 remains nonpassing: `graphics-gkGmUC/report.json` retains listeners
   18/21/24/27/30 and a 145,756,160-byte RSS increase beyond its 128 MiB bound.
   Zero workers do not waive either failure. Reconcile canonical SDL source/
   build prerequisites before selecting a proven artifact repair; do not patch
-  retained bundles or fabricate compiler identity. C3 warmed live execution
-  and its resource measurements have not been qualified.
-- Current change scope: generic SDK TTY/boot/shell lifetime, private standalone
-  IDE input/state composition and their tests/docs. Layout, compiler presets,
+  retained bundles or fabricate compiler identity. This is distinct from the
+  corrected observer-baseline error in the C3 test harness.
+- Current C3 change scope: private SDK fixture/contracts/oracle/harness, its
+  package script and documentation. No additional production SDK/IDE repair
+  was needed. The preceding TTY/boot/shell and IDE input/state repairs remain
+  committed and unchanged. Layout, compiler presets,
   toolchain binaries, product grading policy, API/auth/schema, routes/headers,
   dependencies and dev launchers are unchanged. The IDE still uses public
   SDK contracts; injected APIs and supplied terminals stay caller-owned.
-- Closing qualification: all 32 required commands exit 0. Exact commands are
+- Closing qualification: all 36 required commands exit 0. Exact commands are
   in [QUALITY-GATES.md](../emception-independence/QUALITY-GATES.md); current
   reports and unchanged-artifact audits are recorded immediately below.
   Existing opt-in smoke skips/advisories remain explicit. No full API solution
   build, production host cycle, whole-IDE or human acceptance is inferred.
+  The prior real C2 SDK/IDE proofs are hash-verified, not claimed as fresh
+  replays in this C3 batch.
 - Ownership: generic testing remains in independent Emception. Official
   integration stays in private `grading-executor-code`; interactive execution
   stays in the client. `ui-emception` and its consumers remain preserved.
@@ -54,13 +60,162 @@ retain historical evidence and do not authorize restarting earlier work.
 - Routing: finite input repair required no new host route/headers. Interactive
   transport still declares isolation explicitly; the earlier Code-only route
   remains an unselected option. No blanket quiz/video COI change is authorized.
-- Next exact action: EMC02-C3, validate typed fixture/resource contracts and
-  independent negative controls, then measure five actual warmed native run
-  cycles, cancel/rerun, context replacement and unmount with exact output,
-  worker/listener ownership and memory observations. Preserve the existing
-  exercise/preparation limits and OS headroom. C1's original canonical SDL
-  repair and listener/RSS gate remain separately mandatory; then finish D
-  and CODE-EMC-03. Do not resume original A3/UX05 yet.
+- Next exact action: EMC02-C1, reconcile canonical SDL source/build prerequisites,
+  validate a generic cleanup contract and independent negative before its
+  minimum owning-source/recipe repair, then rerun the unchanged original
+  graphics listener/pixel/input/worker/RSS gate. A missing local emsdk/sysroot
+  is not yet an established external blocker. Do not edit retained bundles,
+  invent artifact identity, waive limits or postpone this mandatory gate to
+  part 05. Then finish D and CODE-EMC-03. Do not resume original A3/UX05 yet.
+
+### EMC02-C3 closing qualification - 2026-12-01
+
+- EMC02-C3 is qualified only for its bounded independent public-SDK native
+  lifetime proof. Contracts compile before fixture logic; deterministic
+  mutated-observation negatives precede the real native proof. Builder then
+  adversarial self-audit, not an independent auditor or human acceptance.
+  CS-ADR-061 records the design and ownership correction.
+- Final sequential qualification: all 36 required commands exit 0, on four
+  CPU cores with OS headroom, no forced heap/RAM cap, dependency install,
+  service/data reset, launcher/configuration or compiler/artifact change.
+  The source proof is committed separately as `9fa922ea37`; this C3 slice
+  adds no production SDK, IDE, product, API or schema implementation.
+- Complete SDK types/tsd/tests/builds pass: scripts 199, core 280, browser
+  181 plus its unchanged one opt-in smoke skip, webcomponent seven and IDE
+  47. The focused C2 group passes 67/67. All three private C3 contracts and
+  39 positive/negative oracle controls pass; exact 19 C2 plus five C3 code/
+  test files pass unsuppressed strict lint. Required controls have no skips.
+- Real C3 proof: all ten required observations pass in 146.26 seconds:
+  `tools/emception/packages/browser/test-results/lifecycle/browser-7OfsgC/report.json`.
+  One warm-up plus five actual C++ compile/link/run cycles use worker 1 in
+  the same document with distinct executable hashes, exact output/channels/
+  phases/start/exit, unchanged 120-second preparation/five-second program
+  budgets and no cached-executable substitute.
+- RSS is 4892.375 MiB at the first warmed baseline and at most 4761.258 MiB
+  in the five subsequent samples; page-heap growth is at most 183,288 bytes.
+  The original 128 MiB/8 MiB growth bounds pass. Listeners stay
+  17/17/17/17/17/17 while that worker lives. Explicit page GC does not prove
+  worker GC, low absolute memory, universal leak freedom or performance gains.
+- Cancellation rejects the actual pending native run without a fabricated
+  result; new sessions rerun/replace with their own outputs despite old late
+  input. Three disposals leave zero workers and 16 initialized-host listeners;
+  peak workers is one, final context/browser closure leaves zero, page errors
+  are empty and minimum available OS memory is 9835.12 MiB.
+- Preserve both nonpassing harness-baseline reports, `browser-Se3gpU/report.json`
+  and `browser-lup5KE/report.json`. Read-only CDP ownership locates Playwright
+  observers and xterm's module-global scheduler. The corrected independent
+  host-only control retains all three raw setup stages, zero workers/CDN
+  requests before SDK creation and unfiltered listener counts. Final handler
+  identities match before boot; no SDK cleanup patch or relaxed limit was used.
+- Complete consumer gates pass: executor 34 contracts/16 boundaries, 59 Vitest
+  and 164 Node tests, migration 28 and consumers 19; coding 147, adapter 16,
+  surface 438/32 files, retained UI 27/seven suites and web 227/12 files. Strict
+  consumer types pass. CI Node 120, acquisition Python 37 and launcher 26 pass.
+  Existing framework/React/pages, JSDOM canvas, dynamic-import/client-directive,
+  npm configuration and deliberately duplicated ZIP fixture advisories remain
+  visible, not suppressed or represented as warning-clean whole-platform gates.
+- Official native controls pass 15/15 in 415.65 seconds:
+  `packages/features/grading-executor-code/test-results/execution/package-FDODdw/report.json`
+  and `packages/features/grading-executor-code/test-results/extraction/package-WHM5Bz/report.json`.
+  Their complete observations exactly match the preceding qualified reports,
+  including request/manifest identities, exits, receipts/refusals and teardown.
+  The actual C# probe builds in 3m32.67s with zero warnings/errors and passes
+  all four process-integration controls in 111.33 seconds. No HTTP/auth/DB or
+  complete solution build is claimed.
+- Original six local controls pass with identical prior states/output/failures,
+  zero workers and no page errors:
+  `apps/web/test-results/coding-surface-refoundation/runtime/program-DzZGtj/report.json`.
+  They still declare cold contexts and no repeated-mount plateau; the distinct
+  C3 same-context proof supplies that bounded native evidence, not graphics.
+- Structured artifact audits pass: C3 fixture/oracle/harness, built SDK and
+  manifest hashes agree with current source; current native and local outcomes
+  match prior controls. Prior C2 SDK 37 and IDE nine were not rerun in this
+  batch; their source/built-module/harness hashes remain identical. Both CDN
+  manifests, historical grading bundle, archived v1/v2 locks and original
+  graphics harness retain all six recorded identities.
+- C1 remains nonpassing with its original 18/21/24/27/30 listeners and RSS
+  failure; its three accumulating SDL handlers are not the static C3 host
+  observers. D and CODE-EMC-03 remain mandatory. The original A3, complete IDE/
+  official/human acceptance and CS-ADR-050 offline-preference exception retain
+  their status. No canonical capability promotion, push, merge or release.
+- Closing documentation gate passes: the structured temporary audit checks
+  70 Markdown documents, 326 local links, nine anchors, six atomic tables/17
+  complete rows, all 26 finding dispositions, unique CS-ADR-061, the actual
+  passing C3 report and an explicit C1 handoff. It uses installed remark/GFM
+  parsers; no product CLI or canonical capability update. `git diff --check`
+  exits 0. These user-requested closing records form a separate documentation
+  commit; no push, merge, release or MR is requested.
+
+### EMC02-C3 contract and proof entry - 2026-12-01
+
+Historical preparation below is superseded only by the bounded C3 closing
+qualification above, not C1 graphics or original host acceptance.
+
+- User requests scoped commits and C3 continuation. Previous C2 work is now
+  committed as SDK `eed6166d16`, standalone IDE `f0aae66063` and qualification
+  records `39a850ead5`; entry worktree is clean. No push/merge is requested.
+- Specification and exact terminal arbiters are registered in the lifecycle
+  contract/gates before implementation. Initial scope is private SDK proof
+  contracts, mutated-observation negatives and a real same-context native
+  fixture/harness. No production correction is assumed without evidence.
+- Require all ten C3 IDs, five actual warm cycles on the same worker, exact
+  native start/output/exit, bounded cancellation/restart/context replacement
+  and unmount, measured RSS/page heap/listeners and OS headroom. C1 stays
+  nonpassing; C3 cannot qualify it or resume A3/UX05 on its own.
+- Contracts compile before fixture implementation. The first Node invocation
+  fails because the new oracle has not yet been implemented; this is harness
+  preparation, not a product RED. All 34 implemented independent positive/
+  mutated-observation controls pass. Strict oracle/fixture types initially
+  expose native TS import settings and async nullable EOF; use the official
+  `allowImportingTsExtensions` option for the Node 24 proof and the existing
+  public `Promise<number>` reader with `-1` EOF. No SDK type is widened.
+- All private contract/oracle/fixture types and exact five-file unsuppressed
+  lint pass. Fresh complete public SDK builds exit 0. The first real C3
+  proof is running, with source/manifest hashes and raw measurements retained
+  under the existing ignored SDK test-results tree. CS-ADR-061 records scope.
+- First actual C3 replay fails, preserved at
+  `tools/emception/packages/browser/test-results/lifecycle/browser-Se3gpU/report.json`:
+  all five warmed builds, cancellation, rerun and replacement work; all three
+  disposed workers end. Final listeners are 16 versus the initial one, so
+  unmount is not accepted. This does not establish their owner or a memory-leak
+  cause. Five warmed samples remain at four listeners on worker 1; the lowest
+  recorded available OS memory is 9971.75 MiB. Diagnose by read-only CDP
+  listener ownership and cleanup snapshots, not global EventTarget interception,
+  threshold relaxation or an assumed SDK repair. C1 remains separate.
+- Diagnostic replay `browser-lup5KE/report.json` reproduces the final 16
+  listeners with zero workers. CDP handler locations identify Playwright's
+  `_hitTargetInterceptor` / `__playwright_global_listeners_check__` and xterm's
+  module-global `vscodeScheduleAsyncWork`; their actual installed sources
+  contain the same handlers. The original baseline preceded both automation
+  initialization and SDK module import. Correct this harness ownership error
+  through an independent zero-worker/zero-CDN host-only control, retaining all
+  three setup stages and unfiltered counters. No SDK repair is justified by
+  this evidence. Both failed reports remain nonpassing; limits stay unchanged.
+- Corrected same-source SDK proof passes all ten C3 controls in 146.26 seconds:
+  `tools/emception/packages/browser/test-results/lifecycle/browser-7OfsgC/report.json`.
+  Its independent host-only control records listeners 1 -> 14 -> 16 (bare
+  page -> automation -> module import), zero workers in all three stages and
+  zero CDN requests. No listener is filtered, subtracted or removed by a test
+  patch; before/after CDP handler identities also agree.
+- One warm-up and five full C++ compile/link/run cycles use worker 1 and unique
+  real executable hashes. RSS in MiB: 4892.375 baseline, then 1969.422,
+  4761.258, 1823.484, 4259.152 and 4272.453. Every warmed sample is below the
+  baseline; page heap grows at most 183,288 bytes (bound 8 MiB), listeners
+  stay 17/17/17/17/17/17. Page GC is explicit; worker GC is not claimed.
+- Actual native input waits reject with CorrelatorDisposedError on disposal;
+  rerun/replacement execute their own correct marker and resist an old late
+  reader. All three disposals return to 16 host listeners with zero workers;
+  peak ownership is one and context/browser close leaves zero. Minimum OS
+  available memory is 9835.12 MiB. No SDK/IDE production change was necessary.
+- Structured C3 artifact audit exits 0: all current SDK, fixture/oracle/harness
+  and manifest hashes match the report; all ten IDs, five samples, unchanged
+  before/after handler identities and unbooted-host ownership are verified.
+  The complete 36-command SDK/consumer/native closing batch is still running;
+  this scoped browser pass alone does not complete its closing qualification.
+- The SDK-only proof, 39-control oracle, package script and README are
+  committed as `9fa922ea37`. The implementation is test-only; the C2 production
+  SDK/IDE source and historical artifact identities remain unchanged. Final
+  qualification records will be committed separately after the batch settles.
 
 ### EMC02-C2 shared queue closing qualification - 2026-12-01
 

@@ -235,6 +235,38 @@ public built packages without source aliases or product modules. Validate its
 dependency assertions with deliberate forbidden-import fixtures. Real compile,
 stdin, cancel/dispose and affected canvas/IDE controls supplement unit tests.
 
+EMC02-C3 registers a distinct same-context native proof. Validate its private
+types and independent mutated-observation negatives before implementing the
+minimum fixture/harness. Its command is required, never an opt-in smoke:
+
+```bash
+pnpm --filter @gameguild/emception-browser exec tsc --ignoreConfig --strict --noEmit --skipLibCheck --target es2022 --module esnext --moduleResolution bundler runtime-tests/lifecycle-contracts.ts
+pnpm --filter @gameguild/emception-browser exec tsc --ignoreConfig --strict --allowJs --checkJs --allowImportingTsExtensions --noEmit --skipLibCheck --types node --target es2022 --module nodenext --moduleResolution nodenext runtime-tests/lifecycle-oracle.mjs
+node --test --test-concurrency=1 tools/emception/packages/browser/tests/lifecycle-proof.test.mjs
+pnpm --filter @gameguild/emception-browser exec tsc --ignoreConfig --strict --noEmit --skipLibCheck --target es2022 --module esnext --moduleResolution bundler runtime-tests/lifecycle-entry.ts
+pnpm --filter @gameguild/emception-browser test:lifecycle:browser
+```
+
+The real proof requires all ten C3 IDs in the lifecycle contract, one actual
+warm-up plus five full native build cycles on the identical worker, bounded
+dispose/restart/replacement/unmount, exact technical outcomes and measured
+resource plateau. Preserve all raw samples and source/build/harness/manifest
+hashes, page errors and cleanup results. Existing preparation/program/cleanup
+budgets stay 120 seconds/five seconds/five seconds. Reuse the original 128 MiB
+RSS and 8 MiB page-heap bounds without conflating page GC with worker GC.
+Run fresh public builds first and complete SDK/consumer and unchanged native/
+backend/local regressions after any actual production repair. C1 is not waived.
+The 39 private oracle controls include an independent unbooted-host negative:
+an active worker, compiler/CDN fetch, absent setup stage or missing metric must
+reject the baseline. Preserve bare-page, initialized-automation and imported-
+module snapshots before SDK creation. The final listener oracle compares
+unfiltered counters to that initialized host, not to a page without its own
+observers. Keep all failed baseline reports and CDP ownership diagnostics.
+
+```bash
+pnpm exec eslint --no-inline-config --max-warnings=0 tools/emception/packages/browser/runtime-tests/lifecycle-contracts.ts tools/emception/packages/browser/runtime-tests/lifecycle-oracle.mjs tools/emception/packages/browser/runtime-tests/lifecycle-entry.ts tools/emception/packages/browser/runtime-tests/lifecycle.test.mjs tools/emception/packages/browser/tests/lifecycle-proof.test.mjs
+```
+
 A source repair requiring generated artifacts follows Emception's canonical
 build/provenance workflow. Local SDK outputs are not a standalone IDE release;
 do not publish artifacts or overwrite retained bundles just to satisfy a test.
