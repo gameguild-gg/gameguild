@@ -69,6 +69,15 @@ unresolved C/C++ calls, constructor trap/exit, abort, explicit unavailable
 timezone initialization and compile/link failures. No toolchain release or
 application service is started by that local test.
 
+Interactive input pumping belongs to its pending `run` request. Completion,
+failure or termination closes that request's shared channel and cancels its
+SDK reader wait before returning. A late caller callback cannot feed a
+completed run or release a newer terminal owner. Caller-created promises are
+not force-resolved; terminal-owned readers settle through the existing exit
+hook. Seven additional public-browser controls cover return before EOF,
+repeated/nonzero execution, SDK error/recovery, shell return and disposal.
+This does not certify every IDE-specific terminal queue or graphical cleanup.
+
 ## Canvas API
 
 The public `canvas` surface keeps generated glue and raw WebAssembly concerns

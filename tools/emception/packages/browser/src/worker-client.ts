@@ -32,18 +32,25 @@ export interface WorkerBootOptions {
     toolVersions?: { pythonMajorMinor?: string; pythonMajorMinorCompact?: string };
 }
 
+interface StdinChannel {
+    control: Int32Array;
+    data: Uint8Array;
+}
+
 export class WorkerClient {
     private readonly orch: WorkerOrchestrator;
     private readonly io: WorkerBootOptions['io'];
 
     /** Shared-memory stdin channel used by shell-launched foreground WASI runs. */
-    private shellStdinChannel: { control: Int32Array; data: Uint8Array } | null = null;
+    private shellStdinChannel: StdinChannel | null = null;
+    private inputOwner: StdinChannel | null = null;
+    private readonly inputRuns = new Set<AbortController>();
 
     /**
      * All currently-active SAB stdin channels (both per-run and shell),
      * tracked so terminate() can close them all.
      */
-    private readonly activeStdinChannels = new Set<{ control: Int32Array; data: Uint8Array }>();
+    private readonly activeStdinChannels = new Set<StdinChannel>();
 
     constructor(worker: Worker, io: WorkerBootOptions['io']) {
         this.io = io;
@@ -94,6 +101,8 @@ export class WorkerClient {
         }
         let rejectInput: (error: unknown) => void = () => {};
         const inputFailure = new Promise<never>((_resolve, reject) => { rejectInput = reject; });
+        const inputLifetime = new AbortController();
+        if (options.stdin) this.inputRuns.add(inputLifetime);
         const execution = this.orch.run(tool, argv, {
             env: options.env,
             cwd: options.cwd,
@@ -104,11 +113,16 @@ export class WorkerClient {
             stdinBytes: options.stdinBytes,
             stdinMode: options.stdinMode,
             onStdinRequest: options.stdin ? (ctrl, data) => {
-                void this.feedStdin(ctrl, data, options.stdin!).catch(rejectInput);
+                void this.feedStdin(ctrl, data, options.stdin!, inputLifetime.signal).catch(rejectInput);
             } : undefined,
             hints: options.hints,
         });
-        return await Promise.race([execution, inputFailure]);
+        try {
+            return await Promise.race([execution, inputFailure]);
+        } finally {
+            inputLifetime.abort();
+            this.inputRuns.delete(inputLifetime);
+        }
     }
 
     async getFile(path: string): Promise<Uint8Array | null> {
@@ -137,6 +151,10 @@ export class WorkerClient {
     /* ---------------------------------------------------------------- */
 
     terminate(): void {
+        if (this.orch.isDisposed) return;
+        const hadInputOwner = this.inputOwner !== null;
+        for (const lifetime of this.inputRuns) lifetime.abort();
+        this.inputRuns.clear();
         // Close all active SAB channels so pending feed loops exit immediately.
         for (const ch of this.activeStdinChannels) {
             this.closeSharedChannel(ch);
@@ -145,8 +163,10 @@ export class WorkerClient {
         this.shellStdinChannel = null;
 
         // Restore normal input mode.
-        this.io.setStdinEcho?.(false);
-        this.io.exitExclusiveStdin?.();
+        if (!hadInputOwner) {
+            this.io.setStdinEcho?.(false);
+            this.io.exitExclusiveStdin?.();
+        }
 
         // Dispose the orchestrator (terminates the worker transport).
         this.orch.dispose();
@@ -160,12 +180,29 @@ export class WorkerClient {
      * Feed stdin bytes to the Worker for a specific run.
      * Called from the per-run onStdinRequest callback.
      */
-    private async feedStdin(controlBuffer: SharedArrayBuffer, dataBuffer: SharedArrayBuffer, stdinFn: () => number | null | Promise<number>): Promise<void> {
+    private async feedStdin(controlBuffer: SharedArrayBuffer, dataBuffer: SharedArrayBuffer, stdinFn: () => number | null | Promise<number>, signal: AbortSignal): Promise<void> {
         const channel = {
             control: new Int32Array(controlBuffer),
             data: new Uint8Array(dataBuffer),
         };
+        let cancelRead: (byte: null) => void = () => {};
+        let released = false;
+        const release = () => {
+            if (released) return;
+            released = true;
+            this.closeSharedChannel(channel);
+            this.activeStdinChannels.delete(channel);
+            if (this.inputOwner === channel) {
+                this.inputOwner = null;
+                this.io.setStdinEcho?.(false);
+                this.io.exitExclusiveStdin?.();
+            }
+        };
+        const cancel = () => { cancelRead(null); release(); };
+        if (signal.aborted) { cancel(); return; }
+        signal.addEventListener('abort', cancel, { once: true });
         this.activeStdinChannels.add(channel);
+        this.inputOwner = channel;
 
         // Enable exclusive stdin so the shell doesn't steal input.
         this.io.enterExclusiveStdin?.();
@@ -174,9 +211,15 @@ export class WorkerClient {
         try {
             while (this.activeStdinChannels.has(channel)) {
                 const byteOrPromise = stdinFn();
+                if (!this.activeStdinChannels.has(channel)) break;
                 let byte: number | null;
                 if (byteOrPromise !== null && typeof byteOrPromise === 'object' && 'then' in byteOrPromise) {
-                    byte = await byteOrPromise;
+                    const cancelled = new Promise<null>(resolve => { cancelRead = resolve; });
+                    try {
+                        byte = await Promise.race([byteOrPromise, cancelled]);
+                    } finally {
+                        cancelRead = () => {};
+                    }
                 } else {
                     byte = byteOrPromise as number | null;
                 }
@@ -190,10 +233,8 @@ export class WorkerClient {
             }
 
         } finally {
-            this.io.setStdinEcho?.(false);
-            this.io.exitExclusiveStdin?.();
-            this.closeSharedChannel(channel);
-            this.activeStdinChannels.delete(channel);
+            signal.removeEventListener('abort', cancel);
+            release();
         }
     }
 
@@ -279,7 +320,7 @@ export class WorkerClient {
         feed();
     }
 
-    private async writeByteToSharedChannel(channel: { control: Int32Array; data: Uint8Array }, byte: number): Promise<boolean> {
+    private async writeByteToSharedChannel(channel: StdinChannel, byte: number): Promise<boolean> {
         const readIndex = 0;
         const writeIndex = 1;
         const closedIndex = 2;
@@ -305,7 +346,7 @@ export class WorkerClient {
         }
     }
 
-    private closeSharedChannel(channel: { control: Int32Array; data: Uint8Array }): void {
+    private closeSharedChannel(channel: StdinChannel): void {
         const closedIndex = 2;
         const writeIndex = 1;
         Atomics.store(channel.control, closedIndex, 1);

@@ -14,7 +14,7 @@ await mkdir(evidenceRoot, { recursive: true });
 const evidence = await mkdtemp(resolve(evidenceRoot, 'browser-'));
 const output = resolve(evidence, 'runtime');
 const digest = async file => createHash('sha256').update(await readFile(file)).digest('hex');
-const report = { candidateOnly: true, passed: false, observations: [], executionObservations: [],
+const report = { candidateOnly: true, passed: false, observations: [], executionObservations: [], lifecycleObservations: [],
   manifestHash: await digest(resolve(assets, 'manifest.json')),
   sdkHashes: Object.fromEntries(await Promise.all(['createEmception.js', 'worker-client.js', 'worker-entry.js']
     .map(async file => [file, await digest(resolve(root, 'dist', file))]))), errors: [] };
@@ -182,6 +182,20 @@ test('EMC-STDIN-BROWSER: actual public SDK preserves batch input and interactive
             await persist();
           }
         }
+        if (isolated) {
+          const compiled = await page.evaluate(async () => {
+            const { ToolchainPreset } = await import('/runtime/stdin.js');
+            await window.em.workspace.writeFile('/home/user/lifetime.c',
+              '#include <stdio.h>\nvoid tzset(void); int main(){int c=getchar();if(c==69)tzset();printf("byte=%d\\n",c);return c==78?7:0;}');
+            const result = await window.em.compileAndRun(undefined, { stdin: 'A', build: {
+              toolchain: ToolchainPreset.C, sources: ['/home/user/lifetime.c'], output: '/home/user/lifetime.wasm',
+            } });
+            window.lifetimeWasm = await window.em.workspace.readFile('/home/user/lifetime.wasm');
+            return result;
+          });
+          assert.equal(compiled.stdout, 'byte=65\n');
+          assert.equal(compiled.exitCode, 0);
+        }
         const startInteractive = () => page.evaluate(() => {
           window.inputRequested = false;
           window.pending = window.em.run('wasi-run', ['/home/user/echo.wasm'], { stdin: () => {
@@ -221,6 +235,7 @@ test('EMC-STDIN-BROWSER: actual public SDK preserves batch input and interactive
             window.terminal.open(container);
             window.ttyRuntime = await bootInWorker('/cdn/manifest.json', window.terminal);
             await window.ttyRuntime.client.writeFile('/home/user/echo.wasm', window.echoWasm);
+            await window.ttyRuntime.client.writeFile('/home/user/lifetime.wasm', window.lifetimeWasm);
             let reads = 0;
             window.ttyPending = window.ttyRuntime.client.run('wasi-run', ['wasi-run', '/home/user/echo.wasm'], {
               stdin: () => reads++ < 2 ? window.ttyRuntime.tty.readByteExclusive() : null,
@@ -234,6 +249,56 @@ test('EMC-STDIN-BROWSER: actual public SDK preserves batch input and interactive
             assert.equal(result.exitCode, 0);
             assert.equal(await page.evaluate(() => window.ttyRuntime.tty.isExclusiveStdin), false);
             report.observations.push({ id: 'EMC-STDIN-IDE-TERMINAL', isolated, passed: true });
+            const lifetimeCases = [
+              { id: 'EMC-LIFE-INPUT-RETURN', byte: 65, exitCode: 0 },
+              { id: 'EMC-LIFE-INPUT-REPEAT', byte: 66, exitCode: 0 },
+              { id: 'EMC-LIFE-INPUT-NONZERO', byte: 78, exitCode: 7 },
+              { id: 'EMC-LIFE-INPUT-ERROR', byte: 69, error: 'Timezone initialization is unavailable' },
+              { id: 'EMC-LIFE-INPUT-RECOVERY', byte: 67, exitCode: 0 },
+            ];
+            const startLifetimeRun = () => page.evaluate(() => {
+              window.lifetimeReads = 0;
+              window.ttyPending = window.ttyRuntime.client.run('wasi-run', ['wasi-run', '/home/user/lifetime.wasm'], {
+                stdin: () => { window.lifetimeReads++; return window.ttyRuntime.tty.readByteExclusive(); },
+              }).then(result => ({ result }), error => ({ error: { name: error.name, message: error.message } }));
+            });
+            for (const fixture of lifetimeCases) {
+              await startLifetimeRun();
+              await page.waitForFunction(() => window.ttyRuntime.tty.isExclusiveStdin && window.lifetimeReads > 0);
+              await page.evaluate(byte => window.terminal.input(String.fromCharCode(byte), true), fixture.byte);
+              const observed = await page.evaluate(async () => ({ ...await window.ttyPending,
+                reads: window.lifetimeReads, exclusive: window.ttyRuntime.tty.isExclusiveStdin }));
+              report.lastLifecycleObservation = { id: fixture.id, ...observed };
+              await persist();
+              assert.ok(observed.reads >= 2, 'Native program did not finish with a prefetched reader pending');
+              assert.equal(observed.exclusive, false, fixture.id);
+              if (fixture.error) {
+                assert.equal(observed.result, undefined);
+                assert.equal(observed.error?.name, 'EmceptionError');
+                assert.ok(observed.error.message.includes(fixture.error));
+              } else {
+                assert.equal(observed.error, undefined, fixture.id);
+                assert.equal(observed.result.exitCode, fixture.exitCode, fixture.id);
+                assert.equal(observed.result.stdout, `byte=${fixture.byte}\n`, fixture.id);
+                assert.equal(observed.result.stderr, '', fixture.id);
+              }
+              report.lifecycleObservations.push({ id: fixture.id, passed: true, ...observed });
+            }
+            await page.evaluate(() => window.terminal.input('echo EMC_INPUT_HANDOFF\r', true));
+            await page.waitForFunction(() => {
+              const buffer = window.terminal.buffer.active;
+              return Array.from({ length: buffer.length }, (_, i) => buffer.getLine(i)?.translateToString(true))
+                .some(line => line === 'EMC_INPUT_HANDOFF');
+            });
+            report.lifecycleObservations.push({ id: 'EMC-LIFE-INPUT-SHELL-RETURN', passed: true });
+            await startLifetimeRun();
+            await page.waitForFunction(() => window.ttyRuntime.tty.isExclusiveStdin && window.lifetimeReads > 0);
+            await page.evaluate(() => window.ttyRuntime.client.terminate());
+            const stopped = await page.evaluate(() => window.ttyPending);
+            assert.ok(stopped.error, 'Disposed native run fabricated a result');
+            assert.equal(stopped.result, undefined);
+            assert.equal(await page.evaluate(() => window.ttyRuntime.tty.isExclusiveStdin), false);
+            report.lifecycleObservations.push({ id: 'EMC-LIFE-INPUT-TERMINATE', passed: true });
           } finally {
             await page.evaluate(() => { window.ttyRuntime.client.terminate(); window.terminal.dispose(); });
           }
@@ -247,6 +312,7 @@ test('EMC-STDIN-BROWSER: actual public SDK preserves batch input and interactive
     }
     assert.equal(report.observations.length, 20, 'All original input controls must execute');
     assert.equal(report.executionObservations.length, 9, 'All native execution controls must execute');
+    assert.equal(report.lifecycleObservations.length, 7, 'All input-lifetime controls must execute');
     assert.deepEqual(report.errors, []);
     report.passed = true;
   } catch (error) {
