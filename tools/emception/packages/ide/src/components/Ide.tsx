@@ -1,5 +1,5 @@
 import type { BrowserEmceptionAPI, BrowserStdin, CanvasToolchain, NativePreset } from '@gameguild/emception-browser';
-import { TOOLCHAIN_PRESETS as EMCEPTION_PRESETS, createEmception } from '@gameguild/emception-browser';
+import { TOOLCHAIN_PRESETS as EMCEPTION_PRESETS, DEFAULT_MANIFEST_URL, TTYBridge, bootInWorker, wrapWorkerClient } from '@gameguild/emception-browser';
 import type { OnMount } from '@monaco-editor/react';
 import { Terminal } from '@xterm/xterm';
 import { ToolchainPreset } from 'emception';
@@ -12,7 +12,6 @@ import type { DockGroup, IdeController, IdeExtension, IdeProps, OpenTab, Termina
 import { activateIdeExtensions, validateIdeExtensions } from './ide-extensions.js';
 import {
   DEFAULT_IMAGE,
-  mergeRestoredWorkspaceFiles,
   parseWorkspaceBundle,
   resolveArgs,
   resolveWorkspaceStorageKey,
@@ -23,15 +22,10 @@ import {
 import { buildFileTree, inferLanguage, isSourceFile, isTextFile, resolveWsPath } from './ide-utils.js';
 import TerminalPanel from './TerminalPanel.js';
 import { DEFAULT_PRESET, PRESETS, PRESET_IDS } from './workspace-presets.js';
+import { createIdeTerminal, type IdeTerminal } from './ide-terminal.js';
+import { restoreIdeWorkspace } from './ide-workspace-state.js';
 
-interface IdeTerminal {
-  clear(): void;
-  dispose(): void;
-  readByteExclusive(): number | Promise<number>;
-  write(text: string): void;
-  writeError(text: string): void;
-  writeLine(text: string): void;
-}
+const mirroredTerminals = new WeakSet<Terminal>();
 
 interface IdeRunOptions {
   cwd?: string;
@@ -40,30 +34,6 @@ interface IdeRunOptions {
   stdin?: BrowserStdin;
   onStdout?: (text: string) => void;
   onStderr?: (text: string) => void;
-}
-
-function createIdeTerminal(terminal: Terminal, onClear: () => void): IdeTerminal {
-  const bytes: number[] = [];
-  const waiters: Array<(byte: number) => void> = [];
-  const subscription = terminal.onData((data) => {
-    for (let index = 0; index < data.length; index += 1) {
-      const byte = data.charCodeAt(index);
-      const waiter = waiters.shift();
-      if (waiter) waiter(byte);
-      else bytes.push(byte);
-    }
-  });
-  return {
-    clear: () => {
-      terminal.clear();
-      onClear();
-    },
-    dispose: () => subscription.dispose(),
-    readByteExclusive: () => bytes.shift() ?? new Promise<number>((resolve) => waiters.push(resolve)),
-    write: (text) => terminal.write(text),
-    writeError: (text) => terminal.writeln(`\x1b[31m${text}\x1b[0m`),
-    writeLine: (text) => terminal.writeln(text),
-  };
 }
 
 async function runTool(api: BrowserEmceptionAPI, tool: string, argv: string[], options: IdeRunOptions = {}) {
@@ -93,54 +63,6 @@ function resolveCanvasToolchain(toolchain: WorkspaceConfig['compile']['toolchain
   }
 }
 
-/** Creates a line-buffered stdin reader from the tty. Shared by WASI, CMake, and Python paths. */
-function makeLineBufferedStdin(tty: { readByteExclusive: () => number | Promise<number> | null }): () => Promise<number> {
-  const lineQueue: number[] = [];
-  let lineBuf = '';
-  let lineCursor = 0;
-  return async (): Promise<number> => {
-    if (lineQueue.length > 0) return lineQueue.shift()!;
-    while (true) {
-      const raw = tty.readByteExclusive();
-      if (raw === null) {
-        await new Promise<void>((resolve) => setTimeout(resolve, 8));
-        continue;
-      }
-      const byte: number = typeof (raw as Promise<number>).then === 'function' ? await (raw as Promise<number>) : (raw as number);
-      if (byte === -1 || byte === 0) {
-        await new Promise<void>((resolve) => setTimeout(resolve, 8));
-        continue;
-      }
-      if (byte === 127 || byte === 8) {
-        if (lineCursor > 0) {
-          lineBuf = lineBuf.slice(0, lineCursor - 1) + lineBuf.slice(lineCursor);
-          lineCursor--;
-        }
-        continue;
-      }
-      if (byte === 13 || byte === 10) {
-        // Ignore empty/whitespace-only CR/LF lines to avoid delivering stale
-        // terminal newlines as immediate blank stdin records.
-        if (lineBuf.trim().length === 0) {
-          lineBuf = '';
-          lineCursor = 0;
-          continue;
-        }
-        for (let i = 0; i < lineBuf.length; i++) lineQueue.push(lineBuf.charCodeAt(i));
-        lineQueue.push(10);
-        lineBuf = '';
-        lineCursor = 0;
-        return lineQueue.shift()!;
-      }
-      if (byte >= 32) {
-        const ch = String.fromCharCode(byte);
-        lineBuf = lineBuf.slice(0, lineCursor) + ch + lineBuf.slice(lineCursor);
-        lineCursor++;
-      }
-    }
-  };
-}
-
 export type { IdeProps };
 
 export default function Ide({
@@ -155,26 +77,20 @@ export default function Ide({
   workspaceName,
   workspaceStorageKey,
   enableFileExplorer = true,
-  enableTabs = true,
   enableTerminal = true,
   enableCanvas = true,
-  enableDocking = true,
   enableWorkspace = true,
   allowFileCreation = true,
   fullscreen = false,
-  onFullscreenChange,
   showHiddenFiles = false,
   showSolutionFiles = false,
-  onStdout,
-  onStderr,
-  stdin: stdinProp,
   readOnly = false,
-  theme = 'vs-dark',
 }: IdeProps) {
   const activeExtensions = useMemo(() => validateIdeExtensions(extensions), [extensions]);
   const storageKey = resolveWorkspaceStorageKey(workspaceName, workspaceStorageKey);
   const editorRef = useRef<Parameters<OnMount>[0] | null>(null);
   const monacoRef = useRef<Parameters<OnMount>[1] | null>(null);
+  const [mountedMonaco, setMountedMonaco] = useState<Parameters<OnMount>[1] | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   /** Hidden holder div that keeps the <canvas> alive across dock group moves */
   const canvasHolderRef = useRef<HTMLDivElement | null>(null);
@@ -190,15 +106,20 @@ export default function Ide({
   const [activePresetId, setActivePresetId] = useState<string>(workspaceConfig?.id ?? DEFAULT_PRESET.id);
   const [fetchedConfig, setFetchedConfig] = useState<WorkspaceConfig | null>(null);
   const resolvedConfig = workspaceConfig ?? fetchedConfig ?? PRESETS[activePresetId] ?? DEFAULT_PRESET;
-  const initialState = workspaceConfigToState(resolvedConfig);
+  const [initialState] = useState(() => {
+    const descriptor = workspaceConfigToState(resolvedConfig);
+    try {
+      const stored = enableWorkspace && typeof window !== 'undefined' ? window.localStorage.getItem(storageKey) : null;
+      return restoreIdeWorkspace(descriptor, stored);
+    } catch { return restoreIdeWorkspace(descriptor, null); }
+  });
 
   const [files, setFiles] = useState<Record<string, WorkspaceFile>>(initialState.files);
-  const [selectedPath, setSelectedPath] = useState(initialState.activeTabId.startsWith('tab:') ? initialState.activeTabId.slice(4) : '');
+  const [selectedPath, setSelectedPath] = useState(initialState.selectedPath);
   const [expandedDirs, setExpandedDirs] = useState<Set<string>>(initialState.expandedDirs);
   const [openTabs, setOpenTabs] = useState<OpenTab[]>(initialState.openTabs);
   const [activeTabId, setActiveTabId] = useState(initialState.activeTabId);
   const [canvasIsRunning, setCanvasIsRunning] = useState(false);
-  const [workspaceRestored, setWorkspaceRestored] = useState(false);
 
   const [terminalTabs, setTerminalTabs] = useState<TerminalTab[]>([{ id: 'terminal-1', title: 'bash' }]);
   const [activeTerminalId, setActiveTerminalId] = useState('terminal-1');
@@ -212,9 +133,12 @@ export default function Ide({
   const stoppedRef = useRef(false);
   /** Tracks latest files for use in callbacks that can't close over state */
   const filesRef = useRef(files);
-  filesRef.current = files;
-  // Expose filesRef for e2e tests so Playwright can verify file content was updated
-  (window as unknown as Record<string, unknown>).__emception_filesRef__ = filesRef;
+  useLayoutEffect(() => { filesRef.current = files; }, [files]);
+  useEffect(() => {
+    const target = window as Window & { __emception_filesRef__?: typeof filesRef };
+    target.__emception_filesRef__ = filesRef;
+    return () => { if (target.__emception_filesRef__ === filesRef) delete target.__emception_filesRef__; };
+  }, []);
 
   // Visibility filter: honour showHiddenFiles and showSolutionFiles props.
   const visiblePaths = Object.keys(files).filter((path) => {
@@ -233,33 +157,7 @@ export default function Ide({
 
   useEffect(() => {
     try {
-      const raw = enableWorkspace ? window.localStorage.getItem(storageKey) : null;
-      if (!raw) return;
-      const parsed = JSON.parse(raw) as {
-        files?: Record<string, WorkspaceFile>;
-        selectedPath?: string;
-        expandedDirs?: string[];
-        openTabs?: OpenTab[];
-        activeTabId?: string;
-      };
-      if (parsed.files && Object.keys(parsed.files).length > 0) {
-        const nextFiles = mergeRestoredWorkspaceFiles(initialState.files, parsed.files);
-        setFiles(nextFiles);
-      }
-      if (parsed.selectedPath) setSelectedPath(parsed.selectedPath);
-      if (parsed.expandedDirs) setExpandedDirs(new Set(parsed.expandedDirs));
-      if (parsed.openTabs && parsed.openTabs.length > 0) setOpenTabs(parsed.openTabs);
-      if (parsed.activeTabId) setActiveTabId(parsed.activeTabId);
-    } catch {
-      /* ignore storage read errors */
-    } finally {
-      setWorkspaceRestored(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    try {
-      if (!shouldPersistWorkspace(enableWorkspace, workspaceRestored)) return;
+      if (!shouldPersistWorkspace(enableWorkspace, true)) return;
       // Persist workspace files
       const filesToSave = workspaceFilesForStorage(files);
       window.localStorage.setItem(
@@ -275,7 +173,7 @@ export default function Ide({
     } catch {
       /* ignore storage write errors */
     }
-  }, [files, selectedPath, expandedDirs, openTabs, activeTabId, enableWorkspace, workspaceRestored, storageKey]);
+  }, [files, selectedPath, expandedDirs, openTabs, activeTabId, enableWorkspace, storageKey]);
 
   // ── Fetch workspace from URL ──────────────────────────────────
   useEffect(() => {
@@ -473,38 +371,50 @@ export default function Ide({
       if (!xterm) return;
       setIsReady(false);
       setStatus('Booting toolchain...');
+      let result: BrowserEmceptionAPI | undefined;
+      let input: TTYBridge | undefined;
+      const ownsApi = !injectedApi;
       try {
         // Mirror ALL xterm output to a hidden DOM element for Playwright E2E tests.
-        // Must be patched BEFORE createEmception so the MiniShell banner (sent by the
+        // Must be patched BEFORE boot so the MiniShell banner (sent by the
         // Worker before the 'booted' reply) is also captured in the log.
-        // eslint-disable-next-line no-control-regex
-        const stripAnsi = (s: string) => s.replace(/\u001b\[[\d;]*m/g, '');
+        const escape = String.fromCharCode(27);
+        const stripAnsi = (s: string) => s.split(escape).map((part, index) => {
+          if (index === 0) return part;
+          return /^\[[\d;]*m/.test(part) ? part.replace(/^\[[\d;]*m/, '') : escape + part;
+        }).join('');
         const log = terminalLogRef;
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const xtermAny = xterm as any;
-        if (!xtermAny.__emceptionLogPatched) {
-          const origXtermWriteln = xtermAny.writeln.bind(xterm);
-          xtermAny.writeln = (data: string | Uint8Array, callback?: () => void) => {
+        if (!mirroredTerminals.has(xterm)) {
+          const origXtermWriteln = xterm.writeln.bind(xterm);
+          xterm.writeln = (data: string | Uint8Array, callback?: () => void) => {
             origXtermWriteln(data, callback);
             if (log.current && typeof data === 'string') log.current.textContent += stripAnsi(data) + '\n';
           };
-          const origXtermWrite = xtermAny.write.bind(xterm);
-          xtermAny.write = (data: string | Uint8Array, callback?: () => void) => {
+          const origXtermWrite = xterm.write.bind(xterm);
+          xterm.write = (data: string | Uint8Array, callback?: () => void) => {
             origXtermWrite(data, callback);
             if (log.current && typeof data === 'string') log.current.textContent += stripAnsi(data);
           };
-          xtermAny.__emceptionLogPatched = true;
+          mirroredTerminals.add(xterm);
         }
 
-        const result = injectedApi ?? await createEmception({ manifestUrl, container: xterm, tty: 'xterm' });
-        const ownsApi = !injectedApi;
+        if (injectedApi) {
+          result = injectedApi;
+          input = new TTYBridge(xterm);
+        } else {
+          const booted = await bootInWorker(manifestUrl ?? DEFAULT_MANIFEST_URL, xterm);
+          result = wrapWorkerClient(booted.client);
+          input = booted.tty;
+        }
         if (!isMounted()) {
           if (ownsApi) result.dispose();
+          input.dispose();
           return;
         }
+        terminalIORef.current?.bindInput(input);
         apiRef.current = result;
         ownsApiRef.current = ownsApi;
-        (window as unknown as Record<string, unknown>).__emception_api__ = result;
+        (window as Window & { __emception_api__?: BrowserEmceptionAPI }).__emception_api__ = result;
         // Sync current workspace files into VFS so /home/user is populated on boot
         await syncFilesToVfs(filesRef.current);
         if (!isMounted()) {
@@ -517,6 +427,14 @@ export default function Ide({
         xterm.writeln('\x1b[32mSystem Ready.\x1b[0m');
         xterm.writeln('Click \x1b[1m▶\x1b[0m to compile & run.');
       } catch (err) {
+        if (ownsApi) result?.dispose();
+        input?.dispose();
+        if (apiRef.current === result) {
+          apiRef.current = null;
+          ownsApiRef.current = false;
+        }
+        const target = window as Window & { __emception_api__?: BrowserEmceptionAPI };
+        if (target.__emception_api__ === result) delete target.__emception_api__;
         if (!isMounted()) return;
         setStatus(`Error: ${err instanceof Error ? err.message : String(err)}`);
         xterm.writeln(`\x1b[31mBoot failed: ${err}\x1b[0m`);
@@ -531,8 +449,11 @@ export default function Ide({
     doBootstrap(() => mounted);
     return () => {
       mounted = false;
+      const target = window as Window & { __emception_api__?: BrowserEmceptionAPI };
+      if (target.__emception_api__ === apiRef.current) delete target.__emception_api__;
       apiRef.current?.canvas.stop();
       if (ownsApiRef.current) apiRef.current?.dispose();
+      terminalIORef.current?.dispose();
       apiRef.current = null;
       setPublishedController(null);
       ownsApiRef.current = false;
@@ -543,6 +464,9 @@ export default function Ide({
     return () => {
       terminalIORef.current?.dispose();
       terminalIORef.current = null;
+      const target = window as Window & { __xterm__?: Terminal };
+      if (target.__xterm__ === xtermRef.current) delete target.__xterm__;
+      xtermRef.current = null;
     };
   }, []);
 
@@ -767,10 +691,16 @@ export default function Ide({
   const handleEditorDidMount: OnMount = (editor, monaco) => {
     editorRef.current = editor;
     monacoRef.current = monaco;
-    // Expose for e2e tests (e.g. Playwright can read file content via window.monaco)
-    (window as unknown as Record<string, unknown>).monaco = monaco;
+    setMountedMonaco(monaco);
     syncMonacoModels();
   };
+
+  useEffect(() => {
+    if (!mountedMonaco) return;
+    const target = window as Window & { monaco?: typeof mountedMonaco };
+    target.monaco = mountedMonaco;
+    return () => { if (target.monaco === mountedMonaco) delete target.monaco; };
+  }, [mountedMonaco]);
 
   const handleEditorChange = useCallback((path: string, value: string) => {
     if (readOnly || filesRef.current[path]?.readonly) return;
@@ -826,8 +756,11 @@ export default function Ide({
     syncMonacoModels();
   }, [files, syncMonacoModels]);
 
-  // Expose for e2e tests so Playwright can update file content directly in React state
-  (window as unknown as Record<string, unknown>).__setFileContent = handleEditorChange;
+  useEffect(() => {
+    const target = window as Window & { __setFileContent?: typeof handleEditorChange };
+    target.__setFileContent = handleEditorChange;
+    return () => { if (target.__setFileContent === handleEditorChange) delete target.__setFileContent; };
+  }, [handleEditorChange]);
 
   const teardownSdlRuntime = useCallback(() => {
     const canvas = canvasRef.current;
@@ -898,8 +831,7 @@ export default function Ide({
         setStatus('Running Python...');
         tty.writeLine(`\x1b[36mRunning ${pyFile}...\x1b[0m`);
         setExecutionPhase('running');
-        const lineBufferedStdin = makeLineBufferedStdin(tty);
-        await runTool(api, args[0], args, {
+        await tty.withInput(lineBufferedStdin => runTool(api, args[0], args, {
           cwd: resolvedConfig.compile.cwd ?? `/home/user/${resolvedConfig.id}`,
           onStdout: (t: string) => {
             tty.write(t.replace(/\n/g, '\r\n'));
@@ -908,7 +840,7 @@ export default function Ide({
             tty.write(`\x1b[31m${t.replace(/\n/g, '\r\n')}\x1b[0m`);
           },
           stdin: lineBufferedStdin,
-        });
+        }));
         setExecutionPhase('idle');
         setStatus(`Done (${((performance.now() - tTotal) / 1000).toFixed(1)}s)`);
         return;
@@ -963,8 +895,7 @@ export default function Ide({
         tty.writeLine('Running...');
         const runArgs = resolvedConfig.run.args ?? ['wasi-run', resolvedConfig.compile.output];
         setExecutionPhase('running');
-        const lineBufferedStdin = makeLineBufferedStdin(tty);
-        await runTool(api, runArgs[0], runArgs, {
+        await tty.withInput(lineBufferedStdin => runTool(api, runArgs[0], runArgs, {
           cwd: resolvedConfig.compile.cwd ?? `/home/user/${resolvedConfig.id}`,
           onStdout: (t: string) => {
             tty.write(t.replace(/\n/g, '\r\n'));
@@ -973,7 +904,7 @@ export default function Ide({
             tty.write(`\x1b[31m${t.replace(/\n/g, '\r\n')}\x1b[0m`);
           },
           stdin: lineBufferedStdin,
-        });
+        }));
         setExecutionPhase('idle');
         setStatus(`Done (${((performance.now() - tTotal) / 1000).toFixed(1)}s)`);
         return;
@@ -1140,10 +1071,9 @@ export default function Ide({
 
         // Go directly to run phase
         tty.writeLine('Running...');
-        const lineBufferedStdin = makeLineBufferedStdin(tty);
         const runArgs = resolvedConfig.run.args ?? ['wasi-run', wasmPath];
         setExecutionPhase('running');
-        await runTool(api, runArgs[0], runArgs, {
+        await tty.withInput(lineBufferedStdin => runTool(api, runArgs[0], runArgs, {
           cwd: resolvedConfig.compile.cwd ?? `/home/user/${resolvedConfig.id}`,
           onStdout: (t: string) => {
             tty.write(t.replace(/\n/g, '\r\n'));
@@ -1152,7 +1082,7 @@ export default function Ide({
             tty.write(`\x1b[31m${t.replace(/\n/g, '\r\n')}\x1b[0m`);
           },
           stdin: lineBufferedStdin,
-        });
+        }));
         setExecutionPhase('idle');
         setStatus(`Done (${((performance.now() - tTotal) / 1000).toFixed(1)}s)`);
         return;
@@ -1281,10 +1211,9 @@ export default function Ide({
       }
       console.log(`${P} Compilation output: main.wasm=${wasmBytes?.length ?? 0}`);
       tty.writeLine('Running...');
-      const lineBufferedStdin = makeLineBufferedStdin(tty);
       const runArgs = resolvedConfig.run.args ?? ['wasi-run', resolvedConfig.compile.output || '/home/user/main.wasm'];
       setExecutionPhase('running');
-      await runTool(api, runArgs[0], runArgs, {
+      await tty.withInput(lineBufferedStdin => runTool(api, runArgs[0], runArgs, {
         cwd: resolvedConfig.compile.cwd ?? `/home/user/${resolvedConfig.id}`,
         onStdout: (t: string) => {
           tty.write(t.replace(/\n/g, '\r\n'));
@@ -1293,7 +1222,7 @@ export default function Ide({
           tty.write(`\x1b[31m${t.replace(/\n/g, '\r\n')}\x1b[0m`);
         },
         stdin: lineBufferedStdin,
-      });
+      }));
       setExecutionPhase('idle');
       setStatus(`Done (${((performance.now() - tTotal) / 1000).toFixed(1)}s)`);
     } catch (e) {
@@ -1355,8 +1284,7 @@ export default function Ide({
       // Run tests
       setStatus('Running tests...');
       setExecutionPhase('running');
-      const lineBufferedStdin = makeLineBufferedStdin(tty);
-      const runResult = await runTool(api, testConfig.runArgs[0], testConfig.runArgs, {
+      const runResult = await tty.withInput(lineBufferedStdin => runTool(api, testConfig.runArgs[0], testConfig.runArgs, {
         cwd: resolvedConfig.compile.cwd ?? `/home/user/${resolvedConfig.id}`,
         onStdout: (t: string) => {
           tty.write(t.replace(/\n/g, '\r\n'));
@@ -1365,7 +1293,7 @@ export default function Ide({
           tty.write(`\x1b[31m${t.replace(/\n/g, '\r\n')}\x1b[0m`);
         },
         stdin: lineBufferedStdin,
-      });
+      }));
 
       setExecutionPhase('idle');
       const duration = ((performance.now() - tTotal) / 1000).toFixed(1);
@@ -1405,6 +1333,8 @@ export default function Ide({
     if (!api || !ownsApiRef.current) return;
     stoppedRef.current = true;
     api.dispose();
+    const target = window as Window & { __emception_api__?: BrowserEmceptionAPI };
+    if (target.__emception_api__ === api) delete target.__emception_api__;
     apiRef.current = null;
     ownsApiRef.current = false;
     setExecutionPhase('idle');
