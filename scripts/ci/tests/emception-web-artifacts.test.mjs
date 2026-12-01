@@ -153,7 +153,7 @@ test('repository policy builds only public executor SDK prerequisites before the
 
 test('coding CI executes packaged native controls and retains their private technical evidence', () => {
   const native = step(coding, 'Verify packaged Code executor');
-  assertExecutorCommands(native, ['test', 'test:consumers', 'test:runtime:extraction']
+  assertExecutorCommands(native, ['test', 'test:consumers', 'test:migration', 'test:runtime:extraction']
     .map(command => `pnpm --filter @game-guild/grading-executor-code ${command}`));
   assert.ok(coding.indexOf('Build coding runtime dependencies') < coding.indexOf('Verify packaged Code executor'));
   assert.ok(coding.indexOf('Verify packaged Code executor') < coding.indexOf('Run coding assessment browser cycle'));

@@ -462,6 +462,7 @@ jobs:
         run: |
           pnpm --filter @game-guild/grading-executor-code test
           pnpm --filter @game-guild/grading-executor-code test:consumers
+          pnpm --filter @game-guild/grading-executor-code test:migration
           pnpm --filter @game-guild/grading-executor-code test:runtime:extraction
       - name: Prepare certificate for disposable API test storage
         run: bash scripts/ci/prepare-data-protection-test-certificate.sh

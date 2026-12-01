@@ -9,15 +9,14 @@ import { extractionCases } from './extraction-cases.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const repo = resolve(root, '../../..');
-const baseline = process.env.CODE_EXECUTOR_BASELINE === '1';
-const worker = resolve(baseline ? `${repo}/tools/emception/grading` : `${root}/dist/node`, 'worker.mjs');
-const runtime = baseline ? resolve(repo, 'tools/emception/artifacts/grading/runtime') : resolve(root, 'dist/runtime');
+const worker = resolve(root, 'dist/node/worker.mjs');
+const runtime = resolve(root, 'dist/runtime');
 const cdn = resolve(repo, 'tools/emception/artifacts/toolchain/release/cdn');
 const manifestHash = createHash('sha256').update(await readFile(resolve(cdn, 'manifest.json'))).digest('hex');
 const live = new Map<number, string>();
 const evidenceRoot = resolve(root, 'test-results/extraction');
 await mkdir(evidenceRoot, { recursive: true });
-const evidence = await mkdtemp(resolve(evidenceRoot, baseline ? 'baseline-' : 'package-'));
+const evidence = await mkdtemp(resolve(evidenceRoot, 'package-'));
 const observations: unknown[] = [];
 console.log(`Native extraction evidence: ${evidence}`);
 
@@ -54,7 +53,7 @@ async function availableMemory(): Promise<void> {
 }
 
 for (const fixture of extractionCases) {
-  test(`${baseline ? 'baseline' : 'package'} ${fixture.id}`, { timeout: 310_000 }, async () => {
+  test(`package ${fixture.id}`, { timeout: 310_000 }, async () => {
     await availableMemory();
     const raw = JSON.stringify(fixture.request);
     const requestHash = createHash('sha256').update(raw).digest('hex');
@@ -128,7 +127,7 @@ for (const fixture of extractionCases) {
         failure: failure.success ? failure.data : null, exitCode: child.exitCode, signal: child.signalCode,
         clean: lingering.length === 0 });
       await writeFile(resolve(evidence, 'report.json'), JSON.stringify({
-        candidateOnly: true, baseline, worker, runtime, manifestHash, observations,
+        candidateOnly: true, baseline: false, worker, runtime, manifestHash, observations,
       }, null, 2) + '\n');
     }
     if (lingering.length) errors.push(new Error('Worker/browser children required harness cleanup.'));

@@ -1,0 +1,4 @@
+<Project>
+  <!-- This test probe uses the referenced API's central transitive pins. -->
+  <Import Project="../../../../../apps/api/Directory.Packages.props" />
+</Project>

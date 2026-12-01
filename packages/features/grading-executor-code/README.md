@@ -3,13 +3,15 @@
 Private GameGuild integration package. EMC01-A adds the authoritative worker,
 its technical mapper, budgets, frozen bindings and separate Node/browser builds.
 The repository's coding-cycle launcher and browser-proof helpers now use this
-package. EMC01-B consumer checks pass, but qualification remains incomplete on
-an unchanged external Authentication test failure in G-EMC-API; see the shared
+package. EMC01-B is qualified, including the real C# backend-to-package proof;
+the former external Authentication failure was corrected separately. See the shared
 [implementation state](../../../docs/plans/coding-assessment-and-code-studio/03-coding-surface/IMPLEMENTATION-STATE.md).
-The old `tools/emception/grading` source remains until EMC01-C. Do not remove
-that source or its retained assets early. CS-ADR-055's budget repair passes strict package checks
+EMC01-C retires the superseded product source from the independent tool and
+removes the test-only baseline selector. Historical bundles and archived lock
+identities remain intact. Retirement qualification is recorded in the state.
+CS-ADR-055's budget repair passes strict package checks
 and all 12 frozen native extraction controls. That qualifies EMC01-A only;
-it does not complete consumer migration, SDK repairs or application acceptance.
+it does not complete SDK repairs or application acceptance.
 
 `@game-guild/grading-executor-code/contracts` describes the existing schema-1
 process protocol. Definition validation and academic policy remain in their
@@ -42,9 +44,11 @@ pnpm --filter @game-guild/grading-executor-code typecheck
 pnpm --filter @game-guild/grading-executor-code test:contracts
 pnpm --filter @game-guild/grading-executor-code test:boundaries
 pnpm --filter @game-guild/grading-executor-code test:consumers
+pnpm --filter @game-guild/grading-executor-code test:migration
 pnpm --filter @game-guild/grading-executor-code test
 pnpm --filter @game-guild/grading-executor-code build
 pnpm --filter @game-guild/grading-executor-code test:runtime:extraction
+pnpm --filter @game-guild/grading-executor-code test:runtime:api
 ```
 
 `test` includes a fresh build, the retained worker assertions, malformed/input
@@ -63,10 +67,18 @@ assets, OS headroom or required capability fails rather than skipping controls.
 Reports under `test-results/extraction` contain only technical case outcomes,
 hashes and cleanup state, never submitted source or private expectations.
 
-The temporary baseline test mode uses `CODE_EXECUTOR_BASELINE=1` and the same
-oracles against the retained original worker. Remove that test-only old-path
-selector during EMC01-C after recording the comparison; do not retain a runtime
-compatibility shim or treat historical metadata as supported backend execution.
+The old baseline comparison remains historical evidence only. Native tests now
+always select this package; migration controls reject retired source/output
+references and verify archived lock hashes. No runtime compatibility shim or
+historical-backend execution support is inferred from retained metadata.
+
+`test:runtime:api` compiles a test-only .NET 10 console probe that invokes the
+real backend `CodeGradingWorker` with the package paths. It uses the API's
+existing central dependency pins/framework, adds no production dependency and
+requires no API/web server or database. Correct/wrong StdIO cases must retain
+their technical outcomes, and missing deployment assets must fail without a
+receipt. This integration proof is distinct from the full official application
+cycle. Run both native commands serially, after building the current package.
 
 ## Deployment boundary
 
