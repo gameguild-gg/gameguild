@@ -1745,6 +1745,31 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   pass. Failures are retained; no frozen oracle/deadline or identity is relaxed.
   See [EXECUTION-CONTRACT.md](../emception-independence/EXECUTION-CONTRACT.md).
 
+## `CS-ADR-059`. Bind interactive input ownership to its pending execution
+
+- Date: 2026-12-01. Status: first C2 repair qualified, not entire EMC02-C.
+- Context: per-run shared-memory pumping outlived a completed/failed execution.
+  Late bytes reached its old channel and a rejected stale reader could disable
+  the next owner's input/echo. Termination also released ownership twice.
+- Decision: cancel the SDK reader wait and close its owned channel before the
+  execution promise returns or rejects. Ownership release is idempotent and
+  may change terminal mode only for that owner. Termination cancels active
+  input lifetimes; late caller promises cannot act on another run. Caller
+  promises are not force-resolved. Use existing public result/error/IO hooks;
+  no new worker wire field or product-specific policy belongs in the SDK.
+- Scope: browser WorkerClient and independent Node/public-browser proofs. The
+  IDE's separate queue, terminal subscription lifetime and graphical anonymous
+  listeners require their own demonstrated repairs; do not claim them fixed.
+  Keep frozen artifacts, program/output/preparation allowances and official
+  grading authority unchanged.
+- Evidence: SDK strict types/tsd pass before five independent failures with all
+  15 prior stdin controls passing. Minimal repair passes all 23 stdin/TTY
+  controls. All 36 actual SDK-browser observations, complete SDK/types/builds,
+  438 surface, 27 retained UI, 227 host, 15 native and four actual backend
+  controls pass, with the six local outcomes unchanged. C1's original
+  listener/RSS failure, separate IDE queues/subscriptions and C3 warm-memory
+  acceptance remain open. Exact reports/results belong in the ledger.
+
 ## Modelo para novas decisoes
 
 ```text

@@ -154,6 +154,24 @@ pnpm exec eslint --no-inline-config --max-warnings=0 \
   packages/features/grading-executor-code/tests/runtime-api.test.mts
 ```
 
+EMC02-C2's first input-lifetime repair adds seven required observations to the
+same public-SDK browser command: `EMC-LIFE-INPUT-{RETURN,REPEAT,NONZERO,ERROR,
+RECOVERY,SHELL-RETURN,TERMINATE}`. The preceding 20 input and nine native
+execution observations remain required. A program reads one byte and returns
+while its next reader is pending; exact output/exits, error refusal, restored
+shell input and disposal must hold across sequential runs. Node negatives
+separately cover late resolve/reject without altering a newer owner's echo or
+input. This is not C1 graphical cleanup, every IDE-specific queue, C3 memory
+qualification or CODE-EMC-02 completion. Exact focused/lint commands:
+
+```bash
+node --test --test-concurrency=1 tools/emception/packages/browser/tests/stdin.test.mjs tools/emception/packages/browser/tests/tty-bridge.test.mjs
+pnpm exec eslint --no-inline-config --max-warnings=0 tools/emception/packages/browser/src/worker-client.ts tools/emception/packages/browser/tests/stdin.test.mjs tools/emception/packages/browser/runtime-tests/stdin.test.mjs
+```
+
+C1 retains the original five-cycle command and all its failed listener/RSS
+criteria. A successful C2 command cannot replace or waive that graphics gate.
+
 The existing browser `facade.smoke.test.mjs` is opt-in through
 `EMCEPTION_SMOKE=1` and is not executed by the normal Node suite. Record that
 upstream skip explicitly, not as a passed real-worker test. EMC01's required

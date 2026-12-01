@@ -1,8 +1,10 @@
 # SDK and consumer reconciliation
 
 Status: EMC02-A and EMC02-B qualified. Real public-browser/terminal, complete SDK/consumer,
-native and actual backend regressions passed. EMC02-C is next; C/D and
-CODE-EMC-03 remain required. CODE-EMC-02 is not passed.
+native and actual backend regressions passed. EMC02-C is partial: first C2
+per-run input-lifetime repair qualified, original C1 graphics listener/RSS
+gate nonpassing, IDE queues/subscriptions and C3 still required. Continue C2;
+C/D and CODE-EMC-03 remain required. CODE-EMC-02 is not passed.
 Gate: `CODE-EMC-02`. Requires `CODE-EMC-01`, now qualified with actual backend
 invocation, removal/migration checks and all 12 unchanged native controls.
 Inherit the [checkpoint invariants](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md).
@@ -25,6 +27,10 @@ execution-error controls or the rest of this checkpoint.
 
 Split a row into independently tested repairs in the shared state when needed;
 never implement all runtime changes before validating their contracts.
+
+[LIFECYCLE-CONTRACT.md](./LIFECYCLE-CONTRACT.md) splits EMC02-C into graphical
+cleanup, terminal handoff and actual repeated execution, preserving the
+original graphics oracle and frozen artifact identities.
 
 [EXECUTION-CONTRACT.md](./EXECUTION-CONTRACT.md) splits EMC02-B into import/entry
 semantics, owned clock parity and real native qualification. It preserves the
