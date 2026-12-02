@@ -143,41 +143,14 @@ public sealed class StartSubscriptionCheckoutCommandHandler(
             await subscriptionRepository.UpdateAsync(subscription, cancellationToken).ConfigureAwait(false);
         }
 
-        if (promoQuote is { AppliedCodes.Count: > 0 } && promoCoordinator is not null)
-        {
-            var promoIdempotencyKey = !string.IsNullOrWhiteSpace(request.IdempotencyKey)
-                ? $"sub-checkout:{request.IdempotencyKey.Trim()}"
-                : $"sub-checkout:{subscription.Id:N}";
-
-            try
-            {
-                await promoCoordinator.RecordSubscriptionUsageAsync(
-                    new SubscriptionPromoUsageRecordRequest(
-                        subscription.Id,
-                        request.UserId,
-                        promoQuote.AppliedCodes,
-                        promoQuote.Currency,
-                        OrderId: null,
-                        IdempotencyKey: promoIdempotencyKey),
-                    cancellationToken).ConfigureAwait(false);
-            }
-            catch
-            {
-                subscription.Cancel(CancellationReason.PaymentFailed, "Promo code usage recording failed.");
-                await subscriptionRepository.UpdateAsync(subscription, cancellationToken).ConfigureAwait(false);
-                throw;
-            }
-        }
-
-        if (publisher is not null)
-        {
-            await publisher
-                .Publish(new SubscriptionCreatedEvent(subscription.Id, request.TenantId, request.PlanId), cancellationToken)
-                .ConfigureAwait(false);
-        }
-
         if (!requiresCard)
         {
+            await RecordPromoAndPublishAsync(
+                subscription,
+                request,
+                promoQuote,
+                cancellationToken).ConfigureAwait(false);
+
             return new StartSubscriptionCheckoutResult(
                 subscription.Id,
                 plan.Id,
@@ -211,6 +184,12 @@ public sealed class StartSubscriptionCheckoutCommandHandler(
             throw new SubscriptionCheckoutException(setupResult.Error ?? "Could not initialize Stripe card setup for subscription checkout.");
         }
 
+        await RecordPromoAndPublishAsync(
+            subscription,
+            request,
+            promoQuote,
+            cancellationToken).ConfigureAwait(false);
+
         return new StartSubscriptionCheckoutResult(
             subscription.Id,
             plan.Id,
@@ -227,6 +206,46 @@ public sealed class StartSubscriptionCheckoutCommandHandler(
             StripeCustomerId: setupResult.CustomerId,
             SetupIntentId: setupResult.SetupIntentId,
             ClientSecret: setupResult.ClientSecret);
+    }
+
+    private async Task RecordPromoAndPublishAsync(
+        Subscription subscription,
+        StartSubscriptionCheckoutCommand request,
+        SubscriptionPromoQuoteResult? promoQuote,
+        CancellationToken cancellationToken)
+    {
+        if (promoQuote is { AppliedCodes.Count: > 0 } && promoCoordinator is not null)
+        {
+            var promoIdempotencyKey = !string.IsNullOrWhiteSpace(request.IdempotencyKey)
+                ? $"sub-checkout:{request.IdempotencyKey.Trim()}"
+                : $"sub-checkout:{subscription.Id:N}";
+
+            try
+            {
+                await promoCoordinator.RecordSubscriptionUsageAsync(
+                    new SubscriptionPromoUsageRecordRequest(
+                        subscription.Id,
+                        request.UserId,
+                        promoQuote.AppliedCodes,
+                        promoQuote.Currency,
+                        OrderId: null,
+                        IdempotencyKey: promoIdempotencyKey),
+                    cancellationToken).ConfigureAwait(false);
+            }
+            catch
+            {
+                subscription.Cancel(CancellationReason.PaymentFailed, "Promo code usage recording failed.");
+                await subscriptionRepository.UpdateAsync(subscription, cancellationToken).ConfigureAwait(false);
+                throw;
+            }
+        }
+
+        if (publisher is not null)
+        {
+            await publisher
+                .Publish(new SubscriptionCreatedEvent(subscription.Id, request.TenantId, request.PlanId), cancellationToken)
+                .ConfigureAwait(false);
+        }
     }
 
     private async Task<FraudAssessment?> AssessCreationAsync(
