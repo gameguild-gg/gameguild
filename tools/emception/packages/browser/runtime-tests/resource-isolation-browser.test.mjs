@@ -11,6 +11,7 @@ import { RESOURCE_ISOLATION_LIMITS as limits } from './resource-isolation-contra
 import { assertIsolationPlateau, readWasmMemories } from './resource-isolation-oracle.mjs';
 import { collectDisposedBrowserGarbage } from './leak-observer.mjs';
 import { readResidentProcesses } from './rss-diagnostics.mjs';
+import { waitForBrowserQuiescence } from './browser-quiescence.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const baseline = await realpath(resolve(root, '../../artifacts/toolchain/release/cdn'));
@@ -25,7 +26,8 @@ await mkdir(evidenceRoot, { recursive: true });
 const evidence = await mkdtemp(resolve(evidenceRoot, 'browser-'));
 const runtime = resolve(evidence, 'runtime');
 const proofHashes = Object.fromEntries(await Promise.all(['resource-isolation-contract.ts', 'resource-isolation-entry.ts',
-  'resource-isolation-oracle.mjs', 'resource-isolation-browser.test.mjs', 'resource-memory-observer.ts', 'leak-observer.mjs', 'rss-diagnostics.mjs']
+  'resource-isolation-oracle.mjs', 'resource-isolation-browser.test.mjs', 'resource-memory-observer.ts', 'leak-observer.mjs', 'rss-diagnostics.mjs',
+  'browser-quiescence.ts', 'browser-quiescence-contract.ts']
   .map(async file => [file, digest(await readFile(resolve(import.meta.dirname, file)))])));
 const sdkHashes = Object.fromEntries(await Promise.all(['canvas.js', 'canvas-runtime.js', 'canvas-wasi.js', 'createEmception.js', 'worker-client.js']
   .map(async file => [file, digest(await readFile(resolve(root, 'dist', file)))])));
@@ -229,10 +231,24 @@ for (const owner of ['compiler', 'canvas']) test(`EMC-RSS-OWNER-${owner}: five i
         observation.late.push({ afterStopMs: Date.now() - stopping, ...await snapshot() });
       }
       observation.lateMemories = await memories();
+      observation.early = resources;
+      observation.nativeCpu = [];
+      observation.nativeIdle = await waitForBrowserQuiescence({ page, connection: browserCdp,
+        now: () => performance.now(), sleep: milliseconds => page.waitForTimeout(milliseconds),
+        observe: sample => observation.nativeCpu.push(sample) });
+      await collectDisposedBrowserGarbage(page, cdp, browserCdp);
+      await page.waitForTimeout(200);
+      Object.assign(observation, await snapshot());
+      observation.settledAfterStopMs = Date.now() - stopping;
+      observation.workers = page.workers().length;
+      observation.listeners = (await cdp.send('Memory.getDOMCounters')).jsEventListeners;
       await persist();
     }
     report.artifactMetadata = artifactMetadata;
     report.assetRequests = requests.slice(firstRequest);
+    report.memoryAcceptance = 'post-native-idle';
+    try { assertIsolationPlateau(report.observations.map(sample => ({ ...sample, rssBytes: sample.early.rssBytes }))); report.originalEarlyOracle = { passed: true }; }
+    catch (error) { report.originalEarlyOracle = { passed: false, error: String(error) }; }
     assertIsolationPlateau(report.observations);
     assert.deepEqual(report.errors, []);
     assert.ok(!guardFailure, 'OS memory guard failed');

@@ -38,8 +38,9 @@ retain historical evidence and do not authorize restarting earlier work.
   retained bundles or fabricate compiler identity. This is distinct from the
   corrected observer-baseline error in the C3 test harness. CS-ADR-063's
   source/candidate proof now passes five cycles with 15 constant listeners;
-  the default still fails at 18/21/24/27/30. Earlier RSS failures remain open
-  as `CS-EMCEPTION-RSS-OBSERVATION` for D, not erased by the passing run.
+  the default still fails at 18/21/24/27/30. Earlier RSS failures remain intact;
+  `CS-EMCEPTION-RSS-OBSERVATION` now has a qualified, causally demonstrated
+  test-observer repair below, not a claim of lower production RAM demand.
 - Prior qualified C3 change scope: private SDK fixture/contracts/oracle/harness, its
   package script and documentation. No additional production SDK/IDE repair
   was needed. The preceding TTY/boot/shell and IDE input/state repairs remain
@@ -71,24 +72,115 @@ retain historical evidence and do not authorize restarting earlier work.
   test, artifact replacement or new passing capability is claimed. Preserve
   all 26 original finding IDs/states and original evidence; the old register path only
   redirects. Actual SDK work resumes at the next action after this review.
-- Next exact action: EMC02-D2-C5, analyze existing native-task/trace ownership
-  evidence before specifying another cause-specific control or production
-  repair. C4 completes five actual frontend compilations after the identical
-  verified preload and still fails RSS. C3's archive-only and native-version
-  controls both pass five cycles; C2's actual frontend failure remains open. The
-  exact native owner/repair remains unproven; preserve all samples and bounds.
-  D2-C1 records a complete compiler-only RSS failure and a current five-cycle
-  canvas-only pass; its current compiler replay stops at the OS guard after
-  two cycles. No full resource gate passes. Preserve both diagnostic failures,
-  the earlier nontraced graphics failure and the traced observation; none
-  qualifies reproducible RSS stability. D1 qualifies the TAR source/public-consumer repair, not a
-  regenerated retained distribution. Preserve its original catalog failure.
-  After D2, reconcile the
-  remaining public export/bundler/lint and earlier ABI/filesystem accommodations
-  through their actual owners. Specify each contract and failing control before
-  its minimum repair. Keep C1's bounded source/candidate proof, all failed
-  reports and the unchanged default; no universal memory or release acceptance.
+- Current user-directed investigation: causal memory diagnosis and bounded
+  observer repair are qualified under [the investigative protocol](../emception-independence/MEMORY-INVESTIGATION.md).
+  Paired observations plus an actual V8 execution trace and matched native-only
+  clang control establish post-Worker optimization outside SDK ownership.
+  The corrected test observer waits for bounded CPU quiescence, not a chosen
+  RSS. Strict types, 178 focused controls and the real 512-MiB retained-memory
+  negative pass. `compiler-preloaded/browser-KHSVt7` passes five exact frontend
+  cycles at 484-496 MiB settled RSS, with 15 listeners, zero workers and
+  28-36 ms cleanup; the same run preserves its failing early RSS comparison.
+  Full compiler-only, canvas-only and actual coding graphics pass five cycles
+  each. The retained default still fails its listener check, as required.
+  Six public-package typechecks, full serial package regressions and 32
+  consumer controls pass. No production SDK/IDE or native artifacts change.
+- Next action: EMC02-D3-A, inventory the current public entry/export
+  graph, supported bundler behavior and exact SDK lint findings, then specify
+  owner-scoped controls before any production repair. Do not repeat the memory
+  investigation without new contradictory evidence. Retain the bounded
+  observation regression and real transient RAM cost; no universal memory or
+  release acceptance is inferred. D1's archive repair still does not certify
+  retained truncated archives; C1's candidate does not replace the default.
+  Earlier ABI/filesystem accommodations remain owned reconciliation tasks.
   Complete D and CODE-EMC-03 before original A3/UX05; no part-05 gate is inserted.
+
+### Systematic memory investigation closure - 2026-12-02
+
+- CS-ADR-071 qualifies a test-only correction: owned Worker teardown is not
+  completion of V8's native optimization. Matched actual-work tracing and
+  native-only reproduction establish this independently of SDK ownership.
+  Exact source/arguments/object identities and rejected hypotheses are in
+  [MEMORY-INVESTIGATION.md](../emception-independence/MEMORY-INVESTIGATION.md).
+- `resource-isolation/browser-polOoD` passes five full compilations at
+  648-667 MiB and five canvas-only runs at 422-426 MiB. The consumer report
+  `graphics-dbruwR` passes five cycles at 744-774 MiB, with desktop/mobile
+  screenshots, moving pixels, input, output channels, 15 listeners and zero
+  Workers. Teardown is 15-68 ms; the OS reserve stays intact.
+- Real negative `leak-observer/browser-yZwLDd` retains/detects 512 MiB until
+  roots are removed and refuses live Workers without killing their heartbeat.
+  `graphics-szIK43` completes five cycles and exits 1 solely for the old SDL
+  listener leak (18/21/24/27/30). This is expected negative calibration, not
+  a hidden failure or a newly approved default artifact.
+- All 178 focused controls, strict diagnostic TypeScript/checkJs, exact-file
+  lint, six public typechecks and complete serial `test:packages` exit 0.
+  All 32 consumer tests pass unchanged outside restricted subprocess capture;
+  preserve the initial sandbox empty-stdout failure. Existing opt-in smoke
+  skips and npm/framework advisories remain explicit. Four CPUs and serial
+  heavy runs preserve OS headroom; no user services are stopped.
+- No production SDK/IDE/core, compiler flags, native artifacts, host routes,
+  API/auth/schema, dependencies or dev launcher changes. No transient RAM
+  reduction, full API/Next build, fresh standalone IDE UI or whole-host
+  acceptance is claimed. Keep EMC03 and the original UX05/part-04 gates.
+- Closing audit: 66 report/source/build/frozen-artifact hashes match, including
+  the actual harnesses and independent memory/listener negatives. Markdown
+  parsing validates 74 documents, 351 local links and 115 tables. Whitespace
+  validation (`git diff --check`) passes and no investigation test process remains.
+- User-requested closure: commit the investigation and observer repair, without
+  starting D3 or pushing. Transient RAM demand is not reduced or accepted for
+  every learner machine; real-use validation must distinguish first startup,
+  warm recompilation and reopening. This is not an unresolved SDK-leak claim.
+
+### EMC02-D2-C5 offline native ownership - 2026-12-02
+
+- Entry: clean `56200ac50d`, eleven local commits ahead of the remote. Only
+  private offline diagnostic contracts/parser/controls and documentation change.
+  No commit or push is requested in this continuation. No browser is launched.
+- Contract-first: strict unknown-input types compile before implementation.
+  The initial missing-parser control is RED, then 28 independent controls
+  pass. The first actual offline inspection exposes valid zero-ID `swapper`
+  system metadata; a dedicated RED/GREEN control permits it only in metadata,
+  retaining positive identities for live events. With the zero compilation-ID
+  control, 30 new tests plus the previous 101 pass, zero skipped. Strict types
+  and exact-file lint pass; no suppression, new dependency or public API.
+- The analyzer joins process plus compilation ID to the actual initiating
+  thread, not the notification's pool thread or nearest worker closure. It
+  distinguishes notifications from unidentified native execution scopes;
+  malformed or missing origins/clocks, ambiguous lifetimes and conflicting
+  identities fail closed. It does not observe or invent retained bytes.
+- Actual derived evidence: `tools/emception/packages/browser/test-results/rss-trace-ownership/analysis-9ZmTYi/`.
+  The one offline integration test passes and records current source hashes,
+  the untouched 50,821,475-byte trace and both original report hashes. It
+  explicitly retains the traced pass and the independent nontraced C4 failure;
+  their clocks and allocations are never combined. All 317,242 events, five
+  worker deletions, 20 origins and 39 notifications are accounted for.
+- Fifteen origins are workers, five renderer-main. All 38 worker-origin
+  notifications precede their respective deletion. The sole late marker is
+  compilation ID 3, initiated on renderer-main thread 1 and emitted on pool
+  thread 4, +1351.880 ms after the final deletion. None of 628 captured unowned
+  native compilation scopes overlaps/follows that final deletion. V8's callback source can
+  emit this marker for delayed caching; external semantic references are not
+  version-matched allocator evidence for this Chromium binary.
+- Correct CS-ADR-065's initial active-work interpretation without hiding its
+  report or failure. This trace does not demonstrate compiler work after
+  disposal, a native byte owner or universal reclamation. C2/C4's nontraced
+  frontend RSS failures remain open. No safe production correction is proven.
+- D2-C already allows an explicit nonpassing finding instead of an invented
+  correction. Use that disposition, not a new recurring diagnostic subphase:
+  inventory independent D3 entry/export/bundler/lint next. RSS remains an
+  unresolved EMC03/affected-lifecycle obligation, not waived or routed to
+  archived polishing. Preserve D/EMC03 and original UX05-A3/parts 03/04 gates.
+- No SDK/IDE source, preset, engine flag, toolchain binary, frozen identity,
+  host route/launcher, API/auth/schema or product code changes. Existing
+  runtime proofs are audited as historical, not claimed as fresh replays.
+- Closing: all six public-package typechecks and complete serial
+  `test:packages` regressions exit 0, retaining existing opt-in smoke skips
+  and npm/framework advisories. The read-only audit passes 73 documents, 344
+  links, 12 anchors, 12 atomic tables/31 rows and 28 finding dispositions;
+  current offline hashes, historical/runtime identities, the original RSS
+  failures and frozen/default artifacts are verified. `git diff --check`
+  passes. No full API/Next build, new live browser/host/IDE proof, release or
+  canonical capability promotion is claimed. Changes remain uncommitted.
 
 ### EMC02-D2-C4 actual compilation after verified preload - 2026-12-02
 

@@ -202,6 +202,35 @@ produce the exact C2 object identity. It adds no version-query warm-up, linker
 or canvas. Original five-cycle RSS/cleanup bounds and OS reserve remain; a
 failed report is not promoted to a passing resource qualification.
 
+Existing trace captures can also be inspected offline, without starting a
+browser or changing the runtime:
+
+```bash
+EMCEPTION_NATIVE_TRACE_REPORT=/absolute/path/to/preserved/capture/report.json EMCEPTION_NATIVE_COMPILER_REPORT=/absolute/path/to/nontraced/frontend/report.json node --test --test-isolation=none --test-concurrency=1 tools/emception/packages/browser/runtime-tests/rss-trace-ownership-evidence.test.mjs
+```
+
+Run this command from the repository root. The private analyzer joins process
+and compilation IDs to the initiating context, not the native pool emitting
+a notification. It keeps unowned execution scopes separate and rejects missing
+or ambiguous origins. Hash-bound analysis is not memory acceptance; a late
+notification alone does not identify a compiler, live task or byte owner.
+
+### Native Memory Observation
+
+`dispose()` terminates the owned Worker; it does not control V8's internal
+background optimization lifetime. A matched native-only clang reproduction
+also continues using native CPU/RAM after Worker termination, then releases
+the transient allocation. Worker count zero and page GC alone therefore do
+not establish a settled RSS leak sample.
+
+The private resource proofs preserve early RSS measurements, then require
+bounded browser CPU quiescence before collecting their retained-memory sample.
+The five-cycle, first-settled-cycle 128 MiB bound, listener checks and five-second
+Worker cleanup remain. CPU that never settles, malformed metrics or live
+workers fail explicitly; reachable ArrayBuffer/WASM allocations still fail
+the memory bound. This is test synchronization, not a production delay or a
+claim of low peak RAM. No SDK API, compiler tier or native artifact changes.
+
 ## Canvas API
 
 The public `canvas` surface keeps generated glue and raw WebAssembly concerns

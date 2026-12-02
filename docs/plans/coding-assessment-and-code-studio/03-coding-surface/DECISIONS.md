@@ -1992,8 +1992,10 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   five-second bounds, and every unsuccessful report. No SDK/IDE source repair,
   compiler flag, preset, default release or official-binding change follows.
 - Evidence: nontraced `graphics-ZFwMeW` fails only RSS; traced `graphics-ldrEYy`
-  passes but cannot close the former failure. The trace proves WASM compilation
-  work after the last worker scheduler is deleted, not causation of the peak.
+  passes but cannot close the former failure. The initial interpretation called
+  its late marker compilation work after worker deletion. CS-ADR-070 corrects
+  that interpretation: it is a page-origin notification, not proof of active
+  compiler work or causation of the peak. The original trace remains intact.
   Enabling a trace may perturb scheduling/collection. Do not infer a durable
   correction or repeatedly run until a favorable baseline appears.
 - Independent controls: 21 Node tests, strict implementation and actual-CDP
@@ -2103,6 +2105,70 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   not yet identify an exact native owner or authorize an invented SDK fix.
   Analyze existing native-task/trace evidence next; keep full resource, D,
   EMC03 and original host acceptance open without an archived polishing gate.
+
+## `CS-ADR-070`. Attribute native notifications without inventing a memory cause
+
+- Date: 2026-12-02. Status: offline attribution qualified; original resource
+  qualification remains nonpassing and no production repair is selected.
+- Decision: inspect existing evidence first. Join process-scoped compilation
+  IDs to their initiating context, never to the last closed worker or emitting
+  native pool thread. Keep notifications distinct from native execution scopes
+  and allocations. Missing/ambiguous identities or lifetimes fail explicitly.
+- Thirty new controls plus 101 previous controls pass. The typed contract
+  precedes implementation; its missing-parser control is initially RED. The
+  actual trace's zero-ID system metadata gets a separate RED/GREEN correction
+  in the parser; zero live process/thread IDs remain refused. No SDK change.
+- Evidence: `rss-trace-ownership/analysis-9ZmTYi`, source/input hashes recorded.
+  All 38 notifications from 15 worker-origin modules precede worker deletion.
+  The one late marker belongs to a renderer-main compilation, +1351.880 ms
+  after the last deletion; no captured native compilation scope follows it.
+  V8 can defer this marker for code-cache notification. Correct CS-ADR-065's
+  earlier active-work interpretation without deleting its report or RSS failure.
+- Limits: the traced run passed; the separate nontraced actual-frontend run
+  still fails. No clock, allocation or byte identity is inferred across those
+  captures. Missing allocation ownership is not proof against a native leak.
+- Consequence: use D2-C's existing explicit nonpassing finding when no safe
+  owning correction is demonstrated, then inventory independent D3 public
+  entries/bundling/lint. Do not authorize another heavy replay without a
+  discriminating hypothesis. RSS, EMC03 and affected final lifecycle gates
+  remain unresolved; no automatic polishing deferral or relaxed acceptance.
+
+## `CS-ADR-071`. Separate owned teardown from native-engine memory observation
+
+- Date: 2026-12-02. Status: bounded observer repair qualified.
+- Evidence: pressure and passive controls both reproduce the problem; private
+  and proportional RSS refute shared-page double counting as the main cause.
+  The matched frontend trace records actual V8 top-tier compilation scopes
+  ending up to 14.963 seconds after the last Worker deletion. A native-only
+  Worker/MEMFS control produces the same object and peaks at 5040 MiB after
+  termination, then settles at 376 MiB without an SDK reference or forced GC.
+- Cause: the early 200-ms observer treated Worker teardown as native-engine
+  completion, comparing unfinished optimization at different phases. It could
+  fail a healthy release or pass with an inflated first-cycle baseline.
+- Decision: correct private test synchronization, not production code. Retain
+  five cycles, zero workers, listener checks, 128 MiB growth and five-second
+  owned teardown. Before measuring retained RSS, require two continuous
+  seconds of <=5% aggregate single-core CPU within a fixed 30-second observer
+  budget. Process changes reset the window; malformed/regressing metrics,
+  active Workers, transport errors and timeout fail. RSS never selects timing.
+- Negative controls: 25 new CPU controls and the actual live 512-MiB buffer/
+  WASM control pass; retained allocation still fails the original RSS oracle.
+  The corrected frontend's first run passes all five exact-output cycles at
+  484-496 MiB, while preserving the same run's failed early comparison.
+- Qualification: 178 focused controls, 32 consumer controls, strict diagnostic
+  types/lint, six public-package typechecks and full serial package regressions
+  pass. Full compiler-only, canvas-only and actual coding graphics each pass
+  five cycles with the same limits. The retained-default calibration still
+  fails solely on its known 18/21/24/27/30 listeners; no failure is hidden.
+- Scope: private observers and consuming tests/docs only. No SDK or IDE API,
+  implementation, native recipe/artifact, compiler flag, default CDN, product
+  runtime, official grading or platform-module change. No production wait.
+- Limits: this does not remove transient RAM demand or certify unlimited
+  concurrent compilations, another browser engine or complete host acceptance.
+  OS reserve checks remain active. Prior early-oracle failures remain failed.
+- Supersedes only early-sample acceptance in the resource observation contract;
+  preserves CS-ADR-070's attribution correction for its different older trace.
+  Full hypotheses, falsifiers and reports: `MEMORY-INVESTIGATION.md`.
 
 ## Modelo para novas decisoes
 

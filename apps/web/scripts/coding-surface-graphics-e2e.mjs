@@ -11,6 +11,8 @@ import { resolveGraphicsToolchain } from './coding-graphics-toolchain-support.mj
 import { collectDisposedBrowserGarbage } from '../../../tools/emception/packages/browser/runtime-tests/leak-observer.mjs';
 import { readResidentProcesses } from '../../../tools/emception/packages/browser/runtime-tests/rss-diagnostics.mjs';
 import { startResidentTrace } from '../../../tools/emception/packages/browser/runtime-tests/rss-trace.mjs';
+import { waitForBrowserQuiescence } from '../../../tools/emception/packages/browser/runtime-tests/browser-quiescence.ts';
+import { BROWSER_QUIESCENCE_LIMITS } from '../../../tools/emception/packages/browser/runtime-tests/browser-quiescence-contract.ts';
 
 // Isolated public-API runtime proof: no Next/API build, accounts or course writes.
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
@@ -27,7 +29,10 @@ const report = {
   candidateOnly: true, cases: ['CS-REF-10-graphics-port', 'CS-REF-12-graphics-port'], passed: false,
   productionUi: false, officialGrading: false, observations: [], errors: [], channelChecks: [],
   toolchainSelection: toolchain.selection,
-  memoryObserver: 'browser-cache-pressure-and-page-gc',
+  memoryObserver: 'native-idle-then-browser-cache-pressure-and-page-gc',
+  nativeIdleLimits: BROWSER_QUIESCENCE_LIMITS,
+  observerHashes: Object.fromEntries(await Promise.all(['browser-quiescence.ts', 'browser-quiescence-contract.ts', 'leak-observer.mjs']
+    .map(async file => [file, hash(await readFile(resolve(repo, 'tools/emception/packages/browser/runtime-tests', file)))]))),
   diagnosticsEnabled: diagnostics,
   diagnosticSnapshots: [], workerEvents: [],
   sourceHashes: Object.fromEntries(await Promise.all(sources.map(async path => [path, hash(await readFile(resolve(repo, 'packages/features/coding-surface/src', path)))]))),
@@ -220,6 +225,7 @@ try {
     while (page.workers().length && Date.now() - stopping < 5000) await page.waitForTimeout(50);
     assert.equal(page.workers().length, 0, 'owned runtime worker survived disposal');
     assert.ok(Date.now() - stopping < 5000, 'disposal exceeded the cleanup budget');
+    const cleanupMs = Date.now() - stopping;
     await connection.send('HeapProfiler.collectGarbage');
     await page.waitForTimeout(200);
     const rawPageGcSample = await browserRss(browserConnection);
@@ -229,20 +235,36 @@ try {
     const rss = sample.rss;
     assert.ok(Date.now() - stopping < 5000, 'post-disposal collection exceeded the cleanup budget');
     const counters = await connection.send('Memory.getDOMCounters');
-    memory.push(rss);
-    const observation = { cycle, elapsedMs: Date.now() - started, cleanupMs: Date.now() - stopping, before, moved, afterInput, live, rss, counters, forcedBrowserGc: true, forcedBrowserCachePressure: true,
+    const observation = { cycle, elapsedMs: Date.now() - started, cleanupMs, before, moved, afterInput, live, rss, counters, forcedBrowserGc: true, forcedBrowserCachePressure: true,
+      earlySample: sample, earlyObservationMs: Date.now() - stopping,
       rawPageGcSample, memoryDiagnostics: [{ afterStopMs: Date.now() - stopping, ...sample }] };
     report.observations.push(observation);
     await diagnose(`cycle-${cycle}-original-sample`, connection, browserConnection);
-    // Independent diagnostics preserve the original 200-ms RSS oracle above.
+    // Preserve the historical early samples; they are not native-idle samples.
     for (const afterStopMs of [750, 1500, 3000]) {
       await page.waitForTimeout(Math.max(0, afterStopMs - (Date.now() - stopping)));
       observation.memoryDiagnostics.push({ afterStopMs: Date.now() - stopping, ...await browserRss(browserConnection) });
     }
     await diagnose(`cycle-${cycle}-late`, connection, browserConnection);
+    observation.nativeCpu = [];
+    observation.nativeIdle = await waitForBrowserQuiescence({ page, connection: browserConnection,
+      now: () => performance.now(), sleep: milliseconds => page.waitForTimeout(milliseconds),
+      observe: sample => observation.nativeCpu.push(sample) });
+    await collectDisposedBrowserGarbage(page, connection, browserConnection);
+    await page.waitForTimeout(200);
+    const settled = await browserRss(browserConnection);
+    observation.rss = settled.rss;
+    observation.settledSample = settled;
+    observation.settledAfterStopMs = Date.now() - stopping;
+    observation.counters = await connection.send('Memory.getDOMCounters');
+    assert.equal(page.workers().length, 0, 'worker appeared during native observation');
+    memory.push(settled.rss);
     await persist();
   }
   const rawPageGcMemory = report.observations.map(item => item.rawPageGcSample.rss);
+  const originalEarlyMemory = report.observations.map(item => item.earlySample.rss);
+  report.originalEarlyOracle = { samples: originalEarlyMemory,
+    postCleanupRssPlateau: Math.max(...originalEarlyMemory.slice(1)) - originalEarlyMemory[0] <= 128 * 1024 ** 2 };
   report.rawPageGcOnly = { samples: rawPageGcMemory,
     postCleanupRssPlateau: Math.max(...rawPageGcMemory.slice(1)) - rawPageGcMemory[0] <= 128 * 1024 ** 2 };
   report.finalChecks = {

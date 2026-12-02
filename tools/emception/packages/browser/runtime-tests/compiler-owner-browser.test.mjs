@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, readFile, realpath, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, readdir, realpath, writeFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, resolve, sep } from 'node:path';
 import test from 'node:test';
@@ -17,6 +17,10 @@ import { RESOURCE_ISOLATION_LIMITS as limits } from './resource-isolation-contra
 import { assertIsolationPlateau } from './resource-isolation-oracle.mjs';
 import { collectDisposedBrowserGarbage } from './leak-observer.mjs';
 import { readResidentProcesses } from './rss-diagnostics.mjs';
+import { parseResidentRollup } from './resident-rollup.mjs';
+import { startResidentTrace } from './rss-trace.mjs';
+import { waitForBrowserQuiescence } from './browser-quiescence.ts';
+import { BROWSER_QUIESCENCE_LIMITS } from './browser-quiescence-contract.ts';
 
 const root = resolve(import.meta.dirname, '..');
 const baseline = await realpath(resolve(root, '../../artifacts/toolchain/release/cdn'));
@@ -29,8 +33,12 @@ const assets = selected?.directory ?? baseline;
 const mode = process.env.EMCEPTION_RESOURCE_COMPILER_MODE ?? 'stages';
 assert.ok(['stages', 'preparation', 'preloaded-frontend'].includes(mode), 'Unknown compiler resource mode');
 const preparation = mode !== 'stages';
+const observer = process.env.EMCEPTION_RESOURCE_OBSERVER;
+assert.ok(observer === undefined || ['pressure', 'passive'].includes(observer), 'Unknown resource observer');
+const nativeTrace = process.env.EMCEPTION_RESOURCE_NATIVE_TRACE === '1';
+assert.ok(!nativeTrace || observer, 'Native diagnostic trace requires an explicit observer experiment');
 const targets = preparation ? selectCompilerBundleTargets(parseManifest(JSON.parse(await readFile(resolve(assets, 'manifest.json'), 'utf8')))) : [];
-const evidenceRoot = resolve(root, mode === 'preloaded-frontend' ? 'test-results/compiler-preloaded'
+const evidenceRoot = resolve(root, observer ? 'test-results/compiler-observer' : mode === 'preloaded-frontend' ? 'test-results/compiler-preloaded'
   : preparation ? 'test-results/compiler-preparation' : 'test-results/compiler-owner');
 await mkdir(evidenceRoot, { recursive: true });
 const evidence = await mkdtemp(resolve(evidenceRoot, 'browser-'));
@@ -38,6 +46,7 @@ const runtime = resolve(evidence, 'runtime');
 const proofHashes = Object.fromEntries(await Promise.all(['compiler-owner-contract.ts', 'compiler-owner-probe.ts',
   'compiler-owner-entry.ts', 'compiler-owner-oracle.mjs', 'compiler-owner-browser.test.mjs', 'resource-isolation-entry.ts',
   'resource-isolation-contract.ts', 'resource-isolation-oracle.mjs', 'leak-observer.mjs', 'rss-diagnostics.mjs',
+  'browser-quiescence.ts', 'browser-quiescence-contract.ts',
   ...(preparation ? ['compiler-preparation-contract.ts', 'compiler-preparation-probe.ts',
     'compiler-preparation-entry.ts', 'compiler-preparation-oracle.mjs'] : [])]
   .map(async file => [file, digest(await readFile(resolve(import.meta.dirname, file)))])));
@@ -100,10 +109,13 @@ async function within(operation, milliseconds) {
 
 const owners = mode === 'preloaded-frontend' ? [PRELOADED_FRONTEND] : preparation ? COMPILER_PREPARATIONS : COMPILER_OWNERS;
 for (const owner of owners) test(`EMC-RSS-STAGE-${owner}: five isolated public-SDK cycles`, { timeout: 660_000 }, async () => {
-  const report = { owner, passed: false, productionRepair: false, traceEnabled: false, limits, proofHashes, sdkHashes,
+  const report = { owner, passed: false, productionRepair: false, traceEnabled: nativeTrace, limits, proofHashes, sdkHashes,
     manifestHash: digest(await readFile(resolve(assets, 'manifest.json'))), parentManifestHash,
     selection: selected ? { kind: 'local-canvas-candidate', receiptHash: selected.buildReceiptHash } : { kind: 'published-default' },
-    mode, targets, observations: [], workerEvents: [], errors: [] };
+    mode, observer, memoryAcceptance: observer ? 'original-early' : 'post-native-idle',
+    nativeIdleLimits: BROWSER_QUIESCENCE_LIMITS, targets, observations: [], workerEvents: [], errors: [] };
+  if (observer) report.observerHashes = Object.fromEntries(await Promise.all(['resident-rollup-contract.ts', 'resident-rollup.mjs']
+    .map(async file => [file, digest(await readFile(resolve(import.meta.dirname, file)))])));
   const persist = () => writeFile(resolve(evidence, `${owner}.json`), JSON.stringify(report, null, 2) + '\n');
   let browser;
   let context;
@@ -111,6 +123,8 @@ for (const owner of owners) test(`EMC-RSS-STAGE-${owner}: five isolated public-S
   let monitor;
   let checking;
   let guardFailure;
+  let trace;
+  let browserCdp;
   const firstRequest = requests.length;
   const headroom = async () => {
     const memory = await readFile('/proc/meminfo', 'utf8');
@@ -153,14 +167,29 @@ for (const owner of owners) test(`EMC-RSS-STAGE-${owner}: five isolated public-S
       worker.on('close', () => report.workerEvents.push({ event: 'closed', url: worker.url(), at: Date.now() }));
     });
     const cdp = await context.newCDPSession(page);
-    const browserCdp = await browser.newBrowserCDPSession();
+    browserCdp = await browser.newBrowserCDPSession();
+    if (nativeTrace) trace = await startResidentTrace(browserCdp);
     const snapshot = async () => {
       const { processInfo } = await browserCdp.send('SystemInfo.getProcessInfo');
       const processes = await readResidentProcesses(processInfo);
       const rssBytes = processes.reduce((sum, process) => sum + process.mappings.reduce((bytes, mapping) => bytes + mapping.rssBytes, 0), 0);
       assert.ok(rssBytes > 0, 'Live browser RSS is unavailable');
+      const rollups = observer ? await Promise.all(processes.filter(process => !process.departed).map(async process => {
+        const memory = parseResidentRollup(await readFile(`/proc/${process.id}/smaps_rollup`, 'utf8'));
+        const threads = [];
+        for (const tid of await readdir(`/proc/${process.id}/task`)) {
+          let stat;
+          try { stat = await readFile(`/proc/${process.id}/task/${tid}/stat`, 'utf8'); }
+          catch (error) { if (error.code === 'ENOENT' || error.code === 'ESRCH') continue; throw error; }
+          const close = stat.lastIndexOf(')');
+          const fields = stat.slice(close + 2).trim().split(/\s+/);
+          threads.push({ tid: Number(tid), name: stat.slice(stat.indexOf('(') + 1, close),
+            userTicks: Number(fields[11]), systemTicks: Number(fields[12]) });
+        }
+        return { id: process.id, type: process.type, ...memory, threads };
+      })) : undefined;
       return { rssBytes, heap: await cdp.send('Runtime.getHeapUsage'), processes: processes.map(process => ({ ...process,
-        mappings: process.mappings.filter(mapping => mapping.rssBytes >= 8 * 1024 ** 2) })) };
+        mappings: process.mappings.filter(mapping => mapping.rssBytes >= 8 * 1024 ** 2) })), rollups };
     };
     await page.goto(origin);
     await page.evaluate(async ({ preparation, targets }) => {
@@ -210,24 +239,41 @@ for (const owner of owners) test(`EMC-RSS-STAGE-${owner}: five isolated public-S
       while (page.workers().length && Date.now() - stopping < limits.cleanupMs) await page.waitForTimeout(25);
       const cleanupMs = Date.now() - stopping;
       assert.equal(page.workers().length, 0);
-      await cdp.send('HeapProfiler.collectGarbage');
+      if (observer !== 'passive') await cdp.send('HeapProfiler.collectGarbage');
       await page.waitForTimeout(200);
       const rawPageGc = await snapshot();
-      await collectDisposedBrowserGarbage(page, cdp, browserCdp);
+      if (observer !== 'passive') await collectDisposedBrowserGarbage(page, cdp, browserCdp);
       await page.waitForTimeout(200);
       const resources = await snapshot();
       const counters = await cdp.send('Memory.getDOMCounters');
       const observation = { cycle, result, live, ...resources, rawPageGc, cleanupMs, workers: page.workers().length,
         listeners: counters.jsEventListeners, at: Date.now(), late: [] };
       report.observations.push(observation);
-      for (const offset of [750, 1500, 3000]) {
+      for (const offset of observer && cycle === limits.cycles - 1 ? [750, 1500, 3000, 5000, 10000, 15000, 20000] : [750, 1500, 3000]) {
         await page.waitForTimeout(Math.max(0, offset - (Date.now() - stopping)));
         observation.late.push({ afterStopMs: Date.now() - stopping, ...await snapshot() });
+      }
+      if (!observer) {
+        observation.early = resources;
+        observation.nativeCpu = [];
+        observation.nativeIdle = await waitForBrowserQuiescence({ page, connection: browserCdp,
+          now: () => performance.now(), sleep: milliseconds => page.waitForTimeout(milliseconds),
+          observe: sample => observation.nativeCpu.push(sample) });
+        await collectDisposedBrowserGarbage(page, cdp, browserCdp);
+        await page.waitForTimeout(200);
+        Object.assign(observation, await snapshot());
+        observation.settledAfterStopMs = Date.now() - stopping;
+        observation.workers = page.workers().length;
+        observation.listeners = (await cdp.send('Memory.getDOMCounters')).jsEventListeners;
       }
       await persist();
     }
     if (preparation) assertPreparationRequests(targets, requests.slice(firstRequest));
     else assertCompilerOwnerRequests(owner, requests.slice(firstRequest));
+    if (!observer) {
+      try { assertIsolationPlateau(report.observations.map(sample => ({ ...sample, rssBytes: sample.early.rssBytes }))); report.originalEarlyOracle = { passed: true }; }
+      catch (error) { report.originalEarlyOracle = { passed: false, error: String(error) }; }
+    }
     assertIsolationPlateau(report.observations);
     assert.deepEqual(report.errors, []);
     assert.ok(!guardFailure, 'OS memory guard failed');
@@ -239,6 +285,22 @@ for (const owner of owners) test(`EMC-RSS-STAGE-${owner}: five isolated public-S
     clearInterval(monitor);
     await checking;
     report.assetRequests = requests.slice(firstRequest);
+    if (trace) {
+      try {
+        const { stream } = await trace.stop();
+        const chunks = [];
+        try {
+          for (;;) {
+            const chunk = await browserCdp.send('IO.read', { handle: stream });
+            chunks.push(Buffer.from(chunk.data, chunk.base64Encoded ? 'base64' : 'utf8'));
+            if (chunk.eof) break;
+          }
+        } finally { await browserCdp.send('IO.close', { handle: stream }); }
+        const bytes = Buffer.concat(chunks);
+        await writeFile(resolve(evidence, 'native-trace.json'), bytes);
+        report.nativeTrace = { file: 'native-trace.json', sha256: digest(bytes), byteLength: bytes.length };
+      } catch (error) { report.errors.push(`Native trace: ${String(error)}`); report.passed = false; process.exitCode = 1; }
+    }
     try {
       if (page && !page.isClosed()) await page.evaluate(() => { globalThis.compilerProbe?.dispose(); delete globalThis.compilerProbe; });
     } finally {

@@ -5,6 +5,8 @@ import { resolve } from 'node:path';
 import test from 'node:test';
 import { chromium } from '@playwright/test';
 import { collectDisposedBrowserGarbage } from './leak-observer.mjs';
+import { waitForBrowserQuiescence } from './browser-quiescence.ts';
+import { assertIsolationPlateau } from './resource-isolation-oracle.mjs';
 
 const root = resolve(import.meta.dirname, '../test-results/leak-observer');
 await mkdir(root, { recursive: true });
@@ -43,6 +45,13 @@ test('EMC-GC-CONTROL: live allocations survive and active workers prevent leak p
     page.on('pageerror', error => report.errors.push(error.message));
     const metrics = await context.newCDPSession(page);
     await page.goto('about:blank');
+    const settle = async () => {
+      const nativeCpu = [];
+      report.observations.push({ id: 'NATIVE-IDLE', samples: nativeCpu });
+      await waitForBrowserQuiescence({ page, connection: browserConnection, now: () => performance.now(),
+        sleep: milliseconds => page.waitForTimeout(milliseconds), observe: sample => nativeCpu.push(sample) });
+    };
+    await settle();
     await collectDisposedBrowserGarbage(page, metrics, browserConnection);
     const baseline = await rss(browserConnection);
     report.observations.push({ id: 'BASELINE', rss: baseline });
@@ -55,14 +64,18 @@ test('EMC-GC-CONTROL: live allocations survive and active workers prevent leak p
         wasm[offset] = 42;
       }
     });
+    await settle();
     await collectDisposedBrowserGarbage(page, metrics, browserConnection);
     const retained = await rss(browserConnection);
     const values = await page.evaluate(() => [globalThis.retainedBuffer[0], new Uint8Array(globalThis.retainedWasm.buffer)[0],
       globalThis.retainedBuffer.byteLength, globalThis.retainedWasm.buffer.byteLength]);
     assert.deepEqual(values, [23, 42, 256 * 1024 ** 2, 256 * 1024 ** 2]);
     assert.ok(retained - baseline > 128 * 1024 ** 2, 'Observer hid physically touched reachable allocations');
+    assert.throws(() => assertIsolationPlateau(Array.from({ length: 5 }, (_, cycle) => ({ cycle,
+      rssBytes: cycle ? retained : baseline, workers: 0, listeners: 0, cleanupMs: 0 }))), /RSS/);
     report.observations.push({ id: 'REACHABLE-ARRAYBUFFER-WASM', rss: retained, growth: retained - baseline, values });
     await page.evaluate(() => { delete globalThis.retainedBuffer; delete globalThis.retainedWasm; });
+    await settle();
     await collectDisposedBrowserGarbage(page, metrics, browserConnection);
     const released = await rss(browserConnection);
     assert.ok(retained - released > 128 * 1024 ** 2, 'Released control memory did not become reclaimable');
@@ -76,6 +89,7 @@ test('EMC-GC-CONTROL: live allocations survive and active workers prevent leak p
     });
     await page.waitForFunction(() => globalThis.heartbeats >= 2);
     const heartbeat = await page.evaluate(() => globalThis.heartbeats);
+    await assert.rejects(settle(), /workers/);
     let observerCalls = 0;
     await assert.rejects(collectDisposedBrowserGarbage(page, { send: async method => {
       observerCalls++;
