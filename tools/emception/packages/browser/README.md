@@ -139,6 +139,24 @@ and the canonical writer are checked across cold reads, symlinks, reload-cache
 reuse and invalid archives. These are bounded format/consumer checks, not a
 certification of every file in a retained release or graphical memory stability.
 
+### Resource Diagnostics
+
+```bash
+pnpm --filter @gameguild/emception-browser test:resources:browser
+```
+
+This Linux/CDP development control checks the read-only mapping collector and
+bounded native trace against physically touched reachable memory, released
+roots and a live worker. It requires a local Chrome installation (or an explicit
+`EMCEPTION_BROWSER_CHANNEL`) and no application/API service. Missing metrics,
+read failures and incomplete traces are errors, not zero measurements.
+
+RSS, page heap/backing storage and zero-worker notifications describe different
+things. Small page metrics do not exclude external WASM residency. A traced run
+can change timing and cannot alone demonstrate a production memory repair.
+These helpers are private test tooling, not SDK lifecycle guarantees or an
+exercise memory limit.
+
 ## Canvas API
 
 The public `canvas` surface keeps generated glue and raw WebAssembly concerns
