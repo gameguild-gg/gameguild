@@ -2082,6 +2082,28 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   compares real frontend work after the same preload, retaining the exact
   public preset/source/output and original negative resource acceptance.
 
+## `CS-ADR-069`. Preserve actual compilation identity after controlled preload
+
+- Date: 2026-12-02. Status: bounded diagnostic observation; resource acceptance
+  remains nonpassing and no production correction is selected.
+- Decision: extend the existing private preparation fixture, not the SDK,
+  with one explicit actual-frontend mode after C3's identical verified reads.
+  Keep C2's source, public command, exact object hash and original five-cycle
+  RSS/cleanup/OS limits. No version-query warm-up, linker, canvas, native
+  runtime fork, engine flag, delay or favorable-baseline retry.
+- Nine new independent controls plus the prior 92 pass. Contracts compile
+  before implementation; the new controls initially fail; strict types/lint
+  pass before the real browser. Full public-package regressions pass.
+- Evidence: `compiler-preloaded/browser-jrNiJk` completes five cycles and
+  produces the original object every time, but fails the unchanged RSS gate.
+  All listeners/workers/cleanup and OS reserve checks pass. Every owned browser
+  process exits. Historical source snapshots and failures remain preserved.
+- Consequence: controlled archive preload does not remove the sufficient
+  actual-compilation reproducer. Post-disposal renderer CPU/RSS changes do
+  not yet identify an exact native owner or authorize an invented SDK fix.
+  Analyze existing native-task/trace evidence next; keep full resource, D,
+  EMC03 and original host acceptance open without an archived polishing gate.
+
 ## Modelo para novas decisoes
 
 ```text

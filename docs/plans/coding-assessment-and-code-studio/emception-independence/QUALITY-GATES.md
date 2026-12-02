@@ -504,6 +504,26 @@ hash, and retain C2's failed report at `df76c6cac2`. A passing preparation
 comparison is not full resource acceptance or a repair. C4 needs the actual
 frontend workload after identical preload, not more version-query passes.
 
+### D2-C4 Actual Compilation After Identical Preload
+
+The C3 strict contract/implementation, focused tests, exact lint and serial
+public-package commands immediately above also apply to the extended private
+fixture. There are now 101 focused tests, all passing with zero skips; the
+new owner/output controls must first be RED. Complete lint/types before the
+actual browser starts so the executed source has no post-start edit.
+
+```bash
+EMCEPTION_RESOURCE_COMPILER_MODE=preloaded-frontend EMCEPTION_RESOURCE_CANDIDATE_DIR=/absolute/path/to/verified/candidate/cdn pnpm --filter @gameguild/emception-browser test:resources:compiler
+```
+
+`compiler-preloaded/browser-jrNiJk` completes five actual source compilations
+with exact C2 command/object identity and C3's six verified targets. It exits
+1 solely on the unchanged first-cycle RSS bound; preserve every sample and
+the successful listener/worker/cleanup/OS/process-exit checks. Verify its
+current fixture/build hashes and older C2/C3 source snapshots independently.
+No SDK repair, full resource pass or favorable retry follows. C5 analyzes
+existing native-task evidence before another narrowly justified control.
+
 ## G-EMC-CONSUMERS
 
 EMC01-B also supplies the typed actual-consumer inventory. Run it against the
