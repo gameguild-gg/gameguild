@@ -77,10 +77,7 @@ export function MarketplaceSubscriptionCheckout({
       : tEconomy('subscriptions.checkout.subscribe');
 
   async function handleStartCheckout() {
-    if (!selectedTier?.subscriptionPlanId) {
-      setFeedback(tMarket('subscriptionPlansUnavailable'));
-      return;
-    }
+    const planId = selectedTier!.subscriptionPlanId!;
 
     setPending(true);
     setFeedback(null);
@@ -88,7 +85,7 @@ export function MarketplaceSubscriptionCheckout({
     setCompleted(null);
 
     const result: StartSubscriptionCheckoutActionResult = await startSubscriptionCheckoutAction({
-      planId: selectedTier.subscriptionPlanId,
+      planId,
       billingCycle: selectedTier.billingInterval,
       promoCode,
       productId,
