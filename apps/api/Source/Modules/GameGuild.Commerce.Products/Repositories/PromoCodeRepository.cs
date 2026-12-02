@@ -653,12 +653,33 @@ public class PromoCodeRepository(IApplicationDbContext context)
             await outer.RollbackToSavepointAsync(savepointName, cancellationToken).ConfigureAwait(false);
             _completed = true;
         }
-        public void Dispose() { if (!_completed) { try { outer.RollbackToSavepoint(savepointName); } catch { } } }
+        public void Dispose()
+        {
+            if (!_completed)
+            {
+                try
+                {
+                    outer.RollbackToSavepoint(savepointName);
+                }
+                catch (Exception)
+                {
+                    // Best-effort savepoint cleanup during disposal: outer transaction owns final rollback if already aborted.
+                }
+            }
+        }
+
         public async ValueTask DisposeAsync()
         {
             if (!_completed)
             {
-                try { await outer.RollbackToSavepointAsync(savepointName).ConfigureAwait(false); } catch { }
+                try
+                {
+                    await outer.RollbackToSavepointAsync(savepointName).ConfigureAwait(false);
+                }
+                catch (Exception)
+                {
+                    // Best-effort savepoint cleanup during disposal: outer transaction owns final rollback if already aborted.
+                }
             }
         }
     }
