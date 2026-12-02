@@ -2714,11 +2714,6 @@
       "count": 1
     }
   },
-  "src/components/marketplace/seller-studio-workspace.tsx": {
-    "@typescript-eslint/no-base-to-string": {
-      "count": 5
-    }
-  },
   "src/components/marketplace/stripe-payment-element.tsx": {
     "@typescript-eslint/no-misused-promises": {
       "count": 1

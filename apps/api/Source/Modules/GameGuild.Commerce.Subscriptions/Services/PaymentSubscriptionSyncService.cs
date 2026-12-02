@@ -358,6 +358,13 @@ public sealed class PaymentSubscriptionSyncService(
         subscription.Activate();
         await subscriptionRepository.UpdateAsync(subscription, cancellationToken).ConfigureAwait(false);
 
+        if (publisher is not null && subscription.TenantId.HasValue)
+        {
+            await publisher
+                .Publish(new SubscriptionActivatedEvent(subscription.Id, subscription.TenantId.Value), cancellationToken)
+                .ConfigureAwait(false);
+        }
+
         logger.LogInformation(
             "Subscription {SubscriptionId} activated after card verification with zero cycle-1 charge",
             subscription.Id);

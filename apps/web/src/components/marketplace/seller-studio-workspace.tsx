@@ -23,6 +23,11 @@ const productTypes: CommerceProductsProductType[] = [
 
 const billingIntervals = ['Monthly', 'Quarterly', 'SemiAnnually', 'Annually'] as const;
 
+function formText(data: FormData, key: string, fallback = ''): string {
+  const value = data.get(key);
+  return typeof value === 'string' ? value : fallback;
+}
+
 export function SellerStudioWorkspace({ products, labels }: {
   labels: {
     create: string; defaultPrice: string; draft: string; name: string; pricing: string;
@@ -42,9 +47,9 @@ export function SellerStudioWorkspace({ products, labels }: {
         <CardHeader><CardTitle>{labels.create}</CardTitle></CardHeader>
         <CardContent>
           <form action={(data) => startTransition(async () => setResult(await createSellerProductAction({
-            name: String(data.get('name') ?? ''),
-            shortDescription: String(data.get('shortDescription') ?? ''),
-            type: String(data.get('type') ?? 'Other') as CommerceProductsProductType,
+            name: formText(data, 'name'),
+            shortDescription: formText(data, 'shortDescription'),
+            type: formText(data, 'type', 'Other') as CommerceProductsProductType,
           })))} className="grid gap-3 sm:grid-cols-2">
             <Input name="name" placeholder={labels.name} required />
             <select name="type" className="h-9 rounded-md border bg-background px-3 text-sm">
@@ -56,7 +61,9 @@ export function SellerStudioWorkspace({ products, labels }: {
         </CardContent>
       </Card>
       <div className="grid gap-4 lg:grid-cols-2">
-        {products.map((product) => (
+        {products.map((product) => {
+          const tiers = product.subscriptionPlans ?? [];
+          return (
           <Card key={product.id}>
             <CardHeader className="flex-row items-start justify-between gap-3">
               <div className="space-y-1">
@@ -68,9 +75,9 @@ export function SellerStudioWorkspace({ products, labels }: {
             <CardContent className="space-y-4">
               {product.type === 'Subscription' ? (
                 <div className="space-y-3">
-                  {(product.subscriptionPlans ?? []).length > 0 ? (
+                  {tiers.length > 0 ? (
                     <ul className="space-y-2 text-sm">
-                      {(product.subscriptionPlans ?? []).map((tier) => (
+                      {tiers.map((tier) => (
                         <li key={tier.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2">
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="font-medium">{tier.name}</span>
@@ -100,17 +107,17 @@ export function SellerStudioWorkspace({ products, labels }: {
                   ) : null}
                   <form
                     action={(data) => startTransition(async () => {
-                      const rawTrial = String(data.get('trialPeriodDays') ?? '').trim();
-                      const rawFamily = String(data.get('planFamily') ?? '').trim();
+                      const rawTrial = formText(data, 'trialPeriodDays').trim();
+                      const rawFamily = formText(data, 'planFamily').trim();
                       setResult(await upsertSellerSubscriptionTierAction({
                         productId: product.id!,
-                        name: String(data.get('name') ?? labels.defaultPrice),
-                        price: Number(data.get('price') ?? 0),
-                        currency: String(data.get('currency') ?? 'USD'),
-                        billingInterval: String(data.get('billingInterval') ?? 'Monthly') as (typeof billingIntervals)[number],
+                        name: formText(data, 'name', labels.defaultPrice),
+                        price: Number(formText(data, 'price', '0')),
+                        currency: formText(data, 'currency', 'USD'),
+                        billingInterval: formText(data, 'billingInterval', 'Monthly') as (typeof billingIntervals)[number],
                         trialPeriodDays: rawTrial ? Number(rawTrial) : undefined,
                         planFamily: rawFamily || undefined,
-                        isDefault: (product.subscriptionPlans ?? []).length === 0,
+                        isDefault: tiers.length === 0,
                       }));
                     })}
                     className="grid grid-cols-2 gap-2"
@@ -134,9 +141,9 @@ export function SellerStudioWorkspace({ products, labels }: {
                 <form action={(data) => startTransition(async () => setResult(await setSellerProductPricingAction({
                   productId: product.id!,
                   pricingId: product.pricing?.[0]?.id,
-                  name: String(data.get('name') ?? 'Default'),
-                  basePrice: Number(data.get('basePrice')),
-                  currency: String(data.get('currency') ?? 'USD'),
+                  name: formText(data, 'name', 'Default'),
+                  basePrice: Number(formText(data, 'basePrice', '0')),
+                  currency: formText(data, 'currency', 'USD'),
                   isDefault: true,
                 })))} className="grid grid-cols-3 gap-2">
                   <Input name="name" defaultValue={product.pricing?.[0]?.name ?? labels.defaultPrice} />
@@ -150,7 +157,8 @@ export function SellerStudioWorkspace({ products, labels }: {
               )))}>{product.isPublished ? labels.unpublish : labels.publish}</Button>
             </CardContent>
           </Card>
-        ))}
+          );
+        })}
       </div>
     </div>
   );
