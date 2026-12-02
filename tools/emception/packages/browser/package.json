@@ -53,6 +53,7 @@
     "test:archive:browser": "node --test --test-concurrency=1 runtime-tests/archive.test.mjs",
     "test:resources:browser": "node --test --test-concurrency=1 runtime-tests/rss-diagnostics-browser.test.mjs",
     "test:resources:isolation": "node --test --test-concurrency=1 runtime-tests/resource-isolation-browser.test.mjs",
+    "test:resources:compiler": "node --test --test-isolation=none --test-concurrency=1 runtime-tests/compiler-owner-browser.test.mjs",
     "clean": "node -e \"const fs=require('fs');for(const path of ['dist','tsconfig.tsbuildinfo'])fs.rmSync(path,{recursive:true,force:true})\""
   },
   "dependencies": {

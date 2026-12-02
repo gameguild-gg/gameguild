@@ -170,6 +170,18 @@ RSS samples and bound checks alongside main-realm WASM memory observations.
 All remote diagnostic handles are released; late samples cannot waive a peak.
 This is cause isolation, not the consumer's full graphics acceptance test.
 
+```bash
+pnpm --filter @gameguild/emception-browser test:resources:compiler
+```
+
+This narrower diagnostic runs five boot-only, five frontend-only and five
+linker-only cycles in separate browsers. It uses the unchanged public SDL C++
+preset and source, transfers the exact frontend object as base64 and verifies
+output hashes and exclusive tool requests. Original RSS/cleanup bounds and OS
+headroom still apply. A failed owner retains its report without preventing
+the next independent owner from running; a missing object fails linking
+explicitly. This does not qualify full resource stability or change the SDK.
+
 ## Canvas API
 
 The public `canvas` surface keeps generated glue and raw WebAssembly concerns
