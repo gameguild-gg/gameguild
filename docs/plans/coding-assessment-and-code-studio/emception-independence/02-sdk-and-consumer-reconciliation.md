@@ -15,7 +15,8 @@ its nontraced RSS failure. D2-C1 records a complete compiler-only RSS failure
 and a current canvas-only five-cycle pass; the current compiler replay stops
 at the OS guard after two cycles. D2-C2 completes all 15 compiler-stage
 observations: boot and linker pass, frontend alone fails RSS without an OS
-refusal. Continue D2-C3 frontend bundle/native-instantiation isolation,
+refusal. D2-C3's matching archive/native-version controls both pass, leaving
+actual frontend work and preparation/native scheduling for D2-C4 isolation,
 remaining D work and CODE-EMC-03; do not
 repeat C2/C3 or infer host/whole-IDE acceptance. CODE-EMC-02 is not passed.
 Gate: `CODE-EMC-02`. Requires `CODE-EMC-01`, now qualified with actual backend

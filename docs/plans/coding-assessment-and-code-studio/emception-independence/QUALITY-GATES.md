@@ -479,6 +479,31 @@ artificial green full-resource qualification. The missing pnpm cache database
 permission in a restricted process is an environment failure; a successful
 authorized replay must retain the same checks rather than skip them.
 
+### D2-C3 Frontend Preparation
+
+Compile its new typed contract before implementation and retain the initial
+missing-probe RED. Unit controls protect exact manifest selection and file
+identity, identical six-bundle requests, actual query result, owned disposal
+and failures. The existing diagnostic harness defaults to C2; only explicit
+preparation mode selects these two controls. Neither is source compilation.
+
+```bash
+pnpm --dir tools/emception exec tsc --ignoreConfig --strict --noEmit --allowImportingTsExtensions --skipLibCheck --types node --target es2022 --module nodenext --moduleResolution nodenext packages/browser/runtime-tests/compiler-preparation-contract.ts
+pnpm --dir tools/emception exec tsc --ignoreConfig --strict --checkJs --allowJs --allowImportingTsExtensions --noEmit --skipLibCheck --types node --target es2022 --module nodenext --moduleResolution nodenext packages/browser/runtime-tests/compiler-preparation-contract.ts packages/browser/runtime-tests/compiler-preparation-probe.ts packages/browser/runtime-tests/compiler-preparation-entry.ts packages/browser/runtime-tests/compiler-preparation-oracle.mjs
+node --test --test-isolation=none --test-concurrency=1 tools/emception/packages/browser/runtime-tests/compiler-preparation.test.mjs tools/emception/packages/browser/runtime-tests/compiler-owner.test.mjs tools/emception/packages/browser/runtime-tests/resource-isolation.test.mjs tools/emception/packages/browser/runtime-tests/resource-memory-observer.test.mjs tools/emception/packages/browser/runtime-tests/rss-diagnostics.test.mjs tools/emception/packages/browser/runtime-tests/rss-trace.test.mjs
+pnpm exec eslint --no-inline-config --max-warnings=0 tools/emception/packages/browser/runtime-tests/compiler-preparation-contract.ts tools/emception/packages/browser/runtime-tests/compiler-preparation-probe.ts tools/emception/packages/browser/runtime-tests/compiler-preparation-entry.ts tools/emception/packages/browser/runtime-tests/compiler-preparation-oracle.mjs tools/emception/packages/browser/runtime-tests/compiler-preparation.test.mjs tools/emception/packages/browser/runtime-tests/compiler-owner-browser.test.mjs
+EMCEPTION_RESOURCE_COMPILER_MODE=preparation EMCEPTION_RESOURCE_CANDIDATE_DIR=/absolute/path/to/verified/candidate/cdn pnpm --filter @gameguild/emception-browser test:resources:compiler
+pnpm --dir tools/emception typecheck:packages
+pnpm --dir tools/emception test:packages
+```
+
+`compiler-preparation/browser-z8BpXK` passes both five-cycle controls. Preserve
+the source used by that run separately from the post-start lint-only lexical
+rename, verify the exact transformation and every current fixture/SDK/manifest
+hash, and retain C2's failed report at `df76c6cac2`. A passing preparation
+comparison is not full resource acceptance or a repair. C4 needs the actual
+frontend workload after identical preload, not more version-query passes.
+
 ## G-EMC-CONSUMERS
 
 EMC01-B also supplies the typed actual-consumer inventory. Run it against the

@@ -22,8 +22,9 @@ claiming a memory repair. D2-C1 now reproduces RSS in compiler-only preparation
 and records a current five-cycle canvas-only pass; its latest compiler replay
 is OS-headroom interrupted, not passed. D2-C2 completes five cycles per compiler
 stage: boot/linker pass, frontend alone fails RSS with OS headroom intact.
-Continue D2-C3 frontend bundle/native-instantiation isolation and the remaining
-D accommodations before CODE-EMC-03; no production memory repair is inferred.
+D2-C3's matching archive-only/native-version controls both pass. Continue D2-C4
+actual frontend work after identical preload and the remaining D accommodations
+before CODE-EMC-03; no production memory repair is inferred.
 No full IDE, deployed graphics, universal memory
 stability or original host A3 acceptance is inferred.
 CODE-EMC-02/03 remain mandatory before
