@@ -160,6 +160,25 @@ fails. Next D2-C4 isolates real frontend work after the same verified preload;
 background native compilation and preparation/order interactions remain
 hypotheses, not demonstrated causes or permission to change runtime flags.
 
+### D2-C4 Actual Compilation After Identical Preload
+
+CS-ADR-069 records `compiler-preloaded/browser-jrNiJk`: all five cycles produce
+the exact original 1,915-byte object with the unchanged public SDL command,
+after the same six verified reads as C3. RSS still fails at
+1812.02/3890.98/3917.20/1849.29/1787.74 MiB; listeners stay at 15, workers
+reach zero and cleanup is 6-36 ms. Minimum OS headroom is 8631.84 MiB. The
+command exits 1, zero skipped, with only the original RSS assertion failing.
+All four recorded browser processes are confirmed gone.
+
+The additional source-compilation path is sufficient to reproduce variation
+even after controlled archive preparation. Renderer CPU/RSS continue changing
+after disposal, but this does not prove which native owner retains memory or
+that a safe SDK repair exists. Nine new controls plus the previous 92 pass;
+strict types/lint and complete public-package regressions pass. No production
+source, preset, runtime flag or frozen/default artifact changes. Keep the
+original resource finding open. Next C5 analyzes existing native-task/trace
+ownership evidence before another narrowly justified control or correction.
+
 ### Current A3 host acceptance blocker
 
 2026-11-25 continuation: bounded current anonymous/owner/published-preview/native

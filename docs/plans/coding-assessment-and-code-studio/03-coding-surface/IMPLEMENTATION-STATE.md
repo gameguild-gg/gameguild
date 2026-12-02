@@ -71,10 +71,11 @@ retain historical evidence and do not authorize restarting earlier work.
   test, artifact replacement or new passing capability is claimed. Preserve
   all 26 original finding IDs/states and original evidence; the old register path only
   redirects. Actual SDK work resumes at the next action after this review.
-- Next exact action: EMC02-D2-C4, test actual frontend compilation after the
-  identical verified preload and distinguish its remaining native work before
-  choosing a production repair. C3's archive-only and native-version controls
-  both pass five cycles; C2's actual frontend RSS failure remains open. The
+- Next exact action: EMC02-D2-C5, analyze existing native-task/trace ownership
+  evidence before specifying another cause-specific control or production
+  repair. C4 completes five actual frontend compilations after the identical
+  verified preload and still fails RSS. C3's archive-only and native-version
+  controls both pass five cycles; C2's actual frontend failure remains open. The
   exact native owner/repair remains unproven; preserve all samples and bounds.
   D2-C1 records a complete compiler-only RSS failure and a current five-cycle
   canvas-only pass; its current compiler replay stops at the OS guard after
@@ -88,6 +89,52 @@ retain historical evidence and do not authorize restarting earlier work.
   its minimum repair. Keep C1's bounded source/candidate proof, all failed
   reports and the unchanged default; no universal memory or release acceptance.
   Complete D and CODE-EMC-03 before original A3/UX05; no part-05 gate is inserted.
+
+### EMC02-D2-C4 actual compilation after verified preload - 2026-12-02
+
+- The requested C3 split is committed: `b2ab57d1d2` owns the independent
+  preparation diagnostics; `fa25752f9f` owns evidence/handoff. No push.
+- Contract-first continuation extends only the private preparation fixture
+  and existing owner harness. The default C2 stages and C3 preparation modes
+  stay intact. Explicit `preloaded-frontend` runs only the same verified six
+  reads followed by one actual compilation with the original SDL source and
+  public preset; no version-query warm-up, linker, canvas or extra wait.
+- Strict contract compilation passes before implementation. The initial new
+  controls are RED (22 prior pass, eight new fail because the owner is absent);
+  the output-identity oracle is independently RED before its export exists.
+  All nine new controls and the previous 92 then pass, with zero skips. They
+  require exact read/write/compile order, source, command and object identity,
+  and preserve tool/output/write/disposal failures. Strict implementation
+  types and exact changed-file lint pass before the real browser begins.
+- Actual evidence: `tools/emception/packages/browser/test-results/compiler-preloaded/browser-jrNiJk/`.
+  Chromium 156.0.8078.4, same verified candidate, four CPUs, same document and
+  five cycles. Every command matches C2 exactly and every object is 1,915
+  bytes with SHA-256 `09e679a4d8cc361be8b2aa25582f5bbb1cb0fb9e3713aa77b275e0232854963b`.
+  The original RSS gate fails at 1812.02/3890.98/3917.20/1849.29/1787.74 MiB;
+  the overall command exits 1, one failed, zero passed/skipped. No favorable
+  retry, hidden failure, higher baseline or changed threshold.
+- Listeners remain at 15; all workers close in 6-36 ms. The OS reserve is
+  intact, with 8631.84 MiB minimum available; no guard interruption. The exact
+  six-bundle network set and absence of linker/canvas are verified. Renderer
+  CPU/RSS continue changing after disposal, but correlation is not proof of
+  an exact retaining allocator, engine task or safe SDK repair. All four
+  recorded browser processes are confirmed gone; none unrelated is stopped.
+- Compatibility: all six public-package typechecks and serial `test:packages`
+  regressions exit 0, retaining existing opt-in skips/advisories. No production
+  SDK/IDE source, compiler preset, engine flag, dependency, API/schema, host
+  route/launcher or frozen/default artifact is changed. A Node-only exploration
+  of the browser main export rejects its `.py` asset; the real fixture instead
+  uses the existing browser bundler and public manifest subpath, not a runtime
+  stub or a new Node-compatibility claim.
+- C4 is bounded diagnosis, not a memory correction or full resource pass.
+  Next C5 first analyzes existing native-task/trace evidence instead of
+  repeating passing preparation controls. The exact native owner remains
+  unproven. Keep all original RSS failures, remaining D/EMC03, UX05-A3 and
+  parts 03/04 obligations; no archived part-05 deferral. The read-only closing
+  audit passes 73 documents, 344 links, 12 anchors, 11 atomic tables/29 rows
+  and 28 finding dispositions, including current and committed historical
+  identities. `git diff --check` passes. C4 tooling is committed separately as
+  `e73ea1cade`, followed by this evidence/handoff. No push is performed.
 
 ### EMC02-D2-C3 bounded frontend preparation - 2026-12-02
 

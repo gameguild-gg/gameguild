@@ -3,8 +3,9 @@
 Status: D2-A diagnostic controls qualified; D2-B actual evidence recorded.
 D2-C1 bounded compiler/canvas isolation recorded. D2-C2 isolates frontend
 reproduction from passing boot/linker controls. D2-C3 archive/native-version
-controls pass; actual frontend work/native scheduling and reproducible resource
-acceptance remain open for D2-C4; no SDK repair.
+controls pass; D2-C4 reproduces the actual frontend RSS failure after identical
+verified preload. Native ownership and reproducible resource acceptance remain
+open; no SDK repair.
 
 ## Invariants and Boundaries
 
@@ -129,6 +130,35 @@ original sample. No full live heap scan, compiler/browser flag, copied runtime,
 production delay or retry for a favorable baseline. Historical C2 proof hashes
 are verified against their committed source snapshot; new reports use current
 source hashes. The original consumer acceptance remains unchanged.
+
+### D2-C4 Actual Compilation After Identical Preload
+
+Run only `frontend-preloaded`, not another boot/linker/version replay. Extend
+the private preparation fixture with the same six verified workspace reads,
+then write C2's unchanged SDL source to `/home/user/main.cpp` and call the
+public SDL preset's exact frontend arguments. Do not add a version query,
+linker, canvas, runtime copy, compiler flag, wait or warm-up cycle. Verify the
+actual object against C2: 1,915 bytes, SHA-256
+`09e679a4d8cc361be8b2aa25582f5bbb1cb0fb9e3713aa77b275e0232854963b`.
+
+| Slice | Specification | Contract / schema | Independent test oracle | Minimum implementation boundary | Terminal quality gate |
+| --- | --- | --- | --- | --- | --- |
+| C4-A | compare actual frontend work with C3's identical verified preparation | extended private probe result includes exact public command and actual object identity; source remains C2's calibration | all target reads precede the one compile call; wrong source/arguments/object, tool failures, missing output and disposal failures reject; prior controls unchanged | private preparation contract/probe/entry and independent oracle only | strict contract before implementation, new control RED then GREEN, strict implementation types and exact-file lint |
+| C4-B | observe that actual workload without a favorable baseline retry | opt-in preloaded-frontend harness mode, current source/build hashes, exact inputs, five cycles and original RSS/cleanup/OS limits | six-bundle requests and exact object on every cycle; no linker/canvas, zero disposed workers, stable listeners; retain passing or failing samples without promotion | existing serial owner harness, no production SDK/IDE change | one actual report, original resource oracle unchanged, focused/package regressions and identity audit |
+
+A passing report would show a load/order-sensitive comparison, not prove a
+production fix. A failing report narrows the sufficient path to actual
+frontend compilation after controlled archive preparation; it still does not
+identify a precise native allocator. Choose a further repair only from a
+demonstrated owner, not from a hypothesis about V8 scheduling or disposal.
+
+Actual `compiler-preloaded/browser-jrNiJk` completes all five cycles with the
+exact original command/object, 15 listeners and zero disposed workers. RSS
+fails at 1812.02/3890.98/3917.20/1849.29/1787.74 MiB, cleanup is 6-36 ms and
+the OS reserve remains intact (minimum 8631.84 MiB available). The command
+exits 1; no favorable retry. Renderer CPU and RSS still change after worker
+closure. Next C5 first analyzes existing native-task/trace ownership evidence;
+do not repeat archive, version, boot or linker controls merely for more data.
 
 ## Initial Evidence
 
