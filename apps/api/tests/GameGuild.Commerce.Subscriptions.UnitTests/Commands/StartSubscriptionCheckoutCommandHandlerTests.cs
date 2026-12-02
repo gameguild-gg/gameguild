@@ -254,12 +254,16 @@ public sealed class StartSubscriptionCheckoutCommandHandlerTests
     }
 
     [Fact]
-    public async Task SetupIntentFailure_CancelsPendingSubscriptionSoItDoesNotDangle()
+    public async Task SetupIntentFailure_CancelsPendingSubscriptionWithoutBurningPromoCode()
     {
         var tenantId = Guid.NewGuid();
         var userId = Guid.NewGuid();
         var plan = new SubscriptionPlan("Pro", "pro", 2900, "USD");
         _planRepository.Setup(r => r.GetByIdAsync(plan.Id, It.IsAny<CancellationToken>())).ReturnsAsync(plan);
+        var applied = new SubscriptionPromoCodeApplication(Guid.NewGuid(), "ONCEONLY", 5m, null, null);
+        _promoCoordinator
+            .Setup(p => p.QuoteForSubscriptionCreationAsync(It.IsAny<SubscriptionPromoQuoteRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new SubscriptionPromoQuoteResult(29m, 24m, 5m, [applied], [], "USD"));
         _sender
             .Setup(s => s.Send(It.IsAny<CreateSetupIntentCommand>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((CreateSetupIntentCommand cmd, CancellationToken _) =>
@@ -267,11 +271,14 @@ public sealed class StartSubscriptionCheckoutCommandHandlerTests
 
         var handler = CreateHandler();
         await FluentActions.Invoking(() => handler.Handle(
-                new StartSubscriptionCheckoutCommand(tenantId, userId, plan.Id, BillingCycle.Monthly, CustomerEmail: "a@b.test"),
+                new StartSubscriptionCheckoutCommand(tenantId, userId, plan.Id, BillingCycle.Monthly, PromoCode: "ONCEONLY", CustomerEmail: "a@b.test"),
                 CancellationToken.None))
             .Should().ThrowAsync<GameGuild.DomainException>()
             .WithMessage("*Stripe unavailable*");
 
         _storedSubscriptions.Should().ContainSingle(s => s.Status == SubscriptionStatus.Cancelled);
+        _promoCoordinator.Verify(
+            p => p.RecordSubscriptionUsageAsync(It.IsAny<SubscriptionPromoUsageRecordRequest>(), It.IsAny<CancellationToken>()),
+            Times.Never);
     }
 }
