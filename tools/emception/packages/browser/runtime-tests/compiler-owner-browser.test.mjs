@@ -7,8 +7,12 @@ import test from 'node:test';
 import { chromium } from '@playwright/test';
 import { build } from 'vite';
 import { verifyCanvasToolchainCandidate } from '../../../scripts/lib/canvas-candidate.ts';
+import { parseManifest } from '@gameguild/emception-browser/manifest';
 import { COMPILER_OWNERS } from './compiler-owner-contract.ts';
 import { assertCompilerOwnerRequests } from './compiler-owner-oracle.mjs';
+import { COMPILER_PREPARATIONS } from './compiler-preparation-contract.ts';
+import { selectCompilerBundleTargets } from './compiler-preparation-probe.ts';
+import { assertPreparationRequests } from './compiler-preparation-oracle.mjs';
 import { RESOURCE_ISOLATION_LIMITS as limits } from './resource-isolation-contract.ts';
 import { assertIsolationPlateau } from './resource-isolation-oracle.mjs';
 import { collectDisposedBrowserGarbage } from './leak-observer.mjs';
@@ -22,13 +26,19 @@ const candidate = process.env.EMCEPTION_RESOURCE_CANDIDATE_DIR;
 if (candidate !== undefined && !candidate.trim()) throw new Error('Resource candidate selection cannot be empty');
 const selected = candidate === undefined ? undefined : await verifyCanvasToolchainCandidate(candidate, parentManifestHash);
 const assets = selected?.directory ?? baseline;
-const evidenceRoot = resolve(root, 'test-results/compiler-owner');
+const mode = process.env.EMCEPTION_RESOURCE_COMPILER_MODE ?? 'stages';
+assert.ok(['stages', 'preparation'].includes(mode), 'Unknown compiler resource mode');
+const preparation = mode === 'preparation';
+const targets = preparation ? selectCompilerBundleTargets(parseManifest(JSON.parse(await readFile(resolve(assets, 'manifest.json'), 'utf8')))) : [];
+const evidenceRoot = resolve(root, preparation ? 'test-results/compiler-preparation' : 'test-results/compiler-owner');
 await mkdir(evidenceRoot, { recursive: true });
 const evidence = await mkdtemp(resolve(evidenceRoot, 'browser-'));
 const runtime = resolve(evidence, 'runtime');
 const proofHashes = Object.fromEntries(await Promise.all(['compiler-owner-contract.ts', 'compiler-owner-probe.ts',
   'compiler-owner-entry.ts', 'compiler-owner-oracle.mjs', 'compiler-owner-browser.test.mjs', 'resource-isolation-entry.ts',
-  'resource-isolation-contract.ts', 'resource-isolation-oracle.mjs', 'leak-observer.mjs', 'rss-diagnostics.mjs']
+  'resource-isolation-contract.ts', 'resource-isolation-oracle.mjs', 'leak-observer.mjs', 'rss-diagnostics.mjs',
+  ...(preparation ? ['compiler-preparation-contract.ts', 'compiler-preparation-probe.ts',
+    'compiler-preparation-entry.ts', 'compiler-preparation-oracle.mjs'] : [])]
   .map(async file => [file, digest(await readFile(resolve(import.meta.dirname, file)))])));
 const sdkHashes = Object.fromEntries(await Promise.all(['createEmception.js', 'worker-client.js', 'worker-entry.js',
   'tool-runner.js', 'presets.js', 'loader/wasm-module.js', 'vfs/lazy.js']
@@ -39,7 +49,7 @@ await build({ configFile: false, root, base: '/runtime/', publicDir: false,
     assert.ok(!/packages[\\/](?:core|browser|xterm|ide)[\\/]src[\\/].*\.(?:ts|tsx|js|mjs)$/.test(id), 'Compiler proof bypassed built public packages');
   } }],
   build: { outDir: runtime, target: 'es2022', minify: false,
-    lib: { entry: resolve(import.meta.dirname, 'compiler-owner-entry.ts'), formats: ['es'], fileName: () => 'compiler.js' } },
+    lib: { entry: resolve(import.meta.dirname, preparation ? 'compiler-preparation-entry.ts' : 'compiler-owner-entry.ts'), formats: ['es'], fileName: () => 'compiler.js' } },
   worker: { format: 'es' },
 });
 
@@ -87,11 +97,11 @@ async function within(operation, milliseconds) {
   } finally { clearTimeout(timer); }
 }
 
-for (const owner of COMPILER_OWNERS) test(`EMC-RSS-STAGE-${owner}: five isolated public-SDK cycles`, { timeout: 660_000 }, async () => {
+for (const owner of preparation ? COMPILER_PREPARATIONS : COMPILER_OWNERS) test(`EMC-RSS-STAGE-${owner}: five isolated public-SDK cycles`, { timeout: 660_000 }, async () => {
   const report = { owner, passed: false, productionRepair: false, traceEnabled: false, limits, proofHashes, sdkHashes,
     manifestHash: digest(await readFile(resolve(assets, 'manifest.json'))), parentManifestHash,
     selection: selected ? { kind: 'local-canvas-candidate', receiptHash: selected.buildReceiptHash } : { kind: 'published-default' },
-    observations: [], workerEvents: [], errors: [] };
+    mode, targets, observations: [], workerEvents: [], errors: [] };
   const persist = () => writeFile(resolve(evidence, `${owner}.json`), JSON.stringify(report, null, 2) + '\n');
   let browser;
   let context;
@@ -151,7 +161,10 @@ for (const owner of COMPILER_OWNERS) test(`EMC-RSS-STAGE-${owner}: five isolated
         mappings: process.mappings.filter(mapping => mapping.rssBytes >= 8 * 1024 ** 2) })) };
     };
     await page.goto(origin);
-    await page.evaluate(async () => { globalThis.compilerProbe = (await import('/runtime/compiler.js')).compilerOwnerProbe; });
+    await page.evaluate(async ({ preparation, targets }) => {
+      const imported = await import('/runtime/compiler.js');
+      globalThis.compilerProbe = preparation ? imported.createPreparationProbe(targets) : imported.compilerOwnerProbe;
+    }, { preparation, targets });
     assert.equal(requests.length, firstRequest, 'Importing the fixture fetched compiler assets');
     report.before = await snapshot();
     for (let cycle = 0; cycle < limits.cycles; cycle++) {
@@ -161,6 +174,14 @@ for (const owner of COMPILER_OWNERS) test(`EMC-RSS-STAGE-${owner}: five isolated
         { owner, object: owner === 'linker' ? object : undefined }), limits.preparationMs);
       assert.equal(page.workers().length, 1, 'Every compiler owner must hold exactly one live worker');
       assert.equal(await page.locator('canvas').count(), 0, 'Compiler owner created a canvas');
+      if (preparation) {
+        assert.deepEqual(result.files, targets, 'Preparation file identities differ');
+        if (owner === 'archives') assert.equal(result.command, undefined, 'Archive-only control ran a native tool');
+        else {
+          assert.deepEqual(result.command, { tool: 'clang', argv: ['--version'] });
+          assert.match(result.version, /\bclang version \d/);
+        }
+      }
       if (owner === 'frontend') {
         if (cycle === 0) {
           object = await page.evaluate(() => globalThis.compilerProbe.exportObject());
@@ -197,7 +218,8 @@ for (const owner of COMPILER_OWNERS) test(`EMC-RSS-STAGE-${owner}: five isolated
       }
       await persist();
     }
-    assertCompilerOwnerRequests(owner, requests.slice(firstRequest));
+    if (preparation) assertPreparationRequests(targets, requests.slice(firstRequest));
+    else assertCompilerOwnerRequests(owner, requests.slice(firstRequest));
     assertIsolationPlateau(report.observations);
     assert.deepEqual(report.errors, []);
     assert.ok(!guardFailure, 'OS memory guard failed');

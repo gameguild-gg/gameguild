@@ -182,6 +182,16 @@ headroom still apply. A failed owner retains its report without preventing
 the next independent owner from running; a missing object fails linking
 explicitly. This does not qualify full resource stability or change the SDK.
 
+```bash
+EMCEPTION_RESOURCE_COMPILER_MODE=preparation pnpm --filter @gameguild/emception-browser test:resources:compiler
+```
+
+The explicit preparation mode compares identical, hash-verified public reads
+of the six frontend bundles with and without the real native clang version
+query. Both retain five cycles, the first RSS baseline and all resource bounds.
+It diagnoses preparation only, not actual source compilation. The default
+`stages` mode remains boot/frontend/linker; unknown modes fail explicitly.
+
 ## Canvas API
 
 The public `canvas` surface keeps generated glue and raw WebAssembly concerns
