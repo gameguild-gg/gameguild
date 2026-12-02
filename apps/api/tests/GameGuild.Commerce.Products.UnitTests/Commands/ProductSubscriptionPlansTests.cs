@@ -264,4 +264,80 @@ public sealed class ProductSubscriptionPlansTests
                 It.IsAny<decimal>(), It.IsAny<string>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()),
             Times.Never);
     }
+
+    [Fact]
+    public async Task Upsert_RejectsUnsupportedIntervalCountAndCadenceAndKeepsUnpublishedBackingPlanInactive()
+    {
+        var draftProduct = new Product
+        {
+            Name = "Draft Sub",
+            Type = ProductType.Subscription,
+            IsPublished = false,
+            TenantId = Guid.NewGuid()
+        };
+        _productRepository
+            .Setup(r => r.GetByIdAsync(draftProduct.Id, It.IsAny<CancellationToken>(), false, false, null))
+            .ReturnsAsync(draftProduct);
+
+        var handler = CreateUpsertHandler();
+
+        await FluentActions.Invoking(() => handler.Handle(
+                new UpsertProductSubscriptionPlanCommand(draftProduct.Id, "BiMonthly", 20m, "USD", BillingCycle.Monthly, IntervalCount: 2),
+                CancellationToken.None))
+            .Should().ThrowAsync<ProductSubscriptionPlanException>()
+            .WithMessage("*IntervalCount*");
+
+        await FluentActions.Invoking(() => handler.Handle(
+                new UpsertProductSubscriptionPlanCommand(draftProduct.Id, "Weekly", 5m, "USD", BillingCycle.Weekly),
+                CancellationToken.None))
+            .Should().ThrowAsync<ProductSubscriptionPlanException>()
+            .WithMessage("*BillingInterval*");
+
+        var dto = await handler.Handle(
+            new UpsertProductSubscriptionPlanCommand(draftProduct.Id, "Monthly", 15m, "USD", BillingCycle.Monthly, IsActive: true),
+            CancellationToken.None);
+        _storedPlans.Single(p => p.Id == dto.SubscriptionPlanId).IsActive.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task EntitlementSync_PreservesPermanentPurchaseAndRefreshesOnRenewalAndReactivation()
+    {
+        var tenantId = Guid.NewGuid();
+        var userId = Guid.NewGuid();
+        var product = new Product { Name = "VIP Club", Type = ProductType.Subscription, TenantId = tenantId };
+        var plan = new SubscriptionPlan("VIP - Monthly [12345678]", "prod-vip-2", 1500, "USD")
+        {
+            ProductId = product.Id,
+            PlanFamily = $"product:{product.Id:N}"
+        };
+        var subscription = new Subscription(tenantId, plan.Id, userId, BillingCycle.Monthly, new Money(15m, "USD"), SystemClock.UtcNow);
+        subscription.Plan = plan;
+
+        var permanent = UserProduct.Create(userId, product.Id, ProductAcquisitionType.Purchase, 99m, "USD", null, tenantId);
+        var userProductRepo = new Mock<IUserProductRepository>();
+        userProductRepo.Setup(r => r.GetBySubscriptionIdAsync(subscription.Id, It.IsAny<CancellationToken>())).ReturnsAsync((UserProduct?)null);
+        userProductRepo.Setup(r => r.GetByUserAndProductAsync(userId, product.Id, It.IsAny<CancellationToken>())).ReturnsAsync(permanent);
+
+        var entitlementService = new EntitlementService(
+            userProductRepo.Object,
+            Mock.Of<IProductRepository>(),
+            NullLogger<EntitlementService>.Instance);
+
+        var subRepo = new Mock<ISubscriptionRepository>();
+        subRepo.Setup(r => r.GetByIdAsync(subscription.Id, It.IsAny<CancellationToken>())).ReturnsAsync(subscription);
+
+        var handler = new ProductSubscriptionEntitlementSyncHandler(
+            subRepo.Object,
+            Mock.Of<ISubscriptionPlanRepository>(),
+            entitlementService,
+            NullLogger<ProductSubscriptionEntitlementSyncHandler>.Instance);
+
+        await handler.Handle(new SubscriptionCancelledEvent(subscription.Id, tenantId, CancellationReason.UserRequested, SubscriptionStatus.Active), CancellationToken.None);
+        permanent.AccessStatus.Should().Be(ProductAccessStatus.Active);
+        permanent.AcquisitionType.Should().Be(ProductAcquisitionType.Purchase);
+
+        await handler.Handle(new SubscriptionRenewedEvent(subscription.Id, tenantId, 2, new Money(15m, "USD")), CancellationToken.None);
+        await handler.Handle(new SubscriptionReactivatedEvent(subscription.Id, tenantId), CancellationToken.None);
+        permanent.AccessStatus.Should().Be(ProductAccessStatus.Active);
+    }
 }

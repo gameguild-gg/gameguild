@@ -19,6 +19,14 @@ public interface IProductSubscriptionPlanRepository
         CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Batch-lists subscription plan tiers for multiple marketplace products in one query (#1298 J3 Slice 2).
+    /// </summary>
+    Task<IReadOnlyList<ProductSubscriptionPlan>> GetByProductIdsAsync(
+        IReadOnlyCollection<Guid> productIds,
+        bool includeInactive = false,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Adds a new product subscription plan tier.
     /// </summary>
     Task AddAsync(ProductSubscriptionPlan plan, CancellationToken cancellationToken = default);

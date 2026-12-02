@@ -128,6 +128,82 @@ public class SubscriptionPlanRepository(IApplicationDbContext context)
         return PagedResult<SubscriptionPlan>.FromPage(items, totalCount, skip / pageSize + 1, pageSize);
     }
 
+    public async Task<PagedResult<SubscriptionPlan>> GetPagedScopedAsync(
+        int skip,
+        int pageSize,
+        string? searchTerm = null,
+        bool includeDeleted = false,
+        bool? isActive = null,
+        bool? isFeatured = null,
+        Guid? productId = null,
+        bool includeProductPlans = false,
+        CancellationToken cancellationToken = default)
+    {
+        var query = Query.AsQueryable();
+
+        if (!includeDeleted)
+        {
+            query = query.Where(p => p.DeletedAt == null);
+        }
+
+        if (isActive.HasValue)
+        {
+            query = query.Where(p => p.IsActive == isActive.Value);
+        }
+
+        if (isFeatured.HasValue)
+        {
+            query = query.Where(p => p.IsFeatured == isFeatured.Value);
+        }
+
+        if (productId.HasValue)
+        {
+            query = query.Where(p => p.ProductId == productId.Value);
+        }
+        else if (!includeProductPlans)
+        {
+            query = query.Where(p => p.ProductId == null);
+        }
+
+        if (!string.IsNullOrWhiteSpace(searchTerm))
+        {
+            query = query.Where(p => p.Name.Contains(searchTerm) || (p.Description != null && p.Description.Contains(searchTerm)));
+        }
+
+        var totalCount = await query.CountAsync(cancellationToken).ConfigureAwait(false);
+        var items = await query
+            .OrderBy(p => p.SortOrder)
+            .Skip(skip)
+            .Take(pageSize)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+
+        return PagedResult<SubscriptionPlan>.FromPage(items, totalCount, skip / pageSize + 1, pageSize);
+    }
+
+    public async Task<IReadOnlyList<SubscriptionPlan>> GetByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default)
+    {
+        if (ids.Count == 0)
+        {
+            return [];
+        }
+
+        return await Query.Where(p => ids.Contains(p.Id)).ToListAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    public async Task RemoveOtherIntervalPricesAsync(Guid planId, BillingCycle keepInterval, CancellationToken cancellationToken = default)
+    {
+        var stale = await Context.Set<SubscriptionPlanIntervalPrice>()
+            .Where(price => price.PlanId == planId && price.Interval != keepInterval)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+        if (stale.Count > 0)
+        {
+            Context.Set<SubscriptionPlanIntervalPrice>().RemoveRange(stale);
+            await Context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
+
     /// <summary>
     ///     Lists all interval price points configured for a plan (issue #392).
     /// </summary>

@@ -178,10 +178,24 @@ public class EntitlementService(
     {
         var userProduct = await userProductRepository
             .GetBySubscriptionIdAsync(subscriptionId, cancellationToken)
-            .ConfigureAwait(false)
-            ?? await userProductRepository
+            .ConfigureAwait(false);
+        if (userProduct is null)
+        {
+            var existingForProduct = await userProductRepository
                 .GetByUserAndProductAsync(userId, productId, cancellationToken)
                 .ConfigureAwait(false);
+            if (existingForProduct is not null)
+            {
+                // Never overwrite or revoke a permanent non-subscription purchase when syncing subscription state.
+                if (existingForProduct.AcquisitionType != ProductAcquisitionType.Subscription
+                    && existingForProduct.SubscriptionId != subscriptionId)
+                {
+                    return EntitlementResult.Succeeded(existingForProduct, alreadyHadAccess: true);
+                }
+
+                userProduct = existingForProduct;
+            }
+        }
 
         var isGrantState = subscriptionStatus is EntitlementSubscriptionStatus.Active or EntitlementSubscriptionStatus.Trial;
 

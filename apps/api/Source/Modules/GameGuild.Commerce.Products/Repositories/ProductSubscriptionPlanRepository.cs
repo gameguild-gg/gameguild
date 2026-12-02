@@ -32,6 +32,30 @@ public sealed class ProductSubscriptionPlanRepository(IApplicationDbContext cont
             .ConfigureAwait(false);
     }
 
+    public async Task<IReadOnlyList<ProductSubscriptionPlan>> GetByProductIdsAsync(
+        IReadOnlyCollection<Guid> productIds,
+        bool includeInactive = false,
+        CancellationToken cancellationToken = default)
+    {
+        if (productIds.Count == 0)
+        {
+            return [];
+        }
+
+        var query = Query.Where(p => productIds.Contains(p.ProductId));
+        if (!includeInactive)
+        {
+            query = query.Where(p => p.IsActive);
+        }
+
+        return await query
+            .OrderByDescending(p => p.IsDefault)
+            .ThenBy(p => p.Price)
+            .ThenBy(p => p.Name)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
+    }
+
     public async Task AddAsync(ProductSubscriptionPlan plan, CancellationToken cancellationToken = default)
     {
         await Entities.AddAsync(plan, cancellationToken).ConfigureAwait(false);

@@ -96,4 +96,36 @@ public interface ISubscriptionPlanRepository
     ///     Adds or updates the interval price point for a plan interval (issue #392).
     /// </summary>
     Task<SubscriptionPlanIntervalPrice> UpsertIntervalPriceAsync(SubscriptionPlanIntervalPrice intervalPrice, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    ///     Gets subscription plans matching any of the supplied identifiers in one batch (#1298 J3 Slice 2).
+    /// </summary>
+    async Task<IReadOnlyList<SubscriptionPlan>> GetByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default)
+    {
+        if (ids.Count == 0) return [];
+        var all = await GetAllAsync(cancellationToken).ConfigureAwait(false);
+        var idSet = ids.ToHashSet();
+        return all.Where(p => idSet.Contains(p.Id)).ToList();
+    }
+
+    /// <summary>
+    ///     Removes explicit interval price overrides for intervals other than <paramref name="keepInterval" /> (#1298 J3 Slice 2).
+    /// </summary>
+    Task RemoveOtherIntervalPricesAsync(Guid planId, BillingCycle keepInterval, CancellationToken cancellationToken = default) =>
+        Task.CompletedTask;
+
+    /// <summary>
+    ///     Gets paginated subscription plans filtered by product scope before pagination (#1298 J3 Slice 2).
+    /// </summary>
+    Task<PagedResult<SubscriptionPlan>> GetPagedScopedAsync(
+        int skip,
+        int pageSize,
+        string? searchTerm = null,
+        bool includeDeleted = false,
+        bool? isActive = null,
+        bool? isFeatured = null,
+        Guid? productId = null,
+        bool includeProductPlans = false,
+        CancellationToken cancellationToken = default) =>
+        GetPagedAsync(skip, pageSize, searchTerm, includeDeleted, cancellationToken);
 }

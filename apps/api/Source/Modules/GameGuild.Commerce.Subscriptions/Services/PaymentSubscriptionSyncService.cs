@@ -95,11 +95,26 @@ public sealed class PaymentSubscriptionSyncService(
                 paymentId,
                 subscriptionId.Value);
 
-            if (activated && publisher is not null && subscription.TenantId.HasValue)
+            if (publisher is not null && subscription.TenantId.HasValue)
             {
-                await publisher
-                    .Publish(new SubscriptionActivatedEvent(subscription.Id, subscription.TenantId.Value), cancellationToken)
-                    .ConfigureAwait(false);
+                if (activated)
+                {
+                    await publisher
+                        .Publish(new SubscriptionActivatedEvent(subscription.Id, subscription.TenantId.Value), cancellationToken)
+                        .ConfigureAwait(false);
+                }
+                else
+                {
+                    await publisher
+                        .Publish(
+                            new SubscriptionRenewedEvent(
+                                subscription.Id,
+                                subscription.TenantId.Value,
+                                billingCycleNumber.Value,
+                                new Money(amount, currency)),
+                            cancellationToken)
+                        .ConfigureAwait(false);
+                }
             }
 
             await MaterializeInvoiceAsync(

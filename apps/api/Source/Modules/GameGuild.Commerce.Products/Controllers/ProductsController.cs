@@ -37,6 +37,14 @@ public class ProductsController(IMediator mediator, IActorContextAccessor actorC
         if (product == null || (!product.IsPublished && !CanAccessUnpublished(product)))
             return NotFound();
 
+        if (!CanAccessUnpublished(product) && product.SubscriptionPlans is { Count: > 0 })
+        {
+            product = product with
+            {
+                SubscriptionPlans = product.SubscriptionPlans.Where(plan => plan.IsActive).ToList()
+            };
+        }
+
         return Ok(product);
     }
 
