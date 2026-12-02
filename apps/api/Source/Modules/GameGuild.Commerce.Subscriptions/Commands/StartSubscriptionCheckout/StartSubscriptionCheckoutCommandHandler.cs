@@ -149,15 +149,24 @@ public sealed class StartSubscriptionCheckoutCommandHandler(
                 ? $"sub-checkout:{request.IdempotencyKey.Trim()}"
                 : $"sub-checkout:{subscription.Id:N}";
 
-            await promoCoordinator.RecordSubscriptionUsageAsync(
-                new SubscriptionPromoUsageRecordRequest(
-                    subscription.Id,
-                    request.UserId,
-                    promoQuote.AppliedCodes,
-                    promoQuote.Currency,
-                    OrderId: null,
-                    IdempotencyKey: promoIdempotencyKey),
-                cancellationToken).ConfigureAwait(false);
+            try
+            {
+                await promoCoordinator.RecordSubscriptionUsageAsync(
+                    new SubscriptionPromoUsageRecordRequest(
+                        subscription.Id,
+                        request.UserId,
+                        promoQuote.AppliedCodes,
+                        promoQuote.Currency,
+                        OrderId: null,
+                        IdempotencyKey: promoIdempotencyKey),
+                    cancellationToken).ConfigureAwait(false);
+            }
+            catch
+            {
+                subscription.Cancel(CancellationReason.PaymentFailed, "Promo code usage recording failed.");
+                await subscriptionRepository.UpdateAsync(subscription, cancellationToken).ConfigureAwait(false);
+                throw;
+            }
         }
 
         if (publisher is not null)
