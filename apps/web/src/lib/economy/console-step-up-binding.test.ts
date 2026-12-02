@@ -18,9 +18,6 @@ describe('buildEconomyStepUpBinding', () => {
     ['treasury.propose', { periodStart: '2026-08-01', amountUnits: 10, destinationHash: 'ABC', idempotencyKey: 'key' }, 'economy.treasury.propose', 'treasury-period:2026-08-01'],
     ['treasury.approve', { runId: uuid, expectedVersion: 3 }, 'economy.treasury.approve', 'treasury-withdrawal:11111111222233334444555555555555'],
     ['treasury.dispatch', { runId: uuid, expectedVersion: 4 }, 'economy.treasury.dispatch', 'treasury-withdrawal:11111111222233334444555555555555'],
-    ['legacy.cutover.propose', { batchId: uuid, reason: 'ready' }, 'economy.legacy-cutover.propose', 'legacy-cutover:11111111222233334444555555555555'],
-    ['legacy.cutover.approve', { batchId: uuid }, 'economy.legacy-cutover.approve', 'legacy-cutover:11111111222233334444555555555555'],
-    ['legacy.cutover.rollback', { batchId: uuid, reason: 'variance' }, 'economy.legacy-cutover.rollback', 'legacy-cutover:11111111222233334444555555555555'],
   ])('binds %s to the exact operation and target', (action, values, operationType, targetReference) => {
     const binding = buildEconomyStepUpBinding(action, values);
     expect(binding).toMatchObject({ operationType, targetReference });
@@ -34,10 +31,6 @@ describe('buildEconomyStepUpBinding', () => {
     expect(buildEconomyStepUpBinding('treasury.propose', { periodStart: '2026-08-01', amountUnits: 10, destinationHash: 'ABC', idempotencyKey: 'key' })).toEqual(
       buildEconomyStepUpBinding('treasury.propose', { periodStart: '2026-08-01', amountUnits: 10, destinationHash: 'abc', idempotencyKey: 'key' }),
     );
-    expect(buildEconomyStepUpBinding('legacy.cutover.propose', { batchId: uuid }).payloadHash)
-      .toMatch(/^[0-9a-f]{64}$/);
-    expect(buildEconomyStepUpBinding('legacy.cutover.rollback', { batchId: uuid, reason: null }).payloadHash)
-      .toMatch(/^[0-9a-f]{64}$/);
   });
 
   it.each([

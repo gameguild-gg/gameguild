@@ -410,11 +410,6 @@ export interface APIControllersApproveEconomyPolicyInput {
   stepUpReceipt?: string | null;
 }
 
-/** Data model for API Controllers Approve Legacy Economy Cutover Request. */
-export interface APIControllersApproveLegacyEconomyCutoverInput {
-  stepUpReceipt?: string | null;
-}
-
 /** Data model for API Controllers Approve Treasury Withdrawal Request. */
 export interface APIControllersApproveTreasuryWithdrawalInput {
   expectedVersion?: number;
@@ -431,24 +426,11 @@ export interface APIControllersAssignTrustSafetyAppealInput {
   expectedVersion?: number;
 }
 
-/** Data model for API Controllers Backfill Legacy Economy Wallet Request. */
-export interface APIControllersBackfillLegacyEconomyWalletInput {
-  legacyWalletId?: string;
-  operationFingerprint?: string | null;
-  riskDecisionId?: string;
-}
-
 /** Build details */
 export interface APIControllersBuildDetails {
   configuration?: string | null;
   framework?: string | null;
   timestamp?: string | null;
-}
-
-/** Data model for API Controllers Capture Legacy Economy Migration Request. */
-export interface APIControllersCaptureLegacyEconomyMigrationInput {
-  batchId?: string;
-  jurisdictionCode?: string | null;
 }
 
 /** Data model for API Controllers Complete My Ad Reward Session Request. */
@@ -690,12 +672,6 @@ export interface APIControllersProposeEconomyReserveInput {
   version?: number;
 }
 
-/** Data model for API Controllers Propose Legacy Economy Cutover Request. */
-export interface APIControllersProposeLegacyEconomyCutoverInput {
-  reason?: string | null;
-  stepUpReceipt?: string | null;
-}
-
 /** Data model for API Controllers Propose Treasury Withdrawal Request. */
 export interface APIControllersProposeTreasuryWithdrawalInput {
   amountUnits?: number;
@@ -742,12 +718,6 @@ export interface APIControllersReserveApprovedPayoutExecutionInput {
 export interface APIControllersResolveEconomyRiskReviewInput {
   decisionCode?: FinanceEconomyRiskRiskManualDecisionCode;
   resolution?: string | null;
-}
-
-/** Data model for API Controllers Rollback Legacy Economy Cutover Request. */
-export interface APIControllersRollbackLegacyEconomyCutoverInput {
-  reason?: string | null;
-  stepUpReceipt?: string | null;
 }
 
 /** Runtime details */
@@ -11764,12 +11734,6 @@ export interface FinanceEconomyOperationsEconomyOperationalPageEconomyReservePro
   nextCursor?: string | null;
 }
 
-/** Data model for Finance Economy Operations Economy Operational Page Legacy Economy Shadow Batch Summary. */
-export interface FinanceEconomyOperationsEconomyOperationalPageLegacyEconomyShadowBatchSummary {
-  items?: FinanceEconomyOperationsLegacyEconomyShadowBatchSummary[] | null;
-  nextCursor?: string | null;
-}
-
 /** Data model for Finance Economy Operations Economy Operational Page Marketplace Outbox Operational Status. */
 export interface FinanceEconomyOperationsEconomyOperationalPageMarketplaceOutboxOperationalStatus {
   items?: FinanceEconomyMarketplaceMarketplaceOutboxOperationalStatus[] | null;
@@ -11880,65 +11844,6 @@ export interface FinanceEconomyOperationsEconomyReserveProposalOperationalStatus
   snapshotHash?: string | null;
   status?: string | null;
   version?: number;
-}
-
-/** Data model for Finance Economy Operations Legacy Economy Shadow Batch Summary. */
-export interface FinanceEconomyOperationsLegacyEconomyShadowBatchSummary {
-  id?: string;
-  backfilledHardUnits?: number;
-  capturedAt?: string;
-  expectedHardUnits?: number;
-  failureCode?: string | null;
-  financialLedgerEntryCount?: number;
-  jurisdictionCode?: string | null;
-  policyVersion?: number;
-  reconciledHardUnits?: number;
-  state?: FinanceEconomyOperationsLegacyEconomyShadowState;
-  tenantId?: string;
-  transactionCount?: number;
-  updatedAt?: string;
-  version?: number;
-  walletCount?: number;
-}
-
-/** Data model for Finance Economy Operations Legacy Economy Shadow Batch View. */
-export interface FinanceEconomyOperationsLegacyEconomyShadowBatchView {
-  id?: string;
-  backfilledHardUnits?: number;
-  expectedHardUnits?: number;
-  failureCode?: string | null;
-  financialLedgerEntryCount?: number;
-  financialLedgerSnapshotHash?: string | null;
-  policyVersion?: number;
-  reconciledHardUnits?: number;
-  state?: FinanceEconomyOperationsLegacyEconomyShadowState;
-  tenantId?: string;
-  transactionCount?: number;
-  transactionSnapshotHash?: string | null;
-  walletCount?: number;
-  wallets?: FinanceEconomyOperationsLegacyEconomyShadowWalletView[] | null;
-  walletSnapshotHash?: string | null;
-}
-
-/** OpenAPI schema for Finance Economy Operations Legacy Economy Shadow State. */
-export type FinanceEconomyOperationsLegacyEconomyShadowState =
-  'Captured' | 'Backfilling' | 'Backfilled' | 'Reconciled' | 'CutoverProposed' | 'CutoverActive' | 'RolledBack' | 'Failed';
-
-/** Data model for Finance Economy Operations Legacy Economy Shadow Wallet View. */
-export interface FinanceEconomyOperationsLegacyEconomyShadowWalletView {
-  completedCreditsMinorUnits?: number;
-  completedDebitsMinorUnits?: number;
-  creditLotId?: string;
-  economyWalletId?: string | null;
-  failureCode?: string | null;
-  journalSequence?: number | null;
-  legacyBalanceMinorUnits?: number;
-  legacyWalletId?: string;
-  ownerId?: string;
-  postingId?: string;
-  sourceStampId?: string;
-  state?: string | null;
-  transactionCount?: number;
 }
 
 /** Data model for Finance Economy Payouts Commands Create My Payout Request Request. */
@@ -28089,13 +27994,10 @@ export let APIControllersAdRewardProtectedOperationFailureOutputSchema: z.ZodTyp
 export let APIControllersApplicationDetailsSchema: z.ZodType<APIControllersApplicationDetails>;
 export let APIControllersApplicationInfoOutputSchema: z.ZodType<APIControllersApplicationInfoOutput>;
 export let APIControllersApproveEconomyPolicyInputSchema: z.ZodType<APIControllersApproveEconomyPolicyInput>;
-export let APIControllersApproveLegacyEconomyCutoverInputSchema: z.ZodType<APIControllersApproveLegacyEconomyCutoverInput>;
 export let APIControllersApproveTreasuryWithdrawalInputSchema: z.ZodType<APIControllersApproveTreasuryWithdrawalInput>;
 export let APIControllersAssignFinancialCrimeCaseInputSchema: z.ZodType<APIControllersAssignFinancialCrimeCaseInput>;
 export let APIControllersAssignTrustSafetyAppealInputSchema: z.ZodType<APIControllersAssignTrustSafetyAppealInput>;
-export let APIControllersBackfillLegacyEconomyWalletInputSchema: z.ZodType<APIControllersBackfillLegacyEconomyWalletInput>;
 export let APIControllersBuildDetailsSchema: z.ZodType<APIControllersBuildDetails>;
-export let APIControllersCaptureLegacyEconomyMigrationInputSchema: z.ZodType<APIControllersCaptureLegacyEconomyMigrationInput>;
 export let APIControllersCompleteMyAdRewardSessionInputSchema: z.ZodType<APIControllersCompleteMyAdRewardSessionInput>;
 export let APIControllersCompleteMyBountyInputSchema: z.ZodType<APIControllersCompleteMyBountyInput>;
 export let APIControllersCreateMyBountyInputSchema: z.ZodType<APIControllersCreateMyBountyInput>;
@@ -28122,7 +28024,6 @@ export let APIControllersPlatformKpisOutputSchema: z.ZodType<APIControllersPlatf
 export let APIControllersProcessDetailsSchema: z.ZodType<APIControllersProcessDetails>;
 export let APIControllersProposeEconomyPolicyInputSchema: z.ZodType<APIControllersProposeEconomyPolicyInput>;
 export let APIControllersProposeEconomyReserveInputSchema: z.ZodType<APIControllersProposeEconomyReserveInput>;
-export let APIControllersProposeLegacyEconomyCutoverInputSchema: z.ZodType<APIControllersProposeLegacyEconomyCutoverInput>;
 export let APIControllersProposeTreasuryWithdrawalInputSchema: z.ZodType<APIControllersProposeTreasuryWithdrawalInput>;
 export let APIControllersPublishEconomyAnchorInputSchema: z.ZodType<APIControllersPublishEconomyAnchorInput>;
 export let APIControllersReadinessOutputSchema: z.ZodType<APIControllersReadinessOutput>;
@@ -28130,7 +28031,6 @@ export let APIControllersRecordRegulatoryReferenceInputSchema: z.ZodType<APICont
 export let APIControllersRefundMarketplaceSettlementInputSchema: z.ZodType<APIControllersRefundMarketplaceSettlementInput>;
 export let APIControllersReserveApprovedPayoutExecutionInputSchema: z.ZodType<APIControllersReserveApprovedPayoutExecutionInput>;
 export let APIControllersResolveEconomyRiskReviewInputSchema: z.ZodType<APIControllersResolveEconomyRiskReviewInput>;
-export let APIControllersRollbackLegacyEconomyCutoverInputSchema: z.ZodType<APIControllersRollbackLegacyEconomyCutoverInput>;
 export let APIControllersRuntimeDetailsSchema: z.ZodType<APIControllersRuntimeDetails>;
 export let APIControllersSettleMyMarketplaceOrderInputSchema: z.ZodType<APIControllersSettleMyMarketplaceOrderInput>;
 export let APIControllersStartMyAdRewardSessionInputSchema: z.ZodType<APIControllersStartMyAdRewardSessionInput>;
@@ -29051,7 +28951,6 @@ export let FinanceEconomyOperationsEconomyOperationalPageEconomyCustodyObservati
 export let FinanceEconomyOperationsEconomyOperationalPageEconomyJournalVerificationRunDetailsSchema: z.ZodType<FinanceEconomyOperationsEconomyOperationalPageEconomyJournalVerificationRunDetails>;
 export let FinanceEconomyOperationsEconomyOperationalPageEconomyProjectionGenerationOperationalDetailsSchema: z.ZodType<FinanceEconomyOperationsEconomyOperationalPageEconomyProjectionGenerationOperationalDetails>;
 export let FinanceEconomyOperationsEconomyOperationalPageEconomyReserveProposalOperationalStatusSchema: z.ZodType<FinanceEconomyOperationsEconomyOperationalPageEconomyReserveProposalOperationalStatus>;
-export let FinanceEconomyOperationsEconomyOperationalPageLegacyEconomyShadowBatchSummarySchema: z.ZodType<FinanceEconomyOperationsEconomyOperationalPageLegacyEconomyShadowBatchSummary>;
 export let FinanceEconomyOperationsEconomyOperationalPageMarketplaceOutboxOperationalStatusSchema: z.ZodType<FinanceEconomyOperationsEconomyOperationalPageMarketplaceOutboxOperationalStatus>;
 export let FinanceEconomyOperationsEconomyOperationalPageMarketplaceRefundOperationalStatusSchema: z.ZodType<FinanceEconomyOperationsEconomyOperationalPageMarketplaceRefundOperationalStatus>;
 export let FinanceEconomyOperationsEconomyOperationalPageMarketplaceSettlementOperationalSummarySchema: z.ZodType<FinanceEconomyOperationsEconomyOperationalPageMarketplaceSettlementOperationalSummary>;
@@ -29063,10 +28962,6 @@ export let FinanceEconomyOperationsEconomyProjectionOperationalStatusSchema: z.Z
 export let FinanceEconomyOperationsEconomyReserveAssetAllocationOperationalStatusSchema: z.ZodType<FinanceEconomyOperationsEconomyReserveAssetAllocationOperationalStatus>;
 export let FinanceEconomyOperationsEconomyReserveOperationalStatusSchema: z.ZodType<FinanceEconomyOperationsEconomyReserveOperationalStatus>;
 export let FinanceEconomyOperationsEconomyReserveProposalOperationalStatusSchema: z.ZodType<FinanceEconomyOperationsEconomyReserveProposalOperationalStatus>;
-export let FinanceEconomyOperationsLegacyEconomyShadowBatchSummarySchema: z.ZodType<FinanceEconomyOperationsLegacyEconomyShadowBatchSummary>;
-export let FinanceEconomyOperationsLegacyEconomyShadowBatchViewSchema: z.ZodType<FinanceEconomyOperationsLegacyEconomyShadowBatchView>;
-export let FinanceEconomyOperationsLegacyEconomyShadowStateSchema: z.ZodType<FinanceEconomyOperationsLegacyEconomyShadowState>;
-export let FinanceEconomyOperationsLegacyEconomyShadowWalletViewSchema: z.ZodType<FinanceEconomyOperationsLegacyEconomyShadowWalletView>;
 export let FinanceEconomyPayoutsCommandsCreateMyPayoutRequestInputSchema: z.ZodType<FinanceEconomyPayoutsCommandsCreateMyPayoutRequestInput>;
 export let FinanceEconomyPayoutsCommandsReviewPayoutRequestInputSchema: z.ZodType<FinanceEconomyPayoutsCommandsReviewPayoutRequestInput>;
 export let FinanceEconomyPayoutsConnectAccountSnapshotSchema: z.ZodType<FinanceEconomyPayoutsConnectAccountSnapshot>;
@@ -30847,11 +30742,6 @@ APIControllersApproveEconomyPolicyInputSchema = z.object({
   stepUpReceipt: z.string().nullable().optional(),
 });
 
-/** Zod schema for APIControllersApproveLegacyEconomyCutoverInput. Data model for API Controllers Approve Legacy Economy Cutover Request. */
-APIControllersApproveLegacyEconomyCutoverInputSchema = z.object({
-  stepUpReceipt: z.string().nullable().optional(),
-});
-
 /** Zod schema for APIControllersApproveTreasuryWithdrawalInput. Data model for API Controllers Approve Treasury Withdrawal Request. */
 APIControllersApproveTreasuryWithdrawalInputSchema = z.object({
   expectedVersion: z.number().int().optional(),
@@ -30868,24 +30758,11 @@ APIControllersAssignTrustSafetyAppealInputSchema = z.object({
   expectedVersion: z.number().int().optional(),
 });
 
-/** Zod schema for APIControllersBackfillLegacyEconomyWalletInput. Data model for API Controllers Backfill Legacy Economy Wallet Request. */
-APIControllersBackfillLegacyEconomyWalletInputSchema = z.object({
-  legacyWalletId: z.string().uuid().optional(),
-  operationFingerprint: z.string().nullable().optional(),
-  riskDecisionId: z.string().uuid().optional(),
-});
-
 /** Zod schema for APIControllersBuildDetails. Build details */
 APIControllersBuildDetailsSchema = z.object({
   configuration: z.string().nullable().optional(),
   framework: z.string().nullable().optional(),
   timestamp: z.string().datetime({ offset: true }).nullable().optional(),
-});
-
-/** Zod schema for APIControllersCaptureLegacyEconomyMigrationInput. Data model for API Controllers Capture Legacy Economy Migration Request. */
-APIControllersCaptureLegacyEconomyMigrationInputSchema = z.object({
-  batchId: z.string().uuid().optional(),
-  jurisdictionCode: z.string().nullable().optional(),
 });
 
 /** Zod schema for APIControllersCompleteMyAdRewardSessionInput. Data model for API Controllers Complete My Ad Reward Session Request. */
@@ -31142,12 +31019,6 @@ APIControllersProposeEconomyReserveInputSchema = z.object({
   version: z.number().int().optional(),
 });
 
-/** Zod schema for APIControllersProposeLegacyEconomyCutoverInput. Data model for API Controllers Propose Legacy Economy Cutover Request. */
-APIControllersProposeLegacyEconomyCutoverInputSchema = z.object({
-  reason: z.string().nullable().optional(),
-  stepUpReceipt: z.string().nullable().optional(),
-});
-
 /** Zod schema for APIControllersProposeTreasuryWithdrawalInput. Data model for API Controllers Propose Treasury Withdrawal Request. */
 APIControllersProposeTreasuryWithdrawalInputSchema = z.object({
   amountUnits: z.number().int().optional(),
@@ -31194,12 +31065,6 @@ APIControllersReserveApprovedPayoutExecutionInputSchema = z.object({
 APIControllersResolveEconomyRiskReviewInputSchema = z.object({
   decisionCode: z.lazy(() => FinanceEconomyRiskRiskManualDecisionCodeSchema).optional(),
   resolution: z.string().nullable().optional(),
-});
-
-/** Zod schema for APIControllersRollbackLegacyEconomyCutoverInput. Data model for API Controllers Rollback Legacy Economy Cutover Request. */
-APIControllersRollbackLegacyEconomyCutoverInputSchema = z.object({
-  reason: z.string().nullable().optional(),
-  stepUpReceipt: z.string().nullable().optional(),
 });
 
 /** Zod schema for APIControllersRuntimeDetails. Runtime details */
@@ -41346,15 +41211,6 @@ FinanceEconomyOperationsEconomyOperationalPageEconomyReserveProposalOperationalS
   nextCursor: z.string().nullable().optional(),
 });
 
-/** Zod schema for FinanceEconomyOperationsEconomyOperationalPageLegacyEconomyShadowBatchSummary. Data model for Finance Economy Operations Economy Operational Page Legacy Economy Shadow Batch Summary. */
-FinanceEconomyOperationsEconomyOperationalPageLegacyEconomyShadowBatchSummarySchema = z.object({
-  items: z
-    .array(z.lazy(() => FinanceEconomyOperationsLegacyEconomyShadowBatchSummarySchema))
-    .nullable()
-    .optional(),
-  nextCursor: z.string().nullable().optional(),
-});
-
 /** Zod schema for FinanceEconomyOperationsEconomyOperationalPageMarketplaceOutboxOperationalStatus. Data model for Finance Economy Operations Economy Operational Page Marketplace Outbox Operational Status. */
 FinanceEconomyOperationsEconomyOperationalPageMarketplaceOutboxOperationalStatusSchema = z.object({
   items: z
@@ -41474,76 +41330,6 @@ FinanceEconomyOperationsEconomyReserveProposalOperationalStatusSchema = z.object
   snapshotHash: z.string().nullable().optional(),
   status: z.string().nullable().optional(),
   version: z.number().int().optional(),
-});
-
-/** Zod schema for FinanceEconomyOperationsLegacyEconomyShadowBatchSummary. Data model for Finance Economy Operations Legacy Economy Shadow Batch Summary. */
-FinanceEconomyOperationsLegacyEconomyShadowBatchSummarySchema = z.object({
-  id: z.string().uuid().optional(),
-  backfilledHardUnits: z.number().int().optional(),
-  capturedAt: z.string().datetime({ offset: true }).optional(),
-  expectedHardUnits: z.number().int().optional(),
-  failureCode: z.string().nullable().optional(),
-  financialLedgerEntryCount: z.number().int().optional(),
-  jurisdictionCode: z.string().nullable().optional(),
-  policyVersion: z.number().int().optional(),
-  reconciledHardUnits: z.number().int().optional(),
-  state: z.lazy(() => FinanceEconomyOperationsLegacyEconomyShadowStateSchema).optional(),
-  tenantId: z.string().uuid().optional(),
-  transactionCount: z.number().int().optional(),
-  updatedAt: z.string().datetime({ offset: true }).optional(),
-  version: z.number().int().optional(),
-  walletCount: z.number().int().optional(),
-});
-
-/** Zod schema for FinanceEconomyOperationsLegacyEconomyShadowBatchView. Data model for Finance Economy Operations Legacy Economy Shadow Batch View. */
-FinanceEconomyOperationsLegacyEconomyShadowBatchViewSchema = z.object({
-  id: z.string().uuid().optional(),
-  backfilledHardUnits: z.number().int().optional(),
-  expectedHardUnits: z.number().int().optional(),
-  failureCode: z.string().nullable().optional(),
-  financialLedgerEntryCount: z.number().int().optional(),
-  financialLedgerSnapshotHash: z.string().nullable().optional(),
-  policyVersion: z.number().int().optional(),
-  reconciledHardUnits: z.number().int().optional(),
-  state: z.lazy(() => FinanceEconomyOperationsLegacyEconomyShadowStateSchema).optional(),
-  tenantId: z.string().uuid().optional(),
-  transactionCount: z.number().int().optional(),
-  transactionSnapshotHash: z.string().nullable().optional(),
-  walletCount: z.number().int().optional(),
-  wallets: z
-    .array(z.lazy(() => FinanceEconomyOperationsLegacyEconomyShadowWalletViewSchema))
-    .nullable()
-    .optional(),
-  walletSnapshotHash: z.string().nullable().optional(),
-});
-
-/** Zod schema for FinanceEconomyOperationsLegacyEconomyShadowState. OpenAPI schema for Finance Economy Operations Legacy Economy Shadow State. */
-FinanceEconomyOperationsLegacyEconomyShadowStateSchema = z.enum([
-  'Captured',
-  'Backfilling',
-  'Backfilled',
-  'Reconciled',
-  'CutoverProposed',
-  'CutoverActive',
-  'RolledBack',
-  'Failed',
-]);
-
-/** Zod schema for FinanceEconomyOperationsLegacyEconomyShadowWalletView. Data model for Finance Economy Operations Legacy Economy Shadow Wallet View. */
-FinanceEconomyOperationsLegacyEconomyShadowWalletViewSchema = z.object({
-  completedCreditsMinorUnits: z.number().int().optional(),
-  completedDebitsMinorUnits: z.number().int().optional(),
-  creditLotId: z.string().uuid().optional(),
-  economyWalletId: z.string().uuid().nullable().optional(),
-  failureCode: z.string().nullable().optional(),
-  journalSequence: z.number().int().nullable().optional(),
-  legacyBalanceMinorUnits: z.number().int().optional(),
-  legacyWalletId: z.string().uuid().optional(),
-  ownerId: z.string().uuid().optional(),
-  postingId: z.string().uuid().optional(),
-  sourceStampId: z.string().uuid().optional(),
-  state: z.string().nullable().optional(),
-  transactionCount: z.number().int().optional(),
 });
 
 /** Zod schema for FinanceEconomyPayoutsCommandsCreateMyPayoutRequestInput. Data model for Finance Economy Payouts Commands Create My Payout Request Request. */

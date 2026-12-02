@@ -20,7 +20,6 @@ const paths: Array<[keyof typeof economyConsoleSurfaces, string]> = [
   ['marketplace', '/console/economy/marketplace'],
   ['bounties', '/console/economy/bounties'],
   ['treasury', '/console/economy/treasury'],
-  ['legacy-migration', '/console/economy/legacy-migration'],
 ];
 
 export default async function EconomyConsoleLayout({ children }: { children: ReactNode }) {
