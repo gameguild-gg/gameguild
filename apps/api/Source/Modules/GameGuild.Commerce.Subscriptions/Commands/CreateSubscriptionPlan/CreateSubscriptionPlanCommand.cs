@@ -25,4 +25,5 @@ public sealed record CreateSubscriptionPlanCommand(
     long? MaxApiCallsPerMonth = null,
     bool? HasPrioritySupport = null,
     bool? HasAdvancedAnalytics = null,
-    bool? HasCustomBranding = null) : ICommand<Guid>;
+    bool? HasCustomBranding = null,
+    string? PlanFamily = null) : ICommand<Guid>;

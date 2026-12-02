@@ -159,6 +159,13 @@ public class Subscription : StatefulEntity<SubscriptionStatus>, ISubscription
     public DateTime? TrialEndDate { get; private set; }
 
     /// <summary>
+    ///     Pending trial days awaiting card-on-file verification during composite checkout
+    ///     (issue #1298 J3: trial only starts after Stripe confirms the SetupIntent and saves
+    ///     the payment method). Cleared to 0 when <see cref="BeginVerifiedTrial"/> runs.
+    /// </summary>
+    public int PendingTrialDays { get; private set; }
+
+    /// <summary>
     ///     Reason for cancellation (if cancelled)
     /// </summary>
     public CancellationReason? CancellationReason { get; private set; }
@@ -368,6 +375,55 @@ public class Subscription : StatefulEntity<SubscriptionStatus>, ISubscription
         TrialEndDate = trialEndDate;
 
         Raise(new TrialStartedEvent(Id, TenantId!.Value, trialEndDate));
+    }
+
+    /// <summary>
+    ///     Records trial days pending card-on-file confirmation on a <c>PendingActivation</c>
+    ///     checkout subscription (#1298 J3).
+    /// </summary>
+    public void SetPendingTrialDays(int days)
+    {
+        if (days < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(days), "Pending trial days cannot be negative.");
+        }
+
+        if (Status != SubscriptionStatus.PendingActivation)
+        {
+            throw new InvalidOperationException($"Pending trial days can only be set while PendingActivation (current: {Status}).");
+        }
+
+        PendingTrialDays = days;
+    }
+
+    /// <summary>
+    ///     Transitions a card-verified <c>PendingActivation</c> subscription into <c>Trialing</c>
+    ///     using its recorded <see cref="PendingTrialDays"/> (#1298 J3: trial only with card on file).
+    /// </summary>
+    public DateTime BeginVerifiedTrial(DateTime startedAtUtc)
+    {
+        if (Status != SubscriptionStatus.PendingActivation)
+        {
+            throw new InvalidOperationException($"Cannot start a verified trial for subscription in status {Status}.");
+        }
+
+        if (PendingTrialDays <= 0)
+        {
+            throw new InvalidOperationException("Subscription does not have pending trial days awaiting card verification.");
+        }
+
+        var trialEndDate = startedAtUtc.AddDays(PendingTrialDays);
+        PendingTrialDays = 0;
+        StartTrial(trialEndDate);
+
+        if (NextBillingDate < trialEndDate)
+        {
+            var shift = trialEndDate - NextBillingDate;
+            NextBillingDate = trialEndDate;
+            CurrentPeriodEnd = CurrentPeriodEnd.Add(shift);
+        }
+
+        return trialEndDate;
     }
 
     /// <summary>

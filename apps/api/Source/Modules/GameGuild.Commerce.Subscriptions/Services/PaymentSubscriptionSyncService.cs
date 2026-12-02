@@ -12,7 +12,9 @@ public sealed class PaymentSubscriptionSyncService(
     ISubscriptionRepository subscriptionRepository,
     ISubscriptionInvoiceMaterializer invoiceMaterializer,
     ISubscriptionLifecycleService lifecycleService,
-    ILogger<PaymentSubscriptionSyncService> logger) : IPaymentSubscriptionSyncService
+    ILogger<PaymentSubscriptionSyncService> logger,
+    ISubscriptionPlanRepository? planRepository = null,
+    ISubscriptionPlanFamilyGuard? planFamilyGuard = null) : IPaymentSubscriptionSyncService
 {
     public Task SyncSuccessfulPaymentAsync(
         Guid paymentId,
@@ -254,5 +256,68 @@ public sealed class PaymentSubscriptionSyncService(
             "Subscription {SubscriptionId} suspended after a full refund of payment {PaymentId}",
             subscriptionId,
             paymentId);
+    }
+
+    public async Task EnsurePlanFamilyAvailableForActivationAsync(
+        Guid subscriptionId,
+        CancellationToken cancellationToken = default)
+    {
+        if (planFamilyGuard is null || planRepository is null)
+        {
+            return;
+        }
+
+        var subscription = await subscriptionRepository.GetByIdAsync(subscriptionId, cancellationToken)
+            .ConfigureAwait(false);
+        if (subscription is null || !subscription.TenantId.HasValue)
+        {
+            return;
+        }
+
+        var plan = await planRepository.GetByIdAsync(subscription.PlanId, cancellationToken)
+            .ConfigureAwait(false);
+        if (plan is null)
+        {
+            return;
+        }
+
+        await planFamilyGuard
+            .EnsureNoConflictingFamilySubscriptionAsync(
+                subscription.TenantId.Value,
+                plan,
+                excludingSubscriptionId: subscription.Id,
+                cancellationToken: cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    public async Task<SubscriptionTrialActivationResult> StartVerifiedTrialAsync(
+        Guid subscriptionId,
+        DateTime startedAtUtc,
+        CancellationToken cancellationToken = default)
+    {
+        var subscription = await subscriptionRepository.GetByIdAsync(subscriptionId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new SubscriptionNotFoundException(subscriptionId);
+
+        if (subscription.Status == SubscriptionStatus.Trialing && subscription.TrialEndDate.HasValue)
+        {
+            return new SubscriptionTrialActivationResult(
+                subscription.Id,
+                subscription.TrialEndDate.Value,
+                AlreadyTrialing: true);
+        }
+
+        await EnsurePlanFamilyAvailableForActivationAsync(subscriptionId, cancellationToken)
+            .ConfigureAwait(false);
+
+        var trialEndDate = subscription.BeginVerifiedTrial(startedAtUtc);
+        await subscriptionRepository.UpdateAsync(subscription, cancellationToken).ConfigureAwait(false);
+
+        logger.LogInformation(
+            "Subscription {SubscriptionId} started verified card-backed trial ending {TrialEndDate}",
+            subscription.Id,
+            trialEndDate);
+
+        return new SubscriptionTrialActivationResult(subscription.Id, trialEndDate, AlreadyTrialing: false);
     }
 }

@@ -12358,7 +12358,7 @@ export const postPaymentsSetupIntentsEndpoint = {
 /**
  * Completes a subscription checkout after Stripe confirms the SetupIntent.
  *
- * Sets the confirmed Stripe payment method as the customer's default and processes the first subscription charge.
+ * Sets the confirmed Stripe payment method as the customer's default and processes the first subscription charge, or starts the card-backed trial when the subscription has pending trial days.
  */
 export interface PostPaymentsSubscriptionCheckoutsCompleteInput {
   body: Types.CommercePaymentsPaymentsControllerCompleteSubscriptionCheckoutInput;
@@ -13769,6 +13769,27 @@ export const postSubscriptionsEndpoint = {
   operationId: 'postSubscriptions' as const,
   method: 'POST' as const,
   path: '/api/v1/subscriptions' as const,
+  tags: ['CommerceSubscriptions'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Starts a buyer-facing composite subscription checkout for an active platform plan.
+ *
+ * Starts a buyer-facing composite subscription checkout for an active platform plan (issue #1298 J3).
+ * Derives tenant and user identity from the authenticated actor context, enforces one active
+ * subscription per plan family per tenant, validates and applies any supplied promo code on the
+ * server, and initializes a Stripe SetupIntent for paid or trial plans so a card is saved on file
+ * before activation or trial start.
+ */
+export interface PostSubscriptionsCheckoutInput {
+  body: Types.CommerceSubscriptionsSubscriptionsControllerStartSubscriptionCheckoutInput;
+}
+export type PostSubscriptionsCheckoutOutput = Types.CommerceSubscriptionsStartSubscriptionCheckoutResult;
+export const postSubscriptionsCheckoutEndpoint = {
+  operationId: 'postSubscriptionsCheckout' as const,
+  method: 'POST' as const,
+  path: '/api/v1/subscriptions:checkout' as const,
   tags: ['CommerceSubscriptions'] as const,
   requiresAuth: true,
 } as const;
@@ -35771,6 +35792,7 @@ export const endpoints = {
   getSubscriptionPlansUsage: getSubscriptionPlansUsageEndpoint,
   getSubscriptionsForGetSubscriptions: getSubscriptionsForGetSubscriptionsEndpoint,
   postSubscriptions: postSubscriptionsEndpoint,
+  postSubscriptionsCheckout: postSubscriptionsCheckoutEndpoint,
   getSubscriptionsGetMetrics: getSubscriptionsGetMetricsEndpoint,
   getSubscriptionsForGetSubscriptionsBySubscriptionId: getSubscriptionsForGetSubscriptionsBySubscriptionIdEndpoint,
   putSubscriptions: putSubscriptionsEndpoint,

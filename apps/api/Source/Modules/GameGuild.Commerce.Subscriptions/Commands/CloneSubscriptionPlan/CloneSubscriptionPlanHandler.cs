@@ -31,6 +31,7 @@ public sealed class CloneSubscriptionPlanHandler(IApplicationDbContext context, 
         newPlan.UpdateFeatures(sourcePlan.HasPrioritySupport, sourcePlan.HasAdvancedAnalytics, sourcePlan.HasCustomBranding, sourcePlan.Features);
         newPlan.SortOrder = sourcePlan.SortOrder;
         newPlan.TrialPeriodDays = sourcePlan.TrialPeriodDays;
+        newPlan.PlanFamily = sourcePlan.PlanFamily;
         // Clone starts as inactive
         newPlan.Deactivate();
 

@@ -26,4 +26,5 @@ public sealed record FullUpdateSubscriptionPlanCommand(
     bool? HasCustomBranding = null,
     string? Features = null,
     int? SortOrder = null,
-    int? TrialPeriodDays = null) : ICommand;
+    int? TrialPeriodDays = null,
+    string? PlanFamily = null) : ICommand;

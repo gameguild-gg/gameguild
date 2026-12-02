@@ -55,7 +55,8 @@ public sealed class CreateSubscriptionPlanCommandHandler(
             MaxApiCallsPerMonth = request.MaxApiCallsPerMonth,
             HasPrioritySupport = request.HasPrioritySupport ?? false,
             HasAdvancedAnalytics = request.HasAdvancedAnalytics ?? false,
-            HasCustomBranding = request.HasCustomBranding ?? false
+            HasCustomBranding = request.HasCustomBranding ?? false,
+            PlanFamily = SubscriptionPlan.NormalizePlanFamily(request.PlanFamily)
         };
 
         await subscriptionPlanRepository.AddAsync(plan, cancellationToken).ConfigureAwait(false);

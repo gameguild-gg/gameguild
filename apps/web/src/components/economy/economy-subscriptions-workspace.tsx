@@ -21,7 +21,12 @@ export function EconomySubscriptionsWorkspace({ data }: { data: EconomySubscript
 
   return (
     <EconomyWorkspace>
-      <EconomyPageHeader title={t('subscriptions.title')} description={t('subscriptions.description')} />
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <EconomyPageHeader title={t('subscriptions.title')} description={t('subscriptions.description')} />
+        <Link className="text-sm underline" href="/workspace/economy/subscriptions/plans">
+          {t('subscriptions.checkout.browsePlans')}
+        </Link>
+      </div>
       <EconomyIssue issue={data.issue} />
       {data.subscriptions.length > 0 ? (
         <label className="flex items-center gap-2 text-sm" htmlFor={filterId}>

@@ -41,6 +41,13 @@ describe('EconomySubscriptionsWorkspace', () => {
     expect(screen.queryByText(/^subscriptions\.nextBilling/)).not.toBeInTheDocument();
   });
 
+  it('renders the browse-plans link that leads to the composite checkout page', () => {
+    render(<EconomySubscriptionsWorkspace data={{ issue: null, subscriptions: [row({})] }} />);
+
+    expect(screen.getByRole('link', { name: 'subscriptions.checkout.browsePlans' }))
+      .toHaveAttribute('href', '/workspace/economy/subscriptions/plans');
+  });
+
   it('keeps only the subscriptions that end soon once the filter is on', async () => {
     const user = userEvent.setup();
     render(

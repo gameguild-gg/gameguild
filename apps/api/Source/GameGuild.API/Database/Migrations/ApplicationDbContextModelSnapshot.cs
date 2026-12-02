@@ -6845,6 +6845,11 @@ namespace GameGuild.API.Database.Migrations
                     b.Property<Guid?>("PaymentMethodId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("PendingTrialDays")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
                     b.Property<Guid>("PlanId")
                         .HasColumnType("uuid");
 
@@ -7025,6 +7030,10 @@ namespace GameGuild.API.Database.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
+                    b.Property<string>("PlanFamily")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasMaxLength(255)
@@ -7066,6 +7075,9 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("Name")
                         .IsUnique()
                         .HasDatabaseName("ix_subscription_plans_name");
+
+                    b.HasIndex("PlanFamily")
+                        .HasDatabaseName("ix_subscription_plans_plan_family");
 
                     b.HasIndex("Slug")
                         .IsUnique()
