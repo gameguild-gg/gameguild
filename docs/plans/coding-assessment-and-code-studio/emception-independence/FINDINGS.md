@@ -102,6 +102,29 @@ Next D2-C must separate compiler-only disposal from a retained canvas artifact
 and establish actual memory ownership before choosing an SDK/internal repair.
 All resource acceptance, remaining D, EMC03 and original host gates stay open.
 
+### D2-C1 Compiler and Canvas Isolation
+
+CS-ADR-066 narrows the reproduction, not the resource acceptance criterion.
+`resource-isolation/browser-dhWwp1/compiler.json` completes five compiler-only
+cycles and fails RSS with stable listeners, zero workers and no canvas. Its
+canvas observation becomes unresponsive during a heavy full-heap diagnostic;
+retain that failure without calling it SDK cleanup evidence. Exact base64
+artifact transport and a public weak observer replace only that instrumentation.
+
+Current `resource-isolation/browser-7oDWYP/canvas.json` passes all five cycles:
+exact retained artifact, no compiler/toolchain requests, moving pixels, keyboard,
+channels, cleanup, 15 listeners and RSS 421.81-426.36 MiB. One 256-KiB program
+memory stays weakly observable after stop without accumulating. Its producer
+replay is explicitly incomplete: two cycles, then OS-headroom refusal during
+the third build. The command still exits 1. The first complete failure and
+all previous graphics RSS failures remain open. No production SDK/IDE repair,
+toolchain promotion, universal leak-free claim or canonical status change.
+
+Next D2-C2 isolates compiler boot/frontend/linker native lifetime and requires
+a demonstrated owning cause plus RED/GREEN compatibility controls before a
+repair. Native teardown/caches and observer timing remain hypotheses; neither
+an extra wait nor a higher first baseline is a correction.
+
 ### Current A3 host acceptance blocker
 
 2026-11-25 continuation: bounded current anonymous/owner/published-preview/native

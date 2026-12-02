@@ -1,7 +1,8 @@
 # Renderer resource observation
 
 Status: D2-A diagnostic controls qualified; D2-B actual evidence recorded.
-D2-C cause isolation and reproducible resource acceptance remain open.
+D2-C1 bounded compiler/canvas isolation recorded. D2-C2 native compiler owner
+isolation and reproducible resource acceptance remain open; no SDK repair.
 
 ## Invariants and Boundaries
 
@@ -34,6 +35,46 @@ D2-C cause isolation and reproducible resource acceptance remain open.
 | D2-A | distinguish retained allocations from resident native/browser work | typed Linux mapping diagnostics and original public CDP heap observations | exact byte conversion, distinct mappings, malformed metrics and read failures rejected; no mutation command | test-only parser/collector and optional consumer diagnostics, original oracle intact | strict contract compilation, parser tests, lint, unchanged harness check |
 | D2-B | correlate one actual graphics replay with worker lifetime and allocation ownership | timestamped process/mapping/heap evidence plus exact source/build/artifact hashes | same five cycles, exact pixels/input/channels/listeners/workers and original resource checks; no retry for a favorable baseline | one diagnostic replay, then an independent bounded cause-specific control if evidence supports a hypothesis | real report persisted even on failure; owner control before any repair |
 | D2-C | repair only a demonstrated owner or retain explicit unsupported resource acceptance | existing public disposal and consumer ownership contracts, with observed compatibility | reproducer must fail before repair; reachable-allocation and live-worker negatives still reject; actual consumer replay unchanged | actual SDK/consumer/native owner only, or explicit nonpassing finding with evidence when no safe repair is demonstrated | strict types/lint, focused and public/affected-consumer regressions; no fabricated full gate |
+
+### D2-C Owner Isolation
+
+Before selecting a production repair, run two independent public-SDK controls.
+Each has one browser/document, five cycles and the original first-cycle RSS
+baseline, 128 MiB growth and five-second cleanup criteria. No native tracing
+or modified compiler flags apply to this isolation batch.
+
+1. Compiler only: build the original synthetic SDL calibration through
+   `canvas.build`, export one exact artifact for the second control, then
+   dispose the compiler. Never instantiate or start a canvas in this browser.
+2. Canvas only: in a fresh browser load that artifact with verified identical
+   bytes, start it through `startCanvasArtifact`, prove moving pixels and
+   keyboard/stdout separation, then stop and remove the test-owned canvas.
+   Never boot a compiler or request a toolchain bundle in this browser.
+3. Observe raw page-GC and original cache-pressure RSS first. Additional
+   main-realm WASM ownership observations and late samples are diagnostic,
+   not replacements for the original sample. Capture only weak references at
+   the public canvas dependency-injection boundary, with the original factory
+   arguments/result/errors and URL ownership preserved. Do not scan the full
+   live application's heap or read/copy linear memory. The small synthetic
+   CDP control remains separate and releases every remote object group.
+4. Retain both reports even if the first resource oracle fails. An unavailable
+   build artifact is an explicit second-control failure, not a skip. Keep the
+   compiler-only versus canvas-only distinction separate from production
+   five-cycle acceptance and from the prior traced/nontraced observations.
+
+Contract-first gate: strict test-only contracts compile; independent unit
+controls reject lost workers, incomplete cycles, changed first baseline,
+retained memory and unreleased diagnostic handles. Only then implement the
+small browser fixture and run the real controls serially. Any repair requires
+its own RED/GREEN reproducer plus unchanged consumer/SDK regressions.
+
+The first isolation batch retained the exact compiled artifact but transferred
+millions of individual numeric arguments through browser automation. Its live
+canvas heap query subsequently stopped responding and the renderer disappeared.
+Keep that failure; do not assign it to SDK disposal. Encode only artifact bytes
+as base64 strings for transport and replace the full-heap canvas query with the
+public weak observer. These are diagnostic harness repairs, not relaxed gates
+or a browser/SDK workaround deployed to consumers.
 
 ## Initial Evidence
 
