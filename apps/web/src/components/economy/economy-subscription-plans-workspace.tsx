@@ -202,7 +202,7 @@ export function EconomySubscriptionPlansWorkspace({
 
                     <Button
                       type="button"
-                      disabled={plan.isCustomQuote || plan.blockedByActiveFamily || pendingPlanId === plan.id}
+                      disabled={plan.isCustomQuote || plan.blockedByActiveFamily || pendingPlanId !== null}
                       onClick={() => { void handleStartCheckout(plan); }}
                     >
                       {actionLabel}

@@ -320,4 +320,28 @@ public sealed class PaymentSubscriptionSyncService(
 
         return new SubscriptionTrialActivationResult(subscription.Id, trialEndDate, AlreadyTrialing: false);
     }
+
+    public async Task ActivateZeroAmountSubscriptionAsync(
+        Guid subscriptionId,
+        CancellationToken cancellationToken = default)
+    {
+        var subscription = await subscriptionRepository.GetByIdAsync(subscriptionId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new SubscriptionNotFoundException(subscriptionId);
+
+        if (subscription.Status == SubscriptionStatus.Active)
+        {
+            return;
+        }
+
+        await EnsurePlanFamilyAvailableForActivationAsync(subscriptionId, cancellationToken)
+            .ConfigureAwait(false);
+
+        subscription.Activate();
+        await subscriptionRepository.UpdateAsync(subscription, cancellationToken).ConfigureAwait(false);
+
+        logger.LogInformation(
+            "Subscription {SubscriptionId} activated after card verification with zero cycle-1 charge",
+            subscription.Id);
+    }
 }

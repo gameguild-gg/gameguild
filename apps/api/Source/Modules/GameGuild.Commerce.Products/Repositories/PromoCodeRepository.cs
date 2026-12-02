@@ -613,14 +613,64 @@ public class PromoCodeRepository(IApplicationDbContext context)
     }
 
     /// <inheritdoc />
-    public Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default)
+    public async Task<IDbContextTransaction> BeginTransactionAsync(CancellationToken cancellationToken = default)
     {
-        return Context.BeginTransactionAsync(cancellationToken);
+        if (Context is DbContext dbContext && dbContext.Database.CurrentTransaction is { } ambient)
+        {
+            if (ambient.SupportsSavepoints)
+            {
+                var savepointName = $"promo_{Guid.NewGuid():N}";
+                await ambient.CreateSavepointAsync(savepointName, cancellationToken).ConfigureAwait(false);
+                return new NestedSavepointTransaction(ambient, savepointName);
+            }
+
+            return new AmbientPassthroughTransaction(ambient);
+        }
+
+        return await Context.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
     }
 
     /// <inheritdoc />
     public async Task SaveChangesAsync(CancellationToken cancellationToken = default)
     {
         await Context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+    }
+
+    private sealed class NestedSavepointTransaction(IDbContextTransaction outer, string savepointName) : IDbContextTransaction
+    {
+        private bool _completed;
+
+        public Guid TransactionId => outer.TransactionId;
+        public void Commit() { outer.ReleaseSavepoint(savepointName); _completed = true; }
+        public async Task CommitAsync(CancellationToken cancellationToken = default)
+        {
+            await outer.ReleaseSavepointAsync(savepointName, cancellationToken).ConfigureAwait(false);
+            _completed = true;
+        }
+        public void Rollback() { outer.RollbackToSavepoint(savepointName); _completed = true; }
+        public async Task RollbackAsync(CancellationToken cancellationToken = default)
+        {
+            await outer.RollbackToSavepointAsync(savepointName, cancellationToken).ConfigureAwait(false);
+            _completed = true;
+        }
+        public void Dispose() { if (!_completed) { try { outer.RollbackToSavepoint(savepointName); } catch { } } }
+        public async ValueTask DisposeAsync()
+        {
+            if (!_completed)
+            {
+                try { await outer.RollbackToSavepointAsync(savepointName).ConfigureAwait(false); } catch { }
+            }
+        }
+    }
+
+    private sealed class AmbientPassthroughTransaction(IDbContextTransaction outer) : IDbContextTransaction
+    {
+        public Guid TransactionId => outer.TransactionId;
+        public void Commit() { }
+        public Task CommitAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public void Rollback() { }
+        public Task RollbackAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public void Dispose() { }
+        public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
 }

@@ -75,4 +75,14 @@ public interface IPaymentSubscriptionSyncService
         DateTime startedAtUtc,
         CancellationToken cancellationToken = default) =>
         throw new NotSupportedException("Verified trial activation is not implemented by this sync service.");
+
+    /// <summary>
+    ///     Activates a card-verified <c>PendingActivation</c> subscription whose effective cycle-1
+    ///     charge is zero (for example, a 100%-discounted paid plan) without issuing a zero-amount
+    ///     gateway charge (#1298 J3).
+    /// </summary>
+    Task ActivateZeroAmountSubscriptionAsync(
+        Guid subscriptionId,
+        CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException("Zero-amount subscription activation is not implemented by this sync service.");
 }

@@ -149,6 +149,9 @@ public sealed class StartSubscriptionCheckoutCommandHandlerTests
         _promoCoordinator
             .Setup(p => p.QuoteForSubscriptionCreationAsync(It.IsAny<SubscriptionPromoQuoteRequest>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new SubscriptionPromoQuoteResult(50m, 40m, 10m, [applied], [], "USD"));
+        _promoCoordinator
+            .Setup(p => p.RecordSubscriptionUsageAsync(It.IsAny<SubscriptionPromoUsageRecordRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([Guid.NewGuid()]);
         _sender
             .Setup(s => s.Send(It.IsAny<CreateSetupIntentCommand>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((CreateSetupIntentCommand cmd, CancellationToken _) =>
@@ -280,5 +283,34 @@ public sealed class StartSubscriptionCheckoutCommandHandlerTests
         _promoCoordinator.Verify(
             p => p.RecordSubscriptionUsageAsync(It.IsAny<SubscriptionPromoUsageRecordRequest>(), It.IsAny<CancellationToken>()),
             Times.Never);
+    }
+
+    [Fact]
+    public async Task PromoQuotaExhaustedAtRecordTime_CancelsPendingSubscriptionAndFailsClosed()
+    {
+        var tenantId = Guid.NewGuid();
+        var userId = Guid.NewGuid();
+        var plan = new SubscriptionPlan("Pro", "pro", 2900, "USD");
+        _planRepository.Setup(r => r.GetByIdAsync(plan.Id, It.IsAny<CancellationToken>())).ReturnsAsync(plan);
+        var applied = new SubscriptionPromoCodeApplication(Guid.NewGuid(), "LASTONE", 5m, null, null);
+        _promoCoordinator
+            .Setup(p => p.QuoteForSubscriptionCreationAsync(It.IsAny<SubscriptionPromoQuoteRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new SubscriptionPromoQuoteResult(29m, 24m, 5m, [applied], [], "USD"));
+        _promoCoordinator
+            .Setup(p => p.RecordSubscriptionUsageAsync(It.IsAny<SubscriptionPromoUsageRecordRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(Array.Empty<Guid>());
+        _sender
+            .Setup(s => s.Send(It.IsAny<CreateSetupIntentCommand>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((CreateSetupIntentCommand cmd, CancellationToken _) =>
+                new CreateSetupIntentCommandResult(cmd.SubscriptionId, "cus_1", "seti_1", "seti_secret"));
+
+        var handler = CreateHandler();
+        await FluentActions.Invoking(() => handler.Handle(
+                new StartSubscriptionCheckoutCommand(tenantId, userId, plan.Id, BillingCycle.Monthly, PromoCode: "LASTONE", CustomerEmail: "a@b.test"),
+                CancellationToken.None))
+            .Should().ThrowAsync<SubscriptionCheckoutException>()
+            .WithMessage("*redemption limit*");
+
+        _storedSubscriptions.Should().ContainSingle(s => s.Status == SubscriptionStatus.Cancelled);
     }
 }

@@ -222,7 +222,7 @@ public sealed class StartSubscriptionCheckoutCommandHandler(
 
             try
             {
-                await promoCoordinator.RecordSubscriptionUsageAsync(
+                var recordedIds = await promoCoordinator.RecordSubscriptionUsageAsync(
                     new SubscriptionPromoUsageRecordRequest(
                         subscription.Id,
                         request.UserId,
@@ -231,6 +231,12 @@ public sealed class StartSubscriptionCheckoutCommandHandler(
                         OrderId: null,
                         IdempotencyKey: promoIdempotencyKey),
                     cancellationToken).ConfigureAwait(false);
+
+                if (recordedIds.Count < promoQuote.AppliedCodes.Count)
+                {
+                    throw new SubscriptionCheckoutException(
+                        "Promo code redemption limit was reached while completing subscription checkout.");
+                }
             }
             catch
             {

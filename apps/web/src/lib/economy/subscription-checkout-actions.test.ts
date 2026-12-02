@@ -158,6 +158,20 @@ describe('subscription checkout actions', () => {
       paymentMethodId: 'pm_card_visa',
     })).resolves.toMatchObject({ success: false, outcome: 'failed', detail: null });
 
+    mocks.postComplete.mockResolvedValueOnce({ ok: true, data: { success: false, failureReason: 'Card declined' } });
+    await expect(completeSubscriptionCheckoutAction({
+      tenantId: 'tenant-1',
+      subscriptionId: 'sub-1',
+      paymentMethodId: 'pm_card_visa',
+    })).resolves.toMatchObject({ success: false, outcome: 'failed', detail: 'Card declined' });
+
+    mocks.postComplete.mockResolvedValueOnce({ ok: true, data: { success: false } });
+    await expect(completeSubscriptionCheckoutAction({
+      tenantId: 'tenant-1',
+      subscriptionId: 'sub-1',
+      paymentMethodId: 'pm_card_visa',
+    })).resolves.toMatchObject({ success: false, outcome: 'failed', detail: null });
+
     mocks.postComplete.mockRejectedValueOnce(new Error('timeout'));
     await expect(completeSubscriptionCheckoutAction({
       tenantId: 'tenant-1',

@@ -281,7 +281,45 @@ public sealed class PaymentsController(
         }
 
         var isPendingTrial = subscription.PendingTrialDays > 0;
-        if (!isPendingTrial && subscription.Amount <= 0)
+        var isAlreadyTrialing = string.Equals(subscription.Status, "Trialing", StringComparison.OrdinalIgnoreCase);
+        var isPendingZeroCharge = !isPendingTrial
+            && !isAlreadyTrialing
+            && subscription.Amount <= 0
+            && string.Equals(subscription.Status, "PendingActivation", StringComparison.OrdinalIgnoreCase);
+        var isAlreadyActiveZeroCharge = !isPendingTrial
+            && !isAlreadyTrialing
+            && subscription.Amount <= 0
+            && string.Equals(subscription.Status, "Active", StringComparison.OrdinalIgnoreCase);
+
+        if (isAlreadyTrialing)
+        {
+            return Ok(new PaymentResult
+            {
+                TenantId = body.TenantId,
+                Success = true,
+                Status = PaymentStatus.Succeeded,
+                Amount = new Money(0m, subscription.Currency),
+                PaymentMethodId = body.PaymentMethodId,
+                TransactionId = $"trial:{body.SubscriptionId:N}",
+                ProcessedAt = SystemClock.UtcNow
+            });
+        }
+
+        if (isAlreadyActiveZeroCharge)
+        {
+            return Ok(new PaymentResult
+            {
+                TenantId = body.TenantId,
+                Success = true,
+                Status = PaymentStatus.Succeeded,
+                Amount = new Money(0m, subscription.Currency),
+                PaymentMethodId = body.PaymentMethodId,
+                TransactionId = $"zero:{body.SubscriptionId:N}",
+                ProcessedAt = SystemClock.UtcNow
+            });
+        }
+
+        if (!isPendingTrial && !isPendingZeroCharge && subscription.Amount <= 0)
         {
             return BadRequest(new { error = "Only paid subscriptions require checkout completion." });
         }
@@ -291,9 +329,9 @@ public sealed class PaymentsController(
             return BadRequest(new { error = "Subscription does not have a Stripe customer associated with it yet." });
         }
 
-        if (isPendingTrial && paymentSubscriptionSyncService is null)
+        if ((isPendingTrial || isPendingZeroCharge) && paymentSubscriptionSyncService is null)
         {
-            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "Subscription trial activation service is unavailable." });
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "Subscription activation sync service is unavailable." });
         }
 
         if (paymentSubscriptionSyncService is not null)
@@ -363,6 +401,37 @@ public sealed class PaymentsController(
                 Amount = new Money(0m, subscription.Currency),
                 PaymentMethodId = body.PaymentMethodId,
                 TransactionId = $"trial:{body.SubscriptionId:N}",
+                ProcessedAt = SystemClock.UtcNow
+            });
+        }
+
+        if (isPendingZeroCharge)
+        {
+            try
+            {
+                await paymentSubscriptionSyncService!
+                    .ActivateZeroAmountSubscriptionAsync(body.SubscriptionId, ct)
+                    .ConfigureAwait(false);
+            }
+            catch (SubscriptionPlanFamilyConflictException conflict)
+            {
+                return Conflict(new
+                {
+                    code = SubscriptionPlanFamilyConflictException.ErrorCode,
+                    error = conflict.Message,
+                    planFamily = conflict.PlanFamilyKey,
+                    conflictingSubscriptionId = conflict.ConflictingSubscriptionId
+                });
+            }
+
+            return Ok(new PaymentResult
+            {
+                TenantId = body.TenantId,
+                Success = true,
+                Status = PaymentStatus.Succeeded,
+                Amount = new Money(0m, subscription.Currency),
+                PaymentMethodId = body.PaymentMethodId,
+                TransactionId = $"zero:{body.SubscriptionId:N}",
                 ProcessedAt = SystemClock.UtcNow
             });
         }

@@ -63,6 +63,7 @@ describe('getSubscriptionPlansCheckoutData', () => {
         { id: 'plan-pro', name: 'Pro', monthlyPriceInCents: 2900, annualPriceInCents: null, planFamily: ' core ', type: 1, isActive: true },
         { id: 'plan-free', monthlyPriceInCents: 0, type: 'Free', isActive: true },
         { id: 'plan-ent', name: 'Enterprise', monthlyPriceInCents: -1, type: 'Enterprise', isActive: true },
+        { id: 'plan-ent-priced', name: 'Enterprise Priced', monthlyPriceInCents: 50000, type: 'Enterprise', isActive: true },
         { id: 'plan-off', name: 'Inactive', monthlyPriceInCents: 500, isActive: false },
       ],
     });
@@ -70,7 +71,7 @@ describe('getSubscriptionPlansCheckoutData', () => {
     const data = await getSubscriptionPlansCheckoutData();
 
     expect(data.stripePublishableKey).toBe('pk_test_123');
-    expect(data.plans).toHaveLength(4);
+    expect(data.plans).toHaveLength(5);
     expect(data.plans.find((p) => p.id === 'plan-basic')).toMatchObject({
       monthlyPrice: 10,
       annualPrice: 100,
@@ -80,7 +81,7 @@ describe('getSubscriptionPlansCheckoutData', () => {
     });
     expect(data.plans.find((p) => p.id === 'plan-pro')).toMatchObject({
       monthlyPrice: 29,
-      annualPrice: null,
+      annualPrice: 348,
       blockedByActiveFamily: true,
     });
     expect(data.plans.find((p) => p.id === 'plan-free')).toMatchObject({
@@ -93,6 +94,13 @@ describe('getSubscriptionPlansCheckoutData', () => {
       isCustomQuote: true,
       isFree: false,
       monthlyPrice: 0,
+      annualPrice: null,
+    });
+    expect(data.plans.find((p) => p.id === 'plan-ent-priced')).toMatchObject({
+      isCustomQuote: false,
+      isFree: false,
+      monthlyPrice: 500,
+      annualPrice: 6000,
     });
   });
 

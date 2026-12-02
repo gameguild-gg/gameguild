@@ -416,12 +416,11 @@ public class Subscription : StatefulEntity<SubscriptionStatus>, ISubscription
         PendingTrialDays = 0;
         StartTrial(trialEndDate);
 
-        if (NextBillingDate < trialEndDate)
-        {
-            var shift = trialEndDate - NextBillingDate;
-            NextBillingDate = trialEndDate;
-            CurrentPeriodEnd = CurrentPeriodEnd.Add(shift);
-        }
+        // Anchor the trial period to verified trial expiry so the first paid charge
+        // occurs when the trial ends (not a full billing cycle later for annual plans).
+        CurrentPeriodStart = startedAtUtc;
+        CurrentPeriodEnd = trialEndDate;
+        NextBillingDate = trialEndDate;
 
         return trialEndDate;
     }
