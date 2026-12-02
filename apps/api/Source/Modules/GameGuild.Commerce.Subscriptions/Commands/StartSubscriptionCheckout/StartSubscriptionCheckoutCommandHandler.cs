@@ -263,6 +263,13 @@ public sealed class StartSubscriptionCheckoutCommandHandler(
             await publisher
                 .Publish(new SubscriptionCreatedEvent(subscription.Id, request.TenantId, request.PlanId), cancellationToken)
                 .ConfigureAwait(false);
+
+            if (subscription.Status == SubscriptionStatus.Active)
+            {
+                await publisher
+                    .Publish(new SubscriptionActivatedEvent(subscription.Id, request.TenantId), cancellationToken)
+                    .ConfigureAwait(false);
+            }
         }
     }
 
