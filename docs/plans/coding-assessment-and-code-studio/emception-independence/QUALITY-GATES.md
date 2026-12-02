@@ -390,6 +390,11 @@ No published asset replacement or complete catalog/RSS claim follows from D1.
 ## EMC02-D2 resource diagnosis
 
 Follow [RESOURCE-OBSERVATION-CONTRACT.md](./RESOURCE-OBSERVATION-CONTRACT.md).
+For current executions, [MEMORY-INVESTIGATION.md](./MEMORY-INVESTIGATION.md)
+supersedes the historical early-sample acceptance described in C1-C5 below.
+Keep those failed reports. The RSS tolerance, cycle count and owned-cleanup
+budget do not change; browser-native settlement is now an explicit bounded
+prerequisite for the retained-memory sample.
 Compile the diagnostic contract before implementation. Node controls validate
 Linux byte conversion, missing/malformed metrics, process identity, actual
 departed processes and permission errors. Tracing controls preserve failures,
@@ -523,6 +528,59 @@ the successful listener/worker/cleanup/OS/process-exit checks. Verify its
 current fixture/build hashes and older C2/C3 source snapshots independently.
 No SDK repair, full resource pass or favorable retry follows. C5 analyzes
 existing native-task evidence before another narrowly justified control.
+
+### D2-C5 Offline Native Ownership
+
+Compile the unknown-input contract before implementing the offline parser.
+Keep its initial missing-parser RED and system-metadata RED/GREEN. Thirty new
+controls cover origin versus emitter, process-scoped IDs, earlier cached
+origins, ambiguous lifetimes, malformed clocks and unattributed execution
+scopes. Run them with the prior 101 controls without skipping failures.
+
+```bash
+pnpm --dir tools/emception exec tsc --ignoreConfig --strict --noEmit --skipLibCheck --types node --target es2022 --module nodenext --moduleResolution nodenext packages/browser/runtime-tests/rss-trace-ownership-contract.ts
+pnpm --dir tools/emception exec tsc --ignoreConfig --strict --noEmit --allowImportingTsExtensions --skipLibCheck --types node --target es2022 --module nodenext --moduleResolution nodenext packages/browser/runtime-tests/rss-trace-ownership-contract.ts packages/browser/runtime-tests/rss-trace-ownership.ts
+node --test --test-isolation=none --test-concurrency=1 tools/emception/packages/browser/runtime-tests/rss-trace-ownership.test.mjs tools/emception/packages/browser/runtime-tests/compiler-preparation.test.mjs tools/emception/packages/browser/runtime-tests/compiler-owner.test.mjs tools/emception/packages/browser/runtime-tests/resource-isolation.test.mjs tools/emception/packages/browser/runtime-tests/resource-memory-observer.test.mjs tools/emception/packages/browser/runtime-tests/rss-diagnostics.test.mjs tools/emception/packages/browser/runtime-tests/rss-trace.test.mjs
+pnpm exec eslint --no-inline-config --max-warnings=0 tools/emception/packages/browser/runtime-tests/rss-trace-ownership-contract.ts tools/emception/packages/browser/runtime-tests/rss-trace-ownership.ts tools/emception/packages/browser/runtime-tests/rss-trace-ownership.test.mjs tools/emception/packages/browser/runtime-tests/rss-trace-ownership-evidence.test.mjs
+EMCEPTION_NATIVE_TRACE_REPORT=/absolute/path/to/preserved/capture/report.json EMCEPTION_NATIVE_COMPILER_REPORT=/absolute/path/to/nontraced/frontend/report.json node --test --test-isolation=none --test-concurrency=1 tools/emception/packages/browser/runtime-tests/rss-trace-ownership-evidence.test.mjs
+```
+
+`rss-trace-ownership/analysis-9ZmTYi` passes offline attribution only; it verifies
+the capture completed, preserves source/input hashes and the independent RSS
+failure, and records no browser replay, production correction or memory pass.
+Keep incomplete original captures as failures. Missing local reports fail
+explicitly; ignored evidence is not fabricated or implicitly portable to CI.
+The sole late notification is renderer-main origin, not active worker work.
+Do not repeat heavy controls without a new discriminating hypothesis. D2-C's
+explicit nonpassing disposition permits independent D3 inventory, not D2 or
+EMC03/resource approval.
+
+### D2 Memory Investigation And Observer Repair
+
+Run heavy proofs serially with four-CPU affinity and the existing OS reserve.
+The native-only fixture imports no SDK into its browser Worker. Its SDL mode
+uses the same source, preset arguments, hash-verified compiler/headers and
+exact 1,915-byte object; a successful reproduction is not resource acceptance.
+Explicit pressure/passive modes preserve the old early RSS oracle for diagnosis.
+
+```bash
+pnpm --dir tools/emception exec tsc --ignoreConfig --strict --noEmit --skipLibCheck --types node --target es2022 --module nodenext --allowImportingTsExtensions packages/browser/runtime-tests/browser-quiescence-contract.ts packages/browser/runtime-tests/browser-quiescence.ts packages/browser/runtime-tests/resident-rollup-contract.ts
+node tools/emception/packages/browser/runtime-tests/browser-quiescence.test.mjs
+node tools/emception/packages/browser/runtime-tests/resident-rollup.test.mjs
+taskset -c 0-3 node tools/emception/packages/browser/runtime-tests/leak-observer.test.mjs
+EMCEPTION_NATIVE_COMPILER_MODE=sdl EMCEPTION_RESOURCE_CANDIDATE_DIR=/absolute/path/to/verified/candidate/cdn taskset -c 0-3 node tools/emception/packages/browser/runtime-tests/native-compiler-browser.test.mjs
+EMCEPTION_RESOURCE_COMPILER_MODE=preloaded-frontend EMCEPTION_RESOURCE_CANDIDATE_DIR=/absolute/path/to/verified/candidate/cdn taskset -c 0-3 node tools/emception/packages/browser/runtime-tests/compiler-owner-browser.test.mjs
+EMCEPTION_RESOURCE_CANDIDATE_DIR=/absolute/path/to/verified/candidate/cdn taskset -c 0-3 node tools/emception/packages/browser/runtime-tests/resource-isolation-browser.test.mjs
+EMCEPTION_GRAPHICS_CANDIDATE_DIR=/absolute/path/to/verified/candidate/cdn taskset -c 0-3 node apps/web/scripts/coding-surface-graphics-e2e.mjs
+```
+
+The observer must reject unending native CPU work within 30 seconds and
+retain reachable allocations above 128 MiB. Keep original early RSS samples
+and their failing comparison visible beside the corrected final observations.
+No native binary, compiler argument, V8 flag, SDK/IDE implementation or default
+CDN is changed by this repair. It is not a reduction of transient compiler RAM
+or a new production delay. Current runtime proof results belong in the state
+and findings ledgers, not in canonical capability statuses.
 
 ## G-EMC-CONSUMERS
 

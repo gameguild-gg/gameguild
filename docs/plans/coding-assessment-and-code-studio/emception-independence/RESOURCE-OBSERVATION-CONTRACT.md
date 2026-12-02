@@ -4,8 +4,15 @@ Status: D2-A diagnostic controls qualified; D2-B actual evidence recorded.
 D2-C1 bounded compiler/canvas isolation recorded. D2-C2 isolates frontend
 reproduction from passing boot/linker controls. D2-C3 archive/native-version
 controls pass; D2-C4 reproduces the actual frontend RSS failure after identical
-verified preload. Native ownership and reproducible resource acceptance remain
-open; no SDK repair.
+verified preload. D2-C5 qualifies offline attribution and corrects the earlier
+late-marker interpretation. The subsequent matched native-only reproduction
+and actual-work trace identify an observer synchronization defect. The current
+repair contract is [MEMORY-INVESTIGATION.md](./MEMORY-INVESTIGATION.md), which
+supersedes the early-sampling acceptance below, not its recorded failures.
+That observer repair is now qualified by frontend, isolated compiler/canvas,
+actual coding graphics and real retained-allocation controls, plus public
+package regressions. The retained default still fails its known SDL listener
+check. No production RAM reduction, SDK repair or resource waiver is inferred.
 
 ## Invariants and Boundaries
 
@@ -14,8 +21,13 @@ open; no SDK repair.
 - The product graphics proof may consume that diagnostic helper. Dependencies
   point from the consumer test to independent tooling, never the reverse.
 - Preserve every prior report, the same document and five full cycles, the
-  original first-sample baseline, 128 MiB RSS and five-second cleanup limits.
+  first settled-cycle baseline, 128 MiB RSS and five-second owned-cleanup limits.
   Do not replace RSS with heap, subtract allocations or seed a higher baseline.
+- Worker cleanup and native-engine settlement are independently bounded.
+  After the preserved early observations, require the fixed CPU-quiescence
+  contract before a new RSS leak sample. Never select samples by their RSS.
+  Original C1-C5 reports retain the early-sampling contract that they tested;
+  the historical sequence below is not an instruction to reintroduce it.
 - Read-only diagnostics do not terminate workers, remove application roots,
   replace the browser or enable a different compiler/tiering preset.
 - A zero-worker notification does not prove all native memory was reclaimed.
@@ -39,7 +51,7 @@ open; no SDK repair.
 | D2-B | correlate one actual graphics replay with worker lifetime and allocation ownership | timestamped process/mapping/heap evidence plus exact source/build/artifact hashes | same five cycles, exact pixels/input/channels/listeners/workers and original resource checks; no retry for a favorable baseline | one diagnostic replay, then an independent bounded cause-specific control if evidence supports a hypothesis | real report persisted even on failure; owner control before any repair |
 | D2-C | repair only a demonstrated owner or retain explicit unsupported resource acceptance | existing public disposal and consumer ownership contracts, with observed compatibility | reproducer must fail before repair; reachable-allocation and live-worker negatives still reject; actual consumer replay unchanged | actual SDK/consumer/native owner only, or explicit nonpassing finding with evidence when no safe repair is demonstrated | strict types/lint, focused and public/affected-consumer regressions; no fabricated full gate |
 
-### D2-C Owner Isolation
+### D2-C Owner Isolation (Historical Early-Sampling Contract)
 
 Before selecting a production repair, run two independent public-SDK controls.
 Each has one browser/document, five cycles and the original first-cycle RSS
@@ -159,6 +171,52 @@ the OS reserve remains intact (minimum 8631.84 MiB available). The command
 exits 1; no favorable retry. Renderer CPU and RSS still change after worker
 closure. Next C5 first analyzes existing native-task/trace ownership evidence;
 do not repeat archive, version, boot or linker controls merely for more data.
+
+### D2-C5 Existing Trace Ownership
+
+Analyze the preserved trace offline before another runtime experiment. Join
+WASM creation and chunk-notification events by process plus compilation ID,
+not by the nearest worker deletion or the native pool thread emitting the
+notification. Record the actual initiating thread's category. Distinguish
+notifications from executing native compilation scopes and from allocated
+bytes; an event supplies neither a retaining heap path nor an allocator.
+
+| Slice | Specification | Contract / schema | Independent test oracle | Minimum implementation boundary | Terminal quality gate |
+| --- | --- | --- | --- | --- | --- |
+| C5-A | prevent false native-work ownership in existing traces | strict unknown-input analyzer, process-scoped compilation IDs, initiating thread/deletion and separate unowned native scopes | a late page-origin notification never becomes worker compilation; identical IDs in different processes stay separate; malformed, ambiguous and incomplete attribution rejects | private offline parser/contracts/controls, no browser or SDK code | strict contract first, independent RED/GREEN controls, strict implementation types and exact-file lint |
+| C5-B | reconcile the actual preserved trace with the nontraced compiler failure | derived hash-bound summary, original capture completeness and report identities, no mixed clock domains | all five worker deletions retained; distinguish late page versus worker notifications and anonymous native scopes; never infer bytes, memory stability or a correction | read-only analysis of existing reports, new ignored derived report only | actual offline analysis, historical/frozen-identity audit and unchanged original resource gate |
+
+This parser does not certify capture completeness: verify the original
+capture report's completed trace with no capture failure before using it.
+Unknown native scopes remain unowned. Missing starts/metadata, duplicate
+process-scoped IDs, reused/ambiguous worker lifetimes and invalid clocks fail
+instead of becoming zero work. No full live heap scan, new browser replay,
+compiler/engine flag, modified source, timeout increase or production cache.
+Any proposed next experiment needs a concrete discriminating hypothesis and
+its own negative control. Keep the nontraced compiler RSS finding open.
+
+Actual `rss-trace-ownership/analysis-9ZmTYi` analyzes the original 317,242
+events, retaining five worker deletions and 20 compilation origins. Fifteen
+originate in workers, five on the renderer main thread. All 38 worker-origin
+chunk notifications precede their respective worker deletion. The only late
+notification is compilation ID 3, originally initiated on renderer-main thread
+1, emitted by native pool thread 4 at +1351.880 ms. None of the 628 captured
+unowned native compilation scopes overlaps or follows the final worker
+deletion. This corrects the earlier marker-as-active-work interpretation;
+neither trace coverage nor a precise allocation owner is established by it.
+
+V8's [compilation callback implementation](https://chromium.googlesource.com/v8/v8/+/refs/heads/lkgr/src/wasm/module-compiler.cc)
+can emit `wasm.CompilationChunkFinished` through delayed cache notification.
+Its [engine creation events](https://chromium.googlesource.com/v8/v8/+/0c1f779c1b44c3d2b987d24fc910e49d91d8acdb/src/wasm/wasm-engine.cc)
+provide compilation IDs. These are semantic references, not a version-matched
+source or allocator proof for the captured Chromium binary. The trace itself
+establishes the initiating context, not an exact clang/lld/program byte owner.
+
+Use D2-C's existing explicit-nonpassing disposition when no safe owning repair
+is demonstrated. Continue independent D3 entry/export/bundler/lint inventory;
+do not invent another heavy browser replay from this negative causal result.
+RSS remains open and cannot pass EMC03 or an affected lifecycle gate by
+rescheduling. This is not a part-05 deferral or a qualified full D2 repair.
 
 ## Initial Evidence
 

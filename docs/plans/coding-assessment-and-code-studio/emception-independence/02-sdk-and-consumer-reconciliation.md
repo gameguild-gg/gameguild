@@ -17,8 +17,18 @@ at the OS guard after two cycles. D2-C2 completes all 15 compiler-stage
 observations: boot and linker pass, frontend alone fails RSS without an OS
 refusal. D2-C3's matching archive/native-version controls both pass. D2-C4
 reproduces the actual frontend RSS failure after identical verified preload,
-with exact original command/object and no OS refusal. C5 must analyze existing
-native-task ownership evidence before choosing another control or repair.
+with exact original command/object and no OS refusal. C5's offline attribution
+corrects the late marker to page-origin notification, not active compiler
+work in that older trace. The subsequent
+[memory investigation](./MEMORY-INVESTIGATION.md) establishes ongoing native
+optimization with a matched actual-work trace and native-only clang control.
+The correction belongs to observer synchronization, not SDK disposal: bounded
+CPU quiescence precedes retained-RSS measurement, with the original tolerance
+and owned-cleanup limit. Frontend, full compiler/canvas isolation, actual coding
+graphics and real retained-allocation controls pass, with public-package
+typechecks/regressions. The retained SDL still fails its known listener check.
+This bounded observer repair is qualified; resume EMC02-D3-A.
+Historical failures, real transient memory demand and EMC03 stay explicit.
 Remaining D work and CODE-EMC-03 stay required; do not
 repeat C2/C3 or infer host/whole-IDE acceptance. CODE-EMC-02 is not passed.
 Gate: `CODE-EMC-02`. Requires `CODE-EMC-01`, now qualified with actual backend

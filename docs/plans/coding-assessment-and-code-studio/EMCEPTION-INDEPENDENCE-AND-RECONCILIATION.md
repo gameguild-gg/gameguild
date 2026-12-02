@@ -24,9 +24,17 @@ is OS-headroom interrupted, not passed. D2-C2 completes five cycles per compiler
 stage: boot/linker pass, frontend alone fails RSS with OS headroom intact.
 D2-C3's matching archive-only/native-version controls both pass. D2-C4 still
 fails RSS after identical verified preload, with exact original compilation
-results and OS reserve intact. Continue C5's existing native-task evidence
-analysis and the remaining D accommodations before CODE-EMC-03; no production
-memory repair is inferred.
+results and OS reserve intact. C5's offline analysis corrects the late marker
+to a page-origin notification, not active compiler work in that older trace.
+The subsequent [systematic memory investigation](./emception-independence/MEMORY-INVESTIGATION.md)
+uses a matched actual-work trace and native-only reproduction to demonstrate
+post-Worker V8 optimization and premature RSS sampling. A test-only bounded
+CPU-quiescence observer is qualified by exact frontend, full compiler/canvas
+isolation, actual coding graphics, retained-allocation negative controls and
+complete public-package regressions. Each runtime proof retains five cycles
+and the original resource limits. The retained SDL still fails its listener
+check. Next is EMC02-D3-A. Preserve earlier early-oracle failures and transient RAM cost.
+No production memory repair, resource waiver or completed EMC03 is inferred.
 No full IDE, deployed graphics, universal memory
 stability or original host A3 acceptance is inferred.
 CODE-EMC-02/03 remain mandatory before

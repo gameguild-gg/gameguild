@@ -1,6 +1,6 @@
 # Emception findings register
 
-Updated: 2026-12-01. CS-ADR-062 removes the scheduled part-05 polishing dependency.
+Updated: 2026-12-02. CS-ADR-062 removes the scheduled part-05 polishing dependency.
 
 This is the single authoritative mutable register for Emception and integration
 findings, independent of any future polishing proposal. The
@@ -26,7 +26,7 @@ repair or evidence obligation; no finding changes to fixed through rescheduling.
 | `EMC-GAP-003`, `CS-RUNTIME-REPEATED-EXECUTION`, `CS-RUNTIME-WORKBENCH-OWNERSHIP` | EMC02-C: complete C1 graphical cleanup; retain qualified C2 input and C3 bounded native proofs | EMC03 and affected UX/part-04 lifecycle controls; no blanket future regression batch |
 | `CS-EMCEPTION-STRICT-LINT`, `CS-EMCEPTION-DYNAMIC-IMPORT`, `CS-SURFACE-PUBLIC-IDE-BARREL` | EMC02-D: reproduce impact, finish touched-file lint and necessary public export/bundler repairs | EMC03 and actual host compatibility; broader performance claims need measured evidence |
 | `CS-EMCEPTION-ARCHIVE-CATALOG` | EMC02-D: repair the canonical TAR writer/reader boundary with exact long-path and content controls; retained releases remain immutable | regenerated candidate and public SDK/IDE consumer proof; current SDL candidate preserves and reports the base defect |
-| `CS-EMCEPTION-RSS-OBSERVATION` | EMC02-D: explain renderer RSS variation and specify reproducible post-disposal observation without weakening leak/resource controls | EMC03 and affected host lifecycle gates; one passing five-cycle run cannot close the earlier memory failures |
+| `CS-EMCEPTION-RSS-OBSERVATION` | EMC02-D: bounded observer repair qualified by matched native reproduction, actual-work trace and independent CPU synchronization; no production RAM reduction | EMC03 and affected host lifecycle regressions retain original limits; all prior early-oracle failures and real transient RAM cost stay explicit |
 | `CS-RUNTIME-WASI-FILES`, `CS-RUNTIME-FUNCTION-ABI`, `CS-EMCEPTION-DUPLICATION-REVIEW` | EMC02-D: review filesystem/framing/native support; fix proven limitations affecting retained requirements in the SDK/internal owner when appropriate | EMC03 parity; explicitly optional extensions remain unavailable pending their own specification |
 | `CS-RUNTIME-COMPILE-FAILURE`, `CS-RUNTIME-NATIVE-ENTRY`, `CS-RUNTIME-FUNCTION-PREPARATION-BUDGET`, `CS-RUNTIME-OUTPUT-CHANNELS` | EMC01/02/03: preserve independent negative controls across repairs | part-04 official core; original outcomes retained |
 | `CS-RUNTIME-GRAPHICS`, `CS-RUNTIME-CAPABILITY-MATRIX` | EMC02/03: prove each retained/offered combination and correct its defects | affected part-03/04 controls; unsupported official graphics remains unavailable |
@@ -74,7 +74,7 @@ incorrect release or overlapping/leaked active execution block the affected
 | `CS-EMCEPTION-STRICT-LINT` / partial, qualified repair files clean | Emception SDK owner; earlier lint inventories remain historical. C2 also exposes pre-existing render-time mutations and effect-driven draft restoration in its IDE owner | CS-ADR-060 repairs those owning paths with typed helpers and no rule suppression. All 19 C2 code/test files pass strict lint plus complete SDK/consumer qualification. Whole-SDK export/lint reconciliation remains EMC02-D; do not infer that every unchanged SDK file is warning-clean |
 | `CS-EMCEPTION-DYNAMIC-IMPORT` / open, consumer impact unverified | Emception browser owner with coding integration owner; Turbopack repeatedly warns that the public browser `node-tool.js` dynamic `import(entryUrl)` cannot be statically resolved while mounting the authoring route | EMC02-D: reproduce and correct the owning SDK/export/consumer when necessary, then prove supported bundler/runtime behavior in EMC03 and the host. Preserve Turbopack and public imports; no speculative source change or suppressed warning |
 | `CS-EMCEPTION-ARCHIVE-CATALOG` / partial, source/public-consumer repair qualified | Emception artifact/VFS owners; D1 corrects UTF-8 USTAR name/prefix encoding and reading, invalidates the bundle recipe cache and validates selected file integrity before cache/module side effects. The retained `emscripten-core` still has its 16 lost names; the SDL candidate explicitly reports that old defect | CS-ADR-064/ARCHIVE-CONTRACT: original RED 28/32; focused 63/63; seven real public IndexedDB observations including all 16 affected names with synthetic exact-content fixtures; complete SDK/consumer and fresh 37 SDK/nine IDE/15 official native controls pass. Retained manifests/bundles and historical C1 sources stay intact. Regenerate from verified actual canonical sources before claiming a complete catalog or selecting a replacement release; no suffix/content inference, automatic default promotion or RSS acceptance |
-| `CS-EMCEPTION-RSS-OBSERVATION` / open, reproducibility unverified | Emception SDK/browser proof owners; the same SDL candidate retains stable listeners/workers but renderer RSS varies by gigabytes after page GC, including decreases without another run. `graphics-gnnb4G` and `graphics-ITatmP` fail the fixed 128-MiB criterion; `graphics-yDKHU4` passes both raw and cache-pressure samples because its initial RSS is higher. Browser-wide collection has not demonstrated the cause or a durable correction | EMC02-D before final EMC03: independently distinguish live SDK references, completed worker/native teardown, allocator/cache residency and observer timing. Preserve every raw sample, first-baseline comparison, five cycles, cleanup/RSS bounds and live-allocation/active-worker negatives. `browser-G3XKgX` proves collection preserves 512 MiB still reachable and refuses live workers, not that the real renderer variability is fixed. Do not claim this pass alone qualifies reproducible memory stability or repeatedly rerun until a favorable baseline |
+| `CS-EMCEPTION-RSS-OBSERVATION` / bounded observer repair qualified | Emception browser proof owners; matched native-only clang reproduces post-Worker RAM growth without SDK imports. Actual V8 optimization scopes continue up to 14.963 seconds after deletion. Early samples measured unfinished native work, not comparable idle retention | CS-ADR-071: fixed CPU-only idle synchronization, no RSS-selected timing. Exact frontend, full compiler/canvas isolation and actual graphics pass five cycles with original 128-MiB and owned-cleanup bounds; reachable 512-MiB allocations still fail, live Workers are refused, retained SDL still fails listeners. Original early failures remain intact. Transient compiler RAM is not reduced; EMC03 and host lifecycle regression remain required |
 | `CS-HOST-PROTECTED-CODING-READ` / unverified | Learning host/access owners; real non-admin course-owner authoring triggers server-side `/coding-assignment/full` requests returning 403, while the current draft/publication route succeeds | diagnose the protected read's caller, actor/tenant/policy and actual consumer impact; no relaxed authorization or assumption that null means absent data. Any required private-data read failure blocks its affected gate now, not after 04 |
 | `CS-HOST-OFFLINE-PREFERENCES` / open; investigation explicitly deferred | global web preference owners; the real C3 offline control records uncaught Server Action fetch errors, although all eight functional authoring cases complete | user-approved CS-ADR-050: retain separate owner-scoped investigation; CS-ADR-062 removes its phase-05 assignment. Any later correction must pass the full authoring C3 regression; retain exit 1 and do not declare C3 passed |
 | `CS-HOST-FAST-REFRESH-SUSPENSE` / open, root cause unverified | web host/coding integration owners; real A3 canonical authoring repeatedly reloads with uncaught Suspense-boundary errors before required solving cases finish. It also fails with sufficient OS headroom; a fresh-cache anonymous control does not prove a durable correction | blocks A3 now: independently correlate HMR/navigation and server-render failures before an owner-scoped repair. Keep the final A3 regression and actual-host diagnosis, but do not defer required core acceptance, filter errors, relax authorization, downgrade Turbopack or edit upstream merely to make this run green |
@@ -82,14 +82,42 @@ incorrect release or overlapping/leaked active execution block the affected
 | `CS-RUNTIME-WASI-FILES` / unavailable | Emception textual WASI owner; `path_open` explicitly returns ENOENT, so creating files inside a student WASI program is not equivalent to the public compiler workspace's file API. UX05-A2's first file-return observation design failed closed, rather than accepting exit zero as a return | EMC02-D: review the actual SDK/runtime contract and retained requirements. A necessary generic filesystem repair is authorized with lifecycle/security/parity proof; an optional new filesystem capability needs a separate specification. CS-ADR-052 uses an owned framed console record instead; no runtime repair or filesystem support is claimed |
 | `CS-SURFACE-PUBLIC-IDE-BARREL` / open, production impact unverified | coding integration and public Emception IDE export owners; isolated UX05-A2 Vite bundling reports three ineffective dynamic imports because the public IDE barrel statically imports browser components. Editing still starts no compiler or toolchain fetch; the roughly 5.97-MB unminified diagnostic bundle is not a measured Next production payload | EMC02-D: reconcile the actual public export graph and production bundle; add or adopt a compatible public export if evidence justifies it, then run EMC03/host regressions. Preserve public API boundaries and Turbopack; no private path, copied runtime, warning suppression or premature performance claim |
 
+### Current memory investigation and qualification
+
+The [systematic investigation](./MEMORY-INVESTIGATION.md) records hypotheses,
+falsifiers, matched inputs and the complete evidence chain. Pressure/passive
+observations reject forced collection and shared-page double counting as the
+primary cause. Actual native duration scopes, followed by the same source,
+arguments, headers and object bytes without a browser SDK import, establish
+the premature-observation defect. This is not a favorable-baseline rerun.
+
+The test-only repair preserves five cycles, the first settled baseline,
+128 MiB growth, five-second owned teardown, zero Workers and listener limits.
+CPU-quiescence has a separate fixed bound and no RSS input. `browser-KHSVt7`
+retains its failed early comparison while passing at 484-496 MiB settled RSS;
+`browser-polOoD` passes isolated full compiler and canvas cycles;
+`graphics-dbruwR` passes actual graphics at 744-774 MiB. `browser-yZwLDd`
+still detects 512 MiB of reachable allocations and rejects a live Worker;
+`graphics-szIK43` still fails solely on the default SDL's listener leak.
+All 178 focused and 32 consumer controls, strict diagnostic types/lint, six
+public-package typechecks and serial package regressions pass. Existing smoke
+skips/advisories remain visible. No SDK/IDE source, native artifacts, runtime
+flags, platform/API or production execution changes are needed for this fix.
+
+This closes the bounded observer finding, not all memory/performance concerns
+or EMC03/host acceptance. Transient native compilation RAM remains real.
+Proceed to EMC02-D3-A. The D2 sections below are chronological historical
+evidence; their old open statuses are not the current handoff.
+
 ### D2 resource observation evidence
 
 CS-ADR-065 and [RESOURCE-OBSERVATION-CONTRACT.md](./RESOURCE-OBSERVATION-CONTRACT.md)
 qualify diagnostic tooling, not a repair of `CS-EMCEPTION-RSS-OBSERVATION`.
 `graphics-ZFwMeW` completes all five cases and fails only the unchanged RSS
 check, with stable listeners and zero workers. `graphics-ldrEYy` passes with
-native tracing enabled; native WASM compilation work continues after deletion
-of the last worker scheduler. This is not proof of the peak's cause, and a
+native tracing enabled. Its late marker was initially interpreted as ongoing
+compilation work; D2-C5 corrects that to a page-origin notification, not proof
+of active compiler work after worker deletion. This is not proof of the peak's cause, and a
 traced pass cannot supersede the nontraced failure. Main-page heap/backing
 storage does not include every external WASM allocation.
 
@@ -178,6 +206,31 @@ strict types/lint and complete public-package regressions pass. No production
 source, preset, runtime flag or frozen/default artifact changes. Keep the
 original resource finding open. Next C5 analyzes existing native-task/trace
 ownership evidence before another narrowly justified control or correction.
+
+### D2-C5 Offline Ownership and Interpretation Correction
+
+CS-ADR-070 and `rss-trace-ownership/analysis-9ZmTYi` preserve the exact original
+50,821,475-byte trace, SHA-256
+`8a9df1c7341f95d8f3b1ced6a68df802a5f963c2cc3139d1d0f44aff19b3bfc5`.
+All five worker lifetimes, 20 origins and 39 chunk notifications are accounted
+for. The 38 worker-origin notifications precede worker deletion; the sole late
+notification belongs to compilation ID 3 initiated on renderer-main thread 1,
+not to a worker or its emitting pool thread. None of the 628 captured unowned
+native compilation scopes overlaps/follows the last worker deletion.
+
+This corrects the earlier marker-as-active-work statement; it is not evidence
+that every native task has ended or every byte has been released. The original
+traced pass and C4's independent nontraced RSS failure retain separate hashes
+and outcomes. Thirty independent attribution controls plus the previous 101,
+strict types/lint and the actual offline evidence test pass. No browser replay,
+SDK/IDE source, runtime flag, preset or frozen/default artifact change.
+
+`CS-EMCEPTION-RSS-OBSERVATION` remains open and nonpassing under D2-C's explicit
+finding disposition: no exact retaining allocation owner or safe correction
+has been demonstrated. Further runtime experiments require a discriminating
+hypothesis, not another favorable-baseline attempt. Independent D3 public
+entry/export/bundler/lint work may continue; this does not pass D2, EMC03 or
+an affected final lifecycle gate, and does not revive archived part 05.
 
 ### Current A3 host acceptance blocker
 
