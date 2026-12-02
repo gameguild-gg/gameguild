@@ -9,6 +9,7 @@ import { ManifestCompatibilityError, parseManifest } from './manifest.js';
 import { FetchBridge } from './net/fetch-bridge.js';
 import { MiniShell } from './shell.js';
 import { ToolRunner } from './tool-runner.js';
+import { WorkerClient } from './worker-client.js';
 import { IDBFS } from './vfs/idb.js';
 import { createVFSManager } from './vfs/index.js';
 import type { FSManifest } from './vfs/lazy.js';
@@ -188,7 +189,6 @@ export async function bootInWorker(
       { type: 'module', name: 'emception-toolchain' },
     );
     worker = activeWorker;
-    const { WorkerClient } = await import('./worker-client.js');
     const activeClient = new WorkerClient(activeWorker, tty, () => {
       disposed = true;
       tty.dispose();
