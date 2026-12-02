@@ -77,7 +77,7 @@ export function MarketplaceSubscriptionCheckout({
       : tEconomy('subscriptions.checkout.subscribe');
 
   async function handleStartCheckout() {
-    const planId = selectedTier!.subscriptionPlanId!;
+    const planId = selectedTier.subscriptionPlanId!;
 
     setPending(true);
     setFeedback(null);
