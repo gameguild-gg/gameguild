@@ -92,18 +92,82 @@ retain historical evidence and do not authorize restarting earlier work.
   Two actual Vite graph controls, ten preset/clone controls, all 448 surface
   tests, its strict typecheck and changed-file strict lint pass. No SDK entry,
   IDE implementation, runtime policy or native artifact changes are needed.
-- Next action: EMC02-D3-B2, specify and prove generated-module loading in
-  supported Vite/Turbopack compositions. Preserve native blob-module execution,
-  failure and cleanup; do not suppress unresolved-import diagnostics. Two
-  internal ineffective dynamic imports remain in the current Vite proof.
-  D3-C owns the exact remaining 25 errors/9 warnings in eight of 105 SDK source
-  files; do not claim whole-SDK lint acceptance. Do not repeat the memory
+- EMC02-D3-B2 is qualified under
+  [MODULE-LOADING-CONTRACT.md](../emception-independence/MODULE-LOADING-CONTRACT.md).
+  Actual Turbopack RED rejects valid runtime-created modules; Vite RED retains
+  their URLs. A minimal generic SDK import/lifetime repair passes all 28 actual
+  page/Worker cases. Two redundant internal dynamic edges are removed; the
+  actual authoring graph now passes its strict ineffective-import assertion.
+  Nine real independent IDE cases, complete SDK regressions and affected
+  coding/retained-UI regressions pass. No SDK/IDE public API is removed.
+- Next action: EMC02-D3-C, specify and repair the actual type/lifetime owners
+  of the remaining 25 errors/9 warnings in eight of 105 SDK production files,
+  with negative controls before each repair and no lint suppression. Preserve
+  the deliberately conditional terminal boot boundary and its visible advisory
+  in the standalone IDE composition; do not force a rewrite for a heuristic.
+  Do not claim whole-SDK lint acceptance. Do not repeat the memory
   investigation without new contradictory evidence. Retain the bounded
   observation regression and real transient RAM cost; no universal memory or
   release acceptance is inferred. D1's archive repair still does not certify
   retained truncated archives; C1's candidate does not replace the default.
   Earlier ABI/filesystem accommodations remain owned reconciliation tasks.
   Complete D and CODE-EMC-03 before original A3/UX05; no part-05 gate is inserted.
+
+### EMC02-D3-B2 generated module loading and compatibility - 2026-12-02
+
+- Earlier qualified work committed at user request: `86efbea167` (pure preset
+  consumption/tests), `ebdb1b5ff3` (inventory, contract and handoff). No push.
+- Qualified SDK implementation commits: `743827d25d` (native module loading,
+  owned URL cleanup and real public-consumer controls), `c271ca32d0` (two
+  redundant internal dynamic edges and the stricter authoring graph oracle).
+- Contract/schema precede implementation: strict observation types plus
+  `MODULE-LOADING-CONTRACT.md`. Public built `ToolRunner`/VFS run small
+  synthetic JavaScript modules on page and Worker. Native imports, top-level
+  await, stdin, distinct output channels, process exit, throw/syntax/missing
+  errors, repetition and exact URL/global ownership are independent oracles.
+- Actual RED: `vite-YppNVG` revokes zero module URLs after correct execution;
+  `turbopack-VW4J5C` returns exit 1 on both threads with `Cannot find module as
+  expression is too dynamic`. Fixture-only alias/proxy/package/path setup
+  failures remain preserved and are not counted as SDK defects.
+- SDK repair: preserve native browser import using the glue loader's existing
+  Vite/Webpack/Turbopack declarations; keep per-run module URLs and revoke
+  dependency/builtin URLs in `finally`, including partially built graphs.
+  Restore globals as before and release run-owned VFS/module references.
+- Actual graph RED/GREEN: two already-static dependencies were redundantly
+  imported dynamically. Direct `WorkerClient` and pure preset imports remove
+  those warnings without moving coding's external runtime into its static
+  entry graph. The original Node facade/phase/error/input controls still pass.
+- Final proof: `vite-c0hrkJ` and `turbopack-MOLbA7`, Chrome 158.0.8127.88,
+  each pass 14 exact cases with one real Worker, zero remaining Workers,
+  restored globals and no remaining owned URLs. The external Next project
+  stages byte-checked public distributions and existing dependencies, with no
+  SDK source aliases, host proxy/auth, API, compiler or new package install.
+- Compatibility: all six public builds and typechecks, public `tsd` tests and
+  serial package regressions exit 0. Independent actual IDE report
+  `tools/emception/packages/ide/test-results/input/browser-QJO88U/report.json`
+  passes all nine unchanged cases, including injected API and owned cleanup.
+  Coding passes 448 tests/typecheck; retained UI passes 27 tests. Strict lint
+  on the three SDK owners and all new/changed test files passes without inline
+  configuration. Existing opt-in SDK skips, jsdom/npm/framework advisories
+  remain explicit.
+- Remaining advisory: standalone IDE already statically consumes the main
+  browser entry, so the facade's conditional terminal boot import cannot split
+  that entry in this composition. It preserves the Node-loadable facade path;
+  both Node and actual IDE controls pass. The warning stays visible and is not
+  evidence of a broken native import or a payload reduction. No new entry or
+  bootstrap rewrite is justified merely to silence it.
+- Whole-SDK lint recheck still fails with the same 25 errors/9 warnings, in the
+  same eight owners. D3-C remains mandatory. Frozen manifest hashes remain
+  `f4b9f794...581dd8` and executor bundle `82c863ef...7c93d9`. No native
+  recipe/ABI/preset/artifact, grading policy, API/auth/schema, host route or dev
+  command changes. No production memory improvement or original host gate is
+  inferred. This URL-lifetime repair does not reopen or explain the separately
+  closed native compiler-memory investigation.
+- Closing audit verifies 25 current distribution/fixture/harness hashes for
+  the two module reports and real IDE proof. All new contracts compile
+  strictly, all 12 changed/new source/test files lint without suppressions,
+  and `git diff --check` passes. Each browser/server is owned and closed by
+  its test, including the externally staged temporary Next consumer.
 
 ### EMC02-D3 public entry inventory and preset consumer repair - 2026-12-02
 

@@ -1,9 +1,11 @@
 # Compiler memory investigation
 
 Status: observer defect reproduced and bounded repair qualified, 2026-12-02.
-The investigation is complete for the reported retained-memory failure. Resume
-EMC02-D3-A; do not repeat this diagnostic sequence without new contradictory
-evidence. Earlier failed reports and transient RAM demand remain explicit.
+The investigation is complete for the reported retained-memory failure. Its
+original handoff was EMC02-D3-A; current continuation is recorded in the shared
+[implementation state](../03-coding-surface/IMPLEMENTATION-STATE.md). Do not
+repeat this diagnostic sequence without new contradictory evidence. Earlier
+failed reports and transient RAM demand remain explicit.
 
 ## Invariants
 

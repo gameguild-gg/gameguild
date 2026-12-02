@@ -613,8 +613,49 @@ Run root and web lint contexts in separate invocations; mixing them currently
 triggers the parser's ambiguous `tsconfigRootDir` inference. Do not change
 configuration or disable a rule to make this small data-consumer repair pass.
 D3-B1 qualifies two graph tests, all 448 surface tests and those type/lint
-commands. D3-B2/C need their own runtime and negative contracts before repair;
-these commands do not substitute for those missing controls.
+commands. D3-B2 uses its independent runtime controls below. D3-C still needs
+owner-specific negative contracts before repair; these B1 commands cannot
+substitute for those controls or qualify whole-SDK lint.
+
+### D3-B2 Native Modules And URL Ownership
+
+[MODULE-LOADING-CONTRACT.md](./MODULE-LOADING-CONTRACT.md) specifies the typed
+contract and the actual public-SDK RED/GREEN controls. Run the real bundlers
+sequentially. Vite's initial run preserves correct output but fails URL cleanup;
+Turbopack's initial correctly isolated run fails valid native imports. Earlier
+fixture-only setup failures are retained separately. Neither one is waived.
+
+```bash
+pnpm --filter @gameguild/emception-browser exec tsc --ignoreConfig --strict --noEmit --skipLibCheck --target es2022 --module esnext --moduleResolution bundler runtime-tests/module-loading-contract.ts
+pnpm --filter @gameguild/emception-browser exec tsc --ignoreConfig --strict --noEmit --skipLibCheck --target es2022 --module esnext --moduleResolution bundler runtime-tests/module-loading-contract.ts runtime-tests/module-loading-entry.ts runtime-tests/module-loading-launcher.ts runtime-tests/module-loading-worker.ts
+EMCEPTION_MODULE_BUNDLER=vite taskset -c 0-3 node --test --test-isolation=none --test-concurrency=1 apps/web/scripts/emception-module-loading.test.mjs
+EMCEPTION_MODULE_BUNDLER=turbopack taskset -c 0-3 node --test --test-isolation=none --test-concurrency=1 apps/web/scripts/emception-module-loading.test.mjs
+taskset -c 0-3 node --test --test-isolation=none --test-concurrency=1 tools/emception/packages/ide/runtime-tests/input.test.mjs
+node --test --test-isolation=none --test-concurrency=1 apps/web/scripts/coding-surface-bundling.test.mjs
+pnpm exec eslint --no-inline-config --max-warnings=0 tools/emception/packages/browser/src/node-tool.ts tools/emception/packages/browser/src/boot.ts tools/emception/packages/browser/src/createEmception.ts tools/emception/packages/browser/runtime-tests/module-loading-contract.ts tools/emception/packages/browser/runtime-tests/module-loading-entry.ts tools/emception/packages/browser/runtime-tests/module-loading-launcher.ts tools/emception/packages/browser/runtime-tests/module-loading-worker.ts
+pnpm --dir apps/web exec eslint --no-inline-config --max-warnings=0 scripts/coding-surface-bundling.test.mjs scripts/emception-module-loading.test.mjs scripts/fixtures/emception-module-loading/next.config.mjs scripts/fixtures/emception-module-loading/app/page.js scripts/fixtures/emception-module-loading/app/layout.js
+```
+
+The full G-EMC-SDK commands and affected surface/retained-UI type/test groups
+also pass for this slice. Final `vite-c0hrkJ` and `turbopack-MOLbA7` each pass
+14 cases with exact streams, error/exit behavior, restored globals, zero owned
+URLs and zero surviving Workers. Real IDE `browser-QJO88U` passes nine unchanged
+cases. Source/distribution/fixture hashes remain in the reports; native frozen
+manifest/executor hashes are unchanged.
+
+B2-c adds a stricter assertion to the actual authoring graph. It first rejects
+the two ineffective internal imports, then passes after direct imports of the
+already-static worker client and pure presets. The standalone IDE still has
+its conditional main-entry composition advisory; preserving the Node facade
+boundary is justified by Node and actual IDE regressions. This advisory and
+Vite's standalone client directives stay visible. No global warning filter,
+replacement evaluator, source alias, SDK API removal, forced RAM setting or
+new dependency is introduced.
+
+Whole-SDK lint remains nonpassing at 105 files/25 errors/9 warnings, preserved
+as `apps/web/test-results/emception-module-loading/sdk-lint-after-b2.json`.
+Next is D3-C's owning repairs. This slice does not qualify native memory
+consumption, original Learning host gates or CODE-EMC-03.
 
 ## G-EMC-CONSUMERS
 

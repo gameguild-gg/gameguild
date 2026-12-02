@@ -1,7 +1,7 @@
 # Public entry points and integration quality
 
-Status: EMC02-D3-A inventory and D3-B1 consumer repair qualified on 2026-12-02.
-D3-B2 and D3-C remain pending; CODE-EMC-02 is not passed.
+Status: EMC02-D3-A, D3-B1 and D3-B2 qualified on 2026-12-02.
+D3-C remains pending; CODE-EMC-02 is not passed.
 
 ## Invariants and dependency direction
 
@@ -39,10 +39,11 @@ the identical `PRESETS` object at `emception/workspace-presets` and its types
 at `emception/workspace-config`. No new SDK entry is needed for workspace data.
 Other coding imports of the IDE are types and disappear from JavaScript.
 
-The browser runtime's `tool-runner -> node-tool` path contains native
-`import(entryUrl)` for generated blob modules. The host has reported a
-Turbopack unresolved-import warning. Vite and Next behavior must be reproduced
-independently; preset graph repair cannot waive this finding.
+The browser runtime's `tool-runner -> node-tool` path now explicitly preserves
+native `import(entryUrl)` for generated blob modules. The original Turbopack
+failure and URL retention were reproduced through the public SDK; the bounded
+repair passes both actual bundlers and independent IDE compatibility, per
+[MODULE-LOADING-CONTRACT.md](./MODULE-LOADING-CONTRACT.md).
 
 Strict source inventory uses the current effective repository configurations,
 without inline directives: 105 files, 25 errors, 9 warnings in eight files.
@@ -82,8 +83,9 @@ parsed but tree-shaken modules. A superficially small output that still loads
 the IDE graph fails. The authoring entry separately checks static reachability
 of the runtime and records all diagnostics and emitted chunks; bytes are diagnostic, not a Next.js
 production-size promise. No runtime/compiler boot is required by these tests.
-Existing SDK-internal ineffective dynamic imports remain D3-B2 work, and Vite's
-client-directive warnings stay visible. A standalone browser fixture does not
+The B2-c oracle now also rejects ineffective dynamic import diagnostics; its
+two internal offending edges are repaired. Vite's client-directive warnings
+stay visible. A standalone browser fixture does not
 test preservation of Next.js server/client boundaries.
 
 ```bash

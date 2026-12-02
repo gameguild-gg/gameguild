@@ -30,10 +30,13 @@ typechecks/regressions. The retained SDL still fails its known listener check.
 This bounded observer repair is qualified. EMC02-D3-A inventory and D3-B1's
 consumer selection of existing core preset exports are now qualified by the
 actual Vite graph and complete surface regressions. Follow
-[ENTRY-POINT-CONTRACT.md](./ENTRY-POINT-CONTRACT.md); resume D3-B2 generated-module
-bundling/runtime qualification, then D3-C strict SDK lint. The current SDK
-inventory still fails (25 errors/9 warnings); two internal ineffective dynamic
-imports and actual Turbopack impact remain explicit.
+[ENTRY-POINT-CONTRACT.md](./ENTRY-POINT-CONTRACT.md). D3-B2's public native-module
+loading, owned URL cleanup and redundant inner import repairs now pass both
+actual bundlers, nine independent IDE cases and complete SDK/affected-consumer
+regressions, per [MODULE-LOADING-CONTRACT.md](./MODULE-LOADING-CONTRACT.md).
+Resume D3-C strict SDK lint: the current inventory still fails at the same
+25 errors/9 warnings. Preserve the conditional standalone IDE boot advisory,
+Node facade compatibility and the still-required actual host/EMC03 gates.
 Historical failures, real transient memory demand and EMC03 stay explicit.
 Remaining D work and CODE-EMC-03 stay required; do not
 repeat C2/C3 or infer host/whole-IDE acceptance. CODE-EMC-02 is not passed.
