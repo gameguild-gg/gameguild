@@ -19,19 +19,17 @@ import {
   type EmailChangeActionStatus,
   requestEmailChangeAction,
 } from '@/lib/auth/email-change-action';
+import {
+  EmailCodeVerifyPanel,
+  minutesLive,
+  secondsUntil,
+  type EmailCodeResendWindow,
+} from '@/components/auth/email-code-verify-panel';
 import { recoverFromStaleServerAction } from '@/lib/auth/server-action-errors';
 import { Loader2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-/** Whole seconds left until a deadline, never negative. */
-export function secondsUntil(deadline: number, now: number) {
-  return Math.max(0, Math.ceil((deadline - now) / 1000));
-}
-
-/** A code's life in minutes, for a sentence. */
-export function minutesLive(expiresInSeconds: number | undefined) {
-  return expiresInSeconds ? Math.round(expiresInSeconds / 60) : 0;
-}
+export { minutesLive, secondsUntil };
 
 /** The text a form field holds; a field that is not text reads as empty. */
 function readField(formData: FormData, name: string) {
@@ -47,23 +45,17 @@ type Stage =
 type Outcome = EmailChangeRequestResult | EmailChangeConfirmResult;
 
 /**
- * The resend window as one piece of state. Its deadline and its countdown go
- * together: a number left without its deadline has nothing to tick it down.
- */
-type ResendWindow = { deadline: number; secondsLeft: number } | null;
-
-/**
- * Email card for the account settings page (#1380, part D.3). Asking for a
- * change sends a code to the new address; typing it commits the change. The
- * session's email is refreshed through useSession().update(), so the page
- * shows the new address without a sign-in.
+ * Email card for the account settings page (#1380, parts D.2 & D.3). Asking for a
+ * change sends a code to the new address; typing it through the shared
+ * `EmailCodeVerifyPanel` commits the change. The session's email is refreshed
+ * through useSession().update(), so the page shows the new address without a sign-in.
  */
 export function EmailCard() {
   const t = useTranslations('emailChange');
   const { data: session, update } = useSession();
   const [pending, setPending] = useState(false);
   const [stage, setStage] = useState<Stage>({ kind: 'idle' });
-  const [resend, setResend] = useState<ResendWindow>(null);
+  const [resend, setResend] = useState<EmailCodeResendWindow>(null);
   const [codeExpired, setCodeExpired] = useState(false);
 
   const currentEmail = session?.user?.email;
@@ -247,13 +239,6 @@ export function EmailCard() {
             {t('current', { email: currentEmail })}
           </p>
         ) : null}
-        {confirming ? (
-          <p className="mb-4 text-sm" data-testid="email-card-sent">
-            {codeExpired
-              ? t('expired', { email: stage.emailMasked })
-              : t('sent', { email: stage.emailMasked, minutes: stage.minutes })}
-          </p>
-        ) : null}
         <form onSubmit={(event) => void handleSubmit(event)} noValidate>
           <div className="space-y-4">
             <div className="space-y-2">
@@ -279,36 +264,34 @@ export function EmailCard() {
               />
             </div>
             {confirming ? (
-              <div className="space-y-2">
-                <label htmlFor="email-card-code" className="text-sm font-medium">{t('codeLabel')}</label>
-                <Input
-                  id="email-card-code"
-                  name="code"
-                  inputMode="numeric"
-                  autoComplete="one-time-code"
-                  required
-                  disabled={pending || codeExpired}
-                />
+              <EmailCodeVerifyPanel
+                inputId="email-card-code"
+                inputName="code"
+                codeLabel={t('codeLabel')}
+                statusMessage={
+                  codeExpired
+                    ? t('expired', { email: stage.emailMasked })
+                    : t('sent', { email: stage.emailMasked, minutes: stage.minutes })
+                }
+                statusTestId="email-card-sent"
+                codeExpired={codeExpired}
+                pending={pending}
+                resendIn={resendIn}
+                submitLabel={t('confirm')}
+                resendLabel={t('resend')}
+                resendInLabel={t('resendIn', { seconds: resendIn })}
+                onResend={handleResend}
+                cancelLabel={t('cancel')}
+                onCancel={cancel}
+              />
+            ) : (
+              <div className="flex flex-wrap gap-2">
+                <Button type="submit" disabled={pending || resendIn > 0}>
+                  {pending ? <Loader2 className="size-4 animate-spin" /> : null}
+                  {resendIn > 0 ? t('resendIn', { seconds: resendIn }) : t('send')}
+                </Button>
               </div>
-            ) : null}
-            <div className="flex flex-wrap gap-2">
-              <Button type="submit" disabled={pending || (!confirming && resendIn > 0) || codeExpired}>
-                {pending ? <Loader2 className="size-4 animate-spin" /> : null}
-                {confirming
-                  ? t('confirm')
-                  : resendIn > 0 ? t('resendIn', { seconds: resendIn }) : t('send')}
-              </Button>
-              {confirming ? (
-                <>
-                  <Button type="button" variant="outline" disabled={pending || resendIn > 0} onClick={(event) => void handleResend(event)}>
-                    {resendIn > 0 ? t('resendIn', { seconds: resendIn }) : t('resend')}
-                  </Button>
-                  <Button type="button" variant="outline" disabled={pending} onClick={cancel}>
-                    {t('cancel')}
-                  </Button>
-                </>
-              ) : null}
-            </div>
+            )}
           </div>
         </form>
       </CardContent>

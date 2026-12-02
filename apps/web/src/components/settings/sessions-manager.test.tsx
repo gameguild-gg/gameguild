@@ -12,6 +12,9 @@ const mocks = vi.hoisted(() => ({
   terminateAllSessions: vi.fn(),
   trustCurrentDevice: vi.fn(),
   revokeTrustedDevice: vi.fn(),
+  createStepUpChallenge: vi.fn(),
+  sendStepUpEmailCode: vi.fn(),
+  verifyStepUpChallenge: vi.fn(),
   toastSuccess: vi.fn(),
   toastError: vi.fn(),
   refresh: vi.fn(),
@@ -28,6 +31,12 @@ vi.mock('@/lib/auth/sessions-actions', () => ({
   terminateAllSessionsAction: mocks.terminateAllSessions,
   trustCurrentDeviceAction: mocks.trustCurrentDevice,
   revokeTrustedDeviceAction: mocks.revokeTrustedDevice,
+}));
+
+vi.mock('@/lib/auth/step-up-actions', () => ({
+  createStepUpChallengeAction: mocks.createStepUpChallenge,
+  sendStepUpEmailCodeAction: mocks.sendStepUpEmailCode,
+  verifyStepUpChallengeAction: mocks.verifyStepUpChallenge,
 }));
 
 vi.mock('next-intl', () => ({
@@ -263,5 +272,50 @@ describe('SessionsManager', () => {
 
     await waitFor(() => expect(mocks.toastError).toHaveBeenCalledWith('settings.security.errors.renameFailed'));
     expect(mocks.toastError).not.toHaveBeenCalledWith('settings.security.actionFailed');
+  });
+
+  it('opens StepUpGate when trusting the current device requires step-up and retries with the receipt (#1380 §D.2)', async () => {
+    const user = userEvent.setup();
+    const binding = {
+      operationType: 'trust-device',
+      targetReference: 'current-session',
+      payloadHash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
+    };
+    mocks.trustCurrentDevice
+      .mockResolvedValueOnce({
+        success: false,
+        status: 'stepUpRequired',
+        stepUp: { binding, availableMethods: ['Email', 'Totp'], reason: 'Fresh verification required.' },
+      })
+      .mockResolvedValueOnce({ success: true, status: 'success' });
+    mocks.createStepUpChallenge.mockResolvedValue({ success: true, challengeId: 'chg-trust-1' });
+    mocks.sendStepUpEmailCode.mockResolvedValue({
+      success: true,
+      emailMasked: 'a***@example.com',
+      expiresInSeconds: 600,
+      retryAfterSeconds: 60,
+    });
+    mocks.verifyStepUpChallenge.mockResolvedValue({ success: true, receipt: 'rcpt-trust-1' });
+
+    render(<SessionsManager data={makeData()} locale="en-US" />);
+
+    await user.click(screen.getByRole('button', { name: 'settings.security.trustedDevices.trustCurrentButton' }));
+
+    await waitFor(() => expect(screen.getByTestId('step-up-gate')).toBeInTheDocument());
+    await waitFor(() => expect(mocks.createStepUpChallenge).toHaveBeenCalledWith(binding));
+
+    await user.click(await screen.findByRole('button', { name: 'settings.stepUp.email.send' }));
+    await waitFor(() => expect(mocks.sendStepUpEmailCode).toHaveBeenCalledWith('chg-trust-1'));
+
+    await user.type(await screen.findByLabelText('settings.stepUp.email.codeLabel'), '654321');
+    await user.click(screen.getByRole('button', { name: 'settings.stepUp.verify' }));
+
+    await waitFor(() =>
+      expect(mocks.trustCurrentDevice).toHaveBeenLastCalledWith(undefined, 'rcpt-trust-1'),
+    );
+    await waitFor(() =>
+      expect(mocks.toastSuccess).toHaveBeenCalledWith('settings.security.trustedDevices.trustedCurrent'),
+    );
+    expect(mocks.refresh).toHaveBeenCalled();
   });
 });
