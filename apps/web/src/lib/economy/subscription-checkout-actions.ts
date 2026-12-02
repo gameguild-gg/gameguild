@@ -127,6 +127,15 @@ export async function completeSubscriptionCheckoutAction(input: {
       };
     }
 
+    if (result.data.success === false) {
+      return {
+        success: false,
+        outcome: 'failed',
+        detail: result.data.failureReason ?? null,
+        subscriptionId: null,
+      };
+    }
+
     revalidatePath('/', 'layout');
     return {
       success: true,

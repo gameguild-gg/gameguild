@@ -93,16 +93,20 @@ export async function getSubscriptionPlansCheckoutData(): Promise<SubscriptionPl
   const plans: SubscriptionPlanOption[] = rawPlans.map((plan) => {
     const id = plan.id!;
     const monthlyCents = plan.monthlyPriceInCents ?? 0;
-    const isCustomQuote = monthlyCents < 0 || plan.type === 'Enterprise' || plan.type === 2;
+    const isCustomQuote = monthlyCents < 0;
     const isFree = !isCustomQuote && (plan.type === 'Free' || plan.type === 0 || monthlyCents === 0);
     const effectiveFamilyKey = familyKey(id, plan.planFamily);
+    const monthlyPrice = isCustomQuote ? 0 : monthlyCents / 100;
+    const annualPrice = plan.annualPriceInCents != null && plan.annualPriceInCents >= 0
+      ? plan.annualPriceInCents / 100
+      : (isCustomQuote ? null : Math.round(monthlyPrice * 12 * 100) / 100);
     return {
       id,
       name: plan.name || id,
       description: plan.description ?? null,
       currency: plan.currency || 'USD',
-      monthlyPrice: isCustomQuote ? 0 : monthlyCents / 100,
-      annualPrice: plan.annualPriceInCents != null && plan.annualPriceInCents >= 0 ? plan.annualPriceInCents / 100 : null,
+      monthlyPrice,
+      annualPrice,
       trialPeriodDays: plan.trialPeriodDays ?? 0,
       planFamily: plan.planFamily?.trim() || null,
       effectiveFamilyKey,

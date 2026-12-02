@@ -41,10 +41,43 @@ public sealed class PaymentSubscriptionSyncTrialTests
         subscription.Status.Should().Be(SubscriptionStatus.Trialing);
         subscription.PendingTrialDays.Should().Be(0);
         subscription.TrialEndDate.Should().Be(startedAt.AddDays(14));
+        subscription.NextBillingDate.Should().Be(startedAt.AddDays(14));
+        subscription.CurrentPeriodEnd.Should().Be(startedAt.AddDays(14));
 
         var replay = await sync.StartVerifiedTrialAsync(subscription.Id, startedAt.AddMinutes(5));
         replay.AlreadyTrialing.Should().BeTrue();
         replay.TrialEndDate.Should().Be(startedAt.AddDays(14));
+    }
+
+    [Fact]
+    public async Task ActivateZeroAmountSubscriptionAsync_ActivatesPendingAndIsIdempotent()
+    {
+        var tenantId = Guid.NewGuid();
+        var userId = Guid.NewGuid();
+        var plan = new SubscriptionPlan("Pro 100% Promo", "pro-promo", 2900, "USD") { PlanFamily = "core" };
+        var subscription = new Subscription(tenantId, plan.Id, userId, BillingCycle.Monthly, new Money(0m, "USD"), SystemClock.UtcNow);
+
+        var subRepo = new Mock<ISubscriptionRepository>();
+        var planRepo = new Mock<ISubscriptionPlanRepository>();
+        subRepo.Setup(r => r.GetByIdAsync(subscription.Id, It.IsAny<CancellationToken>())).ReturnsAsync(subscription);
+        subRepo.Setup(r => r.GetByTenantIdAsync(tenantId, It.IsAny<CancellationToken>())).ReturnsAsync([subscription]);
+        subRepo.Setup(r => r.UpdateAsync(subscription, It.IsAny<CancellationToken>())).ReturnsAsync(subscription);
+        planRepo.Setup(r => r.GetByIdAsync(plan.Id, It.IsAny<CancellationToken>())).ReturnsAsync(plan);
+
+        var guard = new SubscriptionPlanFamilyGuard(subRepo.Object, planRepo.Object);
+        var sync = new PaymentSubscriptionSyncService(
+            subRepo.Object,
+            Mock.Of<ISubscriptionInvoiceMaterializer>(),
+            Mock.Of<ISubscriptionLifecycleService>(),
+            NullLogger<PaymentSubscriptionSyncService>.Instance,
+            planRepo.Object,
+            guard);
+
+        await sync.ActivateZeroAmountSubscriptionAsync(subscription.Id);
+        subscription.Status.Should().Be(SubscriptionStatus.Active);
+
+        await sync.ActivateZeroAmountSubscriptionAsync(subscription.Id);
+        subscription.Status.Should().Be(SubscriptionStatus.Active);
     }
 
     [Fact]
