@@ -51,14 +51,19 @@ public sealed class GetProductsPagedQueryHandler(
         var plansByProductId = new Dictionary<Guid, List<ProductSubscriptionPlanDto>>();
         if (productSubscriptionPlanRepository is not null)
         {
-            foreach (var subProduct in productList.Where(p => p.Type == ProductType.Subscription))
+            var subscriptionProductIds = productList
+                .Where(p => p.Type == ProductType.Subscription)
+                .Select(p => p.Id)
+                .Distinct()
+                .ToList();
+            if (subscriptionProductIds.Count > 0)
             {
-                var tiers = await productSubscriptionPlanRepository
-                    .GetByProductIdAsync(subProduct.Id, includeInactive: request.IncludeUnpublished, cancellationToken)
+                var batchedTiers = await productSubscriptionPlanRepository
+                    .GetByProductIdsAsync(subscriptionProductIds, includeInactive: request.IncludeUnpublished, cancellationToken)
                     .ConfigureAwait(false);
-                if (tiers.Count > 0)
+                foreach (var group in batchedTiers.GroupBy(t => t.ProductId))
                 {
-                    plansByProductId[subProduct.Id] = tiers.Select(tier => tier.ToDto()).ToList();
+                    plansByProductId[group.Key] = group.Select(tier => tier.ToDto()).ToList();
                 }
             }
         }

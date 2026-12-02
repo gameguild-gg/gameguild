@@ -130,10 +130,10 @@ export function MarketplaceSubscriptionCheckout({
               type="button"
               role="radio"
               aria-checked={isSelected}
+              disabled={pending || cardSetup !== null}
               onClick={() => {
                 setSelectedTierId(tier.id);
                 setFeedback(null);
-                setCardSetup(null);
               }}
               className={`w-full rounded-lg border p-3 text-left transition-colors ${
                 isSelected ? 'border-primary bg-primary/5' : 'border-border hover:border-primary/40'

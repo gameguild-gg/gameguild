@@ -7,7 +7,8 @@ namespace GameGuild.Commerce.Products;
 /// <summary>
 /// Keeps marketplace <see cref="UserProduct" /> entitlements synchronized with authoritative
 /// subscription lifecycle events (<see cref="SubscriptionActivatedEvent" />,
-/// <see cref="TrialStartedEvent" />, <see cref="SubscriptionSuspendedEvent" />, and
+/// <see cref="TrialStartedEvent" />, <see cref="SubscriptionRenewedEvent" />,
+/// <see cref="SubscriptionReactivatedEvent" />, <see cref="SubscriptionSuspendedEvent" />, and
 /// <see cref="SubscriptionCancelledEvent" />) for marketplace subscription products (#1298 J3 Slice 2).
 /// Platform plans (<see cref="SubscriptionPlan.ProductId" /> == null) are ignored cleanly.
 /// </summary>
@@ -18,6 +19,8 @@ public sealed class ProductSubscriptionEntitlementSyncHandler(
     ILogger<ProductSubscriptionEntitlementSyncHandler> logger)
     : INotificationHandler<SubscriptionActivatedEvent>,
       INotificationHandler<TrialStartedEvent>,
+      INotificationHandler<SubscriptionRenewedEvent>,
+      INotificationHandler<SubscriptionReactivatedEvent>,
       INotificationHandler<SubscriptionSuspendedEvent>,
       INotificationHandler<SubscriptionCancelledEvent>
 {
@@ -34,6 +37,22 @@ public sealed class ProductSubscriptionEntitlementSyncHandler(
             notification.SubscriptionId,
             EntitlementSubscriptionStatus.Trial,
             overridePeriodEnd: notification.TrialEndDate,
+            reason: null,
+            cancellationToken);
+
+    public Task Handle(SubscriptionRenewedEvent notification, CancellationToken cancellationToken) =>
+        SyncAsync(
+            notification.SubscriptionId,
+            EntitlementSubscriptionStatus.Active,
+            overridePeriodEnd: null,
+            reason: null,
+            cancellationToken);
+
+    public Task Handle(SubscriptionReactivatedEvent notification, CancellationToken cancellationToken) =>
+        SyncAsync(
+            notification.SubscriptionId,
+            EntitlementSubscriptionStatus.Active,
+            overridePeriodEnd: null,
             reason: null,
             cancellationToken);
 
@@ -79,7 +98,9 @@ public sealed class ProductSubscriptionEntitlementSyncHandler(
             return;
         }
 
-        var periodEnd = overridePeriodEnd ?? subscription.CurrentPeriodEnd;
+        // UserProduct.HasActiveAccess treats AccessEndDate as exclusive, so use NextBillingDate
+        // (preserving explicit trial expiry for trials) to avoid cutting access 24h before renewal.
+        var coverageEnd = overridePeriodEnd ?? subscription.NextBillingDate;
         var result = await entitlementService
             .SyncSubscriptionEntitlementAsync(
                 subscription.CreatedByUserId,
@@ -87,7 +108,7 @@ public sealed class ProductSubscriptionEntitlementSyncHandler(
                 subscription.Id,
                 targetStatus,
                 subscription.CurrentPeriodStart,
-                periodEnd,
+                coverageEnd,
                 subscription.Amount.Amount,
                 subscription.Amount.Currency,
                 reason,

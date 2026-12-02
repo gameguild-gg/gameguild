@@ -165,8 +165,10 @@ public sealed class SubscriptionPlansCrudController(ISender sender, IActorContex
         }
 
         var effectiveIsActive = restrictToActive ? true : isActive;
-        var pagedResult = await sender.Send(new GetPagedSubscriptionPlansQuery(page, pageSize, effectiveIsActive, isFeatured, q), ct).ConfigureAwait(false);
-        return Ok(ApplyProductScope(pagedResult));
+        var pagedResult = await sender.Send(
+            new GetPagedSubscriptionPlansQuery(page, pageSize, effectiveIsActive, isFeatured, q, productId, includeProductPlans),
+            ct).ConfigureAwait(false);
+        return Ok(pagedResult);
     }
 
     /// <summary>

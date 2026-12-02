@@ -44,9 +44,16 @@ public sealed class UpsertProductSubscriptionPlanCommandHandler(
             throw new ProductSubscriptionPlanException("Subscription tier price cannot be negative.");
         }
 
-        if (request.IntervalCount < 1)
+        if (request.IntervalCount != 1)
         {
-            throw new ProductSubscriptionPlanException("IntervalCount must be at least 1.");
+            throw new ProductSubscriptionPlanException(
+                "IntervalCount other than 1 is not currently supported by subscription billing.");
+        }
+
+        if (request.BillingInterval is not (BillingCycle.Monthly or BillingCycle.Quarterly or BillingCycle.SemiAnnually or BillingCycle.Annually))
+        {
+            throw new ProductSubscriptionPlanException(
+                $"BillingInterval {request.BillingInterval} is not supported for marketplace subscription tiers. Supported intervals: Monthly, Quarterly, SemiAnnually, Annually.");
         }
 
         if (request.TrialPeriodDays is < 0)
@@ -119,7 +126,8 @@ public sealed class UpsertProductSubscriptionPlanCommandHandler(
         backingPlan.TrialPeriodDays = trialDays;
         backingPlan.PlanFamily = planFamily;
         backingPlan.ProductId = product.Id;
-        backingPlan.IsActive = request.IsActive;
+        // Backing plans are purchasable ONLY when both the tier is active and the parent product is published.
+        backingPlan.IsActive = request.IsActive && product.IsPublished && !product.IsDeleted;
         if (request.BillingInterval == BillingCycle.Annually)
         {
             backingPlan.AnnualPriceInCents = priceInCents;
@@ -140,12 +148,15 @@ public sealed class UpsertProductSubscriptionPlanCommandHandler(
             await subscriptionPlanRepository.UpdateAsync(backingPlan, cancellationToken).ConfigureAwait(false);
         }
 
-        // Persist an explicit interval price point so composite :checkout resolves the exact
-        // configured tier price for any billing cycle (Monthly, Quarterly, SemiAnnually, Annually).
+        // Persist an explicit interval price point for the active cadence and remove stale
+        // interval overrides so changing cadences never leaves old prices purchasable.
         await subscriptionPlanRepository
             .UpsertIntervalPriceAsync(
                 new SubscriptionPlanIntervalPrice(backingPlan.Id, request.BillingInterval, priceInCents),
                 cancellationToken)
+            .ConfigureAwait(false);
+        await subscriptionPlanRepository
+            .RemoveOtherIntervalPricesAsync(backingPlan.Id, request.BillingInterval, cancellationToken)
             .ConfigureAwait(false);
 
         if (effectiveDefault)

@@ -28,21 +28,37 @@ public sealed class GetProductSubscriptionPlansQueryHandler(
             .GetByProductIdAsync(request.ProductId, request.IncludeInactive, cancellationToken)
             .ConfigureAwait(false);
 
-        var results = new List<ProductSubscriptionPlanDto>(tiers.Count);
-        foreach (var tier in tiers)
+        var familiesByPlanId = new Dictionary<Guid, string?>();
+        if (subscriptionPlanRepository is not null)
         {
-            string? planFamily = null;
-            if (tier.SubscriptionPlanId.HasValue && subscriptionPlanRepository is not null)
+            var backingIds = tiers
+                .Where(t => t.SubscriptionPlanId.HasValue)
+                .Select(t => t.SubscriptionPlanId!.Value)
+                .Distinct()
+                .ToList();
+            if (backingIds.Count > 0)
             {
-                var backing = await subscriptionPlanRepository
-                    .GetByIdAsync(tier.SubscriptionPlanId.Value, cancellationToken)
+                var backingPlans = await subscriptionPlanRepository
+                    .GetByIdsAsync(backingIds, cancellationToken)
                     .ConfigureAwait(false);
-                planFamily = backing?.PlanFamily;
+                foreach (var backing in backingPlans)
+                {
+                    familiesByPlanId[backing.Id] = backing.PlanFamily;
+                }
             }
-
-            results.Add(tier.ToDto(planFamily));
         }
 
-        return results;
+        return tiers
+            .Select(tier =>
+            {
+                string? planFamily = null;
+                if (tier.SubscriptionPlanId.HasValue)
+                {
+                    familiesByPlanId.TryGetValue(tier.SubscriptionPlanId.Value, out planFamily);
+                }
+
+                return tier.ToDto(planFamily);
+            })
+            .ToList();
     }
 }
