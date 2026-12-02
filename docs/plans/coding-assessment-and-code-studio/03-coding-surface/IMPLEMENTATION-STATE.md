@@ -1,6 +1,6 @@
 # Coding surface implementation state
 
-Last updated: 2026-12-01.
+Last updated: 2026-12-02.
 
 Only the first active continuation is current. Later continuation sections
 retain historical evidence and do not authorize restarting earlier work.
@@ -71,8 +71,10 @@ retain historical evidence and do not authorize restarting earlier work.
   test, artifact replacement or new passing capability is claimed. Preserve
   all 26 original finding IDs/states and original evidence; the old register path only
   redirects. Actual SDK work resumes at the next action after this review.
-- Next exact action: EMC02-D2-C2, separate compiler boot/frontend/linker native
-  lifetimes through the existing public SDK before choosing a production repair.
+- Next exact action: EMC02-D2-C3, distinguish frontend bundle loading from native
+  compiler instantiation before choosing a production repair. C2's five-cycle
+  boot and linker controls pass; its actual frontend alone fails RSS. The
+  exact native owner/repair remains unproven; preserve all samples and bounds.
   D2-C1 records a complete compiler-only RSS failure and a current five-cycle
   canvas-only pass; its current compiler replay stops at the OS guard after
   two cycles. No full resource gate passes. Preserve both diagnostic failures,
@@ -85,6 +87,63 @@ retain historical evidence and do not authorize restarting earlier work.
   its minimum repair. Keep C1's bounded source/candidate proof, all failed
   reports and the unchanged default; no universal memory or release acceptance.
   Complete D and CODE-EMC-03 before original A3/UX05; no part-05 gate is inserted.
+
+### EMC02-D2-C2 bounded compiler-stage isolation - 2026-12-02
+
+- The requested C1 work is committed separately: `2d8df9a90a` owns independent
+  compiler/canvas tooling; `13ab2643b7` preserves its evidence and handoff.
+  No push, production SDK/IDE change or default artifact promotion.
+- Contract-first continuation uses only built public `createEmception`,
+  `TOOLCHAIN_PRESETS` and workspace/run/dispose APIs. Boot runs no tool;
+  frontend compiles the unchanged SDL calibration source with the exact
+  public arguments, but never links; linker consumes the exact object with
+  the public linker arguments, but never loads clang. Each owns a separate
+  browser, one document and five complete cycles. No canvas is instantiated.
+- Twenty-one new independent controls pass, including exact object identity,
+  malformed/missing transfer, nonzero exit/timeout/missing output, owned
+  disposal/errors, simultaneous prepare, disposal during boot and tool-request
+  isolation. With the previous controls, 70 tests pass without skips. Strict
+  contracts compile before implementation; the initial test fails because its
+  implementation does not yet exist. Strict implementation types and exact
+  changed-file lint pass without suppression; one missing JSDoc parameter
+  type was fixed, not waived.
+- Actual evidence: `tools/emception/packages/browser/test-results/compiler-owner/browser-eBuL1N/`.
+  Chromium 156.0.8078.4, same verified SDL candidate, four CPUs, serial
+  browsers and unchanged OS reserve. Every control completes all five cycles.
+  Boot passes at 358.07/360.21/360.67/360.82/359.42 MiB post-disposal RSS.
+  Linker passes at 525.07/525.86/525.34/526.94/526.89 MiB.
+  Frontend fails the original first-cycle RSS bound at
+  1727.15/1686.66/3721.54/2420.80/1488.11 MiB; its late samples remain
+  diagnostic and cannot replace that failure. The overall command exits 1
+  with two passed/one failed, zero skipped; no favorable-baseline retry.
+- All owners have 15 listeners, zero workers after disposal and 5-second
+  cleanup compliance. The minimum OS headroom is 10461.04 MiB, with no guard
+  interruption, so this is not the earlier environmental refusal. Request
+  logs prove the intended native-stage separation. Some renderer CPU/RSS
+  continues changing after frontend worker disposal; this does not identify
+  the precise retaining native owner or distinguish decompression/cache work
+  from native clang preparation/compilation by itself.
+- Frontend object: 1,915 bytes, SHA-256
+  `09e679a4d8cc361be8b2aa25582f5bbb1cb0fb9e3713aa77b275e0232854963b`.
+  All five linker results are 5,201,213 bytes, SHA-256
+  `da04d2b8df2f98292602d1defc2715db9f51dd288b0a3c41a5ffaac0a2148f05`,
+  identical to C1's original producer/canvas executable. This is actual
+  compilation/linking, not a version-query substitute or copied runtime.
+- Closing: all six public-package typechecks and the complete serial
+  `test:packages` suite exit 0; the existing opt-in browser smoke skip and
+  npm/framework advisories remain visible. Probe snapshot: `df76c6cac2`.
+  The read-only audit passes 73
+  documents, 344 local links, 12 anchors, nine atomic tables/25 rows and all
+  28 finding dispositions, including source/build/artifact identity and the
+  unchanged original graphics assertions. All 12 recorded browser processes
+  are confirmed gone. No unrelated process is stopped. No new production
+  SDK/IDE change, host/API/Next build, official grading acceptance, full IDE
+  browser replay, release or canonical capability promotion is claimed.
+- D2-C2 is bounded diagnosis, not a production repair or full resource
+  acceptance. C3 must isolate frontend bundle loading versus native compiler
+  instantiation before deciding a safe owning correction. Preserve earlier
+  failure reports, default/official artifacts, all remaining D/EMC03 and
+  original UX05-A3/parts 03/04 obligations.
 
 ### EMC02-D2-C1 bounded owner isolation - 2026-12-01
 

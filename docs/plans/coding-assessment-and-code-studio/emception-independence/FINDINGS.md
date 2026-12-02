@@ -125,6 +125,24 @@ a demonstrated owning cause plus RED/GREEN compatibility controls before a
 repair. Native teardown/caches and observer timing remain hypotheses; neither
 an extra wait nor a higher first baseline is a correction.
 
+### D2-C2 Compiler Stages
+
+CS-ADR-067 records `compiler-owner/browser-eBuL1N`: all five boot, five frontend
+and five linker cycles finish on the same verified candidate and Chromium
+156.0.8078.4. Boot/linker pass the unchanged resource oracle. Actual frontend
+compilation alone fails at 1727.15/1686.66/3721.54/2420.80/1488.11 MiB RSS,
+with 15 listeners, zero disposed workers and at least 10461.04 MiB available
+OS memory. The overall command exits 1, not a skip or successful full gate.
+
+The exact 1,915-byte object is transferred to a fresh linker-only browser;
+every 5,201,213-byte executable matches C1's original hash. Tool request logs
+confirm the separation. Twenty-one new independent controls and previous
+diagnostics pass; no SDK/IDE/preset or production artifact is changed. This
+narrows reproduction to the frontend path, not a specific native allocator.
+Next D2-C3 separates frontend bundle loading from compiler instantiation.
+`CS-EMCEPTION-RSS-OBSERVATION` and all original graphics/host obligations stay
+open. No retry for a favorable baseline, threshold increase or release claim.
+
 ### Current A3 host acceptance blocker
 
 2026-11-25 continuation: bounded current anonymous/owner/published-preview/native

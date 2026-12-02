@@ -2036,6 +2036,30 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   repair is established. Continue C2 with public boot/frontend/linker controls
   before touching production; do not relax or declare the original gate passed.
 
+## `CS-ADR-067`. Separate compiler stages without changing the native workload
+
+- Date: 2026-12-02. Status: bounded diagnostic evidence, not a repair or full
+  memory qualification. C1 tooling/evidence is committed separately.
+- Decision: use built public factory, preset, workspace and run/dispose APIs
+  for independent boot/frontend/linker controls. Keep the exact SDL source,
+  arguments and compiled bytes, five cycles, original first RSS baseline,
+  128 MiB growth, five-second cleanup and OS headroom. No canvas, new SDK API,
+  modified preset, copied runtime, browser flag or extra production wait.
+- Independent tests: 21 new owner/identity/failure/lifetime/network controls
+  plus the previous 49 pass. Strict contracts precede implementation, the
+  initial test is RED, strict implementation types and lint pass without
+  suppression. Disposal also handles initialization still in flight.
+- Actual report `compiler-owner/browser-eBuL1N` completes all 15 observations:
+  boot and linker pass; frontend alone fails the unchanged RSS oracle. All
+  retain 15 listeners and zero disposed workers with OS reserve intact.
+  Every linker output matches the original C1 canvas executable exactly.
+- Consequence: boot and linker are not sufficient to reproduce the current
+  failure, while the frontend path is. This is not proof against every boot/
+  linker workload or proof that a specific native allocator is defective.
+  Distinguish frontend bundle loading from native compiler instantiation
+  next, before an owning repair. Keep all historical failures and the full
+  resource obligation open; never replace it with a passing isolated control.
+
 ## Modelo para novas decisoes
 
 ```text
