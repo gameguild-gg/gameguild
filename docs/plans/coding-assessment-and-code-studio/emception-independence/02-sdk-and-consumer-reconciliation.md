@@ -27,7 +27,13 @@ CPU quiescence precedes retained-RSS measurement, with the original tolerance
 and owned-cleanup limit. Frontend, full compiler/canvas isolation, actual coding
 graphics and real retained-allocation controls pass, with public-package
 typechecks/regressions. The retained SDL still fails its known listener check.
-This bounded observer repair is qualified; resume EMC02-D3-A.
+This bounded observer repair is qualified. EMC02-D3-A inventory and D3-B1's
+consumer selection of existing core preset exports are now qualified by the
+actual Vite graph and complete surface regressions. Follow
+[ENTRY-POINT-CONTRACT.md](./ENTRY-POINT-CONTRACT.md); resume D3-B2 generated-module
+bundling/runtime qualification, then D3-C strict SDK lint. The current SDK
+inventory still fails (25 errors/9 warnings); two internal ineffective dynamic
+imports and actual Turbopack impact remain explicit.
 Historical failures, real transient memory demand and EMC03 stay explicit.
 Remaining D work and CODE-EMC-03 stay required; do not
 repeat C2/C3 or infer host/whole-IDE acceptance. CODE-EMC-02 is not passed.
@@ -104,6 +110,11 @@ intentionally wrong starter. Its correct solution later produces `8\n`.
 Neither value may be replaced by empty output to accommodate failed input.
 
 ## Previously narrowed work
+
+[ENTRY-POINT-CONTRACT.md](./ENTRY-POINT-CONTRACT.md) splits public dependency
+inventory, pure workspace consumption, generated-module bundling and strict
+SDK lint into independent contract/test/repair/gate slices. D3-B1 requires no
+new SDK entry; its bounded graph pass cannot waive D3-B2/C or EMC03.
 
 Revisit shared native ABI/startup templates, console-framed function observation,
 textual WASI filesystem limitations, editor export granularity, dynamic imports
