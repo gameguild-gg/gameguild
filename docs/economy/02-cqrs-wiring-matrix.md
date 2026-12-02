@@ -177,13 +177,9 @@ Validation: validators registered through the shared `ValidationBehavior` run au
 | GET `` (26), GET `{id}` (43), GET `{id}/audit` (64) | `Core:/Risk/RiskReviewLedger.cs` reads | bypasses CQRS |
 | POST `{id}:approve` (85) / `{id}:reject` (105) | `ApproveEconomyRiskReviewEndpointCommand` / `Reject...` (`EconomyComplianceEndpointCommands.cs:33-38`) | releases held protected operations |
 
-## EconomyLegacyMigrationAdministrationController — `api/v1/admin/economy/legacy-migration/batches` (`EconomyLegacyMigrationAdministrationController.cs:29-203`, permission `ManageLegacyMigration` L201)
+## EconomyLegacyMigrationAdministrationController — retired
 
-| Route (L) | Command | Step-up |
-|-----------|---------|---------|
-| GET `` (39), GET `{batchId}` (55) | `Core:/Operations/LegacyEconomyShadowMigration.cs` reads | no |
-| POST `` (66) `Capture`, `{id}/wallets:backfill` (84), `{id}:reconcile` (105) | `CaptureLegacyEconomyEndpointCommand` etc. (`EconomyFundsEndpointCommands.cs:37-42`) | no |
-| POST `{id}/cutover:propose` (116) / `cutover:approve` (135) / `cutover:rollback` (153) | cutover commands (`EconomyFundsEndpointCommands.cs:43-51`) | all three: yes |
+Retired together with the three legacy shadow-migration tables (`economy_legacy_shadow_batches`, `economy_legacy_shadow_wallets`, `economy_legacy_cutovers`) in migration `RetireEconomyLegacyShadowMigration` (the legacy Economy was never used; the historical cutover audit stream stays archived in `economy_events` under `StreamKind = 7`).
 
 ## Query-administration controllers (read-only, direct readers — all bypass CQRS)
 

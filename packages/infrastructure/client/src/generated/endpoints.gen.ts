@@ -6998,112 +6998,6 @@ export const getAdminEconomyLedgerVerificationRunsForGetAdminEconomyLedgerVerifi
   requiresAuth: true,
 } as const;
 
-export interface GetAdminEconomyLegacyMigrationBatchesForGetAdminEconomyLegacyMigrationBatchesInput {
-  query?: {
-    state?: Types.FinanceEconomyOperationsLegacyEconomyShadowState;
-    limit?: number;
-    cursor?: string;
-  };
-}
-export type GetAdminEconomyLegacyMigrationBatchesForGetAdminEconomyLegacyMigrationBatchesOutput =
-  Types.FinanceEconomyOperationsEconomyOperationalPageLegacyEconomyShadowBatchSummary;
-export const getAdminEconomyLegacyMigrationBatchesForGetAdminEconomyLegacyMigrationBatchesEndpoint = {
-  operationId: 'getAdminEconomyLegacyMigrationBatchesForGetAdminEconomyLegacyMigrationBatches' as const,
-  method: 'GET' as const,
-  path: '/api/v1/admin/economy/legacy-migration/batches' as const,
-  tags: ['EconomyLegacyMigrationAdministration'] as const,
-  requiresAuth: true,
-} as const;
-
-export interface PostAdminEconomyLegacyMigrationBatchesInput {
-  body: Types.APIControllersCaptureLegacyEconomyMigrationInput;
-}
-export type PostAdminEconomyLegacyMigrationBatchesOutput = Types.FinanceEconomyOperationsLegacyEconomyShadowBatchView;
-export const postAdminEconomyLegacyMigrationBatchesEndpoint = {
-  operationId: 'postAdminEconomyLegacyMigrationBatches' as const,
-  method: 'POST' as const,
-  path: '/api/v1/admin/economy/legacy-migration/batches' as const,
-  tags: ['EconomyLegacyMigrationAdministration'] as const,
-  requiresAuth: true,
-} as const;
-
-export interface GetAdminEconomyLegacyMigrationBatchesForGetAdminEconomyLegacyMigrationBatchesByBatchIdInput {
-  batchId: string;
-}
-export type GetAdminEconomyLegacyMigrationBatchesForGetAdminEconomyLegacyMigrationBatchesByBatchIdOutput =
-  Types.FinanceEconomyOperationsLegacyEconomyShadowBatchView;
-export const getAdminEconomyLegacyMigrationBatchesForGetAdminEconomyLegacyMigrationBatchesByBatchIdEndpoint = {
-  operationId: 'getAdminEconomyLegacyMigrationBatchesForGetAdminEconomyLegacyMigrationBatchesByBatchId' as const,
-  method: 'GET' as const,
-  path: '/api/v1/admin/economy/legacy-migration/batches/{batchId}' as const,
-  tags: ['EconomyLegacyMigrationAdministration'] as const,
-  requiresAuth: true,
-} as const;
-
-export interface PostAdminEconomyLegacyMigrationBatchesReconcileInput {
-  batchId: string;
-}
-export type PostAdminEconomyLegacyMigrationBatchesReconcileOutput = Types.FinanceEconomyOperationsLegacyEconomyShadowBatchView;
-export const postAdminEconomyLegacyMigrationBatchesReconcileEndpoint = {
-  operationId: 'postAdminEconomyLegacyMigrationBatchesReconcile' as const,
-  method: 'POST' as const,
-  path: '/api/v1/admin/economy/legacy-migration/batches/{batchId}:reconcile' as const,
-  tags: ['EconomyLegacyMigrationAdministration'] as const,
-  requiresAuth: true,
-} as const;
-
-export interface PostAdminEconomyLegacyMigrationBatchesCutoverApproveInput {
-  batchId: string;
-  body: Types.APIControllersApproveLegacyEconomyCutoverInput;
-}
-export type PostAdminEconomyLegacyMigrationBatchesCutoverApproveOutput = Types.FinanceEconomyOperationsLegacyEconomyShadowBatchView;
-export const postAdminEconomyLegacyMigrationBatchesCutoverApproveEndpoint = {
-  operationId: 'postAdminEconomyLegacyMigrationBatchesCutoverApprove' as const,
-  method: 'POST' as const,
-  path: '/api/v1/admin/economy/legacy-migration/batches/{batchId}/cutover:approve' as const,
-  tags: ['EconomyLegacyMigrationAdministration'] as const,
-  requiresAuth: true,
-} as const;
-
-export interface PostAdminEconomyLegacyMigrationBatchesCutoverProposeInput {
-  batchId: string;
-  body: Types.APIControllersProposeLegacyEconomyCutoverInput;
-}
-export type PostAdminEconomyLegacyMigrationBatchesCutoverProposeOutput = Types.FinanceEconomyOperationsLegacyEconomyShadowBatchView;
-export const postAdminEconomyLegacyMigrationBatchesCutoverProposeEndpoint = {
-  operationId: 'postAdminEconomyLegacyMigrationBatchesCutoverPropose' as const,
-  method: 'POST' as const,
-  path: '/api/v1/admin/economy/legacy-migration/batches/{batchId}/cutover:propose' as const,
-  tags: ['EconomyLegacyMigrationAdministration'] as const,
-  requiresAuth: true,
-} as const;
-
-export interface PostAdminEconomyLegacyMigrationBatchesCutoverRollbackInput {
-  batchId: string;
-  body: Types.APIControllersRollbackLegacyEconomyCutoverInput;
-}
-export type PostAdminEconomyLegacyMigrationBatchesCutoverRollbackOutput = Types.FinanceEconomyOperationsLegacyEconomyShadowBatchView;
-export const postAdminEconomyLegacyMigrationBatchesCutoverRollbackEndpoint = {
-  operationId: 'postAdminEconomyLegacyMigrationBatchesCutoverRollback' as const,
-  method: 'POST' as const,
-  path: '/api/v1/admin/economy/legacy-migration/batches/{batchId}/cutover:rollback' as const,
-  tags: ['EconomyLegacyMigrationAdministration'] as const,
-  requiresAuth: true,
-} as const;
-
-export interface PostAdminEconomyLegacyMigrationBatchesWalletsBackfillInput {
-  batchId: string;
-  body: Types.APIControllersBackfillLegacyEconomyWalletInput;
-}
-export type PostAdminEconomyLegacyMigrationBatchesWalletsBackfillOutput = Types.FinanceEconomyOperationsLegacyEconomyShadowBatchView;
-export const postAdminEconomyLegacyMigrationBatchesWalletsBackfillEndpoint = {
-  operationId: 'postAdminEconomyLegacyMigrationBatchesWalletsBackfill' as const,
-  method: 'POST' as const,
-  path: '/api/v1/admin/economy/legacy-migration/batches/{batchId}/wallets:backfill' as const,
-  tags: ['EconomyLegacyMigrationAdministration'] as const,
-  requiresAuth: true,
-} as const;
-
 export interface GetAdminEconomyMarketplaceOutboxInput {
   query?: {
     published?: boolean;
@@ -35484,16 +35378,6 @@ export const endpoints = {
   postAdminEconomyLedgerVerificationRuns: postAdminEconomyLedgerVerificationRunsEndpoint,
   getAdminEconomyLedgerVerificationRunsForGetAdminEconomyLedgerVerificationRunsByVerificationId:
     getAdminEconomyLedgerVerificationRunsForGetAdminEconomyLedgerVerificationRunsByVerificationIdEndpoint,
-  getAdminEconomyLegacyMigrationBatchesForGetAdminEconomyLegacyMigrationBatches:
-    getAdminEconomyLegacyMigrationBatchesForGetAdminEconomyLegacyMigrationBatchesEndpoint,
-  postAdminEconomyLegacyMigrationBatches: postAdminEconomyLegacyMigrationBatchesEndpoint,
-  getAdminEconomyLegacyMigrationBatchesForGetAdminEconomyLegacyMigrationBatchesByBatchId:
-    getAdminEconomyLegacyMigrationBatchesForGetAdminEconomyLegacyMigrationBatchesByBatchIdEndpoint,
-  postAdminEconomyLegacyMigrationBatchesReconcile: postAdminEconomyLegacyMigrationBatchesReconcileEndpoint,
-  postAdminEconomyLegacyMigrationBatchesCutoverApprove: postAdminEconomyLegacyMigrationBatchesCutoverApproveEndpoint,
-  postAdminEconomyLegacyMigrationBatchesCutoverPropose: postAdminEconomyLegacyMigrationBatchesCutoverProposeEndpoint,
-  postAdminEconomyLegacyMigrationBatchesCutoverRollback: postAdminEconomyLegacyMigrationBatchesCutoverRollbackEndpoint,
-  postAdminEconomyLegacyMigrationBatchesWalletsBackfill: postAdminEconomyLegacyMigrationBatchesWalletsBackfillEndpoint,
   getAdminEconomyMarketplaceOutbox: getAdminEconomyMarketplaceOutboxEndpoint,
   getAdminEconomyMarketplaceRefundsForGetAdminEconomyMarketplaceRefunds: getAdminEconomyMarketplaceRefundsForGetAdminEconomyMarketplaceRefundsEndpoint,
   getAdminEconomyMarketplaceRefundsForGetAdminEconomyMarketplaceRefundsByRefundId:

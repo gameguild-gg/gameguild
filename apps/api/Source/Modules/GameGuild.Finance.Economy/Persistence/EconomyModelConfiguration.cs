@@ -24,7 +24,6 @@ public sealed class EconomyModelConfiguration : IModelConfiguration
         ConfigureRisk(modelBuilder);
         ConfigureSelfServiceTransfers(modelBuilder);
         ConfigureControlPlane(modelBuilder);
-        ConfigureLegacyShadowMigration(modelBuilder);
         ConfigureRegisteredPostingReceipt(modelBuilder);
         ConfigureHardToSoftConversionRiskDecisionReceipt(modelBuilder);
         ConfigureFifoFragmentReservationReceipt(modelBuilder);
@@ -350,10 +349,8 @@ public sealed class EconomyModelConfiguration : IModelConfiguration
                 .WithMany()
                 .HasForeignKey(row => row.ComplianceHoldId)
                 .OnDelete(DeleteBehavior.Restrict);
-            builder.HasOne<EconomyLegacyCutoverRow>()
-                .WithMany()
-                .HasForeignKey(row => row.LegacyCutoverTenantId)
-                .OnDelete(DeleteBehavior.Restrict);
+            // LegacyCutoverTenantId (StreamKind = 7) stays as an archived audit key
+            // after economy_legacy_cutovers was retired.
             builder.HasOne<EconomyWalletRow>()
                 .WithMany()
                 .HasForeignKey(row => row.ProjectionWalletId)
@@ -1462,77 +1459,6 @@ public sealed class EconomyModelConfiguration : IModelConfiguration
             builder.Property(row => row.WalletId).HasColumnName("wallet_id");
             builder.Property(row => row.Created).HasColumnName("created");
         });
-    }
-
-    private static void ConfigureLegacyShadowMigration(ModelBuilder modelBuilder)
-    {
-        modelBuilder.Entity<EconomyLegacyShadowBatchRow>(builder =>
-        {
-            builder.ToTable("economy_legacy_shadow_batches", table =>
-            {
-                table.HasCheckConstraint("ck_economy_legacy_shadow_batches_counts",
-                    "\"WalletCount\" >= 0 AND \"TransactionCount\" >= 0 AND \"FinancialLedgerEntryCount\" >= 0");
-                table.HasCheckConstraint("ck_economy_legacy_shadow_batches_units",
-                    "\"ExpectedHardUnits\" >= 0 AND \"BackfilledHardUnits\" >= 0 AND \"ReconciledHardUnits\" >= 0");
-                table.HasCheckConstraint("ck_economy_legacy_shadow_batches_state", "\"State\" BETWEEN 1 AND 8");
-                table.HasCheckConstraint("ck_economy_legacy_shadow_batches_version", "\"Version\" > 0");
-            });
-            builder.HasKey(row => row.Id);
-            builder.Property(row => row.JurisdictionCode).HasMaxLength(16);
-            builder.Property(row => row.WalletSnapshotHash).HasMaxLength(128);
-            builder.Property(row => row.TransactionSnapshotHash).HasMaxLength(128);
-            builder.Property(row => row.FinancialLedgerSnapshotHash).HasMaxLength(128);
-            builder.Property(row => row.RequestHash).HasMaxLength(128);
-            builder.Property(row => row.FailureCode).HasMaxLength(128);
-            builder.Property(row => row.Version).IsConcurrencyToken();
-            builder.HasIndex(row => new { row.TenantId, row.State });
-            builder.HasIndex(row => row.RequestHash).IsUnique();
-        });
-
-        modelBuilder.Entity<EconomyLegacyShadowWalletRow>(builder =>
-        {
-            builder.ToTable("economy_legacy_shadow_wallets", table =>
-            {
-                table.HasCheckConstraint("ck_economy_legacy_shadow_wallets_units",
-                    "\"LegacyBalanceMinorUnits\" >= 0 AND \"CompletedCreditsMinorUnits\" >= 0 AND \"CompletedDebitsMinorUnits\" >= 0");
-                table.HasCheckConstraint("ck_economy_legacy_shadow_wallets_transactions", "\"TransactionCount\" >= 0");
-                table.HasCheckConstraint("ck_economy_legacy_shadow_wallets_state", "\"State\" BETWEEN 1 AND 5");
-                table.HasCheckConstraint("ck_economy_legacy_shadow_wallets_version", "\"Version\" > 0");
-            });
-            builder.HasKey(row => row.Id);
-            builder.Property(row => row.SnapshotHash).HasMaxLength(128);
-            builder.Property(row => row.JournalHash).HasMaxLength(128);
-            builder.Property(row => row.ReconciliationHash).HasMaxLength(128);
-            builder.Property(row => row.FailureCode).HasMaxLength(128);
-            builder.Property(row => row.Version).IsConcurrencyToken();
-            builder.HasIndex(row => new { row.BatchId, row.LegacyWalletId }).IsUnique();
-            builder.HasIndex(row => row.SourceStampId).IsUnique();
-            builder.HasIndex(row => row.PostingId).IsUnique();
-            builder.HasIndex(row => row.CreditLotId).IsUnique();
-            builder.HasOne<EconomyLegacyShadowBatchRow>().WithMany().HasForeignKey(row => row.BatchId)
-                .OnDelete(DeleteBehavior.Restrict);
-            builder.HasOne<EconomyWalletRow>().WithMany().HasForeignKey(row => row.EconomyWalletId)
-                .OnDelete(DeleteBehavior.Restrict);
-        });
-
-        modelBuilder.Entity<EconomyLegacyCutoverRow>(builder =>
-        {
-            builder.ToTable("economy_legacy_cutovers", table =>
-            {
-                table.HasCheckConstraint("ck_economy_legacy_cutovers_state", "\"State\" BETWEEN 1 AND 4");
-                table.HasCheckConstraint("ck_economy_legacy_cutovers_epoch", "\"Epoch\" > 0 AND \"Version\" > 0");
-            });
-            builder.HasKey(row => row.TenantId);
-            builder.Property(row => row.ReauthenticationHash).HasMaxLength(128);
-            builder.Property(row => row.Reason).HasMaxLength(500);
-            builder.Property(row => row.Version).IsConcurrencyToken();
-            builder.HasIndex(row => row.BatchId).IsUnique();
-            builder.HasOne<EconomyLegacyShadowBatchRow>().WithOne().HasForeignKey<EconomyLegacyCutoverRow>(row => row.BatchId)
-                .OnDelete(DeleteBehavior.Restrict);
-        });
-
-        // economy_legacy_cutover_audit merged into economy_events (#1092 Tier 2.1,
-        // StreamKind = 7) — see the EconomyEventRow configuration above.
     }
 
     private static void ConfigureControlPlane(ModelBuilder modelBuilder)

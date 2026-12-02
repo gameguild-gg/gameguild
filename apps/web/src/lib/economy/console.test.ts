@@ -34,7 +34,6 @@ vi.mock('@game-guild/client', () => {
       AuthStepUpModule: ApiModule,
       EconomyComplianceAdministrationModule: ApiModule,
       EconomyComplianceHoldAdministrationModule: ApiModule,
-      EconomyLegacyMigrationAdministrationModule: ApiModule,
       EconomyRiskReviewAdministrationModule: ApiModule,
       EconomyTreasuryAdministrationModule: ApiModule,
     },

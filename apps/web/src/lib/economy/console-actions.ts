@@ -22,9 +22,7 @@ export type EconomyConsoleAction =
   | 'kill-switch.activate' | 'kill-switch.release.propose' | 'kill-switch.release.approve' | 'kill-switch.release.execute'
   | 'ad-reward.report.import'
   | 'marketplace.refund'
-  | 'treasury.propose' | 'treasury.approve' | 'treasury.dispatch' | 'treasury.reconcile'
-  | 'legacy.capture' | 'legacy.backfill' | 'legacy.reconcile'
-  | 'legacy.cutover.propose' | 'legacy.cutover.approve' | 'legacy.cutover.rollback';
+  | 'treasury.propose' | 'treasury.approve' | 'treasury.dispatch' | 'treasury.reconcile';
 
 export interface EconomyConsoleActionResult {
   challengeId?: string;
@@ -71,12 +69,6 @@ const actionSurface: Record<EconomyConsoleAction, EconomyConsoleSurface> = {
   'treasury.approve': 'treasury',
   'treasury.dispatch': 'treasury',
   'treasury.reconcile': 'treasury',
-  'legacy.capture': 'legacy-migration',
-  'legacy.backfill': 'legacy-migration',
-  'legacy.reconcile': 'legacy-migration',
-  'legacy.cutover.propose': 'legacy-migration',
-  'legacy.cutover.approve': 'legacy-migration',
-  'legacy.cutover.rollback': 'legacy-migration',
 };
 
 const stepUpActions = new Set<EconomyConsoleAction>([
@@ -85,7 +77,6 @@ const stepUpActions = new Set<EconomyConsoleAction>([
   'policy.approve', 'reserve.approve', 'projection.approve',
   'kill-switch.release.propose', 'kill-switch.release.approve',
   'treasury.propose', 'treasury.approve', 'treasury.dispatch',
-  'legacy.cutover.propose', 'legacy.cutover.approve', 'legacy.cutover.rollback',
 ]);
 
 function failure(message: string): EconomyConsoleActionResult {
@@ -319,14 +310,6 @@ export async function executeEconomyConsoleAction(
       case 'treasury.approve': result = await modules.treasury.postAdminEconomyTreasuryWithdrawalsApprove(required(values, 'runId'), { expectedVersion: positiveInteger(values, 'expectedVersion'), ...stepUp }); break;
       case 'treasury.dispatch': result = await modules.treasury.postAdminEconomyTreasuryWithdrawalsDispatch(required(values, 'runId'), { expectedVersion: positiveInteger(values, 'expectedVersion'), ...stepUp }); break;
       case 'treasury.reconcile': result = await modules.treasury.postAdminEconomyTreasuryWithdrawalsReconcile(required(values, 'runId')); break;
-      case 'legacy.capture': result = await modules.legacy.postAdminEconomyLegacyMigrationBatches({ batchId: optional(values, 'batchId') ?? randomUUID(), jurisdictionCode: required(values, 'jurisdictionCode') }); break;
-      case 'legacy.backfill': result = await modules.legacy.postAdminEconomyLegacyMigrationBatchesWalletsBackfill(required(values, 'batchId'), {
-        legacyWalletId: required(values, 'legacyWalletId'), operationFingerprint: required(values, 'operationFingerprint'), riskDecisionId: required(values, 'riskDecisionId'),
-      }); break;
-      case 'legacy.reconcile': result = await modules.legacy.postAdminEconomyLegacyMigrationBatchesReconcile(required(values, 'batchId')); break;
-      case 'legacy.cutover.propose': result = await modules.legacy.postAdminEconomyLegacyMigrationBatchesCutoverPropose(required(values, 'batchId'), { reason: required(values, 'reason'), ...stepUp }); break;
-      case 'legacy.cutover.approve': result = await modules.legacy.postAdminEconomyLegacyMigrationBatchesCutoverApprove(required(values, 'batchId'), stepUp); break;
-      case 'legacy.cutover.rollback': result = await modules.legacy.postAdminEconomyLegacyMigrationBatchesCutoverRollback(required(values, 'batchId'), { reason: required(values, 'reason'), ...stepUp }); break;
     }
 
     const response = actionSucceeded(result, 'Operation accepted and recorded durably.');

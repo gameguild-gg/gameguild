@@ -2981,7 +2981,7 @@
   },
   "src/lib/economy/console-step-up-binding.ts": {
     "@typescript-eslint/no-base-to-string": {
-      "count": 2
+      "count": 1
     }
   },
   "src/lib/economy/console.ts": {
