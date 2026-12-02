@@ -54,20 +54,6 @@ vi.mock('@monaco-editor/react', () => ({
   ),
 }));
 
-vi.mock('@gameguild/emception-ide', () => {
-  const preset = {
-    id: 'cpp',
-    label: 'C++',
-    compile: { tool: 'clang', toolchain: 'cpp', args: [], output: 'main.wasm', sourceDetect: { extensions: ['.cpp'], entryPoint: 'main.cpp' } },
-    run: { type: 'wasi-terminal', tool: 'wasi-run', args: [] },
-    features: { canvas: false, terminalInput: true, showTestButton: false },
-    files: {},
-  };
-  return {
-    PRESETS: Object.fromEntries(['cpp-terminal', 'c-terminal', 'cpp-sdl3', 'cpp-raylib', 'cpp-allegro'].map((key) => [key, { ...preset, id: key }])),
-  };
-});
-
 afterEach(cleanup);
 
 describe('CodingSurface', () => {
