@@ -184,4 +184,80 @@ describe('MarketplaceSubscriptionCheckout', () => {
     await waitFor(() => expect(screen.getByRole('alert')).toBeTruthy());
     expect(screen.getByRole('alert').textContent).toContain('product family');
   });
+
+  it('covers paid non-trial tiers, default-less tier lists, fallback error labels, missing Stripe key, and unlinked tiers', async () => {
+    const paidNoTrial: MarketplaceSubscriptionTierOption = {
+      id: 'tier-paid',
+      subscriptionPlanId: 'plan-paid',
+      name: 'Standard Paid',
+      description: null,
+      price: 15,
+      currency: 'USD',
+      billingInterval: 'Quarterly',
+      trialPeriodDays: 0,
+      isDefault: false,
+      planFamily: null,
+    };
+
+    mocks.startCheckout.mockResolvedValueOnce({
+      success: false,
+      outcome: 'promoRejected',
+      detail: null,
+      tenantId: null,
+      checkout: null,
+    });
+
+    const { rerender } = render(
+      <MarketplaceSubscriptionCheckout
+        locale="en-US"
+        plans={[paidNoTrial]}
+        productId="prod-1"
+        stripePublishableKey={null}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'economy.subscriptions.checkout.subscribe' }));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('economy.subscriptions.checkout.outcomes.promoRejected'));
+
+    mocks.startCheckout.mockResolvedValueOnce({
+      success: true,
+      outcome: 'started',
+      detail: null,
+      tenantId: 'tenant-1',
+      checkout: {
+        subscriptionId: undefined,
+        requiresPaymentMethod: true,
+        isTrial: undefined,
+        clientSecret: 'seti_secret',
+      },
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'economy.subscriptions.checkout.subscribe' }));
+    await waitFor(() => expect(screen.getByRole('alert').textContent).toBe('economy.subscriptions.checkout.stripeUnavailable'));
+
+    mocks.startCheckout.mockResolvedValueOnce({
+      success: true,
+      outcome: 'activated',
+      detail: null,
+      tenantId: 'tenant-1',
+      checkout: {},
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'economy.subscriptions.checkout.subscribe' }));
+    await waitFor(() => expect(screen.getByRole('status')).toBeTruthy());
+
+    // Rerender with a different list where previous selectedTierId no longer exists and subscriptionPlanId is null.
+    const unlinkedTier: MarketplaceSubscriptionTierOption = {
+      ...paidNoTrial,
+      id: 'tier-unlinked',
+      subscriptionPlanId: null,
+    };
+    rerender(
+      <MarketplaceSubscriptionCheckout
+        locale="en-US"
+        plans={[unlinkedTier]}
+        productId="prod-1"
+        stripePublishableKey="pk_test_123"
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'economy.subscriptions.checkout.subscribe' })).toBeDisabled();
+  });
 });
