@@ -5,7 +5,9 @@ namespace GameGuild.Commerce.Products;
 /// <summary>
 /// Query handler for getting a product by ID
 /// </summary>
-public sealed class GetProductByIdQueryHandler(IProductRepository productRepository)
+public sealed class GetProductByIdQueryHandler(
+    IProductRepository productRepository,
+    IProductSubscriptionPlanRepository? productSubscriptionPlanRepository = null)
     : IQueryHandler<GetProductByIdQuery, ProductDto?>
 {
     public async Task<ProductDto?> Handle(GetProductByIdQuery request, CancellationToken cancellationToken)
@@ -22,6 +24,28 @@ public sealed class GetProductByIdQueryHandler(IProductRepository productReposit
 
         if (product == null)
             return null;
+
+        List<ProductSubscriptionPlanDto>? subscriptionPlans = null;
+        if (request.IncludePricing && product.Type == ProductType.Subscription)
+        {
+            if (productSubscriptionPlanRepository is not null)
+            {
+                var tiers = await productSubscriptionPlanRepository
+                    .GetByProductIdAsync(product.Id, includeInactive: request.IncludeUnpublished, cancellationToken)
+                    .ConfigureAwait(false);
+                subscriptionPlans = tiers.Select(tier => tier.ToDto()).ToList();
+            }
+            else if (product.SubscriptionPlans.Count > 0)
+            {
+                subscriptionPlans = product.SubscriptionPlans
+                    .Where(plan => request.IncludeUnpublished || plan.IsActive)
+                    .OrderByDescending(plan => plan.IsDefault)
+                    .ThenBy(plan => plan.Price)
+                    .ThenBy(plan => plan.Name)
+                    .Select(plan => plan.ToDto())
+                    .ToList();
+            }
+        }
 
         return new ProductDto(
             product.Id,
@@ -54,7 +78,8 @@ public sealed class GetProductByIdQueryHandler(IProductRepository productReposit
                 p.GetCurrentActiveVersion()?.Id
             )).ToList() : null,
             product.TenantId,
-            product.CategoryId
+            product.CategoryId,
+            subscriptionPlans
         );
     }
 }

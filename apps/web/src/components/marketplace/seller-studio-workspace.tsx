@@ -1,6 +1,13 @@
 'use client';
 
-import { createSellerProductAction, setSellerProductPricingAction, setSellerProductPublishedAction, type MarketplaceActionResult } from '@/lib/marketplace/actions';
+import {
+  createSellerProductAction,
+  deactivateSellerSubscriptionTierAction,
+  setSellerProductPricingAction,
+  setSellerProductPublishedAction,
+  upsertSellerSubscriptionTierAction,
+  type MarketplaceActionResult,
+} from '@/lib/marketplace/actions';
 import type { CommerceProductsProduct, CommerceProductsProductType } from '@game-guild/client';
 import { Badge } from '@game-guild/ui/components/badge';
 import { Button } from '@game-guild/ui/components/button';
@@ -9,12 +16,19 @@ import { Input } from '@game-guild/ui/components/input';
 import { useState, useTransition } from 'react';
 import { MarketplaceActionNotice } from './marketplace-action-notice';
 
-const productTypes: CommerceProductsProductType[] = ['Program', 'Course', 'Bundle', 'Workshop', 'Mentorship', 'Ebook', 'ResourcePack', 'Community', 'Certification', 'LearningPathway', 'Service', 'Other'];
+const productTypes: CommerceProductsProductType[] = [
+  'Program', 'Course', 'Bundle', 'Subscription', 'Workshop', 'Mentorship', 'Ebook',
+  'ResourcePack', 'Community', 'Certification', 'LearningPathway', 'Service', 'Other',
+];
+
+const billingIntervals = ['Monthly', 'Quarterly', 'SemiAnnually', 'Annually'] as const;
 
 export function SellerStudioWorkspace({ products, labels }: {
   labels: {
     create: string; defaultPrice: string; draft: string; name: string; pricing: string;
     publish: string; published: string; shortDescription: string; title: string; unpublish: string;
+    saveSubscriptionTier?: string; tierName?: string; tierPrice?: string; trialDays?: string;
+    planFamilyOptional?: string; deactivateTier?: string; activeTier?: string; inactiveTier?: string;
   };
   products: CommerceProductsProduct[];
 }) {
@@ -45,23 +59,92 @@ export function SellerStudioWorkspace({ products, labels }: {
         {products.map((product) => (
           <Card key={product.id}>
             <CardHeader className="flex-row items-start justify-between gap-3">
-              <CardTitle className="text-base">{product.name}</CardTitle>
+              <div className="space-y-1">
+                <CardTitle className="text-base">{product.name}</CardTitle>
+                {product.type ? <Badge variant="outline">{product.type}</Badge> : null}
+              </div>
               <Badge variant={product.isPublished ? 'default' : 'secondary'}>{product.isPublished ? labels.published : labels.draft}</Badge>
             </CardHeader>
             <CardContent className="space-y-4">
-              <form action={(data) => startTransition(async () => setResult(await setSellerProductPricingAction({
-                productId: product.id!,
-                pricingId: product.pricing?.[0]?.id,
-                name: String(data.get('name') ?? 'Default'),
-                basePrice: Number(data.get('basePrice')),
-                currency: String(data.get('currency') ?? 'USD'),
-                isDefault: true,
-              })))} className="grid grid-cols-3 gap-2">
-                <Input name="name" defaultValue={product.pricing?.[0]?.name ?? labels.defaultPrice} />
-                <Input name="basePrice" type="number" min={0} step="0.01" defaultValue={product.pricing?.[0]?.basePrice ?? 0} />
-                <Input name="currency" defaultValue={product.pricing?.[0]?.currency ?? 'USD'} maxLength={12} />
-                <Button className="col-span-3" type="submit" variant="outline" disabled={pending}>{labels.pricing}</Button>
-              </form>
+              {product.type === 'Subscription' ? (
+                <div className="space-y-3">
+                  {(product.subscriptionPlans ?? []).length > 0 ? (
+                    <ul className="space-y-2 text-sm">
+                      {(product.subscriptionPlans ?? []).map((tier) => (
+                        <li key={tier.id} className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-2">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-medium">{tier.name}</span>
+                            <span>{`${tier.price ?? 0} ${tier.currency ?? 'USD'} / ${tier.billingInterval ?? 'Monthly'}`}</span>
+                            <Badge variant={tier.isActive === false ? 'secondary' : 'outline'}>
+                              {tier.isActive === false
+                                ? (labels.inactiveTier ?? 'Inactive')
+                                : (labels.activeTier ?? 'Active')}
+                            </Badge>
+                          </div>
+                          {tier.isActive !== false && tier.id ? (
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant="outline"
+                              disabled={pending}
+                              onClick={() => startTransition(async () => setResult(
+                                await deactivateSellerSubscriptionTierAction(product.id!, tier.id!),
+                              ))}
+                            >
+                              {labels.deactivateTier ?? 'Deactivate tier'}
+                            </Button>
+                          ) : null}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                  <form
+                    action={(data) => startTransition(async () => {
+                      const rawTrial = String(data.get('trialPeriodDays') ?? '').trim();
+                      const rawFamily = String(data.get('planFamily') ?? '').trim();
+                      setResult(await upsertSellerSubscriptionTierAction({
+                        productId: product.id!,
+                        name: String(data.get('name') ?? labels.defaultPrice),
+                        price: Number(data.get('price') ?? 0),
+                        currency: String(data.get('currency') ?? 'USD'),
+                        billingInterval: String(data.get('billingInterval') ?? 'Monthly') as (typeof billingIntervals)[number],
+                        trialPeriodDays: rawTrial ? Number(rawTrial) : undefined,
+                        planFamily: rawFamily || undefined,
+                        isDefault: (product.subscriptionPlans ?? []).length === 0,
+                      }));
+                    })}
+                    className="grid grid-cols-2 gap-2"
+                  >
+                    <Input name="name" placeholder={labels.tierName ?? 'Tier name'} required />
+                    <Input name="price" type="number" min={0} step="0.01" placeholder={labels.tierPrice ?? 'Cycle price'} required />
+                    <Input name="currency" defaultValue="USD" maxLength={3} />
+                    <select name="billingInterval" className="h-9 rounded-md border bg-background px-3 text-sm">
+                      {billingIntervals.map((interval) => (
+                        <option key={interval} value={interval}>{interval}</option>
+                      ))}
+                    </select>
+                    <Input name="trialPeriodDays" type="number" min={0} placeholder={labels.trialDays ?? 'Trial days'} />
+                    <Input name="planFamily" placeholder={labels.planFamilyOptional ?? 'Plan family (optional)'} />
+                    <Button className="col-span-2" type="submit" variant="outline" disabled={pending}>
+                      {labels.saveSubscriptionTier ?? 'Save subscription tier'}
+                    </Button>
+                  </form>
+                </div>
+              ) : (
+                <form action={(data) => startTransition(async () => setResult(await setSellerProductPricingAction({
+                  productId: product.id!,
+                  pricingId: product.pricing?.[0]?.id,
+                  name: String(data.get('name') ?? 'Default'),
+                  basePrice: Number(data.get('basePrice')),
+                  currency: String(data.get('currency') ?? 'USD'),
+                  isDefault: true,
+                })))} className="grid grid-cols-3 gap-2">
+                  <Input name="name" defaultValue={product.pricing?.[0]?.name ?? labels.defaultPrice} />
+                  <Input name="basePrice" type="number" min={0} step="0.01" defaultValue={product.pricing?.[0]?.basePrice ?? 0} />
+                  <Input name="currency" defaultValue={product.pricing?.[0]?.currency ?? 'USD'} maxLength={12} />
+                  <Button className="col-span-3" type="submit" variant="outline" disabled={pending}>{labels.pricing}</Button>
+                </form>
+              )}
               <Button disabled={pending} onClick={() => startTransition(async () => setResult(await setSellerProductPublishedAction(
                 product.id!, !product.isPublished,
               )))}>{product.isPublished ? labels.unpublish : labels.publish}</Button>

@@ -164,6 +164,89 @@ public class EntitlementService(
     }
 
     /// <inheritdoc />
+    public async Task<EntitlementResult> SyncSubscriptionEntitlementAsync(
+        Guid userId,
+        Guid productId,
+        Guid subscriptionId,
+        EntitlementSubscriptionStatus subscriptionStatus,
+        DateTime? currentPeriodStart,
+        DateTime? currentPeriodEnd,
+        decimal pricePaid = 0,
+        string currency = "USD",
+        string? reason = null,
+        CancellationToken cancellationToken = default)
+    {
+        var userProduct = await userProductRepository
+            .GetBySubscriptionIdAsync(subscriptionId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? await userProductRepository
+                .GetByUserAndProductAsync(userId, productId, cancellationToken)
+                .ConfigureAwait(false);
+
+        var isGrantState = subscriptionStatus is EntitlementSubscriptionStatus.Active or EntitlementSubscriptionStatus.Trial;
+
+        if (userProduct is null)
+        {
+            if (!isGrantState)
+            {
+                return EntitlementResult.Failed($"No entitlement found for subscription {subscriptionId} to mark as {subscriptionStatus}.");
+            }
+
+            var product = await productRepository.GetByIdAsync(productId, cancellationToken).ConfigureAwait(false);
+            if (product is null)
+            {
+                return EntitlementResult.Failed($"Product {productId} not found");
+            }
+
+            userProduct = UserProduct.Create(
+                userId,
+                productId,
+                ProductAcquisitionType.Subscription,
+                pricePaid,
+                currency,
+                currentPeriodEnd,
+                product.TenantId);
+            userProduct.SubscriptionId = subscriptionId;
+            userProduct.SubscriptionStatus = subscriptionStatus;
+            userProduct.CurrentPeriodStart = currentPeriodStart;
+            userProduct.CurrentPeriodEnd = currentPeriodEnd;
+            userProduct.RevocationReason = null;
+
+            await userProductRepository.AddAsync(userProduct, cancellationToken).ConfigureAwait(false);
+            await userProductRepository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            return EntitlementResult.Succeeded(userProduct);
+        }
+
+        if (isGrantState)
+        {
+            userProduct.GrantAccess(currentPeriodEnd, pricePaid, currency, ProductAcquisitionType.Subscription);
+            userProduct.SubscriptionId = subscriptionId;
+            userProduct.SubscriptionStatus = subscriptionStatus;
+            userProduct.CurrentPeriodStart = currentPeriodStart;
+            userProduct.CurrentPeriodEnd = currentPeriodEnd;
+            userProduct.RevocationReason = null;
+        }
+        else if (subscriptionStatus == EntitlementSubscriptionStatus.Suspended)
+        {
+            userProduct.SubscriptionId ??= subscriptionId;
+            userProduct.AccessStatus = ProductAccessStatus.Suspended;
+            userProduct.SubscriptionStatus = EntitlementSubscriptionStatus.Suspended;
+            userProduct.RevocationReason = reason;
+            userProduct.Touch();
+        }
+        else
+        {
+            userProduct.SubscriptionId ??= subscriptionId;
+            userProduct.RevokeAccess(reason);
+            userProduct.SubscriptionStatus = subscriptionStatus;
+        }
+
+        await userProductRepository.UpdateAsync(userProduct, cancellationToken).ConfigureAwait(false);
+        await userProductRepository.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        return EntitlementResult.Succeeded(userProduct);
+    }
+
+    /// <inheritdoc />
     public async Task<bool> ValidateSubscriptionAsync(
         Guid userId,
         Guid productId,

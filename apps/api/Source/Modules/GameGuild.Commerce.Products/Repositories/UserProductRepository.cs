@@ -30,6 +30,17 @@ public class UserProductRepository(IApplicationDbContext context)
     }
 
     /// <inheritdoc />
+    public async Task<UserProduct?> GetBySubscriptionIdAsync(
+        Guid subscriptionId,
+        CancellationToken cancellationToken = default)
+    {
+        return await Entities
+            .Include(up => up.Product)
+            .FirstOrDefaultAsync(up => up.SubscriptionId == subscriptionId, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    /// <inheritdoc />
     public async Task<IEnumerable<UserProduct>> GetByUserIdAsync(
         Guid userId,
         ProductAccessStatus? status = null,

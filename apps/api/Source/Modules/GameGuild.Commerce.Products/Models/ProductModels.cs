@@ -23,6 +23,7 @@ namespace GameGuild.Commerce.Products;
 /// <param name="Pricing">Pricing information (optional)</param>
 /// <param name="TenantId">Internal tenant scope; omitted from JSON responses</param>
 /// <param name="CategoryId">Catalog category ID (single category, v1)</param>
+/// <param name="SubscriptionPlans">Subscription plan tiers for Subscription-type products (#1298 J3 Slice 2)</param>
 public sealed record ProductDto(
     Guid Id,
     string Name,
@@ -41,7 +42,8 @@ public sealed record ProductDto(
     DateTime UpdatedAt,
     List<ProductPricingDto>? Pricing = null,
     [property: JsonIgnore] Guid? TenantId = null,
-    Guid? CategoryId = null
+    Guid? CategoryId = null,
+    List<ProductSubscriptionPlanDto>? SubscriptionPlans = null
 )
 {
     public ProductDto(
@@ -109,4 +111,36 @@ public sealed record ProductPricingDto(
     decimal CurrentPrice,
     bool IsSaleActive,
     Guid? CurrentVersionId = null
+);
+
+/// <summary>
+/// Marketplace product subscription tier DTO (#1298 J3 Slice 2).
+/// </summary>
+/// <param name="Id">Product subscription plan tier ID</param>
+/// <param name="ProductId">Associated marketplace product ID</param>
+/// <param name="SubscriptionPlanId">Backing authoritative SubscriptionPlan ID passed to POST /api/v1/subscriptions:checkout</param>
+/// <param name="Name">Tier display name</param>
+/// <param name="Description">Optional tier description</param>
+/// <param name="Price">Cycle price in major currency units</param>
+/// <param name="Currency">ISO 4217 currency code</param>
+/// <param name="BillingInterval">Billing cycle for this tier</param>
+/// <param name="IntervalCount">Number of billing intervals per charge</param>
+/// <param name="TrialPeriodDays">Optional trial period in days (card on file required before trial starts)</param>
+/// <param name="IsActive">Whether this tier is open for new subscriptions</param>
+/// <param name="IsDefault">Whether this tier is highlighted as the default choice for the product</param>
+/// <param name="PlanFamily">Effective plan-family exclusivity key on the backing SubscriptionPlan</param>
+public sealed record ProductSubscriptionPlanDto(
+    Guid Id,
+    Guid ProductId,
+    Guid? SubscriptionPlanId,
+    string Name,
+    string? Description,
+    decimal Price,
+    string Currency,
+    BillingCycle BillingInterval,
+    int IntervalCount,
+    int? TrialPeriodDays,
+    bool IsActive,
+    bool IsDefault,
+    string? PlanFamily = null
 );
