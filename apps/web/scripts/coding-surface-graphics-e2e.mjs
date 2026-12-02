@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
-import { mkdir, mkdtemp, readFile, realpath, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, open, readFile, realpath, writeFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
@@ -9,6 +9,8 @@ import { build } from 'vite';
 import { createCodeBrowserLaunchOptions } from '@game-guild/grading-executor-code/browser-launch-options';
 import { resolveGraphicsToolchain } from './coding-graphics-toolchain-support.mjs';
 import { collectDisposedBrowserGarbage } from '../../../tools/emception/packages/browser/runtime-tests/leak-observer.mjs';
+import { readResidentProcesses } from '../../../tools/emception/packages/browser/runtime-tests/rss-diagnostics.mjs';
+import { startResidentTrace } from '../../../tools/emception/packages/browser/runtime-tests/rss-trace.mjs';
 
 // Isolated public-API runtime proof: no Next/API build, accounts or course writes.
 const repo = fileURLToPath(new URL('../../../', import.meta.url));
@@ -19,12 +21,15 @@ const runtime = resolve(evidence, 'runtime');
 const toolchain = await resolveGraphicsToolchain(resolve(repo, 'apps/web/public/emception'));
 const assets = toolchain.directory;
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+const diagnostics = process.env.EMCEPTION_GRAPHICS_DIAGNOSTICS === '1';
 const sources = ['graphics-session.ts', 'graphics-session-types.ts', 'runtime-session.ts', 'runtime-types.ts', 'runtime-capabilities.ts', 'testing/graphics-browser.ts'];
 const report = {
   candidateOnly: true, cases: ['CS-REF-10-graphics-port', 'CS-REF-12-graphics-port'], passed: false,
   productionUi: false, officialGrading: false, observations: [], errors: [], channelChecks: [],
   toolchainSelection: toolchain.selection,
   memoryObserver: 'browser-cache-pressure-and-page-gc',
+  diagnosticsEnabled: diagnostics,
+  diagnosticSnapshots: [], workerEvents: [],
   sourceHashes: Object.fromEntries(await Promise.all(sources.map(async path => [path, hash(await readFile(resolve(repo, 'packages/features/coding-surface/src', path)))]))),
   sdkSourceHashes: Object.fromEntries(await Promise.all(['canvas-runtime.ts', 'canvas-wasi.ts'].map(async path => [path, hash(await readFile(resolve(repo, 'tools/emception/packages/browser/src', path)))]))),
   sdkBuiltHashes: Object.fromEntries(await Promise.all(['canvas-runtime.js', 'canvas-wasi.js'].map(async path => [path, hash(await readFile(resolve(repo, 'tools/emception/packages/browser/dist', path)))]))),
@@ -70,6 +75,8 @@ let page;
 let resourceCheck;
 let resourceFailure;
 let resourceGuard;
+let diagnosticTrace;
+let diagnosticConnection;
 async function headroom() {
   const memory = await readFile('/proc/meminfo', 'utf8');
   const total = Number(/MemTotal:\s+(\d+)/.exec(memory)?.[1]) * 1024;
@@ -96,6 +103,19 @@ async function browserRss(connection) {
   assert.ok(rss > 0, 'browser RSS could not be measured');
   return { rss, processes: measurements };
 }
+async function diagnose(label, connection, browserConnection) {
+  if (!diagnostics) return;
+  const heap = await connection.send('Runtime.getHeapUsage');
+  const { processInfo } = await browserConnection.send('SystemInfo.getProcessInfo');
+  const processes = await readResidentProcesses(processInfo);
+  report.diagnosticSnapshots.push({ label, at: Date.now(), heap, processes: processes.map(process => ({
+    ...process, mappingTotals: process.mappings.reduce((sum, mapping) => ({ rss: sum.rss + mapping.rssBytes,
+      anonymous: sum.anonymous + mapping.anonymousBytes, swap: sum.swap + mapping.swapBytes }), { rss: 0, anonymous: 0, swap: 0 }),
+    mappingGroups: Object.entries(Object.groupBy(process.mappings, mapping => `${mapping.permissions}:${mapping.path ? 'named' : 'anonymous'}`))
+      .map(([kind, mappings]) => ({ kind, count: mappings.length, rss: mappings.reduce((sum, mapping) => sum + mapping.rssBytes, 0) })),
+    mappings: process.mappings.filter(mapping => mapping.rssBytes >= 8 * 1024 ** 2),
+  })) });
+}
 async function pixelSnapshot() {
   return page.evaluate(async () => {
     const { inspectGraphicsPixels } = await import('/runtime/graphics.js');
@@ -120,6 +140,7 @@ try {
   assert.ok(address && typeof address !== 'string');
   const origin = `http://127.0.0.1:${address.port}`;
   browser = await chromium.launch(createCodeBrowserLaunchOptions(process.env.GAMEGUILD_CODE_WORKER_BROWSER_CHANNEL));
+  report.browserVersion = browser.version();
   resourceGuard = setInterval(() => {
     if (!resourceCheck) resourceCheck = headroom().catch(async error => {
       resourceFailure = error.message;
@@ -128,13 +149,25 @@ try {
     }).finally(() => { resourceCheck = undefined; });
   }, 1000);
   const browserConnection = await browser.newBrowserCDPSession();
+  diagnosticConnection = browserConnection;
+  if (process.env.EMCEPTION_GRAPHICS_TRACE === '1') {
+    diagnosticTrace = await startResidentTrace(browserConnection);
+    report.traceCategories = diagnosticTrace.categories;
+  }
   context = await browser.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block', acceptDownloads: false });
   await context.route('**/*', route => new URL(route.request().url()).origin === origin ? route.continue() : route.abort('blockedbyclient'));
   await context.routeWebSocket('**/*', socket => socket.close());
   page = await context.newPage();
+  page.on('worker', worker => {
+    const url = worker.url();
+    report.workerEvents.push({ event: 'created', url, at: Date.now() });
+    worker.on('close', () => report.workerEvents.push({ event: 'closed', url, at: Date.now() }));
+  });
   page.on('pageerror', error => report.errors.push(error.message));
   const connection = await context.newCDPSession(page);
   await page.goto(origin, { waitUntil: 'domcontentloaded' });
+  await diagnose('before-first-run', connection, browserConnection);
+  await persist();
   const memory = [];
   for (let cycle = 0; cycle < 5; cycle++) {
     await headroom();
@@ -175,6 +208,7 @@ try {
     }
     const live = await page.evaluate(() => globalThis.graphicsProbe.session.getState());
     assert.equal(live.status, 'running');
+    await diagnose(`cycle-${cycle}-running`, connection, browserConnection);
     // Keep this independent failure visible while still measuring teardown.
     report.channelChecks.push({ cycle, passed: live.output.stdout.includes('space received') && !live.output.stderr.includes('space received'), output: live.output });
     const stopping = Date.now();
@@ -199,11 +233,13 @@ try {
     const observation = { cycle, elapsedMs: Date.now() - started, cleanupMs: Date.now() - stopping, before, moved, afterInput, live, rss, counters, forcedBrowserGc: true, forcedBrowserCachePressure: true,
       rawPageGcSample, memoryDiagnostics: [{ afterStopMs: Date.now() - stopping, ...sample }] };
     report.observations.push(observation);
+    await diagnose(`cycle-${cycle}-original-sample`, connection, browserConnection);
     // Independent diagnostics preserve the original 200-ms RSS oracle above.
     for (const afterStopMs of [750, 1500, 3000]) {
       await page.waitForTimeout(Math.max(0, afterStopMs - (Date.now() - stopping)));
       observation.memoryDiagnostics.push({ afterStopMs: Date.now() - stopping, ...await browserRss(browserConnection) });
     }
+    await diagnose(`cycle-${cycle}-late`, connection, browserConnection);
     await persist();
   }
   const rawPageGcMemory = report.observations.map(item => item.rawPageGcSample.rss);
@@ -228,6 +264,28 @@ try {
 } finally {
   clearInterval(resourceGuard);
   await resourceCheck;
+  if (diagnosticTrace) {
+    try {
+      const { stream } = await diagnosticTrace.stop();
+      const traceFile = resolve(evidence, 'native-trace.json');
+      const file = await open(traceFile, 'wx');
+      try {
+        for (;;) {
+          const chunk = await diagnosticConnection.send('IO.read', { handle: stream });
+          await file.writeFile(chunk.base64Encoded ? Buffer.from(chunk.data, 'base64') : chunk.data);
+          if (chunk.eof) break;
+        }
+      } finally {
+        await file.close();
+        await diagnosticConnection.send('IO.close', { handle: stream });
+      }
+      report.nativeTrace = 'native-trace.json';
+    } catch (error) {
+      report.traceFailure = error.stack ?? String(error);
+      report.passed = false;
+      process.exitCode = 1;
+    }
+  }
   await context?.close();
   await browser?.close();
   server.closeAllConnections();
