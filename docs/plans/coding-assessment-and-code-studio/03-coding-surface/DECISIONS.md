@@ -2191,6 +2191,33 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   All build diagnostics remain visible; no memory/compiler rerun is needed
   for this data-import repair.
 
+## `CS-ADR-073`. Preserve native generated-module imports and per-run ownership
+
+- Date: 2026-12-02. Status: D3-B2 qualified.
+- Evidence: the public SDK's valid JavaScript tools fail on page and Worker
+  after Turbopack replaces their runtime URL import with a failing module
+  context. Vite executes them but their dependency/shim URLs remain live.
+  Typed contracts and independent real-browser failures precede repair.
+- Decision: use the existing glue loader's native import declarations in
+  `node-tool.ts`. Release only that invocation's URL graph and VFS/module
+  references after awaited evaluation, on success and error. Keep globals,
+  exits and separate output behavior. No SDK API, evaluator or dependency is
+  added; Emception stays an independent tool without grading/host imports.
+- Graph repair: directly consume already-static worker-client and pure preset
+  helpers instead of claiming ineffective inner lazy boundaries. Coding's
+  external runtime stays dynamically acquired. Preserve the conditional
+  terminal boot boundary needed by the Node-loadable facade; its standalone
+  IDE composition advisory stays visible, with compatibility evidence.
+- Qualification: 28 actual Vite/Turbopack cases, nine actual independent IDE
+  cases, six public builds/typechecks, public type tests, all SDK package
+  regressions, 448 coding and 27 retained-UI tests pass. Changed files lint
+  clean without suppressions. Preserve the initial RED reports and unchanged
+  frozen artifacts. No lower production RAM or whole-host acceptance claim.
+- Next: D3-C still owns 25 SDK lint errors/9 warnings. Preserve the qualified
+  memory observer and original UX05/part-04 gates. See the
+  [module contract](../emception-independence/MODULE-LOADING-CONTRACT.md)
+  for exact scope/evidence.
+
 ## Modelo para novas decisoes
 
 ```text

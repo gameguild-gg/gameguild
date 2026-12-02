@@ -34,9 +34,11 @@ isolation, actual coding graphics, retained-allocation negative controls and
 complete public-package regressions. Each runtime proof retains five cycles
 and the original resource limits. The retained SDL still fails its listener
 check. EMC02-D3-A/B1 now qualify the public entry inventory and coding's use of
-existing pure core preset exports. Next is D3-B2's generated-module bundler
-qualification, followed by D3-C's strict SDK lint repairs, per
-[ENTRY-POINT-CONTRACT.md](./emception-independence/ENTRY-POINT-CONTRACT.md).
+existing pure core preset exports. D3-B2 now qualifies native generated-module
+imports and owned cleanup in Vite/Turbopack, with real standalone IDE and full
+SDK/affected-consumer compatibility. Next is D3-C's strict SDK lint repairs,
+per [ENTRY-POINT-CONTRACT.md](./emception-independence/ENTRY-POINT-CONTRACT.md)
+and [MODULE-LOADING-CONTRACT.md](./emception-independence/MODULE-LOADING-CONTRACT.md).
 Preserve earlier early-oracle failures and transient RAM cost.
 No production memory repair, resource waiver or completed EMC03 is inferred.
 No full IDE, deployed graphics, universal memory
