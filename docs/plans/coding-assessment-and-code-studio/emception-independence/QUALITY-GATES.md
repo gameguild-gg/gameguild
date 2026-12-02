@@ -419,6 +419,39 @@ events are actually exercised, then preserves physically touched reachable
 512 MiB and a live worker. It cannot certify the graphics memory cause or
 replace original RSS with page-heap/backing-storage accounting.
 
+### D2-C Owner Isolation
+
+Compile the typed existing public canvas contract before implementing the
+probe. Its unit oracle keeps all five cycles and the first-cycle RSS bound.
+The small synthetic memory query uses the installed CDP contract, reads only
+lengths/sharing and releases its object group even on failure. The real
+retained-memory control detects the exact live 256-MiB WASM allocation and
+the intact reachable buffer, reclaims both after their roots are dropped and
+preserves the separate live worker. Actual canvas ownership uses weak
+references at the public dependency-injection boundary, not a full-heap scan.
+Observer controls preserve factory arguments/context/result/errors and URL
+ownership; they do not reimplement the runtime or mutate global constructors.
+
+```bash
+pnpm --dir tools/emception exec tsc --ignoreConfig --strict --noEmit --skipLibCheck --types node --target es2022 --module nodenext --moduleResolution nodenext packages/browser/runtime-tests/resource-isolation-contract.ts
+pnpm --dir tools/emception exec tsc --ignoreConfig --strict --checkJs --allowJs --allowImportingTsExtensions --noEmit --skipLibCheck --types node --target es2022 --module nodenext --moduleResolution nodenext packages/browser/runtime-tests/resource-isolation-contract.ts packages/browser/runtime-tests/resource-isolation-entry.ts packages/browser/runtime-tests/resource-memory-observer.ts packages/browser/runtime-tests/resource-isolation-oracle.mjs
+node --test --test-concurrency=1 tools/emception/packages/browser/runtime-tests/resource-isolation.test.mjs tools/emception/packages/browser/runtime-tests/resource-memory-observer.test.mjs tools/emception/packages/browser/runtime-tests/rss-diagnostics.test.mjs tools/emception/packages/browser/runtime-tests/rss-trace.test.mjs
+pnpm exec eslint --no-inline-config --max-warnings=0 tools/emception/packages/browser/runtime-tests/resource-isolation-contract.ts tools/emception/packages/browser/runtime-tests/resource-isolation-entry.ts tools/emception/packages/browser/runtime-tests/resource-isolation-oracle.mjs tools/emception/packages/browser/runtime-tests/resource-isolation.test.mjs tools/emception/packages/browser/runtime-tests/resource-isolation-browser.test.mjs tools/emception/packages/browser/runtime-tests/resource-memory-observer.ts tools/emception/packages/browser/runtime-tests/resource-memory-observer.test.mjs tools/emception/packages/browser/runtime-tests/rss-diagnostics-browser.test.mjs
+pnpm --filter @gameguild/emception-browser test:resources:browser
+EMCEPTION_RESOURCE_CANDIDATE_DIR=/absolute/path/to/verified/candidate/cdn pnpm --filter @gameguild/emception-browser test:resources:isolation
+```
+
+Run compilers/browsers serially with at least two CPUs left free and the OS
+headroom guard intact. The isolation fixture imports built public packages,
+never product modules or SDK internals. Compiler-only cycles never open a
+canvas; canvas-only cycles never boot a compiler or request a toolchain bundle.
+Verify transferred artifact hashes, moving pixels, keyboard/output separation,
+zero workers, stable listeners and the original RSS/cleanup bounds. Persist
+both failures; an absent first artifact is a second failure, not a skip.
+Main-realm WASM observations follow the original resource sample; neither those
+observations nor late RSS replace it. Do not promote product graphics acceptance
+from this diagnostic control or change compiler/tiering flags to make it pass.
+
 ## G-EMC-CONSUMERS
 
 EMC01-B also supplies the typed actual-consumer inventory. Run it against the

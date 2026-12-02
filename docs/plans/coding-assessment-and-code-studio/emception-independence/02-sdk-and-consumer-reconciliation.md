@@ -11,7 +11,10 @@ The earlier RSS failures are not explained by that pass. EMC02-D1 now qualifies
 the TAR writer/public-VFS source repair and bounded fixture/consumer regressions;
 the retained catalog remains incomplete until regeneration from real sources.
 EMC02-D2-A's diagnostic controls pass, while D2-B's traced pass does not waive
-its nontraced RSS failure. Continue D2-C cause isolation, remaining D work and CODE-EMC-03; do not
+its nontraced RSS failure. D2-C1 records a complete compiler-only RSS failure
+and a current canvas-only five-cycle pass; the current compiler replay stops
+at the OS guard after two cycles. Continue D2-C2 native owner isolation,
+remaining D work and CODE-EMC-03; do not
 repeat C2/C3 or infer host/whole-IDE acceptance. CODE-EMC-02 is not passed.
 Gate: `CODE-EMC-02`. Requires `CODE-EMC-01`, now qualified with actual backend
 invocation, removal/migration checks and all 12 unchanged native controls.

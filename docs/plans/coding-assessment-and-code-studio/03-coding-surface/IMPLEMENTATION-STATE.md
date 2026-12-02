@@ -71,10 +71,13 @@ retain historical evidence and do not authorize restarting earlier work.
   test, artifact replacement or new passing capability is claimed. Preserve
   all 26 original finding IDs/states and original evidence; the old register path only
   redirects. Actual SDK work resumes at the next action after this review.
-- Next exact action: EMC02-D2-C, isolate compiler-only disposal from canvas
-  retention before any production repair. D2-A's diagnostic controls pass and
-  D2-B preserves both a five-cycle RSS failure and the traced observation;
-  neither qualifies reproducible RSS stability. D1 qualifies the TAR source/public-consumer repair, not a
+- Next exact action: EMC02-D2-C2, separate compiler boot/frontend/linker native
+  lifetimes through the existing public SDK before choosing a production repair.
+  D2-C1 records a complete compiler-only RSS failure and a current five-cycle
+  canvas-only pass; its current compiler replay stops at the OS guard after
+  two cycles. No full resource gate passes. Preserve both diagnostic failures,
+  the earlier nontraced graphics failure and the traced observation; none
+  qualifies reproducible RSS stability. D1 qualifies the TAR source/public-consumer repair, not a
   regenerated retained distribution. Preserve its original catalog failure.
   After D2, reconcile the
   remaining public export/bundler/lint and earlier ABI/filesystem accommodations
@@ -82,6 +85,77 @@ retain historical evidence and do not authorize restarting earlier work.
   its minimum repair. Keep C1's bounded source/candidate proof, all failed
   reports and the unchanged default; no universal memory or release acceptance.
   Complete D and CODE-EMC-03 before original A3/UX05; no part-05 gate is inserted.
+
+### EMC02-D2-C1 bounded owner isolation - 2026-12-01
+
+- Entry: clean `46e2a04fda`, with the three requested D2 commits present.
+  CS-ADR-066 and RESOURCE-OBSERVATION-CONTRACT specify compiler-only versus
+  canvas-only observations before implementation. The private fixture imports
+  built public Emception packages; no product module, private SDK import,
+  runtime copy, global WebAssembly patch or production source change.
+- Strict contracts compile first. Initial independent controls fail because
+  the new oracle/observer are absent; after implementation all 49 focused
+  controls pass: 22 resource/query, six weak-factory and 21 previous parser/
+  trace controls. Strict implementation/type checking and changed-file lint
+  exit 0 without suppression. The original consumer's SDL calibration source
+  is byte-identical by TypeScript AST comparison, without importing it.
+- First isolation evidence: `tools/emception/packages/browser/test-results/resource-isolation/browser-dhWwp1/`.
+  `compiler.json` completes five cycles without creating a canvas. Only RSS
+  fails: 644.73/2804.92/1305.66/1664.96/3830.41 MiB; listeners stay at 15,
+  workers reach zero and cleanup takes 9-55 ms. No main-realm WASM memories
+  are observed after disposal. In some cycles RSS drops substantially later
+  while renderer CPU increases. This proves compiler-only preparation can
+  reproduce the problem, not its precise native cause or a safe SDK repair.
+- That batch's canvas starts, renders and responds to Space, then stops
+  responding during a full-heap WASM query; its renderer disappears. The
+  test also transferred millions of per-number automation arguments. Only
+  its owned browser is terminated to complete cleanup. Keep the failed
+  report; do not attribute this diagnostic failure to SDK canvas disposal.
+  Replace the heavy transport with exact base64 bytes and the live full-heap
+  scan with weak references at the public CanvasRuntimeDependencies boundary.
+  Six independent controls protect factory context/result/arguments/errors
+  and URL ownership. No production SDK or IDE behavior is replaced.
+- Current evidence: `tools/emception/packages/browser/test-results/resource-isolation/browser-7oDWYP/`.
+  `canvas.json` passes all five cycles in one fresh document on Chromium
+  156.0.8078.4, using the exact producer artifact and no compiler/asset fetch.
+  RSS: 421.81/424.52/424.69/425.77/426.36 MiB. Moving marker, exact background,
+  Space/stdout separation, 15 listeners, zero workers and 2-7 ms cleanup pass.
+  One 262,144-byte program memory remains weakly observable after each stop,
+  without accumulating across five cycles. This is bounded observation, not
+  proof that every graphics root/allocation is immediately reclaimed.
+- The same batch's `compiler.json` records two completed cycles, then the
+  unchanged OS-headroom guard closes the browser during the third build at
+  4539.58 MiB available. Its exit remains 1, not a skip or a completed five-cycle
+  pass. The canvas still runs independently using the already-verified exact
+  artifact. Do not retry the heavy control for a favorable memory baseline.
+- Artifact identity in both producer/consumer: WASM 5,201,213 bytes,
+  SHA-256 `da04d2b8df2f98292602d1defc2715db9f51dd288b0a3c41a5ffaac0a2148f05`;
+  glue 217,596 bytes,
+  SHA-256 `a75cb4a96d148bb103b70f47ea421134c2866c2a648263654e28c8d0ca975185`.
+  Current fixture/SDK/artifact hashes are checked; historical report hashes
+  retain their original snapshots. Frozen manifests, locks, candidate and
+  original product graphics harness/assertions remain unchanged.
+- Current small real diagnostic control: `tools/emception/packages/browser/test-results/rss-diagnostics/browser-uyYNhX/report.json`.
+  Four observations preserve reachable 512 MiB and the worker heartbeat,
+  detect the exact 256-MiB WASM object, release its query roots and reclaim
+  the dropped allocations. This Chrome 158 control is separate from the
+  actual Chromium 156 canvas weak observer; do not conflate their scope.
+- Closing checks: all six public-package typechecks and complete SDK
+  `test:packages` regressions exit 0, with the existing opt-in smoke skip and
+  npm/framework advisories visible. The read-only audit passes 73 documents,
+  344 local links, 12 anchors, eight atomic tables/23 rows and all 28 finding
+  dispositions; it checks current source/build/artifact hashes and historical
+  report snapshots separately. `git diff --check` exits 0. No
+  fresh product graphics replay, API/Next build, whole-IDE browser replay,
+  official grading acceptance, release or canonical capability promotion.
+  Execution is serial on CPUs 0-3; all 16 recorded browser processes from
+  the isolation attempts are confirmed gone. No unrelated process is killed.
+- D2-C1 provides bounded cause isolation, not full qualification or a memory
+  repair. Next C2 must isolate compiler boot/frontend/linker native residency
+  and establish a safe owning correction, or retain an explicit nonpassing
+  resource guarantee with evidence. No extra wait, changed first baseline,
+  browser/V8 flag, higher RSS allowance or fabricated disposal promise.
+  Complete D and EMC03 before resuming original UX05-A3 and parts 03/04.
 
 ### EMC02-D2 bounded diagnostic qualification - 2026-12-01
 

@@ -2009,6 +2009,33 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   and the native lifetime before choosing a repair. No copied runtime or
   relaxed resource gate. The full EMC02/03 and original A3 gates stay required.
 
+## `CS-ADR-066`. Isolate compiler residency from canvas ownership through public APIs
+
+- Date: 2026-12-01. Status: bounded diagnostic evidence recorded; no SDK/IDE
+  production repair or reproducible resource acceptance is claimed.
+- Decision: compile with `canvas.build` without a canvas, then run the exact
+  retained artifact in a fresh browser with `startCanvasArtifact`, without a
+  compiler. Keep five cycles, first RSS baseline, 128 MiB growth, five-second
+  cleanup, exact pixels/input/channels, workers/listeners and all failed reports.
+- Independent observation: 22 resource/query and six weak-factory controls
+  pass, along with the previous 21 controls. The weak observer uses only the
+  public CanvasRuntimeDependencies boundary, records no strong program root
+  and preserves the original factory and URL ownership. It is not a new SDK
+  API, runtime fork, compiler mode or product-specific Emception extension.
+- Preserve the first diagnostic failure: per-number artifact transfer followed
+  by a live full-heap WASM query leaves the canvas renderer unresponsive.
+  Correct only test transport/observation, keeping original bytes and gates.
+  Do not deploy a workaround or attribute that failed observation to the SDK.
+- Evidence: `resource-isolation/browser-dhWwp1/compiler.json` completes five
+  compiler-only cycles and fails RSS without a canvas. The current
+  `browser-7oDWYP/canvas.json` passes five canvas-only cycles, but its compiler
+  replay stops at the OS guard after two cycles. One small post-stop WASM
+  memory remains observable without growth; no zero-retention claim follows.
+- Consequence: the compiler path is sufficient to reproduce the large RSS
+  variation. Neither the exact native allocation owner nor a generic safe
+  repair is established. Continue C2 with public boot/frontend/linker controls
+  before touching production; do not relax or declare the original gate passed.
+
 ## Modelo para novas decisoes
 
 ```text
