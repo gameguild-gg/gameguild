@@ -452,6 +452,33 @@ Main-realm WASM observations follow the original resource sample; neither those
 observations nor late RSS replace it. Do not promote product graphics acceptance
 from this diagnostic control or change compiler/tiering flags to make it pass.
 
+### D2-C2 Compiler Stages
+
+Compile the new public factory/preset/probe contract first, observe its initial
+RED test, then qualify exact object transfer, exclusive tool requests, failure
+propagation and owned disposal with independent controls. The actual browser
+uses boot, frontend and linker separately, each with five cycles and the
+unchanged resource oracle. No version-query substitute, canvas, source flag
+change, higher baseline or retry for a passing RSS sample.
+
+```bash
+pnpm --dir tools/emception exec tsc --ignoreConfig --strict --noEmit --skipLibCheck --types node --target es2022 --module nodenext --moduleResolution nodenext packages/browser/runtime-tests/compiler-owner-contract.ts
+pnpm --dir tools/emception exec tsc --ignoreConfig --strict --checkJs --allowJs --allowImportingTsExtensions --noEmit --skipLibCheck --types node --target es2022 --module nodenext --moduleResolution nodenext packages/browser/runtime-tests/compiler-owner-contract.ts packages/browser/runtime-tests/compiler-owner-probe.ts packages/browser/runtime-tests/compiler-owner-entry.ts packages/browser/runtime-tests/compiler-owner-oracle.mjs
+node --test --test-isolation=none --test-concurrency=1 tools/emception/packages/browser/runtime-tests/compiler-owner.test.mjs tools/emception/packages/browser/runtime-tests/resource-isolation.test.mjs tools/emception/packages/browser/runtime-tests/resource-memory-observer.test.mjs tools/emception/packages/browser/runtime-tests/rss-diagnostics.test.mjs tools/emception/packages/browser/runtime-tests/rss-trace.test.mjs
+pnpm exec eslint --no-inline-config --max-warnings=0 tools/emception/packages/browser/runtime-tests/compiler-owner-contract.ts tools/emception/packages/browser/runtime-tests/compiler-owner-probe.ts tools/emception/packages/browser/runtime-tests/compiler-owner-entry.ts tools/emception/packages/browser/runtime-tests/compiler-owner-oracle.mjs tools/emception/packages/browser/runtime-tests/compiler-owner.test.mjs tools/emception/packages/browser/runtime-tests/compiler-owner-browser.test.mjs
+EMCEPTION_RESOURCE_CANDIDATE_DIR=/absolute/path/to/verified/candidate/cdn pnpm --filter @gameguild/emception-browser test:resources:compiler
+pnpm --dir tools/emception typecheck:packages
+pnpm --dir tools/emception test:packages
+```
+
+Current evidence `compiler-owner/browser-eBuL1N` completes all 15 observations:
+boot and linker pass; frontend fails the original RSS bound. Verify the exact
+object and original C1 executable hash, current fixture/SDK hashes and unchanged
+frozen/default artifacts independently. Keep the diagnostic failure, not an
+artificial green full-resource qualification. The missing pnpm cache database
+permission in a restricted process is an environment failure; a successful
+authorized replay must retain the same checks rather than skip them.
+
 ## G-EMC-CONSUMERS
 
 EMC01-B also supplies the typed actual-consumer inventory. Run it against the

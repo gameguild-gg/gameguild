@@ -1,8 +1,9 @@
 # Renderer resource observation
 
 Status: D2-A diagnostic controls qualified; D2-B actual evidence recorded.
-D2-C1 bounded compiler/canvas isolation recorded. D2-C2 native compiler owner
-isolation and reproducible resource acceptance remain open; no SDK repair.
+D2-C1 bounded compiler/canvas isolation recorded. D2-C2 isolates frontend
+reproduction from passing boot/linker controls. D2-C3 native owner diagnosis
+and reproducible resource acceptance remain open; no SDK repair.
 
 ## Invariants and Boundaries
 
@@ -75,6 +76,34 @@ Keep that failure; do not assign it to SDK disposal. Encode only artifact bytes
 as base64 strings for transport and replace the full-heap canvas query with the
 public weak observer. These are diagnostic harness repairs, not relaxed gates
 or a browser/SDK workaround deployed to consumers.
+
+### D2-C2 Compiler Stages
+
+Split the sufficient compiler-only reproducer into three bounded controls,
+using built public packages and the unchanged public SDL C++ preset. Each
+control owns a fresh browser, one document and five create/dispose cycles.
+The independent first-cycle RSS, listener/worker and cleanup oracle remains
+unchanged. This is diagnosis, not another full product acceptance gate.
+
+| Slice | Specification | Contract / schema | Independent test oracle | Minimum implementation boundary | Terminal quality gate |
+| --- | --- | --- | --- | --- | --- |
+| C2-A | separate boot, actual frontend compilation and actual linking | typed public factory/preset/probe, exact object transfer and output identity | boot runs no tool; frontend uses exact preset/source but no linker; linker consumes the exact object without running clang; failures and owned disposal preserved | test-only browser fixture; no SDK/runtime implementation | strict contract first, RED/GREEN controls, strict implementation types and lint |
+| C2-B | observe the three native lifetimes independently | recorded source/build/manifest/object hashes, live and original post-disposal process samples | five cycles per owner; no canvas, zero orphan workers, same bounds and OS reserve; preserve every incomplete/failing report | opt-in independent browser harness, serial on four CPUs | actual browser reports, existing diagnostics and package regressions, unchanged original consumer oracle |
+
+The frontend exports one object as base64 with verified length/hash. The linker
+uses those exact bytes and the existing public linker arguments; its executable
+hash must agree with the prior compiler-only SDL artifact. Record intermediate
+live residency before disposal and late samples after the original observation;
+neither replaces the first baseline or removes a peak. Assert that boot does
+not request clang/lld bundles, frontend does not request lld, and linker does
+not request clang. Keep the context and cache behavior within each owner.
+Do not use version-only queries as proof of actual compilation/linking.
+
+No production repair is authorized by correlation alone. If stage isolation
+cannot establish a safe owning correction, leave RSS explicitly nonpassing
+with its bounded evidence rather than invent a disposal promise or retry for
+a favorable first sample. Any demonstrated repair gets its own negative
+control and affected SDK/IDE/consumer regressions before qualification.
 
 ## Initial Evidence
 
