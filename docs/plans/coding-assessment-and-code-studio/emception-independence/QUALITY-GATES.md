@@ -582,6 +582,40 @@ CDN is changed by this repair. It is not a reduction of transient compiler RAM
 or a new production delay. Current runtime proof results belong in the state
 and findings ledgers, not in canonical capability statuses.
 
+## EMC02-D3 Public Entries And Integration Quality
+
+Follow [ENTRY-POINT-CONTRACT.md](./ENTRY-POINT-CONTRACT.md) before an owning
+repair. D3-A inventories actual public entries and unsuppressed source lint.
+The initial lint command exits 1 (25 errors/9 warnings across 105 source files);
+that is an inventory finding, never a passing strict-lint gate. Keep its raw
+JSON in the evidence directory. D3-C must eventually make the same source
+selection pass, without suppressions or a hidden baseline.
+
+```bash
+pnpm exec eslint --no-inline-config --max-warnings=0 --format json --output-file /tmp/emception-d3-sdk-lint.json tools/emception/packages/core/src tools/emception/packages/browser/src tools/emception/packages/xterm/src tools/emception/packages/react/src tools/emception/packages/webcomponent/src tools/emception/packages/ide/src
+```
+
+D3-B1's two real Vite graph tests must first fail on the old consumer imports.
+The first inspects every parsed module, not merely the final tree-shaken
+output; the second verifies that actual authoring reaches browser runtime only
+dynamically. Reports preserve every bundler diagnostic. Its green result does
+not waive the separate remaining SDK warnings or prove Next host behavior.
+
+```bash
+node --test --test-isolation=none --test-concurrency=1 apps/web/scripts/coding-surface-bundling.test.mjs
+pnpm --filter @game-guild/coding-surface typecheck
+pnpm --filter @game-guild/coding-surface test --maxWorkers=1
+pnpm exec eslint --no-inline-config --max-warnings=0 packages/features/coding-surface/src/workspace.ts packages/features/coding-surface/src/workspace.test.ts packages/features/coding-surface/src/coding-surface.test.tsx
+pnpm --dir apps/web exec eslint --no-inline-config --max-warnings=0 scripts/coding-surface-bundling.test.mjs
+```
+
+Run root and web lint contexts in separate invocations; mixing them currently
+triggers the parser's ambiguous `tsconfigRootDir` inference. Do not change
+configuration or disable a rule to make this small data-consumer repair pass.
+D3-B1 qualifies two graph tests, all 448 surface tests and those type/lint
+commands. D3-B2/C need their own runtime and negative contracts before repair;
+these commands do not substitute for those missing controls.
+
 ## G-EMC-CONSUMERS
 
 EMC01-B also supplies the typed actual-consumer inventory. Run it against the

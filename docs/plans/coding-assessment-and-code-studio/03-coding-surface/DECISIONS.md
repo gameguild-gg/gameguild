@@ -2170,6 +2170,27 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   preserves CS-ADR-070's attribution correction for its different older trace.
   Full hypotheses, falsifiers and reports: `MEMORY-INVESTIGATION.md`.
 
+## `CS-ADR-072`. Use the existing core entry for workspace data
+
+- Date: 2026-12-02. Status: D3-A/B1 qualified.
+- Context: coding imported preset values from the public IDE main entry,
+  which statically re-exports IDE and browser components. The core already
+  publishes the same values and types through dedicated public subpaths.
+- Decision: select `emception/workspace-presets` and
+  `emception/workspace-config` in coding's workspace owner. Preserve IDE and
+  browser exports; no new SDK API, copied preset or private path is needed.
+- Evidence: actual Vite graph controls first fail on 13 IDE/25 browser modules.
+  After the import change, workspace traversal falls from 123 to 12 modules,
+  with zero UI/runtime modules; authoring's browser imports remain dynamic.
+  The emitted bytes stay unchanged, so no payload reduction is claimed.
+  Ten preset/clone controls, all 448 surface tests, typecheck and changed-file
+  strict lint pass. The obsolete IDE mock is removed from the surface test.
+- Limits: two SDK-internal ineffective imports, Turbopack's generated-module
+  loading and 25 SDK lint errors/9 warnings remain D3-B2/C work. The bounded
+  graph repair does not qualify CODE-EMC-02 or replace actual host acceptance.
+  All build diagnostics remain visible; no memory/compiler rerun is needed
+  for this data-import repair.
+
 ## Modelo para novas decisoes
 
 ```text

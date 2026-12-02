@@ -85,15 +85,63 @@ retain historical evidence and do not authorize restarting earlier work.
   each. The retained default still fails its listener check, as required.
   Six public-package typechecks, full serial package regressions and 32
   consumer controls pass. No production SDK/IDE or native artifacts change.
-- Next action: EMC02-D3-A, inventory the current public entry/export
-  graph, supported bundler behavior and exact SDK lint findings, then specify
-  owner-scoped controls before any production repair. Do not repeat the memory
+- EMC02-D3-A and D3-B1 are qualified: the six public entry/dependency graphs
+  and unsuppressed SDK lint inventory are recorded in
+  [ENTRY-POINT-CONTRACT.md](../emception-independence/ENTRY-POINT-CONTRACT.md).
+  Coding's workspace presets now consume the existing core public subpaths.
+  Two actual Vite graph controls, ten preset/clone controls, all 448 surface
+  tests, its strict typecheck and changed-file strict lint pass. No SDK entry,
+  IDE implementation, runtime policy or native artifact changes are needed.
+- Next action: EMC02-D3-B2, specify and prove generated-module loading in
+  supported Vite/Turbopack compositions. Preserve native blob-module execution,
+  failure and cleanup; do not suppress unresolved-import diagnostics. Two
+  internal ineffective dynamic imports remain in the current Vite proof.
+  D3-C owns the exact remaining 25 errors/9 warnings in eight of 105 SDK source
+  files; do not claim whole-SDK lint acceptance. Do not repeat the memory
   investigation without new contradictory evidence. Retain the bounded
   observation regression and real transient RAM cost; no universal memory or
   release acceptance is inferred. D1's archive repair still does not certify
   retained truncated archives; C1's candidate does not replace the default.
   Earlier ABI/filesystem accommodations remain owned reconciliation tasks.
   Complete D and CODE-EMC-03 before original A3/UX05; no part-05 gate is inserted.
+
+### EMC02-D3 public entry inventory and preset consumer repair - 2026-12-02
+
+- Contract first: D3-A/B1/B2/C specifications, directory/import boundaries,
+  prohibited shortcuts and terminal gates are in `ENTRY-POINT-CONTRACT.md`.
+  Actual unsuppressed ESLint inventory covers 105 production source files and
+  fails with 25 errors/9 warnings, preserved in the evidence directory. This
+  successful inventory is not a passing lint gate.
+- RED: real Vite 8.3.4 builds show that workspace data parses 123 modules,
+  including 13 IDE and 25 browser modules. The actual authoring fixture also
+  statically reaches those browser modules and reports three ineffective
+  dynamic imports. Both new graph assertions fail before the consumer repair.
+  Initial test-harness assumptions about Vite's array result were corrected
+  before that behavioral RED; they are not counted as product defects.
+- Minimum repair: `workspace.ts` imports `PRESETS` from
+  `emception/workspace-presets` and `WorkspaceConfig` from
+  `emception/workspace-config`. Both exports already exist. Remove the obsolete
+  IDE preset mock so interface tests consume the real public core data.
+- GREEN: workspace parses 12 modules, zero IDE/browser/UI modules and no
+  diagnostics. The authoring fixture reaches zero IDE modules, and the browser
+  runtime has no static path from its entry. Its runtime chunks stay separate.
+  Workspace output remains 25,863 bytes; the authoring output is also unchanged
+  in bytes. The repair reduces dependency traversal and removes one warning;
+  it does not establish a smaller payload or faster application startup.
+- Qualification: two graph tests and all 448 surface tests (33 files) pass;
+  the latter includes ten new real preset/content/clone-isolation cases.
+  Surface strict typecheck and unsuppressed changed-file ESLint pass. Lint is
+  run separately in the root and web contexts: the initial mixed invocation
+  exposes a parser `tsconfigRootDir` ambiguity and is retained as a tooling
+  failure, not repaired by weakening configuration. jsdom's existing canvas
+  advisory remains visible; no actual graphics execution is inferred.
+- Evidence: `apps/web/test-results/coding-surface-refoundation/bundling/`
+  contains `before/{workspace,authoring}.json`, current reports and
+  `sdk-lint-before.json`. Vite client-directive advisories and two SDK-internal
+  ineffective imports remain visible and recorded. No Next production bundle,
+  generated-module runtime behavior, actual host acceptance or SDK-wide lint
+  pass is claimed. All SDK/IDE production files and retained binaries stay
+  unchanged. Resume D3-B2, then D3-C and the remaining D/EMC03 obligations.
 
 ### Systematic memory investigation closure - 2026-12-02
 
