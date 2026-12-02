@@ -664,6 +664,42 @@ public sealed class AuthoritativeOrderCommandTests
     }
 
     [Fact]
+    public async Task CompleteOrderOnTheEconomyRail_RefusesASubscriptionLineBeforeEconomyIsAsked()
+    {
+        // An Economy settlement grants a one-time purchase for the line (issue #1435): the order
+        // is refused before Economy is asked, as the card rail does, and nothing moves.
+        var order = OrderTestFactory.CreatePendingOrder();
+        OrderTestFactory.AddLineItem(order, Guid.NewGuid(), "Subscription product", 30m, isSubscription: true);
+        var repository = RepositoryWith(order, withLineItems: true);
+        var dbContext = new Mock<IApplicationDbContext>();
+        var settlements = new Mock<IOrderMarketplaceSettlementAuthority>();
+        var handler = new CompleteOrderCommandHandler(
+            repository.Object,
+            Mock.Of<IEntitlementService>(),
+            dbContext.Object,
+            OrderTestFactory.CreatePaymentAuthority(),
+            CreateActor(order.UserId, order.TenantId!.Value),
+            settlements.Object);
+
+        var result = await handler.Handle(
+            new CompleteOrderCommand(
+                order.Id,
+                MarketplaceSettlement: new CompleteOrderMarketplaceSettlement(
+                    OrderMarketplaceCurrencyChoice.Hard,
+                    "subscribe")),
+            CancellationToken.None);
+
+        result.IsFailure.Should().BeTrue();
+        result.Error.Code.Should().Be("Orders.SubscriptionAuthorityRequired");
+        result.Error.Description.Should().Be("Subscription products require the authoritative subscription checkout.");
+        order.Status.Should().Be(OrderStatus.Pending);
+        settlements.Verify(
+            mock => mock.SettleAsync(It.IsAny<OrderMarketplaceSettlementRequest>(), It.IsAny<CancellationToken>()),
+            Times.Never);
+        dbContext.Verify(mock => mock.BeginTransactionAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public async Task AddProduct_RecordsPricingDecisionLedgerEntryWithFullBreakdown()
     {
         var fixture = CreatePricingFixture(basePrice: 100m, salePrice: 80m, currency: "BRL", quantity: 2);
