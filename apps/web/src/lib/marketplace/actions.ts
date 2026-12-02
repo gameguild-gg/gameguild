@@ -232,3 +232,49 @@ export async function setSellerProductPublishedAction(productId: string, publish
   refreshMarketplace();
   return { success: true, message: published ? 'Product published.' : 'Product deactivated.' };
 }
+
+export async function upsertSellerSubscriptionTierAction(input: {
+  billingInterval: 'Monthly' | 'Quarterly' | 'SemiAnnually' | 'Annually';
+  currency: string;
+  description?: string;
+  isDefault?: boolean;
+  name: string;
+  planFamily?: string;
+  price: number;
+  productId: string;
+  productSubscriptionPlanId?: string;
+  trialPeriodDays?: number;
+}): Promise<MarketplaceActionResult> {
+  const name = input.name.trim();
+  if (!name) return failure('Tier name is required.');
+  const modules = await createMarketplaceModules();
+  if (!modules) return failure('Sign in before managing subscription tiers.');
+  const result = await modules.products.putProductsSubscriptionPlans(input.productId, {
+    name,
+    price: input.price,
+    currency: input.currency.trim().toUpperCase() || 'USD',
+    billingInterval: input.billingInterval,
+    intervalCount: 1,
+    trialPeriodDays: input.trialPeriodDays,
+    isActive: true,
+    isDefault: input.isDefault ?? false,
+    description: input.description,
+    planFamily: input.planFamily,
+    productSubscriptionPlanId: input.productSubscriptionPlanId,
+  });
+  if (!result.ok) return failure(result.error.message || 'Subscription tier could not be saved.');
+  refreshMarketplace();
+  return { success: true, message: 'Subscription tier saved.' };
+}
+
+export async function deactivateSellerSubscriptionTierAction(
+  productId: string,
+  planId: string,
+): Promise<MarketplaceActionResult> {
+  const modules = await createMarketplaceModules();
+  if (!modules) return failure('Sign in before managing subscription tiers.');
+  const result = await modules.products.deleteProductsSubscriptionPlans(productId, planId);
+  if (!result.ok) return failure(result.error.message || 'Subscription tier could not be deactivated.');
+  refreshMarketplace();
+  return { success: true, message: 'Subscription tier deactivated.' };
+}
