@@ -1,8 +1,9 @@
 import type { FSManifest } from '@gameguild/emception-browser';
-import type { CompilerOwnerDependencies } from './compiler-owner-contract.ts';
+import type { CompilerOwnerDependencies, CompilerOwnerResult } from './compiler-owner-contract.ts';
 
 export const COMPILER_PREPARATIONS = ['archives', 'clang-info'] as const;
-export type CompilerPreparation = typeof COMPILER_PREPARATIONS[number];
+export const PRELOADED_FRONTEND = 'frontend-preloaded';
+export type CompilerPreparation = typeof COMPILER_PREPARATIONS[number] | typeof PRELOADED_FRONTEND;
 export const FRONTEND_BUNDLES = ['clang', 'clang-headers', 'usr-include', 'sdl3', 'cache-core', 'imgui'] as const;
 
 export interface CompilerBundleTarget {
@@ -20,7 +21,8 @@ export interface CompilerPreparationResult {
   readonly bootMs: number;
   readonly operationMs: number;
   readonly files: readonly CompilerBundleTarget[];
-  readonly command?: { readonly tool: 'clang'; readonly argv: readonly ['--version'] };
+  readonly command?: CompilerOwnerResult['command'];
+  readonly output?: CompilerOwnerResult['output'];
   readonly version?: string;
 }
 
@@ -29,7 +31,7 @@ export interface CompilerPreparationProbe {
   dispose(): void;
 }
 
-export interface CompilerPreparationDependencies extends Pick<CompilerOwnerDependencies, 'create' | 'preset'> {
+export interface CompilerPreparationDependencies extends CompilerOwnerDependencies {
   readonly targets: readonly CompilerBundleTarget[];
 }
 

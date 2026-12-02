@@ -10,9 +10,9 @@ import { verifyCanvasToolchainCandidate } from '../../../scripts/lib/canvas-cand
 import { parseManifest } from '@gameguild/emception-browser/manifest';
 import { COMPILER_OWNERS } from './compiler-owner-contract.ts';
 import { assertCompilerOwnerRequests } from './compiler-owner-oracle.mjs';
-import { COMPILER_PREPARATIONS } from './compiler-preparation-contract.ts';
+import { COMPILER_PREPARATIONS, PRELOADED_FRONTEND } from './compiler-preparation-contract.ts';
 import { selectCompilerBundleTargets } from './compiler-preparation-probe.ts';
-import { assertPreparationRequests } from './compiler-preparation-oracle.mjs';
+import { assertPreparationRequests, assertPreloadedFrontendOutput } from './compiler-preparation-oracle.mjs';
 import { RESOURCE_ISOLATION_LIMITS as limits } from './resource-isolation-contract.ts';
 import { assertIsolationPlateau } from './resource-isolation-oracle.mjs';
 import { collectDisposedBrowserGarbage } from './leak-observer.mjs';
@@ -27,10 +27,11 @@ if (candidate !== undefined && !candidate.trim()) throw new Error('Resource cand
 const selected = candidate === undefined ? undefined : await verifyCanvasToolchainCandidate(candidate, parentManifestHash);
 const assets = selected?.directory ?? baseline;
 const mode = process.env.EMCEPTION_RESOURCE_COMPILER_MODE ?? 'stages';
-assert.ok(['stages', 'preparation'].includes(mode), 'Unknown compiler resource mode');
-const preparation = mode === 'preparation';
+assert.ok(['stages', 'preparation', 'preloaded-frontend'].includes(mode), 'Unknown compiler resource mode');
+const preparation = mode !== 'stages';
 const targets = preparation ? selectCompilerBundleTargets(parseManifest(JSON.parse(await readFile(resolve(assets, 'manifest.json'), 'utf8')))) : [];
-const evidenceRoot = resolve(root, preparation ? 'test-results/compiler-preparation' : 'test-results/compiler-owner');
+const evidenceRoot = resolve(root, mode === 'preloaded-frontend' ? 'test-results/compiler-preloaded'
+  : preparation ? 'test-results/compiler-preparation' : 'test-results/compiler-owner');
 await mkdir(evidenceRoot, { recursive: true });
 const evidence = await mkdtemp(resolve(evidenceRoot, 'browser-'));
 const runtime = resolve(evidence, 'runtime');
@@ -97,7 +98,8 @@ async function within(operation, milliseconds) {
   } finally { clearTimeout(timer); }
 }
 
-for (const owner of preparation ? COMPILER_PREPARATIONS : COMPILER_OWNERS) test(`EMC-RSS-STAGE-${owner}: five isolated public-SDK cycles`, { timeout: 660_000 }, async () => {
+const owners = mode === 'preloaded-frontend' ? [PRELOADED_FRONTEND] : preparation ? COMPILER_PREPARATIONS : COMPILER_OWNERS;
+for (const owner of owners) test(`EMC-RSS-STAGE-${owner}: five isolated public-SDK cycles`, { timeout: 660_000 }, async () => {
   const report = { owner, passed: false, productionRepair: false, traceEnabled: false, limits, proofHashes, sdkHashes,
     manifestHash: digest(await readFile(resolve(assets, 'manifest.json'))), parentManifestHash,
     selection: selected ? { kind: 'local-canvas-candidate', receiptHash: selected.buildReceiptHash } : { kind: 'published-default' },
@@ -177,9 +179,15 @@ for (const owner of preparation ? COMPILER_PREPARATIONS : COMPILER_OWNERS) test(
       if (preparation) {
         assert.deepEqual(result.files, targets, 'Preparation file identities differ');
         if (owner === 'archives') assert.equal(result.command, undefined, 'Archive-only control ran a native tool');
-        else {
+        else if (owner === 'clang-info') {
           assert.deepEqual(result.command, { tool: 'clang', argv: ['--version'] });
           assert.match(result.version, /\bclang version \d/);
+        } else {
+          assert.equal(result.owner, PRELOADED_FRONTEND);
+          assert.equal(result.version, undefined, 'Actual frontend must not add a version-query warm-up');
+          assert.equal(digest(JSON.stringify(result.command)), '27a2885fa8b9e93f0ee56065ead7f40719534f79c028ea19dd99d7e5dd821d7f',
+            'Actual frontend command differs from original C2 public preset arguments');
+          assertPreloadedFrontendOutput(result.output);
         }
       }
       if (owner === 'frontend') {
