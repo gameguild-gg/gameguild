@@ -1115,7 +1115,19 @@
     "defaultPrice": "Padrão",
     "savePricing": "Salvar versão de preço",
     "publish": "Publicar",
-    "unpublish": "Desativar"
+    "unpublish": "Desativar",
+    "subscriptionPlans": "Planos de assinatura",
+    "subscriptionPlansAvailable": "Planos de assinatura",
+    "subscriptionPlansUnavailable": "Ainda não há planos ativos de assinatura para este produto.",
+    "manageSubscriptions": "Gerenciar assinaturas",
+    "saveSubscriptionTier": "Salvar plano de assinatura",
+    "tierName": "Nome do plano",
+    "tierPrice": "Preço do ciclo",
+    "trialDays": "Dias de teste",
+    "planFamilyOptional": "Família de planos (opcional)",
+    "deactivateTier": "Desativar plano",
+    "activeTier": "Ativo",
+    "inactiveTier": "Inativo"
   },
   "currency": {
     "label": "Moeda de exibição",

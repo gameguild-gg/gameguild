@@ -46,8 +46,9 @@ function classifyStartFailure(status?: number, message?: string | null): Subscri
 
 export async function startSubscriptionCheckoutAction(input: {
   planId: string;
-  billingCycle: 'Monthly' | 'Annually';
+  billingCycle: 'Monthly' | 'Quarterly' | 'SemiAnnually' | 'Annually';
   promoCode?: string;
+  productId?: string;
 }): Promise<StartSubscriptionCheckoutActionResult> {
   const planId = input.planId.trim();
   if (!planId) {
@@ -62,12 +63,14 @@ export async function startSubscriptionCheckoutAction(input: {
   }
 
   const promoCode = input.promoCode?.trim() || undefined;
+  const productId = input.productId?.trim() || undefined;
   try {
     const subscriptionsApi = new GeneratedApi.CommerceSubscriptionsModule(client);
     const result = await subscriptionsApi.postSubscriptionsCheckout({
       planId,
       billingCycle: input.billingCycle,
       promoCode,
+      productId,
     });
     if (!result.ok) {
       return {

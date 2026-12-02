@@ -143,7 +143,8 @@ public sealed class SubscriptionsController(ISender sender, IActorContextAccesso
                 FraudSourceIpAddress: string.IsNullOrWhiteSpace(sourceIpAddress) ? null : sourceIpAddress,
                 FraudDeviceFingerprint: string.IsNullOrWhiteSpace(deviceFingerprint) ? null : deviceFingerprint.Trim(),
                 FraudCardBin: body.CardBin,
-                FraudClientTimezone: string.IsNullOrWhiteSpace(clientTimezone) ? null : clientTimezone.Trim()), ct).ConfigureAwait(false);
+                FraudClientTimezone: string.IsNullOrWhiteSpace(clientTimezone) ? null : clientTimezone.Trim(),
+                ProductId: body.ProductId), ct).ConfigureAwait(false);
 
             return Ok(result);
         }
@@ -419,7 +420,8 @@ public sealed class SubscriptionsController(ISender sender, IActorContextAccesso
         string? CustomerName = null,
         string? IdempotencyKey = null,
         string? Country = null,
-        string? CardBin = null);
+        string? CardBin = null,
+        Guid? ProductId = null);
 
     /// <summary>Request to partially update a subscription</summary>
     public sealed record PatchSubscriptionRequest(

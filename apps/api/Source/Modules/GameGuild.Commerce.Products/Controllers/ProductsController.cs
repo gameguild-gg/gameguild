@@ -108,6 +108,90 @@ public class ProductsController(IMediator mediator, IActorContextAccessor actorC
     }
 
     /// <summary>
+    /// Get subscription plan tiers for a Subscription-type marketplace product (#1298 J3 Slice 2)
+    /// </summary>
+    /// <param name="productId">Product ID</param>
+    /// <param name="includeUnpublished">Include unpublished product and inactive tiers for authorized creators/managers</param>
+    /// <returns>List of product subscription plan tiers</returns>
+    [HttpGet("{productId:guid}/subscription-plans")]
+    [AllowAnonymous]
+    public async Task<ActionResult<IReadOnlyList<ProductSubscriptionPlanDto>>> GetProductSubscriptionPlans(
+        Guid productId,
+        [FromQuery] bool includeUnpublished = false)
+    {
+        var canIncludeInactive = false;
+        if (includeUnpublished && HasActor())
+        {
+            var product = await mediator.Send(new GetProductByIdQuery(productId, IncludePricing: false, IncludeUnpublished: true)).ConfigureAwait(false);
+            if (product is null || (!product.IsPublished && !CanAccessUnpublished(product))) return NotFound();
+            canIncludeInactive = CanAccessUnpublished(product);
+        }
+        else
+        {
+            var product = await mediator.Send(new GetProductByIdQuery(productId, IncludePricing: false, IncludeUnpublished: false)).ConfigureAwait(false);
+            if (product is null) return NotFound();
+        }
+
+        var plans = await mediator.Send(new GetProductSubscriptionPlansQuery(productId, canIncludeInactive)).ConfigureAwait(false);
+        return Ok(plans);
+    }
+
+    /// <summary>
+    /// Create or update a subscription tier for a Subscription-type marketplace product (#1298 J3 Slice 2)
+    /// </summary>
+    /// <param name="productId">Product ID</param>
+    /// <param name="request">Tier configuration</param>
+    /// <returns>Saved product subscription tier</returns>
+    [HttpPut("{productId:guid}/subscription-plans")]
+    [RequirePermission(ProductsPermission.Keys.PricingManage)]
+    public async Task<ActionResult<ProductSubscriptionPlanDto>> UpsertProductSubscriptionPlan(
+        Guid productId,
+        [FromBody] UpsertProductSubscriptionPlanRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        if (!await CanMutateAsync(productId).ConfigureAwait(false) || !TryActor(out _, out var actorId)) return Forbid();
+
+        var plan = await mediator.Send(new UpsertProductSubscriptionPlanCommand(
+            productId,
+            request.Name,
+            request.Price,
+            request.Currency,
+            request.BillingInterval,
+            request.IntervalCount,
+            request.TrialPeriodDays,
+            request.IsActive,
+            request.IsDefault,
+            request.Description,
+            request.PlanFamily,
+            request.ProductSubscriptionPlanId,
+            actorId)).ConfigureAwait(false);
+
+        return Ok(plan);
+    }
+
+    /// <summary>
+    /// Deactivate a subscription tier for a Subscription-type marketplace product (#1298 J3 Slice 2)
+    /// </summary>
+    /// <param name="productId">Product ID</param>
+    /// <param name="planId">Product subscription tier ID</param>
+    /// <returns>Deactivated tier</returns>
+    [HttpDelete("{productId:guid}/subscription-plans/{planId:guid}")]
+    [RequirePermission(ProductsPermission.Keys.PricingManage)]
+    public async Task<ActionResult<ProductSubscriptionPlanDto>> DeactivateProductSubscriptionPlan(
+        Guid productId,
+        Guid planId)
+    {
+        if (!await CanMutateAsync(productId).ConfigureAwait(false) || !TryActor(out _, out var actorId)) return Forbid();
+
+        var plan = await mediator.Send(new DeactivateProductSubscriptionPlanCommand(
+            productId,
+            planId,
+            actorId)).ConfigureAwait(false);
+
+        return Ok(plan);
+    }
+
+    /// <summary>
     /// Get a product's real-time availability (issue #401)
     /// </summary>
     /// <param name="productId">Product ID</param>
@@ -472,6 +556,33 @@ public sealed record SetProductPricingRequest(
     DateTime? SaleEndDate,
     bool IsDefault,
     Guid? PricingId);
+
+/// <summary>
+/// Request model for creating or updating a marketplace product subscription tier (#1298 J3 Slice 2).
+/// </summary>
+/// <param name="Name">Tier display name</param>
+/// <param name="Price">Cycle price in major currency units</param>
+/// <param name="Currency">ISO 4217 currency code</param>
+/// <param name="BillingInterval">Billing cycle for this tier</param>
+/// <param name="IntervalCount">Number of billing intervals per charge</param>
+/// <param name="TrialPeriodDays">Optional trial days (requires card on file before trial begins)</param>
+/// <param name="IsActive">Whether new subscribers can purchase this tier</param>
+/// <param name="IsDefault">Whether this tier is the default selection for the product</param>
+/// <param name="Description">Optional tier description</param>
+/// <param name="PlanFamily">Optional exclusivity family key (defaults to product:{productId})</param>
+/// <param name="ProductSubscriptionPlanId">Existing tier ID when updating</param>
+public sealed record UpsertProductSubscriptionPlanRequest(
+    string Name,
+    decimal Price,
+    string Currency = "USD",
+    BillingCycle BillingInterval = BillingCycle.Monthly,
+    int IntervalCount = 1,
+    int? TrialPeriodDays = null,
+    bool IsActive = true,
+    bool IsDefault = false,
+    string? Description = null,
+    string? PlanFamily = null,
+    Guid? ProductSubscriptionPlanId = null);
 
 /// <summary>
 /// Request model for configuring a product's inventory (issue #401)
