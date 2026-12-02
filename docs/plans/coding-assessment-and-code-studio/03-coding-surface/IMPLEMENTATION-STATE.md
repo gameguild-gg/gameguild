@@ -71,9 +71,10 @@ retain historical evidence and do not authorize restarting earlier work.
   test, artifact replacement or new passing capability is claimed. Preserve
   all 26 original finding IDs/states and original evidence; the old register path only
   redirects. Actual SDK work resumes at the next action after this review.
-- Next exact action: EMC02-D2-C3, distinguish frontend bundle loading from native
-  compiler instantiation before choosing a production repair. C2's five-cycle
-  boot and linker controls pass; its actual frontend alone fails RSS. The
+- Next exact action: EMC02-D2-C4, test actual frontend compilation after the
+  identical verified preload and distinguish its remaining native work before
+  choosing a production repair. C3's archive-only and native-version controls
+  both pass five cycles; C2's actual frontend RSS failure remains open. The
   exact native owner/repair remains unproven; preserve all samples and bounds.
   D2-C1 records a complete compiler-only RSS failure and a current five-cycle
   canvas-only pass; its current compiler replay stops at the OS guard after
@@ -87,6 +88,66 @@ retain historical evidence and do not authorize restarting earlier work.
   its minimum repair. Keep C1's bounded source/candidate proof, all failed
   reports and the unchanged default; no universal memory or release acceptance.
   Complete D and CODE-EMC-03 before original A3/UX05; no part-05 gate is inserted.
+
+### EMC02-D2-C3 bounded frontend preparation - 2026-12-02
+
+- Entry: clean `accd805ae3`, seven local commits ahead of the remote. No new
+  commit or push was requested in that continuation. The typed contract and atomic
+  resource sequence are specified before implementation; the initial control
+  is RED because the preparation probe is absent.
+- C3 uses only built public factory/preset/workspace/run/dispose APIs. A
+  manifest-bound selector requires six actual frontend bundles, chooses one
+  nonempty file per bundle (the real 115,139,913-byte clang WASM for clang),
+  and verifies returned lengths/SHA-256. Only small metadata survives reads.
+  The archive-only control never runs clang. The native control performs
+  identical reads and then the actual clang version query with unchanged
+  public SDL preload hints. It includes native preparation/FS prewarming, not
+  actual source compilation and not an exact factory-only allocation proof.
+- Twenty-two new independent controls pass; with the previous 70, all 92
+  pass without skips. Missing bundles/URLs/identities, invalid files, wrong
+  request sets, tool errors/timeouts/empty or fabricated version, owned
+  disposal/errors and disposal during boot fail closed. Strict contracts and
+  implementation typechecks pass without weakening types or suppressing lint.
+- Actual evidence: `tools/emception/packages/browser/test-results/compiler-preparation/browser-z8BpXK/`.
+  Chromium 156.0.8078.4, same verified candidate, four CPUs and original OS
+  reserve. Both complete all five cycles: archives pass at
+  453.10/452.21/450.81/450.86/450.92 MiB post-disposal RSS; native clang-info
+  passes at 494.59/507.50/511.27/488.18/511.41 MiB. All have 15 listeners,
+  zero disposed workers and 26-27 ms cleanup. Minimum OS headroom is
+  14140.60 MiB; no interruption, skip, threshold change or favorable retry.
+  The exact six-bundle request set agrees in both controls; no linker/canvas.
+- Keep provenance explicit: a real diagnostic was started before the shared
+  Next lint rule reported a forbidden local identifier `module`. The only
+  post-start harness edit renames that local and its two references to
+  `imported`, without changing an expression, branch or oracle. The executed
+  source is preserved as `harness-before-lint.mjs` alongside the report;
+  hashes and exact lexical-only transformation are checked independently.
+  Current lint is clean. No heavy replay is used to obtain a better baseline.
+  C2's older harness hash remains tied to committed `df76c6cac2`, not current
+  code. Neither historical snapshot is claimed as a fresh current replay.
+- Consequence: this batch does not reproduce C2's failure through archive
+  loading or the native version path. It leaves actual frontend work and
+  load/order/native scheduling interactions to isolate. V8's documented lazy
+  and background optimizing compilation is a hypothesis, not established
+  causation, and is not permission to change engine/compiler flags or waits.
+- Closing: all six public-package typechecks and complete serial
+  `test:packages` regressions exit 0, retaining the existing opt-in browser
+  smoke skip and npm/framework advisories. The read-only audit passes 73
+  documents, 344 links, 12 anchors, ten atomic tables/27 rows and 28 finding
+  dispositions. It checks current probe/SDK identities, the exact lint-only
+  harness rename, committed C2 history and original frozen/default artifacts
+  and graphics assertions. All eight recorded browser processes are gone;
+  no unrelated process is killed. `git diff --check` exits 0. No full API/Next
+  build, host/whole-IDE browser replay, official grading acceptance, release
+  or canonical capability promotion is inferred. The next requested commit
+  split records diagnostics as `b2ab57d1d2`, then this evidence/handoff separately;
+  all 92 controls and exact changed-code lint pass again before committing.
+  No push is performed.
+- D2-C3 is bounded diagnosis, not a memory repair or full resource acceptance.
+  C4 must compare actual frontend work after the identical preload, preserving
+  exact source/preset/object identity and original bounds. Do not rerun boot,
+  linker or version controls merely for more passing reports. Keep all
+  original RSS failures, default/frozen identities, D/EMC03 and UX05-A3 gates.
 
 ### EMC02-D2-C2 bounded compiler-stage isolation - 2026-12-02
 

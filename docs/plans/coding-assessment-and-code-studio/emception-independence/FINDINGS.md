@@ -143,6 +143,23 @@ Next D2-C3 separates frontend bundle loading from compiler instantiation.
 `CS-EMCEPTION-RSS-OBSERVATION` and all original graphics/host obligations stay
 open. No retry for a favorable baseline, threshold increase or release claim.
 
+### D2-C3 Archive and Native Preparation
+
+CS-ADR-068 records `compiler-preparation/browser-z8BpXK`: five archive-only and
+five archive-plus-native-clang-version cycles pass unchanged bounds, with the
+same six verified bundles, 15 listeners, zero disposed workers and at least
+14140.60 MiB OS headroom. RSS is respectively 450.81-453.10 MiB and
+488.18-511.41 MiB. The real compiler reports clang 23.0.0git; no source build,
+linker or canvas is substituted into this diagnostic comparison.
+
+Preserve its executed harness snapshot and the explicitly recorded lint-only
+identifier rename; current source is not claimed as a fresh replay. Twenty-two
+new controls plus the prior 70 pass. No production SDK/IDE repair, artifact
+promotion or full memory acceptance follows. Actual compilation in C2 still
+fails. Next D2-C4 isolates real frontend work after the same verified preload;
+background native compilation and preparation/order interactions remain
+hypotheses, not demonstrated causes or permission to change runtime flags.
+
 ### Current A3 host acceptance blocker
 
 2026-11-25 continuation: bounded current anonymous/owner/published-preview/native

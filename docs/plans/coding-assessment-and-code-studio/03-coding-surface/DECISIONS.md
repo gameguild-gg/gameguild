@@ -2060,6 +2060,28 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   next, before an owning repair. Keep all historical failures and the full
   resource obligation open; never replace it with a passing isolated control.
 
+## `CS-ADR-068`. Diagnose archive loading separately from native clang preparation
+
+- Date: 2026-12-02. Status: bounded diagnostic observation, not full resource
+  qualification or a production repair.
+- Decision: select actual files from the verified frontend bundle manifest,
+  read/hash all six through the public workspace API, then compare with an
+  otherwise identical control that adds the native clang version query. Use
+  the existing private owner harness's explicit preparation mode; preserve
+  default C2 mode and every prior failing report at its committed snapshot.
+- Both controls pass five cycles on the same candidate/browser with original
+  RSS/cleanup bounds and OS reserve intact. All 22 new controls plus 70 prior
+  controls pass. Actual bytes, exclusive requests, tool results and session
+  cleanup are independently checked; no SDK/IDE/preset code is changed.
+- Evidence: `compiler-preparation/browser-z8BpXK`; a lint-only post-start local
+  identifier rename is explicitly separated from its executed source/hash.
+  No source snapshot mismatch is hidden or used to claim a current replay.
+- Consequence: neither archive loading nor this native version path alone
+  reproduces C2's actual-compilation RSS failure. Do not call that a fix or
+  blame a native allocator without a workload-specific control. Next C4
+  compares real frontend work after the same preload, retaining the exact
+  public preset/source/output and original negative resource acceptance.
+
 ## Modelo para novas decisoes
 
 ```text

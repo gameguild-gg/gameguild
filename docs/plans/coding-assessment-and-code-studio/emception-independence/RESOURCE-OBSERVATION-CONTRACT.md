@@ -2,8 +2,9 @@
 
 Status: D2-A diagnostic controls qualified; D2-B actual evidence recorded.
 D2-C1 bounded compiler/canvas isolation recorded. D2-C2 isolates frontend
-reproduction from passing boot/linker controls. D2-C3 native owner diagnosis
-and reproducible resource acceptance remain open; no SDK repair.
+reproduction from passing boot/linker controls. D2-C3 archive/native-version
+controls pass; actual frontend work/native scheduling and reproducible resource
+acceptance remain open for D2-C4; no SDK repair.
 
 ## Invariants and Boundaries
 
@@ -105,6 +106,30 @@ with its bounded evidence rather than invent a disposal promise or retry for
 a favorable first sample. Any demonstrated repair gets its own negative
 control and affected SDK/IDE/consumer regressions before qualification.
 
+### D2-C3 Frontend Preparation
+
+Use two controls with identical public workspace reads of the six frontend
+bundles observed in C2. Select one nonempty, hash-declared file per bundle
+from the verified manifest; prefer the actual `clang.wasm` for its bundle.
+Verify every returned byte length/hash and retain only small metadata, never
+the file buffers or a tool runtime. A bundle read extracts the actual archive
+through the SDK, without instantiating the clang WASM module.
+
+| Slice | Specification | Contract / schema | Independent test oracle | Minimum implementation boundary | Terminal quality gate |
+| --- | --- | --- | --- | --- | --- |
+| C3-A | distinguish identical archive loading from native clang preparation | typed manifest-selected bundle targets, public create/read/run/dispose contract and result metadata | missing/invalid bundle or file identity fails; archives calls no tool; clang-info adds only the real version query with the unchanged SDL preload hints; failures and disposal retained | private diagnostic fixture using built public APIs, no SDK/IDE implementation | strict contracts first, independent RED/GREEN controls, strict implementation types and lint |
+| C3-B | observe both preparations through the unchanged owner harness | same first-baseline RSS/cleanup oracle, five cycles per owner, exact inputs and native-source/build identities | identical six-bundle request sets, no linker/canvas, meaningful actual clang version, zero disposed workers, stable listeners and original bounds | explicit preparation mode of the existing independent diagnostic harness; default C2 behavior preserved | actual serial browser reports, source/identity audit, package regressions; failed resource report remains failed |
+
+`clang-info` is deliberately not actual source compilation or an alternative
+to C2's failing compilation control. It includes native module preparation,
+filesystem prewarming and its version entry point. A difference narrows that
+whole additional path; it does not alone prove that one allocator, tiering or
+the factory is the exact cause. Keep live/late diagnostics separate from the
+original sample. No full live heap scan, compiler/browser flag, copied runtime,
+production delay or retry for a favorable baseline. Historical C2 proof hashes
+are verified against their committed source snapshot; new reports use current
+source hashes. The original consumer acceptance remains unchanged.
+
 ## Initial Evidence
 
 `graphics-ITatmP` and `graphics-gnnb4G` fail RSS despite repaired SDL listeners
@@ -117,6 +142,10 @@ CDP's public [heap metrics](https://chromedevtools.github.io/devtools-protocol/t
 and [process metrics](https://chromedevtools.github.io/devtools-protocol/tot/SystemInfo/#method-getProcessInfo)
 are diagnostic inputs only. V8 documents [background WASM compilation](https://v8.dev/docs/wasm-compilation-pipeline);
 that makes it a hypothesis to test, not permission to disable tiering.
+Its description of lazy per-function compilation and background optimization
+also prevents treating a version query as full source-compilation equivalence.
+After C3's two passing controls, C4 must retain C2's original failure and compare
+actual frontend work after the same verified preload before choosing a repair.
 
 ## Memory and Handoff
 
