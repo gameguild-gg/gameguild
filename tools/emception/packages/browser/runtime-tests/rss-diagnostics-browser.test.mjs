@@ -7,6 +7,7 @@ import { chromium } from '@playwright/test';
 import { collectDisposedBrowserGarbage } from './leak-observer.mjs';
 import { readResidentProcesses } from './rss-diagnostics.mjs';
 import { startResidentTrace } from './rss-trace.mjs';
+import { readWasmMemories } from './resource-isolation-oracle.mjs';
 
 const evidenceRoot = resolve(import.meta.dirname, '../test-results/rss-diagnostics');
 await mkdir(evidenceRoot, { recursive: true });
@@ -14,7 +15,7 @@ const evidence = await mkdtemp(resolve(evidenceRoot, 'browser-'));
 const digest = async file => createHash('sha256').update(await readFile(file)).digest('hex');
 const report = { passed: false, productionRepair: false, observations: [], errors: [],
   harnessHash: await digest(import.meta.filename),
-  sourceHashes: Object.fromEntries(await Promise.all(['rss-diagnostics-contract.ts', 'rss-diagnostics.mjs', 'rss-trace.mjs', 'leak-observer.mjs']
+  sourceHashes: Object.fromEntries(await Promise.all(['rss-diagnostics-contract.ts', 'rss-diagnostics.mjs', 'rss-trace.mjs', 'leak-observer.mjs', 'resource-isolation-contract.ts', 'resource-isolation-oracle.mjs']
     .map(async file => [file, await digest(resolve(import.meta.dirname, file))]))) };
 
 test('EMC-RSS-DIAGNOSTICS: live allocations and workers survive read-only observation', { timeout: 90_000 }, async () => {
@@ -41,7 +42,8 @@ test('EMC-RSS-DIAGNOSTICS: live allocations and workers survive read-only observ
       const { processInfo } = await browserConnection.send('SystemInfo.getProcessInfo');
       const processes = await readResidentProcesses(processInfo);
       const rss = processes.reduce((sum, process) => sum + process.mappings.reduce((bytes, mapping) => bytes + mapping.rssBytes, 0), 0);
-      const value = { id, rss, workers: page.workers().length, heap: await connection.send('Runtime.getHeapUsage') };
+      const value = { id, rss, workers: page.workers().length, heap: await connection.send('Runtime.getHeapUsage'),
+        memories: await readWasmMemories(connection) };
       report.observations.push(value);
       return value;
     };
@@ -59,12 +61,14 @@ test('EMC-RSS-DIAGNOSTICS: live allocations and workers survive read-only observ
     });
     await collectDisposedBrowserGarbage(page, connection, browserConnection);
     const retained = await snapshot('REACHABLE-ARRAYBUFFER-WASM');
+    assert.deepEqual(retained.memories, [{ byteLength: 256 * 1024 ** 2, shared: false }]);
     assert.ok(retained.rss - baseline.rss > 128 * 1024 ** 2, 'Diagnostics concealed physically touched reachable memory');
     assert.deepEqual(await page.evaluate(() => [globalThis.retainedBuffer[0], new Uint8Array(globalThis.retainedWasm.buffer)[0],
       globalThis.retainedBuffer.length, globalThis.retainedWasm.buffer.byteLength]), [23, 42, 256 * 1024 ** 2, 256 * 1024 ** 2]);
     await page.evaluate(() => { delete globalThis.retainedBuffer; delete globalThis.retainedWasm; });
     await collectDisposedBrowserGarbage(page, connection, browserConnection);
     const released = await snapshot('RELEASED');
+    assert.deepEqual(released.memories, [], 'Diagnostic query retained a released WASM memory');
     assert.ok(retained.rss - released.rss > 128 * 1024 ** 2, 'Released diagnostic control memory was not reclaimed');
 
     await page.evaluate(() => {
