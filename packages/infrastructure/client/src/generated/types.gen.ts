@@ -7190,6 +7190,25 @@ export interface CommerceSubscriptionsPreviewSubscriptionPlanChangeInput {
   promoCodes?: string[] | null;
 }
 
+/** Outcome of starting a composite subscription checkout (#1298 J3). */
+export interface CommerceSubscriptionsStartSubscriptionCheckoutResult {
+  amount?: number;
+  appliedPromoCode?: string | null;
+  clientSecret?: string | null;
+  currency?: string | null;
+  discountAmount?: number;
+  isTrial?: boolean;
+  originalAmount?: number;
+  planFamily?: string | null;
+  planId?: string;
+  requiresPaymentMethod?: boolean;
+  setupIntentId?: string | null;
+  status?: string | null;
+  stripeCustomerId?: string | null;
+  subscriptionId?: string;
+  trialDays?: number;
+}
+
 /** Represents a subscription linking a tenant to a subscription plan */
 export interface CommerceSubscriptionsSubscription {
   /** Unique identifier for the entity.
@@ -7265,6 +7284,10 @@ If null, the subscription uses the current plan price on renewal. */
 bill this subscription. Plain reference — no cross-module FK; guarded by the
 Payments module's delete rule. */
   paymentMethodId?: string | null;
+  /** Pending trial days awaiting card-on-file verification during composite checkout
+(issue #1298 J3: trial only starts after Stripe confirms the SetupIntent and saves
+the payment method). Cleared to 0 when M:GameGuild.Commerce.Subscriptions.Subscription.BeginVerifiedTrial(System.DateTime) runs. */
+  pendingTrialDays?: number;
   plan?: CommerceSubscriptionsSubscriptionPlan;
   /** Reference to the subscription plan */
   planId: string;
@@ -7472,6 +7495,10 @@ Protected setter — use M:GameGuild.EntityBase`1.SoftDelete/M:GameGuild.EntityB
   monthlyPriceInCents?: number;
   /** Display name of the plan */
   name: string;
+  /** Optional family key grouping mutually exclusive plans (issue #1298 J3: one active
+subscription per plan family per tenant). When null or whitespace, the plan is its
+own family keyed by its identifier. */
+  planFamily?: string | null;
   /** URL-friendly slug for the plan */
   slug: string;
   /** Display order for sorting plans */
@@ -7563,6 +7590,7 @@ export interface CommerceSubscriptionsSubscriptionPlansCrudControllerCreatePlanI
   maxUsers?: number | null;
   monthlyPriceInCents?: number;
   name?: string | null;
+  planFamily?: string | null;
   slug?: string | null;
   type?: CommerceSubscriptionsSubscriptionPlanType;
 }
@@ -7581,6 +7609,7 @@ export interface CommerceSubscriptionsSubscriptionPlansCrudControllerPutSubscrip
   maxUsers?: number | null;
   monthlyPriceInCents?: number;
   name?: string | null;
+  planFamily?: string | null;
   slug?: string | null;
   sortOrder?: number | null;
   trialPeriodDays?: number | null;
@@ -7641,6 +7670,18 @@ export interface CommerceSubscriptionsSubscriptionsControllerPutSubscriptionInpu
   externalCustomerId?: string | null;
   externalSubscriptionId?: string | null;
   planId?: string;
+}
+
+/** Buyer-facing request to start composite subscription checkout (#1298 J3) */
+export interface CommerceSubscriptionsSubscriptionsControllerStartSubscriptionCheckoutInput {
+  billingCycle?: BillingCycle;
+  cardBin?: string | null;
+  country?: string | null;
+  customerEmail?: string | null;
+  customerName?: string | null;
+  idempotencyKey?: string | null;
+  planId?: string;
+  promoCode?: string | null;
 }
 
 /** Subscription status enumeration */
@@ -28521,6 +28562,7 @@ export let CommerceSubscriptionsCancellationReasonSchema: z.ZodType<CommerceSubs
 export let CommerceSubscriptionsClientModulesOutputSchema: z.ZodType<CommerceSubscriptionsClientModulesOutput>;
 export let CommerceSubscriptionsCreateClientInputSchema: z.ZodType<CommerceSubscriptionsCreateClientInput>;
 export let CommerceSubscriptionsPreviewSubscriptionPlanChangeInputSchema: z.ZodType<CommerceSubscriptionsPreviewSubscriptionPlanChangeInput>;
+export let CommerceSubscriptionsStartSubscriptionCheckoutResultSchema: z.ZodType<CommerceSubscriptionsStartSubscriptionCheckoutResult>;
 export let CommerceSubscriptionsSubscriptionSchema: z.ZodType<CommerceSubscriptionsSubscription>;
 export let CommerceSubscriptionsSubscriptionChurnReportDtoSchema: z.ZodType<CommerceSubscriptionsSubscriptionChurnReportDto>;
 export let CommerceSubscriptionsSubscriptionDowngradeResultSchema: z.ZodType<CommerceSubscriptionsSubscriptionDowngradeResult>;
@@ -28552,6 +28594,7 @@ export let CommerceSubscriptionsSubscriptionPlanTypeSchema: z.ZodType<CommerceSu
 export let CommerceSubscriptionsSubscriptionsControllerCreateSubscriptionInputSchema: z.ZodType<CommerceSubscriptionsSubscriptionsControllerCreateSubscriptionInput>;
 export let CommerceSubscriptionsSubscriptionsControllerPatchSubscriptionInputSchema: z.ZodType<CommerceSubscriptionsSubscriptionsControllerPatchSubscriptionInput>;
 export let CommerceSubscriptionsSubscriptionsControllerPutSubscriptionInputSchema: z.ZodType<CommerceSubscriptionsSubscriptionsControllerPutSubscriptionInput>;
+export let CommerceSubscriptionsSubscriptionsControllerStartSubscriptionCheckoutInputSchema: z.ZodType<CommerceSubscriptionsSubscriptionsControllerStartSubscriptionCheckoutInput>;
 export let CommerceSubscriptionsSubscriptionStatusSchema: z.ZodType<CommerceSubscriptionsSubscriptionStatus>;
 export let CommerceSubscriptionsSubscriptionUpgradeResultSchema: z.ZodType<CommerceSubscriptionsSubscriptionUpgradeResult>;
 export let CommerceSubscriptionsSubscriptionUsageDtoSchema: z.ZodType<CommerceSubscriptionsSubscriptionUsageDto>;
@@ -36465,6 +36508,25 @@ CommerceSubscriptionsPreviewSubscriptionPlanChangeInputSchema = z.object({
   promoCodes: z.array(z.string()).nullable().optional(),
 });
 
+/** Zod schema for CommerceSubscriptionsStartSubscriptionCheckoutResult. Outcome of starting a composite subscription checkout (#1298 J3). */
+CommerceSubscriptionsStartSubscriptionCheckoutResultSchema = z.object({
+  amount: z.number().optional(),
+  appliedPromoCode: z.string().nullable().optional(),
+  clientSecret: z.string().nullable().optional(),
+  currency: z.string().nullable().optional(),
+  discountAmount: z.number().optional(),
+  isTrial: z.boolean().optional(),
+  originalAmount: z.number().optional(),
+  planFamily: z.string().nullable().optional(),
+  planId: z.string().uuid().optional(),
+  requiresPaymentMethod: z.boolean().optional(),
+  setupIntentId: z.string().nullable().optional(),
+  status: z.string().nullable().optional(),
+  stripeCustomerId: z.string().nullable().optional(),
+  subscriptionId: z.string().uuid().optional(),
+  trialDays: z.number().int().optional(),
+});
+
 /** Zod schema for CommerceSubscriptionsSubscription. Represents a subscription linking a tenant to a subscription plan */
 CommerceSubscriptionsSubscriptionSchema = z.object({
   id: z.string().uuid().optional(),
@@ -36510,6 +36572,7 @@ CommerceSubscriptionsSubscriptionSchema = z.object({
   metadata: z.string().max(2000).nullable().optional(),
   nextBillingDate: z.string().datetime({ offset: true }).optional(),
   paymentMethodId: z.string().uuid().nullable().optional(),
+  pendingTrialDays: z.number().int().optional(),
   plan: z.lazy(() => CommerceSubscriptionsSubscriptionPlanSchema).optional(),
   planId: z.string().uuid(),
   rowVersion: z.string().nullable().optional(),
@@ -36687,6 +36750,7 @@ CommerceSubscriptionsSubscriptionPlanSchema = z.object({
   metadata: z.string().max(4000).nullable().optional(),
   monthlyPriceInCents: z.number().int().optional(),
   name: z.string().min(1).max(100),
+  planFamily: z.string().max(100).nullable().optional(),
   slug: z.string().min(1).max(50),
   sortOrder: z.number().int().optional(),
   subscriptions: z
@@ -36773,6 +36837,7 @@ CommerceSubscriptionsSubscriptionPlansCrudControllerCreatePlanInputSchema = z.ob
   maxUsers: z.number().int().nullable().optional(),
   monthlyPriceInCents: z.number().int().optional(),
   name: z.string().nullable().optional(),
+  planFamily: z.string().nullable().optional(),
   slug: z.string().nullable().optional(),
   type: z.lazy(() => CommerceSubscriptionsSubscriptionPlanTypeSchema).optional(),
 });
@@ -36791,6 +36856,7 @@ CommerceSubscriptionsSubscriptionPlansCrudControllerPutSubscriptionPlanInputSche
   maxUsers: z.number().int().nullable().optional(),
   monthlyPriceInCents: z.number().int().optional(),
   name: z.string().nullable().optional(),
+  planFamily: z.string().nullable().optional(),
   slug: z.string().nullable().optional(),
   sortOrder: z.number().int().nullable().optional(),
   trialPeriodDays: z.number().int().nullable().optional(),
@@ -36843,6 +36909,18 @@ CommerceSubscriptionsSubscriptionsControllerPutSubscriptionInputSchema = z.objec
   externalCustomerId: z.string().nullable().optional(),
   externalSubscriptionId: z.string().nullable().optional(),
   planId: z.string().uuid().optional(),
+});
+
+/** Zod schema for CommerceSubscriptionsSubscriptionsControllerStartSubscriptionCheckoutInput. Buyer-facing request to start composite subscription checkout (#1298 J3) */
+CommerceSubscriptionsSubscriptionsControllerStartSubscriptionCheckoutInputSchema = z.object({
+  billingCycle: z.lazy(() => BillingCycleSchema).optional(),
+  cardBin: z.string().nullable().optional(),
+  country: z.string().nullable().optional(),
+  customerEmail: z.string().nullable().optional(),
+  customerName: z.string().nullable().optional(),
+  idempotencyKey: z.string().nullable().optional(),
+  planId: z.string().uuid().optional(),
+  promoCode: z.string().nullable().optional(),
 });
 
 /** Zod schema for CommerceSubscriptionsSubscriptionStatus. Subscription status enumeration */

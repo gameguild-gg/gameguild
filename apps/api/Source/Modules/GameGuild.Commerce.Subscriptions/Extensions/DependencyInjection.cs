@@ -26,6 +26,7 @@ public static class DependencyInjection
         services.AddSingleton<ISubscriptionPlanListCache, SubscriptionPlanListCache>();
         services.AddSingleton<IBillingCalculator, BillingCalculator>();
         services.AddScoped<ISubscriptionIntervalPricingService, SubscriptionIntervalPricingService>();
+        services.AddScoped<ISubscriptionPlanFamilyGuard, SubscriptionPlanFamilyGuard>();
 
         // Register Subscription Plan Service (required by sub-services)
         services.AddScoped<ISubscriptionPlanService, SubscriptionPlanService>();
@@ -94,6 +95,9 @@ public static class DependencyInjection
 
         services.AddScoped<ICommandHandler<CreateSubscriptionCommand, Guid>, CreateSubscriptionCommandHandler>();
         services.AddScoped<IRequestHandler<CreateSubscriptionCommand, Guid>>(sp => sp.GetRequiredService<ICommandHandler<CreateSubscriptionCommand, Guid>>());
+
+        services.AddScoped<ICommandHandler<StartSubscriptionCheckoutCommand, StartSubscriptionCheckoutResult>, StartSubscriptionCheckoutCommandHandler>();
+        services.AddScoped<IRequestHandler<StartSubscriptionCheckoutCommand, StartSubscriptionCheckoutResult>>(sp => sp.GetRequiredService<ICommandHandler<StartSubscriptionCheckoutCommand, StartSubscriptionCheckoutResult>>());
 
         services.AddScoped<ICommandHandler<RecordSubscriptionPaymentCommand, PaymentRecordResult>, RecordSubscriptionPaymentCommandHandler>();
         services.AddScoped<IRequestHandler<RecordSubscriptionPaymentCommand, PaymentRecordResult>>(sp => sp.GetRequiredService<ICommandHandler<RecordSubscriptionPaymentCommand, PaymentRecordResult>>());

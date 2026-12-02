@@ -50,6 +50,10 @@ public class SubscriptionPlanConfiguration : IEntityTypeConfiguration<Subscripti
             .HasPrecision(5, 2)
             .HasDefaultValue(0m);
 
+        // Optional plan-family exclusivity key (issue #1298 J3).
+        builder.Property(x => x.PlanFamily)
+            .HasMaxLength(100);
+
         // Relationship configurations
         builder.HasMany(x => x.Subscriptions)
             .WithOne(s => s.Plan)
@@ -63,5 +67,6 @@ public class SubscriptionPlanConfiguration : IEntityTypeConfiguration<Subscripti
         builder.HasIndex(x => x.IsActive).HasDatabaseName("ix_subscription_plans_is_active");
         builder.HasIndex(x => x.IsFeatured).HasDatabaseName("ix_subscription_plans_is_featured");
         builder.HasIndex(x => x.SortOrder).HasDatabaseName("ix_subscription_plans_sort_order");
+        builder.HasIndex(x => x.PlanFamily).HasDatabaseName("ix_subscription_plans_plan_family");
     }
 }

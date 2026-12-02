@@ -272,7 +272,9 @@ public class SubscriptionQueryAndExternalIdService(
             billingPeriodStart,
             billingPeriodEnd,
             subscription.CreatedByUserId,
-            PlanId: subscription.PlanId);
+            PlanId: subscription.PlanId,
+            Status: subscription.Status.ToString(),
+            PendingTrialDays: subscription.PendingTrialDays);
     }
 
     /// <summary>

@@ -907,6 +907,39 @@
           "failed": "The subscription could not be changed. Try again.",
           "paymentFailed": "The payment could not be retried."
         }
+      },
+      "checkout": {
+        "browsePlans": "Browse plans",
+        "title": "Subscription plans",
+        "description": "Choose a plan for your workspace. Paid and trial plans require a card on file via Stripe before activating.",
+        "empty": "No active subscription plans are available right now.",
+        "familyBadge": "Family: {family}",
+        "alreadyActiveInFamily": "Active subscription in this family",
+        "trialBadge": "{days}-day trial (card required)",
+        "freeLabel": "Free",
+        "billingCycle": "Billing cycle",
+        "monthly": "Monthly",
+        "annually": "Annually",
+        "promoCode": "Promo code (optional)",
+        "promoPlaceholder": "Enter promo code",
+        "subscribe": "Subscribe",
+        "startTrial": "Start trial with card",
+        "activateFree": "Activate free plan",
+        "confirmCard": "Save card and complete",
+        "confirmTrial": "Save card and start trial",
+        "activeDone": "Subscription activated.",
+        "trialDone": "Trial started with your card on file.",
+        "viewSubscription": "View subscription",
+        "stripeUnavailable": "Card payments are not configured in this environment.",
+        "cardConfirmationFailed": "Card confirmation failed. Check your card details and try again.",
+        "outcomes": {
+          "signIn": "Sign in before subscribing.",
+          "familyConflict": "Your workspace already has an active subscription in this plan family.",
+          "promoRejected": "That promo code could not be applied to this plan.",
+          "customQuote": "This plan requires a custom quote.",
+          "notFound": "This plan is no longer available.",
+          "failed": "Could not start subscription checkout. Try again."
+        }
       }
     },
     "seller": {
