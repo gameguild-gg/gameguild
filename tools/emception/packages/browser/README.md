@@ -301,6 +301,22 @@ transport used by the IDE. It does not certify every IDE UI workflow or change
 the installed toolchain/release. Build the current public core/browser packages
 first; the test starts only an ephemeral local asset server and Chrome.
 
+## Runtime-created JavaScript modules
+
+The public `ToolRunner` executes Emscripten's JavaScript tools from the VFS
+as native browser ES modules. Its runtime import is preserved by Vite and
+Webpack/Turbopack, using the same transport declaration as the WASM glue
+loader. Tool exceptions, syntax errors and absent dependencies return failed
+results; explicit process exit codes and separate stdout/stderr are retained.
+
+Each invocation owns its dependency and builtin-shim blob URLs. They remain
+valid through awaited module evaluation, then are revoked on success or
+failure. The temporary console/process registry is restored and per-invocation
+VFS/module references are released. This applies to main-thread and Worker
+compositions; the caller still owns the enclosing Worker and filesystem.
+This releases SDK-owned resources; it does not promise eviction of evaluated
+modules from the browser's module cache or a measured reduction in process RAM.
+
 ## Stable surface
 
 Use `createEmception()` and the returned `BrowserEmceptionAPI` for application
