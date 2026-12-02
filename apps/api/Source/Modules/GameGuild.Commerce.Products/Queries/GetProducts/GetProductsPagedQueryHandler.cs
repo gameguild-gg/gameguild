@@ -10,7 +10,8 @@ namespace GameGuild.Commerce.Products;
 /// </summary>
 public sealed class GetProductsPagedQueryHandler(
     IProductRepository productRepository,
-    IProductCategoryRepository categoryRepository)
+    IProductCategoryRepository categoryRepository,
+    IProductSubscriptionPlanRepository? productSubscriptionPlanRepository = null)
     : IQueryHandler<GetProductsPagedQuery, PagedResult<ProductDto>>
 {
     public async Task<PagedResult<ProductDto>> Handle(GetProductsPagedQuery request, CancellationToken cancellationToken)
@@ -46,25 +47,66 @@ public sealed class GetProductsPagedQueryHandler(
             inStockOnly: request.InStockOnly
         ).ConfigureAwait(false);
 
-        var dtos = products.Select(product => new ProductDto(
-            product.Id,
-            product.Name,
-            product.Description,
-            product.ShortDescription,
-            product.ImageUrl,
-            product.Type,
-            product.IsBundle,
-            product.IsPublished,
-            product.CreatorId,
-            product.GetBundleProductIds().ToList(),
-            product.CommissionConfig?.ReferralCommissionPercentage ?? 0m,
-            product.CommissionConfig?.MaxAffiliateDiscount ?? 0m,
-            product.CommissionConfig?.AffiliateCommissionPercentage ?? 30m,
-            product.CreatedAt,
-            product.UpdatedAt,
-            TenantId: product.TenantId,
-            CategoryId: product.CategoryId
-        )).ToList();
+        var productList = products.ToList();
+        var plansByProductId = new Dictionary<Guid, List<ProductSubscriptionPlanDto>>();
+        if (productSubscriptionPlanRepository is not null)
+        {
+            var subscriptionProductIds = productList
+                .Where(p => p.Type == ProductType.Subscription)
+                .Select(p => p.Id)
+                .Distinct()
+                .ToList();
+            if (subscriptionProductIds.Count > 0)
+            {
+                var batchedTiers = await productSubscriptionPlanRepository
+                    .GetByProductIdsAsync(subscriptionProductIds, includeInactive: request.IncludeUnpublished, cancellationToken)
+                    .ConfigureAwait(false);
+                foreach (var group in batchedTiers.GroupBy(t => t.ProductId))
+                {
+                    plansByProductId[group.Key] = group.Select(tier => tier.ToDto()).ToList();
+                }
+            }
+        }
+
+        var dtos = productList.Select(product =>
+        {
+            List<ProductSubscriptionPlanDto>? subPlans = null;
+            if (plansByProductId.TryGetValue(product.Id, out var loadedPlans))
+            {
+                subPlans = loadedPlans;
+            }
+            else if (product.SubscriptionPlans.Count > 0)
+            {
+                subPlans = product.SubscriptionPlans
+                    .Where(plan => request.IncludeUnpublished || plan.IsActive)
+                    .OrderByDescending(plan => plan.IsDefault)
+                    .ThenBy(plan => plan.Price)
+                    .ThenBy(plan => plan.Name)
+                    .Select(plan => plan.ToDto())
+                    .ToList();
+            }
+
+            return new ProductDto(
+                product.Id,
+                product.Name,
+                product.Description,
+                product.ShortDescription,
+                product.ImageUrl,
+                product.Type,
+                product.IsBundle,
+                product.IsPublished,
+                product.CreatorId,
+                product.GetBundleProductIds().ToList(),
+                product.CommissionConfig?.ReferralCommissionPercentage ?? 0m,
+                product.CommissionConfig?.MaxAffiliateDiscount ?? 0m,
+                product.CommissionConfig?.AffiliateCommissionPercentage ?? 30m,
+                product.CreatedAt,
+                product.UpdatedAt,
+                TenantId: product.TenantId,
+                CategoryId: product.CategoryId,
+                SubscriptionPlans: subPlans
+            );
+        }).ToList();
 
         return new PagedResult<ProductDto>(
             dtos,

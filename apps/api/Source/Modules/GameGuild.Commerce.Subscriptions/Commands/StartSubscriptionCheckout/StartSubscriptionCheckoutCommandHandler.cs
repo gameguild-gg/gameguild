@@ -42,6 +42,15 @@ public sealed class StartSubscriptionCheckoutCommandHandler(
             throw new SubscriptionPlanCustomQuotePendingException(request.PlanId);
         }
 
+        // Verify optional product binding (#1298 J3 Slice 2): callers cannot attach an unrelated
+        // product context (e.g., to qualify for a product-scoped promo code).
+        var effectiveProductId = plan.ProductId;
+        if (request.ProductId.HasValue && (!effectiveProductId.HasValue || effectiveProductId.Value != request.ProductId.Value))
+        {
+            throw new SubscriptionCheckoutException(
+                $"Subscription plan {request.PlanId} is not linked to marketplace product {request.ProductId.Value}.");
+        }
+
         // Enforce 1 active/trialing/past-due/suspended subscription per plan family per tenant.
         await planFamilyGuard
             .EnsureNoConflictingFamilySubscriptionAsync(request.TenantId, plan, cancellationToken: cancellationToken)
@@ -81,7 +90,8 @@ public sealed class StartSubscriptionCheckoutCommandHandler(
                     request.PlanId,
                     authoritativeAmount,
                     [trimmedPromo],
-                    request.UserId),
+                    request.UserId,
+                    ProductId: effectiveProductId),
                 cancellationToken).ConfigureAwait(false);
 
             if (promoQuote.AppliedCodes.Count == 0)
@@ -163,7 +173,8 @@ public sealed class StartSubscriptionCheckoutCommandHandler(
                 OriginalAmount: authoritativeAmount,
                 DiscountAmount: discountAmount,
                 Currency: currency,
-                AppliedPromoCode: appliedCode);
+                AppliedPromoCode: appliedCode,
+                ProductId: effectiveProductId);
         }
 
         var setupResult = await sender.Send(
@@ -205,7 +216,8 @@ public sealed class StartSubscriptionCheckoutCommandHandler(
             AppliedPromoCode: appliedCode,
             StripeCustomerId: setupResult.CustomerId,
             SetupIntentId: setupResult.SetupIntentId,
-            ClientSecret: setupResult.ClientSecret);
+            ClientSecret: setupResult.ClientSecret,
+            ProductId: effectiveProductId);
     }
 
     private async Task RecordPromoAndPublishAsync(
@@ -251,6 +263,13 @@ public sealed class StartSubscriptionCheckoutCommandHandler(
             await publisher
                 .Publish(new SubscriptionCreatedEvent(subscription.Id, request.TenantId, request.PlanId), cancellationToken)
                 .ConfigureAwait(false);
+
+            if (subscription.Status == SubscriptionStatus.Active)
+            {
+                await publisher
+                    .Publish(new SubscriptionActivatedEvent(subscription.Id, request.TenantId), cancellationToken)
+                    .ConfigureAwait(false);
+            }
         }
     }
 

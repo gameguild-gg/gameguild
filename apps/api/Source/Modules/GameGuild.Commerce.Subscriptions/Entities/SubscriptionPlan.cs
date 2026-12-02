@@ -81,6 +81,12 @@ public class SubscriptionPlan : EntityBase, ISubscriptionPlan
     public string? PlanFamily { get; set; }
 
     /// <summary>
+    ///     Optional marketplace product identifier when this plan backs a
+    ///     <c>ProductSubscriptionPlan</c> tier (#1298 J3 Slice 2). Null for platform plans.
+    /// </summary>
+    public Guid? ProductId { get; set; }
+
+    /// <summary>
     ///     Returns the normalized plan-family key used to enforce per-tenant exclusivity.
     /// </summary>
     public string EffectiveFamilyKey() =>

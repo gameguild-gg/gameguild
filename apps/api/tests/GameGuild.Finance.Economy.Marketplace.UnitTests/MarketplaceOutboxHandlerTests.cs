@@ -371,6 +371,18 @@ public sealed class MarketplaceOutboxHandlerTests
             return Task.FromResult(RevokeResult);
         }
 
+        public Task<EntitlementResult> SyncSubscriptionEntitlementAsync(
+            Guid userId,
+            Guid productId,
+            Guid subscriptionId,
+            EntitlementSubscriptionStatus subscriptionStatus,
+            DateTime? currentPeriodStart,
+            DateTime? currentPeriodEnd,
+            decimal pricePaid = 0,
+            string currency = "USD",
+            string? reason = null,
+            CancellationToken cancellationToken = default) => throw new NotSupportedException();
+
         public Task<bool> HasAccessAsync(Guid userId, Guid productId, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();
         public Task<IDictionary<Guid, bool>> HasAccessAsync(Guid userId, IEnumerable<Guid> productIds,

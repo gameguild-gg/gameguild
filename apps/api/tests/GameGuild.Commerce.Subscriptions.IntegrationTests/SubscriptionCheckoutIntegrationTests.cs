@@ -3,7 +3,9 @@ using System.Net.Http.Json;
 using System.Text.Json;
 using FluentAssertions;
 using GameGuild.API.Database;
+using GameGuild.Commerce.Products;
 using GameGuild.Commerce.Subscriptions;
+using GameGuild.CQRS;
 using GameGuild.Commerce.Subscriptions.IntegrationTests.Infrastructure;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
@@ -156,6 +158,104 @@ public class SubscriptionCheckoutIntegrationTests : IClassFixture<WebApplication
         doc.RootElement.GetProperty("status").GetString().Should().Be("Active");
 
         (await LoadSubscriptionAsync(subscriptionId)).Status.Should().Be(SubscriptionStatus.Active);
+    }
+
+    [Fact]
+    public async Task MarketplaceSubscriptionProduct_UpsertTierCheckoutGrantsEntitlementAndEnforcesProductFamily()
+    {
+        SubscriptionTestTenantSeeder.EnsureTenantMembership(_factory.Services, TenantId, MemberUserId);
+
+        Guid productId;
+        Guid freeBackingPlanId;
+        Guid vipBackingPlanId;
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var sender = scope.ServiceProvider.GetRequiredService<ISender>();
+            var product = new Product
+            {
+                Name = "Raid Coaching Club",
+                ShortDescription = "Monthly raid coaching",
+                Type = ProductType.Subscription,
+                IsPublished = true,
+                TenantId = TenantId,
+                CreatorId = MemberUserId
+            };
+            db.Set<Product>().Add(product);
+            await db.SaveChangesAsync();
+            productId = product.Id;
+
+            var freeTier = await sender.Send(new UpsertProductSubscriptionPlanCommand(
+                productId,
+                "Community Free",
+                0m,
+                "USD",
+                BillingCycle.Monthly,
+                IsDefault: true,
+                ActorId: MemberUserId));
+            freeTier.SubscriptionPlanId.Should().NotBeNull();
+            freeBackingPlanId = freeTier.SubscriptionPlanId!.Value;
+
+            var vipTier = await sender.Send(new UpsertProductSubscriptionPlanCommand(
+                productId,
+                "VIP Coaching",
+                25m,
+                "USD",
+                BillingCycle.Monthly,
+                TrialPeriodDays: 7,
+                ActorId: MemberUserId));
+            vipTier.SubscriptionPlanId.Should().NotBeNull();
+            vipBackingPlanId = vipTier.SubscriptionPlanId!.Value;
+        }
+
+        // Public product detail exposes the linked subscription tiers.
+        var productResponse = await _member.GetAsync($"/v1/products/{productId}");
+        productResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        var productBody = await productResponse.Content.ReadAsStringAsync();
+        productBody.Should().Contain("Community Free");
+        productBody.Should().Contain(freeBackingPlanId.ToString());
+
+        // Platform plans list excludes marketplace product plans unless productId/includeProductPlans is passed.
+        var platformPlansResponse = await _member.GetAsync("/v1/subscription-plans?activeOnly=true");
+        platformPlansResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await platformPlansResponse.Content.ReadAsStringAsync()).Should().NotContain(freeBackingPlanId.ToString());
+
+        // Buyer checks out the free product tier via composite :checkout with productId binding.
+        var checkoutResponse = await _member.PostAsJsonAsync("/api/v1/subscriptions:checkout", new
+        {
+            planId = freeBackingPlanId,
+            billingCycle = BillingCycle.Monthly,
+            productId
+        });
+        checkoutResponse.StatusCode.Should().Be(HttpStatusCode.OK);
+        using var checkoutDoc = JsonDocument.Parse(await checkoutResponse.Content.ReadAsStringAsync());
+        var subscriptionId = checkoutDoc.RootElement.GetProperty("subscriptionId").GetGuid();
+        checkoutDoc.RootElement.GetProperty("productId").GetGuid().Should().Be(productId);
+        checkoutDoc.RootElement.GetProperty("status").GetString().Should().Be("Active");
+
+        // SubscriptionActivatedEvent automatically granted the marketplace UserProduct entitlement.
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var entitlement = await db.Set<UserProduct>()
+                .AsNoTracking()
+                .SingleOrDefaultAsync(up => up.UserId == MemberUserId && up.ProductId == productId);
+            entitlement.Should().NotBeNull();
+            entitlement!.SubscriptionId.Should().Be(subscriptionId);
+            entitlement.AccessStatus.Should().Be(ProductAccessStatus.Active);
+            entitlement.SubscriptionStatus.Should().Be(EntitlementSubscriptionStatus.Active);
+        }
+
+        // Checking out a competing tier on the same product is refused by the product:{productId} family guard.
+        var conflictResponse = await _member.PostAsJsonAsync("/api/v1/subscriptions:checkout", new
+        {
+            planId = vipBackingPlanId,
+            billingCycle = BillingCycle.Monthly,
+            productId,
+            customerEmail = "member@example.test"
+        });
+        conflictResponse.StatusCode.Should().Be(HttpStatusCode.Conflict);
+        (await conflictResponse.Content.ReadAsStringAsync()).Should().Contain("Subscriptions.PlanFamilyConflict");
     }
 
     private async Task<Guid> SeedPlanAsync(

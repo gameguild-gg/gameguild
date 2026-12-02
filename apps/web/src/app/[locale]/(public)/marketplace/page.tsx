@@ -17,7 +17,7 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
   const [query, t] = await Promise.all([searchParams, getTranslations('marketplace')]);
   const search = typeof query.search === 'string' ? query.search : undefined;
   const catalog = await getMarketplaceCatalog({ search });
-  const items = catalog.items.filter((product) => product.type !== 'Physical' && product.type !== 'Subscription');
+  const items = catalog.items.filter((product) => product.type !== 'Physical');
 
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 px-4 py-10 sm:px-6 lg:px-8">
@@ -34,13 +34,23 @@ export default async function MarketplacePage({ searchParams }: { searchParams: 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((product) => {
           const price = product.pricing?.find((item) => item.isDefault) ?? product.pricing?.[0];
+          const subscriptionTier = product.type === 'Subscription'
+            ? (product.subscriptionPlans?.find((plan) => plan.isDefault) ?? product.subscriptionPlans?.[0])
+            : undefined;
+          const displayPrice = subscriptionTier
+            ? `${subscriptionTier.price ?? 0} ${subscriptionTier.currency ?? 'USD'} / ${subscriptionTier.billingInterval ?? 'Monthly'}`
+            : price
+              ? `${price.currentPrice} ${price.currency}`
+              : product.type === 'Subscription'
+                ? t('subscriptionPlansAvailable')
+                : t('priceUnavailable');
           return (
             <Link key={product.id} href={`/marketplace/${product.id}`} className="group">
               <Card className="h-full transition-colors group-hover:border-primary/50">
                 <CardHeader>
                   <div className="flex items-center justify-between gap-3">
                     <Badge variant="outline">{product.type}</Badge>
-                    <span className="text-sm font-semibold">{price ? `${price.currentPrice} ${price.currency}` : t('priceUnavailable')}</span>
+                    <span className="text-sm font-semibold">{displayPrice}</span>
                   </div>
                   <CardTitle>{product.name}</CardTitle>
                 </CardHeader>

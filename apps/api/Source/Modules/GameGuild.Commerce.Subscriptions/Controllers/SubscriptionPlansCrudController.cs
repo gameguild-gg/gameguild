@@ -67,12 +67,14 @@ public sealed class SubscriptionPlansCrudController(ISender sender, IActorContex
     /// <param name="slug">Filter by exact slug match</param>
     /// <param name="minPrice">Minimum price in cents for price range filtering</param>
     /// <param name="maxPrice">Maximum price in cents for price range filtering</param>
+    /// <param name="productId">Optional marketplace product ID filter (#1298 J3 Slice 2)</param>
+    /// <param name="includeProductPlans">When true, includes marketplace product-backed plans alongside platform plans</param>
     /// <param name="ct">Cancellation token</param>
     /// <returns>Paginated list of subscription plans</returns>
     [HttpGet("v{version:apiVersion}/subscription-plans")]
     [AllowAnonymous]
     [EndpointSummary("Get subscription plans with pagination and filtering")]
-    [EndpointDescription("Retrieves a paginated list of subscription plans with optional filtering. Use query parameters: featured=true for featured plans, q=searchTerm for search, slug=value for slug lookup, minPrice/maxPrice for price range.")]
+    [EndpointDescription("Retrieves a paginated list of subscription plans with optional filtering. Use query parameters: featured=true for featured plans, q=searchTerm for search, slug=value for slug lookup, minPrice/maxPrice for price range, productId for marketplace product plans.")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetSubscriptionPlans(
         [FromQuery] int page = 1,
@@ -84,6 +86,8 @@ public sealed class SubscriptionPlansCrudController(ISender sender, IActorContex
         [FromQuery] string? slug = null,
         [FromQuery] long? minPrice = null,
         [FromQuery] long? maxPrice = null,
+        [FromQuery] Guid? productId = null,
+        [FromQuery] bool includeProductPlans = false,
         CancellationToken ct = default
     )
     {
@@ -97,6 +101,13 @@ public sealed class SubscriptionPlansCrudController(ISender sender, IActorContex
         if (page < 1) page = 1;
         if (pageSize < 1) pageSize = 20;
         if (pageSize > 100) pageSize = 100;
+
+        IEnumerable<SubscriptionPlan> ApplyProductScope(IEnumerable<SubscriptionPlan> plans) =>
+            productId.HasValue
+                ? plans.Where(plan => plan.ProductId == productId.Value)
+                : includeProductPlans
+                    ? plans
+                    : plans.Where(plan => plan.ProductId is null);
 
         // If slug is specified, return single plan lookup
         if (!string.IsNullOrEmpty(slug))
@@ -119,14 +130,14 @@ public sealed class SubscriptionPlansCrudController(ISender sender, IActorContex
                 priceResult = priceResult.Where(plan => plan.IsActive);
             }
 
-            return Ok(priceResult);
+            return Ok(ApplyProductScope(priceResult));
         }
 
         // If activeOnly is specified, use the simple query, otherwise use the paginated query
         if (activeOnly && page == 1 && pageSize == 20 && !isActive.HasValue && !isFeatured.HasValue && string.IsNullOrEmpty(q))
         {
             var result = await sender.Send(new GetActiveSubscriptionPlansQuery(), ct).ConfigureAwait(false);
-            return Ok(result);
+            return Ok(ApplyProductScope(result));
         }
 
         // If only featured filter is requested without other pagination
@@ -138,7 +149,7 @@ public sealed class SubscriptionPlansCrudController(ISender sender, IActorContex
                 featuredResult = featuredResult.Where(plan => plan.IsActive);
             }
 
-            return Ok(featuredResult);
+            return Ok(ApplyProductScope(featuredResult));
         }
 
         // If search term is provided without pagination, use search query
@@ -150,11 +161,13 @@ public sealed class SubscriptionPlansCrudController(ISender sender, IActorContex
                 searchResult = searchResult.Where(plan => plan.IsActive);
             }
 
-            return Ok(searchResult);
+            return Ok(ApplyProductScope(searchResult));
         }
 
         var effectiveIsActive = restrictToActive ? true : isActive;
-        var pagedResult = await sender.Send(new GetPagedSubscriptionPlansQuery(page, pageSize, effectiveIsActive, isFeatured, q), ct).ConfigureAwait(false);
+        var pagedResult = await sender.Send(
+            new GetPagedSubscriptionPlansQuery(page, pageSize, effectiveIsActive, isFeatured, q, productId, includeProductPlans),
+            ct).ConfigureAwait(false);
         return Ok(pagedResult);
     }
 

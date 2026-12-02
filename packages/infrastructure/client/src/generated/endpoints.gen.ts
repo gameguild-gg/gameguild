@@ -27286,6 +27286,56 @@ export const getProductsRecommendationsEndpoint = {
 } as const;
 
 /**
+ * Get subscription plan tiers for a Subscription-type marketplace product (#1298 J3 Slice 2)
+ */
+export interface GetProductsSubscriptionPlansInput {
+  productId: string;
+  query?: {
+    includeUnpublished?: boolean;
+  };
+}
+export type GetProductsSubscriptionPlansOutput = Types.CommerceProductsProductSubscriptionPlanDto[];
+export const getProductsSubscriptionPlansEndpoint = {
+  operationId: 'getProductsSubscriptionPlans' as const,
+  method: 'GET' as const,
+  path: '/v1/products/{productId}/subscription-plans' as const,
+  tags: ['CommerceProducts'] as const,
+  requiresAuth: false,
+} as const;
+
+/**
+ * Create or update a subscription tier for a Subscription-type marketplace product (#1298 J3 Slice 2)
+ */
+export interface PutProductsSubscriptionPlansInput {
+  productId: string;
+  body: Types.CommerceProductsUpsertProductSubscriptionPlanInput;
+}
+export type PutProductsSubscriptionPlansOutput = Types.CommerceProductsProductSubscriptionPlanDto;
+export const putProductsSubscriptionPlansEndpoint = {
+  operationId: 'putProductsSubscriptionPlans' as const,
+  method: 'PUT' as const,
+  path: '/v1/products/{productId}/subscription-plans' as const,
+  tags: ['CommerceProducts'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Deactivate a subscription tier for a Subscription-type marketplace product (#1298 J3 Slice 2)
+ */
+export interface DeleteProductsSubscriptionPlansInput {
+  productId: string;
+  planId: string;
+}
+export type DeleteProductsSubscriptionPlansOutput = Types.CommerceProductsProductSubscriptionPlanDto;
+export const deleteProductsSubscriptionPlansEndpoint = {
+  operationId: 'deleteProductsSubscriptionPlans' as const,
+  method: 'DELETE' as const,
+  path: '/v1/products/{productId}/subscription-plans/{planId}' as const,
+  tags: ['CommerceProducts'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
  * Get all projects with filtering and pagination
  *
  * Use query parameters to filter results:
@@ -29742,7 +29792,7 @@ export const getStoreProductsProjectsEndpoint = {
 /**
  * Get subscription plans with pagination and filtering
  *
- * Retrieves a paginated list of subscription plans with optional filtering. Use query parameters: featured=true for featured plans, q=searchTerm for search, slug=value for slug lookup, minPrice/maxPrice for price range.
+ * Retrieves a paginated list of subscription plans with optional filtering. Use query parameters: featured=true for featured plans, q=searchTerm for search, slug=value for slug lookup, minPrice/maxPrice for price range, productId for marketplace product plans.
  */
 export interface GetSubscriptionPlansForGetSubscriptionPlansInput {
   query?: {
@@ -29755,6 +29805,8 @@ export interface GetSubscriptionPlansForGetSubscriptionPlansInput {
     slug?: string;
     minPrice?: number;
     maxPrice?: number;
+    productId?: string;
+    includeProductPlans?: boolean;
   };
 }
 export type GetSubscriptionPlansForGetSubscriptionPlansOutput = void;
@@ -36641,6 +36693,9 @@ export const endpoints = {
   getProductsPricing: getProductsPricingEndpoint,
   putProductsPricing: putProductsPricingEndpoint,
   getProductsRecommendations: getProductsRecommendationsEndpoint,
+  getProductsSubscriptionPlans: getProductsSubscriptionPlansEndpoint,
+  putProductsSubscriptionPlans: putProductsSubscriptionPlansEndpoint,
+  deleteProductsSubscriptionPlans: deleteProductsSubscriptionPlansEndpoint,
   getProjectsForGetProjects: getProjectsForGetProjectsEndpoint,
   postProjects: postProjectsEndpoint,
   getProjectsForGetProjectsById: getProjectsForGetProjectsByIdEndpoint,

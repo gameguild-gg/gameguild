@@ -1115,7 +1115,19 @@
     "defaultPrice": "Default",
     "savePricing": "Save pricing version",
     "publish": "Publish",
-    "unpublish": "Deactivate"
+    "unpublish": "Deactivate",
+    "subscriptionPlans": "Subscription plans",
+    "subscriptionPlansAvailable": "Subscription plans",
+    "subscriptionPlansUnavailable": "No active subscription tiers are available for this product yet.",
+    "manageSubscriptions": "Manage subscriptions",
+    "saveSubscriptionTier": "Save subscription tier",
+    "tierName": "Tier name",
+    "tierPrice": "Cycle price",
+    "trialDays": "Trial days",
+    "planFamilyOptional": "Plan family (optional)",
+    "deactivateTier": "Deactivate tier",
+    "activeTier": "Active",
+    "inactiveTier": "Inactive"
   },
   "currency": {
     "label": "Display currency",

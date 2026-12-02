@@ -113,22 +113,47 @@ public class SubscriptionLifecycleService(
     public async Task<Subscription> CancelAsync(Guid subscriptionId, CancellationReason reason, string? note = null, DateTime? effectiveDate = null, CancellationToken cancellationToken = default)
     {
         var subscription = await GetRequiredAsync(subscriptionId, cancellationToken).ConfigureAwait(false);
+        var previousStatus = subscription.Status;
         subscription.Cancel(reason, note, effectiveDate);
-        return await _repository.UpdateAsync(subscription, cancellationToken).ConfigureAwait(false);
+        var updated = await _repository.UpdateAsync(subscription, cancellationToken).ConfigureAwait(false);
+        if (_publisher is not null && updated.TenantId.HasValue)
+        {
+            await _publisher
+                .Publish(new SubscriptionCancelledEvent(updated.Id, updated.TenantId.Value, reason, previousStatus), cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        return updated;
     }
 
     public async Task<Subscription> SuspendAsync(Guid subscriptionId, string? reason = null, CancellationToken cancellationToken = default)
     {
         var subscription = await GetRequiredAsync(subscriptionId, cancellationToken).ConfigureAwait(false);
         subscription.Suspend(reason);
-        return await _repository.UpdateAsync(subscription, cancellationToken).ConfigureAwait(false);
+        var updated = await _repository.UpdateAsync(subscription, cancellationToken).ConfigureAwait(false);
+        if (_publisher is not null && updated.TenantId.HasValue)
+        {
+            await _publisher
+                .Publish(new SubscriptionSuspendedEvent(updated.Id, updated.TenantId.Value, reason), cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        return updated;
     }
 
     public async Task<Subscription> ReactivateAsync(Guid subscriptionId, CancellationToken cancellationToken = default)
     {
         var subscription = await GetRequiredAsync(subscriptionId, cancellationToken).ConfigureAwait(false);
         subscription.Reactivate();
-        return await _repository.UpdateAsync(subscription, cancellationToken).ConfigureAwait(false);
+        var updated = await _repository.UpdateAsync(subscription, cancellationToken).ConfigureAwait(false);
+        if (_publisher is not null && updated.TenantId.HasValue)
+        {
+            await _publisher
+                .Publish(new SubscriptionReactivatedEvent(updated.Id, updated.TenantId.Value), cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        return updated;
     }
 
     public async Task<SubscriptionUpgradeResult> UpgradePlanAsync(Guid subscriptionId, Guid newPlanId, DateTime? effectiveDate = null, CancellationToken cancellationToken = default)

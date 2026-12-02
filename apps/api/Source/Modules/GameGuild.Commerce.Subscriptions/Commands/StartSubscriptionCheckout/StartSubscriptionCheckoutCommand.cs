@@ -23,7 +23,8 @@ public sealed record StartSubscriptionCheckoutCommand(
     string? FraudSourceIpAddress = null,
     string? FraudDeviceFingerprint = null,
     string? FraudCardBin = null,
-    string? FraudClientTimezone = null) : ICommand<StartSubscriptionCheckoutResult>;
+    string? FraudClientTimezone = null,
+    Guid? ProductId = null) : ICommand<StartSubscriptionCheckoutResult>;
 
 /// <summary>
 ///     Outcome of starting a composite subscription checkout (#1298 J3).
@@ -43,7 +44,8 @@ public sealed record StartSubscriptionCheckoutResult(
     string? AppliedPromoCode = null,
     string? StripeCustomerId = null,
     string? SetupIntentId = null,
-    string? ClientSecret = null);
+    string? ClientSecret = null,
+    Guid? ProductId = null);
 
 /// <summary>
 ///     Domain refusal raised when composite subscription checkout cannot proceed (for example,

@@ -6572,6 +6572,8 @@ export interface CommerceProductsProductDto {
   referralCommissionPercentage?: number;
   /** Short description */
   shortDescription?: string | null;
+  /** Subscription plan tiers for Subscription-type products (#1298 J3 Slice 2) */
+  subscriptionPlans?: CommerceProductsProductSubscriptionPlanDto[] | null;
   type?: CommerceProductsProductType;
   /** Last update timestamp */
   updatedAt?: string;
@@ -6619,6 +6621,35 @@ export interface CommerceProductsProductPricingDto {
   salePrice?: number | null;
   /** Sale start date */
   saleStartDate?: string | null;
+}
+
+/** Marketplace product subscription tier DTO (#1298 J3 Slice 2). */
+export interface CommerceProductsProductSubscriptionPlanDto {
+  /** Product subscription plan tier ID */
+  id?: string;
+  billingInterval?: BillingCycle;
+  /** ISO 4217 currency code */
+  currency?: string | null;
+  /** Optional tier description */
+  description?: string | null;
+  /** Number of billing intervals per charge */
+  intervalCount?: number;
+  /** Whether this tier is open for new subscriptions */
+  isActive?: boolean;
+  /** Whether this tier is highlighted as the default choice for the product */
+  isDefault?: boolean;
+  /** Tier display name */
+  name?: string | null;
+  /** Effective plan-family exclusivity key on the backing SubscriptionPlan */
+  planFamily?: string | null;
+  /** Cycle price in major currency units */
+  price?: number;
+  /** Associated marketplace product ID */
+  productId?: string;
+  /** Backing authoritative SubscriptionPlan ID passed to POST /api/v1/subscriptions:checkout */
+  subscriptionPlanId?: string | null;
+  /** Optional trial period in days (card on file required before trial starts) */
+  trialPeriodDays?: number | null;
 }
 
 /** Product type enumeration */
@@ -7089,6 +7120,31 @@ export interface CommerceProductsUpdatePromoStackingRuleInput {
   priority?: number | null;
 }
 
+/** Request model for creating or updating a marketplace product subscription tier (#1298 J3 Slice 2). */
+export interface CommerceProductsUpsertProductSubscriptionPlanInput {
+  billingInterval?: BillingCycle;
+  /** ISO 4217 currency code */
+  currency?: string | null;
+  /** Optional tier description */
+  description?: string | null;
+  /** Number of billing intervals per charge */
+  intervalCount?: number;
+  /** Whether new subscribers can purchase this tier */
+  isActive?: boolean;
+  /** Whether this tier is the default selection for the product */
+  isDefault?: boolean;
+  /** Tier display name */
+  name?: string | null;
+  /** Optional exclusivity family key (defaults to product:{productId}) */
+  planFamily?: string | null;
+  /** Cycle price in major currency units */
+  price?: number;
+  /** Existing tier ID when updating */
+  productSubscriptionPlanId?: string | null;
+  /** Optional trial days (requires card on file before trial begins) */
+  trialPeriodDays?: number | null;
+}
+
 /** Request to validate a promo code */
 export interface CommerceProductsValidatePromoCodeInput {
   captchaToken?: string | null;
@@ -7201,6 +7257,7 @@ export interface CommerceSubscriptionsStartSubscriptionCheckoutResult {
   originalAmount?: number;
   planFamily?: string | null;
   planId?: string;
+  productId?: string | null;
   requiresPaymentMethod?: boolean;
   setupIntentId?: string | null;
   status?: string | null;
@@ -7499,6 +7556,9 @@ Protected setter — use M:GameGuild.EntityBase`1.SoftDelete/M:GameGuild.EntityB
 subscription per plan family per tenant). When null or whitespace, the plan is its
 own family keyed by its identifier. */
   planFamily?: string | null;
+  /** Optional marketplace product identifier when this plan backs a
+`ProductSubscriptionPlan` tier (#1298 J3 Slice 2). Null for platform plans. */
+  productId?: string | null;
   /** URL-friendly slug for the plan */
   slug: string;
   /** Display order for sorting plans */
@@ -7681,6 +7741,7 @@ export interface CommerceSubscriptionsSubscriptionsControllerStartSubscriptionCh
   customerName?: string | null;
   idempotencyKey?: string | null;
   planId?: string;
+  productId?: string | null;
   promoCode?: string | null;
 }
 
@@ -28522,6 +28583,7 @@ export let CommerceProductsProductCategoryDtoSchema: z.ZodType<CommerceProductsP
 export let CommerceProductsProductDtoSchema: z.ZodType<CommerceProductsProductDto>;
 export let CommerceProductsProductInventoryDtoSchema: z.ZodType<CommerceProductsProductInventoryDto>;
 export let CommerceProductsProductPricingDtoSchema: z.ZodType<CommerceProductsProductPricingDto>;
+export let CommerceProductsProductSubscriptionPlanDtoSchema: z.ZodType<CommerceProductsProductSubscriptionPlanDto>;
 export let CommerceProductsProductTypeSchema: z.ZodType<CommerceProductsProductType>;
 export let CommerceProductsPromoCampaignDtoSchema: z.ZodType<CommerceProductsPromoCampaignDto>;
 export let CommerceProductsPromoCampaignStatusSchema: z.ZodType<CommerceProductsPromoCampaignStatus>;
@@ -28552,6 +28614,7 @@ export let CommerceProductsUpdateProductInputSchema: z.ZodType<CommerceProductsU
 export let CommerceProductsUpdatePromoCampaignInputSchema: z.ZodType<CommerceProductsUpdatePromoCampaignInput>;
 export let CommerceProductsUpdatePromoCodeInputSchema: z.ZodType<CommerceProductsUpdatePromoCodeInput>;
 export let CommerceProductsUpdatePromoStackingRuleInputSchema: z.ZodType<CommerceProductsUpdatePromoStackingRuleInput>;
+export let CommerceProductsUpsertProductSubscriptionPlanInputSchema: z.ZodType<CommerceProductsUpsertProductSubscriptionPlanInput>;
 export let CommerceProductsValidatePromoCodeInputSchema: z.ZodType<CommerceProductsValidatePromoCodeInput>;
 export let CommerceSubscriptionPromoCodeApplicationSchema: z.ZodType<CommerceSubscriptionPromoCodeApplication>;
 export let CommerceSubscriptionPromoRejectedCodeSchema: z.ZodType<CommerceSubscriptionPromoRejectedCode>;
@@ -35968,6 +36031,10 @@ CommerceProductsProductDtoSchema = z.object({
     .optional(),
   referralCommissionPercentage: z.number().optional(),
   shortDescription: z.string().nullable().optional(),
+  subscriptionPlans: z
+    .array(z.lazy(() => CommerceProductsProductSubscriptionPlanDtoSchema))
+    .nullable()
+    .optional(),
   type: z.lazy(() => CommerceProductsProductTypeSchema).optional(),
   updatedAt: z.string().datetime({ offset: true }).optional(),
 });
@@ -35996,6 +36063,23 @@ CommerceProductsProductPricingDtoSchema = z.object({
   saleEndDate: z.string().datetime({ offset: true }).nullable().optional(),
   salePrice: z.number().nullable().optional(),
   saleStartDate: z.string().datetime({ offset: true }).nullable().optional(),
+});
+
+/** Zod schema for CommerceProductsProductSubscriptionPlanDto. Marketplace product subscription tier DTO (#1298 J3 Slice 2). */
+CommerceProductsProductSubscriptionPlanDtoSchema = z.object({
+  id: z.string().uuid().optional(),
+  billingInterval: z.lazy(() => BillingCycleSchema).optional(),
+  currency: z.string().nullable().optional(),
+  description: z.string().nullable().optional(),
+  intervalCount: z.number().int().optional(),
+  isActive: z.boolean().optional(),
+  isDefault: z.boolean().optional(),
+  name: z.string().nullable().optional(),
+  planFamily: z.string().nullable().optional(),
+  price: z.number().optional(),
+  productId: z.string().uuid().optional(),
+  subscriptionPlanId: z.string().uuid().nullable().optional(),
+  trialPeriodDays: z.number().int().nullable().optional(),
 });
 
 /** Zod schema for CommerceProductsProductType. Product type enumeration */
@@ -36407,6 +36491,21 @@ CommerceProductsUpdatePromoStackingRuleInputSchema = z.object({
   priority: z.number().int().nullable().optional(),
 });
 
+/** Zod schema for CommerceProductsUpsertProductSubscriptionPlanInput. Request model for creating or updating a marketplace product subscription tier (#1298 J3 Slice 2). */
+CommerceProductsUpsertProductSubscriptionPlanInputSchema = z.object({
+  billingInterval: z.lazy(() => BillingCycleSchema).optional(),
+  currency: z.string().nullable().optional(),
+  description: z.string().nullable().optional(),
+  intervalCount: z.number().int().optional(),
+  isActive: z.boolean().optional(),
+  isDefault: z.boolean().optional(),
+  name: z.string().nullable().optional(),
+  planFamily: z.string().nullable().optional(),
+  price: z.number().optional(),
+  productSubscriptionPlanId: z.string().uuid().nullable().optional(),
+  trialPeriodDays: z.number().int().nullable().optional(),
+});
+
 /** Zod schema for CommerceProductsValidatePromoCodeInput. Request to validate a promo code */
 CommerceProductsValidatePromoCodeInputSchema = z.object({
   captchaToken: z.string().nullable().optional(),
@@ -36519,6 +36618,7 @@ CommerceSubscriptionsStartSubscriptionCheckoutResultSchema = z.object({
   originalAmount: z.number().optional(),
   planFamily: z.string().nullable().optional(),
   planId: z.string().uuid().optional(),
+  productId: z.string().uuid().nullable().optional(),
   requiresPaymentMethod: z.boolean().optional(),
   setupIntentId: z.string().nullable().optional(),
   status: z.string().nullable().optional(),
@@ -36751,6 +36851,7 @@ CommerceSubscriptionsSubscriptionPlanSchema = z.object({
   monthlyPriceInCents: z.number().int().optional(),
   name: z.string().min(1).max(100),
   planFamily: z.string().max(100).nullable().optional(),
+  productId: z.string().uuid().nullable().optional(),
   slug: z.string().min(1).max(50),
   sortOrder: z.number().int().optional(),
   subscriptions: z
@@ -36920,6 +37021,7 @@ CommerceSubscriptionsSubscriptionsControllerStartSubscriptionCheckoutInputSchema
   customerName: z.string().nullable().optional(),
   idempotencyKey: z.string().nullable().optional(),
   planId: z.string().uuid().optional(),
+  productId: z.string().uuid().nullable().optional(),
   promoCode: z.string().nullable().optional(),
 });
 
@@ -56418,6 +56520,8 @@ export interface CommerceProductsProductInventory extends CommerceProductsProduc
 export { CommerceProductsProductInventoryDtoSchema as CommerceProductsProductInventorySchema };
 export interface CommerceProductsProductPricing extends CommerceProductsProductPricingDto {}
 export { CommerceProductsProductPricingDtoSchema as CommerceProductsProductPricingSchema };
+export interface CommerceProductsProductSubscriptionPlan extends CommerceProductsProductSubscriptionPlanDto {}
+export { CommerceProductsProductSubscriptionPlanDtoSchema as CommerceProductsProductSubscriptionPlanSchema };
 export interface CommerceProductsPromoCampaign extends CommerceProductsPromoCampaignDto {}
 export { CommerceProductsPromoCampaignDtoSchema as CommerceProductsPromoCampaignSchema };
 export interface CommerceProductsPromoCode extends CommerceProductsPromoCodeDto {}

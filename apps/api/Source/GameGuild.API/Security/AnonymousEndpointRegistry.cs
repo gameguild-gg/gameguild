@@ -104,6 +104,7 @@ public static class AnonymousEndpointRegistry
             ["ProductsController.GetProduct"] = "Public product detail.",
             ["ProductsController.ProductExists"] = "Public existence check used by the storefront.",
             ["ProductsController.GetProductPricing"] = "Public product pricing.",
+            ["ProductsController.GetProductSubscriptionPlans"] = "Public marketplace product subscription tiers.",
             ["ProductsController.GetProductAvailability"] = "Public real-time stock availability for storefront product pages.",
             ["ProductCategoriesController.GetCategories"] = "Public catalog category tree used by the storefront navigation.",
             ["ProductCategoriesController.GetCategory"] = "Public catalog category detail.",

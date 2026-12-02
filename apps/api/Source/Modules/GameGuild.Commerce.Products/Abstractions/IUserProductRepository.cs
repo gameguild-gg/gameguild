@@ -19,6 +19,13 @@ public interface IUserProductRepository
         CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Get user product access linked to a subscription ID (#1298 J3 Slice 2)
+    /// </summary>
+    Task<UserProduct?> GetBySubscriptionIdAsync(
+        Guid subscriptionId,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Get all products a user has access to
     /// </summary>
     Task<IEnumerable<UserProduct>> GetByUserIdAsync(
