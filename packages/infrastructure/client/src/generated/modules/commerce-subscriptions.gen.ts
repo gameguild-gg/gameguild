@@ -66,6 +66,39 @@ export class CommerceSubscriptionsModule {
   }
 
   /**
+   * Starts a buyer-facing composite subscription checkout for an active platform plan.
+   *
+   * Starts a buyer-facing composite subscription checkout for an active platform plan (issue #1298 J3).
+   * Derives tenant and user identity from the authenticated actor context, enforces one active
+   * subscription per plan family per tenant, validates and applies any supplied promo code on the
+   * server, and initializes a Stripe SetupIntent for paid or trial plans so a card is saved on file
+   * before activation or trial start.
+   */
+  async postSubscriptionsCheckout(
+    body: Types.CommerceSubscriptionsSubscriptionsControllerStartSubscriptionCheckoutInput,
+  ): Promise<Result<Types.CommerceSubscriptionsStartSubscriptionCheckoutResult, ApiError>> {
+    const url = '/api/v1/subscriptions:checkout';
+
+    // Validate request body
+    const validatedBody = safeParse(Types.CommerceSubscriptionsSubscriptionsControllerStartSubscriptionCheckoutInputSchema, body, 'request');
+
+    const result = await this.client.request({
+      method: 'POST',
+      path: url,
+      body: validatedBody,
+      requiresAuth: true,
+    });
+
+    // Validate response
+    if (result.ok) {
+      const validatedData = safeParse(Types.CommerceSubscriptionsStartSubscriptionCheckoutResultSchema, result.data, 'response');
+      return { ok: true, data: validatedData };
+    }
+
+    return result;
+  }
+
+  /**
    * Get subscription metrics
    *
    * Retrieves subscription metrics and analytics.

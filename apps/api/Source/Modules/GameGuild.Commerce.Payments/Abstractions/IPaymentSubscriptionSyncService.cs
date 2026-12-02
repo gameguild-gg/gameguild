@@ -9,6 +9,15 @@ public sealed record SubscriptionBillingPeriodContext(
     DateTime PeriodEnd,
     Guid? OwnerUserId = null);
 
+/// <summary>Result of activating a card-backed trial after Stripe SetupIntent confirmation (#1298 J3).</summary>
+/// <param name="SubscriptionId">Subscription transitioned to Trialing.</param>
+/// <param name="TrialEndDate">UTC date when the verified trial ends.</param>
+/// <param name="AlreadyTrialing">True when the call was an idempotent replay on an already-trialing subscription.</param>
+public sealed record SubscriptionTrialActivationResult(
+    Guid SubscriptionId,
+    DateTime TrialEndDate,
+    bool AlreadyTrialing = false);
+
 /// <summary>
 ///     Synchronizes subscription state after payment success, and exposes the read-side
 ///     billing-period context plus the refund adjustment seam used by the Payments module
@@ -48,4 +57,32 @@ public interface IPaymentSubscriptionSyncService
         decimal refundAmount,
         bool fullyRefunded,
         CancellationToken cancellationToken = default);
+
+    /// <summary>
+    ///     Verifies that the tenant still has no conflicting active subscription in the same
+    ///     plan family right before finalizing checkout activation or trial start (#1298 J3).
+    /// </summary>
+    Task EnsurePlanFamilyAvailableForActivationAsync(
+        Guid subscriptionId,
+        CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+    /// <summary>
+    ///     Transitions a card-verified <c>PendingActivation</c> subscription with pending trial days
+    ///     into <c>Trialing</c> without charging cycle 1 today (#1298 J3: trial only with card on file).
+    /// </summary>
+    Task<SubscriptionTrialActivationResult> StartVerifiedTrialAsync(
+        Guid subscriptionId,
+        DateTime startedAtUtc,
+        CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException("Verified trial activation is not implemented by this sync service.");
+
+    /// <summary>
+    ///     Activates a card-verified <c>PendingActivation</c> subscription whose effective cycle-1
+    ///     charge is zero (for example, a 100%-discounted paid plan) without issuing a zero-amount
+    ///     gateway charge (#1298 J3).
+    /// </summary>
+    Task ActivateZeroAmountSubscriptionAsync(
+        Guid subscriptionId,
+        CancellationToken cancellationToken = default) =>
+        throw new NotSupportedException("Zero-amount subscription activation is not implemented by this sync service.");
 }

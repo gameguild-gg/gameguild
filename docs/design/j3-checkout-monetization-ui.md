@@ -1,6 +1,7 @@
 # J3 — Checkout & Monetization UI: Design Proposal
 
-Status: proposed (docs-only; no code in this PR).
+Status: in delivery (Slice 1 of composite `:checkout` implemented in PR #1449).
+Delivered slices on `develop`: course checkout gate (#1425), read-only and interactive billing/dunning workspace (#1428, #1430), Stripe order capture/webhook fulfillment (#1431, #1432, #1433), back-office subscription write permissions (#1434 / PR #1436), subscription-line order guard (#1435 / PR #1437), and platform-plan `PlanFamily` + buyer-facing composite `POST /api/v1/subscriptions:checkout` with card-backed trials, server-side promo application, and `/workspace/economy/subscriptions/plans` UI (PR #1449). Remaining: Slice 2 wiring marketplace `ProductSubscriptionPlan` onto the same authoritative checkout.
 Issue: #1298 item J3. Companions: #1290 (promo totals on subscription create, fixed
 server-side), #1217 / matrix F2 (promo console raw-fetch break, fix pending),
 [Journey 3](../ui/journeys/03-checkout-subscription-promo-payment.md) (the audit that found

@@ -72,6 +72,26 @@ public class SubscriptionPlan : EntityBase, ISubscriptionPlan
     /// </summary>
     public int TrialPeriodDays { get; set; } = 0;
 
+    /// <summary>
+    ///     Optional family key grouping mutually exclusive plans (issue #1298 J3: one active
+    ///     subscription per plan family per tenant). When null or whitespace, the plan is its
+    ///     own family keyed by its identifier.
+    /// </summary>
+    [MaxLength(100)]
+    public string? PlanFamily { get; set; }
+
+    /// <summary>
+    ///     Returns the normalized plan-family key used to enforce per-tenant exclusivity.
+    /// </summary>
+    public string EffectiveFamilyKey() =>
+        NormalizePlanFamily(PlanFamily) ?? Id.ToString("N");
+
+    /// <summary>
+    ///     Normalizes a user-supplied plan family key (trimmed lowercase, or null when blank).
+    /// </summary>
+    public static string? NormalizePlanFamily(string? planFamily) =>
+        string.IsNullOrWhiteSpace(planFamily) ? null : planFamily.Trim().ToLowerInvariant();
+
     // Navigation properties
     public virtual ICollection<Subscription> Subscriptions { get; set; } = new List<Subscription>();
 

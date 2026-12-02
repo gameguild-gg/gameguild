@@ -48,6 +48,9 @@ public class SubscriptionConfiguration : IEntityTypeConfiguration<Subscription>
         // Configure trial
         builder.Property(x => x.TrialEndDate);
 
+        builder.Property(x => x.PendingTrialDays)
+            .HasDefaultValue(0);
+
         // Configure external identifiers
         builder.Property(x => x.ExternalId).HasMaxLength(100);
 

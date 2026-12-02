@@ -49,7 +49,8 @@ public sealed class SubscriptionPlansCrudController(ISender sender, IActorContex
             body.MaxApiCallsPerMonth,
             body.HasPrioritySupport,
             body.HasAdvancedAnalytics,
-            body.HasCustomBranding), ct).ConfigureAwait(false);
+            body.HasCustomBranding,
+            body.PlanFamily), ct).ConfigureAwait(false);
 
         return CreatedAtAction(nameof(GetSubscriptionPlanById), new { planId = id }, new { id, body.Name, body.Slug });
     }
@@ -266,7 +267,8 @@ public sealed class SubscriptionPlansCrudController(ISender sender, IActorContex
             body.HasCustomBranding,
             body.Features,
             body.SortOrder,
-            body.TrialPeriodDays), ct).ConfigureAwait(false);
+            body.TrialPeriodDays,
+            body.PlanFamily), ct).ConfigureAwait(false);
         return NoContent();
     }
 
@@ -291,7 +293,8 @@ public sealed class SubscriptionPlansCrudController(ISender sender, IActorContex
         long? MaxApiCallsPerMonth = null,
         bool? HasPrioritySupport = null,
         bool? HasAdvancedAnalytics = null,
-        bool? HasCustomBranding = null);
+        bool? HasCustomBranding = null,
+        string? PlanFamily = null);
 
     // POST /subscription-plans:compare
     public sealed record ComparePlansRequest(Guid BasePlanId, List<Guid> ComparePlanIds);
@@ -314,7 +317,8 @@ public sealed class SubscriptionPlansCrudController(ISender sender, IActorContex
         bool? HasCustomBranding,
         string? Features,
         int? SortOrder,
-        int? TrialPeriodDays = null);
+        int? TrialPeriodDays = null,
+        string? PlanFamily = null);
 
     #endregion
 }

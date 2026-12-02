@@ -907,6 +907,39 @@
           "failed": "Não foi possível alterar a assinatura. Tente de novo.",
           "paymentFailed": "Não foi possível tentar o pagamento novamente."
         }
+      },
+      "checkout": {
+        "browsePlans": "Ver planos",
+        "title": "Planos de assinatura",
+        "description": "Escolha um plano para o seu workspace. Planos pagos e com teste exigem cartão salvo via Stripe antes da ativação.",
+        "empty": "Nenhum plano de assinatura ativo disponível no momento.",
+        "familyBadge": "Família: {family}",
+        "alreadyActiveInFamily": "Assinatura ativa nesta família",
+        "trialBadge": "Teste de {days} dias (cartão obrigatório)",
+        "freeLabel": "Gratuito",
+        "billingCycle": "Ciclo de cobrança",
+        "monthly": "Mensal",
+        "annually": "Anual",
+        "promoCode": "Cupom promocional (opcional)",
+        "promoPlaceholder": "Digite o cupom",
+        "subscribe": "Assinar",
+        "startTrial": "Iniciar teste com cartão",
+        "activateFree": "Ativar plano gratuito",
+        "confirmCard": "Salvar cartão e concluir",
+        "confirmTrial": "Salvar cartão e iniciar teste",
+        "activeDone": "Assinatura ativada.",
+        "trialDone": "Teste iniciado com seu cartão salvo.",
+        "viewSubscription": "Ver assinatura",
+        "stripeUnavailable": "Pagamentos por cartão não estão configurados neste ambiente.",
+        "cardConfirmationFailed": "Falha ao confirmar o cartão. Verifique os dados e tente novamente.",
+        "outcomes": {
+          "signIn": "Entre na sua conta antes de assinar.",
+          "familyConflict": "Seu workspace já possui uma assinatura ativa nesta família de planos.",
+          "promoRejected": "Esse cupom promocional não pode ser aplicado a este plano.",
+          "customQuote": "Este plano exige orçamento personalizado.",
+          "notFound": "Este plano não está mais disponível.",
+          "failed": "Não foi possível iniciar o checkout da assinatura. Tente novamente."
+        }
       }
     },
     "seller": {
