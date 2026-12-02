@@ -291,6 +291,11 @@ public sealed class PaymentsController(
             return BadRequest(new { error = "Subscription does not have a Stripe customer associated with it yet." });
         }
 
+        if (isPendingTrial && paymentSubscriptionSyncService is null)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "Subscription trial activation service is unavailable." });
+        }
+
         if (paymentSubscriptionSyncService is not null)
         {
             try
@@ -333,14 +338,9 @@ public sealed class PaymentsController(
 
         if (isPendingTrial)
         {
-            if (paymentSubscriptionSyncService is null)
-            {
-                return StatusCode(StatusCodes.Status500InternalServerError, new { error = "Subscription trial activation service is unavailable." });
-            }
-
             try
             {
-                await paymentSubscriptionSyncService
+                await paymentSubscriptionSyncService!
                     .StartVerifiedTrialAsync(body.SubscriptionId, SystemClock.UtcNow, ct)
                     .ConfigureAwait(false);
             }
