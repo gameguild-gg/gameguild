@@ -1,5 +1,6 @@
 import type { CodingAuthoringDefinition, CodingLearnerDelivery } from '@game-guild/coding';
-import { PRESETS, type WorkspaceConfig } from '@gameguild/emception-ide';
+import type { WorkspaceConfig } from 'emception/workspace-config';
+import { PRESETS } from 'emception/workspace-presets';
 
 export type CodingWorkspaceLanguage = 'cpp' | 'c' | 'sdl-cpp' | 'raylib-cpp' | 'allegro-cpp';
 
