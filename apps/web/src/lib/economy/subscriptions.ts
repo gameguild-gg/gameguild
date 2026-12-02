@@ -82,6 +82,7 @@ const EXPIRING_WINDOW_DAYS = 30;
 /** A subscription as the workspace lists it: the plan's name, and whether it ends soon. */
 export interface EconomySubscriptionRow {
   id: string;
+  planId?: string | null;
   planName: string;
   status: CommerceSubscriptionsSubscriptionStatus;
   amount: number | null;
@@ -101,9 +102,11 @@ export interface EconomySubscriptionsData {
 function toRow(subscription: CommerceSubscriptionsSubscription, now: number): EconomySubscriptionRow | null {
   if (!subscription.id) return null;
   const endsAt = subscription.endDate ? Date.parse(subscription.endDate) : Number.NaN;
+  const planId = subscription.planId || null;
   return {
     id: subscription.id,
-    planName: subscription.plan?.name || subscription.planId || '',
+    planId,
+    planName: subscription.plan?.name || planId || '',
     status: subscription.status || 'PendingActivation',
     amount: subscription.amount?.amount ?? null,
     currency: subscription.amount?.currency ?? null,

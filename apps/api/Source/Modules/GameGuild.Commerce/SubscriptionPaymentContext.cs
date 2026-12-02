@@ -24,6 +24,10 @@ namespace GameGuild.Commerce;
 ///     Display name of <paramref name="PlanId"/>, when known; only the bulk reporting
 ///     resolution populates it (the hot payment path does not need it).
 /// </param>
+/// <param name="Status">Current lifecycle status of the subscription, when known.</param>
+/// <param name="PendingTrialDays">
+///     Pending trial days awaiting card-on-file verification during composite checkout (#1298 J3).
+/// </param>
 public sealed record SubscriptionPaymentContext(
     Guid SubscriptionId,
     Guid TenantId,
@@ -35,7 +39,9 @@ public sealed record SubscriptionPaymentContext(
     DateTime? BillingPeriodEnd = null,
     Guid? OwnerUserId = null,
     Guid? PlanId = null,
-    string? PlanName = null);
+    string? PlanName = null,
+    string? Status = null,
+    int PendingTrialDays = 0);
 
 /// <summary>
 ///     Provides the payment-facing subscription data needed by the Payments module.
