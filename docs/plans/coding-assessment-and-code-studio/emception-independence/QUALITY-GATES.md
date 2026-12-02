@@ -387,6 +387,38 @@ IndexedDB and independently produced archives, including refusal of a file
 whose original suffix was already truncated. No source aliases/product imports.
 No published asset replacement or complete catalog/RSS claim follows from D1.
 
+## EMC02-D2 resource diagnosis
+
+Follow [RESOURCE-OBSERVATION-CONTRACT.md](./RESOURCE-OBSERVATION-CONTRACT.md).
+Compile the diagnostic contract before implementation. Node controls validate
+Linux byte conversion, missing/malformed metrics, process identity, actual
+departed processes and permission errors. Tracing controls preserve failures,
+refuse data loss/missing streams, bound completion and never mutate a runtime.
+
+```bash
+pnpm --dir tools/emception exec tsc --ignoreConfig --strict --noEmit --skipLibCheck --types node --target es2022 --module nodenext --moduleResolution nodenext packages/browser/runtime-tests/rss-diagnostics-contract.ts
+pnpm --dir tools/emception exec tsc --ignoreConfig --strict --checkJs --allowJs --noEmit --skipLibCheck --types node --target es2022 --module nodenext --moduleResolution nodenext packages/browser/runtime-tests/rss-diagnostics.test-d.ts packages/browser/runtime-tests/rss-diagnostics.mjs packages/browser/runtime-tests/rss-trace.mjs
+node --test --test-concurrency=1 tools/emception/packages/browser/runtime-tests/rss-diagnostics.test.mjs tools/emception/packages/browser/runtime-tests/rss-trace.test.mjs
+pnpm exec eslint --no-inline-config --max-warnings=0 tools/emception/packages/browser/runtime-tests/rss-diagnostics-contract.ts tools/emception/packages/browser/runtime-tests/rss-diagnostics.test-d.ts tools/emception/packages/browser/runtime-tests/rss-diagnostics.mjs tools/emception/packages/browser/runtime-tests/rss-diagnostics.test.mjs tools/emception/packages/browser/runtime-tests/rss-trace.mjs tools/emception/packages/browser/runtime-tests/rss-trace.test.mjs tools/emception/packages/browser/runtime-tests/rss-diagnostics-browser.test.mjs apps/web/scripts/coding-surface-graphics-e2e.mjs
+pnpm --filter @gameguild/emception-browser test:resources:browser
+EMCEPTION_GRAPHICS_DIAGNOSTICS=1 EMCEPTION_GRAPHICS_CANDIDATE_DIR=/absolute/path/to/verified/candidate/cdn node apps/web/scripts/coding-surface-graphics-e2e.mjs
+EMCEPTION_GRAPHICS_DIAGNOSTICS=1 EMCEPTION_GRAPHICS_TRACE=1 EMCEPTION_GRAPHICS_CANDIDATE_DIR=/absolute/path/to/verified/candidate/cdn node apps/web/scripts/coding-surface-graphics-e2e.mjs
+```
+
+Keep an interrupted OS-headroom attempt or failed resource report as such.
+Diagnostic modes do not alter pixel/input/channel/worker/listener/RSS gates,
+the first baseline or budgets. An optional native trace uses a bounded buffer
+and is streamed to evidence after the measurement. A trace cannot certify a
+resource repair merely because its own overhead changes the RSS baseline.
+`Tracing.getCategories` is not an availability gate: the installed browsers
+can return an empty list before/after page creation. Request the declared
+categories explicitly and check the actual trace contents before causal use.
+No fallback, published artifact change, new toolchain or browser flag applies.
+The independent real control compiles an empty valid WASM module so native
+events are actually exercised, then preserves physically touched reachable
+512 MiB and a live worker. It cannot certify the graphics memory cause or
+replace original RSS with page-heap/backing-storage accounting.
+
 ## G-EMC-CONSUMERS
 
 EMC01-B also supplies the typed actual-consumer inventory. Run it against the

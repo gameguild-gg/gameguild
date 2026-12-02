@@ -71,8 +71,10 @@ retain historical evidence and do not authorize restarting earlier work.
   test, artifact replacement or new passing capability is claimed. Preserve
   all 26 original finding IDs/states and original evidence; the old register path only
   redirects. Actual SDK work resumes at the next action after this review.
-- Next exact action: EMC02-D2, independently diagnose renderer-RSS observation
-  reproducibility. D1 qualifies the TAR source/public-consumer repair, not a
+- Next exact action: EMC02-D2-C, isolate compiler-only disposal from canvas
+  retention before any production repair. D2-A's diagnostic controls pass and
+  D2-B preserves both a five-cycle RSS failure and the traced observation;
+  neither qualifies reproducible RSS stability. D1 qualifies the TAR source/public-consumer repair, not a
   regenerated retained distribution. Preserve its original catalog failure.
   After D2, reconcile the
   remaining public export/bundler/lint and earlier ABI/filesystem accommodations
@@ -80,6 +82,86 @@ retain historical evidence and do not authorize restarting earlier work.
   its minimum repair. Keep C1's bounded source/candidate proof, all failed
   reports and the unchanged default; no universal memory or release acceptance.
   Complete D and CODE-EMC-03 before original A3/UX05; no part-05 gate is inserted.
+
+### EMC02-D2 bounded diagnostic qualification - 2026-12-01
+
+- Entry: clean `3aff2c04d5`, synchronized with the tracked branch. No source,
+  schema, compiler, toolchain, runtime preset, published artifact or database
+  repair is inferred from instrumentation.
+- [RESOURCE-OBSERVATION-CONTRACT.md](../emception-independence/RESOURCE-OBSERVATION-CONTRACT.md)
+  specifies D2-A/B/C before implementation. Strict contracts compile first.
+  New test-only Linux/CDP diagnostics have 21 independent Node controls,
+  strict implementation/actual Playwright contract checking and exact changed-file lint, all exit 0.
+  Missing/malformed metrics and access errors cannot become zero; tracing
+  refuses incomplete streams/data loss, bounds completion and cleans observers.
+- First real attempt `runtime/graphics-m6Uy3P/report.json` is interrupted by
+  the unchanged OS-headroom guard, before a complete cycle; minimum available
+  memory 4,806,107,136 bytes. Browser/context/server are closed. Preserve this
+  environmental refusal; no unrelated user process is terminated.
+- Diagnostic `runtime/graphics-ZFwMeW/report.json` completes all five cycles
+  on bundled Chromium 156.0.8078.4. It fails only `postCleanupRssPlateau`:
+  781.36/3614.03/3414.54/769.39/996.45 MiB. All pixels/input/channels,
+  listeners, worker disposal, cleanup deadlines and OS headroom pass. The
+  original raw page-GC samples remain in the report. No favorable-baseline
+  retry or source repair is used to change that failure.
+- Its post-disposal main-page heap is 3.7-5.0 MiB and backing storage about
+  6.3 MiB, while renderer anonymous residency can exceed 2.7 GiB. In one cycle
+  renderer CPU continues increasing and residency drops from 2933.60 to
+  196.24 MiB by the later observation, without a new program. This distinguishes
+  the measurements; it does not yet identify the retaining native owner.
+- The first trace-selection attempt `runtime/graphics-I6y4kx/report.json`
+  fails before a cycle because category enumeration is empty. Short actual
+  Chrome controls demonstrate that declared-category tracing produces valid
+  WASM events despite inconsistent enumeration. Unit RED/GREEN preserves this
+  harness correction; no SDK/compiler/browser flag changes or fallback.
+- Native trace replay: `runtime/graphics-ldrEYy/report.json`, exit 0. It uses the same
+  candidate, document, five cycles, first RSS baseline and limits, plus bounded
+  optional tracing and Linux permission-group accounting. RSS is
+  821.74/811.52/824.16/839.75/846.12 MiB. The 50,821,475-byte trace contains
+  317,242 events, all five dedicated workers and their scheduler deletions,
+  plus native `wasm.CompilationChunkFinished` 1351.880 ms after the last
+  worker's final event. This proves native WASM work can outlive that worker
+  observation, not that it explains the nontraced peak. A passing traced run
+  cannot certify reproducibility or erase the nontraced fail; tracing may
+  perturb timing/collection. No SDK repair is justified by that comparison.
+- Independent real control: `tools/emception/packages/browser/test-results/rss-diagnostics/browser-f7XQ5i/report.json`,
+  four observations pass with actual Linux mappings and native tracing:
+  reachable 512 MiB stays physically resident (551,927,808-byte RSS growth),
+  values/lengths stay intact, dropping roots reclaims 536,535,040 bytes and a
+  live worker keeps its heartbeat. The existing collector still refuses it.
+  The trace contains actual WASM and worker events. Its predecessor
+  `browser-dQ16lq` fails because allocating memory alone did not exercise a
+  native WASM compilation event; preserve it. Add an actual empty-module
+  compile, not a weaker event assertion, before the final pass.
+- Critical measurement limit: in that reachable control `backingStorageSize`
+  reports roughly 256 MiB although 512 MiB is physically touched. Main-page
+  heap/backing metrics cannot rule out external WASM residency. Do not infer
+  a causal native leak or exonerate canvas ownership from those numbers.
+- D2-A's measurement controls are qualified; D2-B's actual diagnostic evidence
+  is recorded. D2-C, full RSS reproducibility, remaining D and EMC03 remain
+  open. Next control must separate compiler-only disposal from a canvas-only
+  retained artifact, observing main-thread WASM ownership as well as native
+  work, without copying a runtime, changing flags or increasing bounds. Only
+  then select the actual owner for a minimum repair, if one is demonstrated.
+- All tests/builds remain serial, affinity 0-3, with the existing OS guard.
+  No API/Next stack, personas, migration, IDE release or canonical capability
+  promotion is started. SDK/IDE production code is unchanged in this slice.
+- Closing checks: all six public-package typechecks and the complete SDK
+  `test:packages` command exit 0; the existing opt-in browser-facade smoke skip
+  and npm/framework advisories remain visible. No fresh whole-IDE browser,
+  original host A3, private-executor or API build is claimed by those Node tests.
+  Strict lint covers all eight changed TS/JS files, with no suppression.
+  The read-only plan audit passes 73 documents, 344 local links, 12 anchors,
+  eight atomic tables/23 rows and all 28 finding dispositions. Its TypeScript
+  AST comparison verifies that every original graphics assertion, five-cycle
+  condition and final check is unchanged from `3aff2c04d5`; current traced
+  hashes and historical C1 hashes are checked against their actual snapshots.
+  Frozen manifests, old runtime, locks and candidate identities remain intact.
+  Command: `node /tmp/coding-emception-sdk-first-plan-audit.mjs EMC02-D2`.
+  `git diff --check` exits 0. Diagnostic tooling is committed as `7272540e59`
+  and graphics instrumentation as `39cfe5588b`. The 21 controls, strict typecheck
+  and exact changed-file lint pass again before commit. No push, merge or
+  publication is performed. The RSS failure and D2-C handoff remain open.
 
 ### EMC02-D1 bounded archive qualification - 2026-12-01
 

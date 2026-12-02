@@ -10,7 +10,8 @@ proof passes all five cycles and the retained SDL remains a failing control.
 The earlier RSS failures are not explained by that pass. EMC02-D1 now qualifies
 the TAR writer/public-VFS source repair and bounded fixture/consumer regressions;
 the retained catalog remains incomplete until regeneration from real sources.
-Continue EMC02-D2's RSS diagnosis, remaining D work and CODE-EMC-03; do not
+EMC02-D2-A's diagnostic controls pass, while D2-B's traced pass does not waive
+its nontraced RSS failure. Continue D2-C cause isolation, remaining D work and CODE-EMC-03; do not
 repeat C2/C3 or infer host/whole-IDE acceptance. CODE-EMC-02 is not passed.
 Gate: `CODE-EMC-02`. Requires `CODE-EMC-01`, now qualified with actual backend
 invocation, removal/migration checks and all 12 unchanged native controls.
@@ -41,6 +42,10 @@ never implement all runtime changes before validating their contracts.
 [ARCHIVE-CONTRACT.md](./ARCHIVE-CONTRACT.md) defines the qualified D1 source/
 public-consumer slice. Preserve its malformed retained-archive control and
 separate full-catalog regeneration from the independently open D2 RSS diagnosis.
+
+[RESOURCE-OBSERVATION-CONTRACT.md](./RESOURCE-OBSERVATION-CONTRACT.md) defines
+D2's read-only Linux/CDP diagnosis, preserves the original five-cycle oracle
+and requires cause-specific evidence before any SDK or native repair.
 
 [LIFECYCLE-CONTRACT.md](./LIFECYCLE-CONTRACT.md) splits EMC02-C into graphical
 cleanup, terminal handoff and actual repeated execution, preserving the
