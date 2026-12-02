@@ -157,6 +157,19 @@ can change timing and cannot alone demonstrate a production memory repair.
 These helpers are private test tooling, not SDK lifecycle guarantees or an
 exercise memory limit.
 
+```bash
+pnpm --filter @gameguild/emception-browser test:resources:isolation
+```
+
+This separate control runs five compiler-only cycles, then five canvas-only
+cycles in a fresh browser with the exact artifact from the first control.
+It retains a failing compiler report and still checks the canvas. An optional
+`EMCEPTION_RESOURCE_CANDIDATE_DIR` selects a verified same-lock local canvas
+candidate; the retained release stays the default. Reports preserve original
+RSS samples and bound checks alongside main-realm WASM memory observations.
+All remote diagnostic handles are released; late samples cannot waive a peak.
+This is cause isolation, not the consumer's full graphics acceptance test.
+
 ## Canvas API
 
 The public `canvas` surface keeps generated glue and raw WebAssembly concerns
