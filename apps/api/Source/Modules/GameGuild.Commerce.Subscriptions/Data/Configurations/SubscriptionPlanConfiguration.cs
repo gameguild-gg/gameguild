@@ -68,5 +68,6 @@ public class SubscriptionPlanConfiguration : IEntityTypeConfiguration<Subscripti
         builder.HasIndex(x => x.IsFeatured).HasDatabaseName("ix_subscription_plans_is_featured");
         builder.HasIndex(x => x.SortOrder).HasDatabaseName("ix_subscription_plans_sort_order");
         builder.HasIndex(x => x.PlanFamily).HasDatabaseName("ix_subscription_plans_plan_family");
+        builder.HasIndex(x => x.ProductId).HasDatabaseName("ix_subscription_plans_product_id");
     }
 }

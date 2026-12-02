@@ -12,6 +12,9 @@ export default async function MarketplaceSellerPage() {
         title: t('sellerStudio'), create: t('createProduct'), pricing: t('savePricing'), publish: t('publish'),
         unpublish: t('unpublish'), name: t('productName'), shortDescription: t('shortDescription'),
         published: t('published'), draft: t('draft'), defaultPrice: t('defaultPrice'),
+        saveSubscriptionTier: t('saveSubscriptionTier'), tierName: t('tierName'), tierPrice: t('tierPrice'),
+        trialDays: t('trialDays'), planFamilyOptional: t('planFamilyOptional'),
+        deactivateTier: t('deactivateTier'), activeTier: t('activeTier'), inactiveTier: t('inactiveTier'),
       }} />
     </EconomyWorkspace>
   );

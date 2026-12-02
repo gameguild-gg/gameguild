@@ -313,4 +313,72 @@ public sealed class StartSubscriptionCheckoutCommandHandlerTests
 
         _storedSubscriptions.Should().ContainSingle(s => s.Status == SubscriptionStatus.Cancelled);
     }
+
+    [Fact]
+    public async Task ProductBoundPlan_ForwardsProductIdToPromoQuoteAndResult()
+    {
+        var tenantId = Guid.NewGuid();
+        var userId = Guid.NewGuid();
+        var productId = Guid.NewGuid();
+        var plan = new SubscriptionPlan("Coaching Pro", "coaching-pro", 4000, "USD")
+        {
+            PlanFamily = $"product:{productId:N}",
+            ProductId = productId
+        };
+        _planRepository.Setup(r => r.GetByIdAsync(plan.Id, It.IsAny<CancellationToken>())).ReturnsAsync(plan);
+
+        var applied = new SubscriptionPromoCodeApplication(Guid.NewGuid(), "PROD10", 4m, null, null);
+        _promoCoordinator
+            .Setup(p => p.QuoteForSubscriptionCreationAsync(
+                It.Is<SubscriptionPromoQuoteRequest>(r => r.ProductId == productId && r.PlanId == plan.Id),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new SubscriptionPromoQuoteResult(40m, 36m, 4m, [applied], [], "USD"));
+        _promoCoordinator
+            .Setup(p => p.RecordSubscriptionUsageAsync(It.IsAny<SubscriptionPromoUsageRecordRequest>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync([Guid.NewGuid()]);
+        _sender
+            .Setup(s => s.Send(It.IsAny<CreateSetupIntentCommand>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((CreateSetupIntentCommand cmd, CancellationToken _) =>
+                new CreateSetupIntentCommandResult(cmd.SubscriptionId, "cus_prod", "seti_prod", "seti_prod_secret"));
+
+        var handler = CreateHandler();
+        var result = await handler.Handle(
+            new StartSubscriptionCheckoutCommand(
+                tenantId,
+                userId,
+                plan.Id,
+                BillingCycle.Monthly,
+                PromoCode: "PROD10",
+                CustomerEmail: "buyer@example.test",
+                ProductId: productId),
+            CancellationToken.None);
+
+        result.ProductId.Should().Be(productId);
+        result.Amount.Should().Be(36m);
+        result.AppliedPromoCode.Should().Be("PROD10");
+    }
+
+    [Fact]
+    public async Task MismatchedProductId_RefusesCheckoutBeforeCreatingSubscription()
+    {
+        var tenantId = Guid.NewGuid();
+        var userId = Guid.NewGuid();
+        var plan = new SubscriptionPlan("Platform Pro", "platform-pro", 2900, "USD");
+        _planRepository.Setup(r => r.GetByIdAsync(plan.Id, It.IsAny<CancellationToken>())).ReturnsAsync(plan);
+
+        var handler = CreateHandler();
+        await FluentActions.Invoking(() => handler.Handle(
+                new StartSubscriptionCheckoutCommand(
+                    tenantId,
+                    userId,
+                    plan.Id,
+                    BillingCycle.Monthly,
+                    CustomerEmail: "buyer@example.test",
+                    ProductId: Guid.NewGuid()),
+                CancellationToken.None))
+            .Should().ThrowAsync<SubscriptionCheckoutException>()
+            .WithMessage("*not linked to marketplace product*");
+
+        _storedSubscriptions.Should().BeEmpty();
+    }
 }

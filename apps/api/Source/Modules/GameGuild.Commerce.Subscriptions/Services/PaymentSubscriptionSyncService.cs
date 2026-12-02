@@ -1,4 +1,5 @@
 using GameGuild.Commerce.Payments;
+using GameGuild.CQRS;
 using Microsoft.Extensions.Logging;
 
 namespace GameGuild.Commerce.Subscriptions;
@@ -14,7 +15,8 @@ public sealed class PaymentSubscriptionSyncService(
     ISubscriptionLifecycleService lifecycleService,
     ILogger<PaymentSubscriptionSyncService> logger,
     ISubscriptionPlanRepository? planRepository = null,
-    ISubscriptionPlanFamilyGuard? planFamilyGuard = null) : IPaymentSubscriptionSyncService
+    ISubscriptionPlanFamilyGuard? planFamilyGuard = null,
+    IPublisher? publisher = null) : IPaymentSubscriptionSyncService
 {
     public Task SyncSuccessfulPaymentAsync(
         Guid paymentId,
@@ -80,9 +82,11 @@ public sealed class PaymentSubscriptionSyncService(
 
         if (result.IsSuccess)
         {
+            var activated = false;
             if (subscription.Status == SubscriptionStatus.PendingActivation)
             {
                 subscription.Activate();
+                activated = true;
             }
 
             await subscriptionRepository.UpdateAsync(subscription, cancellationToken).ConfigureAwait(false);
@@ -90,6 +94,28 @@ public sealed class PaymentSubscriptionSyncService(
                 "Payment {PaymentId} synced to subscription {SubscriptionId}",
                 paymentId,
                 subscriptionId.Value);
+
+            if (publisher is not null && subscription.TenantId.HasValue)
+            {
+                if (activated)
+                {
+                    await publisher
+                        .Publish(new SubscriptionActivatedEvent(subscription.Id, subscription.TenantId.Value), cancellationToken)
+                        .ConfigureAwait(false);
+                }
+                else
+                {
+                    await publisher
+                        .Publish(
+                            new SubscriptionRenewedEvent(
+                                subscription.Id,
+                                subscription.TenantId.Value,
+                                billingCycleNumber.Value,
+                                new Money(amount, currency)),
+                            cancellationToken)
+                        .ConfigureAwait(false);
+                }
+            }
 
             await MaterializeInvoiceAsync(
                 subscription.Id,
@@ -313,6 +339,13 @@ public sealed class PaymentSubscriptionSyncService(
         var trialEndDate = subscription.BeginVerifiedTrial(startedAtUtc);
         await subscriptionRepository.UpdateAsync(subscription, cancellationToken).ConfigureAwait(false);
 
+        if (publisher is not null && subscription.TenantId.HasValue)
+        {
+            await publisher
+                .Publish(new TrialStartedEvent(subscription.Id, subscription.TenantId.Value, trialEndDate), cancellationToken)
+                .ConfigureAwait(false);
+        }
+
         logger.LogInformation(
             "Subscription {SubscriptionId} started verified card-backed trial ending {TrialEndDate}",
             subscription.Id,
@@ -339,6 +372,13 @@ public sealed class PaymentSubscriptionSyncService(
 
         subscription.Activate();
         await subscriptionRepository.UpdateAsync(subscription, cancellationToken).ConfigureAwait(false);
+
+        if (publisher is not null && subscription.TenantId.HasValue)
+        {
+            await publisher
+                .Publish(new SubscriptionActivatedEvent(subscription.Id, subscription.TenantId.Value), cancellationToken)
+                .ConfigureAwait(false);
+        }
 
         logger.LogInformation(
             "Subscription {SubscriptionId} activated after card verification with zero cycle-1 charge",

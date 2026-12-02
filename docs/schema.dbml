@@ -6265,6 +6265,7 @@ Table "SubscriptionPlans" {
   "Metadata" "character varying(4000)"
   "TrialPeriodDays" integer [not null]
   "PlanFamily" "character varying(100)"
+  "ProductId" uuid
   "Name" "character varying(255)" [not null]
   "Slug" "character varying(255)" [not null]
   "Description" "character varying(2000)"
@@ -6290,6 +6291,7 @@ Table "SubscriptionPlans" {
     IsFeatured [name: "ix_subscription_plans_is_featured"]
     Name [unique, name: "ix_subscription_plans_name"]
     PlanFamily [name: "ix_subscription_plans_plan_family"]
+    ProductId [name: "ix_subscription_plans_product_id"]
     Slug [unique, name: "ix_subscription_plans_slug"]
     SortOrder [name: "ix_subscription_plans_sort_order"]
   }
@@ -10521,6 +10523,7 @@ Table "product_programs" {
 Table "product_subscription_plans" {
   "Id" uuid [not null]
   "ProductId" uuid [not null]
+  "SubscriptionPlanId" uuid
   "Name" "character varying(100)" [not null]
   "Description" "character varying(1000)"
   "Price" numeric(10,2) [not null]
@@ -10544,6 +10547,7 @@ Table "product_subscription_plans" {
     Name [name: "IX_product_subscription_plans_Name"]
     Price [name: "IX_product_subscription_plans_Price"]
     ProductId [name: "IX_product_subscription_plans_ProductId"]
+    SubscriptionPlanId [name: "IX_product_subscription_plans_SubscriptionPlanId"]
   }
 }
 

@@ -57,11 +57,12 @@ describe('subscription checkout actions', () => {
       planId: 'plan-free',
       billingCycle: 'Monthly',
       promoCode: undefined,
+      productId: undefined,
     });
     expect(mocks.revalidatePath).toHaveBeenCalledWith('/', 'layout');
   });
 
-  it('starts a paid/trial checkout with promo code and returns SetupIntent without revalidating yet', async () => {
+  it('starts a paid/trial checkout with promo code and productId and returns SetupIntent without revalidating yet', async () => {
     mocks.postCheckout.mockResolvedValue({
       ok: true,
       data: { subscriptionId: 'sub-paid', requiresPaymentMethod: true, isTrial: true, clientSecret: 'seti_secret' },
@@ -71,6 +72,7 @@ describe('subscription checkout actions', () => {
       planId: 'plan-pro',
       billingCycle: 'Annually',
       promoCode: ' LAUNCH20 ',
+      productId: ' prod-1 ',
     });
 
     expect(result.success).toBe(true);
@@ -79,6 +81,7 @@ describe('subscription checkout actions', () => {
       planId: 'plan-pro',
       billingCycle: 'Annually',
       promoCode: 'LAUNCH20',
+      productId: 'prod-1',
     });
     expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });

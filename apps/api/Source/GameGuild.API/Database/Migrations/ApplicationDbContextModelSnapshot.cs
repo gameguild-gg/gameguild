@@ -5948,6 +5948,9 @@ namespace GameGuild.API.Database.Migrations
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("SubscriptionPlanId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid?>("TenantId")
                         .HasColumnType("uuid");
 
@@ -5974,6 +5977,8 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("Price");
 
                     b.HasIndex("ProductId");
+
+                    b.HasIndex("SubscriptionPlanId");
 
                     b.ToTable("product_subscription_plans");
                 });
@@ -7034,6 +7039,9 @@ namespace GameGuild.API.Database.Migrations
                         .HasMaxLength(100)
                         .HasColumnType("character varying(100)");
 
+                    b.Property<Guid?>("ProductId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasMaxLength(255)
@@ -7078,6 +7086,9 @@ namespace GameGuild.API.Database.Migrations
 
                     b.HasIndex("PlanFamily")
                         .HasDatabaseName("ix_subscription_plans_plan_family");
+
+                    b.HasIndex("ProductId")
+                        .HasDatabaseName("ix_subscription_plans_product_id");
 
                     b.HasIndex("Slug")
                         .IsUnique()
