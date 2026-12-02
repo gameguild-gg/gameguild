@@ -34,22 +34,6 @@ public sealed record DispatchTreasuryWithdrawalEndpointCommand(
 public sealed record ReconcileTreasuryWithdrawalEndpointCommand(ReconcileAdminWithdrawalCommand Command)
     : ICommand<AdminWithdrawalRun>;
 
-public sealed record CaptureLegacyEconomyEndpointCommand(CaptureLegacyEconomyShadowCommand Command)
-    : ICommand<LegacyEconomyShadowBatchView>;
-public sealed record BackfillLegacyEconomyEndpointCommand(BackfillLegacyEconomyWalletCommand Command)
-    : ICommand<LegacyEconomyShadowBatchView>;
-public sealed record ReconcileLegacyEconomyEndpointCommand(ReconcileLegacyEconomyShadowCommand Command)
-    : ICommand<LegacyEconomyShadowBatchView>;
-public sealed record ProposeLegacyEconomyCutoverEndpointCommand(
-    EconomyStepUpOperation Operation, string StepUpReceipt, Guid BatchId, Guid TenantId, Guid ActorId, string Reason)
-    : ICommand<LegacyEconomyShadowBatchView>;
-public sealed record ApproveLegacyEconomyCutoverEndpointCommand(
-    EconomyStepUpOperation Operation, string StepUpReceipt, Guid BatchId, Guid TenantId, Guid ActorId)
-    : ICommand<LegacyEconomyShadowBatchView>;
-public sealed record RollbackLegacyEconomyCutoverEndpointCommand(
-    EconomyStepUpOperation Operation, string StepUpReceipt, Guid BatchId, Guid TenantId, Guid ActorId, string Reason)
-    : ICommand<LegacyEconomyShadowBatchView>;
-
 public sealed record CreateOrRefreshPayoutOnboardingEndpointCommand(Guid TenantId, Guid ActorId)
     : ICommand<ConnectOnboardingResult>;
 public sealed record ReservePayoutExecutionEndpointCommand(
@@ -78,7 +62,6 @@ public sealed record ApplyStripePayoutProviderEventEndpointCommand(PayoutProvide
 
 public sealed class EconomyFundsEndpointCommandHandler(
     IDurableAdminWithdrawalApplicationService withdrawals,
-    ILegacyEconomyShadowMigration legacyMigration,
     IDurablePayoutApplicationService payouts,
     IEconomyStepUpExecutor stepUp,
     TimeProvider timeProvider) :
@@ -86,12 +69,6 @@ public sealed class EconomyFundsEndpointCommandHandler(
     ICommandHandler<ApproveTreasuryWithdrawalEndpointCommand, AdminWithdrawalRun>,
     ICommandHandler<DispatchTreasuryWithdrawalEndpointCommand, AdminWithdrawalRun>,
     ICommandHandler<ReconcileTreasuryWithdrawalEndpointCommand, AdminWithdrawalRun>,
-    ICommandHandler<CaptureLegacyEconomyEndpointCommand, LegacyEconomyShadowBatchView>,
-    ICommandHandler<BackfillLegacyEconomyEndpointCommand, LegacyEconomyShadowBatchView>,
-    ICommandHandler<ReconcileLegacyEconomyEndpointCommand, LegacyEconomyShadowBatchView>,
-    ICommandHandler<ProposeLegacyEconomyCutoverEndpointCommand, LegacyEconomyShadowBatchView>,
-    ICommandHandler<ApproveLegacyEconomyCutoverEndpointCommand, LegacyEconomyShadowBatchView>,
-    ICommandHandler<RollbackLegacyEconomyCutoverEndpointCommand, LegacyEconomyShadowBatchView>,
     ICommandHandler<CreateOrRefreshPayoutOnboardingEndpointCommand, ConnectOnboardingResult>,
     ICommandHandler<ReservePayoutExecutionEndpointCommand, PayoutOperation>,
     ICommandHandler<DispatchPayoutExecutionEndpointCommand, PayoutOperation>,
@@ -137,42 +114,6 @@ public sealed class EconomyFundsEndpointCommandHandler(
 
     public Task<AdminWithdrawalRun> Handle(ReconcileTreasuryWithdrawalEndpointCommand request, CancellationToken ct) =>
         withdrawals.ReconcileAsync(request.Command, ct);
-
-    public async Task<LegacyEconomyShadowBatchView> Handle(CaptureLegacyEconomyEndpointCommand request, CancellationToken ct) =>
-        await legacyMigration.CaptureAsync(request.Command, ct).ConfigureAwait(false);
-
-    public async Task<LegacyEconomyShadowBatchView> Handle(BackfillLegacyEconomyEndpointCommand request, CancellationToken ct) =>
-        await legacyMigration.BackfillAsync(request.Command, ct).ConfigureAwait(false);
-
-    public async Task<LegacyEconomyShadowBatchView> Handle(ReconcileLegacyEconomyEndpointCommand request, CancellationToken ct) =>
-        await legacyMigration.ReconcileAsync(request.Command, ct).ConfigureAwait(false);
-
-    public async Task<LegacyEconomyShadowBatchView> Handle(ProposeLegacyEconomyCutoverEndpointCommand request, CancellationToken ct) =>
-        await stepUp.ExecuteAsync(
-            request.Operation,
-            request.StepUpReceipt,
-            (evidenceHash, token) => legacyMigration.ProposeCutoverAsync(
-                new ProposeLegacyEconomyCutoverCommand(
-                    request.BatchId, request.TenantId, request.ActorId, request.Reason, evidenceHash, timeProvider.GetUtcNow()), token).AsTask(),
-            ct).ConfigureAwait(false);
-
-    public async Task<LegacyEconomyShadowBatchView> Handle(ApproveLegacyEconomyCutoverEndpointCommand request, CancellationToken ct) =>
-        await stepUp.ExecuteAsync(
-            request.Operation,
-            request.StepUpReceipt,
-            (evidenceHash, token) => legacyMigration.ApproveCutoverAsync(
-                new ApproveLegacyEconomyCutoverCommand(
-                    request.BatchId, request.TenantId, request.ActorId, evidenceHash, timeProvider.GetUtcNow()), token).AsTask(),
-            ct).ConfigureAwait(false);
-
-    public async Task<LegacyEconomyShadowBatchView> Handle(RollbackLegacyEconomyCutoverEndpointCommand request, CancellationToken ct) =>
-        await stepUp.ExecuteAsync(
-            request.Operation,
-            request.StepUpReceipt,
-            (evidenceHash, token) => legacyMigration.RollbackCutoverAsync(
-                new RollbackLegacyEconomyCutoverCommand(
-                    request.BatchId, request.TenantId, request.ActorId, request.Reason, evidenceHash, timeProvider.GetUtcNow()), token).AsTask(),
-            ct).ConfigureAwait(false);
 
     public async Task<ConnectOnboardingResult> Handle(CreateOrRefreshPayoutOnboardingEndpointCommand request, CancellationToken ct) =>
         await payouts.CreateOrRefreshAccountAsync(request.TenantId, request.ActorId, ct).ConfigureAwait(false);

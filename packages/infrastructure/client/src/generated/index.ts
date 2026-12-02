@@ -72,7 +72,6 @@ export * from './modules/commerce-payments-account-credits.gen';
 export * from './modules/economy-administration.gen';
 export * from './modules/economy-compliance-administration.gen';
 export * from './modules/economy-compliance-hold-administration.gen';
-export * from './modules/economy-legacy-migration-administration.gen';
 export * from './modules/economy.gen';
 export * from './modules/economy-risk-review-administration.gen';
 export * from './modules/economy-treasury-administration.gen';

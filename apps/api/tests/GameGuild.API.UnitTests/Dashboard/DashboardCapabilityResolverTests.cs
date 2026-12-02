@@ -85,7 +85,6 @@ public sealed class DashboardCapabilityResolverTests
             [EconomyPermission.Keys.OperateMarketplace] = DashboardCapabilities.EconomyOperateMarketplace,
             [EconomyPermission.Keys.OperateBounties] = DashboardCapabilities.EconomyOperateBounties,
             [EconomyPermission.Keys.OperateTreasury] = DashboardCapabilities.EconomyOperateTreasury,
-            [EconomyPermission.Keys.ManageLegacyMigration] = DashboardCapabilities.EconomyManageLegacyMigration,
         };
 
         foreach (var (permission, capability) in mappings)

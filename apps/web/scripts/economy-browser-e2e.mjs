@@ -37,7 +37,6 @@ const protectedRoutes = [
   '/console/economy/marketplace',
   '/console/economy/bounties',
   '/console/economy/treasury',
-  '/console/economy/legacy-migration',
 ];
 
 async function assertRendered(page, label, route, heading) {

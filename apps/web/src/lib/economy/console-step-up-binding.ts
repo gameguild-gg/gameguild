@@ -104,15 +104,6 @@ export function buildEconomyStepUpBinding(action: EconomyConsoleAction, values: 
       operationType = `economy.compliance-hold.release.${verb}`; targetReference = `compliance-hold:${holdId}`; payloadValues = [holdId];
       break;
     }
-    case 'legacy.cutover.propose':
-    case 'legacy.cutover.approve':
-    case 'legacy.cutover.rollback': {
-      const batchId = id('batchId');
-      const verb = action.split('.').at(-1)!;
-      operationType = `economy.legacy-cutover.${verb}`; targetReference = `legacy-cutover:${batchId}`;
-      payloadValues = verb === 'approve' ? [batchId] : [batchId, String(values.reason ?? '').trim()];
-      break;
-    }
     default:
       throw new Error('This action does not require step-up authentication.');
   }

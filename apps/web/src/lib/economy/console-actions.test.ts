@@ -10,7 +10,6 @@ const mocks = vi.hoisted(() => {
       authStepUp: moduleProxy(),
       compliance: moduleProxy(),
       holds: moduleProxy(),
-      legacy: moduleProxy(),
       risk: moduleProxy(),
       treasury: moduleProxy(),
     },
@@ -72,9 +71,6 @@ const actionMethods: Array<[EconomyConsoleAction, string, boolean?]> = [
   ['ad-reward.report.import', 'postAdminEconomyAdRewardsReports'], ['marketplace.refund', 'postAdminEconomyMarketplaceSettlementsRefund'],
   ['treasury.propose', 'postAdminEconomyTreasuryWithdrawals', true], ['treasury.approve', 'postAdminEconomyTreasuryWithdrawalsApprove', true],
   ['treasury.dispatch', 'postAdminEconomyTreasuryWithdrawalsDispatch', true], ['treasury.reconcile', 'postAdminEconomyTreasuryWithdrawalsReconcile'],
-  ['legacy.capture', 'postAdminEconomyLegacyMigrationBatches'], ['legacy.backfill', 'postAdminEconomyLegacyMigrationBatchesWalletsBackfill'],
-  ['legacy.reconcile', 'postAdminEconomyLegacyMigrationBatchesReconcile'], ['legacy.cutover.propose', 'postAdminEconomyLegacyMigrationBatchesCutoverPropose', true],
-  ['legacy.cutover.approve', 'postAdminEconomyLegacyMigrationBatchesCutoverApprove', true], ['legacy.cutover.rollback', 'postAdminEconomyLegacyMigrationBatchesCutoverRollback', true],
 ];
 
 describe('economy console actions', () => {
@@ -184,7 +180,6 @@ describe('economy console actions', () => {
       ...values, proposalId: '', expectedActiveVersion: '', services: '', custodyObservationIds: '',
     })).resolves.toMatchObject({ success: true });
     await expect(executeEconomyConsoleAction('kill-switch.activate', { ...values, killSwitchId: '', capability: '' })).resolves.toMatchObject({ success: true });
-    await expect(executeEconomyConsoleAction('legacy.capture', { ...values, batchId: '' })).resolves.toMatchObject({ success: true });
   });
 
   it('rejects missing, unsafe, and structurally invalid values through client-safe messages', async () => {
