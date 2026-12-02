@@ -317,7 +317,7 @@ export class CommerceSubscriptionsPlansModule {
   /**
    * Get subscription plans with pagination and filtering
    *
-   * Retrieves a paginated list of subscription plans with optional filtering. Use query parameters: featured=true for featured plans, q=searchTerm for search, slug=value for slug lookup, minPrice/maxPrice for price range.
+   * Retrieves a paginated list of subscription plans with optional filtering. Use query parameters: featured=true for featured plans, q=searchTerm for search, slug=value for slug lookup, minPrice/maxPrice for price range, productId for marketplace product plans.
    */
   async getSubscriptionPlansForGetSubscriptionPlans(query?: {
     page?: number;
@@ -329,6 +329,8 @@ export class CommerceSubscriptionsPlansModule {
     slug?: string;
     minPrice?: number;
     maxPrice?: number;
+    productId?: string;
+    includeProductPlans?: boolean;
   }): Promise<Result<void, ApiError>> {
     const url = '/v1/subscription-plans';
 

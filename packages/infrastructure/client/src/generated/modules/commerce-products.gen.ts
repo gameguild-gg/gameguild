@@ -354,6 +354,74 @@ export class CommerceProductsModule {
 
     return result;
   }
+
+  /**
+   * Get subscription plan tiers for a Subscription-type marketplace product (#1298 J3 Slice 2)
+   */
+  async getProductsSubscriptionPlans(
+    productId: string,
+    query?: { includeUnpublished?: boolean },
+  ): Promise<Result<Types.CommerceProductsProductSubscriptionPlanDto[], ApiError>> {
+    const url = `/v1/products/${productId}/subscription-plans`;
+
+    const result = await this.client.request({
+      method: 'GET',
+      path: url,
+      params: query,
+      requiresAuth: false,
+    });
+
+    return result as Result<Types.CommerceProductsProductSubscriptionPlanDto[], ApiError>;
+  }
+
+  /**
+   * Create or update a subscription tier for a Subscription-type marketplace product (#1298 J3 Slice 2)
+   */
+  async putProductsSubscriptionPlans(
+    productId: string,
+    body: Types.CommerceProductsUpsertProductSubscriptionPlanInput,
+  ): Promise<Result<Types.CommerceProductsProductSubscriptionPlanDto, ApiError>> {
+    const url = `/v1/products/${productId}/subscription-plans`;
+
+    // Validate request body
+    const validatedBody = safeParse(Types.CommerceProductsUpsertProductSubscriptionPlanInputSchema, body, 'request');
+
+    const result = await this.client.request({
+      method: 'PUT',
+      path: url,
+      body: validatedBody,
+      requiresAuth: true,
+    });
+
+    // Validate response
+    if (result.ok) {
+      const validatedData = safeParse(Types.CommerceProductsProductSubscriptionPlanDtoSchema, result.data, 'response');
+      return { ok: true, data: validatedData };
+    }
+
+    return result;
+  }
+
+  /**
+   * Deactivate a subscription tier for a Subscription-type marketplace product (#1298 J3 Slice 2)
+   */
+  async deleteProductsSubscriptionPlans(productId: string, planId: string): Promise<Result<Types.CommerceProductsProductSubscriptionPlanDto, ApiError>> {
+    const url = `/v1/products/${productId}/subscription-plans/${planId}`;
+
+    const result = await this.client.request({
+      method: 'DELETE',
+      path: url,
+      requiresAuth: true,
+    });
+
+    // Validate response
+    if (result.ok) {
+      const validatedData = safeParse(Types.CommerceProductsProductSubscriptionPlanDtoSchema, result.data, 'response');
+      return { ok: true, data: validatedData };
+    }
+
+    return result;
+  }
 }
 
 export function createCommerceProductsModule(client: ApiClient): CommerceProductsModule {
