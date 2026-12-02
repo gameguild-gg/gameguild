@@ -75,12 +75,4 @@ export const economyConsoleActionDefinitions: Partial<Record<EconomyConsoleSurfa
     stepUp(action('treasury.dispatch', [id('runId'), version])),
     action('treasury.reconcile', [id('runId')]),
   ],
-  'legacy-migration': [
-    action('legacy.capture', [field('batchId', 'text', false), field('jurisdictionCode')]),
-    action('legacy.backfill', [id('batchId'), field('legacyWalletId'), field('operationFingerprint'), field('riskDecisionId')]),
-    action('legacy.reconcile', [id('batchId')]),
-    stepUp(action('legacy.cutover.propose', [id('batchId'), field('reason', 'textarea')])),
-    stepUp(action('legacy.cutover.approve', [id('batchId')])),
-    stepUp(action('legacy.cutover.rollback', [id('batchId'), field('reason', 'textarea')])),
-  ],
 };

@@ -36,7 +36,6 @@ public sealed class EconomyCoreModule : ModuleBase
         services.AddScoped<IProviderEvidencePostingAuthorityIssuer, PostgreSqlProviderEvidencePostingAuthorityIssuer>();
         services.AddScoped<IEconomyWalletDirectory, PostgreSqlEconomyWalletDirectory>();
         services.AddScoped<IEconomyWalletProvisioner, PostgreSqlEconomyWalletProvisioner>();
-        services.AddScoped<ILegacyBalanceBackfillGateway, PostgreSqlLegacyBalanceBackfillGateway>();
         services.AddScoped<IHardCoinFundingGateway, PostgreSqlHardCoinFundingGateway>();
         services.AddScoped<PostgreSqlEconomyTopUpIntentStore>();
         services.AddScoped<IEconomyTopUpIntentStore>(provider =>
@@ -108,8 +107,6 @@ public sealed class EconomyCoreModule : ModuleBase
         services.AddScoped<IEconomyPolicyQueryReader, PostgreSqlEconomyPolicyQueryReader>();
         services.AddScoped<IEconomyReserveQueryReader, PostgreSqlEconomyReserveQueryReader>();
         services.AddScoped<IEconomyLedgerQueryReader, PostgreSqlEconomyLedgerQueryReader>();
-        services.AddScoped<ILegacyEconomyShadowMigration, PostgreSqlLegacyEconomyShadowMigration>();
-        services.AddScoped<ILegacyEconomyQueryReader, PostgreSqlLegacyEconomyQueryReader>();
         services.AddOptions<EconomyKmsOptions>().Bind(configuration.GetSection(EconomyKmsOptions.SectionName));
         if (configuration.GetValue<bool>($"{EconomyKmsOptions.SectionName}:Enabled"))
         {

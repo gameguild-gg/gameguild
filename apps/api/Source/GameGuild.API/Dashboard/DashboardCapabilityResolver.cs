@@ -38,7 +38,6 @@ public static class DashboardCapabilities
     public const string EconomyOperateMarketplace = "Economy.OperateMarketplace";
     public const string EconomyOperateBounties = "Economy.OperateBounties";
     public const string EconomyOperateTreasury = "Economy.OperateTreasury";
-    public const string EconomyManageLegacyMigration = "Economy.ManageLegacyMigration";
 
     public static readonly IReadOnlySet<string> All = new HashSet<string>(StringComparer.Ordinal)
     {
@@ -74,7 +73,6 @@ public static class DashboardCapabilities
         EconomyOperateMarketplace,
         EconomyOperateBounties,
         EconomyOperateTreasury,
-        EconomyManageLegacyMigration,
     };
 }
 
@@ -158,7 +156,6 @@ public static class DashboardCapabilityResolver
         AddIfAny(actor, capabilities, DashboardCapabilities.EconomyOperateMarketplace, EconomyPermission.Keys.OperateMarketplace);
         AddIfAny(actor, capabilities, DashboardCapabilities.EconomyOperateBounties, EconomyPermission.Keys.OperateBounties);
         AddIfAny(actor, capabilities, DashboardCapabilities.EconomyOperateTreasury, EconomyPermission.Keys.OperateTreasury);
-        AddIfAny(actor, capabilities, DashboardCapabilities.EconomyManageLegacyMigration, EconomyPermission.Keys.ManageLegacyMigration);
 
         if (actor.HasAnyPermission("roles:read", "roles:create", "roles:update", "roles:delete", "roles:assign"))
         {

@@ -2225,42 +2225,6 @@ Table "economy_kill_switches" {
   }
 }
 
-Table "economy_legacy_shadow_batches" {
-  "Id" uuid [not null]
-  "TenantId" uuid [not null]
-  "RequestedBy" uuid [not null]
-  "JurisdictionCode" "character varying(16)" [not null]
-  "PolicyVersion" bigint [not null]
-  "State" integer [not null]
-  "WalletCount" integer [not null]
-  "TransactionCount" integer [not null]
-  "FinancialLedgerEntryCount" integer [not null]
-  "ExpectedHardUnits" bigint [not null]
-  "BackfilledHardUnits" bigint [not null]
-  "ReconciledHardUnits" bigint [not null]
-  "WalletSnapshotHash" "character varying(128)" [not null]
-  "TransactionSnapshotHash" "character varying(128)" [not null]
-  "FinancialLedgerSnapshotHash" "character varying(128)" [not null]
-  "RequestHash" "character varying(128)" [not null]
-  "FailureCode" "character varying(128)"
-  "CapturedAt" timestamp [not null]
-  "UpdatedAt" timestamp [not null]
-  "Version" bigint [not null]
-
-  Checks {
-    `"WalletCount" >= 0 AND "TransactionCount" >= 0 AND "FinancialLedgerEntryCount" >= 0` [name: 'ck_economy_legacy_shadow_batches_counts']
-    `"State" BETWEEN 1 AND 8` [name: 'ck_economy_legacy_shadow_batches_state']
-    `"ExpectedHardUnits" >= 0 AND "BackfilledHardUnits" >= 0 AND "ReconciledHardUnits" >= 0` [name: 'ck_economy_legacy_shadow_batches_units']
-    `"Version" > 0` [name: 'ck_economy_legacy_shadow_batches_version']
-  }
-
-  Indexes {
-    Id [pk, name: "PK_economy_legacy_shadow_batches"]
-    RequestHash [unique, name: "IX_economy_legacy_shadow_batches_RequestHash"]
-    (TenantId, State) [name: "IX_economy_legacy_shadow_batches_TenantId_State"]
-  }
-}
-
 Table "economy_marketplace_settlements" {
   "Id" uuid [not null]
   "TenantId" uuid [not null]
@@ -7594,34 +7558,6 @@ Table "economy_entity_graph_edges" {
   }
 }
 
-Table "economy_legacy_cutovers" {
-  "TenantId" uuid [not null]
-  "BatchId" uuid [not null]
-  "State" integer [not null]
-  "ProposedBy" uuid [not null]
-  "FirstApprovedBy" uuid
-  "SecondApprovedBy" uuid
-  "RolledBackBy" uuid
-  "ReauthenticationHash" "character varying(128)" [not null]
-  "Reason" "character varying(500)" [not null]
-  "ProposedAt" timestamp [not null]
-  "FirstApprovedAt" timestamp
-  "ActivatedAt" timestamp
-  "RolledBackAt" timestamp
-  "Epoch" bigint [not null]
-  "Version" bigint [not null]
-
-  Checks {
-    `"Epoch" > 0 AND "Version" > 0` [name: 'ck_economy_legacy_cutovers_epoch']
-    `"State" BETWEEN 1 AND 4` [name: 'ck_economy_legacy_cutovers_state']
-  }
-
-  Indexes {
-    TenantId [pk, name: "PK_economy_legacy_cutovers"]
-    BatchId [unique, name: "IX_economy_legacy_cutovers_BatchId"]
-  }
-}
-
 Table "economy_marketplace_funding_fragments" {
   "Id" uuid [not null]
   "SettlementId" uuid [not null]
@@ -7887,49 +7823,6 @@ Table "economy_holds" {
   Indexes {
     Id [pk, name: "PK_economy_holds"]
     (WalletId, Status) [name: "ix_economy_holds_wallet_status"]
-  }
-}
-
-Table "economy_legacy_shadow_wallets" {
-  "Id" uuid [not null]
-  "BatchId" uuid [not null]
-  "TenantId" uuid [not null]
-  "LegacyWalletId" uuid [not null]
-  "EconomyWalletId" uuid
-  "OwnerId" uuid [not null]
-  "LegacyBalanceMinorUnits" bigint [not null]
-  "CompletedCreditsMinorUnits" bigint [not null]
-  "CompletedDebitsMinorUnits" bigint [not null]
-  "TransactionCount" integer [not null]
-  "SnapshotHash" "character varying(128)" [not null]
-  "SourceStampId" uuid [not null]
-  "PostingId" uuid [not null]
-  "CreditLotId" uuid [not null]
-  "State" integer [not null]
-  "JournalSequence" bigint
-  "JournalHash" "character varying(128)"
-  "ReconciliationHash" "character varying(128)"
-  "FailureCode" "character varying(128)"
-  "CapturedAt" timestamp [not null]
-  "ObservedAt" timestamp
-  "PostedAt" timestamp
-  "ReconciledAt" timestamp
-  "Version" bigint [not null]
-
-  Checks {
-    `"State" BETWEEN 1 AND 5` [name: 'ck_economy_legacy_shadow_wallets_state']
-    `"TransactionCount" >= 0` [name: 'ck_economy_legacy_shadow_wallets_transactions']
-    `"LegacyBalanceMinorUnits" >= 0 AND "CompletedCreditsMinorUnits" >= 0 AND "CompletedDebitsMinorUnits" >= 0` [name: 'ck_economy_legacy_shadow_wallets_units']
-    `"Version" > 0` [name: 'ck_economy_legacy_shadow_wallets_version']
-  }
-
-  Indexes {
-    Id [pk, name: "PK_economy_legacy_shadow_wallets"]
-    (BatchId, LegacyWalletId) [unique, name: "IX_economy_legacy_shadow_wallets_BatchId_LegacyWalletId"]
-    CreditLotId [unique, name: "IX_economy_legacy_shadow_wallets_CreditLotId"]
-    EconomyWalletId [name: "IX_economy_legacy_shadow_wallets_EconomyWalletId"]
-    PostingId [unique, name: "IX_economy_legacy_shadow_wallets_PostingId"]
-    SourceStampId [unique, name: "IX_economy_legacy_shadow_wallets_SourceStampId"]
   }
 }
 
@@ -12708,8 +12601,6 @@ Ref "FK_economy_entity_graph_edges_economy_entity_graph_nodes_LeftN~":"economy_e
 
 Ref "FK_economy_entity_graph_edges_economy_entity_graph_nodes_Right~":"economy_entity_graph_nodes"."Id" <? "economy_entity_graph_edges"."RightNodeId" [delete: restrict]
 
-Ref "FK_economy_legacy_cutovers_economy_legacy_shadow_batches_Batch~":"economy_legacy_shadow_batches"."Id" <? "economy_legacy_cutovers"."BatchId" [delete: restrict]
-
 Ref "FK_economy_marketplace_funding_fragments_economy_marketplace_s~":"economy_marketplace_settlements"."Id" <? "economy_marketplace_funding_fragments"."SettlementId" [delete: restrict]
 
 Ref "FK_economy_marketplace_refunds_economy_marketplace_settlements~":"economy_marketplace_settlements"."Id" <? "economy_marketplace_refunds"."SettlementId" [delete: restrict]
@@ -12735,10 +12626,6 @@ Ref "FK_economy_credit_lots_economy_source_stamps_RootSourceStampId":"economy_so
 Ref "FK_economy_credit_lots_economy_wallets_WalletId":"economy_wallets"."Id" <? "economy_credit_lots"."WalletId" [delete: restrict]
 
 Ref "FK_economy_holds_economy_wallets_WalletId":"economy_wallets"."Id" <? "economy_holds"."WalletId" [delete: restrict]
-
-Ref "FK_economy_legacy_shadow_wallets_economy_legacy_shadow_batches~":"economy_legacy_shadow_batches"."Id" <? "economy_legacy_shadow_wallets"."BatchId" [delete: restrict]
-
-Ref "FK_economy_legacy_shadow_wallets_economy_wallets_EconomyWallet~":"economy_wallets"."Id" ?<? "economy_legacy_shadow_wallets"."EconomyWalletId" [delete: restrict]
 
 Ref "FK_economy_provider_disputes_economy_source_stamps_SourceStamp~":"economy_source_stamps"."Id" <? "economy_provider_disputes"."SourceStampId" [delete: restrict]
 
@@ -13197,8 +13084,6 @@ Ref "FK_economy_events_economy_compliance_holds_ComplianceHoldId":"economy_compl
 Ref "FK_economy_events_economy_external_anchors_ExternalAnchorId":"economy_external_anchors"."Id" ?<? "economy_events"."ExternalAnchorId" [delete: restrict]
 
 Ref "FK_economy_events_economy_holds_HoldId":"economy_holds"."Id" ?<? "economy_events"."HoldId" [delete: restrict]
-
-Ref "FK_economy_events_economy_legacy_cutovers_LegacyCutoverTenantId":"economy_legacy_cutovers"."TenantId" ?<? "economy_events"."LegacyCutoverTenantId" [delete: restrict]
 
 Ref "FK_economy_events_economy_marketplace_refunds_RefundId":"economy_marketplace_refunds"."Id" ?<? "economy_events"."RefundId" [delete: restrict]
 

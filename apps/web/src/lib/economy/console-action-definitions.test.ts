@@ -15,7 +15,6 @@ describe('economyConsoleActionDefinitions', () => {
     expect(actionNames).toContain('ad-reward.report.import');
     expect(actionNames).toContain('marketplace.refund');
     expect(actionNames).toContain('treasury.dispatch');
-    expect(actionNames).toContain('legacy.cutover.rollback');
     expect(new Set(actionNames).size).toBe(actionNames.length);
   });
 
@@ -27,7 +26,7 @@ describe('economyConsoleActionDefinitions', () => {
     expect(protectedActions).toEqual(expect.arrayContaining([
       'payout.reserve', 'payout.dispatch', 'policy.approve', 'reserve.approve', 'projection.approve',
       'kill-switch.release.propose', 'kill-switch.release.approve', 'treasury.propose', 'treasury.approve',
-      'treasury.dispatch', 'legacy.cutover.propose', 'legacy.cutover.approve', 'legacy.cutover.rollback',
+      'treasury.dispatch',
     ]));
   });
 });
