@@ -187,7 +187,7 @@ flowchart TD
 | 9 | Checkout without idempotency key | guard (`:146`) | 400 |
 | 10 | Capture on already-Paid order with bound payment | duplicate guard (`Commands/CaptureOrder/CaptureOrderCommandHandler.cs:30-33`) | 200 duplicate, no second charge |
 | 11 | Capture from terminal/hold state | status guard (`:35-39`) | 409 |
-| 12 | Subscription line captured through generic order flow | authority guard (`:63-69`) | 403 — subscription checkout authority required |
+| 12 | Subscription line taken through the generic order flow (intent, capture or Economy settlement) | `SubscriptionLineOrderGuard` at every door | 403 — subscription checkout authority required |
 | 13 | Concurrent capture vs item-add vs cancel | row-version claim (`:78-93`) | loser gets 409 `ConcurrentModification`, order was not charged |
 | 14 | Gateway outcome pending / requires action | passthrough (`:122-127`) | 200 with payment state; completion blocked until settled |
 | 15 | Processing payment past safe replay window | reconciliation (`GameGuild.Commerce.Payments/Services/OrderPaymentService.cs:105-110`) | `RequiresReconciliation` — no blind re-charge |
