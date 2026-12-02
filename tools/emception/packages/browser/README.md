@@ -192,6 +192,16 @@ query. Both retain five cycles, the first RSS baseline and all resource bounds.
 It diagnoses preparation only, not actual source compilation. The default
 `stages` mode remains boot/frontend/linker; unknown modes fail explicitly.
 
+```bash
+EMCEPTION_RESOURCE_COMPILER_MODE=preloaded-frontend pnpm --filter @gameguild/emception-browser test:resources:compiler
+```
+
+This mode runs only actual frontend compilation after the identical verified
+bundle reads. Every cycle must use the original SDL source/public command and
+produce the exact C2 object identity. It adds no version-query warm-up, linker
+or canvas. Original five-cycle RSS/cleanup bounds and OS reserve remain; a
+failed report is not promoted to a passing resource qualification.
+
 ## Canvas API
 
 The public `canvas` surface keeps generated glue and raw WebAssembly concerns

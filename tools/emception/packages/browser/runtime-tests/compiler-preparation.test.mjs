@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import test from 'node:test';
 import { FRONTEND_BUNDLES } from './compiler-preparation-contract.ts';
 import { createCompilerPreparationProbe, selectCompilerBundleTargets } from './compiler-preparation-probe.ts';
-import { assertPreparationRequests } from './compiler-preparation-oracle.mjs';
+import { assertPreparationRequests, assertPreloadedFrontendOutput } from './compiler-preparation-oracle.mjs';
 
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 function manifestFixture() {
@@ -50,13 +50,16 @@ for (const [name, change] of [
   assert.throws(() => selectCompilerBundleTargets(manifest));
 });
 
-function fixture({ createError, createWait, readError, runError, disposeError, invalidFile, exitCode = 0, timedOut = false,
+const objectBytes = Uint8Array.of(0, 97, 115, 109, 1, 0, 0, 0);
+function fixture({ createError, createWait, readError, writeError, runError, disposeError, invalidFile,
+  output = objectBytes, exitCode = 0, timedOut = false,
   stdout = 'clang version 23.0.0\nTarget: wasm32-unknown-emscripten\n' } = {}) {
   const { manifest, bytes } = manifestFixture();
   const targets = selectCompilerBundleTargets(manifest);
   const calls = [];
-  const preset = { bundlesToPreload: ['llvm', 'sdl3', 'imgui'] };
-  const probe = createCompilerPreparationProbe({ targets, preset, create: async options => {
+  const preset = { bundlesToPreload: ['llvm', 'sdl3', 'imgui'], compileTool: 'clang',
+    compileArgv: paths => ['clang', '-cc1', paths.sourcePath, '-o', paths.objectPath] };
+  const probe = createCompilerPreparationProbe({ targets, preset, source: 'original source', create: async options => {
     calls.push(['create', options]);
     if (createError) throw createError;
     await createWait;
@@ -64,7 +67,11 @@ function fixture({ createError, createWait, readError, runError, disposeError, i
       workspace: { async readFile(path) {
         calls.push(['read', path]);
         if (readError) throw readError;
+        if (path === '/tmp/resource-probe.o') return output;
         return invalidFile ? Uint8Array.of(1) : bytes.get(path);
+      }, async writeFile(path, data) {
+        calls.push(['write', path, data]);
+        if (writeError) throw writeError;
       } },
       async run(...args) {
         calls.push(['run', ...args]);
@@ -104,6 +111,46 @@ test('native preparation adds only a real version query after identical reads an
   assert.match(result.version, /^clang version 23/);
   assert.deepEqual(result.command, { tool: 'clang', argv: ['--version'] });
   probe.dispose();
+});
+
+test('preloaded frontend verifies identical targets before exactly one actual compile', async () => {
+  const { probe, calls, targets, preset } = fixture();
+  const result = await probe.prepare('frontend-preloaded');
+  assert.deepEqual(calls.slice(1, 1 + targets.length), targets.map(target => ['read', target.path]));
+  assert.deepEqual(calls[1 + targets.length], ['write', '/home/user/main.cpp', 'original source']);
+  assert.deepEqual(calls[2 + targets.length], ['run', 'clang',
+    ['clang', '-cc1', '/home/user/main.cpp', '-o', '/tmp/resource-probe.o'], {
+      cwd: '/home/user', stdout: 'capture', stderr: 'capture', preloadBundles: preset.bundlesToPreload,
+    }]);
+  assert.deepEqual(calls.at(-1), ['read', '/tmp/resource-probe.o']);
+  assert.equal(calls.filter(call => call[0] === 'run').length, 1);
+  assert.deepEqual(result.files, targets);
+  assert.deepEqual(result.command, { tool: 'clang', argv: calls[2 + targets.length][2] });
+  assert.deepEqual(result.output, { byteLength: objectBytes.length, sha256: hash(objectBytes) });
+  assert.equal(result.version, undefined);
+  probe.dispose(); probe.dispose();
+  assert.equal(calls.filter(call => call[0] === 'dispose').length, 1);
+});
+
+for (const [name, options] of [
+  ['wrong preload', { invalidFile: true }], ['tool error', { exitCode: 1 }], ['timeout', { timedOut: true }],
+  ['missing object', { output: null }], ['empty object', { output: new Uint8Array() }],
+  ['not WASM', { output: Uint8Array.of(1, 2, 3, 4, 5, 6, 7, 8) }],
+]) test(`preloaded frontend refuses ${name}`, async () => {
+  const { probe, calls } = fixture(options);
+  await assert.rejects(probe.prepare('frontend-preloaded'));
+  if (options.invalidFile) assert(!calls.some(call => call[0] === 'write' || call[0] === 'run'));
+  probe.dispose();
+  assert.equal(calls.filter(call => call[0] === 'dispose').length, 1);
+});
+
+test('preloaded frontend preserves source write failure and owned cleanup', async () => {
+  const cause = new Error('write');
+  const { probe, calls } = fixture({ writeError: cause });
+  await assert.rejects(probe.prepare('frontend-preloaded'), error => error === cause);
+  assert(!calls.some(call => call[0] === 'run'));
+  probe.dispose();
+  assert.equal(calls.filter(call => call[0] === 'dispose').length, 1);
 });
 
 for (const [name, options] of [
@@ -154,4 +201,12 @@ test('preparation workload includes exactly the same six native bundles', () => 
   assert.throws(() => assertPreparationRequests(targets, [...requests, '/cdn/lld.tar.br']));
   assert.throws(() => assertPreparationRequests(targets, [...requests, '/cdn/usr/lib/clang.wasm']));
   assert.throws(() => assertPreparationRequests(targets.slice(1), requests));
+});
+
+test('preloaded frontend output must match the original actual C2 object, not just valid WASM', () => {
+  const original = { byteLength: 1915, sha256: '09e679a4d8cc361be8b2aa25582f5bbb1cb0fb9e3713aa77b275e0232854963b' };
+  assert.doesNotThrow(() => assertPreloadedFrontendOutput(original));
+  for (const output of [undefined, { ...original, byteLength: 8 }, { ...original, sha256: '0'.repeat(64) }]) {
+    assert.throws(() => assertPreloadedFrontendOutput(output));
+  }
 });
