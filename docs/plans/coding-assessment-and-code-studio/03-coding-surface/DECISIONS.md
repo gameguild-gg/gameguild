@@ -1982,6 +1982,33 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   Historical artifact bytes/identities remain intact. Do not reconstruct lost
   release data from synthetic fixtures or call RSS reproducibility solved.
 
+## `CS-ADR-065`. Diagnose resident memory without manufacturing a runtime repair
+
+- Date: 2026-12-01. Status: bounded diagnostic tooling qualified; RSS cause and
+  reproducibility remain open under `CS-EMCEPTION-RSS-OBSERVATION`.
+- Decision: use test-only, typed Linux/CDP observation at the independent
+  Emception tooling boundary. The consumer test may import it, never the
+  reverse. Preserve all five cycles, original samples/baseline, 128 MiB and
+  five-second bounds, and every unsuccessful report. No SDK/IDE source repair,
+  compiler flag, preset, default release or official-binding change follows.
+- Evidence: nontraced `graphics-ZFwMeW` fails only RSS; traced `graphics-ldrEYy`
+  passes but cannot close the former failure. The trace proves WASM compilation
+  work after the last worker scheduler is deleted, not causation of the peak.
+  Enabling a trace may perturb scheduling/collection. Do not infer a durable
+  correction or repeatedly run until a favorable baseline appears.
+- Independent controls: 21 Node tests, strict implementation and actual-CDP
+  type checks, lint and four real browser observations pass. Physically
+  touched reachable 512 MiB stays visible, released roots become reclaimable,
+  and a live worker keeps its heartbeat. Incomplete trace/metrics fail closed.
+  Keep the initial category-enumeration and missing-compilation-event failures.
+- Measurement limit: `Runtime.getHeapUsage` backing storage reports about
+  256 MiB for that live 512-MiB control; it cannot exclude all external WASM
+  residency. Do not use it alone to clear canvas or other main-thread owners.
+- Next: D2-C isolates compiler-only disposal from a canvas-only retained
+  artifact through existing public APIs. Establish actual main-WASM ownership
+  and the native lifetime before choosing a repair. No copied runtime or
+  relaxed resource gate. The full EMC02/03 and original A3 gates stay required.
+
 ## Modelo para novas decisoes
 
 ```text

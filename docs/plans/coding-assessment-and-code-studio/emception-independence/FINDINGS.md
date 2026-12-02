@@ -82,6 +82,26 @@ incorrect release or overlapping/leaked active execution block the affected
 | `CS-RUNTIME-WASI-FILES` / unavailable | Emception textual WASI owner; `path_open` explicitly returns ENOENT, so creating files inside a student WASI program is not equivalent to the public compiler workspace's file API. UX05-A2's first file-return observation design failed closed, rather than accepting exit zero as a return | EMC02-D: review the actual SDK/runtime contract and retained requirements. A necessary generic filesystem repair is authorized with lifecycle/security/parity proof; an optional new filesystem capability needs a separate specification. CS-ADR-052 uses an owned framed console record instead; no runtime repair or filesystem support is claimed |
 | `CS-SURFACE-PUBLIC-IDE-BARREL` / open, production impact unverified | coding integration and public Emception IDE export owners; isolated UX05-A2 Vite bundling reports three ineffective dynamic imports because the public IDE barrel statically imports browser components. Editing still starts no compiler or toolchain fetch; the roughly 5.97-MB unminified diagnostic bundle is not a measured Next production payload | EMC02-D: reconcile the actual public export graph and production bundle; add or adopt a compatible public export if evidence justifies it, then run EMC03/host regressions. Preserve public API boundaries and Turbopack; no private path, copied runtime, warning suppression or premature performance claim |
 
+### D2 resource observation evidence
+
+CS-ADR-065 and [RESOURCE-OBSERVATION-CONTRACT.md](./RESOURCE-OBSERVATION-CONTRACT.md)
+qualify diagnostic tooling, not a repair of `CS-EMCEPTION-RSS-OBSERVATION`.
+`graphics-ZFwMeW` completes all five cases and fails only the unchanged RSS
+check, with stable listeners and zero workers. `graphics-ldrEYy` passes with
+native tracing enabled; native WASM compilation work continues after deletion
+of the last worker scheduler. This is not proof of the peak's cause, and a
+traced pass cannot supersede the nontraced failure. Main-page heap/backing
+storage does not include every external WASM allocation.
+
+Twenty-one focused controls plus `rss-diagnostics/browser-f7XQ5i` demonstrate
+that the diagnostic preserves reachable 512-MiB memory and a live worker,
+reclaims released roots and records actual native events. Preserve the
+headroom-interrupted `graphics-m6Uy3P`, trace-selection `graphics-I6y4kx` and
+the initial missing-compilation-event `rss-diagnostics/browser-dQ16lq` failures.
+Next D2-C must separate compiler-only disposal from a retained canvas artifact
+and establish actual memory ownership before choosing an SDK/internal repair.
+All resource acceptance, remaining D, EMC03 and original host gates stay open.
+
 ### Current A3 host acceptance blocker
 
 2026-11-25 continuation: bounded current anonymous/owner/published-preview/native

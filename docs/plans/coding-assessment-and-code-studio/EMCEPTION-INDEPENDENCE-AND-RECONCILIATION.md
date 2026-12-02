@@ -16,8 +16,10 @@ the same harness still rejects the retained SDL's 18/21/24/27/30 listeners.
 Earlier RSS failures remain evidence. EMC02-D1 qualifies the canonical USTAR
 writer/public-VFS repair with independent controls, actual IndexedDB and fresh
 SDK/IDE/official-native regressions. Retained truncated archives remain
-immutable, not reconstructed or certified. Continue EMC02-D2's renderer-RSS
-diagnosis and the remaining D accommodations before CODE-EMC-03.
+immutable, not reconstructed or certified. D2-A's diagnostic controls pass;
+D2-B records a nontraced RSS failure and a passing traced observation without
+claiming a memory repair. Continue D2-C cause isolation and the remaining D
+accommodations before CODE-EMC-03.
 No full IDE, deployed graphics, universal memory
 stability or original host A3 acceptance is inferred.
 CODE-EMC-02/03 remain mandatory before
