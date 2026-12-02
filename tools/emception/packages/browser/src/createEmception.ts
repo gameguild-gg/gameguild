@@ -42,6 +42,7 @@ import type {
 import { DEFAULT_MANIFEST_URL } from './manifest.js';
 import { createCanvasAPI } from './canvas.js';
 import type { CanvasAPI } from './canvas.js';
+import { compileAndRun as pipeline, TOOLCHAIN_PRESETS } from './presets.js';
 import type { WorkerClientRunOptions as WorkerRunOptions } from './worker-client.js';
 import { WorkerClient } from './worker-client.js';
 
@@ -240,7 +241,6 @@ function wrap(client: WorkerClient): BrowserEmceptionAPI {
         workspace,
         run,
         compileAndRun: async (sourceOrFiles?, opts?) => {
-            const { compileAndRun: pipeline, TOOLCHAIN_PRESETS } = await import('./presets.js');
             const stdin = opts?.stdin;
             if (stdin !== undefined && typeof stdin !== 'string' && !(stdin instanceof Uint8Array)) {
                 throw new RuntimeFeatureUnavailableError('Browser compileAndRun stdin requires finite string or Uint8Array input.');

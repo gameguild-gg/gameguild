@@ -40,6 +40,8 @@ test('actual authoring bundle preserves lazy browser runtime imports', async () 
   assert.deepEqual(report.modules.filter(path => path.includes('/emception/packages/ide/')), []);
   assert.deepEqual(report.staticModules.filter(path => path.includes('/emception/packages/browser/')), [],
     'The authoring entry must reach the browser runtime only through dynamic imports.');
+  assert.deepEqual(report.diagnostics.filter(item => item.code === 'INEFFECTIVE_DYNAMIC_IMPORT'), [],
+    'SDK-internal dynamic imports must also produce actual chunk boundaries.');
   assert.ok(report.chunks.length > 1, 'The real runtime must retain separate chunks.');
 });
 
