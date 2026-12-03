@@ -11,3 +11,11 @@ expectError<IFileSystem>({ ...fs, removeDirectorySync: () => true });
 expectError<IFileSystem>({ ...fs, removeDirectorySync: async () => 'removed' });
 expectError<IFileSystem>({ ...fs, removeDirectorySync: () => 'queued' });
 expectError(fs.removeDirectorySync?.(123));
+
+expectType<Promise<DirectoryRemovalResult> | undefined>(fs.removeDirectory?.('/empty'));
+expectAssignable<IFileSystem>({ ...fs, removeDirectory: async () => 'removed' });
+expectAssignable<IFileSystem>({ ...fs, removeDirectory: async () => 'busy' });
+expectError<IFileSystem>({ ...fs, removeDirectory: () => 'removed' });
+expectError<IFileSystem>({ ...fs, removeDirectory: async () => true });
+expectError<IFileSystem>({ ...fs, removeDirectory: async () => 'queued' });
+expectError(fs.removeDirectory?.(123));

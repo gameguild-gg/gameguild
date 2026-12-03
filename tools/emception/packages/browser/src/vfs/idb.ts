@@ -42,6 +42,8 @@ export class IDBFS implements IFileSystem {
   // Write cache: holds recently-written entries for sync read-after-write consistency.
   // NOT a general read cache — IDB reads are not cached here.
   private writeCache = new Map<string, StoredEntry>();
+  private directoryRemovals = new Set<string>();
+  private activeMutations = new Map<string, number>();
 
   constructor(dbName: string, options?: IDBFSOptions) {
     this.dbName = dbName;
@@ -105,6 +107,29 @@ export class IDBFS implements IFileSystem {
       else result.push(part);
     }
     return '/' + result.join('/');
+  }
+
+  private pathsOverlap(first: string, second: string): boolean {
+    return first === '/' || second === '/' || first === second ||
+      first.startsWith(second + '/') || second.startsWith(first + '/');
+  }
+
+  private assertMutationAllowed(path: string): void {
+    for (const removing of this.directoryRemovals) {
+      if (this.pathsOverlap(path, removing)) throw new Error(`Directory removal is in progress: ${removing}`);
+    }
+  }
+
+  private async withMutation<T>(path: string, operation: () => Promise<T>): Promise<T> {
+    this.assertMutationAllowed(path);
+    this.activeMutations.set(path, (this.activeMutations.get(path) ?? 0) + 1);
+    try {
+      return await operation();
+    } finally {
+      const remaining = (this.activeMutations.get(path) ?? 1) - 1;
+      if (remaining) this.activeMutations.set(path, remaining);
+      else this.activeMutations.delete(path);
+    }
   }
 
   /**
@@ -233,6 +258,7 @@ export class IDBFS implements IFileSystem {
   /** Synchronous write: updates writeCache immediately, fires async IDB persist. */
   writeFileSync(path: string, data: Uint8Array): void {
     const normalized = this.normalizePath(path);
+    this.assertMutationAllowed(normalized);
     this.ensureParentDirInCache(normalized);
     const entry: StoredEntry = { path: normalized, data, dir: false, mtime: Date.now() };
     this.writeCache.set(normalized, entry);
@@ -276,6 +302,7 @@ export class IDBFS implements IFileSystem {
   /** Synchronous mkdir: creates directory entry in writeCache. */
   mkdirSync(path: string): void {
     const normalized = this.normalizePath(path);
+    this.assertMutationAllowed(normalized);
     if (this.writeCache.has(normalized)) return;
     this.ensureParentDirInCache(normalized);
     const entry: StoredEntry = { path: normalized, data: new Uint8Array(0), dir: true, mtime: Date.now() };
@@ -288,6 +315,7 @@ export class IDBFS implements IFileSystem {
   /** Synchronous delete from writeCache. */
   deleteFileSync(path: string): boolean {
     const normalized = this.normalizePath(path);
+    this.assertMutationAllowed(normalized);
     const entry = this.writeCache.get(normalized);
     if (!entry || entry.dir) return false;
     this.writeCache.delete(normalized);
@@ -313,29 +341,78 @@ export class IDBFS implements IFileSystem {
     return 'removed';
   }
 
+  async removeDirectory(path: string): Promise<DirectoryRemovalResult> {
+    if (this.volatile) return this.removeDirectorySync(path);
+    const normalized = this.normalizePath(path);
+    if (normalized === '/') return 'busy';
+    if (!this.idb) return 'unsupported';
+    for (const active of [...this.directoryRemovals, ...this.activeMutations.keys()]) {
+      if (this.pathsOverlap(normalized, active)) return 'busy';
+    }
+    this.directoryRemovals.add(normalized);
+    try {
+      return await this.removeStoredDirectory(this.idb, normalized);
+    } finally {
+      this.directoryRemovals.delete(normalized);
+    }
+  }
+
+  private removeStoredDirectory(db: IDBDatabase, path: string): Promise<DirectoryRemovalResult> {
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('files', 'readwrite');
+      const store = tx.objectStore('files');
+      let result: DirectoryRemovalResult = 'unsupported';
+      let failure: unknown;
+      tx.onabort = () => reject(failure ?? tx.error ?? new DOMException('Directory removal aborted', 'AbortError'));
+      tx.oncomplete = () => {
+        if (result === 'removed') this.writeCache.delete(path);
+        resolve(result);
+      };
+      const abort = (error: unknown): void => { failure = error; tx.abort(); };
+      try {
+        const entryRequest = store.get(path);
+        // Only keys are inspected; child file payloads never enter memory.
+        const childRequest = store.openKeyCursor(IDBKeyRange.bound(path + '/', path + '0', false, true));
+        let entry: StoredEntry | undefined;
+        let hasChild = false;
+        let pending = 2;
+        const decide = (): void => {
+          if (--pending) return;
+          const cached = this.writeCache.get(path);
+          if ((entry && !entry.dir) || (cached && !cached.dir)) result = 'not-directory';
+          else if (hasChild || this.readdirSync(path).length) result = 'not-empty';
+          else if (!entry) result = cached ? 'unsupported' : 'not-found';
+          else {
+            try { store.delete(path); result = 'removed'; }
+            catch (error) { abort(error); }
+          }
+        };
+        entryRequest.onsuccess = () => { entry = entryRequest.result; decide(); };
+        childRequest.onsuccess = () => { hasChild = childRequest.result !== null; decide(); };
+      } catch (error) { abort(error); }
+    });
+  }
+
   async writeFile(path: string, data: Uint8Array): Promise<boolean> {
     const normalized = this.normalizePath(path);
-    this.ensureParentDirInCache(normalized);
-    const entry: StoredEntry = {
-      path: normalized,
-      data,
-      dir: false,
-      mtime: Date.now(),
-    };
-    this.writeCache.set(normalized, entry);
+    return this.withMutation(normalized, async () => {
+      this.ensureParentDirInCache(normalized);
+      const entry: StoredEntry = { path: normalized, data, dir: false, mtime: Date.now() };
+      this.writeCache.set(normalized, entry);
 
-    if (!this.volatile) {
-      // Persist parent dirs that only exist in cache
-      const dir = normalized.substring(0, normalized.lastIndexOf('/')) || '/';
-      if (dir !== '/') {
-        const dirEntry = this.writeCache.get(dir);
-        if (dirEntry && !(await this.dbGet(dir))) {
-          await this.persistDirChain(dir);
+      if (!this.volatile) {
+        // Persist parent dirs that only exist in cache
+        const dir = normalized.substring(0, normalized.lastIndexOf('/')) || '/';
+        if (dir !== '/') {
+          const dirEntry = this.writeCache.get(dir);
+          if (dirEntry && !(await this.dbGet(dir))) {
+            await this.persistDirChain(dir);
+          }
         }
+        await this.dbPut(entry);
       }
-      await this.dbPut(entry);
-    }
-    return true;
+      return true;
+    });
   }
 
   /** Persist a directory and all its ancestors to IDB. */
@@ -404,46 +481,45 @@ export class IDBFS implements IFileSystem {
 
   async deleteFile(path: string): Promise<boolean> {
     const normalized = this.normalizePath(path);
-    const cached = this.writeCache.get(normalized);
-    if (cached) {
-      if (cached.dir) return false;
-      this.writeCache.delete(normalized);
-      if (!this.volatile) await this.dbDelete(normalized);
+    return this.withMutation(normalized, async () => {
+      const cached = this.writeCache.get(normalized);
+      if (cached) {
+        if (cached.dir) return false;
+        this.writeCache.delete(normalized);
+        if (!this.volatile) await this.dbDelete(normalized);
+        return true;
+      }
+      if (this.volatile) return false;
+      const entry = await this.dbGet(normalized);
+      if (!entry || entry.dir) return false;
+      await this.dbDelete(normalized);
       return true;
-    }
-    if (this.volatile) return false;
-    const entry = await this.dbGet(normalized);
-    if (!entry || entry.dir) return false;
-    await this.dbDelete(normalized);
-    return true;
+    });
   }
 
   async mkdir(path: string): Promise<boolean> {
     const normalized = this.normalizePath(path);
-    if (this.writeCache.has(normalized)) return false;
-    if (!this.volatile && (await this.dbGet(normalized))) return false;
+    return this.withMutation(normalized, async () => {
+      if (this.writeCache.has(normalized)) return false;
+      if (!this.volatile && (await this.dbGet(normalized))) return false;
 
-    this.ensureParentDirInCache(normalized);
-    const entry: StoredEntry = {
-      path: normalized,
-      data: new Uint8Array(0),
-      dir: true,
-      mtime: Date.now(),
-    };
-    this.writeCache.set(normalized, entry);
+      this.ensureParentDirInCache(normalized);
+      const entry: StoredEntry = { path: normalized, data: new Uint8Array(0), dir: true, mtime: Date.now() };
+      this.writeCache.set(normalized, entry);
 
-    if (!this.volatile) {
-      await this.persistDirChain(normalized);
-      await this.dbPut(entry);
-    }
-    return true;
+      if (!this.volatile) {
+        await this.persistDirChain(normalized);
+        await this.dbPut(entry);
+      }
+      return true;
+    });
   }
 
   /** Clear all entries (writeCache + IDB). Re-creates the root dir entry. */
   async clear(): Promise<void> {
-    this.writeCache.clear();
-    if (!this.volatile && this.idb) {
-      await this.dbClear();
-    }
+    return this.withMutation('/', async () => {
+      this.writeCache.clear();
+      if (!this.volatile && this.idb) await this.dbClear();
+    });
   }
 }

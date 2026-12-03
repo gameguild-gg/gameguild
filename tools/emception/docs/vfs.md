@@ -10,7 +10,40 @@ The VFS is owned by the kernel and exposed to every WASM process via a synchrono
 | `/home/user`           | IDBFS persistent | IndexedDB (`overlay-writes`, `user-files`) + write-through cache |
 | `/usr`, `/lib`, `/etc` | LazyFS           | CDN-backed `.tar.br` bundles fetched on-demand                   |
 
-Implementation: `packages/core/src/vfs/` (`idb.ts`, `lazy.ts`).
+Contracts and overlay: `packages/core/src/vfs/`. Browser backends and native
+mount bridge: `packages/browser/src/vfs/` (`idb.ts`, `lazy.ts`, `emscripten-vfsfs.ts`).
+
+## Directory removal
+
+`deleteFile` remains file-only. Filesystems may implement the optional
+`removeDirectory(path): Promise<DirectoryRemovalResult>` capability for
+nonrecursive directory removal. Results distinguish `removed`, `not-found`,
+`not-directory`, `not-empty`, `read-only`, `busy` and `unsupported`; unexpected
+storage failures reject the promise rather than returning an empty result.
+
+Persistent IDBFS checks the entry and descendant keys and removes an empty
+directory in one readwrite transaction. `removed` means the transaction has
+completed. The cached directory is retained until that commit, and remains
+intact on abort or refusal. Child contents are not loaded to check emptiness.
+An uninitialized store or a cached-only directory cannot report success.
+
+During removal, overlapping local writes, mkdir, file deletion and clear
+throw or reject before mutation. A preexisting overlapping asynchronous
+mutation or another removal yields `busy`. Unrelated paths remain available.
+IndexedDB orders external writers around the transaction; later writers may
+recreate entries. This is not cross-instance cache coherence.
+
+`removeDirectorySync` is a separate capability. IDBFS supports it only in
+volatile mode; persistent mode returns `unsupported`. A synchronous metadata
+cache miss never proves storage absence. `syncMetadataComplete` declares
+whether a backend can authoritatively answer synchronous namespace queries.
+
+Current integration limit: the overlay still exposes only synchronous removal,
+requiring complete metadata from both layers. The default persistent write
+layer therefore prevents native removal, including under `/tmp`, with an
+explicit `ENOSYS` instead of false success. The asynchronous backend operation
+does not yet provide POSIX `rmdir` support; overlay and syscall integration
+require their own authority, ABI and real-runtime qualification.
 
 ## Hijacking
 
