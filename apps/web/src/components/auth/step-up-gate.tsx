@@ -136,14 +136,18 @@ function StepUpGateBody({
   const startChallenge = useCallback(async () => {
     setCreating(true);
     setError(null);
-    const result = await createStepUpChallengeAction(binding);
+    const result = await createStepUpChallengeAction({
+      operationType: binding.operationType,
+      targetReference: binding.targetReference,
+      payloadHash: binding.payloadHash,
+    });
     setCreating(false);
     if (!result.success) {
       setError(result.message || '__challengeFailed__');
       return;
     }
     setChallengeId(result.challengeId);
-  }, [binding]);
+  }, [binding.operationType, binding.targetReference, binding.payloadHash]);
 
   useEffect(() => {
     if (offeredMethods.length === 0) {
@@ -151,7 +155,11 @@ function StepUpGateBody({
     }
 
     let cancelled = false;
-    void createStepUpChallengeAction(binding).then((result) => {
+    void createStepUpChallengeAction({
+      operationType: binding.operationType,
+      targetReference: binding.targetReference,
+      payloadHash: binding.payloadHash,
+    }).then((result) => {
       if (cancelled) {
         return;
       }
@@ -166,7 +174,7 @@ function StepUpGateBody({
     return () => {
       cancelled = true;
     };
-  }, [binding, offeredMethods.length]);
+  }, [binding.operationType, binding.targetReference, binding.payloadHash, offeredMethods.length]);
 
   useEffect(() => {
     if (resendDeadline === null) {
@@ -224,19 +232,23 @@ function StepUpGateBody({
 
     setPending(true);
     setError(null);
-    const result = await verifyStepUpChallengeAction({
-      challengeId,
-      method,
-      evidence: code.trim(),
-    });
-    setPending(false);
+    try {
+      const result = await verifyStepUpChallengeAction({
+        challengeId,
+        method,
+        evidence: code.trim(),
+      });
 
-    if (!result.success) {
-      setError(result.message || t('errors.verifyFailed'));
-      return;
+      if (!result.success) {
+        setError(result.message || t('errors.verifyFailed'));
+        return;
+      }
+
+      setCode('');
+      await onVerified(result.receipt);
+    } finally {
+      setPending(false);
     }
-
-    await onVerified(result.receipt);
   }
 
   function selectMethod(next: StepUpMethod) {

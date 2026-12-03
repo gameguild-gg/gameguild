@@ -224,16 +224,21 @@ try {
   const isSecurityAction = response => response.request().method() === 'POST' &&
     new URL(response.url()).pathname.endsWith('/workspace/settings/security') &&
     Boolean(response.request().headers()['next-action']);
-  // Issue #1144: trusting the current device now requires a fresh step-up receipt
+  // Issue #1144 / #1380 §D.2: trusting the current device requires a fresh step-up receipt
   // (challenge bound to operation/target/payload hash, verified with an MFA factor).
   // This acceptance account has no MFA factor, so the real Trust server action's API
-  // call is rejected with 403 and creates nothing: the action itself completes (RSC
-  // protocol 200, surfacing the failure as an error toast), the Trusted badge and
-  // trusted-device row never appear, and the Trust affordance stays available.
+  // call is rejected with 423 Locked and opens the shared StepUpGate dialog explaining
+  // that an MFA factor must be enrolled first. Dismissing the gate leaves the Trusted
+  // badge and trusted-device row absent and keeps the Trust affordance available.
   const trustAction = page.waitForResponse(isSecurityAction, { timeout });
   await trustButton.click();
   assert.equal((await trustAction).status(), 200);
   await page.waitForLoadState('networkidle', { timeout }).catch(() => {});
+  const stepUpGate = page.getByTestId('step-up-gate');
+  await stepUpGate.waitFor({ state: 'visible', timeout });
+  await stepUpGate.getByRole('alert').waitFor({ state: 'visible', timeout });
+  await stepUpGate.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await stepUpGate.waitFor({ state: 'hidden', timeout });
   await trustButton.waitFor({ state: 'visible', timeout });
   assert.equal(await trustedBadge.count(), 0);
   assert.equal(await trustedRow.count(), 0);
