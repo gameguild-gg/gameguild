@@ -18,8 +18,11 @@ interface TerminalInstanceProps {
 function TerminalInstance({ tabId, isActive, isBoot, onReady }: TerminalInstanceProps) {
     const divRef = useRef<HTMLDivElement>(null);
     const instanceRef = useRef<{ term: Terminal; fit: FitAddon } | null>(null);
+    const readyRef = useRef(onReady);
 
-    // Mount xterm once
+    useEffect(() => { readyRef.current = onReady; }, [onReady]);
+
+    // Own one terminal per tab identity; callback changes do not reboot it.
     useEffect(() => {
         if (!divRef.current || instanceRef.current) return;
 
@@ -33,7 +36,7 @@ function TerminalInstance({ tabId, isActive, isBoot, onReady }: TerminalInstance
         const fit = new FitAddon();
         term.loadAddon(fit);
         term.open(divRef.current);
-        setTimeout(() => {
+        const initialFit = setTimeout(() => {
             try {
                 fit.fit();
             } catch { }
@@ -41,10 +44,11 @@ function TerminalInstance({ tabId, isActive, isBoot, onReady }: TerminalInstance
 
         instanceRef.current = { term, fit };
 
+        let scratchInput: { dispose(): void } | undefined;
         if (!isBoot) {
             // Scratch terminal: local echo
             term.writeln('\x1b[36m── local terminal (scratch pad) ──\x1b[0m');
-            term.onData((data) => {
+            scratchInput = term.onData((data) => {
                 // echo printable chars + handle CR
                 for (const ch of data) {
                     const code = ch.charCodeAt(0);
@@ -59,14 +63,15 @@ function TerminalInstance({ tabId, isActive, isBoot, onReady }: TerminalInstance
             });
         }
 
-        onReady(tabId, term);
+        readyRef.current(tabId, term);
 
         return () => {
+            clearTimeout(initialFit);
+            scratchInput?.dispose();
             term.dispose();
             instanceRef.current = null;
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [tabId, isBoot]);
 
     // Fit when becoming active or on window resize
     useEffect(() => {
