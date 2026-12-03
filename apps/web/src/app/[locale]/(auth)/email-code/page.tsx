@@ -4,10 +4,9 @@ import { resolveAllowedAuthRedirect } from '@/lib/auth/cross-domain-auth';
 // Email-code is no longer a sign-in method (issue #1236): a typed code and a
 // magic link both require mailbox access, so offering both at sign-in was
 // redundant — the email link is the single passwordless entry. Typed codes
-// remain the mechanism for re-verification flows (step-up #1191, password
-// change) and the EmailCodeFlow component is preserved for a future
-// revalidation surface. This route now lands legacy links and bookmarks on
-// the surviving passwordless entry.
+// now power authenticated re-verification flows (#1380: `<EmailCodeVerifyPanel>`
+// and `<StepUpGate>`). This route lands legacy links and bookmarks on the
+// surviving passwordless entry.
 export default async function LegacyEmailCodeRedirectPage({
   params,
   searchParams,

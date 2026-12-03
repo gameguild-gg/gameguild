@@ -123,6 +123,25 @@ describe('Error Transformation', () => {
       expect(error.status).toBe(425);
       expect(error.metadata?.body).toEqual({ success: false, message: 'Too early', retryAfterSeconds: 4200 });
     });
+
+    it('should preserve the step-up payload of a 423 so callers receive availableMethods and reason', async () => {
+      const payload = {
+        stepUpRequired: true,
+        availableMethods: ['Email', 'Totp', 'BackupCode'],
+        reason: 'Trusting a device requires fresh verification.',
+        expiresAt: '2026-12-02T23:30:00Z',
+      };
+      const response = new Response(JSON.stringify(payload), {
+        status: 423,
+        statusText: 'Locked',
+        headers: { 'Content-Type': 'application/json' },
+      });
+
+      const error = await createApiError(response);
+
+      expect(error.status).toBe(423);
+      expect(error.metadata?.stepUp).toEqual(payload);
+    });
   });
 
   describe('createNetworkError', () => {

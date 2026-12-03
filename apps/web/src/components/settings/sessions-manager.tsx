@@ -1,5 +1,7 @@
 'use client';
 
+import { StepUpGate } from '@/components/auth/step-up-gate';
+import type { StepUpChallengeRequirement } from '@/lib/auth/step-up-binding';
 import {
   renameSessionAction,
   revokeTrustedDeviceAction,
@@ -107,6 +109,7 @@ export function SessionsManager({ data, locale }: { data: SessionsPageData; loca
   const [renamingId, setRenamingId] = React.useState<string | null>(null);
   const [renameValue, setRenameValue] = React.useState('');
   const [confirmTerminateAll, setConfirmTerminateAll] = React.useState(false);
+  const [trustStepUp, setTrustStepUp] = React.useState<StepUpChallengeRequirement | null>(null);
 
   /**
    * Failure copy per action outcome (issue #1298 J4): status-specific causes win
@@ -139,6 +142,27 @@ export function SessionsManager({ data, locale }: { data: SessionsPageData; loca
         }
         toast.error(failureMessage(result.status, failureKey));
       }
+    });
+  }
+
+  function handleTrustCurrentDevice(stepUpReceipt?: string) {
+    startTransition(async () => {
+      const result = await trustCurrentDeviceAction(undefined, stepUpReceipt);
+      if (result.success) {
+        setTrustStepUp(null);
+        router.refresh();
+        toast.success(t('trustedDevices.trustedCurrent'));
+        return;
+      }
+      if (result.status === 'stepUpRequired' && result.stepUp) {
+        setTrustStepUp(result.stepUp);
+        return;
+      }
+      setTrustStepUp(null);
+      if (result.status === 'notFound') {
+        router.refresh();
+      }
+      toast.error(failureMessage(result.status, 'errors.trustFailed'));
     });
   }
 
@@ -368,7 +392,7 @@ export function SessionsManager({ data, locale }: { data: SessionsPageData; loca
                 size="sm"
                 variant="outline"
                 disabled={isUnavailable}
-                  onClick={() => run(() => trustCurrentDeviceAction(), t('trustedDevices.trustedCurrent'), 'errors.trustFailed')}
+                onClick={() => handleTrustCurrentDevice()}
               >
                 {t('trustedDevices.trustCurrentButton')}
               </Button>
@@ -376,6 +400,20 @@ export function SessionsManager({ data, locale }: { data: SessionsPageData; loca
           )}
         </CardContent>
       </Card>
+
+      <StepUpGate
+        open={trustStepUp !== null}
+        onOpenChange={(open) => {
+          if (!open) {
+            setTrustStepUp(null);
+          }
+        }}
+        requirement={trustStepUp}
+        title={t('trustedDevices.trustCurrent')}
+        onVerified={(receipt) => {
+          handleTrustCurrentDevice(receipt);
+        }}
+      />
 
       <AlertDialog open={confirmTerminateAll} onOpenChange={setConfirmTerminateAll}>
         <AlertDialogContent>

@@ -535,7 +535,43 @@
       }
     },
     "notificationsTitle": "Notification settings",
-    "notificationsDescription": "Choose how you receive notifications and emails."
+    "notificationsDescription": "Choose how you receive notifications and emails.",
+    "stepUp": {
+      "title": "Confirm it is you",
+      "description": "This security action requires a fresh verification code.",
+      "preparing": "Preparing verification challenge…",
+      "methodLabel": "Verification method",
+      "methods": {
+        "Email": "Email code",
+        "Totp": "Authenticator app",
+        "BackupCode": "Recovery code"
+      },
+      "email": {
+        "prompt": "We will send a one-time six-digit code to your enrolled email address.",
+        "send": "Send a code",
+        "sent": "We sent a code to {email}. It expires in {minutes} minutes.",
+        "expired": "The code expired. Ask for a new one, sent to {email}.",
+        "codeLabel": "Email verification code",
+        "codePlaceholder": "000000",
+        "resend": "Resend the code",
+        "resendIn": "Resend in {seconds}s"
+      },
+      "totp": {
+        "codeLabel": "Authenticator code"
+      },
+      "backupCode": {
+        "codeLabel": "Recovery code"
+      },
+      "verify": "Verify and continue",
+      "retry": "Try again",
+      "cancel": "Cancel",
+      "noMethods": "Enroll an authenticator app, email codes, or recovery codes in Multi-factor authentication before completing this action.",
+      "errors": {
+        "challengeFailed": "Could not start verification. Please try again.",
+        "sendCodeFailed": "Could not send the verification code. Please try again.",
+        "verifyFailed": "The verification code was not accepted. Check it and try again."
+      }
+    }
   },
   "connectedAccounts": {
     "title": "Connected Accounts",
