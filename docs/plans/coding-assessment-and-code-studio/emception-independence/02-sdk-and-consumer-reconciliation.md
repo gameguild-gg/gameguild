@@ -41,9 +41,12 @@ with public type negatives, 303 core tests, full SDK/consumer regressions,
 105-file inventory after C1 fails at eight errors/eight warnings in five files.
 D3-C2 now also qualifies typed native node/stream operations and the runner's
 type-only composition, with signed/unsigned buffer controls, 25 VFS cases,
-full regressions and fresh actual SDK/IDE proofs. Resume D3-C3: the current
-105-file inventory still exits 1 at two errors/five warnings in four React/IDE
-owners. No lint configuration changed. The separate directory-removal defect
+full regressions and fresh actual SDK/IDE proofs. D3-C3 now qualifies the
+React/IDE lifecycle repairs and portable lint contract: 13 focused browser
+controls, eight lint-policy controls, nine actual native IDE cases and complete
+package/consumer regressions pass. All 105 production files lint with zero
+errors/warnings. General rules/options retain exact parity; the independent
+SDK no longer inherits Next-only rules. The separate directory-removal defect
 remains mandatory generic filesystem work before EMC03, not a waived gate.
 Preserve the conditional standalone IDE boot advisory,
 Node facade compatibility and the still-required actual host/EMC03 gates.

@@ -1,7 +1,8 @@
 # Strict SDK owner reconciliation
 
-Status: EMC02-D3-C1/C2 qualified on 2026-12-02. C3 pending; no whole-SDK
-lint or complete filesystem acceptance yet.
+Status: EMC02-D3-C1/C2 qualified on 2026-12-02; C3 qualified on 2026-12-03.
+All 105 production files pass strict lint. Complete filesystem/EMC02 acceptance
+remains pending, including the independent directory-removal failure.
 
 ## Invariants and boundaries
 
@@ -145,3 +146,79 @@ deferred to a polishing phase.
   It is not counted as passing. Next is D3-C3, then the remaining generic
   filesystem/ABI/artifact reconciliation; no phase-05 deferral or host/official
   acceptance is inferred from this bounded type qualification.
+
+## C3 specification before implementation
+
+- React owns API acquisition by factory/skip generation. A changed factory or
+  skip value immediately projects loading/idle, without exposing the disposed
+  previous API. Completion from an aborted generation cannot replace current
+  state; every acquired API is disposed exactly once. Rejections, including
+  synchronous factory throws, become the original error. StrictMode replay and
+  unmount must not leak or publish stale completions.
+- DOM event handlers use current committed props and detach on removal/unmount.
+  The supplied API remains caller-owned. Avoid a computed effect dependency
+  list or a new minimum React peer version.
+- Each terminal identity owns its xterm, scratch-input subscription, resize
+  listener and timers. Callback changes must not reboot an existing terminal.
+  A newly mounted/reconfigured terminal calls the current callback. Visibility
+  changes fit the same terminal; unmount cancels pending fits before disposal.
+- Dock drops preserve local/cross-panel movement and reordering. Remove only
+  proven unused state/props; preserve image, editor and canvas rendering.
+- Tests first use actual React/browser DOM with controlled deferred factories
+  and timer observation, followed by the existing independent native IDE proof.
+  These controls do not replace the compiler/terminal compatibility proof.
+- Portable lint configuration may replace the inherited Next preset with the
+  existing project's general TypeScript/React/hooks/import/accessibility plugins.
+  This corrects framework ownership, not an exception for one source file.
+  First capture and test parity of every enabled non-Next rule, including its
+  severity/options; add negative type, effect, ref and missing-alt specimens.
+  Native images are allowed in this standalone SDK. Actual Next hosts retain
+  their own rules. No inline suppression, reduced general rule, ignored source
+  file, product configuration import or new library is allowed.
+- Gates: fixture strict types where applicable, all focused lifecycle controls,
+  lint policy controls and the same 105-file source inventory with zero errors
+  and warnings; six builds/typechecks, serial package/affected-consumer tests,
+  fresh nine-case native IDE proof. Retain the separate failing directory-removal
+  oracle and frozen artifact identities. Record evidence before advancing.
+
+## C3 qualification
+
+- Four behavioral failures reproduced before repair: a previous API appears
+  on factory/skip transitions, a synchronous factory throw escapes, and an
+  initial-fit timer survives terminal disposal. Preserve `browser-N0sMzi` and
+  the earlier fixture setup failures separately; do not count setup errors as
+  SDK failures. Existing public React/IDE contracts typecheck before repair.
+- Tag async results by configuration, reconcile changed configuration state
+  before commit, and clear its obsolete API reference. Late completions dispose
+  themselves. An async acquisition boundary preserves synchronous errors in
+  the hook result. DOM subscriptions use a literal dependency list. Public
+  signatures and the React peer floor are unchanged.
+- Terminals own and cancel their timers/subscriptions; a committed callback
+  ref prevents callback changes from rebooting them. Remove the unused internal
+  overlay prop and a fallback ref that was never populated. Actual drop,
+  reorder and native image behavior remains covered.
+- The portable lint contract replaces only framework ownership. All enabled
+  non-Next rule severities/options captured from the old configuration remain
+  identical for TS, TSX and MJS; negative controls reject loose types, stale
+  dependencies, effect state, render ref access and missing image alternatives.
+  All eight lint-policy tests pass. No general rule is weakened or suppressed.
+- Only Emception's development-tool declarations/importer change. All seven
+  added direct resolutions already existed in the lockfile; no package snapshot
+  or other importer changes. Frozen offline install succeeds. The first normal
+  offline resolution failed because cached registry metadata lagged installed
+  versions; retain that log, not a dependency-upgrade claim.
+- Fresh React/IDE fixture `lifecycle/browser-MEngR1` passes all 13 cases using
+  actual React/DOM/xterm with controlled factory/timer observation. It rejects
+  product/source imports. Fresh native IDE `input/browser-2UYoMO` passes nine
+  unchanged scenarios and closes both owned/injected contexts with zero workers.
+  Desktop/mobile screenshots remain usable; existing narrow mobile explorer/
+  tab clipping is not reclassified as a UX pass.
+- Six public builds/typechecks, final React rebuild, serial regressions
+  (260 script, 303 core, 228 browser plus one existing opt-in skip, seven
+  custom-element, 47 IDE), coding strict types/448 tests and retained UI's
+  27 tests pass. Same 105-file inventory: zero errors and zero warnings.
+- Native binaries/manifests/executor, IDE layout, presets and public exports
+  are unchanged. Existing standalone directive/conditional-import advisories
+  remain visible. No new memory, whole-host, Turbopack or official-grading
+  qualification is claimed. Next: mandatory filesystem/ABI/artifact work and
+  EMC03 before the paused A3/03/04 gates; directory removal remains nonpassing.

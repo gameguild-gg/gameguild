@@ -1,6 +1,6 @@
 # Coding surface implementation state
 
-Last updated: 2026-12-02.
+Last updated: 2026-12-03.
 
 Only the first active continuation is current. Later continuation sections
 retain historical evidence and do not authorize restarting earlier work.
@@ -112,21 +112,61 @@ retain historical evidence and do not authorize restarting earlier work.
   type assertions, 25 VFS controls, all public builds/typechecks and SDK/
   consumer regressions. Fresh independent IDE `browser-i5DWxD` passes nine
   cases; public SDK `vite-4uIJOa` passes 14. No native artifact/ABI changes.
-- Next action: EMC02-D3-C3, specify and repair React/IDE callback/ref/effect
-  ownership and portable image semantics. The remaining inventory is two
-  errors/five warnings in four of 105 production files. The newly reproduced
-  `CS-EMCEPTION-VFS-DIRECTORY-REMOVAL` is mandatory subsequent filesystem
-  reconciliation before EMC03: its independent test still exits 1. No lint suppression or
-  rule change is allowed; whole-SDK lint still exits 1. Preserve
+- EMC02-D3-C3 is qualified: React acquisitions project the current generation,
+  subscriptions follow committed props, terminals release their timers/input,
+  and an unused dock ref/prop is removed. Thirteen independent browser controls,
+  eight portable lint-policy controls, six public builds/typechecks, full SDK/
+  consumer regressions and nine actual native IDE cases pass. The same 105-file
+  lint inventory is now clean. General rule severities/options remain identical;
+  framework-only rules no longer apply to this independent SDK.
+- Next action: EMC02-D generic filesystem reconciliation, starting with
+  `CS-EMCEPTION-VFS-DIRECTORY-REMOVAL`. This is a mandatory
+  repair before EMC03: its independent test still exits 1. Specify safe directory
+  capabilities and persistent/nonempty/readonly/error behavior first. No lint
+  suppression or weaker general rule is allowed. Preserve
   the deliberately conditional terminal boot boundary and its visible advisory
   in the standalone IDE composition; do not force a rewrite for a heuristic.
-  Do not claim whole-SDK lint acceptance. Do not repeat the memory
+  Lint acceptance does not qualify all SDK behavior. Do not repeat the memory
   investigation without new contradictory evidence. Retain the bounded
   observation regression and real transient RAM cost; no universal memory or
   release acceptance is inferred. D1's archive repair still does not certify
   retained truncated archives; C1's candidate does not replace the default.
   Earlier ABI/filesystem accommodations remain owned reconciliation tasks.
   Complete D and CODE-EMC-03 before original A3/UX05; no part-05 gate is inserted.
+
+### EMC02-D3-C3 React/IDE lifecycle and portable lint - 2026-12-03
+
+- Contract: [STRICT-SDK-CONTRACT.md](../emception-independence/STRICT-SDK-CONTRACT.md),
+  CS-ADR-076. Four actual lifecycle RED cases precede repair; keep fixture-only
+  resolution/getter/timer setup errors separately. Current React/IDE contracts
+  typecheck before implementation. No public signature or peer floor changes.
+- Minimum repair: generation-keyed hook state prevents stale API exposure and
+  drops obsolete references; sync/async factory errors share the error result.
+  Terminals retain current callbacks without rebooting and cancel owned fits/
+  scratch subscriptions. Dock cleanup removes only unused internal data.
+- Lint: captured TS/TSX/MJS general rules/options retain exact equality. Eight
+  policy controls pass, including negative type/effect/ref/accessibility cases.
+  Seven existing locked development resolutions replace the inherited Next
+  preset. YAML audit confirms only the Emception importer changed; frozen
+  offline installation succeeds. No snapshot, other importer or host lint change.
+- Focused browser: `tools/emception/packages/ide/test-results/lifecycle/browser-MEngR1/report.json`
+  passes all 13 stable cases; initial actual RED is `browser-N0sMzi`. Fresh
+  native IDE: `tools/emception/packages/ide/test-results/input/browser-2UYoMO/report.json`
+  passes nine unchanged scenarios with zero workers in both closed contexts.
+  Desktop/mobile reviewed; preexisting narrow mobile clipping remains explicit.
+- Gates pass: six public builds/typechecks, final React rebuild, 260 script,
+  303 core, 228 browser (one existing opt-in skip), seven custom-element,
+  47 IDE tests, coding strict types/448 tests, retained UI 27 tests and strict
+  source/test lint. Full-source selection: 105 files, zero errors/warnings.
+  Logs and closing audit: `apps/web/test-results/emception-strict-sdk/c3-*`.
+- The first metadata-based offline install failed on an outdated cached registry
+  version list; reuse of existing resolutions passes frozen installation.
+  Preserve that log and the visible npm/Vite/conditional-boot advisories.
+- Separate directory-removal oracle remains nonpassing and mandatory before
+  EMC03. Frozen manifests/executor and native/compiler bytes are unchanged.
+  No new memory, Turbopack, API build, original A3, host or official grading
+  acceptance. Next: generic filesystem repair, remaining ABI/artifact work,
+  then EMC03 and the paused A3/03/04 sequence. No part-05 deferral.
 
 ### EMC02-D3-C2 native filesystem contract and compatibility - 2026-12-02
 

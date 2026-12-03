@@ -2265,6 +2265,34 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
 - Next: D3-C3's two errors/five warnings in four UI owners, then remaining
   filesystem/ABI/artifact work and EMC03. No whole-host/official acceptance.
 
+## `CS-ADR-076`. Own React lifetimes and lint the SDK as an independent tool
+
+- Date: 2026-12-03. Status: EMC02-D3-C3 qualified.
+- Context: React exposed a prior API on configuration changes, allowed a
+  synchronous factory throw to escape, and retained a terminal fit timer after
+  disposal. Dock had an always-null fallback ref. Next's image rule required a
+  framework component in an independent image viewer.
+- Decision: reconcile generation-keyed hook state before commit, reject stale
+  completions and capture factory errors through an async boundary. Own each
+  terminal's timers/input by identity and keep committed callbacks current.
+  Remove only unused internal dock state/props; preserve layout/public API.
+- Assign SDK lint to the existing general TypeScript, React/hooks, import and
+  accessibility plugins. Capture and verify exact enabled-rule parity for TS,
+  TSX and MJS. Next rules stay with Next hosts. This refines the earlier blanket
+  configuration veto, as required by the portable contract; it does not permit
+  lowering general rules, inline suppressions or ignoring failing source.
+- Dependency proof: all seven direct development-tool resolutions already
+  exist. Only Emception's importer changes; frozen offline install passes.
+  No new library, product import, runtime dependency, export or peer floor.
+- Evidence: four actual RED cases, 13 passing focused browser cases, eight
+  lint-policy controls, all 105 source files clean, six builds/typechecks,
+  full SDK regressions, nine native IDE scenarios, 448 coding and 27 retained
+  UI tests. Existing native/runtime artifacts and resource thresholds unchanged.
+- Limits: independent directory-removal failure and remaining filesystem/ABI/
+  artifact/EMC03 gates stay required. No blanket IDE/mobile/host/grading or
+  production-memory qualification. Native IDE and focused React report IDs
+  are recorded in the shared implementation state.
+
 ## Modelo para novas decisoes
 
 ```text
