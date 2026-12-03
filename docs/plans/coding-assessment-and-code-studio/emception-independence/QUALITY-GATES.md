@@ -657,6 +657,44 @@ as `apps/web/test-results/emception-module-loading/sdk-lint-after-b2.json`.
 Next is D3-C's owning repairs. This slice does not qualify native memory
 consumption, original Learning host gates or CODE-EMC-03.
 
+### D3-C1 Core Owner Contracts
+
+Follow [STRICT-SDK-CONTRACT.md](./STRICT-SDK-CONTRACT.md). Public `tsd` controls
+must reject mismatched removal callbacks and invalid optional capabilities,
+while native browser workers and async-only backends remain assignable. The
+initial contract run fails with 19 diagnostics, including two missing expected
+errors: the old `any` callback accepts incompatible listeners. After the
+interface-only repair, public type tests pass before overlay logic changes.
+
+The filesystem suite characterizes routing, receiver binding, partial/absent
+capabilities, zero-length cache hits, independent directory merging, selected
+clear completion/rejection, propagated sync failures and headless echo. Missing
+capabilities must not call asynchronous I/O. Initial 22 behavior controls pass
+before the implementation repair; the final suite adds a zero-length shadow
+control and strengthens selected clear assertions (23 controls).
+
+```bash
+pnpm --dir tools/emception/packages/core test:types
+pnpm --dir tools/emception/packages/core test
+pnpm exec eslint --no-inline-config --max-warnings=0 tools/emception/packages/core/src/runtime/adapter.ts tools/emception/packages/core/src/tty/headless.ts tools/emception/packages/core/src/vfs/interface.ts tools/emception/packages/core/src/vfs/overlay.ts tools/emception/packages/core/tests/filesystem-capabilities.test.mjs tools/emception/packages/core/test-d/owner-contracts.test-d.ts
+pnpm --dir tools/emception typecheck:packages
+pnpm --dir tools/emception build:packages
+pnpm --dir tools/emception test:packages
+taskset -c 0-3 node --test --test-isolation=none --test-concurrency=1 tools/emception/packages/ide/runtime-tests/input.test.mjs
+EMCEPTION_MODULE_BUNDLER=vite taskset -c 0-3 node --test --test-isolation=none --test-concurrency=1 apps/web/scripts/emception-module-loading.test.mjs
+pnpm --filter @game-guild/coding-surface typecheck
+pnpm --filter @game-guild/coding-surface test --maxWorkers=1
+pnpm --filter @game-guild/emception-ui test
+```
+
+Full-source lint must use the unchanged selection above. Its expected C1
+residual is eight errors/eight warnings in five browser/React/IDE owners, not
+an accepted baseline. Preserve its exit 1 and JSON under
+`apps/web/test-results/emception-strict-sdk/c1-source-lint.json`. Per-command
+logs and fresh real-runtime report paths belong in the shared state. C2/C3,
+the rest of EMC02-D and EMC03 remain mandatory; no full-host, native-memory or
+full-solution build claim follows from core qualification.
+
 ## G-EMC-CONSUMERS
 
 EMC01-B also supplies the typed actual-consumer inventory. Run it against the

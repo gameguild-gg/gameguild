@@ -2218,6 +2218,31 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   [module contract](../emception-independence/MODULE-LOADING-CONTRACT.md)
   for exact scope/evidence.
 
+## `CS-ADR-074`. Type existing core filesystem capabilities and worker listeners
+
+- Date: 2026-12-02. Status: EMC02-D3-C1 qualified.
+- Context: unsuppressed lint identifies 17 core errors and one warning.
+  Overlay dispatch relies on casts because `IFileSystem` omits capabilities
+  already implemented by browser backends; worker listener removal accepts
+  unrelated events through `any`. Headless echo's public argument is unused.
+- Decision: type existing optional sync/clear capabilities on `IFileSystem`,
+  retain per-operation capability checks and the original method receiver,
+  mount paths, fallbacks and error behavior. Match removal to registration
+  overloads, keeping native browser `Worker` assignability. Explicitly discard
+  headless echo's boolean argument rather than breaking concrete callers.
+- Alternatives rejected: making all backends synchronous, coercing the
+  backend to another loose record, dropping the headless public parameter,
+  treating async fallback as sync success or changing lint configuration.
+- Evidence: public type RED precedes contract repair, then 22 pre-change
+  behavior controls pass. Final suite has 23 controls; all 303 core tests,
+  six public typechecks/builds, SDK regressions, 14 real SDK/nine real IDE
+  cases, 448 coding and 27 retained-UI tests pass. Changed files lint clean.
+- Limits: current full SDK inventory still fails with eight errors/eight
+  warnings in five owners. D3-C2/C3 and EMC03 remain mandatory. No native
+  artifact/compiler, IDE layout, product policy or memory claim changes.
+  [STRICT-SDK-CONTRACT.md](../emception-independence/STRICT-SDK-CONTRACT.md)
+  owns the specification and exact next steps.
+
 ## Modelo para novas decisoes
 
 ```text
