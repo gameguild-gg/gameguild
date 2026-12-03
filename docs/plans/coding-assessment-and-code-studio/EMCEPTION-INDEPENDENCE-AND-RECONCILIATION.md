@@ -36,17 +36,19 @@ and the original resource limits. The retained SDL still fails its listener
 check. EMC02-D3-A/B1 now qualify the public entry inventory and coding's use of
 existing pure core preset exports. D3-B2 now qualifies native generated-module
 imports and owned cleanup in Vite/Turbopack, with real standalone IDE and full
-SDK/affected-consumer compatibility. Next is D3-C's strict SDK lint repairs,
+SDK/affected-consumer compatibility. D3-C's strict SDK lint repairs are now qualified,
 per [ENTRY-POINT-CONTRACT.md](./emception-independence/ENTRY-POINT-CONTRACT.md)
 and [MODULE-LOADING-CONTRACT.md](./emception-independence/MODULE-LOADING-CONTRACT.md).
 Preserve earlier early-oracle failures and transient RAM cost.
 No production memory repair, resource waiver or completed EMC03 is inferred.
 No full IDE, deployed graphics, universal memory
 stability or original host A3 acceptance is inferred.
-CODE-EMC-02/03 remain mandatory before
-resuming UX05-A3; exact evidence is in the shared implementation state.
-Decisions: CS-ADR-054 and CS-ADR-062 (SDK-first scope and scheduling clarification,
-2026-12-01), in the shared
+Current scheduling (2026-12-03): CS-ADR-081 resumes UX05-A3 under
+[CORE-DELIVERY.md](./CORE-DELIVERY.md). CODE-EMC-02/03 remain open, not a blanket
+prerequisite for the basic official flow. D4-A/B1/B2-A are qualified; B2-B's
+diagnostic does not qualify coordination, and B2-B/B3 remain pending.
+Exact evidence is in the shared implementation state. Decisions: CS-ADR-054,
+CS-ADR-062 and CS-ADR-081, in the shared
 [decision record](./03-coding-surface/DECISIONS.md).
 
 ## Invariants and boundaries
@@ -144,10 +146,13 @@ No polishing phase is scheduled now. Keep the existing part numbers for stable
 references; any later polishing proposal must be scoped from actual remaining
 evidence, rather than automatically activated after part 04.
 
-Retain the qualified EMC02-C1 candidate proof, finish EMC02-D reconciliation and CODE-EMC-03
-regressions, then resume UX05-A3 and parts 03/04. Repair further in-scope defects
-in the phase whose obligation they affect. Scheduling follows failure impact
-and ownership, not whether the source lives under `tools/emception`.
+Retain qualified repairs/candidate proofs and resume actual UX05-A3 now. Use
+its current evidence to fix required-flow blockers, then complete basic official
+grading and the shared human lab. EMC02-D and whole CODE-EMC-03 remain open;
+their unfinished broader work is not automatically a prerequisite for each
+core check. Affected independent-tool regressions remain mandatory whenever
+source changes. Scheduling follows demonstrated impact and ownership, not
+whether source lives under `tools/emception` or a speculative dependency.
 Explicitly deferred product capabilities and unrelated global preferences keep
 their recorded limitations and owners; they are neither enabled nor scheduled
 into a replacement polishing phase by this clarification.
@@ -183,8 +188,9 @@ learner bundle. Browser preview remains public-only and independently owned.
 
 ## Required sequence
 
-This is an inserted checkpoint, not a renumbering of parts 03-07. Pause current
-UX05 progression, execute the rows below, then resume the same A3 obligation.
+This is an inserted checkpoint, not a renumbering of parts 03-07. These rows
+define full checkpoint closure. CS-ADR-081 resumes A3/basic delivery before
+unrelated remaining rows; no required affected regression is waived.
 
 | Order | Subplan | Gate | Required result |
 | --- | --- | --- | --- |
@@ -202,7 +208,9 @@ runtime gate has passed merely because this checkpoint is documented.
 
 Review parts 01/02, completed part-03 slices and current UX05 evidence for work
 blocked, narrowed, duplicated or diverted specifically to preserve upstream
-files. Implement the applicable SDK and consumer repairs before resuming.
+files. Implement repairs before accepting the obligations they demonstrably
+affect; CS-ADR-081 removes the blanket requirement to finish all of them before
+resuming UX05-A3.
 Include the current stdin failure, timing parity, execution-error semantics,
 canvas cleanup, repeated-run/input lifecycle and touched SDK lint/import issues.
 

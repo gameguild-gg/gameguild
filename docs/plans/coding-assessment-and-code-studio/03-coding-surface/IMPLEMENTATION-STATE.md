@@ -5,7 +5,42 @@ Last updated: 2026-12-03.
 Only the first active continuation is current. Later continuation sections
 retain historical evidence and do not authorize restarting earlier work.
 
-## Active continuation: Emception independence checkpoint - 2026-12-01
+## Active continuation: basic official flow - 2026-12-03
+
+- User decision: CS-ADR-081 prioritizes one simple scalar function and one
+  standard-I/O exercise through authoring, learner submission, official review,
+  release and learner-visible results, with automated and human evidence.
+  Delivery map: [CORE-DELIVERY.md](../CORE-DELIVERY.md). This changes sequencing,
+  not architecture or full-program acceptance.
+- Prior diagnosis committed: `554600adb1` adds the independent coordination
+  diagnostic; `0948f72dcb` records contracts and evidence. All 16 closing audit
+  hashes matched and diff checks passed before those commits. No push.
+- Next action: run the existing A3 type/contract checks and unchanged eight-case
+  actual-host harness listed in CORE-DELIVERY.md. Record the first causal
+  failure, if any, and repair that owner before rerunning the same gate.
+  Do not implement broader storage coordination before proving its necessity.
+- Then: UX05-B/C exact submission, frozen review and released feedback; part-04
+  official/security cases and the existing web lab with a combined two-exercise
+  course. No extra prerequisite phases. Only the scoped core work may proceed
+  before broader UX06/EMC03 closure; their full gates remain open.
+- Remaining: directory B2-B/B3 unsupported/pending, retained SDL default and
+  broader capability/artifact work still tracked. Shared IDE data is protected;
+  scenario test data does not require speculative legacy migration. No storage
+  redesign or blanket deletion is authorized by this scheduling decision.
+- Validation of this revision is documentation-only. No fresh A3/runtime/API
+  pass, full checkpoint closure or human acceptance is claimed. Canonical
+  capability status is unchanged. The findings register retains all IDs.
+- G-DOC audit: `git diff --check` exits 0. Node audit
+  `/tmp/coding-core-plan-audit.mjs` checks 26 planning files, 244 local link
+  targets, all 29 unchanged finding IDs/states, seven existing entry references,
+  the unchanged eight A3 IDs and three atomic deliverables; exit 0, no failures.
+  The first sandbox invocation could not spawn git (`EPERM`); the approved
+  external retry passes. Local candidate report:
+  `apps/web/test-results/coding-surface-refoundation/planning/core-delivery-audit.json`.
+- Earlier continuation and its next-action/permission requests below are
+  historical. The memory investigation remains closed in its bounded scope.
+
+## Historical continuation: Emception independence checkpoint - 2026-12-01
 
 - Decision: CS-ADR-054 and CS-ADR-062 replace the blanket upstream/retained-UI edit veto
   and automatic polishing schedule with SDK-first repairs, compatibility and
@@ -135,7 +170,7 @@ retain historical evidence and do not authorize restarting earlier work.
   backend/path. LazyFS owns its namespace metadata. Twenty-one core controls,
   ten actual IndexedDB overlay cases, all retained B1/D4-A oracles and nine
   independent native IDE controls pass. CS-ADR-079 applies.
-- Next action: resolve the EMC02-D4-B2-B storage-ownership scope decision for
+- Historical next action, superseded by CS-ADR-081: resolve the EMC02-D4-B2-B storage-ownership scope decision for
   `CS-EMCEPTION-VFS-DIRECTORY-REMOVAL`, then specify and qualify coordination of
   independently mutable namespaces. Eight real diagnostic controls now reject
   stale snapshots, cross-database rollback and removal-only cooperative locks;
@@ -177,10 +212,11 @@ retain historical evidence and do not authorize restarting earlier work.
   compile or consumer suite is inferred from this diagnostic-only slice.
 - Closing hash/scope/report audit:
   `apps/web/test-results/emception-strict-sdk/d4b2b-closing-audit.json` passes.
-- Stop-and-ask: safe completion needs a broader storage/ownership contract or
+- Historical stop-and-ask, superseded by CS-ADR-081: safe completion needs a broader storage/ownership contract or
   an explicit minimum-scope revision. Neither is implicitly authorized by
   passing diagnostic tests. No fake support or phase-05 deferral. New diagnostic
-  and docs remain uncommitted; B2-B/B3 and all later gates remain pending.
+  and docs were subsequently committed in `554600adb1` and `0948f72dcb`;
+  B2-B/B3 remain pending, but no longer impose the blanket pause above.
 
 ### EMC02-D4-B2-A single mutable overlay owner - 2026-12-03
 

@@ -2,8 +2,11 @@
 
 Status: historical part-1/3 baseline plus ongoing part-3.6 refoundation;
 CS-ADR-054 advances the ownership-constrained review into the
-[independence checkpoint](./EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
-before resuming UX05. UX04-C/C2 removed the superseded owned Learning form.
+[independence checkpoint](./EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md).
+CS-ADR-081 resumes basic delivery without making every duplication review a
+prior gate. The inventory remains open; sound product composition need not be
+rewritten solely because SDK editing is authorized. UX04-C/C2 removed the
+superseded owned Learning form.
 
 Data: 2026-11-06.
 

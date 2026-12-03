@@ -1,7 +1,10 @@
 # Directory removal reconciliation
 
 Status: EMC02-D4-A, D4-B1 and D4-B2-A qualified on 2026-12-03.
-D4-B2-B/B3 remain mandatory before EMC03.
+D4-B2-B/B3 remain mandatory for full removal/EMC03 closure. CS-ADR-081 does not
+make them a prerequisite for the basic official flow without a proven dependency;
+see [CORE-DELIVERY.md](../CORE-DELIVERY.md). Default mixed-layer removal remains
+unsupported, not silently successful. No storage migration is selected.
 
 ## Invariants and boundaries
 
@@ -161,9 +164,11 @@ changes are authorized by a passing diagnostic:
 
 Gate: all eight exact observations pass with real Chromium/IndexedDB, no
 product imports, no mocked storage and no changed original removal oracles.
-The report must say `coordinationQualified: false`. Record the scope decision
-needed before choosing broader mutation coordination or a storage/ownership
-redesign; do not present either as a surgical removal-only fix.
+The report must say `coordinationQualified: false`. Record the alternatives
+without choosing broader mutation coordination or a storage redesign. Under
+CS-ADR-081, first establish any core-flow dependency; a destructive/incompatible
+concrete proposal needs a decision, not a speculative pause of all delivery.
+Do not present a storage redesign as a surgical removal-only fix.
 
 ### B2-A qualification (retained evidence)
 

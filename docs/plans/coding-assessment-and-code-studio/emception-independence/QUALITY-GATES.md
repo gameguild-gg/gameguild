@@ -23,10 +23,17 @@ The second is G-EMC-BASELINE; it is not real compiler readiness. Inspect actual
 artifact identities through the existing preflight before runtime tests.
 Documentation-only planning executes G-EMC-DOC, not the application stack.
 
+CS-ADR-081 additionally requires preserving every finding ID, distinguishing
+core delivery from full checkpoint acceptance, checking that immediate command
+entries exist, and labeling planned validation scripts as unimplemented.
+Affected regression requirements remain; scheduling alone promotes no status.
+
 CS-ADR-062 additionally requires this documentation audit to verify: the SDK-first
 policy and architecture reference; no active part-05 prerequisite; one findings
 register with all IDs and result states preserved; compatible surgical internal
-repairs permitted; and the exact C1 -> D -> CODE-EMC-03 -> UX05-A3 resume point.
+repairs permitted. CS-ADR-081 supersedes its old C1 -> D -> EMC03 -> A3 order:
+the current next gate is actual A3, with affected regressions and full-checkpoint
+closure tracked separately.
 Archived plans and historical ADRs are evidence, not current scheduling rules.
 
 ## Test and local candidate evolution
@@ -891,7 +898,9 @@ writer under a Web Lock and unchanged current-overlay refusal. Record
 `coordinationQualified: false`; rerun the 31-result retained B2-A/B1/D4-A batch
 unchanged. All data is isolated in disposable browser contexts; no user stack
 or stored workspaces are touched. No product dependency or mocked persistence.
-Resolve the documented scope decision before production contract/RED/repair.
+CS-ADR-081 prioritizes actual core-flow proof. Before any production coordination
+repair, demonstrate its required dependency and specify its contract/RED; no
+storage redesign or blanket delivery pause follows from this diagnostic alone.
 
 ## G-EMC-CONSUMERS
 

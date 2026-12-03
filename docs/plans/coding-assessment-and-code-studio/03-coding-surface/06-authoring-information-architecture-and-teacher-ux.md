@@ -1,10 +1,12 @@
 # Part 3.6. Coding surface refoundation
 
-Current sequence, 2026-12-01 (CS-ADR-054/062): pause progression here for the
-[independence and reconciliation checkpoint](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md).
-Extract the official executor, reconcile SDK and UI/product consumers, implement
-the previously constrained repairs and pass its gates before resuming UX05-A3.
-The status/evidence below is retained; no runtime or UX gate is promoted.
+Current sequence, 2026-12-03 (CS-ADR-081): resume the unchanged UX05-A3 actual
+host proof, then exact submission/review/release and the shared web lab under
+[CORE-DELIVERY.md](../CORE-DELIVERY.md). The qualified extraction and SDK repairs
+remain; unproved broader repairs no longer block every host/core check.
+Affected SDK/IDE regressions and all core safety gates still apply. Complete
+UX/EMC acceptance remains open. The chronology below retains historical scoped
+evidence, not a current command to restart those completed investigations.
 Prioritize SDK improvements and necessary surgical internal repairs while
 preserving Emception architecture and working consumers. Part 05 is archived;
 it is neither a future repair queue nor a prerequisite for this work.

@@ -1,7 +1,9 @@
 # Mutable namespace coordination investigation
 
-Date: 2026-12-03. Status: diagnostic qualified; design decision pending.
+Date: 2026-12-03. Status: diagnostic qualified; production design not selected.
 Scope: EMC02-D4-B2-B, not a completed removal implementation or EMC03 gate.
+CS-ADR-081 resumes basic delivery; this diagnosis is not an immediate user
+authorization request or a demonstrated blocker of both exercise flows.
 
 ## Invariants and ownership
 
@@ -55,18 +57,20 @@ cooperative coordination between agents. Neither specification promises a
 distributed transaction across independent databases. These observations reject
 the listed shortcuts, not every possible coordination algorithm.
 
-## Decision Required
+## Design options, not the current delivery prerequisite
 
-Recommended: expand B2-B into a bounded storage-ownership design first, aiming
-for a common transaction for relevant persistent namespaces. Keep existing
+The prior recommendation was to expand B2-B into a storage-ownership design,
+considering a common transaction for relevant persistent namespaces. Keep existing
 data until import/preservation, interruption recovery, conflicts, concurrent
 open clients and rollback have executable tests. A shared persistence domain
 alone does not resolve coordination with volatile mounts; specify those
 separately. No concrete schema or migration has been selected or implemented.
 
-The alternative is to explicitly retain cross-layer removal as unsupported
-and revise the agreed minimum feature scope. That is a scope change requiring
-user agreement, not a passing B2-B gate or automatic polishing deferral.
+CS-ADR-081 instead prioritizes the agreed basic official flow. Keep cross-layer
+removal explicitly unsupported and this feature unfinished. First demonstrate
+whether a required flow needs it; a diagnostic of an unsafe deletion algorithm
+does not establish that dependency. This is not a passing B2-B gate, deletion
+of the requirement or an automatic polishing assignment.
 
 Cooperative SDK-wide locks are not selected as a removal-only fix: they would
 need all writers, existing sync/fire-and-forget operations and client lifetimes
@@ -74,9 +78,13 @@ to participate, with a documented contract for external clients. An exclusive
 mount mode would likewise need an explicit visibility/preservation decision.
 Do not silently choose either or assume the current data can be discarded.
 
-Until the scope answer, stop before a production coordination implementation.
-Do not repeat B2-A, the memory investigation or build retries to solve this
-architectural decision. B3/EMC03 remain pending, not waived.
+Do not implement a storage redesign for this diagnosis alone. If a required
+flow proves the dependency, specify the smallest generic remedy and its
+compatibility tests; ask only if that concrete design introduces a destructive
+or incompatible change. Scenario-owned test data does not require speculative
+legacy migration, nor authorize erasing shared IDE storage. Resume A3 per
+[CORE-DELIVERY.md](../CORE-DELIVERY.md); do not repeat B2-A or the closed memory
+investigation. B2-B/B3 and full EMC03 remain pending, not waived.
 
 ## Evidence and Gate
 
@@ -90,5 +98,6 @@ architectural decision. B3/EMC03 remain pending, not waived.
   type surface, native build, SDK/IDE repair or grading qualification is claimed.
 
 The qualified B2-A work was committed as `43cb05200e` and `e8acb38cc9` after
-verifying all 35 recorded source/evidence/artifact hashes. This new diagnostic
-and its documentation are not committed at this checkpoint. No push performed.
+verifying all 35 recorded source/evidence/artifact hashes. The diagnostic was
+then committed in `554600adb1`, its evidence in `0948f72dcb`, after verifying
+the 16 closing audit hashes. No push performed.

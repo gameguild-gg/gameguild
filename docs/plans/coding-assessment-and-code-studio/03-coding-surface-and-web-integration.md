@@ -6,11 +6,11 @@ com seis etapas proprias antes da parte 4. A prova grafica local detecta a
 pendencia de cleanup `EMC-GAP-003`; nao ha aceite da nova UI de producao.
 O estado corrente e suas evidencias estao no handoff da parte 3.
 
-Current priority (CS-ADR-054/062, 2026-12-01): complete the
-[Emception independence checkpoint](./EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
-before resuming UX05-A3. It separates the official executor, reconciles
-`ui-emception`/product consumers and implements generic repairs previously
-constrained by ownership. Existing phase IDs, failures and later gates remain.
+Current priority (CS-ADR-081, 2026-12-03): resume UX05-A3 and prove the
+[basic official flow](./CORE-DELIVERY.md) for both exercise families. Qualified
+executor/SDK work stays in place; the complete independence checkpoint remains
+open, not a blanket prerequisite. Fix actual dependencies and run affected
+compatibility gates. Existing phase IDs, failures and full acceptance remain.
 
 CS-ADR-062 retires the part-05 polishing schedule and older blanket upstream
 restrictions. Prioritize the SDK; make necessary surgical internal corrections
@@ -56,6 +56,12 @@ Os subplanos abaixo sao gates de implementacao, nao entregas independentes para
 e 04 antes do PR integrado.
 
 ## Sequencia obrigatoria
+
+Scoped scheduling exception, CS-ADR-081: UX05-A3 and directly supporting part-04
+core/lab work may proceed without first completing unrelated EMC02/03 repairs
+or the broader UX06 matrix. This does not mark those gates passed or waive a
+required core case, private-data boundary or affected IDE regression. Follow
+CORE-DELIVERY.md; all other phase completion rules below remain in force.
 
 | Ordem | Subplano | IDs preservados | Resultado exigido |
 | --- | --- | --- | --- |

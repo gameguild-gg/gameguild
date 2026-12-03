@@ -2,6 +2,10 @@
 
 Status: planejado; depende de `CODE-E2E-04`.
 
+CS-ADR-081 allows the core lab slice alongside the official-flow integration,
+once its shared adapter/lifecycle contracts pass. Full phase closure keeps the
+dependency above. Follow [CORE-DELIVERY.md](../CORE-DELIVERY.md).
+
 ID: `CODE-E2E-05`.
 
 ## Objetivo
@@ -10,6 +14,18 @@ Permitir que uma pessoa prepare e inspecione os mesmos cenarios usados pela
 automacao sem montar manualmente curso, personas, exercises e reviews.
 
 ## Integracao
+
+First deliver one owned course with the simple scalar function and standard-I/O
+exercise, with individual selection and a combined scenario. Prepare a
+learner-ready checkpoint: published exercises, active enrollments and no
+automatic learner answers, so the human can solve both. A review-ready
+checkpoint may submit the declared fixture answers for automated review tests;
+label it distinctly. Show per-persona URLs/checkpoints and retain resources
+until an explicit owned reset or the chosen test teardown policy.
+
+The automated cases and the human course must use the same lifecycle and
+definitions. Do not create a second seeder or direct database mutation, and
+do not require the broad graphics/language matrix to prepare this basic course.
 
 - registrar o adapter de code em
   `apps/web/src/lib/grading-scenarios/registry.server.ts`;
@@ -40,4 +56,3 @@ adapter de code nao pode depender de fixtures de quiz.
 - criar uma segunda pagina de testing lab;
 - transformar o laboratorio em feature de producao para learners;
 - duplicar regras de assessment ou grading na UI.
-

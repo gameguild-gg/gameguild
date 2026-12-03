@@ -1,5 +1,11 @@
 # SDK and consumer reconciliation
 
+Active scheduling, 2026-12-03 (CS-ADR-081): resume actual UX05-A3 and the
+[basic official flow](../CORE-DELIVERY.md). The chronology and full EMC02
+requirements below stay intact. Broader work is not a blanket prerequisite;
+required-flow dependencies and affected independent-tool regressions still block
+their acceptance. CODE-EMC-02/03 are not being declared complete.
+
 Status: EMC02-A and EMC02-B qualified. Real public-browser/terminal, complete SDK/consumer,
 native and actual backend regressions passed. EMC02-C is partial: C2 per-run
 and shared-queue/subscription repairs qualified, including nine actual
@@ -55,8 +61,10 @@ oracles and nine fresh native IDE controls. B2-B's coordination of independently
 mutable namespaces and B3's native bridge remain mandatory before EMC03;
 this is not full removal acceptance.
 B2-B now has an eight-case real-browser coordination diagnosis, not a repair:
-[storage-ownership decision](./DIRECTORY-COORDINATION-INVESTIGATION.md).
-Resolve that scope decision before changing persistence or mount visibility.
+[coordination investigation](./DIRECTORY-COORDINATION-INVESTIGATION.md).
+No production storage design has been selected. Prove a required dependency
+before prioritizing broader persistence or mount-visibility changes; no new
+generic permission is pending for the resumed basic flow.
 Preserve the conditional standalone IDE boot advisory,
 Node facade compatibility and the still-required actual host/EMC03 gates.
 Historical failures, real transient memory demand and EMC03 stay explicit.
@@ -146,7 +154,8 @@ textual WASI filesystem limitations, editor export granularity, dynamic imports
 and existing lint debt. A generic SDK solution must have a concrete use case,
 public contract and own tests; it must not import our exercise schemas.
 
-Directory removal remains mandatory after D3 and before EMC03. Follow
+Full directory-removal acceptance remains mandatory before whole EMC03 closure,
+not automatically before the CS-ADR-081 basic milestone. Follow
 [DIRECTORY-REMOVAL-CONTRACT.md](./DIRECTORY-REMOVAL-CONTRACT.md) and
 `CS-EMCEPTION-VFS-DIRECTORY-REMOVAL` in the shared register. D4-A's typed
 capability and metadata-completeness contract fixes C2's unchanged volatile

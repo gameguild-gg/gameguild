@@ -165,9 +165,13 @@ promoted while its recorded oracle fails.
 
 Part 05 is archived planning material, not an active phase or extra gate.
 Keep findings in the [shared register](../../emception-independence/FINDINGS.md)
-and progress/evidence in the existing part-03 ledger. Complete the
-[independence checkpoint](../../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
-before resuming UX05-A3. No rescheduling changes a technical result.
+and progress/evidence in the existing part-03 ledger. CS-ADR-081 replaces the
+blanket checkpoint pause with [basic delivery](../../CORE-DELIVERY.md): resume
+the unchanged eight-case actual A3 proof, then exact official submission,
+review/release and the shared human lab. Fix demonstrated dependencies and
+run affected SDK/IDE regressions; no speculative storage redesign or new phase
+is a prerequisite. Full checkpoint/UX/E2E completion stays separate and open.
+No rescheduling changes a technical result or weakens an acceptance oracle.
 
 CS-ADR-050 records the user's specific deferral of global preference offline
 investigation, originally assigned to part 05. That phase is no longer scheduled;
