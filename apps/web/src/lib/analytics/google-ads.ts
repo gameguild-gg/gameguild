@@ -244,7 +244,10 @@ export function createGoogleAdsDispatcher(options: {
         billingCycleNumber: input.billingCycleNumber,
       });
 
-      const dedupeKey = `${mapping.milestone}:${transactionId}`;
+      const dedupeKey =
+        mapping.countingRule === 'one'
+          ? mapping.milestone
+          : `${mapping.milestone}:${transactionId}`;
       if (sentTransactions.has(dedupeKey)) {
         return { dispatched: false, reason: 'duplicate_transaction' };
       }

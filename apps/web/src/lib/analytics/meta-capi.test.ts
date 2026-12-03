@@ -71,7 +71,7 @@ describe('Meta Conversions API (issue #1223)', () => {
         status: 'completed',
         authoritativeId: 'ord_777',
         eventTimeUnixSeconds: 1764720000,
-        eventSourceUrl: 'https://gameguild.gg/marketplace',
+        eventSourceUrl: 'https://gameguild.gg/marketplace?token=secret&email=buyer@example.com&utm_source=meta',
         marketingConsentGranted: true,
         value: 49.9,
         currency: 'usd',
@@ -89,6 +89,7 @@ describe('Meta Conversions API (issue #1223)', () => {
     expect(payload.test_event_code).toBe('TEST1234');
     expect(payload.data[0].event_name).toBe(metaEventNameForMilestone('purchase'));
     expect(payload.data[0].event_id).toBe('conv:purchase:ord_777');
+    expect(payload.data[0].event_source_url).toBe('https://gameguild.gg/marketplace?utm_source=meta');
     expect(payload.data[0].custom_data).toEqual({ value: 49.9, currency: 'USD' });
     expect(payload.data[0].user_data.em).toEqual([hashMetaEmail('buyer@example.com')]);
     expect(payload.data[0].user_data.client_ip_address).toBe('203.0.113.10');

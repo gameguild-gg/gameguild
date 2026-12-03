@@ -19,6 +19,7 @@
 
 import { createHash } from 'node:crypto';
 import { isIP } from 'node:net';
+import { sanitizeAnalyticsUrl } from './attribution';
 import {
   buildConversionEventId,
   isConfirmedConversionStatus,
@@ -157,6 +158,11 @@ export interface MetaCapiDiagnostics {
   };
 }
 
+export interface MetaCapiIdempotencyStore {
+  has(eventId: string): boolean;
+  add(eventId: string): void;
+}
+
 export interface MetaCapiConfig {
   readonly enabled: boolean;
   readonly datasetId?: string;
@@ -166,6 +172,7 @@ export interface MetaCapiConfig {
   readonly trustedProxies?: readonly string[];
   readonly maxAttempts?: number;
   readonly baseBackoffMs?: number;
+  readonly idempotencyStore?: MetaCapiIdempotencyStore;
   readonly sleepImpl?: (ms: number) => Promise<void>;
   readonly fetchImpl?: typeof fetch;
 }
@@ -230,6 +237,14 @@ export function buildMetaCapiPayload(
     customData.currency = currency;
   }
 
+  let sanitizedSourceUrl = input.eventSourceUrl;
+  try {
+    const parsedSource = new URL(input.eventSourceUrl);
+    sanitizedSourceUrl = `${parsedSource.origin}${sanitizeAnalyticsUrl(input.eventSourceUrl)}`;
+  } catch {
+    sanitizedSourceUrl = sanitizeAnalyticsUrl(input.eventSourceUrl);
+  }
+
   const eventTime = input.eventTimeUnixSeconds ?? options.nowUnixSeconds ?? Math.floor(Date.now() / 1000);
   const payload: MetaCapiSerializedPayload = {
     data: [
@@ -238,7 +253,7 @@ export function buildMetaCapiPayload(
         event_time: eventTime,
         event_id: eventId,
         action_source: 'website',
-        event_source_url: input.eventSourceUrl,
+        event_source_url: sanitizedSourceUrl,
         user_data: userData,
         ...(Object.keys(customData).length > 0 ? { custom_data: customData } : {}),
       },
@@ -264,7 +279,7 @@ export function buildMetaCapiPayload(
  * and redacted diagnostics (access tokens never appear in returned diagnostics).
  */
 export function createMetaCapiDispatcher(config: MetaCapiConfig) {
-  const deliveredEventIds = new Set<string>();
+  const deliveredEventIds: MetaCapiIdempotencyStore = config.idempotencyStore ?? new Set<string>();
   const apiVersion = config.apiVersion?.trim() || 'v21.0';
   const maxAttempts = Math.min(Math.max(config.maxAttempts ?? 3, 1), 5);
   const baseBackoffMs = Math.max(config.baseBackoffMs ?? 250, 0);
