@@ -116,8 +116,12 @@ lint has zero errors/warnings across the same 105 files, without weaker general
 rules. Native/compiler artifacts remain unchanged. The initial and C1/C2
 lint reports remain evidence, not overwritten by the new passing report.
 
-Resume mandatory filesystem/ABI/artifact/EMC03 work with directory-removal
-D4-B2's authoritative overlay routing, then B3's native bridge. D4-A repairs
+Resume mandatory filesystem/ABI/artifact/EMC03 work by resolving D4-B2-B's
+[storage-ownership scope decision](./DIRECTORY-COORDINATION-INVESTIGATION.md).
+Eight real diagnostic controls in `directory-coordination/browser-CWiJ8R`
+reject unsafe coordination candidates; no production repair is claimed.
+All 31 retained runtime results pass unchanged. Then qualify the selected
+protocol and B3's native bridge. D4-A repairs
 the volatile reproducer and protects incomplete caches; B1 now qualifies real
 persistent IDBFS transactions, failures and races. The default mixed overlay
 is still unsupported for removal. The memory

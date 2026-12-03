@@ -138,7 +138,34 @@ must cover cold children, commit abort/retry, both ownership directions,
 mount-relative paths, mutable mixtures and manifest caller mutation. B3 and
 native artifacts are outside this slice.
 
-### B2-A qualification
+### B2-B investigation contract
+
+Before selecting a coordination API, run isolated real-browser controls for
+the current two-database topology. This is a diagnostic gate, not qualification
+of a new removal implementation. No production interface or storage layout
+changes are authorized by a passing diagnostic:
+
+- An authoritative snapshot can become stale before another backend removes
+  its directory. Reproduce both the volatile and persistent mount variants,
+  keeping at least one visible child throughout the operation. Merely creating
+  a new child during removal could be a valid ordering and is not sufficient.
+- A transaction cannot include a store from another database. A committed
+  deletion in one database is not rolled back by aborting another database.
+- A transaction does not stay active merely because an application promise
+  still refers to it. Do not add request-pumping keepalive loops as a shortcut.
+- Web Locks serialize cooperating lock requests; holding one does not prevent
+  a separate client from writing directly to IndexedDB.
+- Positive control: one database transaction rolls back its changes to both
+  stores. Negative production control: the current overlay refuses uncertain
+  ownership and preserves both namespaces and child bytes.
+
+Gate: all eight exact observations pass with real Chromium/IndexedDB, no
+product imports, no mocked storage and no changed original removal oracles.
+The report must say `coordinationQualified: false`. Record the scope decision
+needed before choosing broader mutation coordination or a storage/ownership
+redesign; do not present either as a surgical removal-only fix.
+
+### B2-A qualification (retained evidence)
 
 - Three public-type RED diagnostics precede interface-only acceptance. The
   ten-case real Chromium/IndexedDB RED is `overlay-directory-removal/browser-hRxAL4`.

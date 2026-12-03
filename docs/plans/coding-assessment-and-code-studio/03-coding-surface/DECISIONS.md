@@ -2381,6 +2381,27 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   regressions, six public typechecks, strict lint, retained B1/D4-A proofs and
   nine actual independent IDE controls. Exact report IDs are in shared state.
 
+## `CS-ADR-080`. Cross-namespace removal needs a storage-ownership decision
+
+- Date: 2026-12-03.
+- Status: diagnosis qualified; production design proposed, awaiting user scope decision.
+- Context: the default overlay merges a persistent fallback with independently
+  mutable mounts. Separate database transactions cannot roll each other back.
+  Earlier snapshots and removal-only Web Locks do not guard existing writers.
+- Evidence: eight real observations in `directory-coordination/browser-CWiJ8R`,
+  including a continuously nonempty overlay; all 31 retained runtime results
+  pass unchanged. See [the investigation](../emception-independence/DIRECTORY-COORDINATION-INVESTIGATION.md).
+- Proposed next step: bounded persistence/namespace ownership design with
+  explicit data-preservation and IDE compatibility gates. A common transaction
+  for persistent stores is a candidate; volatile coordination remains separate.
+  No schema, migration or public API has been chosen or implemented.
+- Alternative: explicitly retain this unsupported operation and renegotiate the
+  minimum feature scope. This is not automatic acceptance or polishing deferral.
+- Rejected shortcuts: sequential snapshot/delete, compensating another store
+  after a committed deletion, lock only the remover, hide fallback entries
+  under mounts, keep transactions alive by unbounded request pumping, or discard
+  existing databases. No production mutation change until the scope is resolved.
+
 ## Modelo para novas decisoes
 
 ```text
