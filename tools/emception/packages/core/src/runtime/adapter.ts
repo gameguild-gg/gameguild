@@ -20,7 +20,8 @@ export interface WorkerHandle {
   terminate(): void | Promise<void>;
   addEventListener(type: 'message', listener: (ev: { data: unknown }) => void): void;
   addEventListener(type: 'error', listener: (ev: { error?: unknown; message?: string }) => void): void;
-  removeEventListener(type: 'message' | 'error', listener: (ev: any) => void): void;
+  removeEventListener(type: 'message', listener: (ev: { data: unknown }) => void): void;
+  removeEventListener(type: 'error', listener: (ev: { error?: unknown; message?: string }) => void): void;
 }
 
 export interface SpawnWorkerOptions {

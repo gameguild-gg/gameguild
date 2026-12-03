@@ -19,4 +19,15 @@ export interface IFileSystem {
   readdir(path: string): Promise<string[]>;
   deleteFile(path: string): Promise<boolean>;
   mkdir(path: string): Promise<boolean>;
+
+  /** Optional cache-only capabilities; their absence must not start async I/O. */
+  readFileSync?(path: string): Uint8Array | null;
+  writeFileSync?(path: string, data: Uint8Array): void;
+  existsSync?(path: string): boolean;
+  statSync?(path: string): FSStats | null;
+  readdirSync?(path: string): string[];
+  deleteFileSync?(path: string): boolean;
+  mkdirSync?(path: string): void;
+  /** Clear a backend when supported; callers must await asynchronous stores. */
+  clear?(): void | Promise<void>;
 }
