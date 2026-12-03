@@ -1,7 +1,7 @@
 # Public entry points and integration quality
 
-Status: EMC02-D3-A, D3-B1 and D3-B2 qualified on 2026-12-02.
-D3-C remains pending; CODE-EMC-02 is not passed.
+Status: EMC02-D3-A, D3-B1, D3-B2 and D3-C1 qualified on 2026-12-02.
+D3-C2/C3 remain pending; CODE-EMC-02 is not passed.
 
 ## Invariants and dependency direction
 
@@ -45,7 +45,7 @@ failure and URL retention were reproduced through the public SDK; the bounded
 repair passes both actual bundlers and independent IDE compatibility, per
 [MODULE-LOADING-CONTRACT.md](./MODULE-LOADING-CONTRACT.md).
 
-Strict source inventory uses the current effective repository configurations,
+Initial strict source inventory uses the effective repository configurations,
 without inline directives: 105 files, 25 errors, 9 warnings in eight files.
 The machine-readable initial result is retained at
 `apps/web/test-results/coding-surface-refoundation/bundling/sdk-lint-before.json`.
@@ -64,8 +64,13 @@ The machine-readable initial result is retained at
 Next's pages-directory advisory belongs to its inherited lint configuration.
 Do not insert a Next dependency into the independent IDE to satisfy an image
 recommendation. Specify an appropriate portable lint contract before changing
-configuration. The above findings remain failures until their owning repairs
-and compatibility controls pass.
+configuration. The above initial findings remain failures until their owning
+repairs and compatibility controls pass. D3-C1 now qualifies the three core
+owners and the additive filesystem contract, with public types, 303 core
+tests, complete SDK regressions and fresh independent IDE compatibility. The
+same 105-file selection now reports eight errors/eight warnings in the five
+browser/React/IDE files. See [STRICT-SDK-CONTRACT.md](./STRICT-SDK-CONTRACT.md);
+whole-SDK lint still fails and no rule configuration changes.
 
 ## Atomic sequence
 
@@ -99,3 +104,7 @@ pnpm --dir apps/web exec eslint --no-inline-config --max-warnings=0 scripts/codi
 Record RED/GREEN evidence, report path and remaining D3 work in the shared
 implementation state and findings register. Preserve the qualified memory
 observer and avoid rerunning compiler/memory workloads for a data-only import.
+
+[STRICT-SDK-CONTRACT.md](./STRICT-SDK-CONTRACT.md) splits D3-C into core,
+browser VFS and independent UI owner slices. Each must retain its public
+behavior controls; the original unsuppressed inventory is not waived.

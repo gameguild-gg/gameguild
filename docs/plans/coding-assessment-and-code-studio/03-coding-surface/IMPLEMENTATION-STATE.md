@@ -100,9 +100,18 @@ retain historical evidence and do not authorize restarting earlier work.
   actual authoring graph now passes its strict ineffective-import assertion.
   Nine real independent IDE cases, complete SDK regressions and affected
   coding/retained-UI regressions pass. No SDK/IDE public API is removed.
-- Next action: EMC02-D3-C, specify and repair the actual type/lifetime owners
-  of the remaining 25 errors/9 warnings in eight of 105 SDK production files,
-  with negative controls before each repair and no lint suppression. Preserve
+- EMC02-D3-C1 is qualified under
+  [STRICT-SDK-CONTRACT.md](../emception-independence/STRICT-SDK-CONTRACT.md).
+  Public type negatives first reject the old listener/filesystem contracts;
+  explicit optional capabilities then replace the core overlay's casts without
+  changing routing, fallbacks, errors or headless I/O. All 303 core tests,
+  six public typechecks/builds, SDK regressions, nine fresh real IDE cases,
+  14 actual public-SDK cases, 448 coding and 27 retained-UI tests pass.
+- Next action: EMC02-D3-C2, specify and type the actual Emscripten filesystem
+  operations with adapter controls before implementation. The remaining
+  inventory is eight errors/eight warnings in five of 105 production files,
+  including the separate C3 React/IDE lifetime owners. No lint suppression or
+  rule change is allowed; whole-SDK lint still exits 1. Preserve
   the deliberately conditional terminal boot boundary and its visible advisory
   in the standalone IDE composition; do not force a rewrite for a heuristic.
   Do not claim whole-SDK lint acceptance. Do not repeat the memory
@@ -112,6 +121,52 @@ retain historical evidence and do not authorize restarting earlier work.
   retained truncated archives; C1's candidate does not replace the default.
   Earlier ABI/filesystem accommodations remain owned reconciliation tasks.
   Complete D and CODE-EMC-03 before original A3/UX05; no part-05 gate is inserted.
+
+### EMC02-D3-C1 core types and capability ownership - 2026-12-02
+
+- Contract-first specification and atomic C1/C2/C3 boundaries are in
+  `STRICT-SDK-CONTRACT.md`. Public `tsd` initially fails with 19 diagnostics,
+  including two missing expected errors for mismatched removal callbacks.
+  Interface-only changes pass before runtime implementation changes.
+- Add the existing optional sync/clear capabilities to `IFileSystem`, with
+  explicit path/data/result types; async-only backends remain valid. Replace
+  untyped dynamic method dispatch/casts with typed capability checks in
+  `OverlayFS`, preserving receiver binding and every fallback. Mirror worker
+  registration overloads in removal; native browser worker assignment passes.
+  Headless echo explicitly discards its existing boolean parameter, with no
+  terminal, input or output acquisition. No new dependency or product import.
+- Twenty-two initial behavior controls pass before implementation; the final
+  suite adds empty-file cache shadowing and strengthens clear assertions
+  (23). Full closing core regression passes 303 tests with no skips. The
+  public type negatives reject incorrect callbacks, paths, values and async
+  clear results while accepting async-only/partial backends and native Worker.
+- All six public typechecks/builds and serial SDK regressions exit 0. SDK
+  script controls pass 252 tests, browser 203 plus its existing opt-in skip,
+  custom element seven and IDE 47. The serial suite's earlier core run has
+  302 tests; the final complete core run includes the additional test (303).
+  Coding strict typecheck/448 tests and retained UI's 27 tests pass. All six
+  changed/new code/test files lint clean with inline configuration disabled.
+- Fresh real IDE report:
+  `tools/emception/packages/ide/test-results/input/browser-SsyXIF/report.json`:
+  nine cases pass, both owned/injected contexts close with zero workers.
+  Fresh public SDK report:
+  `apps/web/test-results/emception-module-loading/vite-885EsR/report.json`:
+  14 exact page/Worker cases pass, restored globals, released URLs and zero
+  remaining workers. No fixture or real-runtime oracle was weakened.
+- Evidence logs are under `apps/web/test-results/emception-strict-sdk/c1-*`.
+  `c1-closing-audit.json` verifies 13 source/distribution/frozen hashes, both
+  fresh runtime results, no suppressions in the six changed code/test files
+  and the exact remaining lint counts. `git diff --check` passes.
+  Same full-source lint selection: 105 files, eight errors/eight warnings,
+  exit 1. C1 removes 17 errors/one warning in the core; the five remaining
+  browser/React/IDE owners are still required C2/C3 work. Existing framework,
+  npm, standalone client-directive and conditional IDE boot advisories remain
+  visible. No claim of whole-SDK lint, production host or full API build.
+- Frozen manifest hashes remain `f4b9f794...581dd8`; executor remains
+  `82c863ef...7c93d9`. No IDE layout, runtime/compiler/ABI preset, native
+  artifact, host route, API/auth/schema, grading policy or dev command change.
+  The earlier native-memory investigation is not rerun or reinterpreted.
+  C2, C3, remaining filesystem/ABI work and EMC03 precede original A3/03/04.
 
 ### EMC02-D3-B2 generated module loading and compatibility - 2026-12-02
 

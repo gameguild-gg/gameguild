@@ -34,8 +34,13 @@ actual Vite graph and complete surface regressions. Follow
 loading, owned URL cleanup and redundant inner import repairs now pass both
 actual bundlers, nine independent IDE cases and complete SDK/affected-consumer
 regressions, per [MODULE-LOADING-CONTRACT.md](./MODULE-LOADING-CONTRACT.md).
-Resume D3-C strict SDK lint: the current inventory still fails at the same
-25 errors/9 warnings. Preserve the conditional standalone IDE boot advisory,
+EMC02-D3-C1 now qualifies core listener/filesystem types and cast-free overlay
+capability dispatch under [STRICT-SDK-CONTRACT.md](./STRICT-SDK-CONTRACT.md),
+with public type negatives, 303 core tests, full SDK/consumer regressions,
+14 fresh public-SDK cases and nine fresh independent IDE cases. Resume D3-C2's
+browser filesystem operations, then C3's UI lifetime owners. The same 105-file
+inventory still fails at eight errors/eight warnings in five files; no lint
+configuration changed. Preserve the conditional standalone IDE boot advisory,
 Node facade compatibility and the still-required actual host/EMC03 gates.
 Historical failures, real transient memory demand and EMC03 stay explicit.
 Remaining D work and CODE-EMC-03 stay required; do not
