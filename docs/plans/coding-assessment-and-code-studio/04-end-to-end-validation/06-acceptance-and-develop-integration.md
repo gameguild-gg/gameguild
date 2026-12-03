@@ -12,7 +12,10 @@ Studio.
 
 ## Implementacao
 
-1. Executar `coding:validation:contracts`, `coding:validation:smoke` e
+1. Registrar e testar os scripts planejados (ainda inexistentes no root)
+   `coding:validation:contracts`, `coding:validation:smoke` e
+   `coding:validation:full` na integracao E2E existente; provar selecao de casos
+   e propagacao de falhas. Depois executar contracts, smoke e
    `coding:validation:full` sobre a branch reconciliada com `develop`.
 2. Executar builds warning-clean, suites backend afetadas e verificacoes de
    arquitetura/autorizacao exigidas pelo `AGENTS.md`.
@@ -59,12 +62,20 @@ part 3/4 requirements. Use simple synthetic exercises and known expectations.
 | review and release | automated and instructor review use real authorized personas; frozen submission/revision and integer score/feedback agree; results stay hidden before release and appear after learner refresh/new session |
 | failure and access negatives | compiler/runtime/infrastructure failures remain distinguishable under the official contract; invalid/missing code cannot pass falsely; private data and other actors/tenants' work remain inaccessible |
 
-Run the existing contracts/smoke/full commands with real pinned runtime assets,
+Register and contract-test the planned contracts/smoke/full commands before
+using them as executable gates; they do not exist at this planning revision.
+Run them with real pinned runtime assets,
 authorized API execution and isolated persona browsers. Record case IDs, exact
 commands/exits, source/artifact identity and sanitized evidence. Mocks, an IDE
 demo, local exit 0 or the six text-port controls cannot satisfy this table. A
 core failure blocks the affected flow instead of becoming an accepted skip,
 arbitrary zero score or fabricated success.
+
+CS-ADR-081 prioritizes this milestone under [CORE-DELIVERY.md](../CORE-DELIVERY.md),
+including a combined human course and individual automatic cases. Record its
+acceptance separately from complete UX06, EMC02/03 and full E2E acceptance.
+Do not describe the whole roadmap or integrated PR as complete merely because
+the basic course passes; the broader mandatory gates below remain required.
 
 ## Gate de aceite
 

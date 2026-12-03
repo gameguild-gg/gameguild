@@ -1,6 +1,7 @@
 # 4.0. Entrada, baseline e fechamento da parte 3
 
-Status: bloqueado ate a conclusao de `CODE-UX-06` na parte 3.6.
+Status: fechamento integral depende de `CODE-UX-06` na parte 3.6. Preparacao
+e prova dirigida do core autorizadas por CS-ADR-081, sem promover gates pendentes.
 
 IDs: `CODE-E2E-00`, `CODE-UI-07`.
 
@@ -16,11 +17,16 @@ Pre-requisito adicional: concluir
 com autoria, resolucao e recursos de execucao aceitos. Nao congelar o E2E sobre
 a composicao antiga que injeta formularios no output do workbench.
 
-CS-ADR-054 also requires the
-[independence checkpoint](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md) before
-UX05 resumes. Revalidate its executor package paths, preserved frozen artifacts,
-consumer migration and generic SDK compatibility here; do not reintroduce the
-old product worker under `tools/emception/grading` to run the E2E harness.
+CS-ADR-081 permits [basic-core delivery](../CORE-DELIVERY.md) before full UX06
+and EMC03 closure. Revalidate actual available contracts, executor paths,
+frozen artifacts, consumer migration and affected SDK compatibility. Keep the
+full-entry prerequisites above pending until proved; do not reintroduce the
+old product worker or certify the old UI to bypass unfinished current flows.
+
+Inspect branch/develop differences early, but do not make an unrelated merge
+or run a whole platform rebuild merely to start the scoped proof. Record the
+tested commit and remaining CI/baseline obligations; final integration still
+requires the reconciled branch and exact applicable provenance below.
 
 Fixture/binding preparation belongs to `CODE-UX-01`; actual synchronization of
 compatible published assets and local preflight belongs to `CODE-UX-03`, before

@@ -1,13 +1,14 @@
 # Parte 4. Validacao end-to-end e aceite do coding grading
 
-Status: bloqueado pela refundacao `CODE-UX-01` a `CODE-UX-06`; depois,
-retorna para a entrada `CODE-E2E-00`.
+Status: fechamento integral depende da refundacao `CODE-UX-01` a `CODE-UX-06`.
+CS-ADR-081 permite a prova dirigida do core e preparacao do laboratorio nos
+subplanos existentes, com pendencias e pre-requisitos efetivos explicitos.
 
-Current prerequisite (CS-ADR-054): complete the
-[Emception independence checkpoint](./EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
-before resuming UX05-A3. This phase then validates the extracted
-`@game-guild/grading-executor-code`, its migrated consumers and the independent
-SDK. It does not repeat the extraction or restore `tools/emception/grading`.
+Current sequence (CS-ADR-081): follow [CORE-DELIVERY.md](./CORE-DELIVERY.md),
+resuming actual UX05-A3 before expanding speculative SDK prerequisites. This
+phase validates the extracted executor and affected independent consumers;
+full EMC02/03 remains open, not a blanket prerequisite for each core check.
+Do not repeat the extraction or restore `tools/emception/grading`.
 
 ## Objetivo
 
@@ -42,6 +43,10 @@ that grading works. Private data, authorization, submission integrity, official
 results and worker ownership remain required. Preserve other accepted UX
 requirements; this baseline is not permission to delete them from the catalog.
 The local runtime proofs and preserved IDE do not close this acceptance.
+CS-ADR-081 makes this the immediate delivery milestone, with the web lab for
+human inspection alongside automation. It does not declare the full matrix or
+parts 03/04 finished when only these two exercises pass. Open broader gates and
+finding states remain visible in the same reports and ledger.
 
 CS-ADR-062 withdraws part 05 from the active sequence. The
 [acceptance handoff](./04-end-to-end-validation/06-acceptance-and-develop-integration.md#findings-and-next-work)
@@ -71,7 +76,9 @@ and its compatibility gates. No test may be relaxed to conceal a failure.
 O subplano `CODE-E2E-00` revalida essa preparacao apos reconciliar a branch e
 fecha a evidencia CI restante. Ele nao bloqueia a aquisicao de artifact ou a
 correcao de fixture necessarias a 3.6. Nenhum outro subplano desta parte pode
-ser declarado concluido enquanto essa entrada estiver aberta.
+ser declarado concluido enquanto essa entrada estiver aberta. CS-ADR-081
+permite preparar e comprovar os casos do core e seu laboratorio antes desse
+fechamento integral; o report distingue cada prova do aceite de toda a fase.
 
 Here, an exact artifact means the frozen executable version/ABI/lock identity,
 not a new runtime release for every coding UI commit. Existing CI requires
@@ -232,7 +239,9 @@ execucao intermediaria no PR de integracao das partes 01 a 04.
 
 ## Comandos alvo
 
-O repositorio deve consolidar:
+Estes scripts ainda nao existem no root nesta revisao. A integracao E2E deve
+registra-los e testar selecao de casos e propagacao de falhas antes de usa-los
+como gates executaveis:
 
 ```bash
 pnpm coding:validation:contracts

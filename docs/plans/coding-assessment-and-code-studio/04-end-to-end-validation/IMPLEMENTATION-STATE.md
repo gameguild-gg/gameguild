@@ -1,18 +1,26 @@
 # Estado de implementacao da parte 4
 
-Atualizado: 2026-11-30.
+Atualizado: 2026-12-03.
 
 ## Current prerequisite
 
-Part 04 has not started. CS-ADR-054 inserts the
-[Emception independence checkpoint](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
-before resuming UX05-A3. Use the part-03 ledger for that active work. The
-checkpoint advances selected SDK/executor/consumer repairs from the shared
-finding register; part 05 keeps residual work and regressions. No old failing
-gate becomes accepted by this scheduling update. The baseline and older
-priority decisions below remain historical until revalidated at CODE-E2E-00.
+Part 04 implementation has not started. CS-ADR-081 now prioritizes
+[CORE-DELIVERY.md](../CORE-DELIVERY.md): unchanged actual A3, exact submitted
+work/review/release, and the shared two-exercise human lab. Scoped core E2E/lab
+preparation may proceed alongside applicable UX05/06 work; full UX06/EMC03 and
+E2E-00 closure remain distinct requirements, not silently passed.
 
-## Post-plan debt handoff
+Use the [part-03 ledger](../03-coding-surface/IMPLEMENTATION-STATE.md) for the
+current next command. No storage migration is an assumed prerequisite. Preserve
+affected SDK/IDE compatibility and all academic/privacy/frozen-data gates.
+The `coding:validation:*` scripts remain planned, not registered root commands.
+No new runtime success is claimed by this documentation revision.
+
+The baseline and priority decisions below are historical. CS-ADR-062 withdrew
+the automatic part-05 schedule; CS-ADR-081 supersedes the blanket checkpoint
+pause. The single findings register retains the unresolved requirements.
+
+## Historical post-plan debt handoff (superseded scheduling)
 
 CS-ADR-039 in part 3 records the user's priority: complete core parts 03/04
 before deferrable artifact/enhancement work. CS-ADR-043 formalizes that work as
@@ -99,14 +107,13 @@ not current blockers. Part 04 still requires its own entry revalidation.
 
 ## Proxima acao exata
 
-Follow the shared part 3 ledger: complete the open `CODE-UX-02` audit and
-remaining host/revision work. Do not repeat the approved prototype or wait
-for an unnecessary Emception build/IDE release. Before real execution in
-`CODE-UX-03`, preserve old generated assets, synchronize the compatible pinned
-published package and pass actual local preflight. Then complete the rest of
-[`3.6`](../03-coding-surface/06-authoring-information-architecture-and-teacher-ux.md).
-Depois, atualizar esta baseline e executar
-[`00-entry-baseline-and-part-3-closure.md`](./00-entry-baseline-and-part-3-closure.md).
+Follow the first active part-03 continuation: run A3's existing typed contracts
+and exact eight-case host proof, then fix the first demonstrated blocker.
+Do not restart the approved prototype, completed SDK investigations or an
+unnecessary IDE release. Revalidate the actual baseline/contracts for scoped
+E2E work through [E2E-00](./00-entry-baseline-and-part-3-closure.md), retaining
+its full-entry gates. Register individual core case IDs and the combined
+learner-ready lab course; do not claim the whole part complete from this subset.
 
 ## Checklist de checkpoint
 

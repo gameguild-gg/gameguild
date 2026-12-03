@@ -1,17 +1,19 @@
 # Coding assessment, grading adapter e refundacao do Code Studio
 
 Status: em implementacao; partes 1 e 2 concluidas, parte 3 em refundacao do
-coding-surface e parte 4 bloqueada ate o gate 3.6.
+coding-surface. O fechamento integral da parte 4 depende do gate 3.6; a prova
+do core basico segue a excecao de sequenciamento CS-ADR-081.
 
 Data: 2026-11-06.
 
-Atualizado: 2026-12-01.
+Atualizado: 2026-12-03.
 
-Prioridade atual (CS-ADR-054/062): pausar o avanco de UX05 e executar o
-[checkpoint de independencia do Emception e reconciliacao](./EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md).
-Extrair `@game-guild/grading-executor-code`, ajustar os consumidores incluindo
-`ui-emception`, concluir as correcoes antes limitadas pela fronteira upstream
-e validar as regressoes. Depois retomar UX05-A3, ainda nao aprovado.
+Prioridade atual (CS-ADR-081): comprovar o
+[fluxo basico de dois exercicios](./CORE-DELIVERY.md), primeiro retomando
+UX05-A3 no host real, ainda nao aprovado. A extracao do executor e os reparos
+ja qualificados permanecem; o checkpoint completo continua aberto, mas nao
+e uma dependencia geral para toda prova do core. Corrigir bloqueios demonstrados
+e executar as regressoes afetadas, sem declarar concluido o restante do programa.
 Priorizar o SDK; se a causa estiver em um componente interno, corrigi-lo de
 forma cirurgica, respeitando a arquitetura e o comportamento valido existente.
 A antiga parte 05 de polimento foi retirada da sequencia ativa. Nenhum reparo
@@ -185,7 +187,7 @@ AIReview.
 | 1 | [`01`](./01-domain-contracts-and-typescript-adapter.md) | dominio coding e adapter TypeScript | contratos e testes de conformidade fechados |
 | 2 | [`02`](./02-backend-code-adapter-boundary.md) | modulo backend separado e core sem code | build, testes e arquitetura backend verdes |
 | 3 | [`03`](./03-coding-surface-and-web-integration.md) | coding-surface paralela e composicao web; seis subplanos, com seis etapas adicionais dentro da refundacao 3.6 | contrato coerente; autoria e resolucao completas no corte aceito; runtime comprovado; aceite humano; emception-ui preservado |
-| 3.R | [Emception independence checkpoint](./EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md) | executor separado, SDK generico, consumidores e pendencias reconciliados | obrigatorio agora, antes de retomar UX05-A3; nao renumera os planos |
+| 3.R | [Emception independence checkpoint](./EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md) | executor separado, SDK generico, consumidores e pendencias reconciliados | reparos e regressoes conforme impacto; fechamento integral continua aberto, sem bloquear genericamente UX05-A3 (CS-ADR-081) |
 | 4 | [`04`](./04-end-to-end-validation-and-cutover.md) | E2E, auditoria de capabilities e aceite do cutover ja realizado | `CODE-UI-07`, fluxo oficial e negativos de acesso aprovados |
 | 6 | [`06`](./06-emception-capability-and-language-review.md) | orquestracao da expansao aditiva de linguagens | partes 03/04 e checkpoint aceitos, baseline comum aprovada e decisao independente por linguagem |
 | 7 | [`07`](./07-code-studio-discovery-and-refoundation.md) | descoberta e eventual refundacao do Code Studio | decisao explicita de produto e arquitetura, estabilidade dos contratos consumidos e baseline de linguagens pertinente |
@@ -213,8 +215,9 @@ defines the mandatory core oracle and evidence handoff. Keep the
 errors remain errors, unsupported resources remain explicitly unavailable and
 each confirmed defect retains its reproducer, owner and repair oracle. Do not
 hide failures, reduce assertions or silently cancel existing required UX work.
-CS-ADR-054 now moves previously ownership-constrained SDK/integration repairs
-into the mandatory independence checkpoint before resuming UX05-A3. Generic
+CS-ADR-081 resumes UX05-A3 and the bounded core delivery without first finishing
+every SDK reconciliation item. Demonstrated dependencies block their flow;
+full checkpoint acceptance remains separate and pending. Generic
 repairs have standing authorization with contract/compatibility evidence;
 unrelated products and incompatible scope changes still require a decision.
 

@@ -4,6 +4,13 @@ Status: planejado; depende de `CODE-E2E-00`.
 
 ID: `CODE-E2E-01`.
 
+CS-ADR-081 permits contract-first core preparation before full E2E-00 closure.
+First map the simple function and standard-I/O course to stable individual case
+IDs, known correct/wrong/error outcomes, real personas and release/access
+negatives under [CORE-DELIVERY.md](../CORE-DELIVERY.md). Keep the broader catalog
+below; unimplemented/unverified cases retain their actual status rather than
+disappearing from full acceptance. A combined run cannot replace per-case evidence.
+
 ## Objetivo
 
 Definir um programa executavel e auditavel para coding grading, com IDs
@@ -62,4 +69,3 @@ diagnostico transitorio ate existir oracle oficial equivalente.
 - corrigir bugs descobertos;
 - criar fixtures no banco;
 - copiar o catalogo de quiz ou misturar seus IDs com coding.
-

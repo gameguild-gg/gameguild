@@ -7,9 +7,11 @@ Historical A3 acceptance failed at canonical authoring with Suspense/reload
 errors. The 2026-11-25 unchanged rerun does not reproduce them but fails the
 teacher-preview stdin expectation: generic authoring has no COI headers and
 the worker supplies EOF without SharedArrayBuffer. No required A3 case completed.
-CS-ADR-054 now requires the [independence checkpoint](../../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
-before resuming A3; its SDK/host input investigation precedes selecting any new
-route. B and C remain open. Gate: `CODE-UX-05`.
+CS-ADR-081 now resumes A3 on current source after qualified SDK input/import
+repairs, without presuming those historical host failures are closed. Follow
+[CORE-DELIVERY.md](../../CORE-DELIVERY.md); fix the first reproduced blocker.
+The full independence checkpoint is not a blanket entry requirement, but
+affected SDK/IDE regressions remain mandatory. B and C remain open. Gate: `CODE-UX-05`.
 Depends on `CODE-UX-04`, with the named entry exception below.
 
 Specific entry exception: CS-ADR-050 allows independent core preparation while

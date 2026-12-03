@@ -3,8 +3,9 @@
 Current ownership, 2026-12-01: CS-ADR-054/062 replace the earlier protected-source
 veto with generic SDK contracts and preserved-consumer tests. The
 [independence checkpoint](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
-reviews constraints from all preceding slices and completes applicable repairs
-before UX05 resumes. Historical evidence and explicit product limitations below
+reviews constraints from all preceding slices. CS-ADR-081 now resumes actual
+UX05-A3 under [CORE-DELIVERY.md](../CORE-DELIVERY.md), with repairs/regressions
+prioritized by demonstrated impact. Historical evidence and explicit product limitations below
 remain valid; scheduling is owned by the shared findings register.
 
 Status: public compound-value limitation confirmed in `CODE-UX-01`; initial
@@ -72,8 +73,9 @@ exports instalados antes de afirmar suporte a uma combinacao.
   another application's listeners, rewriting generated glue to hide the leak,
   relaxing the oracle or claiming that deleting a canvas releases document
   closures. Native cleanup remains useful but is not complete disposal.
-- Current disposition: CS-ADR-054 advances this previously deferred correction
-  into EMC02-C before resumption. Use the generic owning runtime/canonical
+- Current disposition: CS-ADR-054 assigns this correction to EMC02-C;
+  CS-ADR-081 keeps graphics/full-checkpoint acceptance distinct from textual
+  core delivery. Use the generic owning runtime/canonical
   artifact recipe and unchanged five-cycle oracle. No global interception,
   retained-bundle patch or unrelated iframe redesign. CS-ADR-062 allows a
   surgical native-source/recipe repair and an explicitly selected, verified

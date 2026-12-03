@@ -2384,7 +2384,8 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
 ## `CS-ADR-080`. Cross-namespace removal needs a storage-ownership decision
 
 - Date: 2026-12-03.
-- Status: diagnosis qualified; production design proposed, awaiting user scope decision.
+- Status: diagnosis qualified; proposed production design not selected. The
+  blanket pause and scope question are superseded by CS-ADR-081.
 - Context: the default overlay merges a persistent fallback with independently
   mutable mounts. Separate database transactions cannot roll each other back.
   Earlier snapshots and removal-only Web Locks do not guard existing writers.
@@ -2401,6 +2402,36 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   after a committed deletion, lock only the remover, hide fallback entries
   under mounts, keep transactions alive by unbounded request pumping, or discard
   existing databases. No production mutation change until the scope is resolved.
+
+## `CS-ADR-081`. Deliver the basic official flow before unrelated SDK expansion
+
+- Date: 2026-12-03.
+- Status: accepted by the user; planning revision, not runtime acceptance.
+- Context: extraction and several generic repairs are qualified, but actual
+  A3 and official learner delivery remain unproved. Cross-namespace deletion
+  diagnosis expanded into storage redesign without demonstrating a dependency
+  of the agreed two-exercise milestone. Coding implementation data is test data.
+- Decision: resume the unchanged eight-case actual A3 proof on current source,
+  then close exact submission/review/release and shared automated/human lab
+  delivery for simple scalar function and standard-I/O exercises. Use existing
+  UX05/UX06/E2E slices; permit scoped E2E preparation before full UX06/EMC03
+  closure. Fix demonstrated affected blockers and retain all other finding IDs.
+  [CORE-DELIVERY.md](../CORE-DELIVERY.md) defines the bounded route and gates.
+- Boundaries: independence, public imports, protected data, grading authority,
+  frozen identity and affected IDE/SDK regressions remain mandatory. No unsafe
+  removal, false success, weakened tests, hidden skip or automatic polishing.
+  No need to invent migrations/compatibility for disposable scenario drafts;
+  shared IDE storage is not thereby authorized for deletion or redesign.
+- Consequences: B2-B/B3 remain open and unsupported where recorded. No storage
+  design is selected; its wider implementation blocks the core only on a proven
+  dependency. Full EMC02/03 and part-03/04 acceptance remain separate and open.
+  Existing accepted global-preference exception stays nonpassing and explicit.
+  Optional language/Code Studio/product expansion remains out of this delivery.
+- Supersedes: CS-ADR-054/062's blanket scheduling dependency and CS-ADR-080's
+  immediate scope-question pause, not their independent-tool architecture,
+  safety contracts, evidence or rejection of unsafe coordination.
+- Audit: documentation links, retained finding IDs, executable entry references
+  and diff checks; no new runtime capability or canonical pass is claimed.
 
 ## Modelo para novas decisoes
 

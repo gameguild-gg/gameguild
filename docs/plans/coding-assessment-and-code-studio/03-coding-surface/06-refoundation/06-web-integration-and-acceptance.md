@@ -2,6 +2,11 @@
 
 Status: planned. Gate: `CODE-UX-06`. Depends on `CODE-UX-05`.
 
+CS-ADR-081 permits scoped core E2E/lab work alongside the applicable UX05/06
+slices under [CORE-DELIVERY.md](../../CORE-DELIVERY.md). The broader matrix and
+full UX06 acceptance below remain pending; the two-exercise milestone does not
+mark this entire phase complete or waive affected runtime/IDE regressions.
+
 ## Invariants and boundaries
 
 Apply [GOVERNANCE.md](./GOVERNANCE.md). Only named owned consumers migrate.
@@ -102,8 +107,9 @@ services and clean up only resources created by the validation run.
 - Graphics, terminal and lifecycle evidence are real, not mocked verdicts.
 - Runtime budgets, responsive behavior and accessible controls meet the accepted
   model. Known external failures remain documented, not silently waived.
-- `@game-guild/emception-ui` and Emception sources have no refoundation diff;
-  public API consumption and unrelated-consumer regressions are verified.
+- No product refoundation logic is moved into Emception or its preserved UI;
+  generic authorized SDK/internal repairs retain public API compatibility and
+  affected independent-consumer regressions (CS-ADR-054/062/081).
 - All changed owned contracts have parity and applicable upgrade coverage.
 - The remaining work in part 4 is named explicitly, with an exact next command
   or prerequisite and no dependency back to unfinished product tasks in 3.6.
@@ -115,7 +121,11 @@ Update `../IMPLEMENTATION-STATE.md` with the final commit/evidence and mark
 and local preflight should already be ready; 4.0 revalidates them on the reconciled branch
 and closes `CODE-UI-07` using official lane evidence if still pending.
 
-Part 4 then expands scenario coverage, authorized API oracles, security cases
+Under CS-ADR-081, scoped basic-core validation and shared web-lab preparation
+may start before full UX06 closure; their remaining product dependencies stay
+explicit, not silently accepted. The full handoff above still needs every gate.
+
+Part 4 expands scenario coverage, authorized API oracles, security cases
 and the web-only validation lab. It does not repeat the surface migration or
-rescue a knowingly incomplete refoundation. The integrated PR for parts 01-04
+claim a knowingly incomplete refoundation is finished. The integrated PR for parts 01-04
 still follows the roadmap after those gates, not immediately after this subplan.

@@ -1,9 +1,10 @@
 # 3.6.3. Workbench, runtime and capabilities
 
-Current scheduling (CS-ADR-054): the
-[independence checkpoint](../../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
-advances retained SDK/integration repairs before UX05-A3, including the residual
-SDL cleanup. The dated decisions below retain their original evidence; they
+Current scheduling (CS-ADR-081): [basic delivery](../../CORE-DELIVERY.md)
+resumes actual UX05-A3 after qualified SDK repairs, fixing demonstrated blockers
+and retaining affected independent-consumer regressions. Residual SDL and full
+checkpoint gates remain open, not blanket prerequisites for textual core proof.
+The dated decisions below retain their original evidence; they
 do not reimpose the superseded upstream edit veto or post-04 repair schedule.
 
 Status: independent UX03-A preparation implemented; broader gate open.

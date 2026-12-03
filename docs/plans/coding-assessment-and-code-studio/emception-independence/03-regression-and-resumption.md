@@ -3,6 +3,12 @@
 Status: planned. Gate: `CODE-EMC-03`. Requires `CODE-EMC-02`.
 Inherit the [checkpoint invariants](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md).
 
+CS-ADR-081 distinguishes full checkpoint closure from basic delivery: A3 and
+the scoped parts-03/04 core work resume under [CORE-DELIVERY.md](../CORE-DELIVERY.md)
+without waiting for every EMC02 item. This document still defines full EMC03
+acceptance. Its affected SDK/IDE/executor regression obligations apply during
+each repair; they are not postponed until the entire checkpoint closes.
+
 ## Atomic sequence
 
 | Slice | Specification | Contract / schema | Independent test oracle | Minimum implementation boundary | Terminal quality gate |
@@ -29,9 +35,9 @@ Inherit the [checkpoint invariants](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION
 
 ## Resume record
 
-Record the completed checkpoint and source/artifact identities in the single
-part-03 ledger. Then resume **UX05-A3**, running its unchanged eight required
-real-host cases before advancing to UX05-B/C and UX06. Reuse a checkpoint run as
+Record qualified slices, remaining failures and source/artifact identities in
+the single part-03 ledger. Resume **UX05-A3** now under CS-ADR-081, running its
+unchanged eight required real-host cases before advancing to UX05-B/C. Reuse a checkpoint run as
 A3 evidence only if it executed that exact full harness on the final source;
 an isolated native parity proof is not a substitute. No API/DB reset or persona
 replacement with SystemAdmin is allowed.

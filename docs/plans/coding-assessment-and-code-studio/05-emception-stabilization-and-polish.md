@@ -1,7 +1,7 @@
 # Part 05. Archived stabilization and polishing proposal
 
 Status: withdrawn from the active sequence; never executed.
-Updated: 2026-12-01. Current decision: CS-ADR-062.
+Updated: 2026-12-03. Withdrawal: CS-ADR-062; current scheduling: CS-ADR-081.
 
 The user clarified that necessary Emception improvements belong in the current
 work, prioritizing the SDK and making surgical internal corrections where the
@@ -15,7 +15,8 @@ block parts 06/07 or defer current SDK defects.
   Emception stays independent and keeps its core/browser/terminal/IDE/artifact
   architecture. Generic repairs and their tests have standing authorization.
 - The [part-03 ledger](./03-coding-surface/IMPLEMENTATION-STATE.md) is the active
-  checkpoint. Complete EMC02-C1, EMC02-D and CODE-EMC-03 before resuming UX05-A3.
+  checkpoint. Follow [basic delivery](./CORE-DELIVERY.md) and affected regression
+  obligations; full EMC02/03 remains open, not a blanket pause before UX05-A3.
 - The [findings register](./emception-independence/FINDINGS.md) retains every ID,
   failure, owner and required oracle. Correct defects with the obligation they
   affect; record unverified behavior and explicitly unavailable capabilities.
