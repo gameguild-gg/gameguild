@@ -2068,9 +2068,24 @@ importers:
       cli-progress:
         specifier: ^3.12.0
         version: 3.12.0
-      eslint-config-next:
-        specifier: 16.4.2
-        version: 16.4.2(eslint@10.13.0(jiti@2.7.0))(typescript@6.0.3)
+      eslint:
+        specifier: ^10.13.0
+        version: 10.13.0(jiti@2.7.0)
+      eslint-plugin-import:
+        specifier: 2.32.0
+        version: 2.32.0(patch_hash=2ffdfb53c367bdfc823dde00d2cde7c0e39915d90d96c1af9022f1c6e8a10bdc)(eslint-import-resolver-typescript@3.10.1)(eslint@10.13.0(jiti@2.7.0))
+      eslint-plugin-jsx-a11y:
+        specifier: 6.10.2
+        version: 6.10.2(eslint@10.13.0(jiti@2.7.0))
+      eslint-plugin-react:
+        specifier: 7.37.5
+        version: 7.37.5(eslint@10.13.0(jiti@2.7.0))
+      eslint-plugin-react-hooks:
+        specifier: 7.1.1
+        version: 7.1.1(eslint@10.13.0(jiti@2.7.0))
+      globals:
+        specifier: 16.4.0
+        version: 16.4.0
       npm-run-all:
         specifier: 4.1.5
         version: 4.1.5
@@ -2092,6 +2107,9 @@ importers:
       typescript:
         specifier: ^6.0.3
         version: 6.0.3
+      typescript-eslint:
+        specifier: 8.71.2
+        version: 8.71.2(eslint@10.13.0(jiti@2.7.0))(typescript@6.0.3)
       vite:
         specifier: ^8.3.2
         version: 8.3.4(@types/node@26.6.5)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15)(yaml@2.9.1)
