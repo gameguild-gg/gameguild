@@ -49,8 +49,11 @@ errors/warnings. General rules/options retain exact parity; the independent
 SDK no longer inherits Next-only rules. Directory-removal D4-A now repairs the
 volatile oracle and rejects incomplete metadata without cache loss. D4-B1 now
 qualifies persistent backend transactions with 17 real browser cases and nine
-native IDE compatibility controls. B2's authoritative overlay routing and B3's
-native bridge remain mandatory before EMC03; this is not full removal acceptance.
+native IDE compatibility controls. B2-A now qualifies single-mutable-owner
+overlay routing with 21 core and ten real persistence cases, plus retained
+oracles and nine fresh native IDE controls. B2-B's coordination of independently
+mutable namespaces and B3's native bridge remain mandatory before EMC03;
+this is not full removal acceptance.
 Preserve the conditional standalone IDE boot advisory,
 Node facade compatibility and the still-required actual host/EMC03 gates.
 Historical failures, real transient memory demand and EMC03 stay explicit.
@@ -147,9 +150,11 @@ capability and metadata-completeness contract fixes C2's unchanged volatile
 oracle and proves cold persistent children survive unsupported synchronous
 removal. B1's optional async capability now removes persistent IDBFS directories
 transactionally, with real failure/race proofs and nine native IDE compatibility
-controls. Mixed-layer/native removal remain unavailable, including `/tmp` under
-the default partial write layer. B2/B3 must implement authoritative overlay
-routing and actual syscall integration; do not waive these or widen file deletion.
+controls. B2-A qualifies async routing against a complete immutable absent
+counterpart, or an identical backend/path. The default independently mutable
+layers remain unsupported, including `/tmp` and `/home` under the partial write
+layer. B2-B must supply safe cross-layer coordination before B3's actual syscall
+integration; do not waive these or widen file deletion.
 
 Retaining the existing public-channel composition is valid when correct and
 appropriately owned. Explain that decision with evidence instead of retaining

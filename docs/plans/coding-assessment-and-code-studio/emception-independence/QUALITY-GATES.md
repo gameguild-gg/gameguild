@@ -842,6 +842,37 @@ Record actual artifacts, errors and SDK file hashes. B2 overlay authority and
 B3 native ABI/bridge qualification remain mandatory; passing B1 cannot promote
 the mixed default overlay or a retained compiler artifact to supported status.
 
+### D4-B2-A Single Mutable Overlay Owner
+
+Follow the B2 contract in `DIRECTORY-REMOVAL-CONTRACT.md` and CS-ADR-079.
+Preserve public-type RED and real-browser RED before implementation. The first
+direct core RED invocation produced no useful sandbox diagnostic; the committed
+overlay must also fail the same new assertions in an isolated temporary build.
+Keep that baseline separate from the preimplementation browser proof.
+
+```bash
+pnpm --filter emception test:types
+pnpm --filter emception test
+pnpm --filter @gameguild/emception-browser test
+pnpm --dir tools/emception typecheck:packages
+pnpm --dir tools/emception exec eslint --no-inline-config --max-warnings=0 packages/core/src/vfs/interface.ts packages/core/src/vfs/overlay.ts packages/core/test-d/directory-removal.test-d.ts packages/core/tests/async-directory-removal.test.mjs packages/browser/src/vfs/lazy.ts packages/browser/runtime-tests/overlay-directory-removal-entry.mjs packages/browser/runtime-tests/overlay-directory-removal.test.mjs
+node --test --test-concurrency=1 tools/emception/packages/browser/runtime-tests/overlay-directory-removal.test.mjs tools/emception/packages/browser/runtime-tests/persistent-directory-removal.test.mjs tools/emception/packages/browser/runtime-tests/directory-removal.test.mjs tools/emception/packages/browser/runtime-tests/vfsfs-directory-removal.test.mjs
+pnpm --filter @gameguild/emception-ide test:input:browser
+git diff --check
+```
+
+Run serially with OS headroom and bounded CPU affinity. Require 21 new core
+controls, ten actual overlay/IndexedDB cases, all 17 unchanged persistence
+controls, both unchanged D4-A oracles and nine independent native IDE cases.
+No required skip or changed original expectation qualifies this slice. Retain
+the existing browser-unit opt-in skip and standalone bundler advisories.
+Record source/report hashes and verify frozen artifacts unchanged.
+
+The default two-mutable-layer cases must explicitly refuse and preserve data
+in B2-A, not disappear from the report. B2-B owns their eventual supported
+atomic protocol and new positive/negative controls. B3's native integration
+cannot substitute for that protocol. B2-A is not whole-B2/EMC02 acceptance.
+
 ## G-EMC-CONSUMERS
 
 EMC01-B also supplies the typed actual-consumer inventory. Run it against the
