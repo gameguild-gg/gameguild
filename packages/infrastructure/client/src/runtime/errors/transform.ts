@@ -54,8 +54,9 @@ export async function createApiError(response: Response): Promise<ApiError> {
     traceId: body?.traceId,
   };
 
-  // Preserve the verification demand for callers; HTTP 403 remains an authorization error.
-  if (status === 403 && body?.stepUpRequired === true) {
+  // Preserve the verification demand for callers; HTTP 403/423 step-up challenges carry
+  // the operation binding and enrolled methods the UI needs to complete fresh verification.
+  if ((status === 403 || status === 423) && body?.stepUpRequired === true) {
     return { ...error, metadata: { stepUp: body } };
   }
 

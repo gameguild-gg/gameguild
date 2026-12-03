@@ -535,7 +535,43 @@
       }
     },
     "notificationsTitle": "Configurações de notificações",
-    "notificationsDescription": "Escolha como você recebe notificações e e-mails."
+    "notificationsDescription": "Escolha como você recebe notificações e e-mails.",
+    "stepUp": {
+      "title": "Confirme que é você",
+      "description": "Esta ação de segurança exige um novo código de verificação.",
+      "preparing": "Preparando desafio de verificação…",
+      "methodLabel": "Método de verificação",
+      "methods": {
+        "Email": "Código por e-mail",
+        "Totp": "Aplicativo autenticador",
+        "BackupCode": "Código de recuperação"
+      },
+      "email": {
+        "prompt": "Enviaremos um código único de seis dígitos para o seu endereço de e-mail cadastrado.",
+        "send": "Enviar código",
+        "sent": "Enviamos um código para {email}. Ele expira em {minutes} minutos.",
+        "expired": "O código expirou. Peça um novo, enviado para {email}.",
+        "codeLabel": "Código de verificação por e-mail",
+        "codePlaceholder": "000000",
+        "resend": "Reenviar o código",
+        "resendIn": "Reenviar em {seconds}s"
+      },
+      "totp": {
+        "codeLabel": "Código do autenticador"
+      },
+      "backupCode": {
+        "codeLabel": "Código de recuperação"
+      },
+      "verify": "Verificar e continuar",
+      "retry": "Tentar novamente",
+      "cancel": "Cancelar",
+      "noMethods": "Cadastre um aplicativo autenticador, códigos por e-mail ou códigos de recuperação em Autenticação multifator antes de concluir esta ação.",
+      "errors": {
+        "challengeFailed": "Não foi possível iniciar a verificação. Tente novamente.",
+        "sendCodeFailed": "Não foi possível enviar o código de verificação. Tente novamente.",
+        "verifyFailed": "O código de verificação não foi aceito. Confira e tente novamente."
+      }
+    }
   },
   "connectedAccounts": {
     "title": "Contas conectadas",
