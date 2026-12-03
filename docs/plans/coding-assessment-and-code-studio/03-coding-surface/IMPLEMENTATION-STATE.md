@@ -107,10 +107,16 @@ retain historical evidence and do not authorize restarting earlier work.
   changing routing, fallbacks, errors or headless I/O. All 303 core tests,
   six public typechecks/builds, SDK regressions, nine fresh real IDE cases,
   14 actual public-SDK cases, 448 coding and 27 retained-UI tests pass.
-- Next action: EMC02-D3-C2, specify and type the actual Emscripten filesystem
-  operations with adapter controls before implementation. The remaining
-  inventory is eight errors/eight warnings in five of 105 production files,
-  including the separate C3 React/IDE lifetime owners. No lint suppression or
+- EMC02-D3-C2 is qualified: precise node/stream operations, signed/unsigned
+  native byte views and the runner's type-only composition pass 26 public
+  type assertions, 25 VFS controls, all public builds/typechecks and SDK/
+  consumer regressions. Fresh independent IDE `browser-i5DWxD` passes nine
+  cases; public SDK `vite-4uIJOa` passes 14. No native artifact/ABI changes.
+- Next action: EMC02-D3-C3, specify and repair React/IDE callback/ref/effect
+  ownership and portable image semantics. The remaining inventory is two
+  errors/five warnings in four of 105 production files. The newly reproduced
+  `CS-EMCEPTION-VFS-DIRECTORY-REMOVAL` is mandatory subsequent filesystem
+  reconciliation before EMC03: its independent test still exits 1. No lint suppression or
   rule change is allowed; whole-SDK lint still exits 1. Preserve
   the deliberately conditional terminal boot boundary and its visible advisory
   in the standalone IDE composition; do not force a rewrite for a heuristic.
@@ -121,6 +127,56 @@ retain historical evidence and do not authorize restarting earlier work.
   retained truncated archives; C1's candidate does not replace the default.
   Earlier ABI/filesystem accommodations remain owned reconciliation tasks.
   Complete D and CODE-EMC-03 before original A3/UX05; no part-05 gate is inserted.
+
+### EMC02-D3-C2 native filesystem contract and compatibility - 2026-12-02
+
+- Earlier qualified C1 committed at user request: `fb88780d52` (core types,
+  tests and API documentation), `441e408303` (specification/evidence/handoff).
+  No push. The C1 closing source/distribution/frozen hash audit remains valid.
+- Qualified C2 implementation/tests committed in `77ac0c7833`; includes the
+  explicitly failing directory-removal source reproducer, not a fixed claim.
+- Contract RED: 20 diagnostics against the old public FS parameter/tables.
+  Actual retained clang glue (`6dedc42b...309c32`) confirms root creation,
+  partial initial operation tables, node-valued mount return and signed
+  `HEAP8` calls. Four additional signed-view type negatives precede that
+  refinement; the final public fixture passes all 26 assertions.
+- Type the existing eight node/seven stream operations and owner-specific
+  metadata/attributes. The runner composes that type without changing its
+  process methods. Remove obsolete casts/directives and explicitly discard
+  the three already ignored mmap/msync arguments, retaining their arity.
+  No new public entry/dependency, runtime protection or RAM limit is claimed.
+- Contract-only normalized JS matches the previous owners exactly; final JS
+  still matches after removing only the three parameter-discard statements.
+  Reports: `c2-contract-equivalence.json` / `c2-runtime-equivalence.json`.
+- All 24 initial behavior controls pass before cleanup; final suite adds
+  actual signed read/write/msync views (25). Preserve initial fixture-only
+  timestamp/buffer/mount setup failures, not classified as SDK behavior RED.
+- Final gates: six public builds/typechecks, public type tests, serial SDK
+  regressions (252 script, 303 core, 228 browser plus existing opt-in skip,
+  seven custom-element, 47 IDE), strict five-file lint, coding typecheck/448
+  tests and retained UI 27 tests all exit 0. No rule configuration changes.
+- Fresh actual IDE:
+  `tools/emception/packages/ide/test-results/input/browser-i5DWxD/report.json`:
+  nine cases, both owned/injected contexts close with zero workers. Public
+  SDK `apps/web/test-results/emception-module-loading/vite-4uIJOa/report.json`:
+  14 page/Worker cases, no uncaught errors or remaining owned URLs/workers.
+- Full-source lint still exits 1: 105 files, two errors/five warnings in four
+  React/IDE owners. Preserve `emception-strict-sdk/c2-source-lint.json`, all
+  `c2-*` gate logs and existing framework/npm/directive/boot/jsdom advisories.
+  Closing audit verifies 22 current source/distribution/frozen hashes and the
+  fresh IDE/SDK reports, with explicit false states for full lint and directory
+  removal. Five changed code/test files lint clean; `git diff --check` passes.
+- Separate confirmed defect, not a C2 pass: `EMC-FS-RMDIR` still exits 1.
+  Its real mounted IDBFS directory survives after the local child is removed;
+  `c2-directory-removal.json` records `passed:false`. The source reproducer is
+  checked in, unskipped, with the expected backend-removal assertion intact.
+  Specify safe generic directory removal and prove native/backend compatibility
+  in mandatory EMC02-D filesystem work before EMC03; no polishing deferral.
+- Frozen manifests/executor retain their hashes. No IDE layout, compiler,
+  preset, artifact, host routing, auth/schema, grading policy or dev command
+  change. No full API build, whole-SDK/filesystem, original host, official
+  grading or native-memory acceptance is inferred. Resume D3-C3, then the
+  remaining generic filesystem/ABI/artifact work and EMC03 before A3/03/04.
 
 ### EMC02-D3-C1 core types and capability ownership - 2026-12-02
 
