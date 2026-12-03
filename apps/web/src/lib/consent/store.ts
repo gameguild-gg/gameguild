@@ -57,14 +57,19 @@ const TRACKER_COOKIE_PATTERNS = [
   /^_gid/,
   /^_gcl/,
   /^_gcl_au/,
+  /^_fbp$/,
+  /^_fbc$/,
   /^FPLC/,
   /^IDE$/,
   /^test_cookie$/,
   /^_gat/,
 ];
 
-/** localStorage keys written by GA/GTM-based trackers. */
-const TRACKER_STORAGE_KEYS = ['_ga', '_gcl_au'];
+/** localStorage keys written by GA/GTM-based trackers and attribution. */
+const TRACKER_STORAGE_KEYS = ['_ga', '_gcl_au', 'gg:attribution:first'];
+
+/** sessionStorage keys written by session attribution and ads deduplication. */
+const TRACKER_SESSION_STORAGE_KEYS = ['gg:attribution:session', 'gg:gads:dispatched'];
 
 function isTrackerCookie(name: string): boolean {
   return TRACKER_COOKIE_PATTERNS.some((pattern) => pattern.test(name));
@@ -96,6 +101,14 @@ export function clearTrackingIdentifiers(): void {
   try {
     for (const key of TRACKER_STORAGE_KEYS) {
       window.localStorage.removeItem(key);
+    }
+  } catch {
+    // Ignore.
+  }
+
+  try {
+    for (const key of TRACKER_SESSION_STORAGE_KEYS) {
+      window.sessionStorage.removeItem(key);
     }
   } catch {
     // Ignore.
