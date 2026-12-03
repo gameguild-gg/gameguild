@@ -174,4 +174,33 @@ describe('Google Ads conversion mapping & duplicate prevention (issue #1224)', (
     ).toEqual({ dispatched: false, reason: 'disabled' });
     expect(gtag).not.toHaveBeenCalled();
   });
+
+  it('enforces countingRule=one per milestone so a second lead/registration is not double-counted', () => {
+    const gtag = vi.fn();
+    const w = { gtag } as unknown as ConsentWindow;
+    const leadMapping: GoogleAdsConversionMapping[] = [
+      {
+        milestone: 'application_submitted',
+        deliveryMode: 'native_gtag',
+        classification: 'primary',
+        countingRule: 'one',
+        sendTo: 'AW-123456789/LeadLabel',
+        enhancedConversionsEnabled: false,
+      },
+    ];
+
+    const dispatcher = createGoogleAdsDispatcher({
+      adsId: 'AW-123456789',
+      mappings: leadMapping,
+      getConsent: () => MARKETING_GRANTED,
+    });
+
+    expect(
+      dispatcher.dispatch(w, { milestone: 'application_submitted', status: 'completed', authoritativeId: 'app_1' }),
+    ).toEqual({ dispatched: true, sendTo: 'AW-123456789/LeadLabel', transactionId: 'app_1' });
+    expect(
+      dispatcher.dispatch(w, { milestone: 'application_submitted', status: 'completed', authoritativeId: 'app_2' }),
+    ).toEqual({ dispatched: false, reason: 'duplicate_transaction' });
+    expect(gtag).toHaveBeenCalledTimes(1);
+  });
 });
