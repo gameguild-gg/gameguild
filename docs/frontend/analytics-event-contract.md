@@ -133,3 +133,24 @@ activates (`NEXT_PUBLIC_GTM_CONTAINER_ID` is unset in every environment).
   offending tags/triggers.
 - **Ownership:** container changes require approval from the infra lead. GTM
   stays disabled until the #1221 ownership handoff activates it.
+
+## Stale-parameter reset, PII scrubbing, and mount/hash audit (#1221)
+
+- **Stale `dataLayer` parameter prevention:** GTM merges every pushed object
+  into its internal data model. `createDataLayerEmitter` in
+  `apps/web/src/lib/analytics/events.ts` tracks event-scoped keys from the
+  previous push and emits an explicit `{ [staleKey]: null }` reset frame before
+  pushing the next event whenever a prior key is absent from the new payload.
+- **PII and credential scrubbing:** `sanitizeAnalyticsPayload` strips sensitive
+  keys (`email`, `phone`, `password`, `token`, `jwt`, `secret`, `cookie`,
+  `session`, `api_key`, etc.) and drops string values matching email or JWT
+  patterns before any event reaches `dataLayer` or debugging fixtures.
+- **Navigation, hash changes, and repeated mounts:** `WebVitalsReporter` keys
+  `page_view` on Next.js `usePathname()` (ignoring URL `#hash` changes) and
+  deduplicates via `lastPageViewPathRef`; `page_load_timing` fires once per
+  document (`pageLoadSentRef`); `web_vitals` deduplicates per
+  `metric.name:metric.id` across effect re-runs (`reportedRef`).
+- **Declarative ownership registry:** `EVENT_CONTRACT_REGISTRY` in
+  `apps/web/src/lib/analytics/events.ts` enumerates every analytics and
+  conversion event with a single explicit `deliveryOwner` and `consentPurpose`.
+
