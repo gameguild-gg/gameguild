@@ -57,6 +57,8 @@ const TRACKER_COOKIE_PATTERNS = [
   /^_gid/,
   /^_gcl/,
   /^_gcl_au/,
+  /^_fbp$/,
+  /^_fbc$/,
   /^FPLC/,
   /^IDE$/,
   /^test_cookie$/,
