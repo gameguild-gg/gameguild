@@ -47,9 +47,10 @@ controls, eight lint-policy controls, nine actual native IDE cases and complete
 package/consumer regressions pass. All 105 production files lint with zero
 errors/warnings. General rules/options retain exact parity; the independent
 SDK no longer inherits Next-only rules. Directory-removal D4-A now repairs the
-volatile oracle and rejects incomplete metadata without cache loss. D4-B's
-persistent transaction/native bridge remains mandatory before EMC03, including
-the default mixed overlay; this is not full directory-removal acceptance.
+volatile oracle and rejects incomplete metadata without cache loss. D4-B1 now
+qualifies persistent backend transactions with 17 real browser cases and nine
+native IDE compatibility controls. B2's authoritative overlay routing and B3's
+native bridge remain mandatory before EMC03; this is not full removal acceptance.
 Preserve the conditional standalone IDE boot advisory,
 Node facade compatibility and the still-required actual host/EMC03 gates.
 Historical failures, real transient memory demand and EMC03 stay explicit.
@@ -144,10 +145,11 @@ Directory removal remains mandatory after D3 and before EMC03. Follow
 `CS-EMCEPTION-VFS-DIRECTORY-REMOVAL` in the shared register. D4-A's typed
 capability and metadata-completeness contract fixes C2's unchanged volatile
 oracle and proves cold persistent children survive unsupported synchronous
-removal. Real IDE compatibility passes nine cases. Persistent and mixed-layer
-removal remain unavailable, including `/tmp` under the default partial write
-layer. D4-B must implement authoritative transactional removal and its actual
-async/native integration; do not waive it or widen file deletion to fake success.
+removal. B1's optional async capability now removes persistent IDBFS directories
+transactionally, with real failure/race proofs and nine native IDE compatibility
+controls. Mixed-layer/native removal remain unavailable, including `/tmp` under
+the default partial write layer. B2/B3 must implement authoritative overlay
+routing and actual syscall integration; do not waive these or widen file deletion.
 
 Retaining the existing public-channel composition is valid when correct and
 appropriately owned. Explain that decision with evidence instead of retaining
