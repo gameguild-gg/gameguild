@@ -772,18 +772,46 @@ A3, EMC03 or official grading gates.
 
 ### Required Directory-Removal Reproducer
 
-This separate mandatory EMC02-D filesystem oracle currently **fails**. It is
-not skipped, converted into an expected failure or counted as a C2 pass:
+This separate mandatory EMC02-D filesystem oracle initially failed. D4-A now
+repairs authoritative volatile removal; its unchanged assertion passes. This
+is not persistent removal or a retroactive C2 pass:
 
 ```bash
 node --test --test-concurrency=1 tools/emception/packages/browser/runtime-tests/vfsfs-directory-removal.test.mjs
 ```
 
-Current exit 1 and `c2-directory-removal.json` demonstrate that a real mounted
-IDBFS directory survives `rmdir` while the local cached child is removed. The
-owning repair must add safe generic directory semantics and actual native/
-browser regression before EMC03. Do not hide the failure with a changed
-expectation, readonly bypass, default-suite waiver or polishing deferral.
+The original exit-1 report is retained at
+`emception-strict-sdk/d4-original-directory-failure.json`; the original runner
+still writes its current result at `c2-directory-removal.json`. Do not hide
+the history or promote this volatile adapter proof to persistent acceptance.
+
+### Directory Safety and Persistence Boundary
+
+Follow [DIRECTORY-REMOVAL-CONTRACT.md](./DIRECTORY-REMOVAL-CONTRACT.md).
+The synchronous D4-A slice must pass all commands below. D4-B remains required
+for real persistent deletion, async/native integration and transaction failures:
+
+```bash
+pnpm --filter emception test:types
+pnpm --dir tools/emception build:packages
+pnpm --dir tools/emception typecheck:packages
+pnpm --dir tools/emception test:packages
+node --test --test-isolation=none --test-concurrency=1 tools/emception/packages/core/tests/directory-removal.test.mjs tools/emception/packages/browser/tests/vfsfs.test.mjs
+node --test --test-isolation=none tools/emception/packages/browser/runtime-tests/vfsfs-directory-removal.test.mjs
+node --test --test-isolation=none tools/emception/packages/browser/runtime-tests/directory-removal.test.mjs
+pnpm --filter @gameguild/emception-ide test:input:browser
+pnpm exec eslint --no-inline-config --max-warnings=0 tools/emception/packages/core/src tools/emception/packages/browser/src tools/emception/packages/xterm/src tools/emception/packages/react/src tools/emception/packages/webcomponent/src tools/emception/packages/ide/src tools/emception/packages/core/test-d/directory-removal.test-d.ts tools/emception/packages/core/tests/directory-removal.test.mjs tools/emception/packages/browser/tests/vfsfs.test.mjs tools/emception/packages/browser/runtime-tests/directory-removal-entry.mjs tools/emception/packages/browser/runtime-tests/directory-removal.test.mjs
+pnpm --filter @game-guild/coding-surface typecheck
+pnpm --filter @game-guild/coding-surface test --maxWorkers=1
+pnpm --filter @game-guild/emception-ui test
+```
+
+The cold IndexedDB control must prove that unseen children retain exact bytes,
+not merely accept an unsupported result. Native compatibility retains nine
+IDE cases and zero orphan workers. This is not actual WASM persistent rmdir:
+the mixed default overlay currently refuses even `/tmp` removals when its
+write layer has partial metadata. Keep this limitation visible until D4-B;
+no frozen bundle edit, hidden failure, weaker oracle or phase-05 deferral.
 
 ## G-EMC-CONSUMERS
 

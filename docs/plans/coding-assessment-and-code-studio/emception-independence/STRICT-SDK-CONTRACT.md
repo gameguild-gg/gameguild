@@ -2,7 +2,10 @@
 
 Status: EMC02-D3-C1/C2 qualified on 2026-12-02; C3 qualified on 2026-12-03.
 All 105 production files pass strict lint. Complete filesystem/EMC02 acceptance
-remains pending, including the independent directory-removal failure.
+remains pending. Directory removal now proceeds under
+[DIRECTORY-REMOVAL-CONTRACT.md](./DIRECTORY-REMOVAL-CONTRACT.md): D4-A repairs
+the unchanged volatile reproducer; D4-B persistence/native integration remains
+required. The C2 failure below is historical evidence, not a current pass claim.
 
 ## Invariants and boundaries
 

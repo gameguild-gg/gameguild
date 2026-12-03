@@ -46,8 +46,10 @@ React/IDE lifecycle repairs and portable lint contract: 13 focused browser
 controls, eight lint-policy controls, nine actual native IDE cases and complete
 package/consumer regressions pass. All 105 production files lint with zero
 errors/warnings. General rules/options retain exact parity; the independent
-SDK no longer inherits Next-only rules. The separate directory-removal defect
-remains mandatory generic filesystem work before EMC03, not a waived gate.
+SDK no longer inherits Next-only rules. Directory-removal D4-A now repairs the
+volatile oracle and rejects incomplete metadata without cache loss. D4-B's
+persistent transaction/native bridge remains mandatory before EMC03, including
+the default mixed overlay; this is not full directory-removal acceptance.
 Preserve the conditional standalone IDE boot advisory,
 Node facade compatibility and the still-required actual host/EMC03 gates.
 Historical failures, real transient memory demand and EMC03 stay explicit.
@@ -137,14 +139,15 @@ textual WASI filesystem limitations, editor export granularity, dynamic imports
 and existing lint debt. A generic SDK solution must have a concrete use case,
 public contract and own tests; it must not import our exercise schemas.
 
-Directory removal is also mandatory in this filesystem reconciliation, after
-the D3 owner sequence and before EMC03. C2's independent `EMC-FS-RMDIR` currently
-fails: cached removal does not remove the real IDBFS directory. Follow
-`CS-EMCEPTION-VFS-DIRECTORY-REMOVAL` in the shared register. Specify generic
-directory capabilities and safe persistent/nonempty/error/readonly semantics
-before implementation; retain the failing oracle, add actual native/browser
-proof and affected-consumer regressions. Do not widen file deletion or hide
-this finding in a future polishing phase.
+Directory removal remains mandatory after D3 and before EMC03. Follow
+[DIRECTORY-REMOVAL-CONTRACT.md](./DIRECTORY-REMOVAL-CONTRACT.md) and
+`CS-EMCEPTION-VFS-DIRECTORY-REMOVAL` in the shared register. D4-A's typed
+capability and metadata-completeness contract fixes C2's unchanged volatile
+oracle and proves cold persistent children survive unsupported synchronous
+removal. Real IDE compatibility passes nine cases. Persistent and mixed-layer
+removal remain unavailable, including `/tmp` under the default partial write
+layer. D4-B must implement authoritative transactional removal and its actual
+async/native integration; do not waive it or widen file deletion to fake success.
 
 Retaining the existing public-channel composition is valid when correct and
 appropriately owned. Explain that decision with evidence instead of retaining
