@@ -12,7 +12,7 @@
  *    no IndexedDB is opened at all.  Used for /tmp and other ephemeral paths.
  */
 
-import type { FSStats, IFileSystem } from 'emception';
+import type { DirectoryRemovalResult, FSStats, IFileSystem } from 'emception';
 
 export interface IDBFSOptions {
   /** When true, skip all IndexedDB I/O — data lives only in writeCache. */
@@ -295,6 +295,22 @@ export class IDBFS implements IFileSystem {
       this.dbDelete(normalized).catch(() => { /* fire-and-forget */ });
     }
     return true;
+  }
+
+  get syncMetadataComplete(): boolean {
+    return this.volatile;
+  }
+
+  removeDirectorySync(path: string): DirectoryRemovalResult {
+    if (!this.volatile) return 'unsupported';
+    const normalized = this.normalizePath(path);
+    if (normalized === '/') return 'busy';
+    const entry = this.writeCache.get(normalized);
+    if (!entry) return 'not-found';
+    if (!entry.dir) return 'not-directory';
+    if (this.readdirSync(normalized).length) return 'not-empty';
+    this.writeCache.delete(normalized);
+    return 'removed';
   }
 
   async writeFile(path: string, data: Uint8Array): Promise<boolean> {

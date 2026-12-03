@@ -432,11 +432,21 @@ function createVFSFS(
         rmdir(parent: EmNode, name: string): void {
             const parentPath = getNodePath(parent);
             const childPath = normalizePath(parentPath + '/' + name);
+            const child = parent.contents?.[name];
+            if (child && !FS.isDir(child.mode)) throw new FS.ErrnoError(54); // ENOTDIR
+            if (Object.keys(child?.contents ?? {}).length) throw new FS.ErrnoError(55); // ENOTEMPTY
+            for (const path of fileData.keys()) {
+                if (path.startsWith(childPath + '/')) throw new FS.ErrnoError(55);
+            }
+            const result = vfs.removeDirectorySync?.(resolveAlias(childPath, pathAliases)) ?? 'unsupported';
+            if (result !== 'removed') {
+                const errno = { 'not-found': 44, 'not-directory': 54, 'not-empty': 55,
+                    'read-only': 69, busy: 10, unsupported: 52 };
+                throw new FS.ErrnoError(errno[result]);
+            }
             if (parent.contents) {
                 delete parent.contents[name];
             }
-            // VFS doesn't have rmdir, try deleteFile
-            try { vfs.deleteFileSync(childPath); } catch { /* non-fatal */ }
         },
 
         /**
