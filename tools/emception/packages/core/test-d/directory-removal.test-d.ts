@@ -19,3 +19,7 @@ expectError<IFileSystem>({ ...fs, removeDirectory: () => 'removed' });
 expectError<IFileSystem>({ ...fs, removeDirectory: async () => true });
 expectError<IFileSystem>({ ...fs, removeDirectory: async () => 'queued' });
 expectError(fs.removeDirectory?.(123));
+
+expectType<boolean | undefined>(fs.metadataImmutable);
+expectAssignable<IFileSystem>({ ...fs, metadataImmutable: true });
+expectError<IFileSystem>({ ...fs, metadataImmutable: 'readonly' });

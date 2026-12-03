@@ -8,6 +8,7 @@ export class OverlayFS implements IFileSystem {
   private mounts = new Map<string, IFileSystem>();
   private writeLayer: IFileSystem;
   private defaultFs: IFileSystem;
+  private directoryRemovals = new Set<string>();
 
   constructor(defaultFs: IFileSystem, writeLayer: IFileSystem) {
     this.defaultFs = defaultFs;
@@ -15,7 +16,9 @@ export class OverlayFS implements IFileSystem {
   }
 
   mount(path: string, fs: IFileSystem): void {
-    this.mounts.set(this.normalizePath(path), fs);
+    const normalized = this.normalizePath(path);
+    if (this.removalOverlaps(normalized)) throw new Error(`Directory removal is in progress: ${normalized}`);
+    this.mounts.set(normalized, fs);
   }
 
   /** Clear all data in a mounted filesystem (e.g. /tmp, /home). */
@@ -201,10 +204,7 @@ export class OverlayFS implements IFileSystem {
 
   removeDirectorySync(path: string): DirectoryRemovalResult {
     const normalized = this.normalizePath(path);
-    if (normalized === '/') return 'busy';
-    for (const mount of this.mounts.keys()) {
-      if (mount === normalized || mount.startsWith(normalized + '/')) return 'busy';
-    }
+    if (this.removalProtected(normalized)) return 'busy';
 
     const { fs, relativePath } = this.getFs(normalized);
     const writes = this.writeLayer;
@@ -224,6 +224,53 @@ export class OverlayFS implements IFileSystem {
     const owner = written ? writes : fs;
     const ownedPath = written ? normalized : relativePath;
     return owner.removeDirectorySync?.(ownedPath) ?? 'unsupported';
+  }
+
+  async removeDirectory(path: string): Promise<DirectoryRemovalResult> {
+    const normalized = this.normalizePath(path);
+    if (this.removalProtected(normalized)) return 'busy';
+    const { fs, relativePath } = this.getFs(normalized);
+    const writes = this.writeLayer;
+    if (fs.syncMetadataComplete && writes.syncMetadataComplete) {
+      return this.removeDirectorySync(normalized);
+    }
+
+    this.directoryRemovals.add(normalized);
+    try {
+      if (fs === writes && relativePath === normalized) {
+        return await (fs.removeDirectory?.(relativePath) ?? 'unsupported');
+      }
+      // Absence must stay true while the sole mutable backend commits.
+      if (this.immutablyAbsent(fs, relativePath)) {
+        return await (writes.removeDirectory?.(normalized) ?? 'unsupported');
+      }
+      if (this.immutablyAbsent(writes, normalized)) {
+        return await (fs.removeDirectory?.(relativePath) ?? 'unsupported');
+      }
+      return 'unsupported';
+    } finally {
+      this.directoryRemovals.delete(normalized);
+    }
+  }
+
+  private immutablyAbsent(fs: IFileSystem, path: string): boolean {
+    return fs.metadataImmutable === true && fs.syncMetadataComplete === true &&
+      !!fs.statSync && !!fs.readdirSync && !fs.statSync(path) && fs.readdirSync(path).length === 0;
+  }
+
+  private removalOverlaps(path: string): boolean {
+    for (const active of this.directoryRemovals) {
+      if (path === '/' || active === path || active.startsWith(path + '/') || path.startsWith(active + '/')) return true;
+    }
+    return false;
+  }
+
+  private removalProtected(path: string): boolean {
+    if (path === '/' || this.removalOverlaps(path)) return true;
+    for (const mount of this.mounts.keys()) {
+      if (mount === path || mount.startsWith(path + '/')) return true;
+    }
+    return false;
   }
 
   private normalizePath(path: string): string {

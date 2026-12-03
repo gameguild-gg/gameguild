@@ -38,12 +38,28 @@ volatile mode; persistent mode returns `unsupported`. A synchronous metadata
 cache miss never proves storage absence. `syncMetadataComplete` declares
 whether a backend can authoritatively answer synchronous namespace queries.
 
-Current integration limit: the overlay still exposes only synchronous removal,
-requiring complete metadata from both layers. The default persistent write
-layer therefore prevents native removal, including under `/tmp`, with an
-explicit `ENOSYS` instead of false success. The asynchronous backend operation
-does not yet provide POSIX `rmdir` support; overlay and syscall integration
-require their own authority, ABI and real-runtime qualification.
+OverlayFS also exposes asynchronous removal for a single mutable owner. It can
+delegate to persistent IDBFS when the other layer explicitly declares complete,
+immutable metadata and contains neither the target nor descendants. The
+optional `metadataImmutable` flag guarantees stable namespace/type metadata for
+the instance lifetime; it does not imply `syncMetadataComplete`. LazyFS owns a
+snapshot of the supplied file metadata and declares both. Do not set either
+flag on a partial or changeable cache.
+
+An identical backend/path is delegated once. Two complete synchronous layers
+keep the existing synchronous decision without yielding. Other asynchronous
+compositions are refused rather than deleting one layer and revealing another.
+Mount replacement or another removal overlapping a pending operation is
+rejected; unrelated paths remain available. Backend failures propagate and
+release the reservation.
+
+Current integration limits: independently mutable layers do not share an
+atomic removal protocol. The default persistent write layer plus `/tmp` or
+`/home` therefore remains unsupported, even if a cached listing looks empty.
+The native syscall bridge still uses only synchronous removal and reports
+`ENOSYS` for incomplete metadata. Async SDK support alone does not provide POSIX
+`rmdir`; multi-layer coordination and the actual native ABI require separate
+qualification. No successful no-op or cross-database atomicity is implied.
 
 ## Hijacking
 
