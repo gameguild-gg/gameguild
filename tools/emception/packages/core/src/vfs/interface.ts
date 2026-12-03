@@ -11,6 +11,10 @@ export interface FSStats {
   symlinkTarget?: string;
 }
 
+export type DirectoryRemovalResult =
+  | 'removed' | 'not-found' | 'not-directory' | 'not-empty'
+  | 'read-only' | 'busy' | 'unsupported';
+
 export interface IFileSystem {
   readFile(path: string): Promise<Uint8Array | null>;
   writeFile(path: string, data: Uint8Array): Promise<boolean>;
@@ -28,6 +32,10 @@ export interface IFileSystem {
   readdirSync?(path: string): string[];
   deleteFileSync?(path: string): boolean;
   mkdirSync?(path: string): void;
+  /** True only when sync stat/readdir describe the entire namespace, not a partial cache. */
+  readonly syncMetadataComplete?: boolean;
+  /** Nonrecursive, authoritative removal. Unsupported stores must not mutate or queue I/O. */
+  removeDirectorySync?(path: string): DirectoryRemovalResult;
   /** Clear a backend when supported; callers must await asynchronous stores. */
   clear?(): void | Promise<void>;
 }

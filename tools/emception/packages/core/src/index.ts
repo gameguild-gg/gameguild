@@ -56,7 +56,7 @@ export {
     type ParseAttributesOptions
 } from './ui/adapters.js';
 export { diffViewConfigs, normalizeViewConfig, toAttributes, type NormalizedViewConfig, type ViewConfigInput } from './ui/config.js';
-export type { FSStats, IFileSystem } from './vfs/interface.js';
+export type { DirectoryRemovalResult, FSStats, IFileSystem } from './vfs/interface.js';
 export type {
   FSManifest,
   LegacyFSManifest,
@@ -74,4 +74,3 @@ export { buildArgv, type BuildArgvOptions, type CompileInvocation } from './work
 export type { FileMeta, MetaSidecar, OpenWorkspaceOptions, SeedMarker, SeedPolicy, WorkspaceHandle, WorkspaceManager } from './workspace/manager.js';
 export { hashSeed, normalizeSeedEntry } from './workspace/seed.js';
 export { createMemoryWorkspaceManager, MemoryWorkspaceManager } from './workspace/store-memory.js';
-

@@ -2,7 +2,7 @@
  * Lazy-loading filesystem from CDN with IndexedDB cache and hash invalidation.
  */
 
-import type { FSManifest, FSStats, IFileSystem, ManifestEntry } from 'emception';
+import type { DirectoryRemovalResult, FSManifest, FSStats, IFileSystem, ManifestEntry } from 'emception';
 
 // Re-export the core manifest types under their legacy names so consumers of
 // this module (LazyFS callers within @gameguild/emception-browser) keep working.
@@ -10,6 +10,7 @@ export type { FSManifest } from 'emception';
 export type FileEntry = ManifestEntry;
 
 export class LazyFS implements IFileSystem {
+  readonly syncMetadataComplete = true;
   private manifest: FSManifest;
 
   /**
@@ -364,6 +365,13 @@ export class LazyFS implements IFileSystem {
 
   async readdir(path: string): Promise<string[]> {
     return this.readdirSync(this.normalizePath(path));
+  }
+
+  removeDirectorySync(path: string): DirectoryRemovalResult {
+    if (this.normalizePath(path) === '/') return 'busy';
+    const entry = this.statSync(path);
+    if (!entry) return 'not-found';
+    return entry.type === 'dir' ? 'read-only' : 'not-directory';
   }
 
   /** Synchronous readdir from pre-computed dirIndex (O(1)). */

@@ -3,7 +3,7 @@
  * Composes OverlayFS (unified view, from `emception`) with LazyFS (CDN URLs).
  */
 
-import type { FSStats, OverlayFS } from 'emception';
+import type { DirectoryRemovalResult, FSStats, OverlayFS } from 'emception';
 import { LazyFS } from './lazy.js';
 
 export { mountVFSFS, type MountVFSFSOptions, type VFSFSRuntime } from './emscripten-vfsfs.js';
@@ -44,6 +44,8 @@ export interface VFSManager {
     mkdirSync(path: string): void;
     /** Sync delete from overlay. */
     deleteFileSync(path: string): boolean;
+    /** Optional authoritative directory removal; absence means unsupported. */
+    removeDirectorySync?(path: string): DirectoryRemovalResult;
     /** Preload all files under a directory into IDB. */
     preloadDir(path: string): Promise<void>;
 }
@@ -94,6 +96,9 @@ export function createVFSManager(overlay: OverlayFS, lazyFs: LazyFS): VFSManager
         },
         deleteFileSync(path: string): boolean {
             return overlay.deleteFileSync(path);
+        },
+        removeDirectorySync(path: string): DirectoryRemovalResult {
+            return overlay.removeDirectorySync(path);
         },
         async preloadDir(path: string): Promise<void> {
             return lazyFs.preloadDir(path);

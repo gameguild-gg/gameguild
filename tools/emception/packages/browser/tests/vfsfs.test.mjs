@@ -206,6 +206,109 @@ test('mknod, readdir and rmdir preserve directories and merge unique direct chil
   f.root.contents.directory = dir;
   f.ops.rmdir(f.root, 'directory');
   assert.equal(Object.hasOwn(f.root.contents, 'directory'), false);
+  assert.equal(f.vfs.statSync('/usr/directory'), null);
+});
+
+test('volatile directory removal is authoritative, nonrecursive and file-only deletion stays separate', () => {
+  const fs = new IDBFS('remove-volatile', { volatile: true });
+  assert.equal(fs.syncMetadataComplete, true);
+  fs.mkdirSync('/empty');
+  assert.equal(fs.deleteFileSync('/empty'), false);
+  assert.equal(fs.removeDirectorySync('/empty/../empty'), 'removed');
+  assert.equal(fs.statSync('/empty'), null);
+  assert.equal(fs.removeDirectorySync('/empty'), 'not-found');
+  assert.equal(fs.removeDirectorySync('/'), 'busy');
+  fs.writeFileSync('/parent/deep/file', bytes);
+  assert.equal(fs.removeDirectorySync('/parent'), 'not-empty');
+  assert.equal(fs.removeDirectorySync('/parent/deep/file'), 'not-directory');
+  assert.deepEqual(fs.readFileSync('/parent/deep/file'), bytes);
+});
+
+test('persistent partial metadata never permits synchronous removal or schedules persistence', () => {
+  const fs = new IDBFS('remove-persistent');
+  fs.mkdirSync('/cached');
+  assert.equal(fs.syncMetadataComplete, false);
+  assert.equal(fs.removeDirectorySync('/cached'), 'unsupported');
+  assert.equal(fs.removeDirectorySync('/uncached'), 'unsupported');
+  assert.equal(fs.statSync('/cached').type, 'dir');
+});
+
+test('readonly manifest directories cannot be removed or fetched', () => {
+  const lazy = new LazyFS({ version: 1, generated: '2026-12-03', baseUrl: '/unused', files: { '/lib/file': { size: 1 } }, bundles: {} });
+  assert.equal(lazy.syncMetadataComplete, true);
+  assert.equal(lazy.removeDirectorySync('/lib'), 'read-only');
+  assert.equal(lazy.removeDirectorySync('/lib/file'), 'not-directory');
+  assert.equal(lazy.removeDirectorySync('/absent'), 'not-found');
+  assert.equal(lazy.statSync('/lib').type, 'dir');
+});
+
+for (const source of ['backend', 'cached', 'buffered']) {
+  test(`native rmdir preserves a directory containing ${source} children`, t => {
+    const f = fixture(t);
+    const dir = f.ops.mknod(f.root, 'parent', DIR, 0);
+    f.root.contents.parent = dir;
+    if (source === 'backend') f.files.writeFileSync('/usr/parent/deep/file', bytes);
+    if (source === 'cached') dir.contents.child = f.FS.createNode(dir, 'child', DIR);
+    if (source === 'buffered') f.fileData.set('/usr/parent/child', bytes);
+    assert.throws(() => f.ops.rmdir(f.root, 'parent'), errno(55));
+    assert.equal(f.root.contents.parent, dir);
+    assert.equal(f.vfs.statSync('/usr/parent').type, 'dir');
+  });
+}
+
+for (const [result, code] of [['not-found', 44], ['not-directory', 54], ['not-empty', 55], ['read-only', 69], ['busy', 10], ['unsupported', 52]]) {
+  test(`native rmdir maps ${result} and preserves the cached child`, t => {
+    const f = fixture(t);
+    const dir = f.ops.mknod(f.root, 'empty', DIR, 0);
+    f.root.contents.empty = dir;
+    f.vfs.removeDirectorySync = () => result;
+    assert.throws(() => f.ops.rmdir(f.root, 'empty'), errno(code));
+    assert.equal(f.root.contents.empty, dir);
+    assert.equal(f.vfs.statSync('/usr/empty').type, 'dir');
+  });
+}
+
+test('native rmdir retains backend exceptions and missing capabilities without cache loss', t => {
+  const f = fixture(t);
+  const dir = f.ops.mknod(f.root, 'empty', DIR, 0);
+  f.root.contents.empty = dir;
+  const failure = new Error('storage failure');
+  f.vfs.removeDirectorySync = () => { throw failure; };
+  assert.throws(() => f.ops.rmdir(f.root, 'empty'), error => error === failure);
+  f.vfs.removeDirectorySync = undefined;
+  assert.throws(() => f.ops.rmdir(f.root, 'empty'), errno(52));
+  assert.equal(f.root.contents.empty, dir);
+});
+
+test('native rmdir resolves aliases and removes only the confirmed cached child', t => {
+  const f = fixture(t);
+  f.files.mkdirSync('/usr/include/empty');
+  const aliasRoot = f.FS.createNode(null, 'include', DIR);
+  aliasRoot.__vfsPath = '/sdk/include';
+  aliasRoot.contents = {};
+  const child = f.ops.lookup(aliasRoot, 'empty');
+  aliasRoot.contents.empty = child;
+  f.ops.rmdir(aliasRoot, 'empty');
+  assert.equal(f.vfs.statSync('/usr/include/empty'), null);
+  assert.equal(Object.hasOwn(aliasRoot.contents, 'empty'), false);
+});
+
+test('the default persistent write layer makes incomplete native removals fail closed', t => {
+  const f = fixture(t);
+  const lazy = new LazyFS({ version: 1, generated: '2026-12-03', baseUrl: '/unused', files: {}, bundles: {} });
+  const persistent = new IDBFS('partial-write-layer');
+  const tmp = new IDBFS('volatile-mount', { volatile: true });
+  tmp.mkdirSync('/empty');
+  const overlay = new OverlayFS(lazy, persistent);
+  overlay.mount('/tmp', tmp);
+  const manager = createVFSManager(overlay, lazy);
+  f.vfs.removeDirectorySync = path => manager.removeDirectorySync(path);
+  const root = f.mounts.find(({ mount }) => mount.mountpoint === '/tmp').root;
+  const child = f.FS.createNode(root, 'empty', DIR);
+  root.contents.empty = child;
+  assert.throws(() => f.ops.rmdir(root, 'empty'), errno(52));
+  assert.equal(root.contents.empty, child);
+  assert.equal(tmp.statSync('/empty').type, 'dir');
 });
 
 test('rename and unlink preserve write-through and protected process-file recovery', t => {

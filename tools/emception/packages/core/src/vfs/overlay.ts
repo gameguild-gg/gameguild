@@ -2,7 +2,7 @@
  * Overlay filesystem: routes reads/writes to mounted backends with write-through.
  */
 
-import { FSStats, IFileSystem } from './interface.js';
+import { DirectoryRemovalResult, FSStats, IFileSystem } from './interface.js';
 
 export class OverlayFS implements IFileSystem {
   private mounts = new Map<string, IFileSystem>();
@@ -197,6 +197,33 @@ export class OverlayFS implements IFileSystem {
       return fs.deleteFileSync(relativePath);
     }
     return false;
+  }
+
+  removeDirectorySync(path: string): DirectoryRemovalResult {
+    const normalized = this.normalizePath(path);
+    if (normalized === '/') return 'busy';
+    for (const mount of this.mounts.keys()) {
+      if (mount === normalized || mount.startsWith(normalized + '/')) return 'busy';
+    }
+
+    const { fs, relativePath } = this.getFs(normalized);
+    const writes = this.writeLayer;
+    // A persistent cache miss cannot establish either absence or emptiness.
+    if (!fs.syncMetadataComplete || !writes.syncMetadataComplete ||
+        !fs.statSync || !fs.readdirSync || !writes.statSync || !writes.readdirSync) {
+      return 'unsupported';
+    }
+    const base = fs.statSync(relativePath);
+    const written = writes.statSync(normalized);
+    const visible = written ?? base;
+    if (visible && visible.type !== 'dir') return 'not-directory';
+    if (fs.readdirSync(relativePath).length || writes.readdirSync(normalized).length) return 'not-empty';
+    if (!visible) return 'not-found';
+    if (base && written && !(fs === writes && relativePath === normalized)) return 'unsupported';
+
+    const owner = written ? writes : fs;
+    const ownedPath = written ? normalized : relativePath;
+    return owner.removeDirectorySync?.(ownedPath) ?? 'unsupported';
   }
 
   private normalizePath(path: string): string {
