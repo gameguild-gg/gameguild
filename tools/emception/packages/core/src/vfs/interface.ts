@@ -23,6 +23,8 @@ export interface IFileSystem {
   readdir(path: string): Promise<string[]>;
   deleteFile(path: string): Promise<boolean>;
   mkdir(path: string): Promise<boolean>;
+  /** Nonrecursive removal; success means committed storage, not queued I/O. */
+  removeDirectory?(path: string): Promise<DirectoryRemovalResult>;
 
   /** Optional cache-only capabilities; their absence must not start async I/O. */
   readFileSync?(path: string): Uint8Array | null;
