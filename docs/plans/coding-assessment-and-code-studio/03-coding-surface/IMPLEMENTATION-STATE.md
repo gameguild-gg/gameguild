@@ -119,10 +119,17 @@ retain historical evidence and do not authorize restarting earlier work.
   consumer regressions and nine actual native IDE cases pass. The same 105-file
   lint inventory is now clean. General rule severities/options remain identical;
   framework-only rules no longer apply to this independent SDK.
-- Next action: EMC02-D generic filesystem reconciliation, starting with
-  `CS-EMCEPTION-VFS-DIRECTORY-REMOVAL`. This is a mandatory
-  repair before EMC03: its independent test still exits 1. Specify safe directory
-  capabilities and persistent/nonempty/readonly/error behavior first. No lint
+- EMC02-D4-A is qualified under
+  [DIRECTORY-REMOVAL-CONTRACT.md](../emception-independence/DIRECTORY-REMOVAL-CONTRACT.md).
+  The unchanged volatile directory-removal oracle passes. Explicit metadata
+  completeness and typed removal outcomes prevent partial-cache deletion and
+  cache loss on refusal. Real cold IndexedDB preserves unseen child bytes;
+  nine native IDE cases and all affected consumer regressions pass.
+- Next action: EMC02-D4-B for `CS-EMCEPTION-VFS-DIRECTORY-REMOVAL`:
+  specify persistent transactional removal and its actual async/native bridge.
+  Persistent and mixed overlays remain unsupported, including `/tmp` with the
+  default partial persistent write layer. D4-A is not a full functional closure.
+  This work is mandatory before EMC03, not postponed to polishing. No lint
   suppression or weaker general rule is allowed. Preserve
   the deliberately conditional terminal boot boundary and its visible advisory
   in the standalone IDE composition; do not force a rewrite for a heuristic.
@@ -133,6 +140,45 @@ retain historical evidence and do not authorize restarting earlier work.
   retained truncated archives; C1's candidate does not replace the default.
   Earlier ABI/filesystem accommodations remain owned reconciliation tasks.
   Complete D and CODE-EMC-03 before original A3/UX05; no part-05 gate is inserted.
+
+### EMC02-D4-A authoritative volatile removal and persistent safety - 2026-12-03
+
+- Existing work committed separately: `820e56fc2b` React/IDE lifecycle,
+  `49873220d8` portable lint, `0648128dc6` C3 qualification. No push performed.
+- Contract/decision: DIRECTORY-REMOVAL-CONTRACT.md and CS-ADR-077. Public
+  contract RED has six diagnostics; additive interfaces pass before runtime
+  repair. The first behavioral run was sandbox-blocked, not a valid RED.
+  An isolated copy of HEAD compiled afterward confirms 31 failing controls
+  and 24 preserved passes; repository source/builds were not replaced by it.
+- Minimum repair: optional complete-metadata declaration and typed synchronous
+  directory operation; preserve file-only deletion. Overlay checks roots,
+  mounts, both layers, visible type/children and overlap before dispatch.
+  IDBFS only removes authoritatively in volatile mode; LazyFS remains readonly.
+  Native VFSFS preserves cached children until confirmed removal and propagates
+  errno/exceptions instead of swallowing failures. No async I/O is scheduled.
+- Current tests: 55 focused controls, unchanged `EMC-FS-RMDIR`, six public
+  builds/typechecks, public type tests, 260 script/318 core/243 browser/seven
+  custom-element/47 IDE tests pass. Browser retains one existing opt-in skip.
+  Strict lint covers 105 production plus five test files with zero diagnostics.
+  Coding-surface typecheck and 448 tests pass; retained UI passes 27 tests.
+- Real browser: `directory-removal/browser-AEOeP3/report.json` shows a cold
+  persistent child absent from cache but present in IDB with byte 42, retained
+  after refusal. Also proves volatile deletion and default mixed-layer refusal.
+  This is persistence-safety evidence, not successful persistent deletion.
+- Actual native IDE: `input/browser-ZhW51o/report.json` passes all nine unchanged
+  cases in 190 seconds, no page errors, both contexts close with zero workers.
+  Native artifacts/manifests/extracted executor retain their frozen hashes.
+  Existing standalone directive/dynamic-import and jsdom canvas advisories
+  stay visible; no release, full host, memory or official grading claim.
+- Evidence: `apps/web/test-results/emception-strict-sdk/d4-*`, including
+  `d4-original-directory-failure.json`, the baseline RED, final regressions,
+  real browser/native reports and `d4-closing-audit.json`. The original oracle
+  retains its output filename `c2-directory-removal.json` for its new pass.
+- Remaining: D4-B must reconcile real persistent transactions, failures/races
+  and async/native integration. The default mixed overlay currently returns
+  unsupported even for `/tmp` rmdir; programs using that operation may receive
+  ENOSYS. Do not claim basic IDE compatibility resolves this limitation.
+  Other filesystem/ABI/artifact work, EMC03 and original A3/03/04 gates remain.
 
 ### EMC02-D3-C3 React/IDE lifecycle and portable lint - 2026-12-03
 

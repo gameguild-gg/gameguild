@@ -2293,6 +2293,34 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   production-memory qualification. Native IDE and focused React report IDs
   are recorded in the shared implementation state.
 
+## `CS-ADR-077`. Authoritative directory removal and incomplete metadata
+
+- Date: 2026-12-03.
+- Status: accepted; D4-A safety qualification is separate from D4-B persistence.
+- Context: native VFSFS removed cached directory nodes then silently attempted
+  file-only deletion. The directory survived in IDBFS. Persistent metadata is
+  only a partial write/read-after-stat cache, so an empty cached listing cannot
+  establish an empty stored directory.
+- Decision: add an optional generic metadata-completeness declaration and typed,
+  nonrecursive synchronous directory-removal capability. Core owns routing and
+  overlay safety; browser owns volatile/readonly behavior and native errno.
+  Preserve directory cache entries until the authoritative removal succeeds.
+- Root/mount/ancestor removal, nonempty and overlapping layers are rejected.
+  Incomplete metadata or a missing capability means unsupported; no async I/O
+  starts as a side effect. File deletion, existing async-only backends and
+  public IDE ownership/layout remain unchanged.
+- Consequence: persistent IDBFS and the default mixed overlay remain explicitly
+  unsupported for synchronous rmdir, including volatile mounts under a partial
+  write layer. This is not a completed user-facing removal feature. D4-B must
+  specify transactional async deletion and its native bridge before EMC03.
+- Rejected alternatives: deleting directories through file deletion; inferring
+  emptiness from cached keys; fire-and-forget persistence; widening readonly
+  access; removing only one of two overlapping entries; pretending a refused
+  operation succeeded to preserve prior appearance.
+- Evidence and gates: DIRECTORY-REMOVAL-CONTRACT.md, unchanged EMC-FS-RMDIR,
+  public types, routing/native errno negatives and real cold IndexedDB proof.
+  Qualification commands and remaining limits belong to shared state/gates.
+
 ## Modelo para novas decisoes
 
 ```text
