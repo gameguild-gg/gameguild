@@ -21,6 +21,7 @@ import { reopenConsentBanner } from '@/lib/consent/store';
 import { cn } from '@game-guild/ui/lib/utils';
 import { ChevronDown, Menu } from 'lucide-react';
 import { Github } from '@/components/ui/brand-icons';
+import { getInitials, type WorkspaceUser } from '@/components/console/workspace-user-menu';
 import { useState } from 'react';
 
 export type PublicNavItem = {
@@ -34,14 +35,6 @@ export type PublicNavGroup = {
 };
 
 export type PublicNavEntry = PublicNavItem | PublicNavGroup;
-
-export type PublicWebsiteUser = {
-  readonly name: string;
-  readonly email: string | null;
-  readonly image: string | null;
-  readonly initials: string;
-  readonly canManage?: boolean;
-};
 
 function isActivePath(pathname: string, href: string, variant: 'public' | 'app' = 'public') {
   if (href === '/') return pathname === '/';
@@ -150,7 +143,7 @@ export function PublicMobileNav({
   description = 'Move from learning to testing, projects, and community.',
 }: {
   readonly items: readonly PublicNavEntry[];
-  readonly user?: PublicWebsiteUser | null;
+  readonly user?: WorkspaceUser | null;
   readonly triggerLabel?: string;
   readonly title?: string;
   readonly description?: string;
@@ -192,7 +185,7 @@ export function PublicMobileNav({
                   </h2>
                   <div className="grid gap-1">
                     {item.items.map((child) => {
-                      const active = isActivePath(pathname, child.href, 'app');
+                      const active = isActivePath(pathname, child.href);
 
                       return (
                         <a
@@ -256,7 +249,7 @@ export function PublicMobileNav({
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={user.image} alt="" className="size-full object-cover" />
                 ) : (
-                  user.initials
+                  getInitials(user.name, user.email)
                 )}
               </span>
               <span className="min-w-0">
@@ -282,7 +275,6 @@ export function PublicMobileNav({
               </Link>
             </>
           )}
-          {user?.canManage ? <Link href="/dashboard" onClick={() => setOpen(false)} className="inline-flex items-center justify-center rounded-full border border-border px-4 py-2 text-sm font-semibold text-foreground transition hover:bg-accent">Dashboard</Link> : null}
           {/* GDPR withdrawal access: reopens the granular cookie choices. */}
           <button
             type="button"

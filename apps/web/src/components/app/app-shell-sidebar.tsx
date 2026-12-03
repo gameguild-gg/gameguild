@@ -21,6 +21,7 @@ import {
   SidebarRail,
   SidebarSeparator,
   SidebarTrigger,
+  useSidebar,
 } from '@game-guild/ui/components/sidebar';
 import { TenantSwitcher, type Tenant } from '@/components/console/tenant-switcher';
 import { flattenWorkspaceNavigationItems } from '@/components/console/workspace-sidebar';
@@ -265,7 +266,13 @@ interface AppShellSidebarProps {
  */
 export function AppShellSidebar({ navigation, notifications }: AppShellSidebarProps) {
   const [isBugReportOpen, setIsBugReportOpen] = React.useState(false);
+  const { setOpenMobile } = useSidebar();
   const notificationCounts = countNotificationsByUrl(notifications, navigation);
+  // On a phone the sidebar is a sheet. Following one of its links has to close
+  // it, or the sheet stays over the page it just opened (#1239).
+  const closeOnNavigation = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (event.target instanceof Element && event.target.closest('a[href]')) setOpenMobile(false);
+  };
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="h-16 p-2">
@@ -274,7 +281,7 @@ export function AppShellSidebar({ navigation, notifications }: AppShellSidebarPr
           <SidebarTrigger className="shrink-0 group-data-[collapsible=icon]:hidden [&_svg]:size-5" />
         </div>
       </SidebarHeader>
-      <SidebarContent className="gap-0">
+      <SidebarContent className="gap-0" onClick={closeOnNavigation}>
         <NavGroups groups={navigation} notificationCounts={notificationCounts} />
       </SidebarContent>
       <SidebarFooter className="gap-6 px-2 pb-3 pt-0">

@@ -1,4 +1,5 @@
 import type { WorkspaceNavGroup, WorkspaceNavSubItem } from '@/components/app/app-shell-sidebar';
+import { websiteNavigationGroup } from '@/components/app/website-navigation';
 import {
   BarChart3,
   BookOpen,
@@ -248,6 +249,8 @@ export const workspaceNavigationData: WorkspaceNavGroup[] = [
       },
     ],
   },
+  // The same public-website group the community shell lists (#1239).
+  websiteNavigationGroup,
 ];
 
 function hasAnyCapability(

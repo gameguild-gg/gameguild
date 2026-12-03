@@ -185,43 +185,44 @@ describe('public community website UX', () => {
     expect((await screen.findAllByRole('menuitem')).map((item) => item.textContent)).toEqual(['Courses']);
   });
 
-  it('groups the authenticated social header around learning, building, and release', async () => {
-    authMock.mockResolvedValueOnce({
-      user: {
-        id: 'member-1',
-        name: 'Maya Torres',
-        email: 'maya@gameguild.gg',
-        image: null,
-      },
-      expires: '2026-12-31T00:00:00.000Z',
-    });
+  it('lists every public page in the mobile navigation sheet', async () => {
+    authMock.mockResolvedValueOnce(null);
 
-    render(await PublicWebsiteHeader({ embedded: true }));
+    render(await PublicWebsiteHeader());
 
-    const nav = screen.getByRole('navigation', { name: /main navigation/i });
-    expect(within(nav).getAllByRole('link').map((link) => link.textContent)).toEqual(['Community']);
-    expect(within(nav).getAllByRole('button').map((button) => button.textContent)).toEqual([
-      'Learn',
-      'Build',
-      'Test & Launch',
-    ]);
-
-    fireEvent.click(within(nav).getByRole('button', { name: 'Build' }));
-    expect((await screen.findAllByRole('menuitem')).map((item) => item.textContent)).toEqual([
-      'Workspace',
-      'Projects',
-      'Blogs',
-    ]);
-
-    fireEvent.click(within(nav).getByRole('button', { name: 'Build' }));
-    fireEvent.click(within(nav).getByRole('button', { name: 'Test & Launch' }));
-    expect((await screen.findAllByRole('menuitem')).map((item) => item.textContent)).toEqual([
-      'Testing Lab',
-      'Launch Pad',
+    fireEvent.click(screen.getByRole('button', { name: 'Open public navigation' }));
+    const nav = await screen.findByRole('navigation', { name: 'Mobile navigation' });
+    expect(within(nav).getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
+      ['Community', '/community'],
+      ['Blogs', '/blogs'],
+      ['Courses', '/courses'],
+      ['Projects', '/projects'],
+      ['Testing Lab', '/testing-lab'],
+      ['Launch Pad', '/launch-pad'],
+      ['Jobs', '/jobs'],
+      ['About', '/about'],
     ]);
   });
 
-  it('keeps Workspace, Notifications, and a non-duplicated user profile in social header actions', async () => {
+  it('keeps one brand destination for visitors and for members; the root route decides (#1233)', async () => {
+    const sessions = [
+      null,
+      {
+        user: { id: 'member-1', name: 'Maya Torres', email: 'maya@gameguild.gg', image: null },
+        expires: '2026-12-31T00:00:00.000Z',
+      },
+    ];
+
+    for (const session of sessions) {
+      authMock.mockResolvedValueOnce(session);
+      const { container, unmount } = render(await PublicWebsiteHeader());
+
+      expect(within(container).getByRole('link', { name: 'GameGuild home' })).toHaveAttribute('href', '/');
+      unmount();
+    }
+  });
+
+  it('gives signed-in members the same account menu as the signed-in shells (#1239)', async () => {
     authMock.mockResolvedValueOnce({
       user: {
         id: 'member-1',
@@ -231,24 +232,22 @@ describe('public community website UX', () => {
       },
       expires: '2026-12-31T00:00:00.000Z',
     });
-    render(await PublicWebsiteHeader({ embedded: true }));
 
-    expect(screen.getByRole('link', { name: 'Open Workspace' })).toHaveAttribute('href', '/workspace');
-    expect(screen.getByRole('link', { name: 'Notification settings' })).toHaveAttribute(
-      'href',
-      '/workspace/settings/notifications',
-    );
-    expect(screen.queryByRole('link', { name: 'Explore community' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Create post' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Open community navigation' })).not.toBeInTheDocument();
+    render(await PublicWebsiteHeader());
+
+    // The public header no longer probes capabilities to offer a second way
+    // into the workspace: `/dashboard` is a legacy redirect to it.
+    expect(requestMock).not.toHaveBeenCalled();
     const profile = screen.getByRole('button', { name: 'Open Maya Torres account menu' });
     expect(profile).toHaveTextContent('Maya Torres');
     expect(profile).toHaveTextContent('maya@gameguild.gg');
-    expect(profile.querySelector('svg.lucide-chevrons-up-down')).toBeInTheDocument();
     fireEvent.click(profile);
-    await screen.findByRole('menu');
-    expect(screen.getAllByText('Maya Torres')).toHaveLength(1);
-    expect(screen.getAllByText('maya@gameguild.gg')).toHaveLength(1);
+    const menu = await screen.findByRole('menu');
+    expect(within(menu).getAllByRole('menuitem').map((item) => [item.textContent, item.getAttribute('href')])).toEqual([
+      ['My Workspace', '/workspace'],
+      ['Account settings', '/workspace/settings/account'],
+      ['Sign out', null],
+    ]);
   });
 
   it('shows the authenticated member profile instead of sign-in calls to action', async () => {
