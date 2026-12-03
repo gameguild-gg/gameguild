@@ -730,10 +730,45 @@ pnpm --filter @game-guild/coding-surface test --maxWorkers=1
 pnpm --filter @game-guild/emception-ui test
 ```
 
-Same full-source lint selection must preserve the remaining UI debt: 105
+The historical C2 full-source lint selection preserves remaining UI debt: 105
 files, two errors/five warnings in four React/IDE owners, exit 1. No rules,
 inline directives or warning baseline changes are allowed. Passing this
 bounded type/compatibility slice cannot qualify full SDK/filesystem behavior.
+
+### D3-C3 React/IDE Lifetimes and Portable Lint
+
+Follow the C3 specification in `STRICT-SDK-CONTRACT.md` and CS-ADR-076. Keep
+the four pre-repair lifecycle failures and earlier fixture setup failures
+separate. Public signatures remain unchanged. Candidate lint tooling must
+retain the recorded enabled general rule severities/options for TS/TSX/MJS,
+reject the negative specimens, and allow independent native image previews.
+No weaker general rule, inline directive, source exclusion or Next runtime
+dependency is permitted. The same 105 production files must exit 0 with no
+warnings. Next host configurations remain separately owned and unchanged.
+
+```bash
+pnpm --filter emception-workspace install --frozen-lockfile --offline --ignore-scripts
+node --test tools/emception/scripts/tests/portable-lint.test.mjs
+pnpm --dir tools/emception build:packages
+pnpm --dir tools/emception typecheck:packages
+pnpm --dir tools/emception test:packages
+taskset -c 0-3 pnpm --filter @gameguild/emception-ide test:lifecycle:browser
+taskset -c 0-3 pnpm --filter @gameguild/emception-ide test:input:browser
+pnpm exec eslint --no-inline-config --max-warnings=0 tools/emception/packages/core/src tools/emception/packages/browser/src tools/emception/packages/xterm/src tools/emception/packages/react/src tools/emception/packages/webcomponent/src tools/emception/packages/ide/src
+pnpm exec eslint --no-inline-config --max-warnings=0 tools/emception/eslint.config.mjs tools/emception/scripts/tests/portable-lint.test.mjs tools/emception/packages/ide/runtime-tests/react-lifecycle-entry.mjs tools/emception/packages/ide/runtime-tests/react-lifecycle.test.mjs
+pnpm --filter @game-guild/coding-surface typecheck
+pnpm --filter @game-guild/coding-surface test --maxWorkers=1
+pnpm --filter @game-guild/emception-ui test
+git diff --check
+```
+
+The focused browser harness requires all 13 stable cases and no page errors.
+Only acquisition scheduling and terminal timer/subscription observation are
+controlled; React and DOM are actual browser implementations. The separate
+unchanged native IDE proof requires all nine cases and zero owned workers
+after closure. Preserve screenshots and existing mobile limitations. This
+does not replace the failing directory-removal oracle below, original host
+A3, EMC03 or official grading gates.
 
 ### Required Directory-Removal Reproducer
 

@@ -1,7 +1,7 @@
 # Public entry points and integration quality
 
-Status: EMC02-D3-A, D3-B1, D3-B2 and D3-C1/C2 qualified on 2026-12-02.
-D3-C3 remains pending; CODE-EMC-02 is not passed.
+Status: EMC02-D3-A/B and C1/C2 qualified on 2026-12-02; C3 qualified on
+2026-12-03. CODE-EMC-02 is not passed.
 
 ## Invariants and dependency direction
 
@@ -11,7 +11,9 @@ D3-C3 remains pending; CODE-EMC-02 is not passed.
   Workspace data must not load IDE components or a compiler runtime.
 - Existing IDE, custom-element, bundled and browser entry points retain their
   exports and behavior. No private source alias, copied preset, compiler stub,
-  global warning filter, lint suppression or dependency addition is permitted.
+  global warning filter, lint suppression or runtime dependency addition is
+  permitted. C3 may declare already-locked general lint plugins directly under
+  the portable contract, replacing the inherited Next development preset.
 - Browser-generated module URLs require native browser module loading. An
   unresolved bundler diagnostic is investigated separately from preset imports;
   removing an unrelated import does not certify that loader.
@@ -79,6 +81,14 @@ fresh SDK/IDE proofs and complete package/consumer regressions. The same
 still exit 1. The separately reproduced directory-removal defect remains
 mandatory filesystem reconciliation before EMC03; typing does not fix it.
 
+D3-C3 now qualifies the React/IDE owners: four reproduced lifecycle failures
+are repaired and all 13 focused browser controls pass. Nine unchanged actual
+native IDE scenarios and full package/consumer regressions pass. The portable
+lint contract retains every enabled non-Next rule and option with eight policy
+controls. The same 105-file selection now has zero errors and zero warnings;
+initial/C1/C2 inventories remain historical evidence. This does not repair or
+waive the separate directory-removal, native ABI or artifact findings.
+
 ## Atomic sequence
 
 | Slice | Specification | Contract / schema | Test before implementation | Minimum implementation | Terminal gate |
@@ -86,7 +96,7 @@ mandatory filesystem reconciliation before EMC03; typing does not fix it.
 | D3-A | inventory actual public dependency and lint graph | this document, existing package exports and effective ESLint rules | actual unsuppressed source inventory and public build graph | documentation only | reproducible inventory with counts/paths; no passing lint claim |
 | D3-B1 | workspace data must stay independent of IDE/runtime | existing core preset values and workspace type | real Vite module graph rejects an IDE/browser edge; preset content and clone isolation controls | coding consumer selects existing core public subpaths | bundle test, coding strict typecheck/tests, changed-file strict lint |
 | D3-B2 | preserve native generated-module execution across supported bundlers | public browser loader behavior and URL ownership | actual Vite/Turbopack generated-module execution, failure and cleanup controls | smallest generic browser-loader repair if necessary | browser strict typecheck/tests and both actual bundlers; no ignored diagnostics |
-| D3-C | reconcile strict SDK lint without behavior changes | owner-specific types and UI lifetime contracts | negative/behavior controls before each owning repair | affected core/browser/React/IDE owner only | all 105 source files lint with no suppressions, all six typechecks and package regressions |
+| D3-C | reconcile strict SDK lint and correct lifecycle defects while preserving supported behavior | owner-specific types, UI lifetime and portable lint contracts | negative/behavior controls before each owning repair | affected core/browser/React/IDE and independent lint owners only | all 105 source files lint with no suppressions, all six typechecks and package regressions |
 
 ## B1 oracle and commands
 
