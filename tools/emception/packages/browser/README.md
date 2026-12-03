@@ -317,6 +317,25 @@ compositions; the caller still owns the enclosing Worker and filesystem.
 This releases SDK-owned resources; it does not promise eviction of evaluated
 modules from the browser's module cache or a measured reduction in process RAM.
 
+## Emscripten filesystem bridge
+
+Advanced runtime callers may use `mountVFSFS(FS, moduleConfig, vfs, options)`
+after module instantiation and before `callMain()`. Its structural FS contract
+types the node/stream operations, byte buffers, offsets, metadata and mappings
+the bridge actually uses. Root creation accepts a null parent; newly created
+native nodes may have empty operation tables until mounted. Optional `cwd()`
+and an initially absent filesystem registry retain their existing fallbacks.
+
+The process runner consumes the same filesystem type without changing the
+generated Emscripten module or its ABI. Mapping protection/flags remain ignored;
+these types do not introduce protection or memory-limit enforcement.
+
+Known limitation: `rmdir` removes the process-local cached child, but the
+shared backend has no directory-removal operation and retains its metadata.
+The independent `EMC-FS-RMDIR` reproducer remains failing until the generic
+filesystem capability and its backend/consumer semantics are implemented.
+Do not infer complete directory mutation support from the type qualification.
+
 ## Stable surface
 
 Use `createEmception()` and the returned `BrowserEmceptionAPI` for application
