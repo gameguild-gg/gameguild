@@ -61,6 +61,8 @@ export interface WorkspaceNavGroupItem {
   requiredCapabilities?: readonly string[];
   activeOnPath?: string;
   activeOnTab?: string;
+  /** Counts as the current page only on that exact path: for pages served by another shell. */
+  activeOnExactPath?: boolean;
 }
 
 export interface WorkspaceNavGroup {
@@ -121,14 +123,16 @@ function NavGroups({ groups, notificationCounts }: { groups: WorkspaceNavGroup[]
 
                 // Simple link item (no children)
                 if (!hasItems && !hasSubGroups && item.url) {
-                  const isActive = item.activeOnPath
-                    ? pathname?.startsWith(item.activeOnPath) ?? false
-                    : item.activeOnTab !== undefined
-                      ? pathname === item.url &&
-                        (item.activeOnTab === ''
-                          ? !searchParams.has('tab')
-                          : searchParams.get('tab') === item.activeOnTab)
-                      : pathname === item.url || pathname?.endsWith(item.url);
+                  const isActive = item.activeOnExactPath
+                    ? pathname === item.url
+                    : item.activeOnPath
+                      ? pathname?.startsWith(item.activeOnPath) ?? false
+                      : item.activeOnTab !== undefined
+                        ? pathname === item.url &&
+                          (item.activeOnTab === ''
+                            ? !searchParams.has('tab')
+                            : searchParams.get('tab') === item.activeOnTab)
+                        : pathname === item.url || pathname?.endsWith(item.url);
                   return (
                     <SidebarMenuItem key={item.title} className={collapsedItemClass}>
                       <SidebarMenuButton isActive={isActive} tooltip={item.title} className={navButtonClass} render={<Link href={item.url} />}>

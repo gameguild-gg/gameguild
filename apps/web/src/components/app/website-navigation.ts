@@ -1,6 +1,6 @@
 import type { WorkspaceNavGroup } from '@/components/app/app-shell-sidebar';
 import type { PublicNavEntry } from '@/components/app/public-website-nav';
-import { BriefcaseBusiness, GraduationCap, Info, Layers, Newspaper, UsersRound } from 'lucide-react';
+import { BriefcaseBusiness, GraduationCap, Info, Newspaper, UsersRound } from 'lucide-react';
 
 /**
  * Destinations of the public website header, in display order (#1239). The
@@ -40,18 +40,19 @@ export const WEBSITE_NAV_GROUP_LABEL = 'Website';
 
 /**
  * The public-website pages linked from the sidebar of every signed-in shell,
- * so a member can always step out to the public site. Community pages the feed
- * sidebar already lists (Projects, Testing Lab, Launch Pad) are omitted there
- * and reached through the feed.
+ * so a member can always step out to the public site: exactly the public
+ * header pages that are not community sections, which the feed sidebar lists
+ * on its own, in the header's order. They are served by the public shell, so
+ * they only count as the current page on their exact path; the default suffix
+ * match would light `Courses` up on `/workspace/learning/courses`.
  */
 export const websiteNavigationGroup: WorkspaceNavGroup = {
   label: WEBSITE_NAV_GROUP_LABEL,
   items: [
-    { title: 'Community', url: '/community', icon: UsersRound },
-    { title: 'Courses', url: '/courses', icon: GraduationCap },
-    { title: 'Programs', url: '/programs', icon: Layers },
-    { title: 'Blogs', url: '/blogs', icon: Newspaper },
-    { title: 'Jobs', url: '/jobs', icon: BriefcaseBusiness },
-    { title: 'About', url: '/about', icon: Info },
+    { title: 'Community', url: '/community', icon: UsersRound, activeOnExactPath: true },
+    { title: 'Blogs', url: '/blogs', icon: Newspaper, activeOnExactPath: true },
+    { title: 'Courses', url: '/courses', icon: GraduationCap, activeOnExactPath: true },
+    { title: 'Jobs', url: '/jobs', icon: BriefcaseBusiness, activeOnExactPath: true },
+    { title: 'About', url: '/about', icon: Info, activeOnExactPath: true },
   ],
 };
