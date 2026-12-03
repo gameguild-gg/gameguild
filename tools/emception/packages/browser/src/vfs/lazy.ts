@@ -11,6 +11,7 @@ export type FileEntry = ManifestEntry;
 
 export class LazyFS implements IFileSystem {
   readonly syncMetadataComplete = true;
+  readonly metadataImmutable = true;
   private manifest: FSManifest;
 
   /**
@@ -45,7 +46,11 @@ export class LazyFS implements IFileSystem {
   // Cache name is versioned so we can invalidate previously persisted bundle
   // extractions when file integrity logic changes.
   constructor(manifest: FSManifest, dbName = 'lazyfs-cache-v3') {
-    this.manifest = manifest;
+    // Retain namespace ownership even when the caller later edits its manifest.
+    this.manifest = {
+      ...manifest,
+      files: Object.fromEntries(Object.entries(manifest.files).map(([path, entry]) => [path, { ...entry }])),
+    };
     this.dbName = dbName;
     this.buildDirIndex();
   }

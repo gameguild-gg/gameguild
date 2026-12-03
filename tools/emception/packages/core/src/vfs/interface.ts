@@ -36,6 +36,8 @@ export interface IFileSystem {
   mkdirSync?(path: string): void;
   /** True only when sync stat/readdir describe the entire namespace, not a partial cache. */
   readonly syncMetadataComplete?: boolean;
+  /** Namespace/type metadata is immutable for this instance's lifetime; completeness is separate. */
+  readonly metadataImmutable?: boolean;
   /** Nonrecursive, authoritative removal. Unsupported stores must not mutate or queue I/O. */
   removeDirectorySync?(path: string): DirectoryRemovalResult;
   /** Clear a backend when supported; callers must await asynchronous stores. */
