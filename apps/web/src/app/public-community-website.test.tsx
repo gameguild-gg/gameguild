@@ -269,6 +269,18 @@ describe('public community website UX', () => {
     expect(screen.getByText('AL')).toBeInTheDocument();
   });
 
+  it('falls back to the sign-in actions for a session it cannot identify', async () => {
+    authMock.mockResolvedValueOnce({
+      user: { name: 'Ghost Member', email: 'ghost@gameguild.gg', image: null },
+      expires: '2026-12-31T00:00:00.000Z',
+    });
+
+    render(await PublicWebsiteHeader());
+
+    expect(screen.queryByRole('button', { name: /account menu/i })).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^sign in$/i })).toHaveAttribute('href', '/sign-in');
+  });
+
   it('turns the home page into a community gateway', async () => {
     authMock.mockResolvedValueOnce(null);
 

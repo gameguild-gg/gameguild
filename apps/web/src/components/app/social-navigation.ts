@@ -61,14 +61,15 @@ export const socialNavigationData: WorkspaceNavGroup[] = [
   websiteNavigationGroup,
 ];
 
-/** Desktop header navigation rendered in the social shell's `AppShellHeader`. */
+/**
+ * Desktop header navigation rendered in the social shell's `AppShellHeader`.
+ * Only public header pages: `/programs` was dropped here because it is a
+ * legacy redirect to `/courses`, the entry right above it.
+ */
 export const socialDesktopNav = [
   { label: 'Community', href: '/community' },
   {
     label: 'Learn',
-    items: [
-      { label: 'Courses', href: '/courses' },
-      { label: 'Programs', href: '/programs' },
-    ],
+    items: [{ label: 'Courses', href: '/courses' }],
   },
 ] as const satisfies readonly PublicNavEntry[];

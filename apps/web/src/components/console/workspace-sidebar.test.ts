@@ -59,9 +59,8 @@ describe("dashboard management navigation", () => {
     ]);
     expect(navigation[1]?.items.map((item) => item.url)).toEqual([
       "/community",
-      "/courses",
-      "/programs",
       "/blogs",
+      "/courses",
       "/jobs",
       "/about",
     ]);

@@ -78,7 +78,10 @@ async function getHeaderUser(): Promise<WorkspaceUser | null> {
   try {
     const session = await getSession();
     const user = session?.user;
-    if (!user?.email && !user?.name) return null;
+    // An incomplete session is treated like no session: the header falls back
+    // to the sign-in actions rather than showing a member it cannot identify.
+    if (!user?.id) return null;
+    if (!user.email && !user.name) return null;
 
     return {
       id: user.id,
