@@ -51,6 +51,7 @@ export class HeadlessIOProvider implements IOProvider {
   }
 
   setStdinEcho(_enabled: boolean): void {
+    void _enabled;
     // no-op: no terminal to echo to
   }
 
