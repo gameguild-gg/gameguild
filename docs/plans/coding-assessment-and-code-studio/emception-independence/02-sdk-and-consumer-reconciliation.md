@@ -37,10 +37,15 @@ regressions, per [MODULE-LOADING-CONTRACT.md](./MODULE-LOADING-CONTRACT.md).
 EMC02-D3-C1 now qualifies core listener/filesystem types and cast-free overlay
 capability dispatch under [STRICT-SDK-CONTRACT.md](./STRICT-SDK-CONTRACT.md),
 with public type negatives, 303 core tests, full SDK/consumer regressions,
-14 fresh public-SDK cases and nine fresh independent IDE cases. Resume D3-C2's
-browser filesystem operations, then C3's UI lifetime owners. The same 105-file
-inventory still fails at eight errors/eight warnings in five files; no lint
-configuration changed. Preserve the conditional standalone IDE boot advisory,
+14 fresh public-SDK cases and nine fresh independent IDE cases. The same
+105-file inventory after C1 fails at eight errors/eight warnings in five files.
+D3-C2 now also qualifies typed native node/stream operations and the runner's
+type-only composition, with signed/unsigned buffer controls, 25 VFS cases,
+full regressions and fresh actual SDK/IDE proofs. Resume D3-C3: the current
+105-file inventory still exits 1 at two errors/five warnings in four React/IDE
+owners. No lint configuration changed. The separate directory-removal defect
+remains mandatory generic filesystem work before EMC03, not a waived gate.
+Preserve the conditional standalone IDE boot advisory,
 Node facade compatibility and the still-required actual host/EMC03 gates.
 Historical failures, real transient memory demand and EMC03 stay explicit.
 Remaining D work and CODE-EMC-03 stay required; do not
@@ -128,6 +133,15 @@ Revisit shared native ABI/startup templates, console-framed function observation
 textual WASI filesystem limitations, editor export granularity, dynamic imports
 and existing lint debt. A generic SDK solution must have a concrete use case,
 public contract and own tests; it must not import our exercise schemas.
+
+Directory removal is also mandatory in this filesystem reconciliation, after
+the D3 owner sequence and before EMC03. C2's independent `EMC-FS-RMDIR` currently
+fails: cached removal does not remove the real IDBFS directory. Follow
+`CS-EMCEPTION-VFS-DIRECTORY-REMOVAL` in the shared register. Specify generic
+directory capabilities and safe persistent/nonempty/error/readonly semantics
+before implementation; retain the failing oracle, add actual native/browser
+proof and affected-consumer regressions. Do not widen file deletion or hide
+this finding in a future polishing phase.
 
 Retaining the existing public-channel composition is valid when correct and
 appropriately owned. Explain that decision with evidence instead of retaining

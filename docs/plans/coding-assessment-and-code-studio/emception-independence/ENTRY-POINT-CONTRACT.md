@@ -1,7 +1,7 @@
 # Public entry points and integration quality
 
-Status: EMC02-D3-A, D3-B1, D3-B2 and D3-C1 qualified on 2026-12-02.
-D3-C2/C3 remain pending; CODE-EMC-02 is not passed.
+Status: EMC02-D3-A, D3-B1, D3-B2 and D3-C1/C2 qualified on 2026-12-02.
+D3-C3 remains pending; CODE-EMC-02 is not passed.
 
 ## Invariants and dependency direction
 
@@ -71,6 +71,13 @@ tests, complete SDK regressions and fresh independent IDE compatibility. The
 same 105-file selection now reports eight errors/eight warnings in the five
 browser/React/IDE files. See [STRICT-SDK-CONTRACT.md](./STRICT-SDK-CONTRACT.md);
 whole-SDK lint still fails and no rule configuration changes.
+
+D3-C2 now qualifies the browser filesystem owner and type-only runner
+composition, with actual signed/unsigned native buffers, 25 VFS controls,
+fresh SDK/IDE proofs and complete package/consumer regressions. The same
+105-file selection has two errors/five warnings in four React/IDE owners,
+still exit 1. The separately reproduced directory-removal defect remains
+mandatory filesystem reconciliation before EMC03; typing does not fix it.
 
 ## Atomic sequence
 

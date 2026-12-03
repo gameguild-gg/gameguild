@@ -695,6 +695,61 @@ logs and fresh real-runtime report paths belong in the shared state. C2/C3,
 the rest of EMC02-D and EMC03 remain mandatory; no full-host, native-memory or
 full-solution build claim follows from core qualification.
 
+### D3-C2 Emscripten Filesystem Owner
+
+Follow [STRICT-SDK-CONTRACT.md](./STRICT-SDK-CONTRACT.md). The initial public
+type fixture exits 2 with 20 diagnostics against the untyped FS parameter and
+operation tables. The interface-only repair passes before implementation
+cleanup; normalized emitted JavaScript is identical to the previous owner.
+Four additional signed-buffer type negatives protect actual `HEAP8` consumers;
+the owner accepts both `Int8Array` and `Uint8Array` without changing byte logic.
+The final owner differs only by three explicit discards of already ignored
+parameters. Preserve both generated equivalence reports under
+`apps/web/test-results/emception-strict-sdk/c2-*`.
+
+The behavior suite uses the real overlay, LazyFS and volatile IDBFS with the
+SDK's `/tmp` and `/home` mount topology; only the native FS node/mount boundary
+and cold fetch acquisition are modeled. All 24 initial controls pass before
+cleanup; all 25 final controls pass, including signed-view reads/writes/msync.
+Initial fixture failures (invalid timestamp, shared input
+buffer and a mutation under the read-only default instead of `/tmp`) remain
+in `c2-behavior-before.log`; they are not classified as product RED evidence.
+
+```bash
+pnpm --filter @gameguild/emception-browser exec tsc --ignoreConfig --strict --noEmit --skipLibCheck --target es2022 --module esnext --moduleResolution bundler tests/vfsfs.test-d.ts
+node --test --test-concurrency=1 tools/emception/packages/browser/tests/vfsfs.test.mjs
+pnpm exec eslint --no-inline-config --max-warnings=0 tools/emception/packages/browser/src/vfs/emscripten-vfsfs.ts tools/emception/packages/browser/src/tool-runner.ts tools/emception/packages/browser/tests/vfsfs.test-d.ts tools/emception/packages/browser/tests/vfsfs.test.mjs tools/emception/packages/browser/runtime-tests/vfsfs-directory-removal.test.mjs
+pnpm --dir tools/emception typecheck:packages
+pnpm --dir tools/emception build:packages
+pnpm --dir tools/emception test:packages
+pnpm --dir tools/emception test:types:packages
+taskset -c 0-3 node --test --test-isolation=none --test-concurrency=1 tools/emception/packages/ide/runtime-tests/input.test.mjs
+EMCEPTION_MODULE_BUNDLER=vite taskset -c 0-3 node --test --test-isolation=none --test-concurrency=1 apps/web/scripts/emception-module-loading.test.mjs
+pnpm --filter @game-guild/coding-surface typecheck
+pnpm --filter @game-guild/coding-surface test --maxWorkers=1
+pnpm --filter @game-guild/emception-ui test
+```
+
+Same full-source lint selection must preserve the remaining UI debt: 105
+files, two errors/five warnings in four React/IDE owners, exit 1. No rules,
+inline directives or warning baseline changes are allowed. Passing this
+bounded type/compatibility slice cannot qualify full SDK/filesystem behavior.
+
+### Required Directory-Removal Reproducer
+
+This separate mandatory EMC02-D filesystem oracle currently **fails**. It is
+not skipped, converted into an expected failure or counted as a C2 pass:
+
+```bash
+node --test --test-concurrency=1 tools/emception/packages/browser/runtime-tests/vfsfs-directory-removal.test.mjs
+```
+
+Current exit 1 and `c2-directory-removal.json` demonstrate that a real mounted
+IDBFS directory survives `rmdir` while the local cached child is removed. The
+owning repair must add safe generic directory semantics and actual native/
+browser regression before EMC03. Do not hide the failure with a changed
+expectation, readonly bypass, default-suite waiver or polishing deferral.
+
 ## G-EMC-CONSUMERS
 
 EMC01-B also supplies the typed actual-consumer inventory. Run it against the

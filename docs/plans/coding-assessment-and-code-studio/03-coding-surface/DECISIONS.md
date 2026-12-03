@@ -2243,6 +2243,28 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   [STRICT-SDK-CONTRACT.md](../emception-independence/STRICT-SDK-CONTRACT.md)
   owns the specification and exact next steps.
 
+## `CS-ADR-075`. Type the native filesystem owner without changing execution
+
+- Date: 2026-12-02. Status: EMC02-D3-C2 bounded qualification.
+- Decision: keep the structural FS/node/stream contracts in their existing
+  browser VFS owner. The runner consumes that type only. Accept both actual
+  signed `HEAP8` and unsigned byte views, native root/mount construction and
+  optional cwd/registry without a new SDK entry or dependency.
+- Evidence: retained compiler glue, 20 initial type diagnostics and four
+  additional signed-buffer negatives precede the contracts. Twenty-six final
+  type assertions and 25 VFS controls pass. Normalized JS is unchanged except
+  for explicitly discarding three previously ignored parameters. Six public
+  builds/typechecks, SDK/public type regressions, nine fresh real IDE/14 SDK
+  cases and 448 coding/27 retained-UI tests pass. Frozen artifacts unchanged.
+- Rejected shortcuts: loose callable dictionaries, new assertions, suppressing
+  rules, rejecting signed native buffers or claiming mapping/RAM enforcement.
+- Separate defect: `EMC-FS-RMDIR` retains its failing backend-removal assertion.
+  Register `CS-EMCEPTION-VFS-DIRECTORY-REMOVAL` as mandatory generic filesystem
+  reconciliation before EMC03; no skip, false-green expectation, readonly
+  bypass or phase-05 deferral. C2 does not repair directory mutation semantics.
+- Next: D3-C3's two errors/five warnings in four UI owners, then remaining
+  filesystem/ABI/artifact work and EMC03. No whole-host/official acceptance.
+
 ## Modelo para novas decisoes
 
 ```text
