@@ -1,6 +1,7 @@
 # Directory removal reconciliation
 
-Status: EMC02-D4-A and D4-B1 qualified on 2026-12-03. D4-B2/B3 remain mandatory before EMC03.
+Status: EMC02-D4-A, D4-B1 and D4-B2-A qualified on 2026-12-03.
+D4-B2-B/B3 remain mandatory before EMC03.
 
 ## Invariants and boundaries
 
@@ -97,6 +98,71 @@ proof or reopens D4-A's qualified synchronous safety work:
 - Transaction abort, request/storage error and database closure reject; they
   never become `not-found`, an empty listing or `removed`. Existing file deletion
   remains file-only; no new libraries, product dependencies or test-only SDK hooks.
+
+### B2 safe routing contract
+
+B2 has two separately qualified slices. **B2-A** routes operations with at most
+one mutable namespace. **B2-B** must reconcile independently mutable namespaces
+before the default mounted composition can claim asynchronous removal support.
+The latter is not closed by a successful B2-A test or by the B3 native hook.
+
+- Add optional `IFileSystem.metadataImmutable?: boolean`. True promises that
+  the instance's namespace/type metadata cannot change for its lifetime. It
+  does not imply completeness; both flags and sync stat/readdir are required.
+  An ordinary readonly-looking cache or an absent flag is insufficient.
+- LazyFS owns immutable manifest metadata. Snapshot its manifest and file
+  entries on construction so later caller changes cannot invalidate that
+  promise. Do not fetch file contents or change native assets.
+- Async OverlayFS removal protects roots, mounts and mount ancestors first.
+  Complete synchronous layers use the existing synchronous decision, without
+  yielding between inspection and removal. An identical backend/path delegates
+  once. Otherwise, only an immutable, complete, absent counterpart permits
+  delegation to the sole owning backend's authoritative async operation.
+- Never infer absence from ordinary async stat/readdir, a partial cache or a
+  nonempty readonly layer. Never remove one layer to reveal another. Unknown
+  ownership, two mutable namespaces and unsupported capabilities fail closed.
+  Backend refusal/error propagates without retrying another layer.
+- Pending async removals reserve their overlay paths against overlapping
+  removal or mount replacement. Independent paths/mounts remain available.
+  Reservations release on success, refusal and rejection. No global lock,
+  cross-database atomicity or distributed cache coherence is implied.
+- The default persistent write layer plus volatile `/tmp` or persistent
+  `/home` must still return `unsupported`, retaining data, until B2-B supplies
+  its own atomicity contract and proof. Do not weaken either original oracle.
+
+B2-A sequence: public-type RED, contract-only type acceptance, unchanged new
+behavior tests RED, minimal routing implementation, strict public/package
+types and lint, full core/browser suites, real cold IndexedDB overlay tests,
+unchanged B1/D4-A proofs and independent native IDE compatibility. Real tests
+must cover cold children, commit abort/retry, both ownership directions,
+mount-relative paths, mutable mixtures and manifest caller mutation. B3 and
+native artifacts are outside this slice.
+
+### B2-A qualification
+
+- Three public-type RED diagnostics precede interface-only acceptance. The
+  ten-case real Chromium/IndexedDB RED is `overlay-directory-removal/browser-hRxAL4`.
+  The first direct core RED run had no useful sandbox diagnostic; a temporary
+  committed-overlay build then confirms all 21 new controls fail on the missing
+  method. Final same controls pass. One initial GREEN assertion used an already
+  resolved mock promise on retry; correcting that fixture did not change the
+  expected operation or weaken a production assertion.
+- `overlay-directory-removal/browser-EVjRPE` passes all ten required cases.
+  Cold empty removal survives reopen; unseen children retain byte 42; real
+  abort after deletion rolls back storage and retains cache; retry succeeds.
+  Caller manifest edits do not change LazyFS namespace/type metadata.
+- Complete regressions pass: 339 core tests, 243 browser tests plus its existing
+  one opt-in skip, six public typechecks, public types and strict seven-file
+  lint. Unchanged B1 proof `persistent-directory-removal/browser-l3vEZV` passes
+  all 17 controls; D4-A `directory-removal/browser-HJqZO9` and EMC-FS-RMDIR pass.
+- Independent native IDE `input/browser-6oQRT4` passes nine controls with no
+  page errors and zero workers after both context closures. Its bundled worker
+  includes the new routing and LazyFS metadata ownership. Native manifests and
+  the frozen executor remain unchanged. Existing bundler advisories remain.
+- `emception-strict-sdk/d4b2-closing-audit.json` records source/report hashes.
+  Default `/tmp` and `/home` still deliberately refuse two-mutable-layer removal;
+  B2-B remains mandatory and is the next action. No actual native rmdir, full
+  host/API build, official grading or EMC02 acceptance is inferred.
 
 ### B1 blind gate
 

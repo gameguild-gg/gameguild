@@ -130,11 +130,18 @@ retain historical evidence and do not authorize restarting earlier work.
   propagates failures and guards overlapping local mutations. Seventeen real
   persistence cases, unchanged D4-A oracles, complete core/browser suites,
   six public typechecks and nine native IDE controls pass. CS-ADR-078 applies.
-- Next action: EMC02-D4-B2 for `CS-EMCEPTION-VFS-DIRECTORY-REMOVAL`:
-  specify authoritative cross-layer inspection and safe asynchronous routing,
-  then B3's actual syscall/ABI integration with a canonical local candidate.
-  IDBFS supports async backend removal; mixed overlays still do not, including
-  `/tmp` with the default partial persistent write layer. B1 is not full closure.
+- EMC02-D4-B2-A is qualified: asynchronous overlay routing supports one mutable
+  owner against an immutable, complete, absent counterpart, or an identical
+  backend/path. LazyFS owns its namespace metadata. Twenty-one core controls,
+  ten actual IndexedDB overlay cases, all retained B1/D4-A oracles and nine
+  independent native IDE controls pass. CS-ADR-079 applies.
+- Next action: EMC02-D4-B2-B for `CS-EMCEPTION-VFS-DIRECTORY-REMOVAL`:
+  specify and qualify coordination of independently mutable namespaces, then
+  B3's actual syscall/ABI integration with a canonical local candidate. Ordinary
+  cache-backed stat/readdir and sequential deletion are not an atomic protocol.
+  Default `/tmp` and `/home` still explicitly refuse removal under the partial
+  persistent write layer; their bytes/metadata are retained by required tests.
+  Single-owner support does not close B2 or the whole removal finding.
   This work is mandatory before EMC03, not postponed to polishing. No lint
   suppression or weaker general rule is allowed. Preserve
   the deliberately conditional terminal boot boundary and its visible advisory
@@ -147,11 +154,48 @@ retain historical evidence and do not authorize restarting earlier work.
   Earlier ABI/filesystem accommodations remain owned reconciliation tasks.
   Complete D and CODE-EMC-03 before original A3/UX05; no part-05 gate is inserted.
 
+### EMC02-D4-B2-A single mutable overlay owner - 2026-12-03
+
+- Prior work committed in `5578adb133` (persistent backend and tests) and
+  `3d0914b69e` (B1 contracts/evidence). All 19 recorded source/report/artifact
+  hashes matched before committing. No push performed. New B2-A work remains
+  uncommitted at this checkpoint.
+- Contract-first: three public-type RED diagnostics, then interface-only
+  acceptance; actual browser RED `overlay-directory-removal/browser-hRxAL4`
+  fails ten cases on the missing method. The first direct core invocation was
+  sandbox-inconclusive; the isolated committed-source baseline confirms 21 RED.
+  A retry mock initially reused its resolved first result; the fixture was
+  corrected without relaxing the expected operation. Final same 21 controls pass.
+- Source: optional generic metadata immutability, LazyFS namespace/type snapshot,
+  single-owner async overlay routing and pending-removal/mount reservations.
+  Existing sync routing remains non-yielding. No ordinary cache query authorizes
+  a destructive operation, no backend error is swallowed, and no removal falls
+  back to a second layer after failure. Two mutable namespaces remain refused.
+- Real overlay proof `overlay-directory-removal/browser-EVjRPE` passes ten cases:
+  both owner directions, mount-relative paths, cold child retention, abort/retry,
+  caller manifest mutation, same backend, roots/mounts and explicit unsafe-pair
+  refusals. B1 `persistent-directory-removal/browser-l3vEZV` passes all 17 cases;
+  unchanged D4-A `directory-removal/browser-HJqZO9` and EMC-FS-RMDIR also pass.
+- Regressions: 339 core tests and 243 browser tests pass, with one existing
+  browser-unit opt-in skip. Six public typechecks, public types and strict
+  seven-file lint pass. Real independent IDE `input/browser-6oQRT4` passes nine
+  controls, no page errors, both contexts closed with zero workers; its bundled
+  worker contains the new source. Existing standalone bundler advisories remain.
+- Audit/evidence: `apps/web/test-results/emception-strict-sdk/d4b2-*`, including
+  `d4b2-closing-audit.json`. Native manifests/executor hashes and original oracle
+  assertions remain unchanged. No IDE UI, product policy, API/schema, dependency,
+  dev launcher or native artifact change. No full host/API build, renewed memory
+  qualification, native persistent rmdir or official grading acceptance claimed.
+- Next B2-B must establish safe coordination for the actual default mixed
+  composition, not declare a cache empty or ignore the write layer. Keep that
+  gate before B3 and EMC03; do not defer it to the archived polishing plan.
+
 ### EMC02-D4-B1 persistent backend transactions - 2026-12-03
 
 - Previous work committed separately: `09aef7f424` authoritative synchronous
   removal/tests and `93baeb732a` D4-A evidence/contract. The prior audit's 24
-  hashes were verified. No push performed. This new B1 work is not yet committed.
+  hashes were verified. No push performed. B1 was subsequently committed in
+  `5578adb133` and `3d0914b69e` before B2-A.
 - Contract-first: DIRECTORY-REMOVAL-CONTRACT.md and CS-ADR-078. Public RED has
   four diagnostics; the optional contract passes before runtime implementation.
   Actual Chromium/IndexedDB RED `persistent-directory-removal/browser-Sv3VKX`

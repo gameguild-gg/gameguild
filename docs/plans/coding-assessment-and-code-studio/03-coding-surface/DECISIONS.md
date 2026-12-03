@@ -2350,6 +2350,37 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   removal remains explicitly unsupported until those gates pass. B1 is not
   acceptance of all filesystem behavior, official grading or EMC03.
 
+## `CS-ADR-079`. Single-mutable-owner asynchronous overlay removal
+
+- Date: 2026-12-03.
+- Status: accepted; D4-B2-A qualified, multi-mutable coordination still pending.
+- Context: IDBFS can now atomically remove its own empty directory. Overlay
+  composition can contain independently mutable databases or a volatile mount
+  under a persistent write layer. One backend's transaction cannot establish
+  the other's absence, and sequential inspection/deletion is not atomic.
+- Decision: add optional generic `metadataImmutable`, separate from metadata
+  completeness. LazyFS owns a namespace/type snapshot of caller manifest data.
+  Async overlay removal delegates to one mutable owner only when the other
+  namespace is provably, permanently absent at the target and its descendants.
+  Identical backend/path aliases delegate once; complete synchronous layers
+  retain the already qualified non-yielding path. Reserve pending paths against
+  overlapping removal and mount replacement, and propagate backend errors.
+- Boundaries: core routing and browser manifest ownership only. No product
+  terms, grading policy, dependency, database migration, native artifact or IDE
+  layout changes. Existing capabilities remain optional. Do not read file data
+  or use ordinary cache-backed helpers to authorize destructive operations.
+- Rejected alternatives: treating an async empty listing as stable absence;
+  declaring mutable stores immutable; deleting a shadow to reveal lower data;
+  claiming multi-database atomicity after two independent operations.
+- Remaining: B2-B must specify and prove the coordination of independently
+  mutable namespaces. Default `/tmp` and `/home` remain explicitly unsupported
+  for removal. B3 must separately qualify the actual native syscall bridge.
+  This is not a completed directory-removal feature or EMC02 closure.
+- Evidence: three public-type RED diagnostics, ten actual browser RED/GREEN
+  cases, 21 committed-overlay RED/current GREEN controls, complete core/browser
+  regressions, six public typechecks, strict lint, retained B1/D4-A proofs and
+  nine actual independent IDE controls. Exact report IDs are in shared state.
+
 ## Modelo para novas decisoes
 
 ```text
