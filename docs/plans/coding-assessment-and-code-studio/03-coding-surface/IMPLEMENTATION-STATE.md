@@ -135,8 +135,13 @@ retain historical evidence and do not authorize restarting earlier work.
   backend/path. LazyFS owns its namespace metadata. Twenty-one core controls,
   ten actual IndexedDB overlay cases, all retained B1/D4-A oracles and nine
   independent native IDE controls pass. CS-ADR-079 applies.
-- Next action: EMC02-D4-B2-B for `CS-EMCEPTION-VFS-DIRECTORY-REMOVAL`:
-  specify and qualify coordination of independently mutable namespaces, then
+- Next action: resolve the EMC02-D4-B2-B storage-ownership scope decision for
+  `CS-EMCEPTION-VFS-DIRECTORY-REMOVAL`, then specify and qualify coordination of
+  independently mutable namespaces. Eight real diagnostic controls now reject
+  stale snapshots, cross-database rollback and removal-only cooperative locks;
+  see [the investigation](../emception-independence/DIRECTORY-COORDINATION-INVESTIGATION.md).
+  Proposed broader persistence ownership/preservation design awaits the user's
+  scope answer. No production storage/mutation change is made. Follow with
   B3's actual syscall/ABI integration with a canonical local candidate. Ordinary
   cache-backed stat/readdir and sequential deletion are not an atomic protocol.
   Default `/tmp` and `/home` still explicitly refuse removal under the partial
@@ -154,12 +159,35 @@ retain historical evidence and do not authorize restarting earlier work.
   Earlier ABI/filesystem accommodations remain owned reconciliation tasks.
   Complete D and CODE-EMC-03 before original A3/UX05; no part-05 gate is inserted.
 
+### EMC02-D4-B2-B coordination diagnosis - 2026-12-03
+
+- Committed B2-A in `43cb05200e` (SDK/tests) and `e8acb38cc9`
+  (contracts/evidence), after all 35 recorded hashes matched. No push.
+- New diagnostic only: eight actual browser observations pass in
+  `directory-coordination/browser-CWiJ8R`; the same initial two observations in
+  `browser-N1BjPH` were strengthened to prove continuously nonempty directories.
+  Source-independent runner, isolated data, real IndexedDB/Worker/Web Locks;
+  report explicitly sets `coordinationQualified: false`.
+- Retained unchanged runtime gates: 31 results pass, no skips. Reports:
+  `overlay-directory-removal/browser-fneKk8`,
+  `persistent-directory-removal/browser-aXZL8W`,
+  `directory-removal/browser-GfYISh`, and original `EMC-FS-RMDIR`.
+- Strict lint and diff checks pass. No SDK production/interface/storage/layout,
+  native asset, dependency, product or API changes. No fresh whole-IDE/native
+  compile or consumer suite is inferred from this diagnostic-only slice.
+- Closing hash/scope/report audit:
+  `apps/web/test-results/emception-strict-sdk/d4b2b-closing-audit.json` passes.
+- Stop-and-ask: safe completion needs a broader storage/ownership contract or
+  an explicit minimum-scope revision. Neither is implicitly authorized by
+  passing diagnostic tests. No fake support or phase-05 deferral. New diagnostic
+  and docs remain uncommitted; B2-B/B3 and all later gates remain pending.
+
 ### EMC02-D4-B2-A single mutable overlay owner - 2026-12-03
 
 - Prior work committed in `5578adb133` (persistent backend and tests) and
   `3d0914b69e` (B1 contracts/evidence). All 19 recorded source/report/artifact
-  hashes matched before committing. No push performed. New B2-A work remains
-  uncommitted at this checkpoint.
+  hashes matched before committing. No push performed. B2-A was subsequently
+  committed in `43cb05200e` and `e8acb38cc9` after its 35 hashes were verified.
 - Contract-first: three public-type RED diagnostics, then interface-only
   acceptance; actual browser RED `overlay-directory-removal/browser-hRxAL4`
   fails ten cases on the missing method. The first direct core invocation was

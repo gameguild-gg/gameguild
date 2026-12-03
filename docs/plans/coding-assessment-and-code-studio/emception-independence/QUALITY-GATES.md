@@ -873,6 +873,26 @@ in B2-A, not disappear from the report. B2-B owns their eventual supported
 atomic protocol and new positive/negative controls. B3's native integration
 cannot substitute for that protocol. B2-A is not whole-B2/EMC02 acceptance.
 
+### D4-B2-B Coordination Diagnostic
+
+Follow [the investigation](./DIRECTORY-COORDINATION-INVESTIGATION.md) and the
+B2-B investigation contract before selecting a production API. This gate
+proves rejection of unsafe candidates, not completion of multi-layer removal.
+
+```bash
+node --test --test-concurrency=1 tools/emception/packages/browser/runtime-tests/directory-coordination.test.mjs
+pnpm exec eslint --config tools/emception/eslint.config.mjs --no-inline-config --max-warnings=0 tools/emception/packages/browser/runtime-tests/directory-coordination-entry.mjs tools/emception/packages/browser/runtime-tests/directory-coordination.test.mjs
+git diff --check
+```
+
+Require all eight real observations, including continuously nonempty volatile
+and persistent mount cases, cross-store positive rollback, real independent
+writer under a Web Lock and unchanged current-overlay refusal. Record
+`coordinationQualified: false`; rerun the 31-result retained B2-A/B1/D4-A batch
+unchanged. All data is isolated in disposable browser contexts; no user stack
+or stored workspaces are touched. No product dependency or mocked persistence.
+Resolve the documented scope decision before production contract/RED/repair.
+
 ## G-EMC-CONSUMERS
 
 EMC01-B also supplies the typed actual-consumer inventory. Run it against the

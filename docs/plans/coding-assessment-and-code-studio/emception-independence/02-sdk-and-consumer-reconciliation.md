@@ -54,6 +54,9 @@ overlay routing with 21 core and ten real persistence cases, plus retained
 oracles and nine fresh native IDE controls. B2-B's coordination of independently
 mutable namespaces and B3's native bridge remain mandatory before EMC03;
 this is not full removal acceptance.
+B2-B now has an eight-case real-browser coordination diagnosis, not a repair:
+[storage-ownership decision](./DIRECTORY-COORDINATION-INVESTIGATION.md).
+Resolve that scope decision before changing persistence or mount visibility.
 Preserve the conditional standalone IDE boot advisory,
 Node facade compatibility and the still-required actual host/EMC03 gates.
 Historical failures, real transient memory demand and EMC03 stay explicit.
