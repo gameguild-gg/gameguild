@@ -26,7 +26,7 @@
  *   fetch is in flight. By the time the real syscall runs, the data is
  *   available synchronously.
  *
- *  Usage: call `mountVFSFS(FS, vfs, mountPoints)` after WASM instantiation
+ *  Usage: call `mountVFSFS(FS, moduleConfig, vfs, options)` after WASM instantiation
  *  but before callMain().
  */
 
@@ -113,11 +113,9 @@ interface EmNode {
     name: string;
     parent: EmNode;
     mode: number;
-    mount: EmMount;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    node_ops: Record<string, (...args: any[]) => any>;
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    stream_ops: Record<string, (...args: any[]) => any>;
+    mount?: EmMount | null;
+    node_ops: Partial<EmNodeOperations>;
+    stream_ops: Partial<EmStreamOperations>;
     contents?: Record<string, EmNode>;
     usedBytes?: number;
     // Custom extension: path for our VFS-backed nodes
@@ -127,7 +125,7 @@ interface EmNode {
 /** Minimal shape of an Emscripten FS mount */
 interface EmMount {
     mountpoint: string;
-    root: EmNode;
+    root?: EmNode;
     opts: Record<string, unknown>;
 }
 
@@ -138,40 +136,79 @@ interface EmStream {
     flags: number;
 }
 
+interface EmNodeAttributes {
+    mode?: number;
+    size?: number;
+    timestamp?: number;
+    atime?: number;
+    mtime?: number;
+    ctime?: number;
+}
+
+interface EmNodeStat {
+    dev: number;
+    ino: number;
+    mode: number;
+    nlink: number;
+    uid: number;
+    gid: number;
+    rdev: number;
+    size: number;
+    atime: Date;
+    mtime: Date;
+    ctime: Date;
+    blksize: number;
+    blocks: number;
+}
+
+interface EmNodeOperations {
+    lookup(parent: EmNode, name: string): EmNode;
+    getattr(node: EmNode): EmNodeStat;
+    readdir(node: EmNode): string[];
+    mknod(parent: EmNode, name: string, mode: number, dev?: number): EmNode;
+    unlink(parent: EmNode, name: string): void;
+    rmdir(parent: EmNode, name: string): void;
+    rename(oldNode: EmNode, newDir: EmNode, newName: string): void;
+    setattr(node: EmNode, attr: EmNodeAttributes): void;
+}
+
+interface EmStreamOperations {
+    open(stream: EmStream): void;
+    read(stream: EmStream, buffer: Uint8Array | Int8Array, offset: number, length: number, position: number): number;
+    write(stream: EmStream, buffer: Uint8Array | Int8Array, offset: number, length: number, position: number): number;
+    close(stream: EmStream): void;
+    mmap(stream: EmStream, length: number, position: number, prot: number, flags: number): { ptr: number; allocated: boolean };
+    msync(stream: EmStream, buffer: Uint8Array | Int8Array, offset: number, length: number, mmapFlags: number): number;
+    llseek(stream: EmStream, offset: number, whence: number): number;
+}
+
+interface EmFileSystemType {
+    mount(mount: EmMount): EmNode;
+    createNode: EmscriptenFS['createNode'];
+    node_ops: EmNodeOperations;
+    stream_ops: EmStreamOperations;
+}
+
 export interface VFSFSRuntime {
     HEAP8?: Int8Array;
     HEAPU8?: Uint8Array;
     _malloc?: (size: number) => number;
 }
 
-/* eslint-disable @typescript-eslint/no-explicit-any */
 /** Emscripten FS object — only methods we use */
-interface EmscriptenFS {
-    createNode(parent: EmNode, name: string, mode: number, dev?: number): EmNode;
-    registerDevice(dev: number, ops: Record<string, (...args: unknown[]) => unknown>): void;
+export interface EmscriptenFS {
+    createNode(parent: EmNode | null, name: string, mode: number, dev?: number): EmNode;
     isDir(mode: number): boolean;
     isFile(mode: number): boolean;
     // Internal constants
     ErrnoError: new (errno: number) => Error;
-    // FS.lookupPath, FS.analyzePath, etc.
-    lookupPath(path: string, opts?: Record<string, unknown>): { path: string; node: EmNode };
-    analyzePath(path: string, dontResolveLastLink?: boolean): { exists: boolean; path: string; object: EmNode | null };
     mkdirTree(path: string): void;
-    mkdir(path: string): void;
-    writeFile(path: string, data: string | Uint8Array): void;
-    readFile(path: string, opts?: { encoding?: string }): Uint8Array;
-    stat(path: string): { size: number; mode: number };
-    chdir(path: string): void;
-    unlink(path: string): void;
+    cwd?(): string;
     // Used to register custom FS types
-    filesystems: Record<string, unknown>;
+    filesystems?: Record<string, unknown>;
     // Internal mount tracking
-    mount(type: unknown, opts: Record<string, unknown>, mountpoint: string): EmMount;
-    // Internal next inode counter
-    nextInode?: number;
-    [key: string]: any;
+    mount(type: EmFileSystemType, opts: Record<string, unknown>, mountpoint: string): EmNode;
 }
-/* eslint-enable @typescript-eslint/no-explicit-any */
 
 /* ------------------------------------------------------------------ */
 /*  VFSFS implementation                                               */
@@ -188,7 +225,7 @@ function createVFSFS(
     protectedPaths: Set<string>,
     stats: { opens: number; writes: number; bytes: number; mmaps: number },
     runtime: VFSFSRuntime | undefined,
-): Record<string, unknown> {
+): EmFileSystemType {
     // Permission modes
     const DIR_MODE = 0o40755;  // S_IFDIR | 0755
     const FILE_MODE = 0o100755; // S_IFREG | 0755 — needs execute for access(X_OK)
@@ -289,7 +326,7 @@ function createVFSFS(
         /**
          * getattr: return stat metadata for a node.
          */
-        getattr(node: EmNode): Record<string, unknown> {
+        getattr(node: EmNode): EmNodeStat {
             const nodePath = getNodePath(node);
             const resolved = resolveAlias(nodePath, pathAliases);
             const stat = vfs.statSync(resolved);
@@ -427,12 +464,12 @@ function createVFSFS(
         /**
          * setattr: update node attributes (mode, size, timestamps).
          */
-        setattr(node: EmNode, attr: Record<string, unknown>): void {
+        setattr(node: EmNode, attr: EmNodeAttributes): void {
             if (attr.mode !== undefined) {
-                node.mode = attr.mode as number;
+                node.mode = attr.mode;
             }
             if (attr.size !== undefined) {
-                const size = attr.size as number;
+                const size = attr.size;
                 const nodePath = getNodePath(node);
                 const existing = fileData.get(nodePath);
                 if (existing) {
@@ -491,7 +528,7 @@ function createVFSFS(
          */
         read(
             stream: EmStream,
-            buffer: Uint8Array,
+            buffer: Uint8Array | Int8Array,
             offset: number,
             length: number,
             position: number,
@@ -512,7 +549,7 @@ function createVFSFS(
          */
         write(
             stream: EmStream,
-            buffer: Uint8Array,
+            buffer: Uint8Array | Int8Array,
             offset: number,
             length: number,
             position: number,
@@ -578,6 +615,8 @@ function createVFSFS(
             _prot: number,
             _flags: number,
         ): { ptr: number; allocated: boolean } {
+            void _prot;
+            void _flags;
             const node = stream.node;
             if (!FS.isFile(node.mode)) {
                 throw new (FS.ErrnoError)(43); // ENODEV
@@ -614,11 +653,12 @@ function createVFSFS(
          */
         msync(
             stream: EmStream,
-            buffer: Uint8Array,
+            buffer: Uint8Array | Int8Array,
             offset: number,
             length: number,
             _mmapFlags: number,
         ): number {
+            void _mmapFlags;
             stream_ops.write(stream, buffer, 0, length, offset);
             return 0;
         },
@@ -649,7 +689,7 @@ function createVFSFS(
 
     return {
         mount(mount: EmMount): EmNode {
-            const root = FS.createNode(null as unknown as EmNode, '/', DIR_MODE, 0);
+            const root = FS.createNode(null, '/', DIR_MODE, 0);
             root.__vfsPath = mount.mountpoint;
             root.node_ops = node_ops;
             root.stream_ops = stream_ops;
@@ -683,8 +723,7 @@ export interface MountVFSFSOptions {
  * @returns Object with fileData map and protectedPaths set
  */
 export function mountVFSFS(
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    FS: any,
+    FS: EmscriptenFS,
     moduleConfig: Record<string, unknown>,
     vfs: VFSManager,
     options: MountVFSFSOptions,

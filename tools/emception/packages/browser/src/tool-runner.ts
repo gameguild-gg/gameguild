@@ -17,7 +17,7 @@
 import { RuntimeFeatureUnavailableError } from 'emception';
 import { SUBPROCESS_SHIM } from './emscripten/subprocess-shim.js';
 import { loadModuleFactory } from './loader/wasm-module.js';
-import { mountVFSFS, type VFSFSRuntime } from './vfs/emscripten-vfsfs.js';
+import { mountVFSFS, type EmscriptenFS, type VFSFSRuntime } from './vfs/emscripten-vfsfs.js';
 import type { VFSManager } from './vfs/index.js';
 import { runNodeTool, type NodeToolVfs } from './node-tool.js';
 
@@ -356,7 +356,7 @@ type ModuleFactory = (config: Record<string, unknown>) => Promise<EmscriptenInst
 
 /** Minimal shape of an Emscripten-generated module instance */
 interface EmscriptenInstance {
-  FS: {
+  FS: EmscriptenFS & {
     writeFile(path: string, data: string | Uint8Array): void;
     readFile(path: string, opts?: { encoding?: string }): Uint8Array;
     readdir(path: string): string[];
