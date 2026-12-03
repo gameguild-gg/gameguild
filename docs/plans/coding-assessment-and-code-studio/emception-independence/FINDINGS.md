@@ -64,7 +64,7 @@ incorrect release or overlapping/leaked active execution block the affected
 
 | ID / state | Owner and observable finding | Required disposition / subplan |
 | --- | --- | --- |
-| `CS-EMCEPTION-VFS-DIRECTORY-REMOVAL` / partial, D4-A volatile repair and persistent safety | Typed directory removal now preserves cache until backend confirmation. The unchanged `EMC-FS-RMDIR` passes with real volatile backends. Initial failure is preserved as `emception-strict-sdk/d4-original-directory-failure.json`. Real IndexedDB `directory-removal/browser-AEOeP3` proves uncached children survive refusal; nine native IDE cases pass in `input/browser-ZhW51o` | DIRECTORY-REMOVAL-CONTRACT.md / CS-ADR-077. D4-B remains mandatory before EMC03: persistent transactional removal and actual native bridge. Partial persistent write layers make mixed overlays unsupported even for `/tmp`. Neither the volatile adapter proof nor IDE compatibility qualifies real WASM persistent rmdir. No false success, file-delete widening, frozen artifact edit or polishing deferral |
+| `CS-EMCEPTION-VFS-DIRECTORY-REMOVAL` / partial, D4-A and D4-B1 qualified | Typed directory removal preserves cache until backend confirmation. Original `EMC-FS-RMDIR` passes, its initial failure remains `emception-strict-sdk/d4-original-directory-failure.json`. B1 adds actual transactional IDBFS removal: 17 persistence controls in `persistent-directory-removal/browser-mMxzW9`, retained D4-A safety in `directory-removal/browser-K9zo9L`, nine native IDE controls in `input/browser-tDjWyl` | DIRECTORY-REMOVAL-CONTRACT.md / CS-ADR-077/078. B2 authoritative overlay routing and B3 native bridge remain mandatory before EMC03. Partial persistent write layers still make mixed overlays unsupported even for `/tmp`. Backend and IDE compatibility proofs do not qualify real WASM persistent rmdir. No false success, file-delete widening, frozen artifact edit or polishing deferral |
 | `CS-EMCEPTION-PRODUCT-COUPLING` / partial, extraction qualified | GameGuild executor integration owner; EMC01-A/B/C qualify the worker/build/mapper in `grading-executor-code`, actual backend invocation, consumer/CI migration and old product-source retirement | Authentication's prior external failure was corrected separately in `bfdb5c5115`. Final native controls pass 12/12, backend probe 3/3, migration 28/28 and retained UI 27/27; archived identities are unchanged. CODE-EMC-01 passes. Complete independent-consumer/IDE acceptance remains EMC03; no actual host cycle or historical-backend support is inferred |
 | `CS-RUNTIME-STDIN-TRANSPORT` / partial, SDK and owned batch repair verified | Emception browser SDK owner; finite input now travels as copied raw bytes without SAB; interactive input retains its shared channel and rejects unavailable transport explicitly | CS-ADR-057: strict contracts, 22 focused controls, 20 real browser observations with/without isolation and public IDE terminal/Enter proof pass. Preserve the initial CR normalization failure and subsequent raw repair. Original application A3 and complete independent-IDE workflows remain separate; no universal no-COI promise |
 | `EMC-GAP-003` / partial, source/candidate cleanup verified | Emception SDL artifact owner; canonical SDL 3.4.2 source now owns and removes its exact three document mouse callbacks; unknown shapes fail and the source/port controls pass 14/14 | CS-ADR-063: candidate `graphics-yDKHU4` passes five cycles with 15 listeners, exact pixels/input/channels, zero workers and the original resource bounds; unchanged default `graphics-LzReND` still fails at 18/21/24/27/30. Preserve earlier failures and RSS-observation finding. This is a verified local candidate, not an updated default/release or broad leak-free graphics claim; EMC03/host/capability acceptance remains required |
@@ -104,8 +104,9 @@ D3-C2 now qualifies the browser filesystem types and runner composition with
 IDE cases) / `vite-4uIJOa` (14 SDK cases), plus complete SDK/consumer regressions.
 Frozen native artifacts remain unchanged; the C2 full-source lint exits 1 with
 two errors/five warnings in four React/IDE owners (`c2-source-lint.json`).
-The independent directory-removal oracle still fails and is not counted as a
-passing compatibility control.
+At that historical C2 checkpoint, the directory-removal oracle still failed
+and was not counted as a passing compatibility control. D4-A's later repair
+and the original failure report are recorded separately above.
 
 D3-C3 is now qualified: `input/browser-2UYoMO` passes nine actual native IDE
 cases with zero remaining workers, `lifecycle/browser-MEngR1` passes 13
@@ -116,9 +117,10 @@ rules. Native/compiler artifacts remain unchanged. The initial and C1/C2
 lint reports remain evidence, not overwritten by the new passing report.
 
 Resume mandatory filesystem/ABI/artifact/EMC03 work with directory-removal
-D4-B's persistent transaction and native bridge. D4-A has repaired the volatile
-reproducer and protects incomplete caches, but the default mixed overlay is
-still unsupported for removal. The memory
+D4-B2's authoritative overlay routing, then B3's native bridge. D4-A repairs
+the volatile reproducer and protects incomplete caches; B1 now qualifies real
+persistent IDBFS transactions, failures and races. The default mixed overlay
+is still unsupported for removal. The memory
 investigation below is qualified historical evidence, not the next action.
 
 ### Current memory investigation and qualification

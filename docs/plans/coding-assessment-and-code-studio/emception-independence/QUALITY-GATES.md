@@ -813,6 +813,35 @@ the mixed default overlay currently refuses even `/tmp` removals when its
 write layer has partial metadata. Keep this limitation visible until D4-B;
 no frozen bundle edit, hidden failure, weaker oracle or phase-05 deferral.
 
+### D4-B1 Persistent Backend Transactions
+
+B1 is backend-only. Require the optional public contract first, followed by
+real-browser RED and the same success/refusal/error controls after repair.
+The browser proof must import built independent SDK files, block external
+network and close each owned browser context. Use real IDB transactions for
+commit/rollback and external writer ordering. Fault injection may abort a real
+transaction or cause a real request error; no fake persistence qualifies it.
+
+```bash
+pnpm --filter emception test:types
+pnpm --filter emception test
+pnpm --filter @gameguild/emception-browser test
+pnpm --dir tools/emception typecheck:packages
+node --test --test-concurrency=1 tools/emception/packages/browser/runtime-tests/persistent-directory-removal.test.mjs tools/emception/packages/browser/runtime-tests/directory-removal.test.mjs tools/emception/packages/browser/runtime-tests/vfsfs-directory-removal.test.mjs
+pnpm --filter @gameguild/emception-ide test:input:browser
+pnpm --dir tools/emception exec eslint --no-inline-config --max-warnings=0 packages/core/src/vfs/interface.ts packages/core/test-d/directory-removal.test-d.ts packages/browser/src/vfs/idb.ts packages/browser/runtime-tests/persistent-directory-removal-entry.mjs packages/browser/runtime-tests/persistent-directory-removal.test.mjs
+git diff --check
+```
+
+Require all 17 persistent cases, both unchanged safety/removal oracles, public
+positive/negative types, full core/browser tests and nine real native IDE cases.
+The browser unit suite's preexisting opt-in skip is not a skipped required
+persistence case. Preserve the first 15-case RED; the request-error and
+post-refusal retry controls were added during the adversarial audit.
+Record actual artifacts, errors and SDK file hashes. B2 overlay authority and
+B3 native ABI/bridge qualification remain mandatory; passing B1 cannot promote
+the mixed default overlay or a retained compiler artifact to supported status.
+
 ## G-EMC-CONSUMERS
 
 EMC01-B also supplies the typed actual-consumer inventory. Run it against the

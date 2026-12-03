@@ -2321,6 +2321,35 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   public types, routing/native errno negatives and real cold IndexedDB proof.
   Qualification commands and remaining limits belong to shared state/gates.
 
+## `CS-ADR-078`. Commit-confirmed persistent directory removal
+
+- Date: 2026-12-03.
+- Status: accepted; D4-B1 backend qualification, not native integration.
+- Context: persistent sync metadata is partial. Ordinary IDBFS read helpers
+  also collapse some errors into absent/empty values; they cannot authorize
+  destructive operations. Delete-request success precedes transaction commit.
+- Decision: add optional async `IFileSystem.removeDirectory` with the existing
+  typed outcomes. IDBFS checks the stored entry and descendant keys, then deletes
+  in one readwrite transaction. Confirm success and invalidate cache only at
+  completion; propagate request errors/abort and preserve data on refusal.
+  Guard overlapping local mutations for the transaction lifetime. Keep unrelated
+  paths usable and distinguish already-active mutations as `busy`.
+- Scope: generic browser backend/core contract only. No product imports, new
+  library, recursive deletion, public lock service or global write-semantics
+  refactor. Existing file deletion remains file-only. External writer ordering
+  follows IndexedDB transactions, not a promise of cross-instance cache coherence.
+- Rejected alternatives: async deletion based on cached readdir; request-level
+  acknowledgement; fire-and-forget mutation; clearing all storage; modifying
+  generated native glue to bypass missing Asyncify import instrumentation.
+- Evidence: four type RED diagnostics, initial 15-case real browser RED, final
+  17 persistence controls including abort after deletion/request error/retry,
+  unchanged D4-A oracles, full core/browser suites and nine real IDE cases.
+  Six public typechecks and strict changed-file lint pass.
+- Remaining: B2 must qualify authoritative overlay routing; B3 must inspect
+  the actual syscall ABI and canonical native candidate. Default mixed-overlay
+  removal remains explicitly unsupported until those gates pass. B1 is not
+  acceptance of all filesystem behavior, official grading or EMC03.
+
 ## Modelo para novas decisoes
 
 ```text

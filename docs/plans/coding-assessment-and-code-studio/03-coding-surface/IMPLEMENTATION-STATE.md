@@ -125,10 +125,16 @@ retain historical evidence and do not authorize restarting earlier work.
   completeness and typed removal outcomes prevent partial-cache deletion and
   cache loss on refusal. Real cold IndexedDB preserves unseen child bytes;
   nine native IDE cases and all affected consumer regressions pass.
-- Next action: EMC02-D4-B for `CS-EMCEPTION-VFS-DIRECTORY-REMOVAL`:
-  specify persistent transactional removal and its actual async/native bridge.
-  Persistent and mixed overlays remain unsupported, including `/tmp` with the
-  default partial persistent write layer. D4-A is not a full functional closure.
+- EMC02-D4-B1 is qualified: the optional async backend capability checks and
+  deletes in one real IndexedDB transaction, invalidates cache only on commit,
+  propagates failures and guards overlapping local mutations. Seventeen real
+  persistence cases, unchanged D4-A oracles, complete core/browser suites,
+  six public typechecks and nine native IDE controls pass. CS-ADR-078 applies.
+- Next action: EMC02-D4-B2 for `CS-EMCEPTION-VFS-DIRECTORY-REMOVAL`:
+  specify authoritative cross-layer inspection and safe asynchronous routing,
+  then B3's actual syscall/ABI integration with a canonical local candidate.
+  IDBFS supports async backend removal; mixed overlays still do not, including
+  `/tmp` with the default partial persistent write layer. B1 is not full closure.
   This work is mandatory before EMC03, not postponed to polishing. No lint
   suppression or weaker general rule is allowed. Preserve
   the deliberately conditional terminal boot boundary and its visible advisory
@@ -140,6 +146,45 @@ retain historical evidence and do not authorize restarting earlier work.
   retained truncated archives; C1's candidate does not replace the default.
   Earlier ABI/filesystem accommodations remain owned reconciliation tasks.
   Complete D and CODE-EMC-03 before original A3/UX05; no part-05 gate is inserted.
+
+### EMC02-D4-B1 persistent backend transactions - 2026-12-03
+
+- Previous work committed separately: `09aef7f424` authoritative synchronous
+  removal/tests and `93baeb732a` D4-A evidence/contract. The prior audit's 24
+  hashes were verified. No push performed. This new B1 work is not yet committed.
+- Contract-first: DIRECTORY-REMOVAL-CONTRACT.md and CS-ADR-078. Public RED has
+  four diagnostics; the optional contract passes before runtime implementation.
+  Actual Chromium/IndexedDB RED `persistent-directory-removal/browser-Sv3VKX`
+  fails all 15 initial cases on the missing method. Two additional adversarial
+  request-error/guard-release cases are retained in the final 17-case suite.
+- SDK change: IDBFS checks stored entry and descendant keys in one readwrite
+  transaction; only completion invalidates its cached entry and resolves success.
+  Abort after request success preserves both views. In-flight overlapping writes
+  prevent removal; overlapping mutations during removal fail before mutation.
+  Unrelated paths remain usable. No recursive removal or general write-method
+  durability/cache-coherence guarantee is added.
+- Actual persistence: `persistent-directory-removal/browser-mMxzW9/report.json`
+  passes 17 cases: cold/reopened data, descendants/Unicode, root/file/missing,
+  cached-only uncertainty, rollback, request failure, closed database, retry,
+  local mutation/removal overlap, unrelated paths and external transaction order.
+  All required cases run. The original D4-A controls also pass unchanged;
+  `directory-removal/browser-K9zo9L` preserves its mixed-overlay refusal.
+- Regressions: 318 core and 243 browser tests pass; the browser's one existing
+  opt-in skip remains. Six public typechecks, public types, affected builds and
+  strict changed-file lint pass. Native IDE `input/browser-tDjWyl` passes all
+  nine controls in 200 seconds, no page errors and zero workers in both closed
+  contexts. Existing standalone bundler advisories remain visible.
+- Scope: only the independent filesystem interface/backend and tests change;
+  generic usage/limits are documented in `tools/emception/docs/vfs.md`. No IDE
+  layout/presets, frozen artifacts, private executor, product policy, API/schema,
+  dependencies or dev launchers change. No full host/API build, renewed memory
+  qualification or product end-to-end acceptance is inferred.
+- Evidence: `apps/web/test-results/emception-strict-sdk/d4b-*` and the real
+  reports above. Next B2 must not treat ordinary cache-backed stat/readdir as
+  authoritative or assume cross-database atomicity. B3 must inspect the actual
+  syscall ABI: shared ASYNCIFY_IMPORTS currently lacks directory removal. A JS
+  promise callback cannot alone qualify native support. Preserve both original
+  safety oracles, frozen artifacts and pending EMC03/A3/03/04 gates.
 
 ### EMC02-D4-A authoritative volatile removal and persistent safety - 2026-12-03
 
