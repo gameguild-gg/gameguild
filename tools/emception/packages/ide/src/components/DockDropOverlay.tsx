@@ -27,7 +27,6 @@ const ZONE_BORDER = 'rgba(137, 180, 250, 0.6)';
 
 interface DockDropOverlayProps {
     visible: boolean;
-    currentGroup: DockGroup;
     /** Called when a tab is dropped on a zone. Receives the zone and the raw drag event. */
     onDrop: (zone: DropZone, e: React.DragEvent) => void;
 }
@@ -36,7 +35,7 @@ interface DockDropOverlayProps {
  * VS Code–style drop zone overlay. Shows 5 drop targets (center + 4 edges)
  * when a tab is being dragged over a panel. Each zone highlights on hover.
  */
-export default function DockDropOverlay({ visible, currentGroup, onDrop }: DockDropOverlayProps) {
+export default function DockDropOverlay({ visible, onDrop }: DockDropOverlayProps) {
     const [activeZone, setActiveZone] = useState<DropZone | null>(null);
 
     const handleDragOver = useCallback((e: React.DragEvent, zone: DropZone) => {

@@ -20,7 +20,7 @@
 // Consumers should import the webcomponent in a client-only entry
 // point (e.g. inside `useEffect` or via a `'use client'` boundary).
 
-import { forwardRef, useEffect, useImperativeHandle, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
+import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 
 import { type EmceptionAPI, type ViewConfigInput, type EmceptionEventMap, type EmceptionEventName, EVENT_DOM_NAMES, camelToKebab } from 'emception';
 
@@ -140,12 +140,8 @@ export const EmceptionRun = forwardRef<EmceptionRunHandle, EmceptionRunProps>(fu
       return () => {
         for (const [type, fn] of listeners) el.removeEventListener(type, fn);
       };
-      // We intentionally re-subscribe whenever any handler prop
-      // identity changes — React's stable-callback discipline
-      // (useCallback) controls churn here.
-      // eslint-disable-next-line react-hooks/exhaustive-deps
     },
-    KNOWN_EVENT_NAMES.map((n) => (rest as Record<string, unknown>)[HANDLER_KEYS.get(n)!]),
+    [rest],
   );
 
   useEffect(() => {
@@ -213,33 +209,34 @@ export interface UseEmceptionResult {
  */
 export function useEmception(opts: UseEmceptionOptions): UseEmceptionResult {
   const { create, skip } = opts;
-  const [state, setState] = useState<UseEmceptionResult>({
-    api: null,
-    status: skip ? 'idle' : 'loading',
-    error: null,
+  // Tag asynchronous results by configuration so a disposed API cannot appear
+  // during the commit before the replacement effect starts.
+  const generation = useMemo(() => ({ create, skip: !!skip }), [create, skip]);
+  const initialResult = (): UseEmceptionResult & { generation: typeof generation } => ({
+    generation, api: null, status: generation.skip ? 'idle' : 'loading', error: null,
   });
+  const [state, setState] = useState(initialResult);
+  const current = state.generation === generation ? state : initialResult();
+  if (current !== state) setState(current);
 
   useEffect(() => {
-    if (skip) {
-      setState({ api: null, status: 'idle', error: null });
-      return;
-    }
+    if (generation.skip) return;
     const ctrl = new AbortController();
     let disposed = false;
     let createdApi: EmceptionAPI | null = null;
-    setState({ api: null, status: 'loading', error: null });
-    create(ctrl.signal).then(
+    const acquire = async () => generation.create(ctrl.signal);
+    acquire().then(
       (api) => {
         if (disposed) {
           api.dispose();
           return;
         }
         createdApi = api;
-        setState({ api, status: 'ready', error: null });
+        setState({ generation, api, status: 'ready', error: null });
       },
       (err) => {
         if (disposed) return;
-        setState({ api: null, status: 'error', error: err });
+        setState({ generation, api: null, status: 'error', error: err });
       },
     );
     return () => {
@@ -247,9 +244,9 @@ export function useEmception(opts: UseEmceptionOptions): UseEmceptionResult {
       ctrl.abort();
       if (createdApi) createdApi.dispose();
     };
-  }, [create, skip]);
+  }, [generation]);
 
-  return state;
+  return { api: current.api, status: current.status, error: current.error };
 }
 
 // --- Type exports --------------------------------------------------------
