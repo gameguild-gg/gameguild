@@ -1,70 +1,12 @@
-import { getSession, getToken } from '@/auth';
-import { createServerClient } from '@game-guild/client';
+import { getSession } from '@/auth';
 import { Link } from '@/i18n/navigation';
-import { Bell, Gamepad2, GraduationCap, Heart, MessageCircle, PanelsTopLeft, Users } from 'lucide-react';
+import { Gamepad2, GraduationCap, Heart, MessageCircle, Users } from 'lucide-react';
 import { Github, Twitter, Youtube } from '@/components/ui/brand-icons';
-import type { ReactNode } from 'react';
-import {
-  PublicDesktopNav,
-  PublicMobileNav,
-  type PublicNavEntry,
-  type PublicWebsiteUser,
-} from './public-website-nav';
-import { PublicAccountMenu } from './public-account-menu';
+import { WorkspaceUserMenu, type WorkspaceUser } from '@/components/console/workspace-user-menu';
 import { CurrencySwitcher } from '@/components/currency/currency-switcher';
-
-const primaryNav = [
-  { label: 'Community', href: '/community' },
-  { label: 'Blogs', href: '/blogs' },
-  { label: 'Courses', href: '/courses' },
-  { label: 'Projects', href: '/projects' },
-  { label: 'Testing Lab', href: '/testing-lab' },
-  { label: 'Launch Pad', href: '/launch-pad' },
-  { label: 'Jobs', href: '/jobs' },
-  { label: 'About', href: '/about' },
-] as const;
-
-const desktopPrimaryNav = [
-  { label: 'Community', href: '/community' },
-  {
-    label: 'Learn',
-    items: [{ label: 'Courses', href: '/courses' }],
-  },
-  { label: 'Projects', href: '/projects' },
-  { label: 'Testing Lab', href: '/testing-lab' },
-  { label: 'Launch Pad', href: '/launch-pad' },
-  {
-    label: 'More',
-    items: [
-      { label: 'Jobs', href: '/jobs' },
-      { label: 'Blogs', href: '/blogs' },
-      { label: 'About', href: '/about' },
-    ],
-  },
-] as const satisfies readonly PublicNavEntry[];
-
-const socialDesktopNav = [
-  { label: 'Community', href: '/community' },
-  {
-    label: 'Learn',
-    items: [{ label: 'Courses', href: '/courses' }],
-  },
-  {
-    label: 'Build',
-    items: [
-      { label: 'Workspace', href: '/workspace' },
-      { label: 'Projects', href: '/projects' },
-      { label: 'Blogs', href: '/blogs' },
-    ],
-  },
-  {
-    label: 'Test & Launch',
-    items: [
-      { label: 'Testing Lab', href: '/testing-lab' },
-      { label: 'Launch Pad', href: '/launch-pad' },
-    ],
-  },
-] as const satisfies readonly PublicNavEntry[];
+import type { ReactNode } from 'react';
+import { PublicDesktopNav, PublicMobileNav } from './public-website-nav';
+import { publicWebsiteDesktopNav, publicWebsiteNav } from './website-navigation';
 
 const footerSections = [
   {
@@ -131,140 +73,66 @@ function FooterBrandMark() {
   );
 }
 
-function getInitials(value: string) {
-  const parts = value
-    .split(/\s+/)
-    .map((part) => part.trim())
-    .filter(Boolean);
-
-  if (parts.length === 0) return 'GG';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
-
-async function getHeaderUser(): Promise<PublicWebsiteUser | null> {
+/** The signed-in member shown by the public header, in the shared account-menu shape. */
+async function getHeaderUser(): Promise<WorkspaceUser | null> {
   try {
     const session = await getSession();
     const user = session?.user;
     if (!user?.email && !user?.name) return null;
 
-    const displayName = user.name?.trim() || user.email?.trim() || 'GameGuild member';
-
-    const client = createServerClient({
-      baseUrl: process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080',
-      auth: { getAccessToken: () => getToken() },
-    });
-    const access = await client.request<{ capabilities?: unknown }>({ method: 'GET', path: '/v1/access/capabilities', requiresAuth: true });
-    const canManage = access.ok && Array.isArray(access.data?.capabilities) && access.data.capabilities.length > 0;
-
     return {
-      name: displayName,
-      email: user.email?.trim() || null,
+      id: user.id,
+      name: user.name?.trim() || user.email?.trim() || 'GameGuild member',
+      email: user.email?.trim() ?? '',
       image: user.image?.trim() || null,
-      initials: getInitials(displayName),
-      canManage,
     };
   } catch {
     return null;
   }
 }
 
-export async function PublicWebsiteHeader({
-  embedded = false,
-  leading,
-}: {
-  embedded?: boolean;
-  leading?: ReactNode;
-} = {}) {
+export async function PublicWebsiteHeader() {
   const user = await getHeaderUser();
-  const publicAccountActions = (
-    <div className="flex items-center gap-2">
-      {/* Currency indicator in the public navigation bar (issue #412 spec E). */}
-      <CurrencySwitcher className="hidden sm:flex" />
-      <a
-        href="https://github.com/gameguild-gg/gameguild"
-        aria-label="GameGuild on GitHub"
-        title="GitHub"
-        className="hidden size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground xl:inline-flex"
-      >
-        <Github className="size-4" aria-hidden="true" />
-      </a>
-      {user ? <PublicAccountMenu user={user} /> : (
-        <>
-          <Link
-            href="/sign-in"
-            className="hidden rounded-full border border-border px-4 py-2 text-sm font-semibold text-foreground transition hover:bg-accent sm:inline-flex"
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/sign-up"
-            className="hidden items-center rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/85 sm:inline-flex"
-          >
-            Join community
-          </Link>
-        </>
-      )}
-      <PublicMobileNav items={primaryNav} user={user} />
-    </div>
-  );
-  const socialAccountActions = (
-    <div className="flex items-center gap-1">
-      <Link
-        href="/workspace"
-        aria-label="Open Workspace"
-        title="Open Workspace"
-        className="inline-flex size-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-accent"
-      >
-        <PanelsTopLeft className="size-4" aria-hidden="true" />
-      </Link>
-      <Link
-        href="/workspace/settings/notifications"
-        aria-label="Notification settings"
-        title="Notification settings"
-        className="inline-flex size-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-accent"
-      >
-        <Bell className="size-4" aria-hidden="true" />
-      </Link>
-      {user ? <PublicAccountMenu user={user} /> : null}
-    </div>
-  );
 
   return (
-    <header
-      className={
-        embedded
-          ? 'sticky top-0 z-40 bg-sidebar/95 text-sidebar-foreground backdrop-blur-xl'
-          : 'sticky top-0 z-40 border-b border-border bg-sidebar/90 text-sidebar-foreground backdrop-blur-xl'
-      }
-    >
-      <div
-        className={
-          embedded
-            ? 'flex min-h-14 w-full items-center justify-between gap-3 px-3 py-1.5 sm:px-4 lg:px-6'
-            : 'mx-auto flex min-h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8'
-        }
-      >
-        {embedded ? (
-          <div className="flex min-w-0 items-center gap-3">
-            {leading}
-            <Link href="/" aria-label="GameGuild home" className="flex min-w-0 items-center gap-2 md:hidden">
-              <BrandMark />
-              <span className="truncate text-sm font-semibold tracking-tight text-sidebar-foreground">GameGuild</span>
-            </Link>
-            <PublicDesktopNav items={socialDesktopNav} variant="app" />
-          </div>
-        ) : (
-          <>
-            <Link href="/" aria-label="GameGuild home" className="flex min-w-0 items-center gap-3">
-              <BrandMark />
-              <span className="truncate text-base font-semibold tracking-tight text-sidebar-foreground">GameGuild</span>
-            </Link>
-            <PublicDesktopNav items={desktopPrimaryNav} />
-          </>
-        )}
-
-        {embedded ? socialAccountActions : publicAccountActions}
+    <header className="sticky top-0 z-40 border-b border-border bg-sidebar/90 text-sidebar-foreground backdrop-blur-xl">
+      <div className="mx-auto flex min-h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+        <Link href="/" aria-label="GameGuild home" className="flex min-w-0 items-center gap-3">
+          <BrandMark />
+          <span className="truncate text-base font-semibold tracking-tight text-sidebar-foreground">GameGuild</span>
+        </Link>
+        <PublicDesktopNav items={publicWebsiteDesktopNav} />
+        <div className="flex items-center gap-2">
+          {/* Currency indicator in the public navigation bar (issue #412 spec E). */}
+          <CurrencySwitcher className="hidden sm:flex" />
+          <a
+            href="https://github.com/gameguild-gg/gameguild"
+            aria-label="GameGuild on GitHub"
+            title="GitHub"
+            className="hidden size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground xl:inline-flex"
+          >
+            <Github className="size-4" aria-hidden="true" />
+          </a>
+          {user ? (
+            <WorkspaceUserMenu user={user} />
+          ) : (
+            <>
+              <Link
+                href="/sign-in"
+                className="hidden rounded-full border border-border px-4 py-2 text-sm font-semibold text-foreground transition hover:bg-accent sm:inline-flex"
+              >
+                Sign in
+              </Link>
+              <Link
+                href="/sign-up"
+                className="hidden items-center rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/85 sm:inline-flex"
+              >
+                Join community
+              </Link>
+            </>
+          )}
+          <PublicMobileNav items={publicWebsiteNav} user={user} />
+        </div>
       </div>
     </header>
   );

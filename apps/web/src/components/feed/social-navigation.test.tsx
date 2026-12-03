@@ -11,10 +11,16 @@ import { SocialFeedTabs } from "./social-feed-tabs";
 import { SocialRail } from "./social-rail";
 import { socialNavigationData } from "@/components/app/social-navigation";
 
-const socialNavItems = socialNavigationData.flatMap((group) => group.items);
+// The community sections; the trailing `Website` group is covered by
+// website-navigation.test.ts.
+const socialNavItems = socialNavigationData[0]?.items ?? [];
 
 describe("social navigation", () => {
   afterEach(cleanup);
+
+  it("keeps the community sections first and the public website after them", () => {
+    expect(socialNavigationData.map((group) => group.label)).toEqual(["", "Website"]);
+  });
 
   it("does not expose Messages and keeps Saved on the real saved stream", () => {
     expect(socialNavItems.some((item) => item.title === "Messages")).toBe(false);

@@ -1,11 +1,14 @@
 import type { WorkspaceNavGroup } from '@/components/app/app-shell-sidebar';
 import type { PublicNavEntry } from '@/components/app/public-website-nav';
+import { websiteNavigationGroup } from '@/components/app/website-navigation';
 import { Bookmark, Compass, FlaskConical, FolderKanban, Home, Newspaper, Rocket } from 'lucide-react';
 
 /**
  * Social sidebar navigation in the shared `WorkspaceNavGroup[]` shape so the
  * community shell renders through the same `AppShellSidebar` as the workspace.
  * `match` preserves the social active-state rules (query-param tabs, prefixes).
+ * The trailing `Website` group is the one every signed-in shell lists, so the
+ * public site stays one step away (#1239).
  */
 export const socialNavigationData: WorkspaceNavGroup[] = [
   {
@@ -55,6 +58,7 @@ export const socialNavigationData: WorkspaceNavGroup[] = [
       },
     ],
   },
+  websiteNavigationGroup,
 ];
 
 /** Desktop header navigation rendered in the social shell's `AppShellHeader`. */

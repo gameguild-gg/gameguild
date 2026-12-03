@@ -4,6 +4,8 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+const setOpenMobile = vi.hoisted(() => vi.fn());
+
 vi.mock('@/i18n/navigation', () => ({
   Link: 'a',
   usePathname: () => '/feed',
@@ -18,7 +20,7 @@ vi.mock('@/components/ui/github-issue-modal', () => ({
     isOpen ? <div role="dialog">Bug report options</div> : null,
 }));
 vi.mock('@game-guild/ui/components/sidebar', () => {
-  const Wrapper = ({ children }: { children: React.ReactNode }) => <div>{children}</div>;
+  const Wrapper = ({ children, ...props }: React.ComponentProps<'div'>) => <div {...props}>{children}</div>;
   const Footer = ({ children }: { children: React.ReactNode }) => <footer>{children}</footer>;
   const Menu = ({ children }: { children: React.ReactNode }) => <ul>{children}</ul>;
   const Item = ({ children }: { children: React.ReactNode }) => <li>{children}</li>;
@@ -49,14 +51,31 @@ vi.mock('@game-guild/ui/components/sidebar', () => {
     SidebarRail: () => null,
     SidebarSeparator: () => <hr />,
     SidebarTrigger: () => null,
+    useSidebar: () => ({ setOpenMobile }),
   };
 });
 
+import { Home } from 'lucide-react';
 import { AppShellSidebar } from './app-shell-sidebar';
 
 describe('AppShellSidebar utility footer', () => {
   afterEach(() => {
     cleanup();
+  });
+
+  it('closes the mobile sheet once one of its links is followed (#1239)', async () => {
+    const user = userEvent.setup();
+    render(
+      <AppShellSidebar navigation={[{ label: '', items: [{ title: 'Home', url: '/feed', icon: Home }] }]} />,
+    );
+
+    await user.click(screen.getByRole('link', { name: 'Home' }));
+    expect(setOpenMobile).toHaveBeenCalledWith(false);
+
+    // A control that does not navigate leaves the sheet open.
+    setOpenMobile.mockClear();
+    await user.click(screen.getByRole('button', { name: 'Report a bug' }));
+    expect(setOpenMobile).not.toHaveBeenCalled();
   });
 
   it('keeps only the bug-report action', async () => {
