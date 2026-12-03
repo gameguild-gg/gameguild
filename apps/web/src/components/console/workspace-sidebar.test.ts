@@ -49,12 +49,20 @@ describe("dashboard management navigation", () => {
   it("hides administrative modules from a regular member", () => {
     const navigation = filterWorkspaceNavigation(workspaceNavigationData, []);
 
-    expect(navigation.map((group) => group.label)).toEqual(["Workspace"]);
+    // The public website pages stay one step away for every member (#1239).
+    expect(navigation.map((group) => group.label)).toEqual(["Workspace", "Website"]);
     expect(navigation[0]?.items.map((item) => item.title)).toEqual([
       "Home",
       "Projects",
       "Teams",
       "Courses",
+    ]);
+    expect(navigation[1]?.items.map((item) => item.url)).toEqual([
+      "/community",
+      "/blogs",
+      "/courses",
+      "/jobs",
+      "/about",
     ]);
   });
 

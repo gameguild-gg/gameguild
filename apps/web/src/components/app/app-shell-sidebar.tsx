@@ -21,6 +21,7 @@ import {
   SidebarRail,
   SidebarSeparator,
   SidebarTrigger,
+  useSidebar,
 } from '@game-guild/ui/components/sidebar';
 import { TenantSwitcher, type Tenant } from '@/components/console/tenant-switcher';
 import { flattenWorkspaceNavigationItems } from '@/components/console/workspace-sidebar';
@@ -60,6 +61,8 @@ export interface WorkspaceNavGroupItem {
   requiredCapabilities?: readonly string[];
   activeOnPath?: string;
   activeOnTab?: string;
+  /** Counts as the current page only on that exact path: for pages served by another shell. */
+  activeOnExactPath?: boolean;
 }
 
 export interface WorkspaceNavGroup {
@@ -120,14 +123,16 @@ function NavGroups({ groups, notificationCounts }: { groups: WorkspaceNavGroup[]
 
                 // Simple link item (no children)
                 if (!hasItems && !hasSubGroups && item.url) {
-                  const isActive = item.activeOnPath
-                    ? pathname?.startsWith(item.activeOnPath) ?? false
-                    : item.activeOnTab !== undefined
-                      ? pathname === item.url &&
-                        (item.activeOnTab === ''
-                          ? !searchParams.has('tab')
-                          : searchParams.get('tab') === item.activeOnTab)
-                      : pathname === item.url || pathname?.endsWith(item.url);
+                  const isActive = item.activeOnExactPath
+                    ? pathname === item.url
+                    : item.activeOnPath
+                      ? pathname?.startsWith(item.activeOnPath) ?? false
+                      : item.activeOnTab !== undefined
+                        ? pathname === item.url &&
+                          (item.activeOnTab === ''
+                            ? !searchParams.has('tab')
+                            : searchParams.get('tab') === item.activeOnTab)
+                        : pathname === item.url || pathname?.endsWith(item.url);
                   return (
                     <SidebarMenuItem key={item.title} className={collapsedItemClass}>
                       <SidebarMenuButton isActive={isActive} tooltip={item.title} className={navButtonClass} render={<Link href={item.url} />}>
@@ -265,7 +270,13 @@ interface AppShellSidebarProps {
  */
 export function AppShellSidebar({ navigation, notifications }: AppShellSidebarProps) {
   const [isBugReportOpen, setIsBugReportOpen] = React.useState(false);
+  const { setOpenMobile } = useSidebar();
   const notificationCounts = countNotificationsByUrl(notifications, navigation);
+  // On a phone the sidebar is a sheet. Following one of its links has to close
+  // it, or the sheet stays over the page it just opened (#1239).
+  const closeOnNavigation = (event: React.MouseEvent<HTMLDivElement>) => {
+    if (event.target instanceof Element && event.target.closest('a[href]')) setOpenMobile(false);
+  };
   return (
     <Sidebar collapsible="icon">
       <SidebarHeader className="h-16 p-2">
@@ -274,7 +285,7 @@ export function AppShellSidebar({ navigation, notifications }: AppShellSidebarPr
           <SidebarTrigger className="shrink-0 group-data-[collapsible=icon]:hidden [&_svg]:size-5" />
         </div>
       </SidebarHeader>
-      <SidebarContent className="gap-0">
+      <SidebarContent className="gap-0" onClick={closeOnNavigation}>
         <NavGroups groups={navigation} notificationCounts={notificationCounts} />
       </SidebarContent>
       <SidebarFooter className="gap-6 px-2 pb-3 pt-0">

@@ -21,19 +21,21 @@ export interface WorkspaceUser {
   image?: string | null;
 }
 
-function getInitials(name: string, email: string) {
-  const source = name.trim().length > 0 ? name : email.split('@')[0] ?? 'GG';
-  const parts = source
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2);
+/** Avatar initials for a member, identical in every shell (#1239). */
+export function getInitials(name: string, email: string) {
+  const localPart = email.split('@')[0]?.trim() ?? '';
+  const parts = (name.trim() || localPart).split(/\s+/).filter(Boolean);
 
-  return parts
-    .map((part) => part[0])
-    .join('')
-    .toUpperCase();
+  if (parts.length === 0) return 'GG';
+  if (parts.length === 1) return parts[0][0].toUpperCase();
+  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
 }
 
+/**
+ * The one account menu of the website. The public, community and workspace
+ * shells all render it, so a member meets the same controls wherever they are
+ * (#1239).
+ */
 export function WorkspaceUserMenu({ user }: { user: WorkspaceUser }) {
   const router = useRouter();
   const { signOut, isLoading } = useAuth();
@@ -58,29 +60,33 @@ export function WorkspaceUserMenu({ user }: { user: WorkspaceUser }) {
       <DropdownMenuTrigger
         render={
           <Button variant="ghost"
-            className="h-11 max-w-72 justify-start gap-2 rounded-lg px-2 text-left"
+            className="h-11 max-w-72 justify-start gap-2 rounded-lg px-2 text-left text-foreground hover:bg-accent"
             aria-label={`Open ${user.name} account menu`}
           />
         }
       >
         <Avatar size="sm">
-          {user.image ? <AvatarImage src={user.image} alt={user.name} /> : null}
-          <AvatarFallback>{getInitials(user.name, user.email)}</AvatarFallback>
+          {user.image ? <AvatarImage src={user.image} alt="" /> : null}
+          <AvatarFallback className="bg-primary text-xs font-bold text-primary-foreground">
+            {getInitials(user.name, user.email)}
+          </AvatarFallback>
         </Avatar>
         <span className="hidden min-w-0 flex-1 sm:block">
           <span className="block truncate text-sm font-semibold leading-tight">{user.name}</span>
-          <span className="block truncate text-xs leading-tight text-muted-foreground">{user.email}</span>
+          {user.email ? (
+            <span className="block truncate text-xs leading-tight text-muted-foreground">{user.email}</span>
+          ) : null}
         </span>
         <ChevronsUpDown className="hidden size-4 shrink-0 text-muted-foreground sm:block" aria-hidden="true" />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64">
+      <DropdownMenuContent align="end" className="w-56">
         <DropdownMenuItem render={<Link href="/workspace" />}>
           <BriefcaseBusiness className="size-4" />
           My Workspace
         </DropdownMenuItem>
         <DropdownMenuItem render={<Link href="/workspace/settings/account" />}>
           <Settings className="size-4" />
-          Account Settings
+          Account settings
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem

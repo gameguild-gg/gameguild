@@ -8,6 +8,7 @@ import { socialDesktopNav, socialNavigationData } from '@/components/app/social-
 import { WorkspaceCommandPalette } from '@/components/console/workspace-command-palette';
 import { PublicDesktopNav } from '@/components/app/public-website-nav';
 import type { WorkspaceUser } from '@/components/console/workspace-user-menu';
+import { SidebarTrigger } from '@game-guild/ui/components/sidebar';
 import { Toaster } from '@game-guild/ui/components/sonner';
 
 interface SocialAppShellProps {
@@ -32,6 +33,10 @@ export function SocialAppShell({ children, notificationsMenu, user }: SocialAppS
           <WorkspaceCommandPalette navigation={socialNavigationData} />
           <AppShellHeader>
             <div className="flex min-w-0 items-center gap-2">
+              {/* Below lg the header navigation is hidden and the sidebar is a
+                  sheet with no visible trigger of its own, so this is the only
+                  way into the community navigation on a phone (#1239). */}
+              <SidebarTrigger className="shrink-0 lg:hidden [&_svg]:size-5" />
               <PublicDesktopNav items={socialDesktopNav} variant="app" />
             </div>
             {notificationsMenu ?? <AppShellHeaderMenu user={user} />}
