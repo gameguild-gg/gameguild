@@ -1,10 +1,38 @@
 // @vitest-environment node
 
 import { NextRequest } from "next/server";
+import { unstable_getResponseFromNextConfig } from "next/experimental/testing/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { routeRequest } from "./proxy";
 import nextConfig from "../next.config";
+
+describe("worker isolation headers", () => {
+  it.each([
+    "/_next/static/chunks/turbopack-worker-%5Bclient-fs%5D__next_static_chunks_1_hyozqcdxgqf._.js",
+    "/_next/static/chunks/turbopack-worker-next-version.js",
+    "/_next/static/chunks/emception-toolchain-headless.hash.js",
+    "/_next/static/chunks/pyodide-runtime.hash.js",
+  ])("allows an isolated activity to boot %s", async (path) => {
+    const response = await unstable_getResponseFromNextConfig({
+      url: `http://localhost:3000${path}`,
+      nextConfig,
+    });
+    expect(response.headers.get("cross-origin-embedder-policy")).toBe("credentialless");
+  });
+
+  it.each([
+    "/sign-in",
+    "/learn/courses/example/lessons/video",
+    "/_next/static/chunks/page.hash.js",
+  ])("does not broaden isolation to %s", async (path) => {
+    const response = await unstable_getResponseFromNextConfig({
+      url: `http://localhost:3000${path}`,
+      nextConfig,
+    });
+    expect(response.headers.get("cross-origin-embedder-policy")).toBeNull();
+  });
+});
 
 describe("GameGuild internationalization proxy", () => {
   it("preserves the RSC headers needed by the production proxy", () => {

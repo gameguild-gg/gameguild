@@ -241,6 +241,14 @@ const nextConfig: NextConfig = {
           { key: "Cross-Origin-Embedder-Policy", value: "credentialless" },
         ],
       },
+      // Turbopack uses a shared bootstrap, not the Worker constructor's name.
+      // Isolated activity pages need COEP on that entry script as well.
+      {
+        source: "/_next/static/chunks/:file(turbopack-worker-.*)",
+        headers: [
+          { key: "Cross-Origin-Embedder-Policy", value: "credentialless" },
+        ],
+      },
       // Same requirement for the Pyodide runtime worker (#111), spawned by the
       // cross-origin-isolated code-studio routes.
       {
