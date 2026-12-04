@@ -9,12 +9,15 @@ import {
 } from '@game-guild/coding-surface';
 
 import { formatFeedback } from '@/lib/emception/scoring';
+import { configureMonacoWorkers } from '@/lib/learning/configure-monaco-workers';
 import type { CodeFile } from '@/lib/coding-assignment/code-payload';
 import type { CodingAssignmentContent } from '@/lib/coding-assignment/client';
 import {
   applySubmissionToDefinition,
   codingAssignmentToAuthoringDefinition,
 } from '@/lib/coding-assignment/coding-surface-bridge';
+
+configureMonacoWorkers();
 
 export interface ComputedScore {
   score: number;
