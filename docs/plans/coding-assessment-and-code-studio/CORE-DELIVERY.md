@@ -1,6 +1,7 @@
 # Basic coding grading delivery
 
-Status: approved scheduling revision, 2026-12-03; runtime acceptance pending.
+Status: bounded authoring/solving and protected-read proof verified, 2026-12-04;
+official submission/review/release and human acceptance pending.
 Decision: CS-ADR-081 in [DECISIONS.md](./03-coding-surface/DECISIONS.md).
 This is the delivery map for existing parts 03/04, not another implementation
 phase, capability catalog or replacement for their full acceptance gates.
@@ -75,13 +76,16 @@ phase closure still requires all of that phase's mandatory gates/dispositions.
 
 ### Current checkpoint: actual host proof
 
-The 2026-12-03 `host-solving-RBdSya/report.json` replay passes all eight original
-A3 runtime cases with unchanged assertions. This is local solving/preview,
-not the official milestone above. The required owner full-definition read
-still returns 403 while the draft succeeds; repair that protected boundary and
-its null-on-error client before closing host access. The ledger records baseline
+The 2026-12-04 `host-solving-QGoLuh/report.json` replay passes all eight original
+A3 runtime cases and both families' protected-definition controls: actual Member
+owner 200, enrolled learner 403. The full read now shares contextual Edit with
+the draft, and its client preserves the selected tenant and explicit failures.
+The affected API/security suites, full solution build and full web strict types
+pass. This is local solving/preview and protected access, not the official
+milestone above. The ledger retains earlier failed candidates, baseline host
 lint diagnostics and remaining feedback/technical-negative observations. No
-capability promotion or full UX05 acceptance is inferred from this runtime pass.
+capability promotion or full UX05 acceptance is inferred from this bounded pass.
+Next: UX05-B/C exact submission, frozen review and released learner feedback.
 
 For the affected regression, inspect the ledger, working tree, matching assets
 and isolated-stack preflight, then use the existing entries from the root:
@@ -110,6 +114,14 @@ This entry existing is not evidence that its current coverage closes both
 families or all release negatives. Audit assertions against the core table in
 [E2E acceptance](./04-end-to-end-validation/06-acceptance-and-develop-integration.md)
 before using its result as acceptance.
+
+Source inspection on 2026-12-04 confirms that the current cycle fixture uses
+one function experience with mixed standard/function test channels. Its
+instructor journey observes Ready to release, not a completed release followed
+by a new learner session. Extend this existing cycle for the two independent
+exercise families and the final learner-visible result; do not infer either
+missing oracle from a historical cycle pass. This inspection is not a new
+official-cycle execution or a change to its existing assertions.
 
 `coding:validation:contracts`, `coding:validation:smoke` and
 `coding:validation:full` are **planned, not currently registered root scripts**.

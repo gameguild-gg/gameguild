@@ -2,16 +2,18 @@
 
 Status: in progress; UX05-A1 offline cases and UX05-A2 shared solving/execution
 are implemented, with A2's scoped closing gates passed in the shared ledger.
-The typed A3 real-host harness is implemented. The 2026-12-03 closing replay
-`host-solving-RBdSya/report.json` passes all eight original runtime cases on
+The typed A3 real-host harness is implemented. The 2026-12-04 closing replay
+`host-solving-QGoLuh/report.json` passes all eight original runtime cases on
 the actual Next/Turbopack/API host, with non-admin owner and two enrolled
-Member sessions. The host protected full-definition read still returns 403;
-strict host lint also retains baseline diagnostics. Full host qualification,
-official grading and human acceptance are therefore not closed.
+Member sessions. Each family's full-definition read now allows its Member
+owner and denies its learner. API/security regressions, the full solution build
+and full web strict types pass. Earlier host config/shell lint diagnostics and
+remaining feedback/technical-negative observations stay recorded. This bounded
+solving/access proof does not close official grading or human acceptance.
 Historical Suspense/reload and teacher-preview EOF failures remain recorded;
 neither reproduces in this bounded replay. This is not a general HMR guarantee.
-Follow [CORE-DELIVERY.md](../../CORE-DELIVERY.md): resolve the confirmed
-protected read without weakening access, then continue exact submission/release.
+Follow [CORE-DELIVERY.md](../../CORE-DELIVERY.md): continue UX05-B/C exact
+submission, frozen review and released feedback on this qualified core baseline.
 The full independence checkpoint is not a blanket entry requirement, but
 affected SDK/IDE regressions remain mandatory. B and C remain open. Gate: `CODE-UX-05`.
 Depends on `CODE-UX-04`, with the named entry exception below.
@@ -87,12 +89,15 @@ Boundary decision: [CS-ADR-051](../DECISIONS.md#cs-adr-051-prepare-learner-cases
    worker bootstrap, and mobile header overflow. `host-solving-RBdSya` then
    passes eight cases and 24 layouts with zero mutations/leaks/remaining workers
    or cleanup errors. Fifteen source/artifact hashes match the closing tree.
-   `CS-HOST-PROTECTED-CODING-READ` still blocks host-access qualification: the
-   owner's draft succeeds but the full-definition read returns 403 and becomes
-   null in the client. Repair and prove that boundary; a solving pass cannot
-   waive it. Preserve host lint diagnostics and the observed light-theme
-   feedback contrast/failed-boot gaps in the ledger/register. Do not relax a
-   required assertion, substitute an admin, or infer official grading from A3.
+   The later `host-solving-QGoLuh` replay qualifies the bounded protected-read
+   repair as well: same contextual Edit guard, real owner 200/learner 403 for
+   both families, explicit client failures and selected-tenant context. Its
+   20 source/artifact hashes and 24 captures identify the actual proof. Preserve
+   `host-solving-8znGPe`, whose new observer initially expected the wrong wire
+   casing, as failed harness evidence with successful owned cleanup. Preserve
+   baseline lint and remaining light-theme diagnostic contrast/failed-boot gaps
+   in the ledger/register. Do not relax a required assertion, substitute an
+   admin, or infer official grading from A3. B/C and human acceptance remain open.
 
 ## Work
 

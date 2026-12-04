@@ -174,6 +174,11 @@ solver. Its verifier requires all eight named cases, independent enrolled
 Members, zero practice mutations/private leaks/surviving workers, no browser
 errors and successful owned cleanup. CS-ADR-053 separates this proof from
 UX05-B/C and interactive login/human approval.
+Each exercise family's protected full-definition read must additionally return
+200 for the actual Member owner and 403 for the enrolled learner. The client
+must preserve selected-tenant context and distinguish failed reads from an
+absent published definition. Successful local practice alone cannot certify
+the authoring access boundary.
 
 ```bash
 pnpm --filter @game-guild/web exec tsc --project scripts/coding-learner-proof.tsconfig.json --noEmit --pretty false
