@@ -4,7 +4,14 @@ Atualizado: 2026-12-04.
 
 ## Current prerequisite
 
-Full part 04 implementation has not started. Under CS-ADR-081,
+Full part 04 entry/acceptance remain open. The scoped basic-core adapter and
+shared web lifecycle are implemented under CS-ADR-083; `host-official-7Dnuif`
+passes the nine official cases/four flows through protected-lab prepare/reset,
+with 19 matched hashes, 12 captures and zero errors/leaks/workers/cleanup failures.
+The [manual walkthrough](../../../testing/coding-grading/manual-core.md)
+explains the qualified existing lab, explicit worker deployment and unanswered enrolled
+learner checkpoint. This does not implement the full capability catalog or
+review-ready/released preparation checkpoints. Under CS-ADR-081,
 [CORE-DELIVERY.md](../CORE-DELIVERY.md) now records passed bounded upstream
 proofs: `host-solving-QrGu39` (eight original actual A3 cases) and
 `host-official-vuxUxn` (nine official two-family capture/retry/review/release
@@ -18,8 +25,12 @@ current next command. No storage migration is an assumed prerequisite. Preserve
 affected SDK/IDE compatibility and all academic/privacy/frozen-data gates.
 The `coding:validation:*` scripts remain planned, not registered root commands.
 The upstream local proof is real; no part-04 gate passes by copying its status.
-Its test-owned stack process-scopes official-worker paths. The human dev-fast
-worker/artifact preflight remains an explicit E2E-00 obligation.
+Its test-owned stack process-scopes official-worker paths. The Code lab now
+checks matching browser metadata and actual official reference test runs
+before confirming learner-ready. The current checkout's ignored root `.env`
+has the four existing deployment paths; no dev orchestrator or authentication
+source is changed. A complete human dev-fast walkthrough and broader artifact/
+failure acceptance remain explicit obligations, not inferred local passes.
 
 The baseline and priority decisions below are historical. CS-ADR-062 withdrew
 the automatic part-05 schedule; CS-ADR-081 supersedes the blanket checkpoint

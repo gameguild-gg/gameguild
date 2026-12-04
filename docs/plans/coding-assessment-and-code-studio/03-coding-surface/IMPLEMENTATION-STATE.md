@@ -5,7 +5,104 @@ Last updated: 2026-12-04.
 Only the first active continuation is current. Later continuation sections
 retain historical evidence and do not authorize restarting earlier work.
 
-## Active continuation: official core verified; shared human lab next - 2026-12-04
+## Active continuation: shared core web lab qualified; human walkthrough next - 2026-12-04
+
+- Prior verified work is committed: `dd2820dfa3` immutable submission,
+  `06104e239e` reviewer worker bootstrap, `5235df1732` actual official core,
+  `0d98ac1df0` evidence. No push. The closing audit was repeated before commits.
+- Scope: E2E-01/02/05 core only. Register Code beside Quiz in the existing lab;
+  one addition course, individually selectable function/standard-I/O targets.
+  Initial supported checkpoints are authoring-ready and learner-ready. Do not
+  advertise automated review-ready/released until their separate contract passes.
+- Contract-first: strict local ownership manifest, independent target selection,
+  real Member identities/tenant, exact checkpoint verification, owned reset and
+  recoverable partial progress. Reject remote URLs, malformed manifests, actor
+  mismatch, unknown targets/checkpoints and concurrent lifecycle operations.
+- Share fixture definitions with the existing actual-host core. Automation must
+  call this lifecycle, not grow a second seeder. Source stays independent of
+  scripts/e2e and Quiz internals. No CLI or new lab page.
+- Learner-ready must publish and actively enroll without creating learner
+  answers. Probe the existing official worker through an instructor test run;
+  missing deployment configuration is an explicit failed check, never a grade
+  of zero or an inferred healthy course. Do not modify dev.mjs or platform auth.
+- Gates: strict contracts/types first, failing lifecycle/ownership controls,
+  minimal adapter/storage/API implementation, scoped unsuppressed lint and
+  existing lab/Quiz regressions. Real protected lab/browser proof and human
+  acceptance remain explicit separate obligations until run.
+- Contract gate: four strict selection/origin/checkpoint controls and full web
+  types passed before behavior. An initial Zod import failed because web does
+  not declare that dependency; use the local explicit-parser pattern instead,
+  without adding a package. Storage/lifecycle RED precedes their implementation.
+  Adversarial receipt-loss and foreign-assessment controls exposed real reset
+  gaps; recovery now proves creator/marker/slug and remote content/assessment
+  relationships before any destructive command. No direct DB cleanup.
+- Preserve the failed consumer candidate: the initial fixture/asset preflight
+  imported private executor metadata from app source. Existing
+  EMC-CONSUMER-BROWSER rejects it (/tmp/coding-lab-boundary-red.log). Interrupt
+  `host-official-JuopOR` rather than certify it. It reached learner-ready but
+  is not an official grading pass. Switch to the existing public
+  `@game-guild/coding/contracts` identity; all 19 unchanged consumer controls
+  pass (/tmp/coding-lab-boundary-green.log). No exception or SDK change.
+- Its owned run `48edb723-f32d-4d3c-b25c-faa3eef45152` was reset through the
+  protected lab after verifying its exact local run ID. API cleanup succeeded,
+  but the confirmation stayed open and hid the result from role queries.
+  The owned recovery browser was closed so its finally stopped the owned
+  stack; preserve /tmp/coding-lab-owned-recovery.log as a failed observer,
+  not a cleanup pass. No shared compiler or unrelated process was stopped.
+  A focused real-component RED reproduces the modal defect. The lab now owns
+  its dialog state and closes on dispatch; no shared UI primitive changes.
+- Closing replay: `host-official-7Dnuif/report.json` passes all nine official
+  cases/four correct-wrong flows after preparation by the protected Code lab.
+  The same fixture owner supplies the function and standard-I/O course.
+  Capture/lost-ack/retry retains one attempt/round and exact files; review
+  retains the old revision after teacher republication. Withholding, actual
+  release, new learner login/reload and owned UI reset all pass. Scores agree
+  at 10,000/10,000 or 0/10,000. Nineteen source/artifact hashes match the closing
+  tree, 12 captures remain, and errors/leaks/workers/cleanup failures are zero.
+  /tmp/coding-lab-runtime-audit.log independently rechecks the strict oracle
+  and all 19 hashes. Test-owned ports 3000/8080 are free after teardown.
+- Visual inspection of the actual function release capture shows the frozen
+  sum source in a ready Monaco editor alongside 100/100 and instructor feedback.
+  The incorrect I/O review shows starter 999, 0/100 and the withholding/release
+  control. Its misleading empty-delta warning persists as already registered;
+  these two captures do not certify all layouts, diagnostic contrast or human UX.
+- Forty-two lab/component/access/architecture regressions pass, including
+  23 Code-adapter controls. The 15 independent authoring/learner/core browser
+  oracles pass. Full web, strict browser and strict scenario/test types and
+  scoped unsuppressed lint exit 0. Logs:
+  /tmp/coding-lab-{generic-regression,adapter-tests,browser-contracts,web-types,proof-types,contract-test-types,lint}.log.
+- API host build passes with zero warnings/errors (first build 5m49s; later
+  starts are incremental). Existing-bin Authorization 2,815, Authentication
+  4,763, API architecture/security 394 and CodeAdapter 194 regressions pass
+  without skips.
+  `pnpm grading:validation:contracts` exits 0: web 42, Node 39, generic grading
+  16, Quiz adapter 12 and backend Quiz contracts 10. Logs:
+  /tmp/coding-lab-{authorization,authentication,api-security,code-adapter,quiz-contracts}.log.
+  This is not a new whole-solution build or full Quiz browser qualification.
+- The local root `.env` lacked the four existing CodeGradingWorker paths.
+  Configure only this ignored checkout file for the already-built private
+  executor/current public CDN. Do not commit personal paths or credentials.
+  Normal dev-fast orchestration, auth/MFA, platform modules, SDK/IDE, tables
+  and migrations are unchanged. Interactive execution remains client-side;
+  only the existing authoritative grading worker runs on the server.
+- Next: the [manual walkthrough](../../../testing/coding-grading/manual-core.md)
+  on the same web lifecycle, then the named core technical/access negatives,
+  gradebook and broader catalog/acceptance obligations. Normal interrupted
+  locks fail closed; automatic stale-lock/local-environment recreation and
+  review-ready/released preparation are not qualified. Retain the existing
+  empty-delta wording and diagnostic contrast findings. No human approval,
+  full UX05/06/EMC03/part-04 closure or canonical capability promotion is inferred.
+- Closing independent audit: /tmp/coding-lab-closing-audit.mjs exits 0, checks
+  all 31 changed/new files are in scope, matches all 19 report hashes, resolves
+  108 links across 11 documents, retains all 38 prior finding IDs and records
+  four additions. The owned manifest/lock are gone; ignored local deployment
+  configuration is not staged. The actual runtime evidence remains distinct
+  from the separately inspected visual captures and human acceptance.
+- Delivery commits: `24eb36125c` core lab adapter/lifecycle, `f7f7a69036`
+  accessible reset confirmation and `02c7ea0edc` shared actual-host driver.
+  Planning/evidence/manual-guide updates follow separately. No push.
+
+## Historical continuation: official core verified; shared human lab next - 2026-12-04
 
 - Baseline: `2427b8b819`, clean worktree. Continue CORE-DELIVERY / UX05-B/C,
   CS-REF-07/15/16; do not reopen the qualified A3 or SDK investigations.

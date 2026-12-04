@@ -1,7 +1,8 @@
 # Part 3.6. Coding surface refoundation
 
 Current sequence, 2026-12-04 (CS-ADR-081): actual A3 and the bounded official
-two-family submission/review/release core pass. Continue the shared web lab under
+two-family submission/review/release core and shared web-lab lifecycle pass.
+Continue the human walkthrough and named remaining negatives under
 [CORE-DELIVERY.md](../CORE-DELIVERY.md). The qualified extraction and SDK repairs
 remain; unproved broader repairs no longer block every host/core check.
 Affected SDK/IDE regressions and all core safety gates still apply. Complete
@@ -10,7 +11,12 @@ evidence, not a current command to restart those completed investigations.
 Current evidence: `host-solving-QrGu39` passes eight unchanged A3 cases;
 `host-official-vuxUxn` passes nine official cases with four correct/incorrect
 flows, immutable same-key retry, frozen review and actual release/new-session
-feedback. The shared ledger records exact commands and remaining negatives.
+feedback. `host-official-7Dnuif` repeats the nine cases/four flows through the
+same protected web prepare/reset lifecycle now available for manual use;
+19 hashes match, with no errors/leaks/workers/cleanup failures. The
+[manual walkthrough](../../../testing/coding-grading/manual-core.md) uses that
+unanswered learner-ready course. The shared ledger records exact commands
+and remaining negatives.
 Neither this bounded result nor the historical chronology below closes
 CODE-UX-05/06, the canonical capability matrix or human acceptance.
 Prioritize SDK improvements and necessary surgical internal repairs while

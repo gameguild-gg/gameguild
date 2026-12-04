@@ -1,8 +1,17 @@
 # 4.2. Lifecycle de cenarios
 
-Status: planejado; depende de `CODE-E2E-01`.
+Status: bounded basic-core lifecycle implemented; full catalog, recovery and
+later checkpoints pending. Full closure depends on `CODE-E2E-01`.
 
 ID: `CODE-E2E-02`.
+
+CS-ADR-083 records the initial strict contracts and independent failing
+ownership/lifecycle controls. The Code adapter shares its two-family fixtures
+and protected web lifecycle with the official core; no coding CLI or second
+seeder is added. The initial implementation supports authoring-ready and
+learner-ready only. The later checkpoints below remain planned, not aliases
+for automatic learner answers. Normal operation locks fail closed; recovery
+of interrupted locks or a recreated local environment needs its own proof.
 
 ## Objetivo
 
@@ -53,4 +62,3 @@ curtas, mas nao entram no repositorio nem em artifacts de CI.
 - definir politica de review dentro do adapter de cenario;
 - expor private tests ao learner;
 - mudar schema, migration, tenant ou permission model.
-
