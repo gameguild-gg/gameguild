@@ -5,7 +5,44 @@ Last updated: 2026-12-04.
 Only the first active continuation is current. Later continuation sections
 retain historical evidence and do not authorize restarting earlier work.
 
-## Active continuation: shared core web lab qualified; human walkthrough next - 2026-12-04
+## Active continuation: core acceptance, then capabilities/UX/languages - 2026-12-04
+
+- CS-ADR-084 records the user's sequence: finish the functional parts 03/04;
+  part 05 integrates existing environments/additional capabilities, part 06
+  improves UI/UX, part 07 expands languages, part 08 retains Code Studio discovery.
+  The former polishing proposal stays archived; no old CODE-POL gate returns.
+- The withdrawn coordinator and its eight supporting documents now live in
+  [archive/](../archive/README.md), outside the active numbered sequence.
+  Their content/gate IDs remain historical; contracts, findings and required
+  core/consumer regressions stay active. This is organization, not gate closure.
+- User-observed evidence: instructor and learner executed code successfully.
+  Do not infer which complete grading scenarios, release or gradebook checks
+  were performed. Their manual acceptance remains open.
+- The previous actual-host/core and shared lab proofs remain qualified in scope.
+  Do not rebuild the lab or repeat SDK investigations merely from old next-action
+  text. Reuse source/artifact-matching evidence and rerun affected regressions.
+- Closure scope: follow [CORE-DELIVERY.md](../CORE-DELIVERY.md) and the updated
+  CS-REF matrix. Graphical capabilities transfer to 05; expanded UX to 06.
+  Core security, exact submissions, correct/released results, persistence,
+  truthful usable feedback and affected IDE regressions remain mandatory now.
+- Next: map the existing core case IDs/evidence into E2E-01 and implement the
+  named missing technical/access/gradebook checks in E2E-03/04, using the same
+  web lifecycle. Record the full manual grading walkthrough separately; then
+  finish scoped UX06/E2E entry, executable validation commands and applicable CI.
+- This continuation changes plans only. No product/runtime tests rerun and no
+  implementation gate or canonical capability status promoted.
+- Roadmap revision audit: `git diff --check` exits 0. The read-only structured
+  Markdown/Git audit exits 0: 86 documents, 434 valid local links, all 42 finding
+  IDs and 22 acceptance IDs preserved, 97 unique decision IDs, 11 atomic slices
+  and 18 declared command entries checked. Eight renamed plans retain scope;
+  no old moved-path references or application-file changes remain.
+- Archive follow-up audit: exit 0; all nine relocated documents match their
+  pre-move contents after relative-link rebasing only. The full documentation
+  check now covers 87 documents and 440 valid local links, preserving all 42
+  finding IDs and 22 acceptance IDs. No retired path or CODE-POLISH row remains
+  in the active sequence; no application files changed or product tests ran.
+
+## Previous continuation: shared core web lab qualified - 2026-12-04
 
 - Prior verified work is committed: `dd2820dfa3` immutable submission,
   `06104e239e` reviewer worker bootstrap, `5235df1732` actual official core,

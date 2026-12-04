@@ -4,6 +4,14 @@ Atualizado: 2026-12-04.
 
 ## Current prerequisite
 
+CS-ADR-084 / D-04-11 now define the accepted phase split: 03/04 functional
+C++/WASI core; 05 existing environments/capabilities; 06 UI/UX; 07 languages;
+08 Code Studio. Canvas and expanded UX have explicit new owners, not passing
+results. Core safety, artifact/CI and affected SDK/IDE regressions remain required.
+The user has manually executed code as instructor and learner. Record only
+that observation; the full grading/release/gradebook walkthrough is not yet
+confirmed. The earlier full-matrix sequencing below is historical.
+
 Full part 04 entry/acceptance remain open. The scoped basic-core adapter and
 shared web lifecycle are implemented under CS-ADR-083; `host-official-7Dnuif`
 passes the nine official cases/four flows through protected-lab prepare/reset,
@@ -123,14 +131,14 @@ not current blockers. Part 04 still requires its own entry revalidation.
 
 ## Proxima acao exata
 
-Follow the first active part-03 continuation: shared two-exercise human course
-through the existing web lab. Revalidate scoped E2E-00 baseline/worker readiness;
-define/compile E2E-01/02/05 case-selection, ownership, checkpoint and reset
-contracts before implementing the code scenario adapter. Reuse the proved core
-fixtures/oracles; the automation and human UI must share one lifecycle, not two
-seeders. Do not restart the approved prototype, completed SDK investigations or
-an unnecessary IDE release. Keep full-entry gates and broader negatives open;
-register planned root validation scripts before reporting them as executed.
+Follow the first active part-03 continuation. The shared Code scenario adapter
+and actual web lifecycle already work; do not reimplement them. Map existing
+case IDs/evidence into E2E-01 and close the named technical/access/gradebook
+negatives in E2E-03/04. Complete the human academic walkthrough on that same
+course. Then finish retained UX06/E2E entry, catalog/checkpoint acceptance,
+registered validation commands and applicable final CI. Preserve interrupted
+lock/recreated-environment findings; unavailable recovery is not a passing gate.
+Use CS-ADR-084's scope instead of restarting SDK/graphics/UX expansion first.
 
 ## Checklist de checkpoint
 
