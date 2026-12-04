@@ -3,13 +3,18 @@ using FluentAssertions;
 using FluentValidation;
 using GameGuild.CQRS;
 using GameGuild.Identity.Authorization;
+using GameGuild.Identity.Context.Actors;
 using GameGuild.Learning.Assessments;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Abstractions;
+using Microsoft.AspNetCore.Mvc.Filters;
+using Microsoft.AspNetCore.Routing;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using Xunit;
 
@@ -227,21 +232,111 @@ public sealed class CodingAssignmentEndpointsTests
         codingMock.Verify(s => s.GetPublicAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    // ── (d) Full view as non-instructor → controller returns Forbid ─────────────
+    [Theory]
+    [InlineData("owner", true)]
+    [InlineData("editor", true)]
+    [InlineData("learner", false)]
+    [InlineData("outsider", false)]
+    [InlineData("publisher", false)]
+    [InlineData("reviewer", false)]
+    [InlineData("non-member-owner", false)]
+    [InlineData("cross-tenant-owner", false)]
+    [InlineData("cross-tenant-editor", false)]
+    [InlineData("missing-tenant", false)]
+    [InlineData("missing-course", false)]
+    [InlineData("anonymous", false)]
+    public async Task GetCodingAssignmentFull_UsesContextualAuthoringAccess(string persona, bool allowed)
+    {
+        var tenantId = Guid.NewGuid();
+        var userId = Guid.NewGuid();
+        var course = new Program
+        {
+            Id = Guid.NewGuid(),
+            TenantId = tenantId,
+            CreatorId = persona.Contains("owner", StringComparison.Ordinal) ? userId : Guid.NewGuid(),
+        };
+        var actor = new ActorContext
+        {
+            ActorKind = persona == "anonymous" ? ActorKind.Anonymous : ActorKind.User,
+            SubjectId = userId.ToString(),
+            TenantId = persona == "missing-tenant" ? null
+                : persona.StartsWith("cross-tenant", StringComparison.Ordinal) ? Guid.NewGuid() : tenantId,
+            IsAuthenticated = persona != "anonymous",
+            Roles = new HashSet<string> { "Member" },
+            Permissions = new HashSet<string>(),
+            TypedAttributes = ActorAttributes.Empty,
+        };
+        var actors = Mock.Of<IActorContextAccessor>(accessor => accessor.ActorContext == actor);
+        var programs = new Mock<IProgramReadService>();
+        programs.Setup(service => service.GetProgramByIdAsync(course.Id))
+            .ReturnsAsync(persona == "missing-course" ? null : course);
+        var memberships = new Mock<ICourseEnrollmentAccessReader>();
+        memberships.Setup(service => service.HasActiveEnrollmentAsync(course.Id, userId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(persona == "learner");
+        var permissions = new Mock<IPermissionQueryService>();
+        permissions.Setup(service => service.IsUserInTenantAsync(userId, tenantId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(persona != "non-member-owner");
+        foreach (var capability in new[] { CourseCapability.Edit, CourseCapability.Publish, CourseCapability.StaffReview })
+        {
+            permissions.Setup(service => service.HasTenantPermissionAsync(
+                    userId, tenantId, CoursePermissionNames.For(course.Id, capability), It.IsAny<CancellationToken>()))
+                .ReturnsAsync(((persona is "editor" or "cross-tenant-editor") && capability == CourseCapability.Edit)
+                    || (persona == "publisher" && capability == CourseCapability.Publish)
+                    || (persona == "reviewer" && capability == CourseCapability.StaffReview));
+        }
+        var evaluator = new CourseAccessEvaluator(programs.Object, memberships.Object, actors, permissions.Object);
+        using var services = new ServiceCollection()
+            .AddSingleton<ICourseAccessEvaluator>(evaluator)
+            .BuildServiceProvider();
+        var controller = BuildController(out _, out var codingMock);
+        controller.HttpContext.User = new ClaimsPrincipal(new ClaimsIdentity(
+            [new Claim(ClaimTypes.NameIdentifier, userId.ToString())], "Test"));
+        controller.HttpContext.RequestServices = services;
+        controller.HttpContext.Request.RouteValues["programId"] = course.Id;
+        var filterContext = new AuthorizationFilterContext(
+            new ActionContext(controller.HttpContext, new RouteData(), new ActionDescriptor()), []);
+        var attribute = typeof(ProgramContentController)
+            .GetMethod(nameof(ProgramContentController.GetCodingAssignmentFull))!
+            .GetCustomAttributes(typeof(RequireCourseCapabilityAttribute), true)
+            .Cast<RequireCourseCapabilityAttribute>()
+            .Should().ContainSingle().Subject;
+        attribute.Capability.Should().Be(CourseCapability.Edit);
+        attribute.RouteParameterName.Should().Be("programId");
+
+        await attribute.OnAuthorizationAsync(filterContext);
+
+        if (!allowed)
+        {
+            filterContext.Result.Should().BeOfType<ForbidResult>();
+            codingMock.VerifyNoOtherCalls();
+            if (persona.StartsWith("cross-tenant", StringComparison.Ordinal))
+            {
+                permissions.VerifyNoOtherCalls();
+                memberships.VerifyNoOtherCalls();
+            }
+            return;
+        }
+
+        filterContext.Result.Should().BeNull();
+        var contentId = Guid.NewGuid();
+        var assignment = BuildFullContent();
+        codingMock.Setup(service => service.GetFullAsync(course.Id, contentId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(assignment);
+        var result = await controller.GetCodingAssignmentFull(course.Id, contentId);
+        result.Result.Should().BeOfType<OkObjectResult>().Which.Value.Should().BeSameAs(assignment);
+        assignment.Tests.Private.Should().NotBeEmpty();
+        assignment.Data.Files.Should().ContainKey("secret.cpp");
+    }
 
     [Fact]
-    public async Task GetCodingAssignmentFull_WithoutManagementAccess_ReturnsForbid()
+    public async Task GetFullAsync_DoesNotReturnContentFromAnotherCourse()
     {
-        var controller = BuildController(
-            out var programMock, out var codingMock,
-            hasManagementAccess: false);
-        programMock.Setup(s => s.GetUserProgressDtoAsync(It.IsAny<Guid>(), It.IsAny<Guid>()))
-            .ReturnsAsync(new UserProgressDto(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), PercentValue.Zero, null, DateTime.UtcNow, null, Enumerable.Empty<ContentProgressDto>()));
+        await using var fixture = new ServiceFixture();
+        var content = PersistCodingContent(fixture, Guid.NewGuid(), BuildFullContent());
 
-        var result = await controller.GetCodingAssignmentFull(Guid.NewGuid(), Guid.NewGuid());
+        var result = await fixture.Service.GetFullAsync(Guid.NewGuid(), content.Id);
 
-        result.Result.Should().BeOfType<ForbidResult>();
-        codingMock.Verify(s => s.GetFullAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
+        result.Should().BeNull();
     }
 
     // ── fixtures & helpers ─────────────────────────────────────────────────────

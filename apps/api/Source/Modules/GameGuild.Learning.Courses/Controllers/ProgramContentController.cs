@@ -409,17 +409,13 @@ public class ProgramContentController(
   /// <summary> Instructor view of a coding assignment: full content including Private tests and files. </summary>
   [HttpGet("{id}/coding-assignment/full")]
   [Authorize]
+  [RequireCourseCapability(CourseCapability.Edit, "programId")]
   public async Task<ActionResult<CodingAssignmentContent>> GetCodingAssignmentFull(Guid programId, Guid id)
   {
     var currentUserId = GetCurrentUserId();
     if (currentUserId == null)
         {
             return Unauthorized();
-        }
-
-        if (!await AuthorizeCourseContentAsync(programId, Policies.CourseContentManage).ConfigureAwait(false))
-        {
-            return Forbid();
         }
 
         var content = await codingAssignmentService.GetFullAsync(programId, id).ConfigureAwait(false);
