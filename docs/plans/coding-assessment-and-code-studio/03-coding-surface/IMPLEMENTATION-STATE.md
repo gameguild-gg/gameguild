@@ -5,7 +5,76 @@ Last updated: 2026-12-03.
 Only the first active continuation is current. Later continuation sections
 retain historical evidence and do not authorize restarting earlier work.
 
-## Active continuation: basic official flow - 2026-12-03
+## Active continuation: actual-host A3 repairs - 2026-12-03
+
+- Scope remains CS-ADR-081 / [CORE-DELIVERY.md](../CORE-DELIVERY.md): the
+  original eight actual-host cases, then exact submission/review/release and
+  the combined human course. No new prerequisite phase or SDK redesign.
+- The first replay (`host-solving-BQQ5Ir/report.json`) exposed a harness
+  identity error: the activity uses the authenticated course-progress
+  membership, while the observer queried the separate canonical enrollment.
+  The typed driver now verifies actor/course and records both IDs. The existing
+  one-baseline-attempt and no-academic-mutation assertions are unchanged.
+- The next failures (`host-solving-09akAD`, `host-solving-z0HvL8`,
+  `host-solving-1SSC5W`) reached the real learner but never finished worker boot.
+  Temporary stage probes located acquisition after SDK/manifest loading, not
+  React teardown or student execution. The actual Turbopack bootstrap returned
+  HTTP 200 without COEP; only the old named-worker path had headers. The host
+  now supplies credentialless COEP to `turbopack-worker-*` scripts. The same HTTP
+  control confirms the header; probes were removed. No SDK/native/API changes.
+- `host-solving-DiliWd/report.json` proves the worker repair advances through
+  incorrect/correct public tests and personal output/comparison, then fails
+  honestly at 320 px (349 px document). The Learning header brand now uses its
+  compact icon with the full accessible name; navigation/search/notifications/
+  account controls remain present. No overflow assertion or timeout was relaxed.
+- Closing replay: `host-solving-RBdSya/report.json` passes all eight unchanged
+  actual-host cases, with 24 screenshots at 1440/390/320 px, zero practice
+  academic/authoring mutations, private leaks, remaining runtime workers or
+  cleanup errors. All 15 recorded source/artifact hashes match. Owner and two
+  independent enrolled Member sessions are real; `officialGrading` remains
+  false. The existing supervisor ran the unchanged activity entry's driver and
+  verifier, then stopped its owned API/web. Reports live under
+  `apps/web/test-results/coding-surface-refoundation/`; retain the failed runs.
+- Passed focused checks: driver and coding-surface strict types; 10 host
+  contract tests; 449 coding-surface tests including StrictMode replay; 71
+  routing/isolation tests; 19 Learning-shell/accessibility tests. Membership,
+  missing headers and mobile brand regressions first failed; the StrictMode
+  control passes without a runtime implementation change.
+  Test/config imports were consolidated into the existing proxy suite after
+  a native Parcel watcher failed in a second isolated thread; the default
+  thread-pool rerun passes, without skips or changed assertions.
+- Strict lint is NOT globally green: config has the same 23 diagnostics as
+  HEAD; Learning shell has the same three diagnostics as HEAD (rule/message/
+  column compared). Changed driver/tests and the surface test pass scoped lint.
+  No suppression or unrelated hook/Webpack rewrite was added. A broader
+  temporary proxy/config typecheck was stopped at about 4.2 GiB RSS to keep
+  browser verification separate; this is not a full-web typecheck pass.
+- The supervisor's actual API build (`dotnet build
+  apps/api/Source/GameGuild.API/GameGuild.API.csproj --no-restore -m:1 -nr:false`)
+  passes with zero warnings/errors. This is not the full solution/security
+  suite or a production web build. No backend source changed.
+- Required access gap is reproduced, not waived: the owner draft route uses
+  `RequireCourseCapability(Edit)`, while `/coding-assignment/full` uses
+  `AuthorizeCourseContentAsync(CourseContentManage)` and returns 403. Its web
+  client collapses failure to null. Preserve `CS-HOST-PROTECTED-CODING-READ`;
+  resolve the protected read and prove owner/collaborator/outsider/tenant access
+  before closing the affected host gate. Do not substitute SystemAdmin or
+  interpret null as an absent assignment.
+- Additional observations are registered, not silently accepted: the public
+  estimate banner has poor light-theme contrast; the missing-COEP failure also
+  leaves failed-boot settlement/cancellation unqualified. Address the former
+  with the next host feedback/access work and the latter through the existing
+  technical-error negative gate, not a new SDK prerequisite/polishing phase.
+- Next: repair the confirmed protected-read boundary and its error reporting,
+  with independent owner/collaborator/outsider/cross-tenant regressions. The
+  eight-case runtime proof passes; full host qualification does not. UX05-B/C
+  and official part-04 acceptance remain pending. Canonical capability status and broader EMC03 gaps are
+  unchanged; no official grading, whole-phase or human acceptance is claimed.
+- Closing audit: 55 local links across the four updated planning files resolve;
+  all 29 earlier finding IDs are retained, with four additional observations.
+  `git diff --check` passes. Ports 3000/8080 have no remaining test listeners.
+
+## Historical continuation: basic official flow - 2026-12-03
 
 - User decision: CS-ADR-081 prioritizes one simple scalar function and one
   standard-I/O exercise through authoring, learner submission, official review,

@@ -73,10 +73,18 @@ contract passes. The combined course is not conditional on implementing every
 language, graphics combination or optional filesystem capability first. Full
 phase closure still requires all of that phase's mandatory gates/dispositions.
 
-### Immediate next action: actual host proof
+### Current checkpoint: actual host proof
 
-Inspect the current ledger, working tree, matching assets and isolated-stack
-preflight. Then use the existing entries from the repository root:
+The 2026-12-03 `host-solving-RBdSya/report.json` replay passes all eight original
+A3 runtime cases with unchanged assertions. This is local solving/preview,
+not the official milestone above. The required owner full-definition read
+still returns 403 while the draft succeeds; repair that protected boundary and
+its null-on-error client before closing host access. The ledger records baseline
+lint diagnostics and remaining feedback/technical-negative observations. No
+capability promotion or full UX05 acceptance is inferred from this runtime pass.
+
+For the affected regression, inspect the ledger, working tree, matching assets
+and isolated-stack preflight, then use the existing entries from the root:
 
 ```sh
 pnpm --filter @game-guild/web exec tsc --project scripts/coding-learner-proof.tsconfig.json --noEmit --pretty false
@@ -84,9 +92,9 @@ node --test --test-concurrency=1 apps/web/scripts/coding-authoring-browser-contr
 E2E_RUN=1 node apps/web/scripts/coding-activity-browser-e2e.mjs
 ```
 
-These commands exist. A3's eight required cases are unchanged. First rerun the
-actual host after the qualified SDK repairs; do not presume the historical
-stdin/HMR failures are fixed, or that they still have the same cause. On failure,
+These commands exist. A3's eight required cases are unchanged. Retain the latest
+passing proof and the historical stdin/HMR failures; do not presume a general
+HMR fix or that a future failure has the same cause. On failure,
 retain the report, identify the first causal blocker, repair that owner and
 rerun the same gate. Host protected-read failures cannot be masked as empty data.
 One runtime proof at a time, with bounded cleanup and OS headroom; do not stop
