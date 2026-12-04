@@ -2,11 +2,13 @@ import "server-only";
 
 import type { GradingScenarioAdapter } from "./contracts";
 import { quizGradingScenarioAdapter } from "./adapters/quiz/adapter.server";
+import { codeGradingScenarioAdapter } from "./adapters/code/adapter.server";
 
 // Composition root: domain adapters are registered here. The grading scenario
 // contracts and UI remain independent of quiz, code, or future assessment types.
 const adapters: readonly GradingScenarioAdapter[] = [
   quizGradingScenarioAdapter,
+  codeGradingScenarioAdapter,
 ];
 
 export function listGradingScenarioAdapters(): readonly GradingScenarioAdapter[] {
