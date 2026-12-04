@@ -1,14 +1,12 @@
 "use client";
 
 import { useRouter } from "@/i18n/navigation";
-import {
-  codingAssignmentToLearnerDelivery,
-  codingSubmissionToFileRecord,
-} from "@/lib/coding-assignment/coding-surface-bridge";
+import { codingAssignmentToLearnerDelivery } from "@/lib/coding-assignment/coding-surface-bridge";
 import type { CodingAssignmentContent } from "@/lib/coding-assignment/types";
 import type { LearnerMutationResult } from "@/lib/learner/activity-actions";
 import { startIndividualRuntimeSubmission, submitRuntimeSubmission } from "@/lib/learning/grading-runtime-actions";
 import { readCodeRuntimeDefinition } from "@/lib/coding-assignment/runtime";
+import { confirmsCodeSubmission, createCodeSubmissionIntent, type CodeSubmissionIntent } from '@/lib/coding-assignment/submission-intent';
 import type { AssessmentSubmissionRuntimeViewV1 } from "@game-guild/grading";
 import type {
   CodingLearnerSurfaceProps,
@@ -22,6 +20,7 @@ import {
   type CodingWorkspaceLanguage,
 } from "@game-guild/coding-surface";
 import { EMCEPTION_MANIFEST_URL } from "@/lib/emception/manifest-url";
+import { configureMonacoWorkers } from '@/lib/learning/configure-monaco-workers';
 import { Button } from "@game-guild/ui/components/button";
 import { scoreUnitsToPoints } from "@/lib/learning/academic-values";
 import type { TestReport, WorkspaceConfig } from "emception";
@@ -45,6 +44,7 @@ type CodingEditorLoader = () => Promise<
 async function loadCodingEditor(): Promise<
   ComponentType<CodingLearnerSurfaceProps>
 > {
+  configureMonacoWorkers();
   const { CodingSurface } = await import("@game-guild/coding-surface");
   return CodingSurface as ComponentType<CodingLearnerSurfaceProps>;
 }
@@ -80,7 +80,7 @@ export interface CodingActivityClientProps {
 }
 
 export function CodingActivityClient(props: CodingActivityClientProps) {
-  return <CodingActivitySession key={`${props.assessmentId}:${props.enrollmentId}`} {...props} />;
+  return <CodingActivitySession key={JSON.stringify([props.tenantId, props.userId, props.courseId, props.assessmentId, props.enrollmentId])} {...props} />;
 }
 
 function CodingActivitySession({
@@ -104,10 +104,18 @@ function CodingActivitySession({
   const [runtime, setRuntime] = useState<AssessmentSubmissionRuntimeViewV1 | null>(null);
   const [runtimeError, setRuntimeError] = useState<string | null>(null);
   const [startKey] = useState(() => crypto.randomUUID());
-  const submitKey = useRef<string | null>(null);
+  const submitInFlight = useRef(false);
+  const active = useRef(true);
+  const submitIntent = useRef<CodeSubmissionIntent | null>(null);
+  const [unconfirmedSubmission, setUnconfirmedSubmission] = useState(false);
   const [Editor, setEditor] =
     useState<ComponentType<CodingLearnerSurfaceProps> | null>(null);
   const [editorLoadError, setEditorLoadError] = useState<string | null>(null);
+
+  useEffect(() => {
+    active.current = true;
+    return () => { active.current = false; };
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -223,28 +231,33 @@ function CodingActivitySession({
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
-    if (submitting || !runtime || alreadySubmitted) return;
+    if (submitInFlight.current || !runtime || alreadySubmitted) return;
+    submitInFlight.current = true;
     setSubmitting(true);
+    setResult(null);
     try {
-      // Submission serializes the current editor state without recompiling it.
-      // Public tests have their own explicit action; repeating a full browser
-      // toolchain run here can keep the form in "Submitting" for over a minute.
-      // The surface session returns only editable public changes plus
-      // permitted student-created text files.
-      const submission = await sessionRef.current?.getSubmission();
-      if (!submission) throw new Error("The coding workspace is not ready.");
-      submitKey.current ??= crypto.randomUUID();
-      const outcome = await submitRuntimeSubmission(runtime.submissionId, {
-        schemaVersion: 1,
-        contentType: "coding-assignment",
-        payloadSchema: "code-files",
-        payload: { files: codingSubmissionToFileRecord(submission) },
-      }, submitKey.current);
-      setResult(outcome.success ? { success: true } : { success: false, error: outcome.error });
-      if (outcome.success) {
-        router.push(`/learn/courses/${slug}/activities`);
+      // Capture once without executing code. An uncertain receipt must replay
+      // the same response/key, never a newer editor buffer.
+      if (!submitIntent.current) {
+        const submission = await sessionRef.current?.getSubmission();
+        if (!active.current) return;
+        if (!submission) throw new Error("The coding workspace is not ready.");
+        submitIntent.current = createCodeSubmissionIntent(runtime, submission, crypto.randomUUID());
+        setUnconfirmedSubmission(true);
       }
+      const intent = submitIntent.current;
+      const outcome = await submitRuntimeSubmission(intent.submissionId, intent.response, intent.idempotencyKey);
+      if (!active.current) return;
+      if (!outcome.success) {
+        setResult({ success: false, error: outcome.error });
+        return;
+      }
+      if (!confirmsCodeSubmission(intent, outcome.data)) throw new Error('The submission could not be confirmed.');
+      setRuntime(outcome.data);
+      setResult({ success: true });
+      router.push(`/learn/courses/${slug}/activities`);
     } catch (error) {
+      if (!active.current) return;
       setResult({
         success: false,
         error:
@@ -253,7 +266,8 @@ function CodingActivitySession({
             : "Unable to submit the coding activity.",
       });
     } finally {
-      setSubmitting(false);
+      submitInFlight.current = false;
+      if (active.current) setSubmitting(false);
     }
   }
 
@@ -274,7 +288,8 @@ function CodingActivitySession({
               definition={delivery}
               workspaceConfig={workspaceConfig}
               workspaceStorageKey={draftStorageKey}
-              enableWorkspace={draftStorageKey != null}
+              enableWorkspace={draftStorageKey != null && !alreadySubmitted}
+              readOnly={submitting || unconfirmedSubmission || alreadySubmitted}
               manifestUrl={manifestUrl ?? EMCEPTION_MANIFEST_URL}
               maxScore={maxScore}
               passingScore={passingScore}
@@ -303,6 +318,9 @@ function CodingActivitySession({
             {result.error}
           </p>
         ) : null}
+        {unconfirmedSubmission && !submitting ? (
+          <p role="status" className="text-sm text-muted-foreground">Submission not confirmed.</p>
+        ) : null}
         {alreadySubmitted ? (
           <div role="status" className="rounded-md border p-4 text-sm">
             <p>Submission received.</p>
@@ -322,8 +340,8 @@ function CodingActivitySession({
           </div>
         ) : null}
         <div className="flex justify-end">
-          <Button type="submit" disabled={submitting || !sessionReady || !runtime || alreadySubmitted}>
-            {submitting ? "Submitting…" : "Submit"}
+          <Button type="submit" disabled={submitting || (!sessionReady && !unconfirmedSubmission) || !runtime || alreadySubmitted}>
+            {submitting ? "Submitting…" : unconfirmedSubmission ? "Retry submission" : "Submit"}
           </Button>
         </div>
       </form>

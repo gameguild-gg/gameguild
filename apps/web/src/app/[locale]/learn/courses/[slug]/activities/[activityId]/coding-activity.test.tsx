@@ -242,10 +242,17 @@ describe('coding activity page', () => {
   });
 
   it('submits the current session delta without recompiling the browser workspace', async () => {
-    const delta = [{ path: 'main.cpp', content: 'int main(){}' }];
+    const delta = [{ path: '/home/user/main.cpp', content: 'int main(){}' }];
     const session = stubAssessmentEditor(delta);
     mocks.getCodingAssignmentPublic.mockResolvedValue(makeAssignment());
-    mocks.submitRuntimeSubmission.mockResolvedValue({ success: true, data: {} });
+    const response = {
+      schemaVersion: 1, contentType: 'coding-assignment', payloadSchema: 'code-files',
+      payload: { files: { '/home/user/main.cpp': { content: 'int main(){}', encoding: 'text' } } },
+    };
+    mocks.submitRuntimeSubmission.mockResolvedValue({ success: true, data: {
+      submissionId: 'official-submission-1', definitionRevisionId: 'revision-1',
+      execution: { submittedResponse: response },
+    } });
 
     render(await LearnerActivityPage(pageParams()));
 
@@ -254,12 +261,20 @@ describe('coding activity page', () => {
     await waitFor(() => expect(mocks.submitRuntimeSubmission).toHaveBeenCalledTimes(1));
     expect(session.run).not.toHaveBeenCalled();
     expect(session.getSubmission).toHaveBeenCalledTimes(1);
-    expect(mocks.submitRuntimeSubmission).toHaveBeenCalledWith('official-submission-1', {
-      schemaVersion: 1, contentType: 'coding-assignment', payloadSchema: 'code-files',
-      payload: { files: { 'main.cpp': { content: 'int main(){}', encoding: 'text' } } },
-    }, expect.any(String));
+    expect(mocks.submitRuntimeSubmission).toHaveBeenCalledWith('official-submission-1', response, expect.any(String));
     expect(mocks.submitAssessment).not.toHaveBeenCalled();
-    expect(mocks.useRouterPush).toHaveBeenCalledWith('/learn/courses/test-course/activities');
+    await waitFor(() => expect(mocks.useRouterPush).toHaveBeenCalledWith('/learn/courses/test-course/activities'));
+  });
+
+  it('keeps the learner on the activity when the submission receipt is incomplete', async () => {
+    stubAssessmentEditor([{ path: '/home/user/main.cpp', content: 'int main(){}' }]);
+    mocks.getCodingAssignmentPublic.mockResolvedValue(makeAssignment());
+    mocks.submitRuntimeSubmission.mockResolvedValue({ success: true, data: {} });
+    render(await LearnerActivityPage(pageParams()));
+    await screen.findByTestId('mock-assessment-editor');
+    fireEvent.click(screen.getByRole('button', { name: /^Submit$/ }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('The submission could not be confirmed.');
+    expect(mocks.useRouterPush).not.toHaveBeenCalled();
   });
 
   it('passes only public files to the workspace template even if a malformed learner response contains private data', async () => {

@@ -8,12 +8,12 @@ import {
 import type { ComponentProps, ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { CodingAssignmentContent } from "@/lib/coding-assignment/types";
+import type { CodeSubmissionEnvelope } from '@game-guild/grading-adapter-code';
 
 const mocks = vi.hoisted(() => ({
   buildPlan: vi.fn(),
   createWorkspace: vi.fn(),
   toDelivery: vi.fn(),
-  toFileRecord: vi.fn(),
   editor: vi.fn(() => null),
   push: vi.fn(),
   seedFiles: vi.fn(),
@@ -21,14 +21,15 @@ const mocks = vi.hoisted(() => ({
   start: vi.fn(),
   storageKey: vi.fn(),
   banner: vi.fn(() => null),
+  configureWorkers: vi.fn(),
 }));
 
 vi.mock("@/i18n/navigation", () => ({
   useRouter: () => ({ push: mocks.push }),
 }));
+vi.mock('@/lib/learning/configure-monaco-workers', () => ({ configureMonacoWorkers: mocks.configureWorkers }));
 vi.mock("@/lib/coding-assignment/coding-surface-bridge", () => ({
   codingAssignmentToLearnerDelivery: mocks.toDelivery,
-  codingSubmissionToFileRecord: mocks.toFileRecord,
 }));
 vi.mock("@/lib/learning/grading-runtime-actions", () => ({
   startIndividualRuntimeSubmission: mocks.start,
@@ -102,9 +103,28 @@ function readySession(
   return session;
 }
 
+function submissionReceipt(response: CodeSubmissionEnvelope) {
+  return { success: true, data: {
+    submissionId: 'official-submission-1',
+    definitionRevisionId: 'revision-1',
+    execution: { submittedResponse: response },
+  } };
+}
+
+const capturedResponse: CodeSubmissionEnvelope = {
+  schemaVersion: 1, contentType: 'coding-assignment', payloadSchema: 'code-files',
+  payload: { files: { '/home/user/main.cpp': { content: 'int main(){}', encoding: 'text' } } },
+};
+
+function capturedSubmission() {
+  return { schemaVersion: 1, files: [
+    { fileId: 'file-main', path: '/home/user/main.cpp', content: 'int main(){}', encoding: 'text' },
+  ] };
+}
+
 describe("CodingActivityClient", () => {
   beforeEach(() => {
-    vi.clearAllMocks();
+    vi.resetAllMocks();
     mocks.seedFiles.mockReturnValue([
       { path: "main.cpp", content: "// seed", encoding: "text" },
     ]);
@@ -120,8 +140,6 @@ describe("CodingActivityClient", () => {
       exerciseType: content.ExerciseType,
       publicTests: content.Tests.Public,
     }));
-    mocks.toFileRecord.mockImplementation((submission) => Object.fromEntries(
-      submission.files.map((file: { path: string; content: string }) => [file.path, { content: file.content, encoding: 'text' }])));
     mocks.start.mockResolvedValue({ success: true, data: {
       submissionId: 'official-submission-1',
       definitionRevisionId: 'revision-1',
@@ -137,6 +155,8 @@ describe("CodingActivityClient", () => {
     expect(screen.getByTestId("ide-skeleton")).toBeInTheDocument();
 
     const props = await editorProps();
+    expect(mocks.configureWorkers).toHaveBeenCalledOnce();
+    expect(mocks.configureWorkers.mock.invocationCallOrder[0]).toBeLessThan(mocks.editor.mock.invocationCallOrder[0]!);
     expect(mocks.buildPlan).toHaveBeenCalledWith(expect.anything(), "public");
     expect(mocks.createWorkspace).toHaveBeenCalledWith("cpp", {
       "main.cpp": { encoding: "text", content: "// seed" },
@@ -207,12 +227,12 @@ describe("CodingActivityClient", () => {
   });
 
   it("submits a session delta once and navigates after success", async () => {
-    const pending = Promise.withResolvers<{ success: boolean }>();
+    const pending = Promise.withResolvers<ReturnType<typeof submissionReceipt>>();
     mocks.submit.mockReturnValue(pending.promise);
     renderActivity();
     const props = await editorProps();
     const submission = { schemaVersion: 1, files: [
-      { fileId: "file-main", path: "main.cpp", content: "int main(){}", encoding: "text" },
+      { fileId: "file-main", path: "/home/user/main.cpp", content: "int main(){}", encoding: "text" },
     ] };
     const session = readySession(props, submission);
     const submitButton = screen.getByRole("button", { name: "Submit" });
@@ -223,25 +243,121 @@ describe("CodingActivityClient", () => {
     fireEvent.submit(form);
     expect(mocks.submit).toHaveBeenCalledTimes(1);
 
-    pending.resolve({ success: true });
+    pending.resolve(submissionReceipt(capturedResponse));
     expect(await screen.findByRole("status")).toHaveTextContent(
       "Submission received",
     );
     expect(session.getSubmission).toHaveBeenCalledOnce();
-    expect(mocks.toFileRecord).toHaveBeenCalledWith(submission);
     expect(mocks.submit).toHaveBeenCalledWith('official-submission-1', {
       schemaVersion: 1, contentType: 'coding-assignment', payloadSchema: 'code-files',
-      payload: { files: { 'main.cpp': { content: 'int main(){}', encoding: 'text' } } },
+      payload: { files: { '/home/user/main.cpp': { content: 'int main(){}', encoding: 'text' } } },
     }, expect.any(String));
     expect(mocks.push).toHaveBeenCalledWith(
       "/learn/courses/game-ai/activities",
     );
   });
 
+  it('latches duplicate events before an asynchronous editor capture completes', async () => {
+    mocks.submit.mockResolvedValue(submissionReceipt(capturedResponse));
+    const pending = Promise.withResolvers<ReturnType<typeof capturedSubmission>>();
+    renderActivity();
+    const props = await editorProps();
+    const session = readySession(props);
+    session.getSubmission.mockReturnValue(pending.promise);
+    const form = screen.getByRole('button', { name: 'Submit' }).closest('form')!;
+
+    act(() => { fireEvent.submit(form); fireEvent.submit(form); });
+    await waitFor(() => expect(session.getSubmission).toHaveBeenCalledOnce());
+    expect((await editorProps()).readOnly).toBe(true);
+    expect(mocks.submit).not.toHaveBeenCalled();
+    await act(async () => pending.resolve(capturedSubmission()));
+    await screen.findByText(/Submission received/);
+    expect(mocks.submit).toHaveBeenCalledOnce();
+  });
+
+  it.each([0, 400, 401, 403, 408, 409, 422, 429, 500, undefined])('retries an unconfirmed response without recapturing files (status=%s)', async (status) => {
+    mocks.submit.mockResolvedValueOnce({ success: false, error: 'Acknowledgement unavailable.', status })
+      .mockResolvedValueOnce(submissionReceipt(capturedResponse));
+    renderActivity();
+    const props = await editorProps();
+    const delta = capturedSubmission();
+    const session = readySession(props, delta);
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    await screen.findByRole('alert');
+    expect((await editorProps()).readOnly).toBe(true);
+    delta.files[0]!.content = 'changed after capture';
+    fireEvent.click(screen.getByRole('button', { name: 'Retry submission' }));
+    await screen.findByText(/Submission received/);
+
+    expect(session.getSubmission).toHaveBeenCalledOnce();
+    expect(mocks.submit).toHaveBeenCalledTimes(2);
+    const first = mocks.submit.mock.calls[0]!;
+    const second = mocks.submit.mock.calls[1]!;
+    expect(first[1]).toEqual(capturedResponse);
+    expect(second).toEqual(first);
+    expect(mocks.push).toHaveBeenCalledOnce();
+  });
+
+  it('captures again after an editor failure that never created an intent', async () => {
+    mocks.submit.mockResolvedValue(submissionReceipt(capturedResponse));
+    renderActivity();
+    const session = readySession(await editorProps(), capturedSubmission());
+    session.getSubmission.mockRejectedValueOnce(new Error('Capture unavailable.'));
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    await screen.findByRole('alert');
+    expect((await editorProps()).readOnly).toBe(false);
+    expect(mocks.submit).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    await screen.findByText(/Submission received/);
+    expect(session.getSubmission).toHaveBeenCalledTimes(2);
+    expect(mocks.submit).toHaveBeenCalledOnce();
+  });
+
+  it.each(['attempt', 'revision', 'files', 'missing'] as const)('does not acknowledge a mismatched server receipt (%s)', async (part) => {
+    const receipt = submissionReceipt(capturedResponse);
+    if (part === 'attempt') receipt.data.submissionId = 'another-attempt';
+    if (part === 'revision') receipt.data.definitionRevisionId = 'another-revision';
+    if (part === 'files') receipt.data.execution.submittedResponse = { ...capturedResponse, payload: { files: {} } };
+    mocks.submit.mockResolvedValue(part === 'missing' ? { success: true, data: null } : receipt);
+    renderActivity();
+    readySession(await editorProps(), capturedSubmission());
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('The submission could not be confirmed.');
+    expect(mocks.push).not.toHaveBeenCalled();
+    expect(screen.queryByText(/Submission received/)).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Retry submission' })).toBeEnabled();
+  });
+
+  it('does not send a captured response after the authenticated actor changes', async () => {
+    const pending = Promise.withResolvers<ReturnType<typeof capturedSubmission>>();
+    const view = renderActivity({ userId: 'learner-a', tenantId: 'tenant-1' });
+    const session = readySession(await editorProps());
+    session.getSubmission.mockReturnValue(pending.promise);
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    view.rerender(<CodingActivityClient assessmentId="assessment-1" enrollmentId="enrollment-1"
+      courseId="course-1" slug="game-ai" assignment={assignment()} userId="learner-b" tenantId="tenant-1" />);
+    await act(async () => pending.resolve(capturedSubmission()));
+    expect(mocks.start).toHaveBeenCalledTimes(2);
+    expect(mocks.submit).not.toHaveBeenCalled();
+    expect(mocks.push).not.toHaveBeenCalled();
+  });
+
+  it('ignores a delayed acknowledgement after leaving the activity', async () => {
+    const pending = Promise.withResolvers<ReturnType<typeof submissionReceipt>>();
+    mocks.submit.mockReturnValue(pending.promise);
+    const view = renderActivity();
+    readySession(await editorProps(), capturedSubmission());
+    fireEvent.click(screen.getByRole('button', { name: 'Submit' }));
+    await waitFor(() => expect(mocks.submit).toHaveBeenCalledOnce());
+    view.unmount();
+    await act(async () => pending.resolve(submissionReceipt(capturedResponse)));
+    expect(mocks.push).not.toHaveBeenCalled();
+  });
+
   it("submits an empty canonical submission", async () => {
     mocks.submit.mockResolvedValue({
       success: false,
-      error: "Submission rejected.",
+      error: "Submission rejected.", status: 400,
     });
     renderActivity();
     const props = await editorProps();
@@ -252,9 +368,8 @@ describe("CodingActivityClient", () => {
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "Submission rejected.",
     );
-    expect(mocks.toFileRecord).toHaveBeenCalledWith(submission);
     expect(mocks.push).not.toHaveBeenCalled();
-    expect(screen.getByRole("button", { name: "Submit" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Retry submission" })).toBeEnabled();
   });
 
   it('fails closed without a published Code revision', async () => {
@@ -306,8 +421,11 @@ describe("CodingActivityClient", () => {
         learnerVisibleResult: released ? { score: 7500, maxScore: 10000, feedback: 'Released feedback' } : null,
       },
     } });
-    renderActivity({ submissionFiles: [{ path: 'main.cpp', content: '// mutable legacy', encoding: 'text' }] });
-    readySession(await editorProps());
+    renderActivity({ userId: 'learner-a', tenantId: 'tenant-1', submissionFiles: [{ path: 'main.cpp', content: '// mutable draft', encoding: 'text' }] });
+    const props = await editorProps();
+    readySession(props);
+    expect(props.enableWorkspace).toBe(false);
+    expect(props.readOnly).toBe(true);
     expect(mocks.createWorkspace).toHaveBeenLastCalledWith('cpp', {
       'main.cpp': { content: '// official submission', encoding: 'text' },
     });
@@ -338,7 +456,7 @@ describe("CodingActivityClient", () => {
 
       fireEvent.click(screen.getByRole("button", { name: "Submit" }));
       expect(await screen.findByRole("alert")).toHaveTextContent(expected);
-      expect(screen.getByRole("button", { name: "Submit" })).toBeEnabled();
+      expect(screen.getByRole("button", { name: "Retry submission" })).toBeEnabled();
     },
   );
 
@@ -348,6 +466,24 @@ describe("CodingActivityClient", () => {
   ])("shows a stable editor loading failure", async (error, expected) => {
     renderActivity({ loadEditor: vi.fn().mockRejectedValue(error) });
     expect(await screen.findByRole("alert")).toHaveTextContent(expected);
+  });
+
+  it('keeps released feedback readable when the editor bundle cannot load', async () => {
+    mocks.start.mockResolvedValue({ success: true, data: {
+      submissionId: 'official-submission-1', definitionRevisionId: 'revision-1',
+      execution: {
+        delivery: { itemOrder: ['code'], items: { code: {
+          adapterKey: 'code-assessment-type', adapterVersion: '1', learnerPayload: { definition: assignment() },
+        } } },
+        submittedResponse: { payload: { files: {} } },
+        learnerVisibleResult: { score: 7500, maxScore: 10000, feedback: 'Released feedback remains available.' },
+      },
+    } });
+    renderActivity({ loadEditor: vi.fn().mockRejectedValue(new Error('Editor bundle unavailable.')) });
+    expect(await screen.findByRole('alert')).toHaveTextContent('Editor bundle unavailable.');
+    expect(screen.getByRole('status')).toHaveTextContent('Score: 75 / 100');
+    expect(screen.getByRole('status')).toHaveTextContent('Released feedback remains available.');
+    expect(mocks.submit).not.toHaveBeenCalled();
   });
 
   it("requires a fresh editor session when the enrollment changes", async () => {
