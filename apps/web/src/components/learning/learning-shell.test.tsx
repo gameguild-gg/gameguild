@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ComponentProps, ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -403,6 +403,17 @@ describe("LearningShell", () => {
     expect(screen.getByText("GG")).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Open notifications" }));
     expect(await screen.findByText("No new notifications")).toBeInTheDocument();
+  });
+
+  it("keeps the mobile brand compact without removing the header controls", () => {
+    renderShell();
+    const header = within(screen.getByRole("banner"));
+    const brand = header.getByRole("link", { name: "GameGuild Learning" });
+    expect(brand).toHaveAccessibleName("GameGuild Learning");
+    expect(header.getByText("GameGuild Learning")).toHaveClass("sr-only", "sm:not-sr-only");
+    expect(screen.getByRole("button", { name: "Toggle navigation" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Search learning" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Open notifications" })).toBeEnabled();
   });
 
   it("opens and closes mobile navigation from its controls", async () => {

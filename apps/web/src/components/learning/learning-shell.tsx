@@ -210,12 +210,12 @@ export function LearningShell({
 
         <Link
           href="/"
-          className="mr-auto flex items-center gap-2 font-semibold lg:hidden"
+          className="mr-auto flex min-w-0 items-center gap-2 font-semibold lg:hidden"
         >
-          <span className="flex size-8 items-center justify-center rounded-md bg-primary text-primary-foreground">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-md bg-primary text-primary-foreground">
             <GraduationCap className="size-4" />
           </span>
-          GameGuild Learning
+          <span className="sr-only sm:not-sr-only">GameGuild Learning</span>
         </Link>
 
         <Button
@@ -230,7 +230,7 @@ export function LearningShell({
           </kbd>
         </Button>
 
-        <div className="ml-auto flex items-center gap-1">
+        <div className="ml-auto flex shrink-0 items-center gap-1">
           <Button
             type="button"
             variant="ghost"
