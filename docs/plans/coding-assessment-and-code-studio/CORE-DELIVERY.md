@@ -1,7 +1,8 @@
 # Basic coding grading delivery
 
-Status: bounded authoring/solving and protected-read proof verified, 2026-12-04;
-official submission/review/release and human acceptance pending.
+Status: bounded authoring/solving, protected reads and official two-family
+submission/review/release verified, 2026-12-04; shared human lab and full
+acceptance pending.
 Decision: CS-ADR-081 in [DECISIONS.md](./03-coding-surface/DECISIONS.md).
 This is the delivery map for existing parts 03/04, not another implementation
 phase, capability catalog or replacement for their full acceptance gates.
@@ -74,18 +75,25 @@ contract passes. The combined course is not conditional on implementing every
 language, graphics combination or optional filesystem capability first. Full
 phase closure still requires all of that phase's mandatory gates/dispositions.
 
-### Current checkpoint: actual host proof
+### Current checkpoint: actual host and official core proof
 
-The 2026-12-04 `host-solving-QGoLuh/report.json` replay passes all eight original
-A3 runtime cases and both families' protected-definition controls: actual Member
-owner 200, enrolled learner 403. The full read now shares contextual Edit with
-the draft, and its client preserves the selected tenant and explicit failures.
-The affected API/security suites, full solution build and full web strict types
-pass. This is local solving/preview and protected access, not the official
-milestone above. The ledger retains earlier failed candidates, baseline host
-lint diagnostics and remaining feedback/technical-negative observations. No
-capability promotion or full UX05 acceptance is inferred from this bounded pass.
-Next: UX05-B/C exact submission, frozen review and released learner feedback.
+The 2026-12-04 closing `host-solving-QrGu39/report.json` replay passes all eight
+original A3 cases and both families' owner 200/learner 403 definition controls.
+`host-official-vuxUxn/report.json` additionally passes nine UX05-B/C cases:
+correct and incorrect answers in each family, exact immutable capture, actual
+backend commit with lost acknowledgement, same-key/response retry, one attempt/
+round, frozen review after teacher republication, withheld results and actual
+release visible after reload/new learner session. Non-admin personas and the
+real trusted worker are used. The four grades agree at every official layer;
+no private leak, browser error, surviving worker or cleanup failure occurs.
+
+Strict types/lint, 326 affected web tests, required security suites, CodeAdapter
+and shared quiz/grading contracts pass. The API host builds warning-clean;
+the previous full-solution qualification remains recorded on unchanged backend
+source, not rerun as a new full-solution result. The ledger retains failed
+candidates, baseline diagnostics and incomplete broader negatives. These are
+bounded local proofs, not canonical capability promotion, full UX05/06/EMC03,
+CI integration or human acceptance. Next: the shared two-exercise human lab.
 
 For the affected regression, inspect the ledger, working tree, matching assets
 and isolated-stack preflight, then use the existing entries from the root:
@@ -104,24 +112,34 @@ rerun the same gate. Host protected-read failures cannot be masked as empty data
 One runtime proof at a time, with bounded cleanup and OS headroom; do not stop
 the user's running stack or substitute Webpack for the supported dev workflow.
 
-Existing official-cycle entry to extend, not replace:
+The historical isolated rubric cycle remains unchanged:
 
 ```sh
 pnpm --filter @game-guild/web run test:browser:coding-cycle
 ```
 
-This entry existing is not evidence that its current coverage closes both
-families or all release negatives. Audit assertions against the core table in
+Its existing coverage is not evidence that it closes both families or all
+release negatives. Audit assertions against the core table in
 [E2E acceptance](./04-end-to-end-validation/06-acceptance-and-develop-integration.md)
 before using its result as acceptance.
 
-Source inspection on 2026-12-04 confirms that the current cycle fixture uses
-one function experience with mixed standard/function test channels. Its
-instructor journey observes Ready to release, not a completed release followed
-by a new learner session. Extend this existing cycle for the two independent
-exercise families and the final learner-visible result; do not infer either
-missing oracle from a historical cycle pass. This inspection is not a new
-official-cycle execution or a change to its existing assertions.
+The named core entry reuses the existing actual-host fixture/authentication/
+Monaco helpers and lean Turbopack supervisor, with an independent strict oracle:
+
+```sh
+node --test --test-concurrency=1 apps/web/scripts/coding-cycle-core-contracts.test.mjs
+E2E_RUN=1 pnpm --filter @game-guild/web run test:browser:coding-cycle:core
+```
+
+It verifies frozen toolchain identity and builds only the owned official
+executor against available SDK artifacts. Worker paths are configured only for
+the test-owned API process. It does not publish/rebuild the IDE or change
+dev-fast. A healthy borrowed API must already have the same valid worker
+configuration; do not infer that from this test-owned stack. The nine named
+UX05-B/C IDs require all four flows, exact snapshots/replay, frozen review,
+withholding, release and successful owned cleanup. This is automated test
+infrastructure, not a new human scenario CLI. The human lab will reuse its
+definitions and lifecycle, not become a second preparation engine.
 
 `coding:validation:contracts`, `coding:validation:smoke` and
 `coding:validation:full` are **planned, not currently registered root scripts**.
@@ -173,5 +191,5 @@ creating an old-draft compatibility layer.
 
 Report progress in completed end-to-end deliverables, not accumulating SDK test
 counts. Do not create another prerequisite phase for each new finding. The
-next handoff is A3, then exact submission/review/release and the web lab; keep
+next handoff is the shared web lab on the verified official core; keep
 the broader full-program gaps visible alongside this bounded delivery.

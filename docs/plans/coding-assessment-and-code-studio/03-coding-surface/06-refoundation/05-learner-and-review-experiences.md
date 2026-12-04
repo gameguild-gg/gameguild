@@ -3,19 +3,26 @@
 Status: in progress; UX05-A1 offline cases and UX05-A2 shared solving/execution
 are implemented, with A2's scoped closing gates passed in the shared ledger.
 The typed A3 real-host harness is implemented. The 2026-12-04 closing replay
-`host-solving-QGoLuh/report.json` passes all eight original runtime cases on
+`host-solving-QrGu39/report.json` passes all eight original runtime cases on
 the actual Next/Turbopack/API host, with non-admin owner and two enrolled
 Member sessions. Each family's full-definition read now allows its Member
 owner and denies its learner. API/security regressions, the full solution build
 and full web strict types pass. Earlier host config/shell lint diagnostics and
 remaining feedback/technical-negative observations stay recorded. This bounded
-solving/access proof does not close official grading or human acceptance.
+solving/access proof does not by itself close official grading or human acceptance.
 Historical Suspense/reload and teacher-preview EOF failures remain recorded;
 neither reproduces in this bounded replay. This is not a general HMR guarantee.
-Follow [CORE-DELIVERY.md](../../CORE-DELIVERY.md): continue UX05-B/C exact
-submission, frozen review and released feedback on this qualified core baseline.
+The separate `host-official-vuxUxn/report.json` now verifies the bounded
+UX05-B/C core: nine cases, both families with correct/incorrect answers,
+same-snapshot/key retry after backend commit, one attempt/round, immutable
+review after teacher republication, withholding and actual released feedback
+after refresh/new session. No errors/leaks/remaining workers/cleanup failures.
+Follow [CORE-DELIVERY.md](../../CORE-DELIVERY.md): continue the shared web lab
+on this qualified core baseline, retaining technical/access negatives and
+human acceptance rather than claiming the whole B/C or CS-REF matrix closed.
 The full independence checkpoint is not a blanket entry requirement, but
-affected SDK/IDE regressions remain mandatory. B and C remain open. Gate: `CODE-UX-05`.
+affected SDK/IDE regressions remain mandatory. Full B/C acceptance stays open.
+Gate: `CODE-UX-05`.
 Depends on `CODE-UX-04`, with the named entry exception below.
 
 Specific entry exception: CS-ADR-050 allows independent core preparation while
@@ -97,7 +104,34 @@ Boundary decision: [CS-ADR-051](../DECISIONS.md#cs-adr-051-prepare-learner-cases
    casing, as failed harness evidence with successful owned cleanup. Preserve
    baseline lint and remaining light-theme diagnostic contrast/failed-boot gaps
    in the ledger/register. Do not relax a required assertion, substitute an
-   admin, or infer official grading from A3. B/C and human acceptance remain open.
+   admin, or infer official grading from A3. The later separate official core
+   evidence below does not turn this A3 proof into a grading oracle.
+
+### UX05-B/C bounded official checkpoint
+
+The host intent compiles against the existing canonical response, freezes every
+file level and verifies matching attempt/revision/files before success. A
+synchronous latch prevents duplicate captures. Any unconfirmed response keeps
+the same bytes/key, including HTTP 400/422 because their status alone cannot
+prove non-commit. Actor changes/unmount invalidate late callbacks; already
+submitted work cannot restore/persist a newer local draft. Learner/reviewer
+consumers install the existing Next Monaco worker configuration before use.
+No SDK/IDE, backend/authentication or schema modification is required.
+
+The named `test:browser:coding-cycle:core` gate in QUALITY-GATES.md verifies
+the nine immutable UX05-B/C IDs before driver implementation and requires all
+four real official flows. `host-official-vuxUxn` records 14 identities and 12
+captures; `host-solving-QrGu39` separately regresses all original A3 cases.
+The expanded 326-test host selection, full/isolated strict types, unsuppressed
+changed-file lint, required security and shared quiz/grading contracts pass.
+An editor-import failure preserves released feedback in a component control;
+this is not the live failed-runtime negative. Canonical status is unchanged.
+
+Next deliver the existing shared lab/lifecycle for human solving and review
+using these fixtures. Live technical-error/access/concurrency negatives,
+weighted gradebook, full visual/accessibility and human walkthrough obligations
+remain in their current gates. Preserve the retained contrast and empty-delta
+review-warning findings; do not create a future polishing phase to hide them.
 
 ## Work
 

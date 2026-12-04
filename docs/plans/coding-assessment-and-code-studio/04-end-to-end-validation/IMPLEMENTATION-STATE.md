@@ -1,12 +1,15 @@
 # Estado de implementacao da parte 4
 
-Atualizado: 2026-12-03.
+Atualizado: 2026-12-04.
 
 ## Current prerequisite
 
-Part 04 implementation has not started. CS-ADR-081 now prioritizes
-[CORE-DELIVERY.md](../CORE-DELIVERY.md): unchanged actual A3, exact submitted
-work/review/release, and the shared two-exercise human lab. Scoped core E2E/lab
+Full part 04 implementation has not started. Under CS-ADR-081,
+[CORE-DELIVERY.md](../CORE-DELIVERY.md) now records passed bounded upstream
+proofs: `host-solving-QrGu39` (eight original actual A3 cases) and
+`host-official-vuxUxn` (nine official two-family capture/retry/review/release
+cases, four correct/incorrect flows). This does not close E2E-00, official CI,
+canonical capability status, broader negatives or human acceptance. Scoped core E2E/lab
 preparation may proceed alongside applicable UX05/06 work; full UX06/EMC03 and
 E2E-00 closure remain distinct requirements, not silently passed.
 
@@ -14,7 +17,9 @@ Use the [part-03 ledger](../03-coding-surface/IMPLEMENTATION-STATE.md) for the
 current next command. No storage migration is an assumed prerequisite. Preserve
 affected SDK/IDE compatibility and all academic/privacy/frozen-data gates.
 The `coding:validation:*` scripts remain planned, not registered root commands.
-No new runtime success is claimed by this documentation revision.
+The upstream local proof is real; no part-04 gate passes by copying its status.
+Its test-owned stack process-scopes official-worker paths. The human dev-fast
+worker/artifact preflight remains an explicit E2E-00 obligation.
 
 The baseline and priority decisions below are historical. CS-ADR-062 withdrew
 the automatic part-05 schedule; CS-ADR-081 supersedes the blanket checkpoint
@@ -107,13 +112,14 @@ not current blockers. Part 04 still requires its own entry revalidation.
 
 ## Proxima acao exata
 
-Follow the first active part-03 continuation: run A3's existing typed contracts
-and exact eight-case host proof, then fix the first demonstrated blocker.
-Do not restart the approved prototype, completed SDK investigations or an
-unnecessary IDE release. Revalidate the actual baseline/contracts for scoped
-E2E work through [E2E-00](./00-entry-baseline-and-part-3-closure.md), retaining
-its full-entry gates. Register individual core case IDs and the combined
-learner-ready lab course; do not claim the whole part complete from this subset.
+Follow the first active part-03 continuation: shared two-exercise human course
+through the existing web lab. Revalidate scoped E2E-00 baseline/worker readiness;
+define/compile E2E-01/02/05 case-selection, ownership, checkpoint and reset
+contracts before implementing the code scenario adapter. Reuse the proved core
+fixtures/oracles; the automation and human UI must share one lifecycle, not two
+seeders. Do not restart the approved prototype, completed SDK investigations or
+an unnecessary IDE release. Keep full-entry gates and broader negatives open;
+register planned root validation scripts before reporting them as executed.
 
 ## Checklist de checkpoint
 
