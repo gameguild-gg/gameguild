@@ -1,11 +1,89 @@
 # Coding surface implementation state
 
-Last updated: 2026-12-03.
+Last updated: 2026-12-04.
 
 Only the first active continuation is current. Later continuation sections
 retain historical evidence and do not authorize restarting earlier work.
 
-## Active continuation: actual-host A3 repairs - 2026-12-03
+## Active continuation: protected coding authoring read - 2026-12-04
+
+- Prior work is committed separately: `3033d2a819` (membership observer and
+  StrictMode control), `4ed6a74e53` (Turbopack worker COEP), `98eb36fc69`
+  (mobile Learning header), `649e618af9` (evidence and remaining gaps).
+  No push. Scope remains [CORE-DELIVERY.md](../CORE-DELIVERY.md).
+- Confirmed cause: the full coding read used CourseContentManage, whose seed
+  explicitly excludes creator access; the authoring draft uses contextual
+  Edit. The full read now uses the existing RequireCourseCapability(Edit)
+  filter. No platform policy, permission seed/mutation, schema or SDK changes.
+- The client now forwards the session token and selected tenant together with
+  no-store. Its full-read result distinguishes an absent published definition
+  (404) from denied, unavailable or malformed data. A failed read displays an
+  alert and cannot initialize an empty editor; published grading data remains
+  available to the existing coordinator.
+- RED: 11 endpoint/filter cases failed before the missing contextual guard
+  was added; 16 client/page assertions exposed the old null-on-error behavior.
+  GREEN: all 1,239 Courses tests, 276 affected web tests, 11 host contracts,
+  scoped unsuppressed lint and complete web strict types pass. The full-web
+  typecheck exposed the prior .mts value import; moving the unchanged
+  membership validator into its driver fixes the cause without compiler changes.
+- The A3 verifier now also requires each family's protected definition to
+  return 200 for its real Member owner and 403 for its enrolled learner.
+  The eight original runtime cases remain unchanged. Candidate evidence must
+  include these reads, not infer access from successful local practice.
+- The recorded public-estimate contrast defect has its minimal light/dark
+  text-color repair. The actual light-theme 320 px and desktop captures are
+  visibly legible; a separate dark-theme contrast measurement is not claimed.
+- Full solution build passes with zero warnings/errors (7m13s). Authorization
+  has 2,815 passing tests, Authentication 4,763, and the API host's selected
+  architecture/security suites 394; no skipped cases in these runs. Logs:
+  `/tmp/coding-protected-read-{solution-build,authorization,authentication,api-security}.log`.
+- Auditor added and first reproduced two missing-context controls. Token and
+  selected tenant are now required before the protected request is created;
+  this does not rely on an implicit tenant fallback. Full web types and the
+  affected 276-test consumer selection pass again after this correction.
+- First actual-host candidate `host-solving-8znGPe/report.json` fails in the
+  new observer, which read PascalCase rather than the API's actual camelCase.
+  No runtime case was completed. The same strict assertions now use the real
+  wire keys; product casing and guards are unchanged. Owned cleanup succeeds,
+  and the failed candidate is retained.
+- Closing actual-host replay: `host-solving-QGoLuh/report.json` passes all
+  eight original cases, plus owner 200/learner 403 for each family's protected
+  definition. It records 24 captures, 20 source/artifact identities, zero
+  practice academic/authoring mutations, private leaks, remaining runtime
+  workers, browser errors or cleanup errors. `officialGrading` stays false.
+  API/web processes owned by the supervisor are stopped; ports 3000/8080 are
+  free. Accounts remain signup-only, as the existing harness declares.
+- Adversarial visual review records `CS-SURFACE-LIGHT-DIAGNOSTIC-CONTRAST`:
+  passed/failed/stale practice-result colors in learner-solving.css remain
+  hardcoded for dark backgrounds. Against the observed white background their
+  contrast ratios are 1.74/1.90/1.53; normal 16 px labels need correction in
+  the existing feedback/accessibility work before full UX acceptance. The
+  host estimate repair does not qualify these separate surface diagnostics.
+- Full CODE-UX-05/06, human acceptance and the canonical capability snapshot
+  remain open/unchanged. Earlier host config/shell lint diagnostics also remain
+  recorded; no compiler/linter suppression or weakened runtime oracle was used.
+- Next after this bounded repair: UX05-B/C exact submission, frozen review
+  and released learner feedback, then the same combined human course. Broader
+  Emception/UX gaps remain in the single register; no phase-05 deferral returns.
+- Next oracle boundary is concrete: the existing official cycle fixture is
+  one function experience with mixed test channels, and its instructor journey
+  stops at Ready to release. Extend that existing infrastructure for separate
+  scalar-function and standard-I/O exercises, exact frozen submission/retry,
+  official review, manual release and a fresh learner session. Source inspection
+  is not a new official-cycle pass or evidence that release already occurred.
+- Closing audit: `/tmp/coding-protected-read-audit.mjs` exits 0, verifies all
+  20 recorded hashes against the closing tree and resolves 60 local plan links.
+  All 33 prior finding rows remain; one visual diagnostic finding was added.
+  Full web strict types and changed-file lint with an empty suppression file
+  exit 0. The final client/page/redirect selection passes 50 tests, including
+  complete PageProps rather than coercing test inputs. `git diff --check`
+  passes. No full visual/dark-theme, human or official-result acceptance is
+  inferred from these checks.
+- Implementation commits: `237b0729f9` (contextual API guard), `72b13acc70`
+  (tenant-bound reads, explicit errors and estimate contrast), `2ec0fe5025`
+  (actual-host protected-read assertions and driver import correction). No push.
+
+## Historical continuation: actual-host A3 repairs - 2026-12-03
 
 - Scope remains CS-ADR-081 / [CORE-DELIVERY.md](../CORE-DELIVERY.md): the
   original eight actual-host cases, then exact submission/review/release and
