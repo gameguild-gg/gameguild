@@ -2,12 +2,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   createServerClient: vi.fn(),
-  getToken: vi.fn(),
+  getRequestAuthContext: vi.fn<() => Promise<{ token: string | null; tenantId: string | null }>>(),
   request: vi.fn(),
 }));
 
 vi.mock('@/auth', () => ({
-  getToken: mocks.getToken,
+  getRequestAuthContext: mocks.getRequestAuthContext,
 }));
 
 vi.mock('@game-guild/client', () => ({
@@ -30,6 +30,7 @@ import {
   type StandardTest,
   type FunctionalTestGroup,
   type Test,
+  type GetCodingAssignmentFullResult,
 } from './client';
 
 // ---------------------------------------------------------------------------
@@ -95,7 +96,7 @@ const fullContent: CodingAssignmentContent = {
 describe('coding-assignment client wrappers', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    mocks.getToken.mockResolvedValue('access-token');
+    mocks.getRequestAuthContext.mockResolvedValue({ token: 'access-token', tenantId: 'selected-tenant' });
     mocks.createServerClient.mockReturnValue({
       request: mocks.request,
     });
@@ -138,7 +139,73 @@ describe('coding-assignment client wrappers', () => {
       path: '/v1.0/courses/prog-1/content/content-1/coding-assignment/full',
       requiresAuth: true,
     });
-    expect(result?.Tests.Private).toHaveLength(1);
+    expect(result).toMatchObject({ success: true, data: { Tests: { Private: [functionalTestGroup] } } });
+    if (result.success) expect(result.data?.Grading.MaxScore).toBe(100);
+  });
+
+  it('forwards the token and selected tenant from the same request context', async () => {
+    mocks.request.mockResolvedValue({ ok: true, data: fullContent });
+    await getCodingAssignmentFull('prog-1', 'content-1');
+
+    const configuration = mocks.createServerClient.mock.calls[0]?.[0] as {
+      auth: { getAccessToken(): Promise<string | null> };
+      tenant: { getTenantId(): Promise<string | null> };
+      cache: RequestCache;
+    };
+    await expect(configuration.auth.getAccessToken()).resolves.toBe('access-token');
+    await expect(configuration.tenant.getTenantId()).resolves.toBe('selected-tenant');
+    expect(configuration.cache).toBe('no-store');
+    expect(mocks.getRequestAuthContext).toHaveBeenCalledOnce();
+  });
+
+  it('only treats an HTTP 404 as an absent published definition', async () => {
+    mocks.request.mockResolvedValue({ ok: false, error: { status: 404, message: 'Not Found' } });
+    await expect(getCodingAssignmentFull('prog-1', 'content-1')).resolves.toEqual({ success: true, data: null });
+  });
+
+  it.each([
+    { token: null, tenantId: 'selected-tenant' },
+    { token: 'access-token', tenantId: null },
+  ])('requires the complete authenticated tenant context before reading a protected definition (%j)', async (context) => {
+    mocks.getRequestAuthContext.mockResolvedValue(context);
+    mocks.request.mockResolvedValue({ ok: true, data: fullContent });
+
+    await expect(getCodingAssignmentFull('prog-1', 'content-1')).resolves.toEqual({
+      success: false, status: 401, error: 'Sign in and select a tenant to edit this exercise.',
+    });
+    await expect(getCodingAssignmentPublic('prog-1', 'content-1')).resolves.toBeNull();
+    await expect(putCodingAssignment('prog-1', 'content-1', fullContent)).resolves.toEqual({
+      success: false, error: 'Sign in and select a tenant to edit this exercise.',
+    });
+    expect(mocks.createServerClient).not.toHaveBeenCalled();
+    expect(mocks.request).not.toHaveBeenCalled();
+  });
+
+  it.each([401, 403, 500, 0])('preserves HTTP/transport failure %s instead of returning empty content', async (status) => {
+    mocks.request.mockResolvedValue({ ok: false, error: { status, message: 'Definition could not be read.' } });
+    await expect(getCodingAssignmentFull('prog-1', 'content-1')).resolves.toEqual({
+      success: false, status, error: 'Definition could not be read.',
+    });
+  });
+
+  it('rejects a malformed success payload instead of returning empty content', async () => {
+    mocks.request.mockResolvedValue({ ok: true, data: { Type: 'coding-assignment' } });
+    await expect(getCodingAssignmentFull('prog-1', 'content-1')).resolves.toEqual({
+      success: false, status: 502, error: 'The coding exercise definition is invalid.',
+    });
+  });
+
+  it('reports unexpected transport errors without logging private payloads', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    try {
+      mocks.request.mockRejectedValue(new Error('Synthetic private transport context'));
+      await expect(getCodingAssignmentFull('prog-1', 'content-1')).resolves.toEqual({
+        success: false, status: 0, error: 'The coding exercise definition could not be loaded.',
+      });
+      expect(log).not.toHaveBeenCalled();
+    } finally {
+      log.mockRestore();
+    }
   });
 
   it('putCodingAssignment: returns {success:true} on HTTP 200', async () => {
@@ -455,11 +522,11 @@ describe('pinned signatures (compile-time)', () => {
     expect(typeof fn).toBe('function');
   });
 
-  it('getCodingAssignmentFull: (programId, contentId) => Promise<CodingAssignmentContent | null>', async () => {
+  it('getCodingAssignmentFull: preserves a typed distinction between absence and failure', async () => {
     const fn: (
       programId: string,
       contentId: string,
-    ) => Promise<CodingAssignmentContent | null> = getCodingAssignmentFull;
+    ) => Promise<GetCodingAssignmentFullResult> = getCodingAssignmentFull;
     expect(typeof fn).toBe('function');
   });
 

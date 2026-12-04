@@ -23,7 +23,7 @@ export default async function ContentItemAuthoringPage({
   ]);
   if (!item) notFound();
 
-  const [draft, initialCodingAssignment] = await Promise.all([
+  const [draft, codingAssignment] = await Promise.all([
     getAuthoringDraft(course.id, item.id),
     item.type === "Code"
       ? getCodingAssignmentFull(course.id, item.id)
@@ -32,6 +32,18 @@ export default async function ContentItemAuthoringPage({
   if (!draft.success) {
     if (draft.status === 404) notFound();
     throw new Error(draft.error);
+  }
+  if (codingAssignment && !codingAssignment.success) {
+    return (
+      <div role="alert" className="p-6 text-sm text-destructive">
+        <p>The coding exercise could not be loaded.</p>
+        <p>
+          {codingAssignment.status === 401 || codingAssignment.status === 403
+            ? "Your session does not have access to edit this exercise."
+            : "Refresh the page to try again."}
+        </p>
+      </div>
+    );
   }
 
   return (
@@ -42,7 +54,7 @@ export default async function ContentItemAuthoringPage({
       item={item}
       curriculum={curriculum.items}
       initialDraft={draft.data}
-      initialCodingAssignment={initialCodingAssignment}
+      initialCodingAssignment={codingAssignment?.data ?? null}
       linkedAssessment={
         ["Code", "Questionnaire", "Assignment", "Project"].includes(item.type)
           ? assessments.assessments.find(

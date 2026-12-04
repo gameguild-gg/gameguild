@@ -45,6 +45,13 @@ vi.mock("@/components/learning/authoring/lesson-authoring-workspace", () => ({
 
 import ContentItemAuthoringPage from "./page";
 
+function pageProps(): Parameters<typeof ContentItemAuthoringPage>[0] {
+  return {
+    params: Promise.resolve({ locale: "en-US", course: "course", contentSlug: "test" }),
+    searchParams: Promise.resolve({}),
+  };
+}
+
 describe("ContentItemAuthoringPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -52,7 +59,8 @@ describe("ContentItemAuthoringPage", () => {
     mocks.getCourseContent.mockResolvedValue({ items: [] });
     mocks.getDraft.mockResolvedValue({ success: true, data: { id: "draft-1" } });
     mocks.getCodingAssignmentFull.mockResolvedValue({
-      Type: "coding-assignment",
+      success: true,
+      data: { Type: "coding-assignment" },
     });
     mocks.getCourseAssessments.mockResolvedValue({
       assessments: [
@@ -71,15 +79,7 @@ describe("ContentItemAuthoringPage", () => {
         type,
       });
 
-      render(
-        await ContentItemAuthoringPage({
-          params: Promise.resolve({
-            locale: "en-US",
-            course: "course",
-            contentSlug: "test",
-          }),
-        } as never),
-      );
+      render(await ContentItemAuthoringPage(pageProps()));
 
       expect(screen.getByTestId("workspace")).toHaveTextContent(
         type === "Code"
@@ -96,19 +96,31 @@ describe("ContentItemAuthoringPage", () => {
       type: "Code",
     });
 
-    render(
-      await ContentItemAuthoringPage({
-        params: Promise.resolve({
-          locale: "en-US",
-          course: "course",
-          contentSlug: "test",
-        }),
-      } as never),
-    );
+    render(await ContentItemAuthoringPage(pageProps()));
 
     expect(mocks.getCodingAssignmentFull).toHaveBeenCalledWith(
       "course-1",
       "content-1",
     );
+  });
+
+  it.each([401, 403, 500, 0, 502])("prevents editing with a fabricated empty definition after failure %s", async (status) => {
+    mocks.getContentItem.mockResolvedValue({ id: "content-1", slug: "test", type: "Code" });
+    mocks.getCodingAssignmentFull.mockResolvedValue({ success: false, status, error: "Definition unavailable" });
+
+    render(await ContentItemAuthoringPage(pageProps()));
+
+    expect(screen.getByRole("alert")).toHaveTextContent("The coding exercise could not be loaded.");
+    expect(screen.queryByTestId("workspace")).not.toBeInTheDocument();
+  });
+
+  it("allows a new coding draft without a published definition", async () => {
+    mocks.getContentItem.mockResolvedValue({ id: "content-1", slug: "test", type: "Code" });
+    mocks.getCodingAssignmentFull.mockResolvedValue({ success: true, data: null });
+
+    render(await ContentItemAuthoringPage(pageProps()));
+
+    expect(screen.getByTestId("workspace")).toHaveTextContent(":no-coding-assignment");
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 });
