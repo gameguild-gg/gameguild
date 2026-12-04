@@ -1,8 +1,8 @@
-# Subplano 6.2. Suporte a TypeScript no Emception
+# Subplano 7.2. Suporte a TypeScript no Emception
 
 Status: planejado; bloqueado por JavaScript.
 
-Orquestrador: [`Parte 6`](../06-emception-capability-and-language-review.md).
+Orquestrador: [`Parte 7`](../07-emception-capability-and-language-review.md).
 
 Pre-requisitos:
 
@@ -73,7 +73,7 @@ Gate:
 
 Implementacao:
 
-- registrar TypeScript pelo mecanismo aprovado no subplano 6.0;
+- registrar TypeScript pelo mecanismo aprovado no subplano 7.0;
 - reutilizar o runtime JavaScript sem copiar seu lifecycle;
 - adicionar preset e workspace sample especificos;
 - expor compile/typecheck/run por APIs publicas;

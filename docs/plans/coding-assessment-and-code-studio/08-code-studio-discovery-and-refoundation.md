@@ -1,6 +1,7 @@
-# Parte 7. Descoberta e eventual refundacao do Code Studio
+# Parte 8. Descoberta e eventual refundacao do Code Studio
 
-Status: planejado; implementacao condicional.
+Status: planejado; implementacao condicional. Renumerado por CS-ADR-084,
+sem ampliar o escopo ou autorizar implementacao antes do discovery.
 
 ## Objetivo
 
@@ -36,7 +37,7 @@ private tests, submission, review ou gradebook.
 - nenhuma collection, asset, runner, layout ou schema antigo e requisito;
 - nao recriar editor, filesystem, terminal, canvas ou toolchain ja fornecidos
   pelo Emception;
-- novas linguagens exigem o baseline 6.0 e o subplano correspondente; correcoes
+- novas linguagens exigem o baseline 7.0 e o subplano correspondente; correcoes
   genericas do SDK seguem CS-ADR-054, sem depender de uma expansao de linguagem;
 - o Code Studio consome contratos publicos; nao levar regras Lexical/GameGuild
   ao SDK, retirar recursos ou mudar defaults validos para acomodar esta UI;
@@ -48,11 +49,10 @@ private tests, submission, review ou gradebook.
 
 ## Pre-requisitos
 
-- partes 1 a 4 concluidas ou estaveis o suficiente para nao confundir assessment
-  com studio;
-- checkpoint de independencia aceito e contratos consumidos estaveis; baseline
-  comum e decisao dos subplanos de linguagem pertinentes da parte 6. A antiga
-  parte 05 esta arquivada e nao e pre-requisito (CS-ADR-062);
+- partes 03/04 aceitas; capacidades e UI/UX das partes 05/06 estaveis;
+- contratos consumidos e consumidores independentes revalidados; baseline
+  comum e decisao dos subplanos de linguagem pertinentes da parte 7. A antiga
+  proposta CODE-POL esta arquivada e nao e pre-requisito (CS-ADR-062/084);
 - inventario atual de consumidores do Code Studio antigo;
 - disponibilidade do responsavel de produto para responder ao discovery.
 

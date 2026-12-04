@@ -1,8 +1,8 @@
-# Subplano 6.4. Suporte a SQL no Emception
+# Subplano 7.4. Suporte a SQL no Emception
 
 Status: planejado.
 
-Orquestrador: [`Parte 6`](../06-emception-capability-and-language-review.md).
+Orquestrador: [`Parte 7`](../07-emception-capability-and-language-review.md).
 
 Pre-requisito: [`6.0`](./00-shared-capability-baseline.md) concluido.
 
@@ -71,7 +71,7 @@ Gate:
 
 Implementacao:
 
-- registrar SQLite pelo modelo aprovado no subplano 6.0;
+- registrar SQLite pelo modelo aprovado no subplano 7.0;
 - adicionar preset, sample e arquivos iniciais;
 - expor run, reset, diagnostics e result sets por API publica;
 - executar engine em worker e boundary browser-only;

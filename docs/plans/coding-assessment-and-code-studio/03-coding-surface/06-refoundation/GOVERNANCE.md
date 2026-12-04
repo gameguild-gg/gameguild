@@ -1,6 +1,7 @@
 # Refoundation execution governance
 
-Status: required for planning and execution of part 3.6 and its subplans.
+Status: required for planning and execution of part 3.6 and its subplans;
+also inherited by the new roadmap parts 05/06 under CS-ADR-084.
 Adopted: 2026-11-19, by explicit product instruction (Meta-Harness).
 
 ## Invariants and boundaries
@@ -163,18 +164,18 @@ projection, official verdict/submission/release correctness and actual worker
 ownership remain mandatory; an affected optional capability is not silently
 promoted while its recorded oracle fails.
 
-Part 05 is archived planning material, not an active phase or extra gate.
-Keep findings in the [shared register](../../emception-independence/FINDINGS.md)
-and progress/evidence in the existing part-03 ledger. CS-ADR-081 replaces the
-blanket checkpoint pause with [basic delivery](../../CORE-DELIVERY.md): resume
-the unchanged eight-case actual A3 proof, then exact official submission,
-review/release and the shared human lab. Fix demonstrated dependencies and
-run affected SDK/IDE regressions; no speculative storage redesign or new phase
-is a prerequisite. Full checkpoint/UX/E2E completion stays separate and open.
-No rescheduling changes a technical result or weakens an acceptance oracle.
+The old CODE-POL proposal stays archived. CS-ADR-084 creates explicit product
+phases: 05 environments/capabilities, 06 UI/UX, 07 languages and 08 Code Studio.
+Keep findings in the [shared register](../../emception-independence/FINDINGS.md).
+[Basic delivery](../../CORE-DELIVERY.md) and the updated CS-REF matrix define
+03/04 closure: retain the already qualified A3/core/lab proofs and complete
+technical/access/gradebook, human and CI acceptance. Transferred requirements
+retain IDs and open results with new owners; no false pass or hidden test skip.
+Core defects and affected SDK/IDE regressions remain immediate obligations.
+Ordinary generic SDK/internal repairs retain standing authorization.
 
 CS-ADR-050 records the user's specific deferral of global preference offline
-investigation, originally assigned to part 05. That phase is no longer scheduled;
+investigation, originally assigned to the retired polishing proposal;
 carry this named external exception with its owner when continuing independent
 parts 03/04 core work or handing it off; the C3 technical result stays nonpassing
 until its unchanged error-free oracle passes. This scheduling decision changes

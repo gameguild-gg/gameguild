@@ -1,11 +1,13 @@
 # Emception capability gaps for coding surface
 
-Current ownership, 2026-12-01: CS-ADR-054/062 replace the earlier protected-source
+Current ownership, 2026-12-04: CS-ADR-054/062 replace the earlier protected-source
 veto with generic SDK contracts and preserved-consumer tests. The
 [independence checkpoint](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
-reviews constraints from all preceding slices. CS-ADR-081 now resumes actual
-UX05-A3 under [CORE-DELIVERY.md](../CORE-DELIVERY.md), with repairs/regressions
-prioritized by demonstrated impact. Historical evidence and explicit product limitations below
+reviews constraints from all preceding slices. CS-ADR-084 retains the qualified
+actual-host and official core proofs in [CORE-DELIVERY.md](../CORE-DELIVERY.md),
+with repairs/regressions prioritized by demonstrated impact. Additional
+environments/capabilities belong to new part 05, broader UI/UX to 06 and new
+languages to 07. Historical evidence and explicit product limitations below
 remain valid; scheduling is owned by the shared findings register.
 
 Status: public compound-value limitation confirmed in `CODE-UX-01`; initial
@@ -18,7 +20,8 @@ deferring that capability in this delivery (CS-ADR-029).
 
 Disposition is centralized in the
 [shared findings register](../emception-independence/FINDINGS.md)
-(CS-ADR-062). Part 05 is archived, not a repair prerequisite. This file preserves
+(CS-ADR-062/084). The former polishing proposal is archived, not a repair
+prerequisite; it is distinct from the new part 05 capability plan. This file preserves
 public-boundary diagnosis and historical
 evidence, not a competing repair-status backlog. Link each new gap there with
 its stable ID, owner and required oracle. A core safety/grading failure still

@@ -1,6 +1,13 @@
 # Part 3.6. Coding surface refoundation
 
-Current sequence, 2026-12-04 (CS-ADR-081): actual A3 and the bounded official
+Current scope, 2026-12-04 (CS-ADR-084): complete the functional C++/WASI core
+acceptance in 03/04; graphical/environment capabilities move to part 05,
+expanded UI/UX to roadmap part 06, languages to 07 and Code Studio to 08.
+Existing CODE-UX IDs remain; consult the CS-REF matrix for the explicit split.
+The user confirmed execution on instructor/learner accounts, not full grading
+or usability acceptance. Keep core safety and affected-consumer gates required.
+
+Current evidence (CS-ADR-081/083): actual A3 and the bounded official
 two-family submission/review/release core and shared web-lab lifecycle pass.
 Continue the human walkthrough and named remaining negatives under
 [CORE-DELIVERY.md](../CORE-DELIVERY.md). The qualified extraction and SDK repairs
@@ -20,8 +27,8 @@ and remaining negatives.
 Neither this bounded result nor the historical chronology below closes
 CODE-UX-05/06, the canonical capability matrix or human acceptance.
 Prioritize SDK improvements and necessary surgical internal repairs while
-preserving Emception architecture and working consumers. Part 05 is archived;
-it is neither a future repair queue nor a prerequisite for this work.
+preserving Emception architecture and working consumers. The former polishing
+proposal is archived; new part 05 does not delay necessary core repairs.
 
 Status: in progress; `CODE-UX-01` closed on 2026-11-21. The 3.6.1a interactive prototype
 and its automated audit are implemented. The user approved the prototype
@@ -131,7 +138,7 @@ Updated: 2026-11-30.
 Gate IDs: `CODE-UX-01` through `CODE-UX-06`.
 
 This file retains its existing path for incoming references. It replaces the
-earlier teacher-inspector plan, not the separate roadmap part 07 about Code
+earlier teacher-inspector plan, not the separate roadmap part 08 about Code
 Studio. The six previously planned gates are redefined below; none had been
 completed when this plan was rewritten. Historical test results do not certify
 this new scope. Current evidence is in

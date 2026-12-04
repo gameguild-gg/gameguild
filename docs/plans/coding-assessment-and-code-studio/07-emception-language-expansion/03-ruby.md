@@ -1,8 +1,8 @@
-# Subplano 6.3. Suporte a Ruby no Emception
+# Subplano 7.3. Suporte a Ruby no Emception
 
 Status: planejado.
 
-Orquestrador: [`Parte 6`](../06-emception-capability-and-language-review.md).
+Orquestrador: [`Parte 7`](../07-emception-capability-and-language-review.md).
 
 Pre-requisito: [`6.0`](./00-shared-capability-baseline.md) concluido.
 
@@ -70,7 +70,7 @@ Gate:
 
 Implementacao:
 
-- registrar Ruby pelo modelo aprovado no subplano 6.0;
+- registrar Ruby pelo modelo aprovado no subplano 7.0;
 - adicionar preset, sample e diagnostics publicos;
 - integrar runtime em worker e boundary browser-only;
 - publicar artifacts com manifest, integridade e licenca;

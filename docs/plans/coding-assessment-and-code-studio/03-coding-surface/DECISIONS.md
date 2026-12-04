@@ -1146,9 +1146,9 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
 - Preserve the integrated parts 01-04 PR and per-language PR strategy. Later
   part 05 repairs use separately scoped, validated develop PRs, coordinated
   with the upstream owner when applicable. No independent IDE release is added.
-- References: [part 05](../05-emception-stabilization-and-polish.md),
+- References: [part 05 (archived)](../archive/emception-stabilization-and-polish/README.md),
   [findings](../emception-independence/FINDINGS.md),
-  [state](../05-emception-stabilization/state.md).
+  [state (archived)](../archive/emception-stabilization-and-polish/state.md).
 
 ## `CS-ADR-044`. Controlled offline instructor task views
 
@@ -2501,6 +2501,49 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   environment-recreation recovery, automated review-ready/released checkpoints,
   broader access/concurrency/technical negatives and the full part-04 catalog/
   gates. These are not inferred from this bounded adapter implementation.
+
+## `CS-ADR-084`. Close the grading core, then capabilities, UX and languages
+
+- Date: 2026-12-04. Status: accepted product sequencing; implementation gates
+  remain open until their evidence passes.
+- User confirmation: code executed in both instructor and learner accounts.
+  The user explicitly identifies remaining environments/canvas/functionality
+  and UX limitations. This confirms observed execution, not manual acceptance
+  of the entire submit/review/release/gradebook workflow.
+- Decision: parts 03/04 close the functional C++/WASI scalar-function and
+  standard-I/O delivery with all its academic, privacy, access, failure,
+  persistence and affected-consumer gates. Part 05 then integrates existing
+  environments and additional coding capabilities; part 06 improves UI/UX;
+  language expansion moves from 06 to 07 and Code Studio discovery from 07 to 08.
+- Explicit transfer: CS-REF-10 graphical capability and broader environment
+  combinations move to part 05 without becoming passed or being deleted.
+  CS-REF-17's broader interaction/layout redesign moves to part 06. Its basic
+  usable controls, truthful/readable feedback, keyboard access and absence of
+  blocking overflow/data loss remain required for the accepted 03/04 core.
+  Compound transport, configurable RAM and instructor assistance are evaluated
+  in part 05; their existing accepted limitations remain until new contracts
+  and real support pass. New language runtimes are exclusively part 07.
+- No waiver: official results, frozen submissions, release, tenant/privacy,
+  error classification, worker ownership and affected SDK/IDE regressions
+  still block their current flow. Preserve tests, IDs, failing reports and
+  canonical statuses. Review/report selected coverage explicitly rather than
+  hiding required failures or claiming the original broad matrix passed.
+- Emception: standing SDK-first authorization remains; a proven internal cause
+  can receive a surgical generic fix now. Independence and working consumers
+  remain invariant. This does not reinstate a path-based veto or defer core
+  repairs to part 05. The old polishing plan stays archived, distinct from the
+  new capability phase; `CODE-POL-*` IDs are never reused.
+- Memory: the part-03 ledger records the active continuation; part-04 state
+  lists current evidence instead of restarting the already implemented lab.
+  New parts 05/06 have their own compact state and ADR files. Findings remain
+  in the single shared register; history keeps its original outcomes.
+- Integration: the parts 01-04 PR remains a core delivery, followed by scoped
+  capability/UI deliveries. Part 07 preserves one validated develop PR per
+  language and its shared-baseline prerequisite. No push/PR is performed by
+  this documentation change; no mandatory standalone IDE publication is added.
+- Supersedes: the broad completion dependency in CS-ADR-081 and earlier plans
+  where it would require transferred capabilities/UX before closing 03/04.
+  It preserves CS-ADR-054/062 architecture/repair policy and all passed evidence.
 
 ## Modelo para novas decisoes
 

@@ -41,14 +41,17 @@ per [ENTRY-POINT-CONTRACT.md](./emception-independence/ENTRY-POINT-CONTRACT.md)
 and [MODULE-LOADING-CONTRACT.md](./emception-independence/MODULE-LOADING-CONTRACT.md).
 Preserve earlier early-oracle failures and transient RAM cost.
 No production memory repair, resource waiver or completed EMC03 is inferred.
-No full IDE, deployed graphics, universal memory
-stability or original host A3 acceptance is inferred.
-Current scheduling (2026-12-03): CS-ADR-081 resumes UX05-A3 under
-[CORE-DELIVERY.md](./CORE-DELIVERY.md). CODE-EMC-02/03 remain open, not a blanket
+No full IDE, deployed graphics or universal memory stability is inferred.
+Current scheduling (2026-12-04): CS-ADR-084 retains the qualified actual-host
+A3, official core and shared-lab proofs under
+[CORE-DELIVERY.md](./CORE-DELIVERY.md). Complete the remaining core negatives,
+gradebook, human walkthrough and final gates before expanding capabilities
+in new part 05, broader UI/UX in 06 and new languages in 07.
+CODE-EMC-02/03 remain open, not a blanket
 prerequisite for the basic official flow. D4-A/B1/B2-A are qualified; B2-B's
 diagnostic does not qualify coordination, and B2-B/B3 remain pending.
 Exact evidence is in the shared implementation state. Decisions: CS-ADR-054,
-CS-ADR-062 and CS-ADR-081, in the shared
+CS-ADR-062, CS-ADR-081 and CS-ADR-084, in the shared
 [decision record](./03-coding-surface/DECISIONS.md).
 
 ## Invariants and boundaries
@@ -139,16 +142,17 @@ publishing an IDE/release and does not promote the official grading binding.
 
 ## Scheduling by affected obligation
 
-Part 05 polishing is withdrawn from the active sequence by CS-ADR-062. Its
+The former part 05 polishing proposal is withdrawn by CS-ADR-062. Its
 documents remain historical planning material, not a waiting room for SDK
 repairs, an extra gate or a requirement to implement the same correction twice.
-No polishing phase is scheduled now. Keep the existing part numbers for stable
-references; any later polishing proposal must be scoped from actual remaining
-evidence, rather than automatically activated after part 04.
+CS-ADR-084 now schedules separate product phases: 05 execution capabilities,
+06 UI/UX, 07 languages and 08 conditional Code Studio discovery. This does not
+reactivate CODE-POL gates or change historical finding IDs and results.
 
-Retain qualified repairs/candidate proofs and resume actual UX05-A3 now. Use
-its current evidence to fix required-flow blockers, then complete basic official
-grading and the shared human lab. EMC02-D and whole CODE-EMC-03 remain open;
+Retain qualified repairs/candidate proofs and the completed actual-host,
+official-core and shared-lab observations. Complete remaining core negatives,
+gradebook, the human academic walkthrough and final acceptance. EMC02-D and
+whole CODE-EMC-03 remain open;
 their unfinished broader work is not automatically a prerequisite for each
 core check. Affected independent-tool regressions remain mandatory whenever
 source changes. Scheduling follows demonstrated impact and ownership, not
@@ -188,16 +192,16 @@ learner bundle. Browser preview remains public-only and independently owned.
 
 ## Required sequence
 
-This is an inserted checkpoint, not a renumbering of parts 03-07. These rows
-define full checkpoint closure. CS-ADR-081 resumes A3/basic delivery before
-unrelated remaining rows; no required affected regression is waived.
+This is an inserted checkpoint, not a substitute for the product roadmap.
+These rows define full checkpoint closure. CS-ADR-084 continues basic delivery
+before unrelated remaining rows; no required affected regression is waived.
 
 | Order | Subplan | Gate | Required result |
 | --- | --- | --- | --- |
 | 0 | [Inventory and contracts](./emception-independence/00-inventory-and-contracts.md) | `CODE-EMC-00` | complete retrospective inventory, bounded repair scope and validated package/SDK contracts |
 | 1 | [Executor package and consumers](./emception-independence/01-grading-executor-package.md) | `CODE-EMC-01` | worker independent of UI, migrated API/CI/harness consumers, preserved historical execution |
 | 2 | [SDK and consumer reconciliation](./emception-independence/02-sdk-and-consumer-reconciliation.md) | `CODE-EMC-02` | previously ownership-constrained behavior corrected and proven through generic SDK APIs |
-| 3 | [Regression and resumption](./emception-independence/03-regression-and-resumption.md) | `CODE-EMC-03` | independent tool and product regressions, explicit current limitations and A3 restart handoff |
+| 3 | [Regression and resumption](./emception-independence/03-regression-and-resumption.md) | `CODE-EMC-03` | independent tool and product regressions, explicit current limitations and handoff at the current product gate, without repeating qualified slices |
 
 Every atomic row follows specification -> contract/schema -> independent RED ->
 minimal implementation -> [terminal quality gate](./emception-independence/QUALITY-GATES.md).

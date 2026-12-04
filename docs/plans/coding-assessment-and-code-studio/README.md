@@ -1,23 +1,26 @@
 # Coding assessment, grading adapter e refundacao do Code Studio
 
-Status: em implementacao; partes 1 e 2 concluidas, parte 3 em refundacao do
-coding-surface. O fechamento integral da parte 4 depende do gate 3.6; a prova
-do core basico segue a excecao de sequenciamento CS-ADR-081.
+Status: partes 1 e 2 implementadas; core das partes 03/04 com evidencia local,
+aceite final ainda aberto. CS-ADR-084 separa a entrega funcional, expansao de
+capacidades (05), UI/UX (06), linguagens (07) e Code Studio condicional (08).
 
 Data: 2026-11-06.
 
-Atualizado: 2026-12-03.
+Atualizado: 2026-12-04.
 
-Prioridade atual (CS-ADR-081): comprovar o
-[fluxo basico de dois exercicios](./CORE-DELIVERY.md), primeiro retomando
-UX05-A3 no host real, ainda nao aprovado. A extracao do executor e os reparos
-ja qualificados permanecem; o checkpoint completo continua aberto, mas nao
-e uma dependencia geral para toda prova do core. Corrigir bloqueios demonstrados
-e executar as regressoes afetadas, sem declarar concluido o restante do programa.
+Prioridade atual (CS-ADR-084): concluir o aceite do
+[fluxo basico de dois exercicios](./CORE-DELIVERY.md). A3, submissao/review/release
+e laboratorio compartilhado possuem provas locais; o usuario confirmou execucao
+como instrutor e aluno. Faltam os negativos e verificacoes de gradebook nomeados,
+walkthrough academico humano, catalogo/comandos de validacao e gates finais/CI.
+Nao reiniciar a preparacao do laboratorio nem investigacoes SDK ja qualificadas.
+Corrigir bloqueios demonstrados e executar as regressoes afetadas, sem declarar
+concluido o restante do programa.
 Priorizar o SDK; se a causa estiver em um componente interno, corrigi-lo de
 forma cirurgica, respeitando a arquitetura e o comportamento valido existente.
-A antiga parte 05 de polimento foi retirada da sequencia ativa. Nenhum reparo
-necessario espera por ela apenas por tocar o Emception.
+Planos substituidos ficam em [archive/](./archive/README.md), fora da sequencia
+ativa. A etapa 05 trata de ambientes/capacidades; nenhum reparo necessario ao
+core espera por ela apenas por tocar o Emception.
 
 Resumo em portugues para alinhamento com o responsavel pelo Emception:
 [alteracoes realizadas, pendencias e propostas](./RESUMO-EMCEPTION-PT-BR.md).
@@ -186,19 +189,21 @@ AIReview.
 | --- | --- | --- | --- |
 | 1 | [`01`](./01-domain-contracts-and-typescript-adapter.md) | dominio coding e adapter TypeScript | contratos e testes de conformidade fechados |
 | 2 | [`02`](./02-backend-code-adapter-boundary.md) | modulo backend separado e core sem code | build, testes e arquitetura backend verdes |
-| 3 | [`03`](./03-coding-surface-and-web-integration.md) | coding-surface paralela e composicao web; seis subplanos, com seis etapas adicionais dentro da refundacao 3.6 | contrato coerente; autoria e resolucao completas no corte aceito; runtime comprovado; aceite humano; emception-ui preservado |
-| 3.R | [Emception independence checkpoint](./EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md) | executor separado, SDK generico, consumidores e pendencias reconciliados | reparos e regressoes conforme impacto; fechamento integral continua aberto, sem bloquear genericamente UX05-A3 (CS-ADR-081) |
-| 4 | [`04`](./04-end-to-end-validation-and-cutover.md) | E2E, auditoria de capabilities e aceite do cutover ja realizado | `CODE-UI-07`, fluxo oficial e negativos de acesso aprovados |
-| 6 | [`06`](./06-emception-capability-and-language-review.md) | orquestracao da expansao aditiva de linguagens | partes 03/04 e checkpoint aceitos, baseline comum aprovada e decisao independente por linguagem |
-| 7 | [`07`](./07-code-studio-discovery-and-refoundation.md) | descoberta e eventual refundacao do Code Studio | decisao explicita de produto e arquitetura, estabilidade dos contratos consumidos e baseline de linguagens pertinente |
+| 3 | [`03`](./03-coding-surface-and-web-integration.md) | integracao funcional de autoria, resolucao e revisao; function e standard-io em C++/WASI | gates dos seis subplanos no corte CS-ADR-084; runtime, dados, usabilidade basica e consumidores comprovados |
+| 3.R | [Emception independence checkpoint](./EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md) | executor separado, SDK generico e regressoes dos consumidores afetados | dependencia demonstrada define o bloqueio; pendencias de expansao possuem destino explicito, nunca falso sucesso |
+| 4 | [`04`](./04-end-to-end-validation-and-cutover.md) | E2E e aceite do core academico ja integrado | fluxo oficial, erros/acesso, gradebook, laboratorio humano, builds e CI aprovados |
+| 5 | [`05`](./05-execution-environments-and-capabilities.md) | ambientes existentes, canvas e capacidades adicionais de coding | 03/04 aceitos; contratos, execucao real e compatibilidade por capacidade |
+| 6 | [`06`](./06-coding-surface-ui-and-ux.md) | UI/UX do instrutor, aluno e revisor sobre as capacidades entregues | 05 aceito; tarefas, layouts, acessibilidade e aceite humano |
+| 7 | [`07`](./07-emception-capability-and-language-review.md) | expansao aditiva de linguagens, com subplanos proprios | 03-06 aceitos; baseline comum e decisao independente por linguagem |
+| 8 | [`08`](./08-code-studio-discovery-and-refoundation.md) | descoberta e eventual refundacao do Code Studio | decisao de produto; contratos estaveis e baseline de linguagens pertinente |
 
 Nao se inicia a fase 2 enquanto a fase 1 estiver apenas parcialmente definida.
-As fases 6 e 7 nao bloqueiam o fluxo inicial nas linguagens ja suportadas.
-O checkpoint 3.R conclui as correcoes afetadas pela nova diretriz. Outros
-defeitos em escopo sao corrigidos na fase afetada, com regressao dos consumidores.
-O numero 05 fica reservado ao [plano arquivado](./05-emception-stabilization-and-polish.md),
-sem execucao ou gate obrigatorio. Mantemos os numeros 06/07 para nao quebrar
-referencias. Novas linguagens e mudancas de escopo continuam em suas fases.
+As fases 05-08 nao bloqueiam o aceite do core delimitado em 03/04. O checkpoint
+3.R conserva suas evidencias e regressoes; defeitos que afetem o core sao
+corrigidos na fase afetada. Material substituido foi movido para
+[archive/](./archive/README.md), sem etapa ou gate proprio na sequencia ativa.
+Os planos 05/06 nao reutilizam os IDs CODE-POL. Linguagens e Code Studio foram
+renumerados, com links atualizados e historico preservado.
 
 ### Core proof and repairs in the affected phase
 
@@ -215,9 +220,11 @@ defines the mandatory core oracle and evidence handoff. Keep the
 errors remain errors, unsupported resources remain explicitly unavailable and
 each confirmed defect retains its reproducer, owner and repair oracle. Do not
 hide failures, reduce assertions or silently cancel existing required UX work.
-CS-ADR-081 resumes UX05-A3 and the bounded core delivery without first finishing
-every SDK reconciliation item. Demonstrated dependencies block their flow;
-full checkpoint acceptance remains separate and pending. Generic
+CS-ADR-084 makes the core and remaining E2E safety/acceptance work the scope for
+closing 03/04. CS-REF-10 and expanded environments move to 05; broader CS-REF-17
+UX moves to 06. Preserve required core usability, all case IDs and failure
+evidence. Demonstrated dependencies and affected-consumer regressions block
+their flow; broader checkpoint evidence stays separate. Generic
 repairs have standing authorization with contract/compatibility evidence;
 unrelated products and incompatible scope changes still require a decision.
 
@@ -225,8 +232,9 @@ Use the [SDK-first policy](./EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md#sdk-fi
 to select a public-contract correction or a surgical internal repair. Contract,
 independent failing test, implementation and compatibility gates belong to the
 same repair. Parts 03/04 retain their original evidence and progress. Optional
-extensions and explicit unrelated-product deferrals remain separate; no future
-polishing phase is presumed. Nested part 3.6 and its UX gate IDs are unchanged.
+extensions and explicit unrelated-product deferrals remain separate. The new
+05/06 phases have explicit product scope; no automatic polishing phase returns.
+Nested part 3.6 and its existing UX gate IDs are unchanged.
 
 A parte 3 possui sequencia interna obrigatoria: caracterizacao e decisoes,
 fundacao do package, perfis e personas, integracao web com CI e consolidacao do
@@ -252,7 +260,7 @@ contratos/API, browser, laboratorio web e aceite ficam em
 [`04-end-to-end-validation/`](./04-end-to-end-validation/), com estado e
 decisoes persistentes para que a validacao nao dependa da conversa.
 
-A parte 6 e executada por subplanos. O baseline comum precede todos; JavaScript
+A parte 7 e executada por subplanos. O baseline comum precede todos; JavaScript
 precede TypeScript; Ruby, SQL e C# podem avancar independentemente depois da
 baseline. Suporte no Emception, preview GameGuild e grading oficial possuem
 gates distintos.
@@ -267,16 +275,18 @@ para `develop`, contendo dominio, adapters, backend, superficie e validacao.
 Keep generic SDK/internal repairs and product integration in reviewable commits,
 with the Emception architecture and compatibility evidence available to its
 maintainer. PR review is not a repeated permission gate for each in-scope fix.
-No separate part-05 delivery or new release is required to validate these fixes.
+No part-05 delivery or new release is required to validate repairs needed for
+the current core. After the 01-04 PR, parts 05 and 06 use scoped, independently
+validated deliveries without mixing new languages into those changes.
 
-A parte 06 usa outra cadencia: cada linguagem e uma entrega independente. O
+A parte 07 usa outra cadencia: cada linguagem e uma entrega independente. O
 suporte e implementado e validado integralmente em sua propria branch; depois,
 abre-se um PR exclusivo dessa linguagem para `develop`. JavaScript deve estar
 integrado antes de iniciar o PR de TypeScript. Ruby, SQL e C# podem avancar em
 paralelo depois da baseline, mas nenhuma branch pode depender de codigo ainda
 nao integrado de outra linguagem.
 
-Se o subplano 6.0 exigir codigo compartilhado, essa fundacao recebe um PR
+Se o subplano 7.0 exigir codigo compartilhado, essa fundacao recebe um PR
 preparatorio separado para `develop` e deve ser integrada antes dos PRs de
 linguagem. O processo posterior de release da `main` permanece fora deste
 roadmap; cada PR apenas cumpre o requisito de changeset vigente quando ele for
@@ -285,7 +295,7 @@ aplicavel.
 Documento transversal:
 [`DUPLICATION-REGISTER.md`](./DUPLICATION-REGISTER.md) registra todas as copias
 aceitas entre a superficie preservada e os novos packages. Ele deve acompanhar
-as partes 1, 3, 4, 5 e 6.
+as partes 1, 3, 4, 5, 6, 7 e 8 quando houver copia ou convergencia.
 
 ## Matriz de preservacao do Emception
 
@@ -295,9 +305,10 @@ as partes 1, 3, 4, 5 e 6.
 | 2 | backend recebe reports por portas proprias; nao altera o runtime browser | nenhuma |
 | 3 / 3.R | `coding-surface` usa APIs publicas; o checkpoint extrai o executor e corrige SDK/consumidores com contratos genericos | nenhuma; compatibilidade e independencia obrigatorias |
 | 4 | valida e aceita o cutover dos consumidores de grading realizado na parte 3 | nenhuma |
-| 5 | residual repairs in their owning modules under CS-ADR-054, with preserved-consumer proof | nenhuma; unrelated redesign and breaking changes require a decision |
-| 6 | pode propor novas capabilities e linguagens de forma aditiva | nenhuma; breaking change fica fora deste programa |
-| 7 | Code Studio futuro consome capabilities publicas existentes | nenhuma |
+| 5 | integra ambientes/capacidades publicas; corrige SDK e causas internas pontuais quando necessario | nenhuma; independencia e compatibilidade obrigatorias |
+| 6 | reorganiza a UI/UX propria consumindo os contratos comprovados | nenhuma; nao redesenha a IDE independente |
+| 7 | adiciona linguagens de forma aditiva | nenhuma; breaking change exige decisao propria |
+| 8 | Code Studio futuro consome capabilities publicas existentes | nenhuma |
 
 Nesta matriz, "aditiva" significa que packages, exports, toolchains, run types,
 defaults, demos e consumidores existentes continuam validos. Duplicar uma
@@ -390,7 +401,7 @@ uma duplicacao usada apenas para contornar um defeito corrigivel no SDK.
 ### `DISCOVERY-GATE`
 
 Nenhum package novo de Code Studio sera iniciado antes das perguntas e provas
-do plano 07. O resultado valido da descoberta pode ser inclusive nao criar o
+do plano 08. O resultado valido da descoberta pode ser inclusive nao criar o
 package.
 
 ## Regra de validacao
@@ -414,17 +425,18 @@ review, release ou resultado learner tambem seguem
 | ID | Estado atual | Evidencia de conclusao |
 | --- | --- | --- |
 | `CODE-FOUNDATION` | concluido em 2026-11-18 | plano 01, packages, fixtures, ADR e testes isolados concluidos |
-| `CODE-BACKEND` | pendente | plano 02 concluido |
-| `CODE-SURFACE` | pendente | plano 03 concluido |
-| `CODE-E2E` | pendente | plano 04 concluido |
-| `CODE-POLISH` | withdrawn from active sequence (CS-ADR-062) | archived proposal, not a passed or required gate |
-| `EMCEPTION-BASELINE` | blocked by parts 03/04 and independence checkpoint | subplano 6.0 aprovado; relevant defects resolved |
-| `EMCEPTION-JAVASCRIPT` | bloqueado por baseline | subplano 6.1 classificado |
-| `EMCEPTION-TYPESCRIPT` | bloqueado por baseline e JavaScript | subplano 6.2 classificado |
-| `EMCEPTION-RUBY` | bloqueado por baseline | subplano 6.3 classificado |
-| `EMCEPTION-SQL` | bloqueado por baseline | subplano 6.4 classificado |
-| `EMCEPTION-CSHARP` | bloqueado por baseline | subplano 6.5 classificado |
-| `CODE-STUDIO-DISCOVERY` | pendente | decisao registrada pelo plano 07 |
+| `CODE-BACKEND` | implementado; evidencia no plano 02 | revalidar regressoes afetadas no aceite integrado |
+| `CODE-SURFACE` | core local comprovado; aceite aberto | plano 03 no corte CS-ADR-084 |
+| `CODE-E2E` | core/laboratorio locais comprovados; aceite aberto | negativos, gradebook, humano e CI da parte 04 |
+| `CODE-CAPABILITIES` | planejado; depende de 03/04 | parte 05 e seu state.md |
+| `CODE-UX-EXPANSION` | planejado; depende de 05 | parte 06 e seu state.md |
+| `EMCEPTION-BASELINE` | depende de 03-06 e baseline independente pertinente | subplano 7.0 aprovado |
+| `EMCEPTION-JAVASCRIPT` | bloqueado por baseline | subplano 7.1 classificado |
+| `EMCEPTION-TYPESCRIPT` | bloqueado por baseline e JavaScript | subplano 7.2 classificado |
+| `EMCEPTION-RUBY` | bloqueado por baseline | subplano 7.3 classificado |
+| `EMCEPTION-SQL` | bloqueado por baseline | subplano 7.4 classificado |
+| `EMCEPTION-CSHARP` | bloqueado por baseline | subplano 7.5 classificado |
+| `CODE-STUDIO-DISCOVERY` | pendente | decisao registrada pelo plano 08 |
 | `DUPLICATION-REGISTER` | atualizado pela parte 1 | atualizado a cada copia; reconciliacao em EMC02-D e nas fases consumidoras |
 
 O estado desta tabela deve ser atualizado ao final de cada fase, junto com os

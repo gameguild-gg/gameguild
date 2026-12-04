@@ -1,8 +1,8 @@
-# Subplano 6.5. Suporte a C# no Emception
+# Subplano 7.5. Suporte a C# no Emception
 
 Status: planejado.
 
-Orquestrador: [`Parte 6`](../06-emception-capability-and-language-review.md).
+Orquestrador: [`Parte 7`](../07-emception-capability-and-language-review.md).
 
 Pre-requisito: [`6.0`](./00-shared-capability-baseline.md) concluido.
 
@@ -71,7 +71,7 @@ Gate:
 
 Implementacao:
 
-- registrar C# pelo modelo aprovado no subplano 6.0;
+- registrar C# pelo modelo aprovado no subplano 7.0;
 - adicionar preset, sample e project config minimos;
 - expor compile, run e diagnostics por entrypoints publicos;
 - executar compiler/runtime em worker ou boundary equivalente aprovada;

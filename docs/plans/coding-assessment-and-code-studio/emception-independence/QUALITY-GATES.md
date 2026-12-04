@@ -29,11 +29,13 @@ entries exist, and labeling planned validation scripts as unimplemented.
 Affected regression requirements remain; scheduling alone promotes no status.
 
 CS-ADR-062 additionally requires this documentation audit to verify: the SDK-first
-policy and architecture reference; no active part-05 prerequisite; one findings
+policy and architecture reference; no archived CODE-POL prerequisite; one findings
 register with all IDs and result states preserved; compatible surgical internal
 repairs permitted. CS-ADR-081 supersedes its old C1 -> D -> EMC03 -> A3 order:
-the current next gate is actual A3, with affected regressions and full-checkpoint
-closure tracked separately.
+CS-ADR-084 now retains the qualified A3, official core and shared-lab proofs and
+scopes the remaining 03/04 acceptance separately from new part 05 capabilities,
+06 UX and 07 languages. Affected regressions and full-checkpoint closure remain
+tracked separately; a scope transfer never certifies a failed or pending oracle.
 Archived plans and historical ADRs are evidence, not current scheduling rules.
 
 ## Test and local candidate evolution

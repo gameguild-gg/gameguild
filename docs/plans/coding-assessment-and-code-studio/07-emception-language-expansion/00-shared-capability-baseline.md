@@ -1,14 +1,15 @@
-# Subplano 6.0. Baseline comum de capabilities do Emception
+# Subplano 7.0. Baseline comum de capabilities do Emception
 
 Status: planejado; bloqueia todos os subplanos de linguagem.
 
-Orquestrador: [`Parte 6`](../06-emception-capability-and-language-review.md).
+Orquestrador: [`Parte 7`](../07-emception-capability-and-language-review.md).
 
-Entry requires the official basic-core proof from parts 01-04 and completion
-of the [independence checkpoint](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
-(CS-ADR-041/062). Part 05 is archived. This subplan must resolve defects affecting
-its retained core/baseline before starting language expansion; use the SDK-first
-policy for necessary generic or surgical internal repairs.
+Entry follows CS-ADR-084: accepted official core (03/04), capability integration
+(05) and UI/UX (06). Revalidate the affected
+[independence checkpoint](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
+contracts/consumers for the selected language baseline. The old polishing
+proposal remains archived. Resolve baseline defects through SDK-first generic
+or surgical internal repairs before adding the affected language.
 
 ## Objetivo
 

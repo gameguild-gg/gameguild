@@ -147,16 +147,20 @@ A revisão antecipada inclui:
 
 O [registro de achados](./emception-independence/FINDINGS.md) mantém as
 falhas, evidências e decisões. A antiga
-[parte 05](./05-emception-stabilization-and-polish.md) foi arquivada como proposta;
+[parte 05](./archive/emception-stabilization-and-polish/README.md) foi arquivada como proposta;
 não há fase de polimento agendada agora. Corrigimos os defeitos necessários na
 etapa afetada, priorizando o SDK e preservando a arquitetura do Emception.
 Testes podem evoluir para validar um build candidato local identificado, mantendo
 os critérios de comportamento, os limites e as evidências anteriores.
 Problemas de correção, segurança ou grading bloqueiam seu teste atual;
-registrá-los não libera esse teste. Após o checkpoint e as partes 03/04, a
-[parte 06](./06-emception-capability-and-language-review.md)
+registrá-los não libera esse teste. Pela decisão CS-ADR-084, após concluir o
+core nas partes 03/04, a nova
+[parte 05](./05-execution-environments-and-capabilities.md) integra ambientes,
+canvas e capacidades adicionais; a [parte 06](./06-coding-surface-ui-and-ux.md)
+melhora UI/UX. A [parte 07](./07-emception-capability-and-language-review.md)
 prevê JavaScript, TypeScript, Ruby, SQL e C#, cada qual com validação e PR
-próprios. Isso ainda não foi implementado.
+próprios. Code Studio passa à parte 08. Essas expansões não foram implementadas
+por esta atualização do roteiro.
 
 ## 3 O que eu recomendaria ampliar com o responsável pelo Emception
 

@@ -6,6 +6,14 @@ repository root unless a `--dir`/`--filter` supplies the working directory.
 Use the installed Node/pnpm versions; do not replace tools or install a library
 to bypass a failure. Run heavy groups sequentially under the recorded budget.
 
+Current scope (CS-ADR-084): evaluate required parts 03/04 gates against the
+accepted core in [CORE-DELIVERY.md](../../CORE-DELIVERY.md) and the explicit
+owners in [ACCEPTANCE-MATRIX.md](./ACCEPTANCE-MATRIX.md). CS-REF-10 transfers to
+new part 05; broader CS-REF-17 ergonomics transfer to roadmap part 06. Keep
+their original tests, assertions and evidence. Basic usability, truthful
+feedback and affected runtime/IDE regressions still block the current change.
+A scoped core pass is not a full graphics, UX or independence-checkpoint pass.
+
 ## G-CORE-LAB: shared human and automated preparation
 
 ```bash

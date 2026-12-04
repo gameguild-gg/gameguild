@@ -1,6 +1,8 @@
 # 4.6. Aceite e integracao em develop
 
-Status: planejado; depende de `CODE-E2E-05`.
+Status: planejado; depende de `CODE-E2E-05` no corte funcional CS-ADR-084.
+Capacidades ampliadas (05), UI/UX (06), linguagens (07) e Code Studio (08)
+sao entregas posteriores, sem dispensar as regressoes afetadas pelo core.
 
 IDs: `CODE-E2E-06`, `CODE-E2E-07`.
 
@@ -25,7 +27,7 @@ Studio.
    `coding-surface` e que os consumidores preservados continuam funcionando.
 6. Mapear toda assertiva restante do runner anterior para case ID ou divida de
    harness explicita.
-7. Registrar blockers de linguagem na parte 6 e questoes de Code Studio no
+7. Registrar blockers de linguagem na parte 7 e questoes de Code Studio no
    plano correspondente, sem inclui-los neste aceite.
 8. Revisar o diff para excluir trabalho alheio ao programa.
 9. Abrir um unico PR para `develop` cobrindo as partes 01 a 04, com comandos,
@@ -47,7 +49,8 @@ evidencia de CI. Eles nao substituem o PR final integrado.
 - nao alterar schema, migration ou modulo de plataforma para fechar o harness;
 - nao criar compatibilidade artificial com contratos intermediarios deste
   roadmap;
-- nao incluir linguagens da parte 6 nem refundacao do Code Studio.
+- nao incluir expansao de capacidades/UI/UX das partes 05/06, novas linguagens
+  da parte 7 ou refundacao do Code Studio.
 
 ## Mandatory official basic-core proof
 
@@ -71,11 +74,12 @@ demo, local exit 0 or the six text-port controls cannot satisfy this table. A
 core failure blocks the affected flow instead of becoming an accepted skip,
 arbitrary zero score or fabricated success.
 
-CS-ADR-081 prioritizes this milestone under [CORE-DELIVERY.md](../CORE-DELIVERY.md),
-including a combined human course and individual automatic cases. Record its
-acceptance separately from complete UX06, EMC02/03 and full E2E acceptance.
-Do not describe the whole roadmap or integrated PR as complete merely because
-the basic course passes; the broader mandatory gates below remain required.
+CS-ADR-084 makes the functional core the 03/04 delivery under
+[CORE-DELIVERY.md](../CORE-DELIVERY.md), using the already shared human course
+and individual automatic cases. Its complete negative, gradebook, human,
+build/CI and affected-consumer gates remain required. Canvas and expanded UX
+retain open states in 05/06; they no longer silently prevent this acceptance.
+Successful code execution alone still cannot close the integrated PR gates.
 
 ## Gate de aceite
 
@@ -101,7 +105,8 @@ verde.
 
 ## Findings and next work
 
-CS-ADR-062 withdraws the automatic polishing phase. Keep the
+CS-ADR-062 withdraws the old automatic polishing proposal. CS-ADR-084 assigns
+new explicit capability and UX scope to parts 05/06. Keep the
 [single findings register](../emception-independence/FINDINGS.md) as the
 disposition source; the original ledgers preserve evidence and phase progress.
 
@@ -119,7 +124,9 @@ and relevant desktop/mobile proof, exact commands/exits and human acceptance.
 Optional extensions and the explicitly deferred global-preference issue retain
 their owners and limitations, without being assigned to an invented phase.
 
-Part 06 starts only after its core/checkpoint prerequisites and language baseline
-are satisfied; part 07 keeps its separate discovery decision. Neither requires
-an archived CODE-POL gate. The integrated parts 01-04 PR and per-language PR
-strategy remain. No capability status is promoted by this scheduling change.
+After this core acceptance, part 05 integrates existing environments and
+additional functionality; part 06 improves UI/UX over those capabilities.
+Part 07 retains the shared language baseline and individual language PRs;
+part 08 keeps Code Studio's separate discovery decision. No archived CODE-POL
+gate is reactivated. The integrated parts 01-04 PR remains; this schedule
+promotes no technical/canonical capability status.

@@ -2,12 +2,12 @@
 
 Archived by CS-ADR-062 on 2026-12-01; not an active execution plan or prerequisite.
 The rows and commands below retain the former proposal only. Use the current
-[SDK-first checkpoint](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md) and
-[findings register](../emception-independence/FINDINGS.md) for actual work.
+[SDK-first checkpoint](../../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md) and
+[findings register](../../emception-independence/FINDINGS.md) for actual work.
 
 Historical status: command contract, not executed product results.
-Inherit the [coordinator](../05-emception-stabilization-and-polish.md) and
-[existing strict gates](../03-coding-surface/06-refoundation/QUALITY-GATES.md).
+Inherit the [coordinator](./README.md) and
+[existing strict gates](../../03-coding-surface/06-refoundation/QUALITY-GATES.md).
 Commands run from the repository root. Use installed tools and existing configs;
 missing planned cases, required skips, resource stops or nonzero exits keep the
 gate open. Record exact selected IDs/counts and paths, not only a test total.
@@ -131,7 +131,7 @@ Those commands/catalog are planned deliverables of part 04, not asserted to
 exist or pass at the time this plan is written. Their absence blocks part 05
 entry/final acceptance. Require real official function/stdio review/release and
 new-session learner results plus wrong/error/access negatives. Follow the
-[grading agent protocol](../../../testing/quiz-grading/AGENT_PROTOCOL.md) when
+[grading agent protocol](../../../../testing/quiz-grading/AGENT_PROTOCOL.md) when
 shared grading/review/results are affected. Candidate reports never promote
 canonical capability status automatically. Owner and human task acceptance are
 additional gates, not inferred from terminal success.

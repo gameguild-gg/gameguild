@@ -1,23 +1,24 @@
 # Parte 3. Coding surface e integracao web
 
-Status: implementacao funcional e consolidacao canonica concluidas localmente;
-refundacao 3.6 em andamento (`CODE-UX-01` concluido; `CODE-UX-02/03` parciais),
-com seis etapas proprias antes da parte 4. A prova grafica local detecta a
-pendencia de cleanup `EMC-GAP-003`; nao ha aceite da nova UI de producao.
-O estado corrente e suas evidencias estao no handoff da parte 3.
+Status: core local de autoria/resolucao, submissao/review/release e laboratorio
+comprovado; aceite funcional/humano e gates finais ainda abertos. O usuario
+confirmou execucao como instrutor e aluno em 2026-12-04, nao aceite academico total.
 
-Current priority (CS-ADR-081, 2026-12-03): resume UX05-A3 and prove the
-[basic official flow](./CORE-DELIVERY.md) for both exercise families. Qualified
-executor/SDK work stays in place; the complete independence checkpoint remains
-open, not a blanket prerequisite. Fix actual dependencies and run affected
-compatibility gates. Existing phase IDs, failures and full acceptance remain.
+Current priority (CS-ADR-084): close the remaining
+[basic official flow](./CORE-DELIVERY.md) acceptance for both C++/WASI families.
+Preserve existing evidence, case IDs and affected-consumer regressions.
+CS-REF-10 and broader environments/capabilities move to part 05; expanded UX
+from CS-REF-17 moves to part 06. Language expansion is 07 and Code Studio is 08.
+Core usability, privacy, exact submissions, results and release remain required.
+This is an explicit scope decision, not a claim that transferred gates passed.
 
 CS-ADR-062 retires the part-05 polishing schedule and older blanket upstream
 restrictions. Prioritize the SDK; make necessary surgical internal corrections
 in the actual owner with compatibility tests. Keep the
 [finding register](./emception-independence/FINDINGS.md), fix in-scope defects
 with their affected obligation and preserve explicit separate product deferrals.
-No repair waits for a future polishing phase merely because it touches Emception.
+No core repair waits for part 05 merely because it touches Emception. The new
+capability phase is distinct from the retired polishing proposal.
 
 ## Objetivo
 
@@ -57,11 +58,11 @@ e 04 antes do PR integrado.
 
 ## Sequencia obrigatoria
 
-Scoped scheduling exception, CS-ADR-081: UX05-A3 and directly supporting part-04
-core/lab work may proceed without first completing unrelated EMC02/03 repairs
-or the broader UX06 matrix. This does not mark those gates passed or waive a
-required core case, private-data boundary or affected IDE regression. Follow
-CORE-DELIVERY.md; all other phase completion rules below remain in force.
+Current scope, CS-ADR-084: close the existing subplan/gate IDs for the core
+requirements retained by the CS-REF matrix. Scope transfers to 05/06 are
+recorded there; they no longer block 03/04 acceptance. E2E core/lab work may
+proceed alongside the retained UX05/06 acceptance work. No required core case,
+private-data boundary or affected IDE regression is waived.
 
 | Ordem | Subplano | IDs preservados | Resultado exigido |
 | --- | --- | --- | --- |
@@ -204,15 +205,18 @@ flowchart LR
 
 ## Fora do escopo transversal
 
-- alterar componentes internos, defaults ou fontes do Emception;
-- editar, mover, renomear, consolidar, depreciar ou remover
-  `@game-guild/emception-ui`;
+- remodelar a arquitetura do Emception ou introduzir acoplamento de produto;
+  correcoes genericas SDK-first e causas internas pontuais seguem autorizadas,
+  com contratos e regressoes dos consumidores afetados;
+- mover, renomear, consolidar, depreciar ou remover `@game-guild/emception-ui`;
+  ajustes compativeis de contrato/import/composicao seguem CS-ADR-054/062;
 - remover seus aliases, testes ou consumidores fora do grading selecionado;
 - criar outra implementacao de editor, terminal, filesystem, runtime grafico,
   toolchain ou runner; compor as bibliotecas e APIs existentes em paineis nossos
   e parte explicita da 3.6;
 - adicionar linguagens;
-- expor tipos futuros ou incompletos como opcoes desabilitadas;
+- apresentar tipos ou ambientes incompletos como suportados; uma limitacao
+  existente pode permanecer explicita e indisponivel, sem fallback silencioso;
 - definir ou duplicar politicas de review;
 - definir a UX futura do Code Studio ou preservar collections/assets antigos;
 - colocar fetch, cookies, tenant ou router dentro do package;
@@ -250,7 +254,9 @@ projeto interativo pode exigir um perfil proprio por seu contrato de interacao,
 nao apenas por mostrar graficos. A matriz de capabilities da 3.6 verifica cada
 combinacao de familia, ambiente, runtime e executor oficial antes de oferta-la.
 
-Somente `function` e `standard-io` pertencem ao corte inicial obrigatorio. Cada
+Somente `function` e `standard-io` em C++/WASI pertencem ao corte obrigatorio
+de conclusao 03/04 (CS-ADR-084). Parte 05 integra os demais ambientes existentes
+e capacidades; parte 06 refina a UI/UX. Cada
 tipo adicional so se torna selecionavel quando possuir contrato canonico,
 renderers dos quatro modos, evidencia executavel e testes E2E. Tipos
 futuros nao aparecem como opcoes desabilitadas e nao recuam para outro tipo.
@@ -315,13 +321,15 @@ browser usa personas separadas quando cruza author, learner e grader.
 
 ## Criterios de conclusao
 
-- os seis subplanos estao concluidos com evidencias no estado persistente;
+- os seis subplanos possuem aceite de seus requisitos retidos em 03/04,
+  com evidencias e transferencias 05/06 explicitas no estado e na matriz;
 - autoria, author test, learner e grader de code usam `coding-surface`;
 - `function` e `standard-io` oferecem experiencias proprias sobre o mesmo shell;
 - autoria e resolucao usam superficies orientadas a tarefa, configuracao por
   tipo e paineis adaptaveis, sem formularios injetados no output;
-- os seis gates internos da 3.6 possuem evidencia da matriz `CS-REF-*`, incluindo
-  recuperacao de drafts, privacidade, recursos de execucao e aceite humano;
+- os seis gates internos da 3.6 possuem evidencia do corte vigente da matriz
+  `CS-REF-*`, incluindo drafts, privacidade, execucao WASI, usabilidade funcional
+  e aceite humano; CS-REF-10 continua aberto na 05, UX ampliada na 06;
 - o catalogo aceita novos tipos sem acoplar linguagem, persona ou review;
 - nenhuma informacao privada aparece no contexto learner;
 - Emception e consumido somente por APIs publicas;

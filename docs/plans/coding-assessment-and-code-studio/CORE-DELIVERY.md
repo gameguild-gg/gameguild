@@ -2,10 +2,32 @@
 
 Status: bounded authoring/solving, protected reads and official two-family
 submission/review/release and shared web-lab lifecycle verified, 2026-12-04;
-human walkthrough and full acceptance pending.
-Decision: CS-ADR-081 in [DECISIONS.md](./03-coding-surface/DECISIONS.md).
+human execution confirmed; full grading walkthrough and acceptance pending.
+Decisions: CS-ADR-081/083/084 in [DECISIONS.md](./03-coding-surface/DECISIONS.md).
 This is the delivery map for existing parts 03/04, not another implementation
 phase, capability catalog or replacement for their full acceptance gates.
+
+## Accepted completion scope and subsequent phases
+
+CS-ADR-084 is the user's 2026-12-04 scope decision. Parts 03/04 must close the
+functional two-family C++/WASI core with complete academic, error/access,
+artifact/CI, affected-consumer and human gates. They no longer require the
+entire expanded capability/UX program first. Existing IDs and failures stay
+visible; a transfer changes the delivery owner, never the technical result.
+
+| Requirement | Completion owner | Obligation retained in 03/04 |
+| --- | --- | --- |
+| `function` and `standard-io`, authoring/practice/submission/review/release/results | parts 03/04 | complete automated and human flow, known correct/wrong outcomes, technical/access negatives and gradebook agreement |
+| CS-REF-10, graphical output and further existing environment combinations | [part 05](./05-execution-environments-and-capabilities.md) | unavailable combinations remain explicit; changed SDK/IDE consumers must not regress |
+| Additional file/compound-value/assistance/RAM capabilities | part 05 contract and feasibility slices | current supported contracts and accepted limitations stay enforced; no fake support |
+| Expanded CS-REF-17 layout/navigation/panel ergonomics and usability refinement | [part 06](./06-coding-surface-ui-and-ux.md) | usable controls, readable truthful feedback, keyboard access, no blocking overflow or lost answers |
+| New language runtimes | [part 07](./07-emception-capability-and-language-review.md) | no unsupported language selected as if officially graded |
+| Lexical Code Studio discovery | [part 08](./08-code-studio-discovery-and-refoundation.md) | independent scope; no changes required for core delivery |
+
+The retired polishing proposal stays archived. Necessary generic Emception
+repairs still follow SDK-first in the phase affected, not a wait until 05.
+Residual independence work follows demonstrated impact and its assigned
+capability; regressions caused by this branch cannot be reclassified as expansion.
 
 ## Invariants and boundaries
 
@@ -55,8 +77,9 @@ submission and technical-error/access negatives, not only the happy path.
 
 Completion requires automated evidence **and** a human walkthrough using the
 same web-prepared fixtures. A local run, an SDK test count, or the preserved IDE
-does not establish this milestone. This milestone alone does not close every
-part-03/04 capability, EMC02/03, the full roadmap or authorize the final PR.
+does not establish this milestone. Closure also needs the named part-04
+technical/access/gradebook, build/CI and evidence gates. Do not claim broader
+EMC02/03 or parts 05-08 are complete when accepting the 03/04 delivery.
 
 ## Execution order using existing slices
 
@@ -100,9 +123,12 @@ with 19 matched hashes, 12 captures and no errors/leaks/workers/cleanup failures
 Forty-two lab regressions, 19 consumer controls, strict types/lint, mandatory
 security and adjacent Quiz/Grading contracts pass. See CS-ADR-083 and the
 [manual walkthrough](../../testing/coding-grading/manual-core.md).
-Next: human walkthrough and the remaining named technical/access/gradebook
-oracles. No root `coding:validation:*` command, full catalog/checkpoint matrix
-or full phase gate is inferred from this bounded delivery.
+The user subsequently confirmed code execution as instructor and learner.
+Record only that observation; manual grading/release/gradebook acceptance is
+still open. Next: the remaining named technical/access/gradebook oracles and
+full manual grading walkthrough, then the scoped part-03/04 closure/CI gates.
+Root `coding:validation:*` entries and the core capability catalog remain to
+be implemented and qualified; no full phase pass is inferred.
 
 For the affected regression, inspect the ledger, working tree, matching assets
 and isolated-stack preflight, then use the existing entries from the root:
@@ -147,8 +173,8 @@ dev-fast. A healthy borrowed API must already have the same valid worker
 configuration; do not infer that from this test-owned stack. The nine named
 UX05-B/C IDs require all four flows, exact snapshots/replay, frozen review,
 withholding, release and successful owned cleanup. This is automated test
-infrastructure, not a new human scenario CLI. The human lab will reuse its
-definitions and lifecycle, not become a second preparation engine.
+infrastructure, not a new human scenario CLI. The human lab and this automation
+already share definitions and lifecycle (CS-ADR-083).
 
 `coding:validation:contracts`, `coding:validation:smoke` and
 `coding:validation:full` are **planned, not currently registered root scripts**.
@@ -179,8 +205,9 @@ dependency warrants a focused check, not a redesign or an indefinite pause:
 - Optional instructor controls, compound function types, configurable exercise
   RAM, new languages and Code Studio do not enter this delivery implicitly.
 
-No automatic polishing phase returns. No finding becomes fixed or optional by
-rescheduling. Full EMC02/03 and UX/E2E statuses remain separate from core progress.
+The old polishing proposal does not return. The new parts 05/06 have the explicit
+product scope above. No finding becomes fixed by rescheduling; preserve broader
+EMC02/03 evidence and states separately from scoped 03/04 acceptance.
 
 ## Decisions, handoff and audit
 
@@ -200,5 +227,6 @@ creating an old-draft compatibility layer.
 
 Report progress in completed end-to-end deliverables, not accumulating SDK test
 counts. Do not create another prerequisite phase for each new finding. The
-next handoff is the shared web lab on the verified official core; keep
-the broader full-program gaps visible alongside this bounded delivery.
+next action is the remaining core negative/gradebook evidence and manual
+grading acceptance using the already shared web lab. Keep the later capability
+and UX obligations visible with their new owners.

@@ -1,4 +1,4 @@
-# Parte 6. Orquestracao da expansao de linguagens do Emception
+# Parte 7. Orquestracao da expansao de linguagens do Emception
 
 Status: planejado; execucao incremental por subplano.
 
@@ -12,14 +12,17 @@ Este arquivo define ordem, gates comuns e estado. Cada linguagem possui um
 subplano proprio e pode ser aprovada, adiada ou rejeitada sem bloquear as
 demais. Nenhum subplano autoriza mudanca destrutiva no Emception.
 
-Required entry (CS-ADR-041/062): parts 1 to 4 have proved basic coding through
-official grading and the independence checkpoint is accepted. Part 05 is
-archived and supplies no prerequisite. Resolve defects affecting the retained
-core and the selected language baseline before expanding that capability.
+Required entry (CS-ADR-084): parts 03/04 have accepted the official core;
+part 05 has integrated its accepted environments/capabilities and part 06 has
+accepted their UI/UX. Revalidate the affected independent SDK/IDE baseline in
+7.0; resolve defects affecting the retained core and selected language.
+The former polishing proposal remains archived and supplies no CODE-POL gate.
+Renumbering preserves each language's scope, IDs and independent develop PR.
 
 CS-ADR-054 inserts the
-[independence checkpoint](./EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md) before
-the remaining part-03 work. It does not start these language subplans. Future
+[independence checkpoint](./EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md).
+Its affected-consumer obligations remain; CS-ADR-084 governs scheduling.
+It does not start these language subplans. Future
 official language integrations consume `@game-guild/grading-executor-code`;
 keep product grading outside Emception and reuse the checkpoint's public SDK
 contracts and compatibility evidence.
@@ -62,12 +65,12 @@ substituir os contratos existentes.
 
 | ID | Subplano | Dependencia | Entrega |
 | --- | --- | --- | --- |
-| 0 | [`00-shared-capability-baseline`](./06-emception-language-expansion/00-shared-capability-baseline.md) | official core proof in parts 01-04 and accepted independence checkpoint | baseline e modelo aditivo de extensao aprovados |
-| 1 | [`01-javascript`](./06-emception-language-expansion/01-javascript.md) | subplano 00 | runtime JavaScript isolado |
-| 2 | [`02-typescript`](./06-emception-language-expansion/02-typescript.md) | subplanos 00 e 01 | toolchain TypeScript sobre runtime aprovado |
-| 3 | [`03-ruby`](./06-emception-language-expansion/03-ruby.md) | subplano 00 | runtime Ruby isolado |
-| 4 | [`04-sql`](./06-emception-language-expansion/04-sql.md) | subplano 00 | workspace SQL deterministico |
-| 5 | [`05-csharp`](./06-emception-language-expansion/05-csharp.md) | subplano 00 | toolchain C# isolada |
+| 0 | [`00-shared-capability-baseline`](./07-emception-language-expansion/00-shared-capability-baseline.md) | parts 03-06 accepted; affected independent-consumer baseline revalidated | baseline e modelo aditivo de extensao aprovados |
+| 1 | [`01-javascript`](./07-emception-language-expansion/01-javascript.md) | subplano 00 | runtime JavaScript isolado |
+| 2 | [`02-typescript`](./07-emception-language-expansion/02-typescript.md) | subplanos 00 e 01 | toolchain TypeScript sobre runtime aprovado |
+| 3 | [`03-ruby`](./07-emception-language-expansion/03-ruby.md) | subplano 00 | runtime Ruby isolado |
+| 4 | [`04-sql`](./07-emception-language-expansion/04-sql.md) | subplano 00 | workspace SQL deterministico |
+| 5 | [`05-csharp`](./07-emception-language-expansion/05-csharp.md) | subplano 00 | toolchain C# isolada |
 
 O subplano 00 e obrigatorio. JavaScript deve anteceder TypeScript. Ruby, SQL e
 C# podem ser investigados em paralelo depois da baseline, mas cada mudanca
@@ -163,7 +166,7 @@ Mudanca no nome de um script nao permite retirar cobertura equivalente.
 | `EMC-SQL` | bloqueado por baseline | decisao do subplano 04 |
 | `EMC-CSHARP` | bloqueado por baseline | decisao do subplano 05 |
 
-## Criterios de conclusao da parte 6
+## Criterios de conclusao da parte 7
 
 - baseline comum foi registrada e aprovada pelo owner;
 - cada linguagem possui estado, evidencia e blocker proprios;
