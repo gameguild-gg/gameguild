@@ -1,0 +1,192 @@
+// @vitest-environment node
+import { randomUUID } from 'node:crypto';
+import { describe, expect, it, vi } from 'vitest';
+import { createCodeScenarioLifecycle } from './lifecycle.server';
+import { createCodeManifest } from './storage.server';
+import { CODE_PERSONAS, object, type CodeManifest, type CodePersonaKey } from './contracts';
+import type { CodeScenarioApi } from './ports';
+
+function fixture() {
+  let manifest: CodeManifest | null = null;
+  let course: Record<string, unknown> | null = null;
+  const contents: Record<string, unknown>[] = [];
+  const drafts = new Map<string, Record<string, unknown>>();
+  const assessments: Record<string, unknown>[] = [];
+  const runs = new Map<string, Record<string, unknown>>();
+  const members = new Map<CodePersonaKey, string>();
+  const tenantId = randomUUID();
+  const identities = Object.fromEntries(CODE_PERSONAS.map((key) => [key, randomUUID()]));
+  const calls: { key: CodePersonaKey; method: string; path: string }[] = [];
+  const faults = { worker: false, cleanup: false };
+  const request = (key: CodePersonaKey): CodeScenarioApi['request'] => async (method, path, body) => {
+    calls.push({ key, method, path });
+    const value = body === undefined ? {} : object(body);
+    if (path === '/v1/courses' || path.startsWith('/v1/courses?q=')) {
+      if (method === 'POST') { course = { ...value, id: randomUUID(), creatorId: identities.instructor, status: 'Draft' }; return course; }
+      return course ? [course] : [];
+    }
+    if (path === `/v1/courses/${course?.id}`) {
+      if (method === 'DELETE') { if (faults.cleanup) throw new Error('delete unavailable'); course = null; return null; }
+      return course;
+    }
+    if (path.match(/:(submit|approve|publish|unpublish)$/)) {
+      if (course) course.status = path.endsWith(':publish') ? 'Published' : 'Draft';
+      return course;
+    }
+    if (path.endsWith('/content')) {
+      if (method === 'POST') {
+        const content = { ...value, id: randomUUID() }; contents.push(content);
+        drafts.set(String(content.id), { revision: 1, payload: { jsonBody: {} } }); return content;
+      }
+      return contents;
+    }
+    const content = contents.find((entry) => path.includes(String(entry.id)));
+    if (content && path.endsWith(`/content/${content.id}`)) {
+      if (method === 'DELETE') { contents.splice(contents.indexOf(content), 1); return null; }
+      return content;
+    }
+    if (content && path.endsWith('/authoring')) {
+      if (method === 'PUT') { drafts.set(String(content.id), { ...value, revision: 2 }); }
+      return drafts.get(String(content.id));
+    }
+    if (content && path.endsWith('/authoring/publish')) {
+      if (!assessments.some((entry) => entry.contentId === content.id)) assessments.push({ id: randomUUID(), contentId: content.id });
+      return {};
+    }
+    if (path.includes('/assessments/course/')) return assessments;
+    if (path.endsWith('/authoring-state')) return { assessmentVersion: 1, publishedMatchesDraft: true, published: { revisionId: String(assessments.find((entry) => path.includes(String(entry.id)))?.id) } };
+    if (path.endsWith('/revisions/unpublish')) return {};
+    if (path.includes('/users/')) { const learner = CODE_PERSONAS.find((candidate) => path.includes(identities[candidate]!)); if (learner) members.set(learner, members.get(learner) ?? randomUUID()); return {}; }
+    if (path === '/api/learning/enrollments') return { id: members.get(key), courseId: course?.id, userId: identities[key] };
+    if (path.startsWith('/api/learning/enrollments/')) return { id: members.get(key), courseId: course?.id, userId: identities[key], status: 'Active' };
+    if (path.endsWith('/me/progress')) return { courseId: course?.id, userId: identities[key], enrollmentId: members.get(key) };
+    if (path.endsWith('/test-runs')) {
+      const id = randomUUID(); const run = { testRunId: id, definitionRevisionId: value.revisionId, execution: { submittedResponse: null } };
+      runs.set(id, run); return run;
+    }
+    const run = [...runs.values()].find((entry) => path.includes(String(entry.testRunId)));
+    if (run) {
+      if (method === 'POST') {
+        if (faults.worker) throw new Error('trusted worker unavailable');
+        run.execution = { submittedResponse: value.response, instructorVisibleResult: { items: [{ itemId: 'code', reviewMethod: 'AutomatedReview', score: 10000, maxScore: 10000 }] } };
+      }
+      return run;
+    }
+    throw new Error(`Unexpected fixture request: ${method} ${path}`);
+  };
+  const store = {
+    read: async () => manifest ? structuredClone(manifest) : null,
+    write: async (value: CodeManifest) => { manifest = structuredClone(value); },
+    remove: vi.fn(async () => { manifest = null; }),
+    locked: async <T,>(work: () => Promise<T>) => work(),
+  };
+  const connect = vi.fn(async (value: CodeManifest, key: CodePersonaKey, create: boolean) => {
+    if (!create && !value.personas[key].userId) throw new Error('A recorded persona is required.');
+    value.environment.tenantId ??= tenantId;
+    value.personas[key].userId = identities[key]!;
+    return { request: request(key) };
+  });
+  const lifecycle = createCodeScenarioLifecycle({ store, connect, checkAssets: vi.fn(async () => undefined) });
+  const input = { scenarioKey: 'basic-coding', targetKeys: ['function', 'standard-io'], checkpoint: 'learner-ready', fresh: false, apiBaseUrl: 'http://localhost:8080', webBaseUrl: 'http://localhost:3000' };
+  return { lifecycle, input, calls, connect, faults, store, contents, get manifest() { return manifest!; }, get course() { return course!; } };
+}
+
+describe('Code lab lifecycle boundaries', () => {
+  it('publishes one course with individually selected exercises and enrolls without learner answers', async () => {
+    const f = fixture();
+    const result = await f.lifecycle.prepare(f.input);
+    expect(result.state.confirmedCheckpoint).toBe('learner-ready');
+    expect(result.state.targets.map((target) => target.key)).toEqual(['function', 'standard-io']);
+    expect(result.state.personas).toHaveLength(4);
+    expect(f.contents).toHaveLength(2);
+    expect(f.calls.filter((call) => call.method === 'POST' && call.path === '/v1/courses')).toHaveLength(1);
+    expect(f.calls.filter((call) => call.path === '/api/learning/enrollments')).toHaveLength(2);
+    expect(f.calls.some((call) => call.path.includes('runtime-submissions'))).toBe(false);
+    expect(f.calls.filter((call) => call.path.endsWith('/submit')).every((call) => call.key === 'instructor' && call.path.includes('/test-runs/'))).toBe(true);
+    expect(JSON.stringify(result.state)).not.toMatch(/teacher-notes|ValidationSolutions|accessToken|Positive sum/);
+    const before = f.calls.filter((call) => call.method !== 'GET').length;
+    await f.lifecycle.prepare(f.input);
+    expect(f.calls.filter((call) => call.method !== 'GET')).toHaveLength(before);
+  });
+  it('creates an authoring-only checkpoint without publishing, enrolling or executing', async () => {
+    const f = fixture();
+    const result = await f.lifecycle.prepare({ ...f.input, checkpoint: 'authoring-ready', targetKeys: ['function'] });
+    expect(result.state.confirmedCheckpoint).toBe('authoring-ready');
+    expect(f.calls.some((call) => /publish|test-runs|enrollments|users\//.test(call.path))).toBe(false);
+  });
+  it('does not trust a declared checkpoint or bypass failed worker preparation', async () => {
+    const f = fixture(); f.faults.worker = true;
+    await expect(f.lifecycle.prepare(f.input)).rejects.toThrow(/worker/);
+    expect(f.manifest.checkpoint).toBe('authoring-ready');
+    expect(f.manifest.diagnostic).toMatch(/worker/);
+    expect(f.calls.some((call) => call.path === '/api/learning/enrollments')).toBe(false);
+    f.faults.worker = false;
+    await expect(f.lifecycle.prepare(f.input)).resolves.toMatchObject({ state: { confirmedCheckpoint: 'learner-ready' } });
+    expect(f.calls.filter((call) => call.method === 'POST' && call.path === '/v1/courses')).toHaveLength(1);
+  });
+  it('rejects unsafe requests and changed selection/environment before remote writes', async () => {
+    const f = fixture();
+    for (const change of [{ checkpoint: 'review-ready' }, { targetKeys: ['quiz'] }, { apiBaseUrl: 'https://example.com' }, { scenarioKey: '../quiz' }]) {
+      await expect(f.lifecycle.prepare({ ...f.input, ...change })).rejects.toThrow();
+    }
+    expect(f.calls).toHaveLength(0);
+    await f.lifecycle.prepare(f.input);
+    const count = f.calls.length;
+    await expect(f.lifecycle.prepare({ ...f.input, targetKeys: ['function'] })).rejects.toThrow(/selection/i);
+    await expect(f.lifecycle.prepare({ ...f.input, apiBaseUrl: 'http://localhost:9090' })).rejects.toThrow(/environment/i);
+    expect(f.calls).toHaveLength(count);
+  });
+  it('refuses reset of an unowned course and keeps the manifest on cleanup failure', async () => {
+    const f = fixture(); await f.lifecycle.prepare(f.input);
+    const title = f.course.title; f.course.title = 'unrelated course';
+    await expect(f.lifecycle.reset('basic-coding')).rejects.toThrow(/ownership/i);
+    expect(f.store.remove).not.toHaveBeenCalled();
+    f.course.title = title; f.faults.cleanup = true;
+    expect((await f.lifecycle.reset('basic-coding')).failures).toEqual([expect.stringMatching(/delete unavailable/)]);
+    expect(f.store.remove).not.toHaveBeenCalled();
+    f.faults.cleanup = false;
+    expect((await f.lifecycle.reset('basic-coding')).failures).toEqual([]);
+    expect(f.store.remove).toHaveBeenCalledOnce();
+  });
+  it('verifies by reading only; no new signup or academic submission', async () => {
+    const f = fixture(); await f.lifecycle.prepare(f.input);
+    f.calls.length = 0; f.connect.mockClear();
+    const result = await f.lifecycle.verify('basic-coding');
+    expect(result.state.health).toBe('ready');
+    expect(f.calls.every((call) => call.method === 'GET')).toBe(true);
+    expect(f.connect.mock.calls.every((call) => call[2] === false)).toBe(true);
+  });
+  it('does not overwrite an existing manifest with fresh before successful owned cleanup', async () => {
+    const f = fixture(); await f.lifecycle.prepare(f.input);
+    const original = f.manifest.runId;
+    f.course.title = 'not ours';
+    await expect(f.lifecycle.prepare({ ...f.input, fresh: true })).rejects.toThrow(/ownership/i);
+    expect(f.manifest.runId).toBe(original);
+    expect(() => createCodeManifest(['function'], 'http://localhost/remote', 'http://localhost')).toThrow();
+  });
+  it('recovers the course ownership after a lost create receipt before reset', async () => {
+    const f = fixture(); await f.lifecycle.prepare(f.input);
+    await f.store.write({ ...f.manifest, resources: { ...f.manifest.resources, courseId: null, courseSlug: null } });
+    await f.lifecycle.reset('basic-coding');
+    expect(f.course).toBeNull();
+    expect(f.store.remove).toHaveBeenCalledOnce();
+  });
+  it('refuses foreign content before any destructive operation', async () => {
+    const f = fixture(); await f.lifecycle.prepare(f.input);
+    f.contents.push({ id: randomUUID(), slug: 'not-recorded', title: 'Not a scenario resource' });
+    f.calls.length = 0;
+    const result = await f.lifecycle.reset('basic-coding');
+    expect(result.failures).toEqual([expect.stringMatching(/outside the ownership manifest/)]);
+    expect(f.calls.some((call) => call.method !== 'GET')).toBe(false);
+    expect(f.store.remove).not.toHaveBeenCalled();
+  });
+  it('does not unpublish an assessment pointer which belongs to another content', async () => {
+    const f = fixture(); await f.lifecycle.prepare(f.input);
+    const value = structuredClone(f.manifest);
+    value.resources.targets[0]!.assessmentId = randomUUID();
+    await f.store.write(value); f.calls.length = 0;
+    const result = await f.lifecycle.reset('basic-coding');
+    expect(result.failures).toEqual([expect.stringMatching(/assessment ownership/i)]);
+    expect(f.calls.some((call) => call.method !== 'GET')).toBe(false);
+  });
+});
