@@ -2,14 +2,16 @@
 
 Status: in progress; UX05-A1 offline cases and UX05-A2 shared solving/execution
 are implemented, with A2's scoped closing gates passed in the shared ledger.
-The typed A3 real-host harness and scoped terminal gates are implemented.
-Historical A3 acceptance failed at canonical authoring with Suspense/reload
-errors. The 2026-11-25 unchanged rerun does not reproduce them but fails the
-teacher-preview stdin expectation: generic authoring has no COI headers and
-the worker supplies EOF without SharedArrayBuffer. No required A3 case completed.
-CS-ADR-081 now resumes A3 on current source after qualified SDK input/import
-repairs, without presuming those historical host failures are closed. Follow
-[CORE-DELIVERY.md](../../CORE-DELIVERY.md); fix the first reproduced blocker.
+The typed A3 real-host harness is implemented. The 2026-12-03 closing replay
+`host-solving-RBdSya/report.json` passes all eight original runtime cases on
+the actual Next/Turbopack/API host, with non-admin owner and two enrolled
+Member sessions. The host protected full-definition read still returns 403;
+strict host lint also retains baseline diagnostics. Full host qualification,
+official grading and human acceptance are therefore not closed.
+Historical Suspense/reload and teacher-preview EOF failures remain recorded;
+neither reproduces in this bounded replay. This is not a general HMR guarantee.
+Follow [CORE-DELIVERY.md](../../CORE-DELIVERY.md): resolve the confirmed
+protected read without weakening access, then continue exact submission/release.
 The full independence checkpoint is not a blanket entry requirement, but
 affected SDK/IDE regressions remain mandatory. B and C remain open. Gate: `CODE-UX-05`.
 Depends on `CODE-UX-04`, with the named entry exception below.
@@ -78,14 +80,19 @@ Boundary decision: [CS-ADR-051](../DECISIONS.md#cs-adr-051-prepare-learner-cases
    component/type pass cannot promote these later gates.
    CS-ADR-053 now defines the typed driver behind the existing activity E2E
    entry, real Member browser credentials, the ordinary attempt baseline and
-   strict no-practice-mutation/error/cleanup oracles. The closing contract,
-   type/lint and preflight gates pass, but the last actual run
-   `host-solving-yCHX3G/report.json` is nonpassing due to Suspense/reload errors,
-   even with sufficient OS headroom; owned content/course cleanup succeeds.
-   `CS-HOST-FAST-REFRESH-SUSPENSE` must be diagnosed before A3 can close. Its
-   findings-register entry is not a core-gate deferral or a generalization of
-   CS-ADR-050. Keep prior fixture/resource failures and the exact next action
-   in the single ledger; do not relax a required assertion or skip preview.
+   strict no-practice-mutation/error/cleanup oracles. The original failures,
+   including `host-solving-yCHX3G/report.json` (Suspense/reload), are historical
+   evidence, not overwritten by the current pass. The 2026-12-03 repairs correct
+   the observer's enrollment identity, missing COEP on the actual Turbopack
+   worker bootstrap, and mobile header overflow. `host-solving-RBdSya` then
+   passes eight cases and 24 layouts with zero mutations/leaks/remaining workers
+   or cleanup errors. Fifteen source/artifact hashes match the closing tree.
+   `CS-HOST-PROTECTED-CODING-READ` still blocks host-access qualification: the
+   owner's draft succeeds but the full-definition read returns 403 and becomes
+   null in the client. Repair and prove that boundary; a solving pass cannot
+   waive it. Preserve host lint diagnostics and the observed light-theme
+   feedback contrast/failed-boot gaps in the ledger/register. Do not relax a
+   required assertion, substitute an admin, or infer official grading from A3.
 
 ## Work
 
