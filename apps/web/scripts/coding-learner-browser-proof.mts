@@ -9,6 +9,8 @@ import { chromium, expect, type Browser, type BrowserContext, type Locator, type
 import type { CodingAssignmentContent, Test } from '../src/lib/coding-assignment/types';
 import { CODE_TOOLCHAIN_V3 } from '@game-guild/grading-executor-code/toolchain-binding';
 import { verifyCodingCycleToolchain } from './coding-cycle-toolchain-support.mjs';
+import type { CodeSubmissionEnvelope } from '@game-guild/grading-adapter-code';
+import type { CoreCodingEvidence, CoreCodingFlowEvidence } from './coding-cycle-core-contracts.mjs';
 import { assertRenderedEditorSource } from './coding-cycle-editor-support.mjs';
 import { assertNoHorizontalOverflow, assertSharedAuthCookie, classifyAppHttpFailure } from './learning-browser-e2e-support.mjs';
 import type {
@@ -115,6 +117,9 @@ async function member(environment: LearnerHostEnvironment, name: string): Promis
   const anonymous = { baseUrl: environment.apiBaseUrl };
   await request(anonymous, '/v1/auth/sign-up', 'POST', { email, username: `cs-${name}`, password });
   const identity = record(await request(anonymous, '/v1/auth/sign-in', 'POST', { email, password }));
+  return memberIdentity(environment, identity, email, password);
+}
+function memberIdentity(environment: LearnerHostEnvironment, identity: Record<string, unknown>, email: string, password: string): Persona {
   assert.ok(!identity.requiresMfa && !identity.requiresStepUp, 'The isolated Member needs an unsupported auth continuation.');
   const token = text(identity.accessToken);
   const encoded = token.split('.')[1];
@@ -124,6 +129,15 @@ async function member(environment: LearnerHostEnvironment, name: string): Promis
   const roles: readonly unknown[] = Array.isArray(role) ? role : [role];
   assert.ok(roles.includes('Member') && !roles.some((value) => typeof value === 'string' && /admin/i.test(value)), 'SystemAdmin cannot substitute a persona.');
   return { api: { baseUrl: environment.apiBaseUrl, token, tenantId: text(identity.tenantId) }, email, password, userId: text(identity.userId) };
+}
+async function renewMember(environment: LearnerHostEnvironment, persona: Persona): Promise<Persona> {
+  const identity = record(await request({ baseUrl: environment.apiBaseUrl }, '/v1/auth/sign-in', 'POST', {
+    email: persona.email, password: persona.password, tenantId: persona.api.tenantId,
+  }));
+  const renewed = memberIdentity(environment, identity, persona.email, persona.password);
+  assert.equal(renewed.userId, persona.userId, 'The renewed API session belongs to another actor.');
+  assert.equal(renewed.api.tenantId, persona.api.tenantId, 'The renewed API session belongs to another tenant.');
+  return renewed;
 }
 function solution(family: Family, correct: boolean): string {
   return family === 'function'
@@ -194,7 +208,7 @@ async function openPage(
   environment: LearnerHostEnvironment,
   persona: Persona,
   secret: string,
-  report: HostReport,
+  report: Pick<HostReport, 'errors' | 'runtimeWorkerUrls' | 'privateLeaks'>,
   privacy: boolean,
   ownedPages: OwnedPage[],
 ): Promise<OwnedPage> {
@@ -270,14 +284,14 @@ async function editSource(page: Page, surface: Locator, value: string): Promise<
   await page.keyboard.insertText(value);
   await assertRenderedEditorSource(page, editor, value);
 }
-async function publicTests(surface: Locator, passed: boolean): Promise<void> {
+async function publicTests(surface: Locator, passed: boolean, count = 1): Promise<void> {
   const command = surface.getByRole('button', { name: 'Run public tests', exact: true });
   await command.click();
   await expect(surface.getByRole('button', { name: 'Stop', exact: true })).toBeEnabled();
   await expect(command).toBeEnabled({ timeout: 180_000 });
   const panel = surface.getByTestId('test-results-panel');
-  await expect(panel.getByText(`${passed ? 1 : 0} passed`, { exact: true })).toBeVisible();
-  await expect(panel.getByText(`${passed ? 0 : 1} failed`, { exact: true })).toBeVisible();
+  await expect(panel.getByText(`${passed ? count : 0} passed`, { exact: true })).toBeVisible();
+  await expect(panel.getByText(`${passed ? 0 : count} failed`, { exact: true })).toBeVisible();
 }
 async function runSelected(surface: Locator): Promise<void> {
   const available = surface.getByRole('button', { name: 'Run public tests', exact: true });
@@ -613,6 +627,379 @@ export async function runLearnerHostProof(environment: LearnerHostEnvironment, v
     }
     await persist();
     console.log(`[coding-solving-host] ${report.passed ? 'passed' : 'failed'}: ${resolve(directory, 'report.json')}`);
+  }
+  return report;
+}
+
+function coreSolution(family: Family, correct: boolean): string {
+  return family === 'function'
+    ? `int add(int left, int right) { return ${correct ? 'left + right' : '999'}; }\n`
+    : `#include <cstdio>\nint main() {\n  int left = 0, right = 0;\n  if (std::scanf("%d %d", &left, &right) != 2) return 1;\n  std::printf("%d\\n", ${correct ? 'left + right' : '999'});\n  return 0;\n}\n`;
+}
+
+export function createCoreCodingDefinition(family: Family, secret: string): CodingAssignmentContent {
+  const base = createLearnerHostDefinition(family, secret);
+  const main = base.Data.Files[sourcePath];
+  assert.ok(main && base.Execution, 'The core requires the qualified C++/WASI environment.');
+  function test(name: string, left: number, right: number, expected: number): Test {
+    return family === 'function'
+      ? { kind: 'functional', Id: randomUUID(), Name: name, Weight: 1,
+          Function: { FunctionName: 'add', Parameters: [{ Name: 'left', Type: 'integer' }, { Name: 'right', Type: 'integer' }], ReturnType: { Type: 'integer' } },
+          Cases: [{ Id: randomUUID(), Inputs: [{ Type: 'integer', Content: left }, { Type: 'integer', Content: right }], Expected: { Type: 'integer', Content: expected } }] }
+      : { kind: 'standard', Id: randomUUID(), Name: name, Weight: 1, Stdin: `${left} ${right}\n`, Stdout: `${expected}\n`, ExitCode: 0 };
+  }
+  return {
+    ...base,
+    Problem: { Statement: family === 'function' ? 'Return the sum of two integers.' : 'Read two integers and print their sum.',
+      Examples: [{ Id: 'sum', Input: '2 3', Output: '5', Explanation: 'Two plus three is five.' }], Constraints: ['Both integers are between -100 and 100.'] },
+    Execution: { ...base.Execution, EntryPoint: { Path: sourcePath, ...(family === 'function' ? { Symbol: 'add' } : {}) } },
+    Data: { Files: { ...base.Data.Files, [sourcePath]: { ...main, Content: coreSolution(family, false) } } },
+    Tests: { Public: [test('Positive sum', 2, 3, 5), test('Zero sum', 0, 0, 0)], Private: [test(secret, -7, 2, -5)] },
+    ValidationSolutions: [{ Id: randomUUID(), Name: secret, Role: 'reference', Files: [{ FileId: text(main.Id), Path: sourcePath, Content: coreSolution(family, true) }] }],
+  };
+}
+
+interface CoreHostReport extends CoreCodingEvidence {
+  cases: { id: CoreCodingEvidence['cases'][number]['id']; passed: boolean }[];
+  flows: CoreCodingFlowEvidence[];
+  privateLeaks: number;
+  activeRuntimeWorkers: number;
+  errors: string[];
+  cleanupErrors: string[];
+  readonly commit: string;
+  readonly environment: LearnerHostEnvironment;
+  readonly hashes: Record<string, string>;
+  readonly runtimeWorkerUrls: string[];
+  readonly screenshots: string[];
+  readonly accountLifecycle: 'sign-up-only-no-account-deletion';
+  ownedFixture: { courseId: string | null; lessonIds: string[] };
+  passed: boolean;
+}
+
+interface SubmittedCoreFlow {
+  readonly persona: Persona;
+  readonly lesson: Lesson;
+  readonly correct: boolean;
+  readonly submissionId: string;
+  readonly revisionId: string;
+  readonly dispatches: { response: CodeSubmissionEnvelope; key: string }[];
+  readonly localDraftIgnored: boolean;
+  readonly snapshotMatches: boolean;
+}
+
+function coreScore(value: unknown): number {
+  assert.ok(typeof value === 'number' && Number.isSafeInteger(value), 'A real integer ScoreValue is required.');
+  return value;
+}
+
+async function pasteCoreSource(page: Page, surface: Locator, source: string): Promise<void> {
+  await view(surface, 'Code');
+  const editor = surface.locator('.monaco-editor');
+  await editor.locator('.view-lines').click();
+  await page.keyboard.press('ControlOrMeta+KeyA');
+  await editor.locator('textarea').evaluate((target, value) => {
+    const data = new DataTransfer();
+    data.setData('text/plain', value);
+    target.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: data }));
+  }, source);
+  await assertRenderedEditorSource(page, editor, source);
+}
+
+/** Same real-host fixture/auth/Monaco owner as A3; official effects have a separate oracle. */
+export async function runCoreCodingProof(environment: LearnerHostEnvironment, verify: (evidence: CoreCodingEvidence) => void): Promise<CoreCodingEvidence> {
+  const base = resolve(root, 'apps/web/test-results/coding-surface-refoundation');
+  await mkdir(base, { recursive: true });
+  const directory = await mkdtemp(resolve(base, 'host-official-'));
+  const hashes: Record<string, string> = {};
+  for (const path of [
+    'apps/web/scripts/coding-cycle-core-browser-e2e.mjs', 'apps/web/scripts/coding-cycle-core-contracts.mts',
+    'apps/web/scripts/coding-learner-browser-proof.mts', 'apps/web/src/lib/coding-assignment/submission-intent.ts',
+    'apps/web/src/components/learning/coding-activity-client.tsx', 'packages/features/coding-surface/src/coding-workbench.tsx',
+    'apps/web/src/lib/learning/grading-runtime-actions.ts',
+    'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/grading-panel.tsx',
+    'apps/web/src/components/learning/assessment-grading/assessment-grader.tsx',
+    'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.API.dll',
+    'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Assessments.dll',
+    'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Assessments.CodeAdapter.dll',
+    'packages/features/grading-executor-code/dist/build-receipt.json', 'apps/web/public/emception/manifest.json',
+  ]) hashes[path] = createHash('sha256').update(await readFile(resolve(root, path))).digest('hex');
+  const report: CoreHostReport = {
+    kind: 'actual-host-coding-official-cycle', nextHost: true, realApi: true,
+    authentication: 'real-browser-credentials-route', officialGrading: true,
+    personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
+    cases: [], flows: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
+    commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), environment, hashes,
+    runtimeWorkerUrls: [], screenshots: [], accountLifecycle: 'sign-up-only-no-account-deletion',
+    ownedFixture: { courseId: null, lessonIds: [] }, passed: false,
+  };
+  const persist = () => writeFile(resolve(directory, 'report.json'), JSON.stringify(report, null, 2) + '\n');
+  const passed = (id: CoreCodingEvidence['cases'][number]['id']) => {
+    report.cases.push({ id, passed: true });
+    console.log(`[coding-official-host] ${id}`);
+  };
+  const capture = async (page: Page, name: string) => {
+    await page.screenshot({ path: resolve(directory, `${name}.png`), fullPage: true });
+    report.screenshots.push(`${name}.png`);
+  };
+  const pages: OwnedPage[] = [];
+  const lessons: Lesson[] = [];
+  const submitted: SubmittedCoreFlow[] = [];
+  const memberships = new Map<string, string>();
+  const definitions = new Map<Family, CodingAssignmentContent>();
+  const nonce = randomUUID().slice(0, 8);
+  const secret = `core-private-${randomUUID()}`;
+  let browser: Browser | undefined;
+  let owner: Persona | undefined;
+  let courseId: string | undefined;
+  let publishedCourse = false;
+  await persist();
+  try {
+    await verifyCodingCycleToolchain(resolve(root, 'apps/web/public/emception/manifest.json'));
+    owner = await member(environment, `${nonce}-core-owner`);
+    const learners = [await member(environment, `${nonce}-core-correct`), await member(environment, `${nonce}-core-incorrect`)];
+    assert.ok(learners.every((learner) => learner.api.tenantId === owner?.api.tenantId));
+    const course = record(await request(owner.api, '/v1/courses', 'POST', { title: `Core addition proof ${nonce}`, slug: `core-${nonce}` }));
+    courseId = text(course.id);
+    report.ownedFixture.courseId = courseId;
+    await persist();
+    const slug = text(course.slug);
+    for (const family of ['standard-io', 'function'] as const) {
+      const content = record(await request(owner.api, `/v1/courses/${courseId}/content`, 'POST', {
+        programId: courseId, title: `Addition ${family}`, slug: family, type: 'Code', visibility: 'Public', isRequired: true,
+      }));
+      const lesson: Lesson = { id: text(content.id), slug: text(content.slug), family, assessmentId: '', revisionId: '' };
+      lessons.push(lesson);
+      report.ownedFixture.lessonIds.push(lesson.id);
+      await persist();
+      const definition = createCoreCodingDefinition(family, secret);
+      definitions.set(family, definition);
+      const path = `/v1/courses/${courseId}/content/${lesson.id}/authoring`;
+      const initial = record(await request(owner.api, path));
+      const saved = record(await request(owner.api, path, 'PUT', { revision: initial.revision, payload: { ...record(initial.payload), jsonBody: definition } }));
+      await request(owner.api, `${path}/publish`, 'POST', { revision: saved.revision });
+      const assessments = objects(await request(owner.api, `/v1/assessments/course/${courseId}`));
+      lesson.assessmentId = text(assessments.find((value) => value.contentId === lesson.id)?.id);
+      const state = record(await request(owner.api, `/v1/assessments/${lesson.assessmentId}/authoring-state`));
+      assert.equal(state.publishedMatchesDraft, true);
+      lesson.revisionId = text(record(state.published).revisionId);
+    }
+    for (const action of ['submit', 'approve', 'publish']) await request(owner.api, `/v1/courses/${courseId}:${action}`, 'POST');
+    publishedCourse = true;
+    for (const learner of learners) {
+      await request(owner.api, `/v1/courses/${courseId}/users/${learner.userId}`, 'POST');
+      await request(learner.api, '/api/learning/enrollments', 'POST', { courseId, userId: learner.userId, cohortId: null });
+      memberships.set(learner.userId, resolveLearnerHostMembership(await request(learner.api, `/v1/courses/${courseId}/me/progress`), { courseId, userId: learner.userId }));
+    }
+    browser = await chromium.launch({ headless: true, executablePath: process.env.CODING_CYCLE_CHROMIUM_EXECUTABLE });
+    for (const [index, originalLearner] of learners.entries()) {
+      const learner = await renewMember(environment, originalLearner);
+      const correct = index === 0;
+      const student = await openPage(browser, environment, learner, secret, report, true, pages);
+      for (const lesson of lessons) {
+        console.log(`[coding-official-host] solve ${lesson.family} ${correct ? 'correct' : 'incorrect'}`);
+        const url = `${environment.webBaseUrl}/learn/courses/${slug}/activities/assessment-${lesson.assessmentId}`;
+        const surface = await solver(student, url);
+        await publicTests(surface, false, 2);
+        await drained(student);
+        if (correct) {
+          await pasteCoreSource(student.page, surface, coreSolution(lesson.family, true));
+          await publicTests(surface, true, 2);
+          await drained(student);
+        }
+        const baseline = objects(await request(learner.api, `/v1/assessments/my-submissions/${text(memberships.get(learner.userId))}`))
+          .filter((value) => value.assessmentId === lesson.assessmentId);
+        assert.equal(baseline.length, 1);
+        const submissionId = text(baseline[0]?.id);
+        const dispatches: SubmittedCoreFlow['dispatches'] = [];
+        const expected: CodeSubmissionEnvelope = { schemaVersion: 1, contentType: 'coding-assignment', payloadSchema: 'code-files',
+          payload: { files: correct ? { [sourcePath]: { content: coreSolution(lesson.family, true), encoding: 'text' } } : {} } };
+        const matcher = `**/activities/assessment-${lesson.assessmentId}*`;
+        await student.page.route(matcher, async (route) => {
+          const incoming = route.request();
+          if (incoming.method() !== 'POST' || !incoming.headers()['next-action'] || !incoming.postData()?.includes('"code-files"')) {
+            await route.continue();
+            return;
+          }
+          try {
+            const argumentsValue: unknown = JSON.parse(incoming.postData() ?? '');
+            assert.ok(Array.isArray(argumentsValue) && argumentsValue.length === 3, 'The submit action must send the canonical three arguments.');
+            const args: readonly unknown[] = argumentsValue;
+            assert.equal(args[0], submissionId);
+            assert.ok(isDeepStrictEqual(args[1], expected), 'The outgoing response differs from the visible files.');
+            dispatches.push({ response: structuredClone(expected), key: text(args[2]) });
+            const actual = await route.fetch({ timeout: 330_000, maxRetries: 0 });
+            assert.ok(actual.ok(), `The real submit action failed (HTTP ${actual.status()}).`);
+            const committed = record(await request(learner.api, `/v1/assessments/runtime-submissions/${submissionId}`));
+            assert.ok(isDeepStrictEqual(record(committed.execution).submittedResponse, expected), 'The backend did not commit the captured response.');
+            if (dispatches.length === 1) await route.abort('failed');
+            else await route.fulfill({ response: actual });
+          } catch (error: unknown) {
+            report.errors.push(error instanceof Error ? error.message : 'Official request observation failed.');
+            await route.abort('failed');
+          }
+        });
+        await student.page.getByRole('button', { name: 'Submit', exact: true }).click();
+        await expect(student.page.getByRole('button', { name: 'Retry submission', exact: true })).toBeEnabled({ timeout: 330_000 });
+        assert.equal(report.errors.length, 0, 'The lost-ack observer failed before confirming backend commit.');
+        await view(surface, 'Code');
+        await student.page.locator('.monaco-editor .view-lines').click();
+        await student.page.keyboard.insertText('changed after sending');
+        await assertRenderedEditorSource(student.page, surface.locator('.monaco-editor'), coreSolution(lesson.family, correct));
+        await capture(student.page, `${lesson.family}-${correct ? 'correct' : 'incorrect'}-unconfirmed`);
+        await student.page.getByRole('button', { name: 'Retry submission', exact: true }).click();
+        await expect(student.page).toHaveURL(new RegExp(`/learn/courses/${slug}/activities$`), { timeout: 330_000 });
+        await student.page.unroute(matcher);
+        assert.equal(dispatches.length, 2);
+        assert.ok(isDeepStrictEqual(dispatches[1], dispatches[0]), 'The retry changed the captured response or idempotency key.');
+        const runtime = record(await request(learner.api, `/v1/assessments/runtime-submissions/${submissionId}`));
+        assert.equal(runtime.definitionRevisionId, lesson.revisionId);
+        assert.ok(isDeepStrictEqual(record(runtime.execution).submittedResponse, expected), 'The restored official response differs from its snapshot.');
+        assert.equal(record(runtime.execution).learnerVisibleResult, null);
+        assert.equal(record(runtime.execution).instructorVisibleContent, null);
+        const fileId = text(definitions.get(lesson.family)?.Data.Files[sourcePath]?.Id);
+        const draft = { schemaVersion: 1, files: [{ fileId, path: sourcePath, content: 'local draft must not replace the receipt', encoding: 'text' }] };
+        await student.page.evaluate(({ tenant, actor, revision, attempt, value }) => {
+          const keys = Object.keys(localStorage).filter((key) => key.startsWith('gameguild.coding.workspace.') &&
+            [tenant, actor, revision, attempt].every((part) => key.includes(encodeURIComponent(part))));
+          if (keys.length !== 1 || !keys[0]) throw new Error('The owned local draft namespace is missing or ambiguous.');
+          localStorage.setItem(keys[0], JSON.stringify(value));
+        }, { tenant: text(learner.api.tenantId), actor: learner.userId, revision: lesson.revisionId, attempt: submissionId, value: draft });
+        const restored = await solver(student, url);
+        await view(restored, 'Code');
+        await assertRenderedEditorSource(student.page, restored.locator('.monaco-editor'), coreSolution(lesson.family, correct));
+        await expect(student.page.getByRole('button', { name: 'Submit', exact: true })).toBeDisabled();
+        await expect(student.page.getByRole('status').filter({ hasText: 'Submission received.' })).toContainText('when available');
+        submitted.push({ persona: learner, lesson, correct, submissionId, revisionId: lesson.revisionId, dispatches, localDraftIgnored: true, snapshotMatches: true });
+      }
+      await closePage(student);
+    }
+    for (const family of ['standard-io', 'function'] as const) passed(`UX05-B-${family}-capture-retry`);
+    await persist();
+    owner = await renewMember(environment, owner);
+    for (const lesson of lessons) {
+      const path = `/v1/courses/${courseId}/content/${lesson.id}/authoring`;
+      const draft = record(await request(owner.api, path));
+      const changed = createCoreCodingDefinition(lesson.family, secret);
+      assert.ok(changed.Problem);
+      const updated = { ...changed, Problem: { ...changed.Problem, Statement: 'Changed teacher draft after the original submissions.' } };
+      const saved = record(await request(owner.api, path, 'PUT', { revision: draft.revision, payload: { ...record(draft.payload), jsonBody: updated } }));
+      await request(owner.api, `${path}/publish`, 'POST', { revision: saved.revision });
+      const state = record(await request(owner.api, `/v1/assessments/${lesson.assessmentId}/authoring-state`));
+      lesson.revisionId = text(record(state.published).revisionId);
+      assert.ok(submitted.filter((flow) => flow.lesson === lesson).every((flow) => flow.revisionId !== lesson.revisionId));
+    }
+    for (const flow of submitted) {
+      console.log(`[coding-official-host] review ${flow.lesson.family} ${flow.correct ? 'correct' : 'incorrect'}`);
+      const expectedScore = flow.correct ? 10_000 : 0;
+      owner = await renewMember(environment, owner);
+      const activeLearner = await renewMember(environment, flow.persona);
+      const runtimePath = `/v1/assessments/runtime-submissions/${flow.submissionId}`;
+      const beforeReview = record(await request(owner.api, runtimePath));
+      assert.equal(beforeReview.definitionRevisionId, flow.revisionId);
+      const execution = record(beforeReview.execution);
+      assert.equal(execution.requiresInstructorReview, true);
+      const result = record(execution.instructorVisibleResult);
+      const autoItem = objects(result.items).find((value) => value.itemId === 'code');
+      assert.ok(autoItem);
+      assert.equal(autoItem.reviewMethod, 'AutomatedReview');
+      assert.equal(coreScore(autoItem.score), expectedScore);
+      assert.equal(coreScore(autoItem.maxScore), 10_000);
+      const frozen = record(execution.instructorVisibleContent);
+      assert.equal(record(frozen.Problem).Statement, definitions.get(flow.lesson.family)?.Problem?.Statement);
+      const teacher = await openPage(browser, environment, owner, secret, report, false, pages);
+      await teacher.page.goto(`${environment.webBaseUrl}/speedgrader/assessments/${flow.lesson.assessmentId}?course=${slug}&submission=${flow.submissionId}`, { waitUntil: 'load' });
+      const grader = teacher.page.getByTestId('code-grader-panel');
+      await expect(grader.locator('.monaco-editor')).toBeVisible({ timeout: 120_000 });
+      await assertRenderedEditorSource(teacher.page, grader.locator('.monaco-editor'), coreSolution(flow.lesson.family, flow.correct));
+      const feedback = `Reviewed ${flow.lesson.family}: ${flow.correct ? 'sum is correct' : 'sum needs correction'}.`;
+      await teacher.page.getByTestId('item-score-code').fill(String(expectedScore / 100));
+      await teacher.page.getByLabel('Overall feedback', { exact: true }).fill(feedback);
+      await teacher.page.getByTestId('resolve-instructor-review').click();
+      await expect(teacher.page.getByTestId('result-release-status')).toContainText('Ready to release', { timeout: 60_000 });
+      const reviewed = record(await request(owner.api, runtimePath));
+      const reviewedExecution = record(reviewed.execution);
+      assert.equal(coreScore(record(reviewedExecution.instructorVisibleResult).score), expectedScore);
+      const hidden = record(await request(activeLearner.api, runtimePath));
+      assert.equal(record(hidden.execution).learnerVisibleResult, null);
+      assert.equal(record(hidden.execution).instructorVisibleResult, null);
+      const waiting = await openPage(browser, environment, activeLearner, secret, report, true, pages);
+      await waiting.page.goto(`${environment.webBaseUrl}/learn/courses/${slug}/activities/assessment-${flow.lesson.assessmentId}`, { waitUntil: 'load' });
+      await expect(waiting.page.getByRole('status').filter({ hasText: 'Submission received.' })).toContainText('when available');
+      await expect(waiting.page.getByText(feedback, { exact: true })).toHaveCount(0);
+      await closePage(waiting);
+      await capture(teacher.page, `${flow.lesson.family}-${flow.correct ? 'correct' : 'incorrect'}-ready`);
+      await teacher.page.getByTestId('release-result').click();
+      await expect(teacher.page.getByTestId('result-release-status')).toContainText('Released to learner', { timeout: 60_000 });
+      await closePage(teacher);
+      const fresh = await openPage(browser, environment, activeLearner, secret, report, true, pages);
+      await fresh.page.goto(`${environment.webBaseUrl}/learn/courses/${slug}/activities/assessment-${flow.lesson.assessmentId}`, { waitUntil: 'load' });
+      const visible = fresh.page.getByRole('status').filter({ hasText: 'Submission received.' });
+      await expect(visible).toContainText(`Score: ${expectedScore / 100} / 100`);
+      await expect(visible).toContainText(feedback);
+      await fresh.page.reload({ waitUntil: 'load' });
+      await expect(visible).toContainText(feedback);
+      await expect(visible).toContainText(`Score: ${expectedScore / 100} / 100`);
+      await capture(fresh.page, `${flow.lesson.family}-${flow.correct ? 'correct' : 'incorrect'}-released`);
+      const released = record(await request(activeLearner.api, runtimePath));
+      const releasedExecution = record(released.execution);
+      assert.ok(isDeepStrictEqual(releasedExecution.submittedResponse, flow.dispatches[0]?.response), 'The released response differs from its snapshot.');
+      const count = objects(await request(activeLearner.api, `/v1/assessments/my-submissions/${text(memberships.get(activeLearner.userId))}`))
+        .filter((value) => value.assessmentId === flow.lesson.assessmentId).length;
+      report.flows.push({ family: flow.lesson.family, answer: flow.correct ? 'correct' : 'incorrect',
+        captureRequests: flow.dispatches.length, sameResponseAndKey: isDeepStrictEqual(flow.dispatches[0], flow.dispatches[1]),
+        attemptCount: count, roundCount: objects(reviewedExecution.history).length,
+        snapshotMatches: flow.snapshotMatches, localDraftIgnored: flow.localDraftIgnored, frozenReview: true,
+        withheldBeforeAndAfterReview: true, automatedScore: coreScore(autoItem.score),
+        finalScore: coreScore(record(reviewedExecution.instructorVisibleResult).score),
+        releasedScore: coreScore(record(releasedExecution.learnerVisibleResult).score),
+        maxScore: coreScore(record(releasedExecution.learnerVisibleResult).maxScore), freshSessionFeedback: true });
+      await closePage(fresh);
+      await persist();
+    }
+    for (const family of ['standard-io', 'function'] as const) {
+      passed(`UX05-C-${family}-frozen-review`);
+      passed(`UX05-C-${family}-withheld-release`);
+    }
+    passed('UX05-BC-wrong-answer');
+    passed('UX05-BC-context-isolation');
+    await Promise.all(pages.flatMap((owned) => owned.pending));
+    assert.equal(report.errors.length, 0);
+  } catch (error: unknown) {
+    report.errors.push(error instanceof Error ? error.message : 'The official coding host failed.');
+    const current = pages.findLast((owned) => !owned.page.isClosed());
+    if (current) {
+      try { await capture(current.page, 'failure'); }
+      catch { report.errors.push('The official failure capture failed.'); }
+    }
+  } finally {
+    await Promise.all(pages.flatMap((owned) => owned.pending));
+    try { await browser?.close(); }
+    catch { report.cleanupErrors.push('The official proof browser could not close.'); }
+    report.activeRuntimeWorkers = pages.reduce((sum, owned) => sum + runtimeWorkers(owned).length, 0);
+    report.ownedFixture = { courseId: courseId ?? null, lessonIds: lessons.map((lesson) => lesson.id) };
+    if (owner && courseId) {
+      for (const lesson of [...lessons].reverse()) {
+        try {
+          if (lesson.revisionId) {
+            const state = record(await request(owner.api, `/v1/assessments/${lesson.assessmentId}/authoring-state`));
+            assert.equal(record(state.published).revisionId, lesson.revisionId);
+            await request(owner.api, `/v1/assessments/${lesson.assessmentId}/revisions/unpublish`, 'POST', {
+              expectedRevisionId: lesson.revisionId, expectedAssessmentVersion: state.assessmentVersion, idempotencyKey: `core-cleanup-${nonce}-${lesson.family}`,
+            });
+          }
+          await request(owner.api, `/v1/courses/${courseId}/content/${lesson.id}`, 'DELETE');
+        } catch (error: unknown) { report.cleanupErrors.push(error instanceof Error ? error.message : 'Owned official lesson cleanup failed.'); }
+      }
+      try {
+        if (publishedCourse) await request(owner.api, `/v1/courses/${courseId}:unpublish`, 'POST');
+        await request(owner.api, `/v1/courses/${courseId}`, 'DELETE');
+      } catch (error: unknown) { report.cleanupErrors.push(error instanceof Error ? error.message : 'Owned official course cleanup failed.'); }
+    }
+    if (report.cases.length === 8 && report.activeRuntimeWorkers === 0 && report.errors.length === 0 && report.cleanupErrors.length === 0) passed('UX05-BC-cleanup');
+    try { verify(report); report.passed = true; }
+    catch (error: unknown) { report.errors.push(error instanceof Error ? error.message : 'The official coding gate failed.'); }
+    await persist();
+    console.log(`[coding-official-host] ${report.passed ? 'passed' : 'failed'}: ${resolve(directory, 'report.json')}`);
   }
   return report;
 }
