@@ -13,7 +13,7 @@
  * typed shape intact.
  */
 
-import { getToken } from '@/auth';
+import { getRequestAuthContext } from '@/auth';
 import { createServerClient } from '@game-guild/client';
 import {
   isRecord,
@@ -56,20 +56,28 @@ export {
   TEST_KIND,
 } from './types';
 
-function getApiClient() {
+async function getApiClient() {
+  const { token, tenantId } = await getRequestAuthContext();
+  if (!token || !tenantId) return null;
   const apiUrl =
     process.env.API_URL ||
     process.env.NEXT_PUBLIC_API_URL ||
     'http://localhost:8080';
   return createServerClient({
     baseUrl: apiUrl,
-    auth: { getAccessToken: () => getToken() },
+    auth: { getAccessToken: () => Promise.resolve(token) },
+    tenant: { getTenantId: () => Promise.resolve(tenantId) },
+    cache: 'no-store',
   });
 }
 
 export type PutCodingAssignmentResult =
   | { success: true }
   | { success: false; error: string };
+
+export type GetCodingAssignmentFullResult =
+  | { success: true; data: CodingAssignmentContent | null }
+  | { success: false; status: number; error: string };
 
 function extractError(err: unknown): string {
   if (!isRecord(err)) return 'An unexpected error occurred.';
@@ -102,7 +110,8 @@ export async function getCodingAssignmentPublic(
   contentId: string,
 ): Promise<CodingAssignmentContent | null> {
   try {
-    const client = getApiClient();
+    const client = await getApiClient();
+    if (!client) return null;
     const result = await client.request<unknown>({
       method: 'GET',
       path: `/v1.0/courses/${programId}/content/${contentId}/coding-assignment`,
@@ -120,25 +129,32 @@ export async function getCodingAssignmentPublic(
  * Instructor-facing fetch of a coding assignment (includes Private tests + files).
  *
  * Hits `GET /v1.0/courses/{programId}/content/{contentId}/coding-assignment/full`.
- * Backend gates via `HasProgramManagementAccessAsync`. Returns the typed content,
- * or `null` on any failure.
+ * Backend requires the same contextual Edit capability as the authoring draft.
+ * Only 404 means no published definition; access, transport and invalid-data
+ * failures remain explicit so the host cannot initialize an empty editor.
  */
 export async function getCodingAssignmentFull(
   programId: string,
   contentId: string,
-): Promise<CodingAssignmentContent | null> {
+): Promise<GetCodingAssignmentFullResult> {
   try {
-    const client = getApiClient();
+    const client = await getApiClient();
+    if (!client) return { success: false, status: 401, error: 'Sign in and select a tenant to edit this exercise.' };
     const result = await client.request<unknown>({
       method: 'GET',
       path: `/v1.0/courses/${programId}/content/${contentId}/coding-assignment/full`,
       requiresAuth: true,
     });
-    if (!result.ok) return null;
-    return narrowCodingAssignmentContent(result.data);
-  } catch (err) {
-    console.error('getCodingAssignmentFull: unexpected error', err);
-    return null;
+    if (!result.ok) {
+      if (result.error.status === 404) return { success: true, data: null };
+      return { success: false, status: result.error.status, error: extractError(result.error) };
+    }
+    const data = narrowCodingAssignmentContent(result.data);
+    return data
+      ? { success: true, data }
+      : { success: false, status: 502, error: 'The coding exercise definition is invalid.' };
+  } catch {
+    return { success: false, status: 0, error: 'The coding exercise definition could not be loaded.' };
   }
 }
 
@@ -158,7 +174,8 @@ export async function putCodingAssignment(
   content: CodingAssignmentContent,
 ): Promise<PutCodingAssignmentResult> {
   try {
-    const client = getApiClient();
+    const client = await getApiClient();
+    if (!client) return { success: false, error: 'Sign in and select a tenant to edit this exercise.' };
     const result = await client.request<unknown>({
       method: 'PUT',
       path: `/v1.0/courses/${programId}/content/${contentId}/coding-assignment`,

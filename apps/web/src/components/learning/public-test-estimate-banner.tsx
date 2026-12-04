@@ -36,7 +36,7 @@ export function PublicTestEstimateBanner({
       <div
         role="alert"
         data-testid="public-test-estimate-unavailable"
-        className="rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-100"
+        className="rounded-md border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-950 dark:text-amber-100"
       >
         Estimate unavailable.
       </div>
@@ -48,7 +48,7 @@ export function PublicTestEstimateBanner({
     <div
       role="status"
       data-testid="public-test-estimate-banner"
-      className="rounded-md border border-sky-500/30 bg-sky-500/10 p-3 text-sm text-sky-100"
+      className="rounded-md border border-sky-500/30 bg-sky-500/10 p-3 text-sm text-sky-950 dark:text-sky-100"
     >
       Your public tests: {report.passed}/{total} passed (estimated score:{' '}
       {scoreText}). This is an estimate based on public tests only — hidden
