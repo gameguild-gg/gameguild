@@ -28,6 +28,11 @@ export interface LearnerHostEvidence {
   readonly authentication: 'real-browser-credentials-route';
   readonly personas: readonly ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'];
   readonly officialGrading: false;
+  readonly protectedDefinitions: readonly {
+    readonly family: 'function' | 'standard-io';
+    readonly ownerStatus: number;
+    readonly learnerStatus: number;
+  }[];
   readonly cases: readonly LearnerHostCaseEvidence[];
   readonly academicMutationsDuringPractice: number;
   readonly authoringMutationsDuringPractice: number;
@@ -43,17 +48,6 @@ export function resolveLearnerHostEnvironment(environment: Readonly<Record<strin
   return resolveCodingHostEnvironment(environment);
 }
 
-/** The activity host uses the authenticated course-progress membership. */
-export function resolveLearnerHostMembership(progress: unknown, actor: { readonly courseId: string; readonly userId: string }): string {
-  if (
-    progress === null || typeof progress !== 'object' || Array.isArray(progress) ||
-    !('courseId' in progress) || progress.courseId !== actor.courseId ||
-    !('userId' in progress) || progress.userId !== actor.userId ||
-    !('enrollmentId' in progress) || typeof progress.enrollmentId !== 'string' || !progress.enrollmentId.trim()
-  ) throw new TypeError('The host progress membership must identify this learner and course.');
-  return progress.enrollmentId;
-}
-
 export function assertLearnerHostEvidence(evidence: LearnerHostEvidence): void {
   if (
     evidence.kind !== 'actual-host-coding-solving' ||
@@ -66,6 +60,12 @@ export function assertLearnerHostEvidence(evidence: LearnerHostEvidence): void {
   const personas = ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'];
   if (evidence.personas.length !== personas.length || personas.some((persona, index) => evidence.personas[index] !== persona))
     throw new TypeError('The solving proof requires independent non-admin personas.');
+  if (
+    evidence.protectedDefinitions.length !== 2 ||
+    (['function', 'standard-io'] as const).some((family) =>
+      evidence.protectedDefinitions.filter((entry) => entry.family === family && entry.ownerStatus === 200 && entry.learnerStatus === 403).length !== 1,
+    )
+  ) throw new TypeError('Each protected definition must allow its owner and deny its learner.');
   if (
     evidence.cases.length !== LEARNER_HOST_CASE_IDS.length ||
     LEARNER_HOST_CASE_IDS.some((id) => evidence.cases.filter((entry) => entry.id === id && entry.passed === true).length !== 1)
