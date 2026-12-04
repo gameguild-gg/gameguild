@@ -133,6 +133,7 @@ export function GradingScenarioLab({
     null,
   );
   const [pending, startTransition] = useTransition();
+  const [resetDialogOpen, setResetDialogOpen] = useState(false);
   const labRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -221,6 +222,7 @@ export function GradingScenarioLab({
   }
 
   function reset() {
+    setResetDialogOpen(false);
     startTransition(async () => {
       record(
         await resetGradingScenarioAction({
@@ -419,7 +421,7 @@ export function GradingScenarioLab({
                 )}
                 Verify
               </Button>
-              <AlertDialog>
+              <AlertDialog open={resetDialogOpen} onOpenChange={setResetDialogOpen}>
                 <AlertDialogTrigger
                   data-testid="grading-scenario-reset-trigger"
                   render={

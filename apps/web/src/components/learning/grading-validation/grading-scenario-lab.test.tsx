@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import type { GradingScenarioLabModel } from "@/lib/grading-scenarios/contracts";
 
@@ -10,6 +10,7 @@ vi.mock("@/lib/grading-scenarios/actions", () => ({
 }));
 
 import { GradingScenarioLab } from "./grading-scenario-lab";
+import { resetGradingScenarioAction } from '@/lib/grading-scenarios/actions';
 
 const NON_SECRET_TEST_PASSWORD = ["scenario", "fixture"].join("-");
 
@@ -122,5 +123,16 @@ describe("GradingScenarioLab", () => {
     expect(screen.getByText("Assignment persisted")).toBeVisible();
     expect(screen.getByText("CODE-REVIEW-001")).toBeVisible();
     expect(screen.queryByText(/quiz/i)).not.toBeInTheDocument();
+  });
+
+  it('closes the confirmation on dispatch so reset feedback is not hidden behind an inert dialog', async () => {
+    vi.mocked(resetGradingScenarioAction).mockResolvedValue({ success: false, error: 'Owned cleanup needs attention.' });
+    render(<GradingScenarioLab initialModel={model} />);
+    fireEvent.click(screen.getByTestId('grading-scenario-reset-trigger'));
+    expect(screen.getByRole('alertdialog')).toBeVisible();
+    fireEvent.click(screen.getByTestId('grading-scenario-reset-confirm'));
+    await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
+    expect(screen.getByRole('alert')).toHaveTextContent('Owned cleanup needs attention.');
+    expect(resetGradingScenarioAction).toHaveBeenCalledWith({ adapterKey: 'code', scenarioKey: 'compiler-review' });
   });
 });
