@@ -43,6 +43,17 @@ export function resolveLearnerHostEnvironment(environment: Readonly<Record<strin
   return resolveCodingHostEnvironment(environment);
 }
 
+/** The activity host uses the authenticated course-progress membership. */
+export function resolveLearnerHostMembership(progress: unknown, actor: { readonly courseId: string; readonly userId: string }): string {
+  if (
+    progress === null || typeof progress !== 'object' || Array.isArray(progress) ||
+    !('courseId' in progress) || progress.courseId !== actor.courseId ||
+    !('userId' in progress) || progress.userId !== actor.userId ||
+    !('enrollmentId' in progress) || typeof progress.enrollmentId !== 'string' || !progress.enrollmentId.trim()
+  ) throw new TypeError('The host progress membership must identify this learner and course.');
+  return progress.enrollmentId;
+}
+
 export function assertLearnerHostEvidence(evidence: LearnerHostEvidence): void {
   if (
     evidence.kind !== 'actual-host-coding-solving' ||

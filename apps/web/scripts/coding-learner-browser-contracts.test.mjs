@@ -1,7 +1,7 @@
 // @ts-check
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LEARNER_HOST_CASE_IDS, assertLearnerHostEvidence, resolveLearnerHostEnvironment } from './coding-learner-browser-contracts.mts';
+import { LEARNER_HOST_CASE_IDS, assertLearnerHostEvidence, resolveLearnerHostEnvironment, resolveLearnerHostMembership } from './coding-learner-browser-contracts.mts';
 import { createLearnerHostDefinition } from './coding-learner-browser-proof.mts';
 
 /** @type {import('./coding-learner-browser-contracts.mts').LearnerHostEvidence} */
@@ -63,6 +63,22 @@ test('A3 contract: consent and loopback-only environments precede fixture writes
   for (const origin of ['http://127.0.0.1:3000', 'http://[::1]:3000', 'https://coding.localhost:3000']) {
     assert.equal(resolveLearnerHostEnvironment({ E2E_RUN: '1', PLAYWRIGHT_WEB_BASE_URL: origin }).webBaseUrl, origin);
   }
+});
+
+test('A3 contract: academic observations use the host progress membership, not a different enrollment identity', () => {
+  const actor = { courseId: 'course-1', userId: 'learner-1' };
+  const progress = { ...actor, enrollmentId: 'host-membership', id: 'canonical-enrollment' };
+  assert.equal(resolveLearnerHostMembership(progress, actor), 'host-membership');
+  for (const invalid of [
+    null,
+    [],
+    { ...actor, id: 'canonical-enrollment' },
+    { ...progress, enrollmentId: '' },
+    { ...progress, enrollmentId: ' ' },
+    { ...progress, enrollmentId: 1 },
+    { ...progress, courseId: 'other-course' },
+    { ...progress, userId: 'other-learner' },
+  ]) assert.throws(() => resolveLearnerHostMembership(invalid, actor), /membership/);
 });
 
 test('A3 contract: every required named host case passes exactly once', () => {
