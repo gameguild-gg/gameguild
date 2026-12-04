@@ -1,0 +1,34 @@
+#!/usr/bin/env node
+// @ts-check
+import { spawnSync } from 'node:child_process';
+import { resolve } from 'node:path';
+import { startStackSupervisor } from '../../../scripts/e2e-stack.mjs';
+import { assertCoreCodingEvidence } from './coding-cycle-core-contracts.mts';
+import { resolveLearnerHostEnvironment } from './coding-learner-browser-contracts.mts';
+import { runCoreCodingProof } from './coding-learner-browser-proof.mts';
+import { verifyCodingCycleToolchain } from './coding-cycle-toolchain-support.mjs';
+
+const environment = resolveLearnerHostEnvironment(process.env);
+const root = resolve(import.meta.dirname, '../../..');
+await verifyCodingCycleToolchain(resolve(root, 'apps/web/public/emception/manifest.json'));
+const executor = resolve(root, 'packages/features/grading-executor-code');
+const built = spawnSync(process.execPath, ['build.mjs'], { cwd: executor, stdio: 'inherit' });
+if (built.status !== 0) throw new Error(`The official executor build failed (exit ${built.status ?? 'unknown'}).`);
+Object.assign(process.env, {
+  CodeGradingWorker__NodeExecutable: process.execPath,
+  CodeGradingWorker__ScriptPath: resolve(executor, 'dist/node/worker.mjs'),
+  CodeGradingWorker__RuntimeDirectory: resolve(executor, 'dist/runtime'),
+  CodeGradingWorker__CdnDirectory: resolve(root, 'apps/web/public/emception'),
+});
+const stop = await startStackSupervisor();
+/** @param {number} code */
+const shutdown = (code) => { void stop().finally(() => process.exit(code)); };
+process.once('SIGINT', () => shutdown(130));
+process.once('SIGTERM', () => shutdown(143));
+try {
+  const evidence = await runCoreCodingProof(environment, assertCoreCodingEvidence);
+  for (const error of [...evidence.errors, ...evidence.cleanupErrors]) console.error(`[coding-official-host] ${error}`);
+  assertCoreCodingEvidence(evidence);
+} finally {
+  await stop();
+}
