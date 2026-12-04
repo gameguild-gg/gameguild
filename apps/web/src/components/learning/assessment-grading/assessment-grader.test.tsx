@@ -2,7 +2,7 @@ import { act, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CodingAssignmentContent } from '@/lib/coding-assignment/client';
 
-const mocks = vi.hoisted(() => ({ editor: vi.fn(() => null), createWorkspace: vi.fn(), formatFeedback: vi.fn() }));
+const mocks = vi.hoisted(() => ({ editor: vi.fn(() => null), createWorkspace: vi.fn(), formatFeedback: vi.fn(), configureWorkers: vi.fn() }));
 vi.mock('@game-guild/coding-surface', () => ({
   CodingSurface: (props: Record<string, unknown>) => {
     mocks.editor(props);
@@ -11,6 +11,7 @@ vi.mock('@game-guild/coding-surface', () => ({
   createCodingWorkspaceConfig: mocks.createWorkspace,
 }));
 vi.mock('@/lib/emception/scoring', () => ({ formatFeedback: mocks.formatFeedback }));
+vi.mock('@/lib/learning/configure-monaco-workers', () => ({ configureMonacoWorkers: mocks.configureWorkers }));
 
 import { AssessmentGrader, mergeWorkspaceWithSubmission } from './assessment-grader';
 
@@ -41,6 +42,15 @@ describe('assessment grader workspace', () => {
     vi.clearAllMocks();
     mocks.createWorkspace.mockImplementation((language, files) => ({ id: language, files }));
     mocks.formatFeedback.mockReturnValue('2/2 private and public tests passed.');
+  });
+
+  it('configures host workers before a freshly loaded grader renders Monaco', async () => {
+    vi.resetModules();
+    const { AssessmentGrader: FreshGrader } = await import('./assessment-grader');
+    expect(mocks.configureWorkers).toHaveBeenCalledOnce();
+    expect(mocks.editor).not.toHaveBeenCalled();
+    render(<FreshGrader assignment={assignment()} submittedFiles={[]} maxScore={100} manifestUrl="/manifest.json" />);
+    expect(mocks.configureWorkers.mock.invocationCallOrder[0]).toBeLessThan(mocks.editor.mock.invocationCallOrder[0]!);
   });
 
   it('merges public student changes without trusting private-path overrides', () => {
