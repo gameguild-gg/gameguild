@@ -6,6 +6,25 @@ repository root unless a `--dir`/`--filter` supplies the working directory.
 Use the installed Node/pnpm versions; do not replace tools or install a library
 to bypass a failure. Run heavy groups sequentially under the recorded budget.
 
+## G-CORE-LAB: shared human and automated preparation
+
+```bash
+pnpm --filter @game-guild/web exec tsc --noEmit --pretty false -p scripts/coding-scenario-proof.tsconfig.json
+pnpm --filter @game-guild/web exec tsc --noEmit --pretty false -p scripts/coding-learner-proof.tsconfig.json
+pnpm --filter @game-guild/web exec vitest run src/lib/grading-scenarios src/components/learning/grading-validation --maxWorkers=1
+pnpm --filter @game-guild/grading-executor-code test:consumers
+E2E_RUN=1 pnpm --filter @game-guild/web test:browser:coding-cycle:core
+```
+
+Run full web strict types and changed-file lint with no suppressions as well.
+The real command must use the protected lab to prepare/reset the one two-family
+course, preserving all nine official core cases/four flows and their original
+limits. It must not replace a retained human scenario implicitly or create a
+second seeder. Learner-ready leaves academic answers to the learners. Record
+private storage/ownership/receipt-recovery and reset-dialog controls separately
+from a human walkthrough or full E2E-02/05 acceptance. Never relax the private
+executor import rule to share fixture metadata; consume public coding contracts.
+
 ## Gate rules
 
 - A group passes only when every applicable command returns 0 and required

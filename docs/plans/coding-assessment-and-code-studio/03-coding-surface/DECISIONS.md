@@ -2462,6 +2462,46 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   broader live technical/access/concurrency negatives, weighted gradebook,
   visual/human and full CODE-UX-05/06/part-04 acceptance remain distinct.
 
+## `CS-ADR-083`. One protected web lifecycle for the basic coding course
+
+- Date: 2026-12-04.
+- Status: bounded implementation and real replay qualified; human/full gates open.
+- Decision: compose a Code adapter beside Quiz in the existing grading lab.
+  One private local manifest records a Member instructor, two independent
+  learners, an outsider and an individually selectable function/standard-I/O
+  addition course. Share its definitions with the existing actual-host oracle;
+  the official core now prepares/resets through the lab rather than seeding
+  a second course directly. Keep unsupported checkpoints unadvertised.
+- Learner-ready means actual publication, canonical active enrollment and an
+  instructor test-run worker probe, not academic answers generated for learners.
+  Every failed probe/auth/ownership check stays a diagnostic; infrastructure
+  failure is never an incorrect academic answer. Inspect is not a live check.
+- Boundaries: public coding contracts supply the frozen toolchain identity.
+  App source must not import the private executor, even for metadata. The
+  existing executor consumer rule caught the initial implementation; repair
+  the import, not the rule. No Quiz conditional or Emception/SDK change.
+- Persistence: strict parser and atomic mode-0600 manifests inside mode-0700
+  ignored storage, exclusive operation lock, no tokens or private definitions.
+  Resume keeps identity/tenant/selection; reset proves course creator/marker,
+  content and assessment association before destructive API commands. Recover
+  a committed create from exact remote ownership after a lost receipt.
+- UI: the shared lab owns its reset-dialog open state. Dispatch closes that
+  confirmation so successful/error feedback is not hidden in an inert region;
+  the shared AlertDialog primitives are unchanged.
+- Deployment: use the existing four explicit CodeGradingWorker paths. Configure
+  only this checkout's ignored local `.env`; no repository-relative worker
+  fallback, authentication adjustment, dev orchestrator edit or new CLI.
+- Evidence: `host-official-7Dnuif` passes nine official cases/four flows with
+  protected-lab prepare/reset, 19 matched hashes, 12 captures and zero errors,
+  leaks, remaining workers or cleanup failures. All 42 lab regressions, 19
+  consumer controls, strict types/lint, mandatory security and adjacent Quiz/
+  Grading contracts pass. Preserve the interrupted coupling candidate and
+  failed reset-dialog observer; neither is rewritten as a passing proof.
+- Remaining: human walkthrough, explicit interrupted-lock/local
+  environment-recreation recovery, automated review-ready/released checkpoints,
+  broader access/concurrency/technical negatives and the full part-04 catalog/
+  gates. These are not inferred from this bounded adapter implementation.
+
 ## Modelo para novas decisoes
 
 ```text

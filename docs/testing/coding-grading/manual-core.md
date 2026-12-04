@@ -1,0 +1,114 @@
+# Manual basic coding grading walkthrough
+
+The local grading validation lab prepares the same addition exercises used by
+the automated official core proof. Scenario lifecycle operations belong to the
+web interface, not a coding-specific CLI.
+
+## Local prerequisites
+
+Use the current public SDK outputs and matching frozen assets already prepared
+by the coding work. No new Emception IDE release or build is required solely to
+open the lab. Build the private integration when its output is absent or stale:
+
+```bash
+pnpm --filter @game-guild/grading-executor-code build
+```
+
+Configure the four existing server-only `CodeGradingWorker__*` paths in your
+local root `.env`, as described in the executor's
+[deployment boundary](../../../packages/features/grading-executor-code/README.md#deployment-boundary).
+For this checkout, the CDN is `apps/web/public/emception`, the script is
+`packages/features/grading-executor-code/dist/node/worker.mjs`, and the private
+browser runtime is `packages/features/grading-executor-code/dist/runtime`.
+Use absolute paths and your installed Node executable. Do not commit personal
+paths, credentials or manifests, or serve the private runtime as public assets.
+
+Start the regular fast development environment:
+
+```bash
+pnpm dev:fast
+```
+
+Changing those deployment settings requires restarting the API. Missing or
+incompatible configuration fails explicitly during the official worker probe;
+it is not a wrong learner answer and must not produce a zero grade.
+
+## Prepare through the lab
+
+1. Sign in locally as SystemAdmin and open
+   `http://localhost:3000/workspace/learning/grading-validation`.
+2. Select **Coding grading**, then **Basic coding: function and input/output**.
+3. Select **function**, **standard-io**, or both. Both creates two lessons in
+   one course; selection cannot silently change an existing run. Explicitly
+   reset/recreate it to choose a different set.
+4. Choose **learner-ready** and **Prepare**. Wait for verified readiness.
+   **authoring-ready** instead creates drafts only, without publication,
+   enrollments or execution.
+5. Use the persona credentials and per-exercise links shown by the protected
+   lab. Open separate browser profiles/private sessions for instructor and
+   learners. SystemAdmin prepares fixtures; it does not replace either persona.
+
+Learner-ready publishes the exercises, checks the official executor using
+instructor-owned test runs, and actively enrolls both learners. It does **not**
+start an academic attempt or answer/submit on behalf of either learner.
+The outsider has no enrollment or course grant.
+
+The isolated accounts have role-named usernames and short run suffixes under
+`cgs.test`. Their generated passwords are available only in the local protected
+lab and its private ignored manifest. Do not add them to screenshots, issue
+reports, repository files or CI artifacts.
+
+## Solve, review and release
+
+1. As Learner A, open each **Learner activity** link. Function asks for
+   `add(left, right)`; input/output asks for two integers and their sum.
+2. The starter deliberately returns/prints `999`. Run public tests first and
+   observe the failure. Replace that expression with `left + right`, run the
+   public tests again, then submit. Function does not require a student-written
+   `main()`; the input/output exercise already includes its entry program.
+3. As Learner B, leave the wrong starter and submit to check incorrect work.
+4. As the instructor, open **SpeedGrader** for each exercise, select the
+   attempt, inspect its frozen source and official technical result, and
+   complete the instructor review with feedback.
+5. Before release, refresh the learner activity: the withheld score/feedback
+   must remain hidden. Release the reviewed result from SpeedGrader.
+6. Refresh and sign in again as the learner. Confirm the released score and
+   feedback correspond to that learner's submitted attempt, in both lessons.
+
+Interactive editing and public practice run in the learner's browser. Submit
+uses the existing server-controlled official executor and backend grading.
+Local practice output is never accepted as an academic verdict.
+
+## Resume, verify and reset
+
+- **Refresh** inspects retained local state. After reopening the page, use
+  **Verify** for current API/publication/enrollment/worker checks; a manifest
+  alone cannot prove readiness.
+- Repeating **Prepare** resumes the same selection and recorded ownership.
+  It does not answer for learners, silently discard failed resources or
+  overwrite an already-ready exercise definition.
+- **Reset** removes only the recorded course/content/assessment resources
+  after checking remote ownership. Accounts remain; reset is not account or
+  database cleanup. Failed cleanup preserves the manifest and diagnostic.
+- If the application was killed while an operation held `operation.lock`,
+  the adapter refuses concurrent work. Confirm its process has stopped before
+  removing that lock. Automatic stale-lock/environment-recreation recovery is
+  not qualified by the current core slice.
+
+The ignored manifest lives at
+`apps/web/test-results/coding-grading-scenarios/basic-coding/manifest.json`.
+Do not hand-edit resource identities to force reset, delete shared database
+data, or erase a manifest merely to hide an operation failure.
+
+## Acceptance boundary
+
+The automated core command operates this same protected web lifecycle:
+
+```bash
+E2E_RUN=1 pnpm --filter @game-guild/web test:browser:coding-cycle:core
+```
+
+It refuses to replace an already-retained human scenario implicitly. Reset
+that scenario explicitly in the lab before running the isolated automation.
+Automated evidence does not sign off this human walkthrough, weighted course
+grades, all negative paths, graphics, additional languages or the full plans.

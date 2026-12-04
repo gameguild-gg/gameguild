@@ -1,8 +1,8 @@
 # Basic coding grading delivery
 
 Status: bounded authoring/solving, protected reads and official two-family
-submission/review/release verified, 2026-12-04; shared human lab and full
-acceptance pending.
+submission/review/release and shared web-lab lifecycle verified, 2026-12-04;
+human walkthrough and full acceptance pending.
 Decision: CS-ADR-081 in [DECISIONS.md](./03-coding-surface/DECISIONS.md).
 This is the delivery map for existing parts 03/04, not another implementation
 phase, capability catalog or replacement for their full acceptance gates.
@@ -93,7 +93,16 @@ the previous full-solution qualification remains recorded on unchanged backend
 source, not rerun as a new full-solution result. The ledger retains failed
 candidates, baseline diagnostics and incomplete broader negatives. These are
 bounded local proofs, not canonical capability promotion, full UX05/06/EMC03,
-CI integration or human acceptance. Next: the shared two-exercise human lab.
+CI integration or human acceptance. The shared two-exercise lab is now
+implemented and replayed as `host-official-7Dnuif`: all nine official cases and
+four correct/incorrect flows pass through the protected page's prepare/reset,
+with 19 matched hashes, 12 captures and no errors/leaks/workers/cleanup failures.
+Forty-two lab regressions, 19 consumer controls, strict types/lint, mandatory
+security and adjacent Quiz/Grading contracts pass. See CS-ADR-083 and the
+[manual walkthrough](../../testing/coding-grading/manual-core.md).
+Next: human walkthrough and the remaining named technical/access/gradebook
+oracles. No root `coding:validation:*` command, full catalog/checkpoint matrix
+or full phase gate is inferred from this bounded delivery.
 
 For the affected regression, inspect the ledger, working tree, matching assets
 and isolated-stack preflight, then use the existing entries from the root:

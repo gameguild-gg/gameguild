@@ -17,8 +17,13 @@ UX05-B/C core: nine cases, both families with correct/incorrect answers,
 same-snapshot/key retry after backend commit, one attempt/round, immutable
 review after teacher republication, withholding and actual released feedback
 after refresh/new session. No errors/leaks/remaining workers/cleanup failures.
-Follow [CORE-DELIVERY.md](../../CORE-DELIVERY.md): continue the shared web lab
-on this qualified core baseline, retaining technical/access negatives and
+The shared lab now registers Code beside Quiz and supplies this same course
+to the official core. `host-official-7Dnuif` passes all nine cases/four flows
+using protected web preparation/reset, with 19 matched hashes and no errors,
+leaks, remaining workers or cleanup failures. Its learner-ready preparation
+does not answer for learners. Follow the
+[manual walkthrough](../../../../testing/coding-grading/manual-core.md) and
+[CORE-DELIVERY.md](../../CORE-DELIVERY.md), retaining technical/access negatives and
 human acceptance rather than claiming the whole B/C or CS-REF matrix closed.
 The full independence checkpoint is not a blanket entry requirement, but
 affected SDK/IDE regressions remain mandatory. Full B/C acceptance stays open.

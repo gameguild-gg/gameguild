@@ -1,12 +1,26 @@
 # 4.5. Laboratorio web
 
-Status: planejado; depende de `CODE-E2E-04`.
+Status: basic core adapter/lifecycle and real replay qualified; human acceptance
+pending. Full closure still depends on `CODE-E2E-04`.
 
 CS-ADR-081 allows the core lab slice alongside the official-flow integration,
 once its shared adapter/lifecycle contracts pass. Full phase closure keeps the
 dependency above. Follow [CORE-DELIVERY.md](../CORE-DELIVERY.md).
 
 ID: `CODE-E2E-05`.
+
+Current bounded delivery (CS-ADR-083): Code is registered beside Quiz in the
+existing lab. `basic-coding` selects function, standard-I/O or both; only
+authoring-ready and learner-ready are offered. Preparation never submits for
+learners. Worker readiness is proved by instructor-owned official test runs,
+not assumed from a manifest. The actual-host core uses this same protected
+web preparation/reset path and the same private fixture definitions.
+See the [manual walkthrough](../../../testing/coding-grading/manual-core.md).
+`host-official-7Dnuif` proves lab preparation/reset and all nine official core
+cases with four correct/incorrect flows; 42 lab regressions and 19 private
+executor consumer controls pass. This does not close the full lab gate.
+Automated review-ready/released checkpoints, the broader capability catalog,
+crash/environment-recreation recovery and human sign-off remain unqualified.
 
 ## Objetivo
 
