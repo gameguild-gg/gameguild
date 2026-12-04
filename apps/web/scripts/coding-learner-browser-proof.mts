@@ -11,7 +11,6 @@ import { CODE_TOOLCHAIN_V3 } from '@game-guild/grading-executor-code/toolchain-b
 import { verifyCodingCycleToolchain } from './coding-cycle-toolchain-support.mjs';
 import { assertRenderedEditorSource } from './coding-cycle-editor-support.mjs';
 import { assertNoHorizontalOverflow, assertSharedAuthCookie, classifyAppHttpFailure } from './learning-browser-e2e-support.mjs';
-import { resolveLearnerHostMembership } from './coding-learner-browser-contracts.mts';
 import type {
   LearnerHostCaseEvidence,
   LearnerHostCaseId,
@@ -47,6 +46,7 @@ interface OwnedPage {
 }
 interface HostReport extends LearnerHostEvidence {
   cases: LearnerHostCaseEvidence[];
+  protectedDefinitions: { family: Family; ownerStatus: number; learnerStatus: number }[];
   academicMutationsDuringPractice: number;
   authoringMutationsDuringPractice: number;
   privateLeaks: number;
@@ -66,6 +66,17 @@ interface HostReport extends LearnerHostEvidence {
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const sourcePath = '/home/user/main.cpp';
+
+/** The activity host uses the authenticated course-progress membership. */
+export function resolveLearnerHostMembership(progress: unknown, actor: { readonly courseId: string; readonly userId: string }): string {
+  if (
+    progress === null || typeof progress !== 'object' || Array.isArray(progress) ||
+    !('courseId' in progress) || progress.courseId !== actor.courseId ||
+    !('userId' in progress) || progress.userId !== actor.userId ||
+    !('enrollmentId' in progress) || typeof progress.enrollmentId !== 'string' || !progress.enrollmentId.trim()
+  ) throw new TypeError('The host progress membership must identify this learner and course.');
+  return progress.enrollmentId;
+}
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -326,7 +337,12 @@ export async function runLearnerHostProof(environment: LearnerHostEnvironment, v
     'packages/features/coding-surface/src/solving-layout.tsx',
     'apps/web/src/components/learning/coding-activity-client.tsx',
     'apps/web/src/components/learning/learning-shell.tsx',
+    'apps/web/src/components/learning/public-test-estimate-banner.tsx',
+    'apps/web/src/lib/coding-assignment/client.ts',
+    'apps/web/src/app/[locale]/(authoring)/workspace/learning/courses/[course]/content/[contentSlug]/page.tsx',
+    'apps/api/Source/Modules/GameGuild.Learning.Courses/Controllers/ProgramContentController.cs',
     'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.API.dll',
+    'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Courses.dll',
     'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Assessments.CodeAdapter.dll',
     'apps/web/public/emception/manifest.json',
   ])
@@ -350,6 +366,7 @@ export async function runLearnerHostProof(environment: LearnerHostEnvironment, v
     screenshots: [],
     runtimeWorkerUrls: [],
     memberships: [],
+    protectedDefinitions: [],
     hashes,
     environment,
     commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(),
@@ -434,6 +451,19 @@ export async function runLearnerHostProof(environment: LearnerHostEnvironment, v
     browser = await chromium.launch({ headless: true, executablePath: process.env.CODING_CYCLE_CHROMIUM_EXECUTABLE });
     const teacher = await openPage(browser, environment, owner, secret, report, false, pages);
     for (const lesson of lessons) {
+      const fullPath: string = `/v1/courses/${courseId}/content/${lesson.id}/coding-assignment/full`;
+      const definition = record(await request(owner.api, fullPath));
+      assert.equal(definition.type, 'coding-assignment');
+      assert.equal(record(definition.grading).maxScore, 100, 'The published grading configuration must be preserved.');
+      assert.equal(objects(record(definition.tests).private).length, 1, 'The owner must receive the full definition.');
+      const denied: Response = await fetch(`${learner.api.baseUrl}${fullPath}`, {
+        headers: { Authorization: `Bearer ${text(learner.api.token)}`, 'X-Tenant-Id': text(learner.api.tenantId) },
+        redirect: 'error',
+        signal: AbortSignal.timeout(30_000),
+      });
+      await denied.body?.cancel();
+      assert.equal(denied.status, 403, 'Enrollment must not expose the full authoring definition.');
+      report.protectedDefinitions.push({ family: lesson.family, ownerStatus: 200, learnerStatus: denied.status });
       const before = await authoring(owner, courseId, lesson);
       const beforeSubmissions = await request(owner.api, `/v1/assessments/${lesson.assessmentId}/submissions`);
       await teacher.page.goto(`${environment.webBaseUrl}/workspace/learning/courses/${slug}/content/${lesson.slug}`, { waitUntil: 'load' });

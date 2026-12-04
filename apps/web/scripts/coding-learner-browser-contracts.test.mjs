@@ -1,8 +1,8 @@
 // @ts-check
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { LEARNER_HOST_CASE_IDS, assertLearnerHostEvidence, resolveLearnerHostEnvironment, resolveLearnerHostMembership } from './coding-learner-browser-contracts.mts';
-import { createLearnerHostDefinition } from './coding-learner-browser-proof.mts';
+import { LEARNER_HOST_CASE_IDS, assertLearnerHostEvidence, resolveLearnerHostEnvironment } from './coding-learner-browser-contracts.mts';
+import { createLearnerHostDefinition, resolveLearnerHostMembership } from './coding-learner-browser-proof.mts';
 
 /** @type {import('./coding-learner-browser-contracts.mts').LearnerHostEvidence} */
 const complete = {
@@ -12,6 +12,10 @@ const complete = {
   authentication: 'real-browser-credentials-route',
   personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
   officialGrading: false,
+  protectedDefinitions: [
+    { family: 'function', ownerStatus: 200, learnerStatus: 403 },
+    { family: 'standard-io', ownerStatus: 200, learnerStatus: 403 },
+  ],
   cases: LEARNER_HOST_CASE_IDS.map((id) => ({ id, passed: true })),
   academicMutationsDuringPractice: 0,
   authoringMutationsDuringPractice: 0,
@@ -88,6 +92,17 @@ test('A3 contract: every required named host case passes exactly once', () => {
     assert.throws(() => assertLearnerHostEvidence({ ...complete, cases: [...complete.cases, { id, passed: true }] }), /case/);
     assert.throws(() => assertLearnerHostEvidence({ ...complete, cases: complete.cases.map((entry) => ({ ...entry, passed: entry.id !== id })) }), /case/);
   }
+});
+
+test('A3 contract: successful practice cannot hide a failed protected authoring read or learner exposure', () => {
+  for (const protectedDefinitions of [
+    [],
+    complete.protectedDefinitions.slice(0, 1),
+    [...complete.protectedDefinitions, complete.protectedDefinitions[0]],
+    complete.protectedDefinitions.map((entry) => ({ ...entry, ownerStatus: 403 })),
+    complete.protectedDefinitions.map((entry) => ({ ...entry, learnerStatus: 200 })),
+    complete.protectedDefinitions.map((entry) => ({ ...entry, learnerStatus: 404 })),
+  ]) assert.throws(() => assertLearnerHostEvidence({ ...complete, protectedDefinitions }), /protected definition/);
 });
 
 test('A3 contract: local effects, private leaks, surviving workers and errors fail closed', () => {
