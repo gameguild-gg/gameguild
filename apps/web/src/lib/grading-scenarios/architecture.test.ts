@@ -20,7 +20,7 @@ describe("grading scenario architecture", () => {
     for (const sourcePath of genericSources) {
       const source = readFileSync(sourcePath, "utf8");
       expect(source).not.toMatch(
-        /quiz-grading-scenario|grading-adapter-quiz|@game-guild\/quiz|adapters\/quiz/,
+        /quiz-grading-scenario|grading-adapter-(?:quiz|code)|grading-executor-code|@game-guild\/(?:quiz|coding)|adapters\/(?:quiz|code)/,
       );
     }
 
@@ -35,6 +35,10 @@ describe("grading scenario architecture", () => {
     expect(registry).toContain("./adapters/quiz/adapter.server");
     expect(quizAdapter).toContain("./operations.server.mjs");
     expect(quizAdapter).not.toContain("scripts/quiz-grading-scenario");
+    expect(registry).toContain("./adapters/code/adapter.server");
+    for (const sourcePath of sourceFiles(resolve(directory, 'adapters/code'))) {
+      expect(readFileSync(sourcePath, 'utf8')).not.toMatch(/(?:from\s+|import\s*\()\s*["'][^"']*(?:adapters\/quiz|\.\.\/quiz)/);
+    }
   });
 
   it("keeps application source independent from scripts and e2e", () => {
@@ -44,6 +48,16 @@ describe("grading scenario architecture", () => {
         /(?:from\s+|import\s*\()\s*["'][^"']*(?:scripts\/|e2e\/)/,
       );
     }
+  });
+
+  it('keeps the official core on the shared web lifecycle instead of a second seeder', () => {
+    const proof = readFileSync(resolve(process.cwd(), 'scripts/coding-learner-browser-proof.mts'), 'utf8');
+    const core = proof.slice(proof.indexOf('export async function runCoreCodingProof('));
+    expect(core).toContain('await lab.prepare()');
+    expect(core).toContain('await lab.reset()');
+    expect(core).not.toMatch(/request\([^\n]*['"]\/v1\/courses['"],\s*['"]POST/);
+    expect(core).not.toContain("'/api/learning/enrollments', 'POST'");
+    expect(proof).toContain("../src/lib/grading-scenarios/adapters/code/fixtures.mjs");
   });
 });
 

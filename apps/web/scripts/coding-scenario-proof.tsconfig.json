@@ -1,0 +1,11 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "incremental": false,
+    "noEmit": true,
+    "strict": true,
+    "types": ["node", "vitest/globals", "next"]
+  },
+  "include": ["../src/lib/grading-scenarios/adapters/code/**/*.ts", "../src/lib/grading-scenarios/adapters/code/**/*.mjs"],
+  "exclude": ["../node_modules", "../test-results"]
+}

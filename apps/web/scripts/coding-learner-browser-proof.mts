@@ -12,6 +12,8 @@ import { verifyCodingCycleToolchain } from './coding-cycle-toolchain-support.mjs
 import type { CodeSubmissionEnvelope } from '@game-guild/grading-adapter-code';
 import type { CoreCodingEvidence, CoreCodingFlowEvidence } from './coding-cycle-core-contracts.mjs';
 import { assertRenderedEditorSource } from './coding-cycle-editor-support.mjs';
+import { createCoreCodingDefinition, coreCodingSolution as coreSolution } from '../src/lib/grading-scenarios/adapters/code/fixtures.mjs';
+import { openCoreCodingLab } from './coding-lab-browser-support.mjs';
 import { assertNoHorizontalOverflow, assertSharedAuthCookie, classifyAppHttpFailure } from './learning-browser-e2e-support.mjs';
 import type {
   LearnerHostCaseEvidence,
@@ -631,33 +633,7 @@ export async function runLearnerHostProof(environment: LearnerHostEnvironment, v
   return report;
 }
 
-function coreSolution(family: Family, correct: boolean): string {
-  return family === 'function'
-    ? `int add(int left, int right) { return ${correct ? 'left + right' : '999'}; }\n`
-    : `#include <cstdio>\nint main() {\n  int left = 0, right = 0;\n  if (std::scanf("%d %d", &left, &right) != 2) return 1;\n  std::printf("%d\\n", ${correct ? 'left + right' : '999'});\n  return 0;\n}\n`;
-}
-
-export function createCoreCodingDefinition(family: Family, secret: string): CodingAssignmentContent {
-  const base = createLearnerHostDefinition(family, secret);
-  const main = base.Data.Files[sourcePath];
-  assert.ok(main && base.Execution, 'The core requires the qualified C++/WASI environment.');
-  function test(name: string, left: number, right: number, expected: number): Test {
-    return family === 'function'
-      ? { kind: 'functional', Id: randomUUID(), Name: name, Weight: 1,
-          Function: { FunctionName: 'add', Parameters: [{ Name: 'left', Type: 'integer' }, { Name: 'right', Type: 'integer' }], ReturnType: { Type: 'integer' } },
-          Cases: [{ Id: randomUUID(), Inputs: [{ Type: 'integer', Content: left }, { Type: 'integer', Content: right }], Expected: { Type: 'integer', Content: expected } }] }
-      : { kind: 'standard', Id: randomUUID(), Name: name, Weight: 1, Stdin: `${left} ${right}\n`, Stdout: `${expected}\n`, ExitCode: 0 };
-  }
-  return {
-    ...base,
-    Problem: { Statement: family === 'function' ? 'Return the sum of two integers.' : 'Read two integers and print their sum.',
-      Examples: [{ Id: 'sum', Input: '2 3', Output: '5', Explanation: 'Two plus three is five.' }], Constraints: ['Both integers are between -100 and 100.'] },
-    Execution: { ...base.Execution, EntryPoint: { Path: sourcePath, ...(family === 'function' ? { Symbol: 'add' } : {}) } },
-    Data: { Files: { ...base.Data.Files, [sourcePath]: { ...main, Content: coreSolution(family, false) } } },
-    Tests: { Public: [test('Positive sum', 2, 3, 5), test('Zero sum', 0, 0, 0)], Private: [test(secret, -7, 2, -5)] },
-    ValidationSolutions: [{ Id: randomUUID(), Name: secret, Role: 'reference', Files: [{ FileId: text(main.Id), Path: sourcePath, Content: coreSolution(family, true) }] }],
-  };
-}
+export { createCoreCodingDefinition };
 
 interface CoreHostReport extends CoreCodingEvidence {
   cases: { id: CoreCodingEvidence['cases'][number]['id']; passed: boolean }[];
@@ -714,6 +690,11 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
   for (const path of [
     'apps/web/scripts/coding-cycle-core-browser-e2e.mjs', 'apps/web/scripts/coding-cycle-core-contracts.mts',
     'apps/web/scripts/coding-learner-browser-proof.mts', 'apps/web/src/lib/coding-assignment/submission-intent.ts',
+    'apps/web/scripts/coding-lab-browser-support.mjs',
+    'apps/web/src/lib/grading-scenarios/adapters/code/fixtures.mjs',
+    'apps/web/src/lib/grading-scenarios/adapters/code/lifecycle.server.ts',
+    'apps/web/src/lib/grading-scenarios/adapters/code/api.server.ts',
+    'apps/web/src/lib/grading-scenarios/adapters/code/storage.server.ts',
     'apps/web/src/components/learning/coding-activity-client.tsx', 'packages/features/coding-surface/src/coding-workbench.tsx',
     'apps/web/src/lib/learning/grading-runtime-actions.ts',
     'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/grading-panel.tsx',
@@ -746,51 +727,53 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
   const submitted: SubmittedCoreFlow[] = [];
   const memberships = new Map<string, string>();
   const definitions = new Map<Family, CodingAssignmentContent>();
-  const nonce = randomUUID().slice(0, 8);
-  const secret = `core-private-${randomUUID()}`;
+  let secret = `core-private-${randomUUID()}`;
   let browser: Browser | undefined;
   let owner: Persona | undefined;
   let courseId: string | undefined;
-  let publishedCourse = false;
+  let lab: Awaited<ReturnType<typeof openCoreCodingLab>> | undefined;
+  let preparedThroughLab = false;
   await persist();
   try {
     await verifyCodingCycleToolchain(resolve(root, 'apps/web/public/emception/manifest.json'));
-    owner = await member(environment, `${nonce}-core-owner`);
-    const learners = [await member(environment, `${nonce}-core-correct`), await member(environment, `${nonce}-core-incorrect`)];
-    assert.ok(learners.every((learner) => learner.api.tenantId === owner?.api.tenantId));
-    const course = record(await request(owner.api, '/v1/courses', 'POST', { title: `Core addition proof ${nonce}`, slug: `core-${nonce}` }));
-    courseId = text(course.id);
+    browser = await chromium.launch({ headless: true, executablePath: process.env.CODING_CYCLE_CHROMIUM_EXECUTABLE });
+    lab = await openCoreCodingLab(browser, environment.webBaseUrl, (error) => report.errors.push(error));
+    await lab.prepare();
+    preparedThroughLab = true;
+    const manifest = record(JSON.parse(await readFile(resolve(root, 'apps/web/test-results/coding-grading-scenarios/basic-coding/manifest.json'), 'utf8')));
+    assert.equal(manifest.scenarioKey, 'basic-coding');
+    assert.equal(manifest.checkpoint, 'learner-ready');
+    const resources = record(manifest.resources);
+    const people = record(manifest.personas);
+    secret = `${text(manifest.marker)}-private`;
+    const persona = async (key: string) => {
+      const value = record(people[key]);
+      const identity = record(await request({ baseUrl: environment.apiBaseUrl }, '/v1/auth/sign-in', 'POST', { email: text(value.email), password: text(value.password), tenantId: record(manifest.environment).tenantId }));
+      const result = memberIdentity(environment, identity, text(value.email), text(value.password));
+      assert.equal(result.userId, value.userId);
+      assert.equal(result.api.tenantId, record(manifest.environment).tenantId);
+      return result;
+    };
+    owner = await persona('instructor');
+    const learners = [await persona('learnerA'), await persona('learnerB')];
+    courseId = text(resources.courseId);
     report.ownedFixture.courseId = courseId;
     await persist();
-    const slug = text(course.slug);
-    for (const family of ['standard-io', 'function'] as const) {
-      const content = record(await request(owner.api, `/v1/courses/${courseId}/content`, 'POST', {
-        programId: courseId, title: `Addition ${family}`, slug: family, type: 'Code', visibility: 'Public', isRequired: true,
-      }));
-      const lesson: Lesson = { id: text(content.id), slug: text(content.slug), family, assessmentId: '', revisionId: '' };
+    const slug = text(resources.courseSlug);
+    for (const target of objects(resources.targets)) {
+      assert.ok(target.key === 'function' || target.key === 'standard-io');
+      const family = target.key;
+      const lesson: Lesson = { id: text(target.contentId), slug: text(target.contentSlug), family, assessmentId: text(target.assessmentId), revisionId: text(target.revisionId) };
       lessons.push(lesson);
       report.ownedFixture.lessonIds.push(lesson.id);
       await persist();
       const definition = createCoreCodingDefinition(family, secret);
       definitions.set(family, definition);
-      const path = `/v1/courses/${courseId}/content/${lesson.id}/authoring`;
-      const initial = record(await request(owner.api, path));
-      const saved = record(await request(owner.api, path, 'PUT', { revision: initial.revision, payload: { ...record(initial.payload), jsonBody: definition } }));
-      await request(owner.api, `${path}/publish`, 'POST', { revision: saved.revision });
-      const assessments = objects(await request(owner.api, `/v1/assessments/course/${courseId}`));
-      lesson.assessmentId = text(assessments.find((value) => value.contentId === lesson.id)?.id);
-      const state = record(await request(owner.api, `/v1/assessments/${lesson.assessmentId}/authoring-state`));
-      assert.equal(state.publishedMatchesDraft, true);
-      lesson.revisionId = text(record(state.published).revisionId);
     }
-    for (const action of ['submit', 'approve', 'publish']) await request(owner.api, `/v1/courses/${courseId}:${action}`, 'POST');
-    publishedCourse = true;
+    assert.equal(lessons.length, 2);
     for (const learner of learners) {
-      await request(owner.api, `/v1/courses/${courseId}/users/${learner.userId}`, 'POST');
-      await request(learner.api, '/api/learning/enrollments', 'POST', { courseId, userId: learner.userId, cohortId: null });
       memberships.set(learner.userId, resolveLearnerHostMembership(await request(learner.api, `/v1/courses/${courseId}/me/progress`), { courseId, userId: learner.userId }));
     }
-    browser = await chromium.launch({ headless: true, executablePath: process.env.CODING_CYCLE_CHROMIUM_EXECUTABLE });
     for (const [index, originalLearner] of learners.entries()) {
       const learner = await renewMember(environment, originalLearner);
       const correct = index === 0;
@@ -973,28 +956,14 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     }
   } finally {
     await Promise.all(pages.flatMap((owned) => owned.pending));
-    try { await browser?.close(); }
+    if (lab && preparedThroughLab) {
+      try { await lab.reset(); }
+      catch (error: unknown) { report.cleanupErrors.push(error instanceof Error ? error.message : 'The owned Code lab reset failed.'); }
+    }
+    try { await lab?.close(); await browser?.close(); }
     catch { report.cleanupErrors.push('The official proof browser could not close.'); }
     report.activeRuntimeWorkers = pages.reduce((sum, owned) => sum + runtimeWorkers(owned).length, 0);
     report.ownedFixture = { courseId: courseId ?? null, lessonIds: lessons.map((lesson) => lesson.id) };
-    if (owner && courseId) {
-      for (const lesson of [...lessons].reverse()) {
-        try {
-          if (lesson.revisionId) {
-            const state = record(await request(owner.api, `/v1/assessments/${lesson.assessmentId}/authoring-state`));
-            assert.equal(record(state.published).revisionId, lesson.revisionId);
-            await request(owner.api, `/v1/assessments/${lesson.assessmentId}/revisions/unpublish`, 'POST', {
-              expectedRevisionId: lesson.revisionId, expectedAssessmentVersion: state.assessmentVersion, idempotencyKey: `core-cleanup-${nonce}-${lesson.family}`,
-            });
-          }
-          await request(owner.api, `/v1/courses/${courseId}/content/${lesson.id}`, 'DELETE');
-        } catch (error: unknown) { report.cleanupErrors.push(error instanceof Error ? error.message : 'Owned official lesson cleanup failed.'); }
-      }
-      try {
-        if (publishedCourse) await request(owner.api, `/v1/courses/${courseId}:unpublish`, 'POST');
-        await request(owner.api, `/v1/courses/${courseId}`, 'DELETE');
-      } catch (error: unknown) { report.cleanupErrors.push(error instanceof Error ? error.message : 'Owned official course cleanup failed.'); }
-    }
     if (report.cases.length === 8 && report.activeRuntimeWorkers === 0 && report.errors.length === 0 && report.cleanupErrors.length === 0) passed('UX05-BC-cleanup');
     try { verify(report); report.passed = true; }
     catch (error: unknown) { report.errors.push(error instanceof Error ? error.message : 'The official coding gate failed.'); }

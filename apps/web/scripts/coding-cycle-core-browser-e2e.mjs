@@ -7,6 +7,7 @@ import { assertCoreCodingEvidence } from './coding-cycle-core-contracts.mts';
 import { resolveLearnerHostEnvironment } from './coding-learner-browser-contracts.mts';
 import { runCoreCodingProof } from './coding-learner-browser-proof.mts';
 import { verifyCodingCycleToolchain } from './coding-cycle-toolchain-support.mjs';
+import { E2E_ADMIN_TOTP_SECRET } from './sign-in-mfa-support.mjs';
 
 const environment = resolveLearnerHostEnvironment(process.env);
 const root = resolve(import.meta.dirname, '../../..');
@@ -15,6 +16,7 @@ const executor = resolve(root, 'packages/features/grading-executor-code');
 const built = spawnSync(process.execPath, ['build.mjs'], { cwd: executor, stdio: 'inherit' });
 if (built.status !== 0) throw new Error(`The official executor build failed (exit ${built.status ?? 'unknown'}).`);
 Object.assign(process.env, {
+  Seed__AdminTotpSecret: E2E_ADMIN_TOTP_SECRET,
   CodeGradingWorker__NodeExecutable: process.execPath,
   CodeGradingWorker__ScriptPath: resolve(executor, 'dist/node/worker.mjs'),
   CodeGradingWorker__RuntimeDirectory: resolve(executor, 'dist/runtime'),
