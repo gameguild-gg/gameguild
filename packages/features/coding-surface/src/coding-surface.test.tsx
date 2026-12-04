@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { StrictMode } from 'react';
 import { codingContractFixture } from '@game-guild/coding/testing';
 import { CODING_TOOLCHAIN } from '@game-guild/coding';
 import { createEmception } from '@gameguild/emception-browser';
@@ -106,6 +107,19 @@ describe('CodingSurface', () => {
     expect(screen.getByTestId('test-results-panel').textContent).toContain('not an official grade');
     fireEvent.change(screen.getByTestId('monaco-editor'), { target: { value: 'edited after run' } });
     expect(await screen.findByText(/Outdated result/)).toBeTruthy();
+  });
+
+  it('runs public tests after StrictMode replays the session lifecycle', async () => {
+    render(
+      <StrictMode>
+        <CodingSurface mode="learner" definition={executableDelivery()} />
+      </StrictMode>,
+    );
+    const command = await screen.findByRole('button', { name: 'Run public tests' });
+    await waitFor(() => expect((command as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(command);
+    expect((await screen.findByTestId('test-results-panel')).textContent).toContain('1 passed');
+    await waitFor(() => expect((command as HTMLButtonElement).disabled).toBe(false));
   });
 
   it('makes the editor and submission available without booting a runtime', async () => {

@@ -11,6 +11,7 @@ import { CODE_TOOLCHAIN_V3 } from '@game-guild/grading-executor-code/toolchain-b
 import { verifyCodingCycleToolchain } from './coding-cycle-toolchain-support.mjs';
 import { assertRenderedEditorSource } from './coding-cycle-editor-support.mjs';
 import { assertNoHorizontalOverflow, assertSharedAuthCookie, classifyAppHttpFailure } from './learning-browser-e2e-support.mjs';
+import { resolveLearnerHostMembership } from './coding-learner-browser-contracts.mts';
 import type {
   LearnerHostCaseEvidence,
   LearnerHostCaseId,
@@ -57,6 +58,7 @@ interface HostReport extends LearnerHostEvidence {
   readonly environment: LearnerHostEnvironment;
   readonly screenshots: string[];
   readonly runtimeWorkerUrls: string[];
+  readonly memberships: { userId: string; canonicalEnrollmentId: string; hostEnrollmentId: string }[];
   readonly accountLifecycle: 'sign-up-only-no-account-deletion';
   ownedFixture: { courseId: string | null; lessonIds: string[] };
   passed: boolean;
@@ -312,6 +314,7 @@ export async function runLearnerHostProof(environment: LearnerHostEnvironment, v
   const directory = await mkdtemp(resolve(base, 'host-solving-'));
   const hashes: Record<string, string> = {};
   for (const path of [
+    'apps/web/next.config.ts',
     'apps/web/scripts/coding-host-environment.mjs',
     'apps/web/scripts/coding-activity-browser-e2e.mjs',
     'apps/web/scripts/coding-authoring-browser-contracts.mts',
@@ -322,6 +325,7 @@ export async function runLearnerHostProof(environment: LearnerHostEnvironment, v
     'packages/features/coding-surface/src/workbench-session.ts',
     'packages/features/coding-surface/src/solving-layout.tsx',
     'apps/web/src/components/learning/coding-activity-client.tsx',
+    'apps/web/src/components/learning/learning-shell.tsx',
     'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.API.dll',
     'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Assessments.CodeAdapter.dll',
     'apps/web/public/emception/manifest.json',
@@ -345,6 +349,7 @@ export async function runLearnerHostProof(environment: LearnerHostEnvironment, v
     cleanupErrors: [],
     screenshots: [],
     runtimeWorkerUrls: [],
+    memberships: [],
     hashes,
     environment,
     commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(),
@@ -420,7 +425,11 @@ export async function runLearnerHostProof(environment: LearnerHostEnvironment, v
       await request(owner.api, `/v1/courses/${courseId}/users/${persona.userId}`, 'POST');
       const enrollment = record(await request(persona.api, '/api/learning/enrollments', 'POST', { courseId, userId: persona.userId, cohortId: null }));
       assert.equal(enrollment.courseId, courseId);
-      enrollments.set(persona.userId, text(enrollment.id));
+      assert.equal(enrollment.userId, persona.userId);
+      const progress = await request(persona.api, `/v1/courses/${courseId}/me/progress`);
+      const hostEnrollmentId = resolveLearnerHostMembership(progress, { courseId, userId: persona.userId });
+      report.memberships.push({ userId: persona.userId, canonicalEnrollmentId: text(enrollment.id), hostEnrollmentId });
+      enrollments.set(persona.userId, hostEnrollmentId);
     }
     browser = await chromium.launch({ headless: true, executablePath: process.env.CODING_CYCLE_CHROMIUM_EXECUTABLE });
     const teacher = await openPage(browser, environment, owner, secret, report, false, pages);
