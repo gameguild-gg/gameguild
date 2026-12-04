@@ -203,6 +203,34 @@ an empty managed-source diff against the current checkout. A backend change
 invalidates that proof and requires rebuilding the affected API before the
 real-host test. Do not hide the build result or bypass a changed backend.
 
+UX05-B/C adds a named core gate without replacing the historical isolated
+rubric cycle or A3. Contract types and the independent oracle run first:
+
+```bash
+pnpm --filter @game-guild/web exec tsc --project scripts/coding-learner-proof.tsconfig.json --noEmit --pretty false
+node --test --test-concurrency=1 apps/web/scripts/coding-cycle-core-contracts.test.mjs
+pnpm --filter @game-guild/web exec vitest run src/lib/coding-assignment src/lib/learning/grading-runtime-actions.test.ts src/lib/learning/configure-monaco-workers.test.ts src/components/learning/coding-activity-client.test.tsx src/components/learning/assessment-grading/assessment-grader.test.tsx src/components/learning/authoring/lesson-authoring-workspace.test.tsx 'src/app/[locale]/learn/courses/[slug]/activities/[activityId]/coding-activity.test.tsx' --maxWorkers=1
+E2E_RUN=1 pnpm --filter @game-guild/web run test:browser:coding-cycle:core
+pnpm grading:validation:contracts
+```
+
+The strict proof config includes the host intent's type assertions as well as
+the driver/oracle. Apply full web types and unsuppressed changed-file lint too.
+The core entry reuses existing loopback-only actual-host infrastructure and
+the lean Turbopack supervisor; it builds the owned official executor, not the
+IDE/toolchain, and process-scopes its worker paths. A borrowed API must already
+have compatible paths/assets. No auth/session-policy or dev-fast change is
+permitted to satisfy this gate.
+
+All nine named UX05-B/C IDs require four independent family/answer flows,
+two identical lost-ack/retry requests but one attempt/round per flow, frozen
+files/revision, withholding before/after review, expected automated/final/
+released scores and fresh-session feedback. Reject missing/duplicate cases,
+admin substitutes, leaks, browser errors, surviving workers and failed cleanup.
+Preserve failed candidates. This bounded automation does not pass weighted
+gradebook, live failed-runtime/access/concurrency negatives, the human course,
+canonical capability status or whole CODE-UX-05/06 by inference.
+
 If the workspace's bulk-suppression ledger obstructs a scoped audit with stale
 entries, do not add waivers or ignore unpruned status. Use the same existing
 configuration with `--suppressions-location` pointing to an explicitly empty

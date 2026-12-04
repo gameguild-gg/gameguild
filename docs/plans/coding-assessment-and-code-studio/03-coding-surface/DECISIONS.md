@@ -2433,6 +2433,35 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
 - Audit: documentation links, retained finding IDs, executable entry references
   and diff checks; no new runtime capability or canonical pass is claimed.
 
+## `CS-ADR-082`. Immutable host intent and exact acknowledgement before navigation
+
+- Date: 2026-12-04.
+- Status: implemented; bounded official core verified, full acceptance open.
+- Context: asynchronous editor capture and ambiguous transport failure cannot
+  establish whether the server committed. Even HTTP 400/422 can follow commit
+  while constructing the read view. Reusing a key with newly captured files
+  risks divergent replay; local drafts cannot override frozen server truth.
+- Decision: the host captures the existing canonical response once, freezes
+  its nested files and pins its idempotency key. A synchronous latch prevents
+  duplicate capture; all unconfirmed outcomes replay identical bytes/key.
+  Confirm only a matching attempt/revision/exact canonical response. Invalidate
+  stale actor/tenant/course callbacks and disable local persistence/restoration
+  on submitted attempts. Capture failure before dispatch may capture again.
+- Boundaries: host integration and independent test oracle only. No new wire
+  version, backend policy/schema, Emception SDK/IDE change, second local grading
+  run or special-case authentication behavior. Learner/grader reuse the existing
+  host Monaco worker bootstrap. The test renews its own real Member session
+  before phases, not after denied requests or by weakening session policy.
+- Evidence: contract/type checks precede behavioral RED; all 326 affected web
+  tests pass. `host-official-vuxUxn` passes nine cases/four correct-wrong flows,
+  including real commit/lost acknowledgement, exact retry, one attempt/round,
+  frozen review, withholding and released feedback after new login/reload.
+  Original A3 replay `host-solving-QrGu39`, required security and shared grading/
+  quiz contracts pass. Earlier failures remain in the ledger.
+- Remaining: use these fixtures/oracles in the existing shared human lab;
+  broader live technical/access/concurrency negatives, weighted gradebook,
+  visual/human and full CODE-UX-05/06/part-04 acceptance remain distinct.
+
 ## Modelo para novas decisoes
 
 ```text

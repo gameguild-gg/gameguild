@@ -5,7 +5,135 @@ Last updated: 2026-12-04.
 Only the first active continuation is current. Later continuation sections
 retain historical evidence and do not authorize restarting earlier work.
 
-## Active continuation: protected coding authoring read - 2026-12-04
+## Active continuation: official core verified; shared human lab next - 2026-12-04
+
+- Baseline: `2427b8b819`, clean worktree. Continue CORE-DELIVERY / UX05-B/C,
+  CS-REF-07/15/16; do not reopen the qualified A3 or SDK investigations.
+- Specification: one captured response/key per unconfirmed submission; synchronous
+  double events and delayed capture cannot create another request. A transport
+  failure retains the same response. A confirmed receipt must identify that
+  attempt/revision and those exact files. Actor/tenant changes invalidate pending
+  callbacks. A submitted attempt cannot restore/persist newer local drafts.
+- Allowed files: host submission contract/helper under src/lib/coding-assignment,
+  CodingActivityClient and its tests, existing surface recovery tests if needed,
+  the existing coding-cycle harness/contracts and these planning trackers.
+  No API/schema/SDK/authentication change is part of this slice.
+- Contract before behavior: compile the immutable host intent against the existing
+  CodeSubmissionEnvelope; then reproduce capture/retry/restore/actor failures in
+  focused tests. Reuse the adapter's canonical response parser/serializer.
+- Gates: affected strict types, unsuppressed changed-file lint, focused web/surface
+  tests, then existing actual-host infrastructure for submission/review/release.
+  Unit/component evidence alone cannot close CS-REF-15/16 or human acceptance.
+- Contract compilation and focused contract test pass. Initial behavioral red:
+  17 component failures / 15 passes expose the duplicate-capture, retry,
+  receipt, actor and submitted-draft boundaries (log: /tmp/coding-submit-host-red.log).
+- Auditor correction: do not infer non-commit from 400/422 alone; the API builds
+  its read view after transaction commit. Preserve the same snapshot/key on every
+  unconfirmed acknowledgement. Fresh mounting consults server truth; only a
+  capture failure before dispatch permits a new capture in this mounted intent.
+  The tighter status controls first fail (/tmp/coding-submit-status-red.log).
+  Reset mock queues between cases so a red case cannot contaminate its neighbors.
+- The prior protected-read qualification below is historical, not an active
+  blocker. The official proof's closing result is recorded after its failed
+  candidates below; neither failure is erased by that later pass.
+- Browser contract: the coding-cycle infrastructure gains a named core-host
+  test entry, reusing A3's real Member/auth/Monaco/fixture helpers and the lean
+  Turbopack supervisor. Its historical isolated rubric cycle stays separate
+  and unchanged; the core command does not invoke that production/Webpack build.
+  New named UX05-B/C cases require both addition families, correct and incorrect
+  learners, lost-ack replay after real backend commit, one attempt/round, frozen
+  review after teacher publication changes, withheld results, actual UI release
+  and a fresh learner session. No DB assertion/write or mock execution response.
+  First compile/test this independent oracle; only then add its driver.
+- Host regressions: 229 tests in 12 files pass, including the shared grading
+  transport and frozen grader consumer. Full web strict types pass. The new
+  independent browser oracle compiles; all 14 existing/new contract controls
+  pass before runtime (fixture controls added subsequently). The initial Node
+  observer import of the production TS barrel failed on extensionless imports;
+  it now compares the structured action body directly with the typed independent
+  expected envelope rather than changing production package exports/loaders.
+- First real candidate: `host-official-eDDjNx` fails before official commit.
+  Keyboard insertText adds Monaco auto-indentation; the strict outgoing-byte
+  oracle correctly refuses that difference from the fixture. Use the ordinary
+  DOM paste handler for the exact controlled source, without private editor
+  APIs, OS clipboard access or normalizing the sent bytes. Preserve this failed
+  candidate (/tmp/coding-official-core-browser.log); cleanup succeeds.
+- The API host build passes with zero warnings/errors in 7m49s. Its shared
+  compiler briefly retains about 12 GB, then naturally drops to about 3 GB.
+  A requested shutdown was denied because the server is shared; no signal was
+  sent. The OS recovered about 10 GB available before browser compilation.
+  Keep heavy work sequential; no RAM-limit or SDK change is justified here.
+- `host-official-orozFN` proves all four captures/replays and one complete
+  correct standard-I/O review/release/new-session flow, then fails. Preserve
+  browser errors: SpeedGrader does not install the existing Next Monaco worker
+  bootstrap (only authoring does), so its default blob imports a root-relative
+  editorWebWorkerMain URL. Expand the allowed host consumer scope to the grader
+  and reuse that bootstrap; no SDK/IDE or asset fallback is needed.
+- The same run's raw learner probe later returns 401. Source inspection finds
+  the default five-concurrent-session limit: fresh browser sign-ins retire the
+  harness's old API session. This is not evidence of a platform authentication
+  defect or token expiry. Renew the test's own real Member API session at phase
+  boundaries, verify actor/tenant/role again, and preserve genuine 401 failures;
+  do not increase the session cap or automatically retry failed requests.
+- Authorization 2,815, Authentication 4,763 and selected API architecture/security
+  394 tests pass with no skips, using existing builds. No backend source changed.
+- Closing official proof: `host-official-vuxUxn/report.json` passes all nine
+  named UX05-B/C cases. One real Member owner, two independent enrolled Members
+  and two exercises cover four correct/incorrect flows. Each loses its first
+  acknowledgement after actual backend commit, retries identical bytes/key,
+  and retains one attempt/round. Review uses the original revision after teacher
+  republication; local draft injection cannot replace the submitted files.
+  Scores are independently 10,000/10,000 or 0/10,000 in automated, final and
+  released read models. Actual UI release, withheld data and fresh-session/
+  reload feedback pass. Fourteen source/artifact hashes and 12 captures identify
+  this proof; no browser errors, private leaks, surviving workers or cleanup errors.
+- Production changes stay in the host: deep immutable canonical submission
+  intent, conservative acknowledgement matching, synchronous capture latch,
+  actor/context invalidation and submitted-draft isolation. Learner and grader
+  use the existing Monaco worker bootstrap; no SDK/IDE, API, permission, schema
+  or authentication code changed. Controlled fixture input uses public DOM paste.
+- Final original A3 replay `host-solving-QrGu39/report.json` passes the same
+  eight runtime cases and owner 200/learner 403 definition reads, with 24
+  captures and 20 matched hashes. Practice causes no academic/authoring writes;
+  browser errors, leaks, remaining workers and cleanup errors are zero.
+  Both owned API/web stacks stop normally; signup-only accounts remain as declared.
+- The expanded web regression passes 326 tests in 15 files. An old learner-route
+  mock first fails because it expects relative paths and an empty success
+  receipt; it now asserts the canonical absolute path and matching receipt,
+  with an explicit incomplete-receipt rejection. Released feedback also stays
+  visible in a component control when editor import fails; live failed-runtime
+  acceptance remains separate. CodeAdapter passes all 194 existing tests.
+- `pnpm grading:validation:contracts` exits 0: web 16, Node lifecycle/MFA 39,
+  generic grading 16, quiz adapter 12 and backend quiz contracts 10 pass, no skips.
+  This is adjacent-contract regression, not the full quiz browser suite or
+  canonical capability promotion. Full web strict types, isolated strict proof
+  types and scoped lint with the empty suppression map pass. Logs are
+  `/tmp/coding-submit-{web-regression-final,web-types,browser-types,lint,quiz-contracts,browser-contracts}.log`;
+  actual-host logs are `/tmp/coding-official-core-browser-qualified.log` and
+  `/tmp/coding-submit-a3-regression.log`.
+- Visual audit: released correct/incorrect feedback is readable while the editor
+  is still loading; those captures prove feedback independence, not completed
+  editor loading. Frozen reviewer code is visible. Preserve the newly observed
+  empty-delta warning mismatch and prior light-theme diagnostic contrast in the
+  single findings register; no full visual/human approval is inferred.
+- Closing adversarial audit: `/tmp/coding-submit-closing-audit.mjs` exits 0,
+  matches all 14 official and 20 A3 source/artifact hashes, resolves 100 local
+  links across eight updated plans, retains all 34 prior finding rows and
+  records four scoped additions. ADR-082 captures the immutable host boundary.
+  All 15 independent browser-oracle/fixture controls pass. Full web and isolated
+  proof typechecks, unsuppressed changed-file lint and `git diff --check` exit 0;
+  test-owned listeners on ports 3000/8080 are absent. No SDK/API/schema change,
+  source suppression, automatic canonical promotion, commit or push this turn.
+- Next existing delivery: E2E-00/01/02/05 scoped core preparation and the shared
+  web-lab adapter/lifecycle for this same two-exercise course. Define/compile its
+  selection, ownership, checkpoint and reset contracts before behavior. Reuse
+  these fixtures and oracles; do not create another human CLI or setup engine.
+  Verify the human dev-fast official-worker configuration/artifacts before
+  claiming learner-ready/review-ready. Human walkthrough, weighted gradebook,
+  live infrastructure/access/concurrency negatives and full CODE-UX-05/06,
+  EMC03 and part-04 gates remain open. No canonical capability status changed.
+
+## Historical continuation: protected coding authoring read - 2026-12-04
 
 - Prior work is committed separately: `3033d2a819` (membership observer and
   StrictMode control), `4ed6a74e53` (Turbopack worker COEP), `98eb36fc69`

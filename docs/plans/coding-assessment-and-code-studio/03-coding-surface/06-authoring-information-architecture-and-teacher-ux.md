@@ -1,12 +1,18 @@
 # Part 3.6. Coding surface refoundation
 
-Current sequence, 2026-12-03 (CS-ADR-081): resume the unchanged UX05-A3 actual
-host proof, then exact submission/review/release and the shared web lab under
+Current sequence, 2026-12-04 (CS-ADR-081): actual A3 and the bounded official
+two-family submission/review/release core pass. Continue the shared web lab under
 [CORE-DELIVERY.md](../CORE-DELIVERY.md). The qualified extraction and SDK repairs
 remain; unproved broader repairs no longer block every host/core check.
 Affected SDK/IDE regressions and all core safety gates still apply. Complete
 UX/EMC acceptance remains open. The chronology below retains historical scoped
 evidence, not a current command to restart those completed investigations.
+Current evidence: `host-solving-QrGu39` passes eight unchanged A3 cases;
+`host-official-vuxUxn` passes nine official cases with four correct/incorrect
+flows, immutable same-key retry, frozen review and actual release/new-session
+feedback. The shared ledger records exact commands and remaining negatives.
+Neither this bounded result nor the historical chronology below closes
+CODE-UX-05/06, the canonical capability matrix or human acceptance.
 Prioritize SDK improvements and necessary surgical internal repairs while
 preserving Emception architecture and working consumers. Part 05 is archived;
 it is neither a future repair queue nor a prerequisite for this work.
