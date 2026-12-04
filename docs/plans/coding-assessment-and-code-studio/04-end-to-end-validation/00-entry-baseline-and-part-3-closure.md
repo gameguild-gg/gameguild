@@ -1,7 +1,7 @@
 # 4.0. Entrada, baseline e fechamento da parte 3
 
-Status: fechamento integral depende de `CODE-UX-06` na parte 3.6. Preparacao
-e prova dirigida do core autorizadas por CS-ADR-081, sem promover gates pendentes.
+Status: fechamento depende de `CODE-UX-06` no corte funcional CS-ADR-084.
+Provas locais do core/laboratorio ja existem; falta consolidar o aceite/CI.
 
 IDs: `CODE-E2E-00`, `CODE-UI-07`.
 
@@ -14,13 +14,14 @@ programa de validacao.
 
 Pre-requisito adicional: concluir
 [`3.6`](../03-coding-surface/06-authoring-information-architecture-and-teacher-ux.md)
-com autoria, resolucao e recursos de execucao aceitos. Nao congelar o E2E sobre
+com autoria, resolucao e recursos C++/WASI do core aceitos. Canvas/ambientes
+ampliados e refinamento de UX passam a 05/06. Nao congelar o E2E sobre
 a composicao antiga que injeta formularios no output do workbench.
 
-CS-ADR-081 permits [basic-core delivery](../CORE-DELIVERY.md) before full UX06
-and EMC03 closure. Revalidate actual available contracts, executor paths,
-frozen artifacts, consumer migration and affected SDK compatibility. Keep the
-full-entry prerequisites above pending until proved; do not reintroduce the
+CS-ADR-084 scopes [basic-core delivery](../CORE-DELIVERY.md) and the retained
+UX06/part-04 acceptance. Revalidate contracts, executor paths, frozen artifacts,
+consumer migration and affected SDK compatibility. Keep these prerequisites
+pending until proved; do not reintroduce the
 old product worker or certify the old UI to bypass unfinished current flows.
 
 Inspect branch/develop differences early, but do not make an unrelated merge

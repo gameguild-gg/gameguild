@@ -1,7 +1,29 @@
 # Emception findings register
 
 Updated: 2026-12-04. CS-ADR-062 removes the scheduled part-05 polishing dependency;
-CS-ADR-081 prioritizes the basic official flow by demonstrated impact.
+CS-ADR-084 now scopes 03/04 to the functional official core and assigns later
+capabilities, UI/UX and languages to 05/06/07. The old polishing proposal stays
+archived; no finding ID or technical result changes through this assignment.
+
+## Current phase ownership
+
+Follow [CORE-DELIVERY.md](../CORE-DELIVERY.md). The older checkpoint mappings
+below preserve technical obligations; the current delivery owner is:
+
+| Findings / requirement | Phase owner and retained condition |
+| --- | --- |
+| Core execution/input, exact submissions, protected reads, official errors/grades/release, lab ownership/recovery and gradebook | 03/04; missing required behavior blocks current acceptance |
+| `CS-REVIEW-EMPTY-DELTA-WARNING`, `CS-SURFACE-LIGHT-DIAGNOSTIC-CONTRAST` | 03/04 truthful/readable core feedback; broad interface redesign remains 06 |
+| `EMC-GAP-003`, `CS-RUNTIME-GRAPHICS`, expanded `CS-RUNTIME-CAPABILITY-MATRIX`, CS-REF-10 | 05 environment/graphics integration; affected existing SDK/IDE regressions still block any change that causes them |
+| `CS-EMCEPTION-ARCHIVE-CATALOG`, `CS-RUNTIME-WASI-FILES`, unfinished directory-removal/ABI work | required owner in 03/04 if a core dependency is demonstrated, otherwise 05's relevant capability slice; unsupported operations stay explicit |
+| `EMC-GAP-001`, `EMC-GAP-002`, `CS-INSTRUCTOR-OPTIONAL-CONTROLS` | 05 contract/feasibility inventory; existing accepted limitations remain until replacement is proved |
+| Expanded layout/panel/navigation work under CS-REF-17 | 06; usable controls, keyboard access and no data loss/blocking overflow remain mandatory in core |
+| New language runtimes | 07 individual subplans; no automatic support inferred from a preset or SDK permission |
+
+Preserve each independent oracle and failed report. User confirmation of code
+execution in both accounts is not full human grading/UX acceptance. Do not
+repeat qualified SDK investigations or call a transfer a fix. CS-ADR-050's
+external/global preference exception remains explicitly with its owner.
 
 This is the single authoritative mutable register for Emception and integration
 findings, independent of any future polishing proposal. The
@@ -18,12 +40,13 @@ CS-ADR-062 prioritizes the SDK and permits surgical internal repairs. CS-ADR-081
 supersedes the blanket pause before A3: [CORE-DELIVERY.md](../CORE-DELIVERY.md)
 governs scheduling. This table retains each repair/evidence obligation, not a
 requirement to finish every row before any core proof. No finding becomes fixed
-through rescheduling, and no automatic part-05 assignment returns.
+through rescheduling. CS-ADR-084 assigns new phase owners explicitly above,
+without reactivating the archived polishing gates.
 
 | Existing or new ID | Checkpoint obligation | Consumer acceptance or separate disposition |
 | --- | --- | --- |
 | `CS-EMCEPTION-PRODUCT-COUPLING` | EMC00/01: retain qualified extraction and consumer migration | EMC03: independent SDK, IDE and package boundaries on the reconciled branch |
-| `CS-HOST-AUTHORING-STDIN-COI`, `CS-RUNTIME-STDIN-TRANSPORT` | EMC02-A: retain exact batch/interactive input and unavailable-transport controls | original UX05-A3 now, affected regressions and whole EMC03 separately |
+| `CS-HOST-AUTHORING-STDIN-COI`, `CS-RUNTIME-STDIN-TRANSPORT` | EMC02-A: retain exact batch/interactive input and unavailable-transport controls | retain qualified UX05-A3, affected regressions and whole EMC03 separately |
 | `CS-RUNTIME-PROGRAM-START-BUDGET`, `CS-RUNTIME-UNRESOLVED-IMPORT` | EMC02-B: retain qualified local/official timing and error behavior | EMC03 and part-04 negative/parity controls |
 | `EMC-GAP-003`, `CS-RUNTIME-REPEATED-EXECUTION`, `CS-RUNTIME-WORKBENCH-OWNERSHIP` | EMC02-C: complete C1 graphical cleanup; retain qualified C2 input and C3 bounded native proofs | EMC03 and affected UX/part-04 lifecycle controls; no blanket future regression batch |
 | `CS-EMCEPTION-STRICT-LINT`, `CS-EMCEPTION-DYNAMIC-IMPORT`, `CS-SURFACE-PUBLIC-IDE-BARREL` | EMC02-D: reproduce impact, finish touched-file lint and necessary public export/bundler repairs | EMC03 and actual host compatibility; broader performance claims need measured evidence |
@@ -32,9 +55,9 @@ through rescheduling, and no automatic part-05 assignment returns.
 | `CS-RUNTIME-WASI-FILES`, `CS-RUNTIME-FUNCTION-ABI`, `CS-EMCEPTION-DUPLICATION-REVIEW` | EMC02-D: review filesystem/framing/native support; fix proven limitations affecting retained requirements in the SDK/internal owner when appropriate | EMC03 parity; explicitly optional extensions remain unavailable pending their own specification |
 | `CS-EMCEPTION-VFS-DIRECTORY-REMOVAL` | EMC02-D filesystem reconciliation after D3, before EMC03: specify directory removal and its persistent/volatile/readonly safety in the generic owner | independent `EMC-FS-RMDIR` must pass; preserving cached-child removal alone does not qualify backend removal; no polishing deferral |
 | `CS-RUNTIME-COMPILE-FAILURE`, `CS-RUNTIME-NATIVE-ENTRY`, `CS-RUNTIME-FUNCTION-PREPARATION-BUDGET`, `CS-RUNTIME-OUTPUT-CHANNELS` | EMC01/02/03: preserve independent negative controls across repairs | part-04 official core; original outcomes retained |
-| `CS-RUNTIME-GRAPHICS`, `CS-RUNTIME-CAPABILITY-MATRIX` | EMC02/03: prove each retained/offered combination and correct its defects | affected part-03/04 controls; unsupported official graphics remains unavailable |
+| `CS-RUNTIME-GRAPHICS`, `CS-RUNTIME-CAPABILITY-MATRIX` | EMC02/03: prove each retained/offered combination and correct its defects | new part 05 capability proof; affected core/IDE regressions remain mandatory now; unsupported official graphics remains unavailable |
 | `CS-HOST-FAST-REFRESH-SUSPENSE`, `CS-HOST-PROTECTED-CODING-READ` | independent host diagnosis; protected-read repair now qualified in its bounded scope | retain current A3/access regressions and historical HMR failures; a recurrence blocks the affected flow, not a speculative SDK redesign |
-| `EMC-GAP-001`, `EMC-GAP-002`, `CS-INSTRUCTOR-OPTIONAL-CONTROLS` | preserve accepted product limitations/proposals; SDK permission alone does not activate them | separate product specification/decision, not scheduled into a polishing phase |
+| `EMC-GAP-001`, `EMC-GAP-002`, `CS-INSTRUCTOR-OPTIONAL-CONTROLS` | preserve accepted product limitations/proposals; SDK permission alone does not activate them | new part 05 contract/feasibility inventory and explicit decisions, not automatic implementation or reactivated polishing |
 | `CS-HOST-OFFLINE-PREFERENCES` | preserve CS-ADR-050's explicit unrelated-global deferral and nonpassing authoring C3 evidence | owner-scoped follow-up with no assigned phase; unchanged full C3 remains the closure oracle |
 
 The shell-to-program input residue recorded in the phase-extension rationale
@@ -49,7 +72,7 @@ without deleting cases or relabeling unresolved requirements optional:
 
 | Work / IDs | Basic-delivery disposition and next observable trigger |
 | --- | --- |
-| `CS-HOST-AUTHORING-STDIN-COI`, `CS-HOST-FAST-REFRESH-SUSPENSE`, `CS-HOST-PROTECTED-CODING-READ` | Closing `host-solving-QrGu39` passes the original eight runtime cases plus both families' owner 200/learner 403 protected reads. Separate `host-official-vuxUxn` qualifies the bounded official core. Continue shared human-lab preparation; preserve historical failures and broader gates, not a general HMR correction or completed human milestone |
+| `CS-HOST-AUTHORING-STDIN-COI`, `CS-HOST-FAST-REFRESH-SUSPENSE`, `CS-HOST-PROTECTED-CODING-READ` | Closing `host-solving-QrGu39` passes the original eight runtime cases plus both families' owner 200/learner 403 protected reads. Separate `host-official-vuxUxn` qualifies the bounded official core; `host-official-7Dnuif` qualifies the shared lab path. Complete remaining core negatives/gradebook and the human academic walkthrough; preserve historical failures and broader gates, not a general HMR correction or completed human milestone |
 | `CS-HOST-SUBMISSION-INTENT`, `CS-HOST-MONACO-WORKER-BOOTSTRAP`, `CS-HARNESS-MEMBER-SESSION-LIFETIME` | bounded host/harness corrections qualified by four real official flows; preserve the original failed candidates and affected regressions. No Emception or authentication policy change; full technical/access/concurrency negatives remain open |
 | `CS-REVIEW-EMPTY-DELTA-WARNING` | confirmed reviewer copy defect: empty editable delta is a valid submission of the starter, not proof that no program was submitted. Correct its wording in the existing UX05/06 review/feedback work; do not invent files or alter the official response/score |
 | `CS-EMCEPTION-VFS-DIRECTORY-REMOVAL` | B2-B/B3 stay unfinished and mixed-layer removal unsupported; broader storage work is not the next action unless a required flow demonstrates the dependency; unsafe deletion is never a workaround |
@@ -148,8 +171,9 @@ lint has zero errors/warnings across the same 105 files, without weaker general
 rules. Native/compiler artifacts remain unchanged. The initial and C1/C2
 lint reports remain evidence, not overwritten by the new passing report.
 
-Actual A3/protected reads and the bounded official core pass under CS-ADR-081;
-next deliver the shared human course/lifecycle. Full host/official qualification,
+Actual A3/protected reads, the bounded official core and shared human
+course/lifecycle pass in scope; next close the named core acceptance gaps.
+Full host/official qualification,
 broader negatives and the findings above remain open. Do not restart the
 qualified protected-read repair or a speculative storage migration.
 D4-B2-B's [coordination diagnosis](./DIRECTORY-COORDINATION-INVESTIGATION.md)
@@ -507,7 +531,7 @@ remain in the source ledger; this document does not rerun or promote them.
 These entries are tracked here, not automatically included as implementation.
 An explicit implement/defer/reject decision must name owner, user-visible scope
 and acceptance/follow-up. A confirmed safety/correctness defect cannot be moved
-into this table merely to release the phase. Additive languages remain part 06.
+into this table merely to release the phase. Additive languages are now part 07.
 
 ## Scoped corrections retained as regression obligations
 

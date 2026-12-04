@@ -1,8 +1,8 @@
-# Subplano 6.1. Suporte a JavaScript no Emception
+# Subplano 7.1. Suporte a JavaScript no Emception
 
 Status: planejado.
 
-Orquestrador: [`Parte 6`](../06-emception-capability-and-language-review.md).
+Orquestrador: [`Parte 7`](../07-emception-capability-and-language-review.md).
 
 Pre-requisito: [`6.0`](./00-shared-capability-baseline.md) concluido.
 
@@ -74,7 +74,7 @@ Gate:
 
 Implementacao:
 
-- adicionar package/runtime, descriptor ou built-in conforme o subplano 6.0;
+- adicionar package/runtime, descriptor ou built-in conforme o subplano 7.0;
 - adicionar preset JavaScript sem alterar o preset default;
 - expor workspace, run e diagnostics por entrypoints publicos;
 - manter runtime browser em boundary browser-only;

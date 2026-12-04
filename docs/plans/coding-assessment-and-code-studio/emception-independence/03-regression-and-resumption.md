@@ -36,8 +36,9 @@ each repair; they are not postponed until the entire checkpoint closes.
 ## Resume record
 
 Record qualified slices, remaining failures and source/artifact identities in
-the single part-03 ledger. Resume **UX05-A3** now under CS-ADR-081, running its
-unchanged eight required real-host cases before advancing to UX05-B/C. Reuse a checkpoint run as
+the single part-03 ledger. CS-ADR-084 retains the qualified A3/core/lab evidence;
+next complete its named negatives, gradebook, human and final CI acceptance.
+Reuse a checkpoint run as
 A3 evidence only if it executed that exact full harness on the final source;
 an isolated native parity proof is not a substitute. No API/DB reset or persona
 replacement with SystemAdmin is allowed.
@@ -49,9 +50,10 @@ follow-up; CS-ADR-062 removes its former part-05 assignment. Neither becomes
 fixed because the executor moved or stdin was corrected.
 
 Part 04 keeps the full official submission/review/release/learner-result proof.
-Part 05 is archived, with no execution or extra acceptance dependency. Required
-repair regressions close here and in the affected part-03/04 consumer gates;
-parts 06/07 remain language expansion and Code Studio discovery. Update future
+The former polishing proposal is archived. New part 05 integrates existing
+environments/capabilities, 06 improves UI/UX, 07 expands languages and 08 owns
+Code Studio discovery. Required repair regressions still close in the affected
+consumer phase; transferring scope never excuses a caused regression. Update future
 command paths and ownership references so a later session cannot return to the
 retired executor or old blanket read-only policy.
 

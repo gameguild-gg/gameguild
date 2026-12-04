@@ -53,7 +53,7 @@ User clarification in CS-ADR-041: part 04 must prove simple scalar-function
 and standard-I/O exercises through official grading and released learner
 results, with independent correct/wrong/error and access controls. Core
 failures admit no blocker waiver. Then complete the
-[part 05 stabilization](../05-emception-stabilization-and-polish.md)
+[part 05 stabilization (archived)](../archive/emception-stabilization-and-polish/README.md)
 with the responsible owners before part 06. This does not claim new runtime/
 E2E success or discard existing required UX work.
 

@@ -1,9 +1,10 @@
 # 3.6.3. Workbench, runtime and capabilities
 
-Current scheduling (CS-ADR-081): [basic delivery](../../CORE-DELIVERY.md)
-resumes actual UX05-A3 after qualified SDK repairs, fixing demonstrated blockers
-and retaining affected independent-consumer regressions. Residual SDL and full
-checkpoint gates remain open, not blanket prerequisites for textual core proof.
+Current scheduling (CS-ADR-084): [basic delivery](../../CORE-DELIVERY.md)
+retains the qualified A3/core proofs and finishes their acceptance. CS-REF-10
+and broader environment integrations move to part 05; core runtime ownership,
+input, diagnostics and affected independent-consumer regressions stay here.
+The graphical case remains open under its new owner, not reported as passed.
 The dated decisions below retain their original evidence; they
 do not reimpose the superseded upstream edit veto or post-04 repair schedule.
 
@@ -53,9 +54,10 @@ does not close UX04 teacher task views, official persona E2E or CODE-UX-03.
 
 Apply [GOVERNANCE.md](./GOVERNANCE.md). Allowed changes are the owned surface,
 its public-runtime integration, tests and necessary host composition. Emception
-source/UI remain preserved except the narrow public phase extensions authorized
-in CS-ADR-034/037 and canvas channel/native-cleanup correction in CS-ADR-038;
-only declared editor/terminal libraries and public
+source/UI retain architecture and valid behavior. CS-ADR-054/062 permit generic
+SDK-first repairs and surgical internal corrections with compatibility tests;
+earlier per-file authorizations are historical, not a current whitelist.
+Only declared editor/terminal libraries and public
 runtime APIs are available. The product-specific grading wrapper additionally
 consumes the exact shared pure function composer under CS-ADR-036, not the
 surface or a feature barrel. No local diagnostic becomes an official grade.

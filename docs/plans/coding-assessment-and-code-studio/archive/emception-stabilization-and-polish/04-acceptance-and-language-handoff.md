@@ -2,11 +2,11 @@
 
 Archived by CS-ADR-062 on 2026-12-01; not an active execution plan or prerequisite.
 The rows and commands below retain the former proposal only. Use the current
-[SDK-first checkpoint](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md) and
-[findings register](../emception-independence/FINDINGS.md) for actual work.
+[SDK-first checkpoint](../../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md) and
+[findings register](../../emception-independence/FINDINGS.md) for actual work.
 
 Historical status: planned. Gate: `CODE-POL-04`. Depends on `CODE-POL-03`.
-Inherit the [coordinator](../05-emception-stabilization-and-polish.md).
+Inherit the [coordinator](./README.md).
 
 ## Atomic execution
 
@@ -41,7 +41,7 @@ Inherit the [coordinator](../05-emception-stabilization-and-polish.md).
 ## Handoff
 
 Only after `CODE-POL-04` acceptance may
-[part 06 language expansion](../06-emception-capability-and-language-review.md)
+[language expansion, now part 07](../../07-emception-capability-and-language-review.md)
 start its common baseline. That baseline rechecks the corrected current Emception,
 not a pre-repair checkout. Each language still needs its independent decision,
 implementation, tests and PR. Code Studio remains part 07 and conditional.

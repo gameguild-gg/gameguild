@@ -32,7 +32,7 @@ time do Emception. Este documento nao e uma lista automatica de refactors. Ele
 fornece evidencia para a revisao de contratos e dependencias no checkpoint de
 independencia, com regressao dos consumidores preservados. CS-ADR-062 retira
 a fase de polimento da sequencia: EMC02-D revisa as acomodacoes atuais e cada
-fase consumidora registra novas divergencias, inclusive o subplano 6.0.
+fase consumidora registra novas divergencias, inclusive o subplano 7.0.
 Duplicacao nao deve substituir uma correcao generica necessaria do SDK.
 Convergencias
 que mudem APIs ou produtos exigem decisao registrada com o responsavel.

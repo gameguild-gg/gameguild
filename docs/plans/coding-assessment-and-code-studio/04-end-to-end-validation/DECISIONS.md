@@ -1,8 +1,22 @@
 # Decisoes da parte 4
 
-Atualizado: 2026-11-20.
+Atualizado: 2026-12-04.
 
 ## Decisoes vigentes
+
+### `D-04-11`. Aceite do core antes da expansao de capacidades e UX
+
+CS-ADR-084 delimita o aceite das partes 03/04: dois tipos em C++/WASI,
+autoria, execucao, submissao, review, release e resultado/gradebook, com
+negativos tecnicos/de acesso, privacidade, CI e aceite humano. Canvas e demais
+ambientes/capacidades passam a parte 05; expansao de UX a 06; linguagens a 07;
+Code Studio a 08. Os IDs e resultados anteriores sao preservados.
+
+O usuario confirmou execucao nas contas de instrutor e aluno, nao o walkthrough
+academico completo. O laboratorio compartilhado ja existe; nao reiniciar sua
+implementacao. Correcoes de SDK necessarias ao core seguem autorizadas, com
+independencia/regressoes; nenhuma falha de nota, acesso, dados ou release pode
+ser adiada como polimento. A antiga proposta CODE-POL continua arquivada.
 
 ### `D-04-01`. A parte 4 aceita o cutover, nao o repete
 

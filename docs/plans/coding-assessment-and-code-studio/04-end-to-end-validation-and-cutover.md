@@ -1,13 +1,15 @@
 # Parte 4. Validacao end-to-end e aceite do coding grading
 
-Status: fechamento integral depende da refundacao `CODE-UX-01` a `CODE-UX-06`.
-CS-ADR-081 permite a prova dirigida do core e preparacao do laboratorio nos
-subplanos existentes, com pendencias e pre-requisitos efetivos explicitos.
+Status: core oficial e laboratorio compartilhado possuem evidencia local;
+negativos/gradebook, aceite humano e gates finais/CI permanecem abertos.
+CS-ADR-084 delimita os gates `CODE-UX-01` a `CODE-UX-06` e esta fase ao core
+funcional; ambientes/capacidades ampliados seguem na 05, UI/UX na 06.
 
-Current sequence (CS-ADR-081): follow [CORE-DELIVERY.md](./CORE-DELIVERY.md),
-resuming actual UX05-A3 before expanding speculative SDK prerequisites. This
-phase validates the extracted executor and affected independent consumers;
-full EMC02/03 remains open, not a blanket prerequisite for each core check.
+Current sequence: follow [CORE-DELIVERY.md](./CORE-DELIVERY.md), reusing the
+qualified A3/core/lab proofs. Finish the named technical/access/gradebook cases,
+human grading walkthrough, catalog/commands and final entry/CI acceptance.
+This phase validates the extracted executor and affected independent consumers;
+broader EMC02/03 capability work remains open under its assigned scope.
 Do not repeat the extraction or restore `tools/emception/grading`.
 
 ## Objetivo
@@ -44,11 +46,14 @@ results and worker ownership remain required. Preserve other accepted UX
 requirements; this baseline is not permission to delete them from the catalog.
 The local runtime proofs and preserved IDE do not close this acceptance.
 CS-ADR-081 makes this the immediate delivery milestone, with the web lab for
-human inspection alongside automation. It does not declare the full matrix or
-parts 03/04 finished when only these two exercises pass. Open broader gates and
-finding states remain visible in the same reports and ledger.
+human inspection alongside automation. Successful execution alone does not
+close parts 03/04. CS-ADR-084 retains the academic, negative, build/CI and human
+core gates; transferred capability/UX requirements remain visible with their
+new owner rather than blocking this delivery implicitly.
 
-CS-ADR-062 withdraws part 05 from the active sequence. The
+CS-ADR-062 withdraws the former part-05 polishing proposal. The new part 05
+introduced by CS-ADR-084 covers environments/capabilities, not deferred core
+correctness. The
 [acceptance handoff](./04-end-to-end-validation/06-acceptance-and-develop-integration.md#findings-and-next-work)
 requires every Emception-related finding to retain its owner, evidence and
 affected gate in the single register. Fix confirmed in-scope defects with the
@@ -61,11 +66,11 @@ and its compatibility gates. No test may be relaxed to conceal a failure.
 
 - partes [`01`](./01-domain-contracts-and-typescript-adapter.md) e
   [`02`](./02-backend-code-adapter-boundary.md) concluidas;
-- a fundacao funcional e a consolidacao canonica da
-  [`parte 03`](./03-coding-surface-and-web-integration.md) possuem evidencias
-  locais; isso nao significa que a refundacao 3.6 esteja implementada;
-- a parte 3.6 refunda autoria, resolucao e execucao em seis etapas e precisa de
-  aceite antes do programa abrangente desta parte;
+- a [`parte 03`](./03-coding-surface-and-web-integration.md) e o laboratorio
+  ja possuem provas locais de autoria/resolucao e core oficial; falta fechar
+  o aceite dos requisitos funcionais retidos pelo CS-ADR-084;
+- os requisitos de canvas/ambientes transferidos para 05 e de UX ampliada
+  para 06 nao sao pre-requisitos ocultos deste aceite;
 - `CODE-UI-07` ainda depende do lane `coding` com o artifact Emception schema
   2 exato;
 - `CODE-UX-01` prepares the fixture/frozen-binding contract; `CODE-UX-03`
@@ -176,7 +181,8 @@ tipo nao pode servir como proxy para o outro.
 | congelamento | mesma revisao, handler, payload e submission no regrade |
 
 A matriz inicial usa somente toolchains ja suportadas e estaveis. Expansoes de
-linguagem da parte 6 nao bloqueiam este gate.
+linguagem da parte 7 nao bloqueiam este gate. A oferta inicial aceita e
+C++/WASI; nao declarar todas as linguagens/ambientes do Emception homologados.
 
 ## Sequencia obrigatoria
 
@@ -269,9 +275,11 @@ No minimo, o full deve cobrir:
 
 O programa de validacao pode corrigir harness, fixtures, catalogo e
 instrumentacao. Um achado que exija mudar regra de produto, schema, migration,
-autorizacao de plataforma, Emception ou escopo de linguagem deve ser registrado
-com owner e reproducer, e tratado em trabalho separado. Nao remodelar o produto
-silenciosamente para fazer o teste passar.
+autorizacao de plataforma ou escopo de linguagem precisa de decisao propria.
+Defeitos genericos do Emception necessarios ao core ja podem ser corrigidos
+SDK-first em um slice proprio com owner, contrato, reproducer e regressoes;
+o path upstream nao exige nova autorizacao. Nao remodelar o produto nem
+enfraquecer o oracle para fazer o teste passar.
 
 ## Criterios de conclusao
 
@@ -290,7 +298,7 @@ silenciosamente para fazer o teste passar.
   grading permanecem preservados;
 - nenhum schema, migration ou modulo de plataforma e alterado pelo harness;
 - validacao humana e automatica exercitam o mesmo lifecycle;
-- o diff final nao inclui expansao de linguagem nem refundacao do Code Studio;
+- o diff final nao inclui a expansao 05/06, novas linguagens ou Code Studio;
 - a branch final reconciliada com `develop` passa pelos gates aplicaveis antes
   do PR integrado das partes 01 a 04.
 - mandatory basic-core cases have actual official score/release/learner

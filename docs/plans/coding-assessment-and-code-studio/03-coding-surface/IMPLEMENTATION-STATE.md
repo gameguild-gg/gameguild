@@ -4080,7 +4080,7 @@ their Emception debt remains linked to the formal part 05 register.
   repeated-execution plateau and full graphics acceptance. The isolated proof
   uses installed local Monaco assets; it does not certify a host's loader or
   private preview/official workflow. Recorded debt remains assigned to the
-  formal [part 05](../05-emception-stabilization-and-polish.md); its
+  formal [part 05 (archived)](../archive/emception-stabilization-and-polish/README.md); its
   [finding register](../emception-independence/FINDINGS.md) owns dispositions.
 - Final G-DOC: 49 documents, 197 local links, seven atomic tables/25 complete
   rows, zero failures; whitespace audit passes. Every task-required command
@@ -4093,7 +4093,7 @@ handoff. This does not complete part 03/04 or waive their runtime/official gates
 ## Current priority and post-plan findings - 2026-11-23
 
 Current scheduling clarification (CS-ADR-043): the previously unnumbered
-post-04 repair checkpoint is now [part 05](../05-emception-stabilization-and-polish.md).
+post-04 repair checkpoint is now [part 05 (archived)](../archive/emception-stabilization-and-polish/README.md).
 Language expansion is part 06 and Code Studio is part 07. All Emception-related
 findings, including later discoveries, link to the single
 [post-04 register](../emception-independence/FINDINGS.md). That register

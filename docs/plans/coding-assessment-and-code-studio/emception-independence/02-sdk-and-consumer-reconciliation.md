@@ -1,7 +1,11 @@
 # SDK and consumer reconciliation
 
-Active scheduling, 2026-12-03 (CS-ADR-081): resume actual UX05-A3 and the
-[basic official flow](../CORE-DELIVERY.md). The chronology and full EMC02
+Active scheduling, 2026-12-04 (CS-ADR-084): retain the qualified actual-host,
+official core and shared-lab proofs. Complete the remaining core negatives,
+gradebook and human acceptance in [CORE-DELIVERY.md](../CORE-DELIVERY.md).
+Additional environments/capabilities belong to new part 05, broader UI/UX to
+06, new languages to 07 and conditional Code Studio discovery to 08.
+The chronology and full EMC02
 requirements below stay intact. Broader work is not a blanket prerequisite;
 required-flow dependencies and affected independent-tool regressions still block
 their acceptance. CODE-EMC-02/03 are not being declared complete.
@@ -175,7 +179,7 @@ equivalent negative/parity tests protect actual submissions and private data.
 
 Compound-value support and enforceable RAM caps require their product/runtime
 specification before activation; prior explicit scope decisions remain visible.
-New languages belong to part 06. No array-as-string workaround, invented memory
+New languages belong to part 07. No array-as-string workaround, invented memory
 enforcement or UI checkbox without runtime support is allowed.
 
 Generic bug repairs are authorized by CS-ADR-054; they do not require another

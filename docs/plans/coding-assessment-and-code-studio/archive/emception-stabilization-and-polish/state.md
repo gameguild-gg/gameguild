@@ -7,12 +7,12 @@ Updated: 2026-12-01. Decision: CS-ADR-062.
 - Withdrawn from the active sequence, not started or completed.
 - No `CODE-POL-00` through `CODE-POL-04` gate is an active prerequisite.
 - Current SDK/internal repairs and their regressions belong to the
-  [independence checkpoint](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
+  [independence checkpoint](../../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md)
   and the affected consumer phase, under the SDK-first architecture policy.
-- The [part-03 ledger](../03-coding-surface/IMPLEMENTATION-STATE.md) remains the
+- The [part-03 ledger](../../03-coding-surface/IMPLEMENTATION-STATE.md) remains the
   only active checkpoint. Next: EMC02-C1, EMC02-D, CODE-EMC-03, then UX05-A3.
 - All finding IDs, states, failures and oracles are retained in
-  [emception-independence/FINDINGS.md](../emception-independence/FINDINGS.md).
+  [emception-independence/FINDINGS.md](../../emception-independence/FINDINGS.md).
   The old FINDINGS path is only a documentation redirect.
 - CS-ADR-050's global-preference investigation keeps its external owner and
   explicit deferral, without a phase assignment. Authoring C3 remains nonpassing.
