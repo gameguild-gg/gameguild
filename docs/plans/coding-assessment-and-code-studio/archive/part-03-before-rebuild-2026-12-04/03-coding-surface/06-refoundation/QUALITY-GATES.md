@@ -1,14 +1,14 @@
 # Refoundation terminal quality gates
 
 Status: command contract for part 3.6; not executed results.
-All gates inherit [GOVERNANCE.md](./GOVERNANCE.md). Commands run from the
+All gates inherit [GOVERNANCE.md](../../../../03-coding-surface/GOVERNANCE.md). Commands run from the
 repository root unless a `--dir`/`--filter` supplies the working directory.
 Use the installed Node/pnpm versions; do not replace tools or install a library
 to bypass a failure. Run heavy groups sequentially under the recorded budget.
 
 Current scope (CS-ADR-084): evaluate required parts 03/04 gates against the
-accepted core in [CORE-DELIVERY.md](../../CORE-DELIVERY.md) and the explicit
-owners in [ACCEPTANCE-MATRIX.md](./ACCEPTANCE-MATRIX.md). CS-REF-10 transfers to
+accepted core in [CORE-DELIVERY.md](../../../../CORE-DELIVERY.md) and the explicit
+owners in [ACCEPTANCE-MATRIX.md](../../../../03-coding-surface/reference/ACCEPTANCE-MATRIX.md). CS-REF-10 transfers to
 new part 05; broader CS-REF-17 ergonomics transfer to roadmap part 06. Keep
 their original tests, assertions and evidence. Basic usability, truthful
 feedback and affected runtime/IDE regressions still block the current change.
@@ -99,7 +99,7 @@ Sandbox bootstrap/subprocess failures are not behavioral red or passing evidence
 Default selection runs all seven slices: 16 required browser oracles, plus the
 separate Node contract suite. For an intermediate slice use
 `CODING_PROTOTYPE_SLICES=UXP-01,UXP-02` on the workflow command. The selector
-enforces every required ID in [the checklist](./prototype/REVIEW-CHECKLIST.md),
+enforces every required ID in [the checklist](../../../../03-coding-surface/reference/prototype/REVIEW-CHECKLIST.md),
 not merely one surviving case per slice. Never use intermediate selection to
 claim the final gate passed. The bounded local final run uses CPU affinity
 `0-9` on the observed 12-core machine, reserving two cores.

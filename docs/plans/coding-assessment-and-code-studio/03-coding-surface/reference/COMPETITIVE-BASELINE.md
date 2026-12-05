@@ -68,7 +68,7 @@ in grading even where a competitor puts them in its exercise editor.
 
 The initial layout specimen adopted task tabs and separate Run/Submit controls,
 but did not yet demonstrate the defining workflows behind those references.
-The 2026-11-19 review requires [01a](./01a-prototype-workflows-and-critical-review.md):
+The 2026-11-19 review requires [01a](../../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/06-refoundation/01a-prototype-workflows-and-critical-review.md):
 typed signature/cases, actionable diagnostics, reference preparation/results,
 faithful preview, host-constrained layouts and recovery states. Its UXP slices
 map to existing CS-REF IDs; visual resemblance or 69 layout assertions do not

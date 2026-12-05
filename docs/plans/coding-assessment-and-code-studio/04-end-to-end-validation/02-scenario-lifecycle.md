@@ -1,7 +1,10 @@
 # 4.2. Lifecycle de cenarios
 
-Status: bounded basic-core lifecycle implemented; full catalog, recovery and
-later checkpoints pending. Full closure depends on `CODE-E2E-01`.
+Status: bounded basic-core lifecycle implemented; remaining scenario coverage,
+recovery and later checkpoints pending. Full closure depends on `CODE-E2E-01`.
+
+Paired work: supply E2E-03/04 and 03-B/C with the existing shared fixtures;
+E2E-05 presents this lifecycle. D-04-14 does not restart scenario implementation.
 
 ID: `CODE-E2E-02`.
 
@@ -15,12 +18,12 @@ of interrupted locks or a recreated local environment needs its own proof.
 
 ## Objetivo
 
-Criar um lifecycle reutilizavel por Playwright e pelo laboratorio web para
-preparar, verificar, retomar e limpar cenarios oficiais de coding grading.
+Complete and qualify the existing lifecycle shared by Playwright and the web
+lab for preparing, verifying, resuming and cleaning owned coding scenarios.
 
-## Implementacao
+## Existing behavior to preserve and extend
 
-- implementar um `GradingScenarioAdapter` de code em
+- reuse the implemented `GradingScenarioAdapter` of code in
   `apps/web/src/lib/grading-scenarios/adapters/code/`;
 - preparar instructor, learner, reviewer autorizado e outsider com sessoes
   independentes;
@@ -37,15 +40,38 @@ preparar, verificar, retomar e limpar cenarios oficiais de coding grading.
   e worker;
 - compartilhar o mesmo lifecycle entre automacao e uso humano.
 
+`authoring-ready` and `learner-ready` are implemented. `review-ready` and
+`released` preparation remain unqualified obligations, not prerequisites for
+manually answering/reviewing/releasing the existing learner-ready course.
+Only an explicitly selected later checkpoint may submit declared fixture answers;
+preparing learner-ready must leave learner work unanswered.
+
 O adapter deve usar os contratos de autenticacao e MFA vigentes depois da
 reconciliacao com `develop`. Nao alterar auth para facilitar os cenarios e nao
 usar SystemAdmin como substituto das personas sob teste.
 
 ## Dados minimos
 
-Cada run deve incluir pelo menos um exercicio `function` e um `standard-io`,
-ambos com public tests e private tests distintos. Credenciais locais podem ser
-curtas, mas nao entram no repositorio nem em artifacts de CI.
+An individual run contains its explicitly selected family; the combined run
+contains both `function` and `standard-io`, each with distinct public/private
+cases. Full acceptance covers both individually and together. Local credentials
+may be short, but never enter source control or CI artifacts.
+
+## Remaining atomic work
+
+Each row follows Specification -> Contract/schema -> Test -> Minimal
+implementation -> Quality gate, using the [shared commands](../03-coding-surface/QUALITY-GATES.md).
+
+| Row | Contract and independent test | Minimal action | Gate |
+| --- | --- | --- | --- |
+| Additional personas and checkpoints | independent authorized/unauthorized Members; explicit review-ready/released transitions tied to actual API state and frozen work | extend the existing adapter and shared fixture, without a second seeder | `G-CORE-LAB`, actual selected E2E-03/04 assertions; no checkpoint alias or successful local-only state |
+| Interrupted preparation and recovery | manifest/run ownership, stale lock and recreated-environment identity; refuse live/unowned/destructive cleanup | add only proven recovery paths and actionable diagnostics; keep normal locking fail-closed | `G-CORE-LAB` plus controlled real interruption/resume/reset evidence; mocks alone cannot close recovery |
+| Partial failures and cleanup | unavailable API/auth/assets/worker, half-created resources, repeated verify/reset and isolation of unrelated data | repair the actual lifecycle cause, preserving API authorization and explicit ownership | `G-CORE-LAB`, `G-OFFICIAL-HOST` and each new scenario control; unchanged unrelated resources verified |
+
+Record new recovery/checkpoint assertions before implementation; missing tests
+or zero selection keep the affected row open. Successful normal prepare/reset
+does not prove crash recovery. Existing human scenarios must not be replaced
+implicitly by a test run.
 
 ## Gate
 

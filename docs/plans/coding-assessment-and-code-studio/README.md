@@ -234,26 +234,22 @@ independent failing test, implementation and compatibility gates belong to the
 same repair. Parts 03/04 retain their original evidence and progress. Optional
 extensions and explicit unrelated-product deferrals remain separate. The new
 05/06 phases have explicit product scope; no automatic polishing phase returns.
-Nested part 3.6 and its existing UX gate IDs are unchanged.
+CS-ADR-085 reconstructs [part 03](./03-coding-surface-and-web-integration.md)
+as a completion plan: contracts/authoring (03-A), learner/review/host behavior
+(03-B), then human acceptance and part-04 CI handoff (03-C). Packages, consumer
+integration and the shared lab already exist. The
+[baseline](./03-coding-surface/BASELINE.md) distinguishes local proof, missing
+qualification and confirmed defects. Former gate IDs remain mapped in
+[TRACEABILITY.md](./03-coding-surface/TRACEABILITY.md); historical instructions
+and the long execution ledger are in the dated archive.
 
-A parte 3 possui sequencia interna obrigatoria: caracterizacao e decisoes,
-fundacao do package, perfis e personas, integracao web com CI e consolidacao do
-contrato canonico, seguidos pela refundacao de produto, autoria e resolucao.
-A refundacao tem indice na
-[`parte 3.6`](./03-coding-surface/06-authoring-information-architecture-and-teacher-ux.md)
-e etapas em [`06-refoundation/`](./03-coding-surface/06-refoundation/).
-O estado, as decisoes, o mapa de consumidores e os gaps de capability ficam em
-[`03-coding-surface/`](./03-coding-surface/). Esses arquivos devem ser
-atualizados em cada checkpoint para que a execucao nao dependa da memoria de
-uma conversa ou de uma IA. `CODE-UX-01` prepares the canonical fixture,
-frozen-binding contract and lightweight tests. `CODE-UX-02` does not require
-an Emception build or boot; before real execution, `CODE-UX-03` synchronizes
-compatible published assets and passes actual local preflight. A new upstream
-IDE release/publication is not a consumer prerequisite (`CS-ADR-024`).
-Subplan `4.0` starts after `CODE-UX-06`, revalidates that preparation on the
-reconciled branch and closes the remaining official CI evidence of `CODE-UI-07`.
-The rest of part 4 remains blocked until those gates; no harness dependency
-cycle or relaxed identity/provenance check is introduced.
+The compact [state](./03-coding-surface/IMPLEMENTATION-STATE.md), governance,
+current gates and consumer map govern execution. Core part-04 preparation and
+named oracles continue alongside part 03; their final acceptance stays open
+until local core/human gates and E2E-00 official CI are complete. This avoids
+requiring E2E-00 before the proofs needed to close it. No case, failure or
+artifact/conditional provenance requirement is waived. A new independent IDE
+release is not a prerequisite for an unchanged-runtime consumer.
 
 A parte 4 tambem possui sequencia interna obrigatoria. Catalogo, lifecycle,
 contratos/API, browser, laboratorio web e aceite ficam em

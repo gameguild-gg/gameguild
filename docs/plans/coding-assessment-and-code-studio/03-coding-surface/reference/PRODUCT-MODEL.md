@@ -11,12 +11,12 @@ The 2026-11-19 critical review did not approve the initial specimen as a
 complete implementation blueprint. Typed family authoring, diagnosis,
 reference preparation/results, preview fidelity, realistic host constraints,
 capability combinations and recovery states still need design evidence.
-The required [01a iteration](./01a-prototype-workflows-and-critical-review.md)
+The required [01a iteration](../../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/06-refoundation/01a-prototype-workflows-and-critical-review.md)
 records UX-F01..06 and their objective/human gates. Its automated remediation
 was implemented on 2026-11-20. The user then explicitly approved the prototype
 design and initial simple-type function scope (CS-ADR-015/022); this is not
 production usability or runtime approval.
-Apply [GOVERNANCE.md](./GOVERNANCE.md) to the next execution. Historical layout
+Apply [GOVERNANCE.md](../GOVERNANCE.md) to the next execution. Historical layout
 observations below retain only their stated scope.
 
 ## Reviewable layout

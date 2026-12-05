@@ -5,23 +5,23 @@ scope accepted by the user on 2026-11-20. Baseline closure audit passed;
 local artifact synchronization/runtime preflight is tracked in `CODE-UX-03`.
 Gate: `CODE-UX-01`. Updated: 2026-11-21.
 
-Execution evidence: [`PRODUCT-MODEL.md`](./PRODUCT-MODEL.md), the
-[layout specimen](./layout-prototype.html), and the shared
+Execution evidence: [`PRODUCT-MODEL.md`](../../../../03-coding-surface/reference/PRODUCT-MODEL.md), the
+[layout specimen](../../../../03-coding-surface/reference/layout-prototype.html), and the shared
 [implementation state](../IMPLEMENTATION-STATE.md). Ownership is recorded in
 `CS-ADR-014`; scope/provenance decisions in `015`, `016` and `024`. No downstream
 gate has passed.
 
 ## Invariants and boundaries
 
-Apply [GOVERNANCE.md](./GOVERNANCE.md), including topology/import direction,
+Apply [GOVERNANCE.md](../../../../03-coding-surface/GOVERNANCE.md), including topology/import direction,
 negative constraints and the mandatory contract-first cycle. This phase owns
 design evidence, public feasibility probes and harness preparation. It does
 not authorize production refoundation, platform edits or upstream changes.
 The shared ledger is the single `state.md` role; use the referenced ADRs.
 
 Read the [refoundation index](../06-authoring-information-architecture-and-teacher-ux.md),
-[competitive baseline](./COMPETITIVE-BASELINE.md),
-[acceptance matrix](./ACCEPTANCE-MATRIX.md) and part 3 context files first.
+[competitive baseline](../../../../03-coding-surface/reference/COMPETITIVE-BASELINE.md),
+[acceptance matrix](../../../../03-coding-surface/reference/ACCEPTANCE-MATRIX.md) and part 3 context files first.
 
 ## Outcome
 

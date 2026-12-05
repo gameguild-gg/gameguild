@@ -1,6 +1,8 @@
 # 4.4. Browser por persona
 
-Status: planejado; depende de `CODE-E2E-03`.
+Status: bounded solving and official two-family core proved locally;
+remaining named coverage and integrated acceptance open.
+Paired work: 03-A2/A3, 03-B and 03-C2, using E2E-03 contracts (D-04-14).
 
 ID: `CODE-E2E-04`.
 
@@ -9,9 +11,15 @@ ID: `CODE-E2E-04`.
 Provar a jornada real em browser, com sessoes independentes, para os dois tipos
 de exercicio e para os estados retido e liberado do resultado.
 
-Partir da superficie aceita na 3.6 e mapear os requisitos `CS-REF-*` aos casos
-do catalogo. Reaproveitar fluxos representativos existentes e ampliar negativos
-e combinacoes; nao restaurar a UI anterior para preservar seletores antigos.
+Start from the implemented current surface and existing CS-REF/catalog mapping.
+Preserve `host-solving-QrGu39` and the nine official cases/four flows from
+`host-official-vuxUxn` and `host-official-7Dnuif`, at their recorded sources.
+Extend missing assertions; do not restore an older UI to preserve selectors,
+restart the shared lifecycle or treat one family's success as the other's.
+
+The eight authoring functional rows are retained, but the complete C3 oracle
+remains nonpassing because of `CS-HOST-OFFLINE-PREFERENCES`. Preserve that
+failure and owner disposition; this status update does not certify authoring.
 
 ## Jornadas obrigatorias
 
@@ -30,6 +38,25 @@ Para `function` e `standard-io`:
 
 Casos negativos devem provar que outsider, learner sem enrollment e reviewer
 sem grant nao obtêm acesso apenas porque conhecem a URL.
+Include the catalog's cross-tenant controls, frozen regrade/instructor override,
+gradebook agreement and required technical outcomes. Successful release in
+the current bounded cycle does not establish those still-unqualified cases.
+
+## Remaining atomic work
+
+Apply Specification -> Contract/schema -> Test -> Minimal implementation ->
+Quality gate, using [existing commands](../03-coding-surface/QUALITY-GATES.md).
+
+| Row | Contract and independent test | Minimal action | Gate |
+| --- | --- | --- | --- |
+| Authoring completion / 03-A2/A3 | current reference/incorrect validation, stale/reset behavior and all eight original persistence/publication cases, including whole-run errors/cleanup | extend only missing assertions; product corrections remain in 03-A | `G-AUTHOR-HOST`, candidate-runtime gate where affected, `G-CATALOG`; C3 stays failed until its original full oracle passes |
+| Learner/reviewer completion / 03-B | retain eight solving and nine official IDs; add named technical/access/regrade/override/gradebook assertions from E2E-03 | reuse real personas/host drivers, new independent assertions and actual APIs | `G-LEARNER-HOST`, `G-OFFICIAL-HOST`, named new cases and `G-WEB`; existing passing commands alone cannot certify absent cases |
+| Basic usability and human journey / 03-B/C2 | natural navigation, keyboard/focus, narrow/wide and light/dark readability; frozen feedback survives editor failure | regress the known feedback fixes and record the same course's manual academic walkthrough | applicable actual-host and `G-WEB` tests, inspected captures, `G-HUMAN`; no automatic human approval |
+
+Before claiming a new case, contract-test its driver and full oracle, including
+failure and cleanup. Keep required missing tests pending, not skipped. Later
+environment/canvas and broader UX scope stays in 05/06 without weakening basic
+core usability or affected independent-consumer regressions.
 
 ## Regras do harness
 

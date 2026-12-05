@@ -7,6 +7,12 @@ Decisions: CS-ADR-081/083/084 in [DECISIONS.md](./03-coding-surface/DECISIONS.md
 This is the delivery map for existing parts 03/04, not another implementation
 phase, capability catalog or replacement for their full acceptance gates.
 
+CS-ADR-085 reconstructs the [part-03 execution plan](./03-coding-surface-and-web-integration.md)
+from current code and evidence. Use its compact state and 03-A/B/C completion
+slices for the next action; earlier build/refoundation tasks are archived.
+Part 04 supplies the named oracles while part 03 repairs demonstrated product
+causes. The scope and failures below are preserved, not restarted or waived.
+
 ## Accepted completion scope and subsequent phases
 
 CS-ADR-084 is the user's 2026-12-04 scope decision. Parts 03/04 must close the
@@ -128,7 +134,14 @@ Record only that observation; manual grading/release/gradebook acceptance is
 still open. Next: the remaining named technical/access/gradebook oracles and
 full manual grading walkthrough, then the scoped part-03/04 closure/CI gates.
 Root `coding:validation:*` entries and the core capability catalog remain to
-be implemented and qualified; no full phase pass is inferred.
+be integrated into final orchestration; no full phase pass is inferred.
+The E2E-01 catalog is now locally qualified under D-04-12: 57 cases (54 core),
+25 preserved host IDs, 22 mapped requirements and 39 legacy assertion
+dispositions. Its focused web package commands run strict types and 15 tests;
+the adjacent host oracles add 15 passing regressions. Existing host entries
+emit sanitized candidates without updating canonical status. Broader named
+technical/access/gradebook cases still lack their own official evidence.
+See the [coding protocol](../../testing/coding-grading/AGENT_PROTOCOL.md).
 
 For the affected regression, inspect the ledger, working tree, matching assets
 and isolated-stack preflight, then use the existing entries from the root:
@@ -226,7 +239,8 @@ manifest-scoped reset; it does not justify erasing shared IDE databases or
 creating an old-draft compatibility layer.
 
 Report progress in completed end-to-end deliverables, not accumulating SDK test
-counts. Do not create another prerequisite phase for each new finding. The
-next action is the remaining core negative/gradebook evidence and manual
+counts. Do not create another prerequisite phase for each new finding. E2E-01
+catalog/mapper preparation is qualified locally. The next action is the named
+parity/identity contracts, remaining core negative/gradebook evidence and manual
 grading acceptance using the already shared web lab. Keep the later capability
 and UX obligations visible with their new owners.

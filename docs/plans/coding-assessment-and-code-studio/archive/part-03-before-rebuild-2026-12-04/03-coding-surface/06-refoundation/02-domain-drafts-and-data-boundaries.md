@@ -53,7 +53,7 @@ the real runtime checks in `CODE-UX-03` (`CS-ADR-024`).
 
 ## Invariants and boundaries
 
-Apply [GOVERNANCE.md](./GOVERNANCE.md) before specification. Allowed scope is
+Apply [GOVERNANCE.md](../../../../03-coding-surface/GOVERNANCE.md) before specification. Allowed scope is
 coding/domain contracts, adapters, affected Learning write/read paths and their
 tests. The host owns persistence; grading owns academic state. Preserve
 private projections, immutable history and the one-way graph. Schema/upstream

@@ -1,22 +1,25 @@
 # 4.0. Entrada, baseline e fechamento da parte 3
 
-Status: fechamento depende de `CODE-UX-06` no corte funcional CS-ADR-084.
-Provas locais do core/laboratorio ja existem; falta consolidar o aceite/CI.
+Status: early baseline/preflight can proceed; final official CI closure is open.
+Paired row: 03-C3, after local 03-A/B and 03-C1/C2 evidence, under D-04-14.
 
 IDs: `CODE-E2E-00`, `CODE-UI-07`.
 
 ## Objetivo
 
-Estabelecer uma baseline atual da `develop`, revalidar o harness preparado na
-3.6.1/3.6.3 para o contrato entregue e obter a evidencia exata que ainda falta para
-concluir a parte 3. Este subplano e pre-condicao dos demais; ele nao cria o novo
-programa de validacao.
+Estabelecer uma baseline atual da `develop`, revalidar o harness e o contrato
+entregues e obter a evidencia oficial que falta para concluir a parte 3.
+CS-ADR-085 / D-04-13 distinguish final closure from already authorized core
+preparation: E2E-01/02/03/04/05 proofs may proceed alongside 03-A/B/C. They
+supply evidence needed here; their final acceptance still depends on this gate.
 
-Pre-requisito adicional: concluir
-[`3.6`](../03-coding-surface/06-authoring-information-architecture-and-teacher-ux.md)
-com autoria, resolucao e recursos C++/WASI do core aceitos. Canvas/ambientes
-ampliados e refinamento de UX passam a 05/06. Nao congelar o E2E sobre
-a composicao antiga que injeta formularios no output do workbench.
+Local prerequisite for final closure: the rebuilt
+[part-03 acceptance slice](../03-coding-surface/03-acceptance-and-validation-handoff.md)
+has local core authoring, solving, review and human acceptance evidence.
+Do not require 03-C3's CI proof before running this same gate: one official
+result supplies both obligations. Canvas and
+expanded environments/UX remain with 05/06. A failed C3 exception remains
+explicitly nonpassing; do not certify an old surface or ignore that failure.
 
 CS-ADR-084 scopes [basic-core delivery](../CORE-DELIVERY.md) and the retained
 UX06/part-04 acceptance. Revalidate contracts, executor paths, frozen artifacts,
@@ -29,17 +32,33 @@ or run a whole platform rebuild merely to start the scoped proof. Record the
 tested commit and remaining CI/baseline obligations; final integration still
 requires the reconciled branch and exact applicable provenance below.
 
-Fixture/binding preparation belongs to `CODE-UX-01`; actual synchronization of
-compatible published assets and local preflight belongs to `CODE-UX-03`, before
-runtime execution. There is no mandatory upstream IDE build/publication.
-Here those prerequisites are revalidated, not unlocked for the first time.
+Revalidate the existing fixture/frozen binding through 03-A1 and compatible
+asset preflight before real execution. Historical `CODE-UX-01/03` obligations
+remain mapped in part 03; they are not instructions to recreate their work.
+There is no mandatory upstream IDE build/publication.
+
+## Atomic work and gates
+
+Use the [shared commands](../03-coding-surface/QUALITY-GATES.md). Every row follows
+Specification -> Contract/schema -> Test -> Minimal implementation -> Quality gate.
+
+| Row | Contract and independent test | Minimal action | Gate |
+| --- | --- | --- | --- |
+| Early inspection | current source/worktree, fixture identity, artifact compatibility and changed-path classification | record baseline; fix only a demonstrated harness/preflight divergence | `G-CONTRACT`, relevant `G-REGRESSION` preflight/observer/transport checks; record exact selected tests |
+| Final coding coverage | selected core cases, preserved 39 legacy assertion dispositions, missing/failed-source controls and conditional producer provenance | coordinate E2E-06 command/CI wiring; retain equivalent coverage rather than substituting a green older cycle | orchestration contract tests, `G-REGRESSION`, `G-FINAL`, applicable `G-API`, then official `PR Verify` coding evidence |
+
+Early inspection is not final acceptance. A missing exact source artifact or a
+failed selected case leaves its gate open; no fabricated manifest or weaker
+classifier may turn it green. Record run ID, commit and artifact identity.
 
 ## Implementacao
 
 1. Registrar branch, HEAD, relacao com `origin/develop`, worktree e versoes das
    toolchains em `IMPLEMENTATION-STATE.md`.
-2. Reconciliar a branch com a `develop` mais recente e caracterizar mudancas em
-   auth, coding, Emception, CI e no ciclo browser antes de editar o harness.
+2. Inspect relevant `develop` changes early; reconcile the branch before final
+   evidence, not as a blanket prerequisite for scoped contract tests. Record
+   effects on auth, coding, Emception, CI and the browser cycle. This plan
+   review does not execute a merge or remote action.
 3. Revalidar `buildCodingContent()` em
    `apps/web/scripts/coding-cycle-browser-e2e.mjs` para emitir o
    `ExerciseType` e os demais campos exigidos pelo contrato entregue; corrigir
@@ -48,7 +67,11 @@ Here those prerequisites are revalidated, not unlocked for the first time.
    alias ou fallback para preservar payload antigo.
 5. Executar os testes unitarios do observer, transport e runtime web.
 6. Executar o preflight do ciclo de coding.
-7. Verify the schema-2 assets against the frozen executable identity and
+7. Reconcile the current `PR Verify` coding entry (`test:browser:coding-cycle`)
+   with the named core/catalog coverage. Preserve the 39 legacy assertion
+   dispositions; add the required selected core evidence without pretending
+   the older cycle already runs the newer command. Verify the schema-2 assets
+   against the frozen executable identity and
    refresh them if it changed. Run official browser E2E through `PR Verify`
    using its existing supported entry. Preserve exact-source acquisition when
    the changed-path classifier requires it; otherwise consume the matching
@@ -68,8 +91,9 @@ Here those prerequisites are revalidated, not unlocked for the first time.
 - SDK changes remain generic and pass the independence/compatibility gates;
   necessary retained-UI adjustments preserve public behavior and consumers,
   following CS-ADR-054 rather than the superseded blanket read-only rule;
-- carry the accepted post-plan findings under CS-ADR-039 separately from
-  passed core evidence; no hidden skip, false academic verdict or private leak;
+- retain the shared finding dispositions under CS-ADR-062/084/085 and the
+  explicit CS-ADR-050 exception; no automatic polishing schedule, hidden skip,
+  false academic verdict or private leak;
 - parte 3 registra `CODE-UI-07` como concluido com link ou run ID da evidencia.
 
 ## Bloqueios

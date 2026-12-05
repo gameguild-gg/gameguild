@@ -13,8 +13,8 @@ experiencia de produto.
 
 Pre-requisitos:
 
-- partes [`01`](../01-domain-contracts-and-typescript-adapter.md) e
-  [`02`](../02-backend-code-adapter-boundary.md) concluidas;
+- partes [`01`](../../../01-domain-contracts-and-typescript-adapter.md) e
+  [`02`](../../../02-backend-code-adapter-boundary.md) concluidas;
 - leitura do [indice da parte 3](../03-coding-surface-and-web-integration.md);
 - worktree compreendido e sem merge ou conflito oculto.
 
@@ -64,16 +64,16 @@ Antes de editar qualquer produto:
 - registrar aliases e workarounds de bundler que pertencem ao package
   preservado e nao podem ser removidos;
 - preencher o mapa inicial no
-  [`DUPLICATION-REGISTER.md`](../DUPLICATION-REGISTER.md);
+  [`DUPLICATION-REGISTER.md`](../../../DUPLICATION-REGISTER.md);
 - testar se cada necessidade pode ser atendida pelos exports publicos do
   Emception;
 - registrar gaps confirmados em
-  [`EMCEPTION-CAPABILITY-GAPS.md`](./EMCEPTION-CAPABILITY-GAPS.md), sem criar
+  [`EMCEPTION-CAPABILITY-GAPS.md`](../../../03-coding-surface/EMCEPTION-CAPABILITY-GAPS.md), sem criar
   import privado ou alterar upstream.
 
 ### Baseline de decisoes
 
-- registrar em [`DECISIONS.md`](./DECISIONS.md) somente escolhas que precisem
+- registrar em [`DECISIONS.md`](../../../03-coding-surface/DECISIONS.md) somente escolhas que precisem
   sobreviver aos demais subplanos;
 - incluir contexto, alternativas, decisao, consequencias, evidencia e planos
   afetados;

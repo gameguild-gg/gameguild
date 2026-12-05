@@ -1,6 +1,6 @@
 # 3.6.3. Workbench, runtime and capabilities
 
-Current scheduling (CS-ADR-084): [basic delivery](../../CORE-DELIVERY.md)
+Current scheduling (CS-ADR-084): [basic delivery](../../../../CORE-DELIVERY.md)
 retains the qualified A3/core proofs and finishes their acceptance. CS-REF-10
 and broader environment integrations move to part 05; core runtime ownership,
 input, diagnostics and affected independent-consumer regressions stay here.
@@ -52,7 +52,7 @@ does not close UX04 teacher task views, official persona E2E or CODE-UX-03.
 
 ## Invariants and boundaries
 
-Apply [GOVERNANCE.md](./GOVERNANCE.md). Allowed changes are the owned surface,
+Apply [GOVERNANCE.md](../../../../03-coding-surface/GOVERNANCE.md). Allowed changes are the owned surface,
 its public-runtime integration, tests and necessary host composition. Emception
 source/UI retain architecture and valid behavior. CS-ADR-054/062 permit generic
 SDK-first repairs and surgical internal corrections with compatibility tests;
@@ -94,7 +94,7 @@ Follow `CS-ADR-024` if artifact availability or changed CI scope differs.
 Entry audit: independently reproduce `CS-RUNTIME-NATIVE-ENTRY`,
 `CS-RUNTIME-FUNCTION-ABI`, `CS-RUNTIME-GRAPHICS` and
 `CS-RUNTIME-COMPILE-FAILURE` in
-[`EMCEPTION-CAPABILITY-GAPS.md`](../EMCEPTION-CAPABILITY-GAPS.md).
+[`EMCEPTION-CAPABILITY-GAPS.md`](../../../../03-coding-surface/EMCEPTION-CAPABILITY-GAPS.md).
 These reproduced WB-B findings block runtime capability promotion. Forwarded
 configuration, a selected preset or a generated harness are not execution
 proof. Resolve them through supported public composition; otherwise apply

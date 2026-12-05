@@ -1,0 +1,70 @@
+# 03-C. Acceptance and part-04 handoff
+
+Status: open. Preserved obligations: `CODE-UX-06`, `CODE-UI-07`, `CODE-E2E-00`.
+Entry: 03-A/B obligations inspected and each unresolved gate explicitly owned.
+Final completion still requires every retained core gate, not just this entry.
+
+## Boundary
+
+Accept the implemented two-family course and preserve affected independent
+consumers. This slice reconciles evidence and closes remaining integration
+obligations; it does not rebuild the lab, redesign the surface or invent another
+capability/status registry.
+
+The part-04 catalog owns executable IDs and candidate reports. The CS-REF matrix
+owns requirements. This plan owns product completion; the shared findings
+register owns defects. Keep those responsibilities distinct.
+
+## Atomic sequence
+
+| Row | Specification and contract | Test before implementation | Minimal change if needed | Terminal gate |
+| --- | --- | --- | --- | --- |
+| **03-C1: reconcile evidence** | every retained requirement maps to an existing case/oracle, source identity, result and owner; transferred scope and explicit exceptions remain visible | strict catalog/source mapper/legacy assertion tests; current 57-case inventory and original 25 host IDs; reject incomplete, wrong-identity or failed-source promotion | add missing evidence plumbing in part 04; correct documentation discrepancies, never fabricate passes | `G-CATALOG`, `G-DOC`; applicable 03-A/B source gates |
+| **03-C2: integrated human acceptance** | instructor creates/reopens/validates/publishes; separate learners submit correct/wrong work; instructor reviews/releases; refreshed/new sessions and gradebook agree | automated official/negative/access/gradebook checks plus the existing manual walkthrough, both families, wide/narrow layout and recovery | fix the first demonstrated core blocker and rerun affected tests; retain broader UX proposals for 06 | `G-OFFICIAL-HOST`, `G-WEB`, `G-HUMAN`; failures or missing human review remain open |
+| **03-C3: final branch and CI** | exact integration source, frozen assets and affected independent consumers; no mismatch between local core and selected CI coverage | existing classifier/preflight/required-gate tests; part-04 E2E-00 verifies the actual coding lane and required evidence | reconcile necessary CI/orchestration coverage in part 04, retaining legacy assertion obligations; no mandatory IDE publication for a UI-only change | `G-REGRESSION`, `G-FINAL`, E2E-00 official lane with run ID/source/artifact identity |
+
+Every row uses Specification -> Contract/schema -> Test -> Minimal
+implementation -> Quality gate. For evidence work the contract is report
+shape, selection, provenance and exit behavior. Test failed sources/missing
+cases as well as successful conversion before using generated reports.
+
+## Ordering without a dependency cycle
+
+Core E2E-01/02/03/04/05 preparation and qualification are already authorized
+alongside part 03. Use them to produce 03-A/B/C evidence. The final E2E-00 gate
+then consumes local acceptance and closes `CODE-UI-07` on the reconciled branch.
+Only after its green official evidence may the full 03/04 delivery and integrated
+PR readiness be claimed. Do not wait for E2E-00 to begin the proofs it needs.
+
+The existing `PR Verify` coding lane runs the historical cycle. Part 04 must
+show how the newer named core and selected required cases are covered, then
+record the actual official run. A green old cycle or local report alone is
+insufficient. Root validation commands remain planned until implemented and
+tested with strict case selection and exit propagation.
+
+## Closure checklist
+
+- Required core matrix cases have reviewed, source-matching evidence for both
+  families, including wrong answers, technical/access negatives and gradebook.
+- Instructor and learner human academic tasks are explicitly accepted. Their
+  earlier report of code execution is not this acceptance.
+- Basic navigation, keyboard/focus, readable feedback and no blocking overflow
+  are proved with inspected captures. Broad UI redesign remains phase 06.
+- Private-data isolation, exact submissions, frozen review/regrade and release
+  remain correct; affected SDK/IDE/executor/Quiz consumers pass regression.
+- Required source checks, warning-clean backend checks when applicable, final
+  web build and official lane evidence are recorded separately from runtime.
+- C3 has its unchanged error-free proof. If the named global-preference
+  exception persists, record that gate as nonpassing and do not announce full
+  part-03 completion. Independent progress does not erase the exception.
+- No canonical capability status was automatically promoted by a report.
+- Open later-scope findings keep IDs, evidence, owners and triggers in the
+  shared register; nothing becomes fixed by moving to 05/06/07.
+
+## Handoff
+
+Update [state](./IMPLEMENTATION-STATE.md), [consumer map](./CONSUMER-MAP.md),
+relevant ADRs and the part-04 state with exact evidence and the remaining action.
+Part 04's [acceptance/integration plan](../04-end-to-end-validation/06-acceptance-and-develop-integration.md)
+owns the integrated 01-04 PR gate. Commit/push/PR actions follow the user's
+request; this documentation rewrite does not execute them.

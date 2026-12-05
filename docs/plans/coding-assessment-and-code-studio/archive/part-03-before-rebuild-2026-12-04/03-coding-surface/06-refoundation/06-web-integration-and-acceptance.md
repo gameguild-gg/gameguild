@@ -3,14 +3,14 @@
 Status: planned. Gate: `CODE-UX-06`. Depends on `CODE-UX-05`.
 
 CS-ADR-084 scopes this gate to functional core integration under
-[CORE-DELIVERY.md](../../CORE-DELIVERY.md). CS-REF-10 transfers to part 05;
+[CORE-DELIVERY.md](../../../../CORE-DELIVERY.md). CS-REF-10 transfers to part 05;
 expanded CS-REF-17 UX transfers to roadmap part 06, which is distinct from this
 existing `CODE-UX-06` gate. Remaining core evidence/human/CI work is still open;
 no affected runtime/IDE regression or academic/privacy gate is waived.
 
 ## Invariants and boundaries
 
-Apply [GOVERNANCE.md](./GOVERNANCE.md). Only named owned consumers migrate.
+Apply [GOVERNANCE.md](../../../../03-coding-surface/GOVERNANCE.md). Only named owned consumers migrate.
 Keep upstream/UI, platform purity, official grading and published history
 intact. Integration consumes validated contracts; it cannot weaken them to
 make a route, build or acceptance report pass.

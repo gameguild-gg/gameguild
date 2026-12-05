@@ -10,7 +10,7 @@ or usability acceptance. Keep core safety and affected-consumer gates required.
 Current evidence (CS-ADR-081/083): actual A3 and the bounded official
 two-family submission/review/release core and shared web-lab lifecycle pass.
 Continue the human walkthrough and named remaining negatives under
-[CORE-DELIVERY.md](../CORE-DELIVERY.md). The qualified extraction and SDK repairs
+[CORE-DELIVERY.md](../../../CORE-DELIVERY.md). The qualified extraction and SDK repairs
 remain; unproved broader repairs no longer block every host/core check.
 Affected SDK/IDE regressions and all core safety gates still apply. Complete
 UX/EMC acceptance remains open. The chronology below retains historical scoped
@@ -21,7 +21,7 @@ flows, immutable same-key retry, frozen review and actual release/new-session
 feedback. `host-official-7Dnuif` repeats the nine cases/four flows through the
 same protected web prepare/reset lifecycle now available for manual use;
 19 hashes match, with no errors/leaks/workers/cleanup failures. The
-[manual walkthrough](../../../testing/coding-grading/manual-core.md) uses that
+[manual walkthrough](../../../../../testing/coding-grading/manual-core.md) uses that
 unanswered learner-ready course. The shared ledger records exact commands
 and remaining negatives.
 Neither this bounded result nor the historical chronology below closes
@@ -142,11 +142,11 @@ earlier teacher-inspector plan, not the separate roadmap part 08 about Code
 Studio. The six previously planned gates are redefined below; none had been
 completed when this plan was rewritten. Historical test results do not certify
 this new scope. Current evidence is in
-[`PRODUCT-MODEL.md`](./06-refoundation/PRODUCT-MODEL.md) and the shared state.
+[`PRODUCT-MODEL.md`](../../../03-coding-surface/reference/PRODUCT-MODEL.md) and the shared state.
 
 ## Governing invariants and execution protocol
 
-The mandatory [Meta-Harness governance](./06-refoundation/GOVERNANCE.md)
+The mandatory [Meta-Harness governance](../../../03-coding-surface/GOVERNANCE.md)
 applies to this coordinator and every subplan, including the current prototype
 remediation. It defines directory ownership, the one-way import graph, negative
 constraints, structural Stop & Ask, Builder/Auditor separation and the single
@@ -164,8 +164,8 @@ runtime evidence and explicit human acceptance remain separate requirements.
 Rebuild coding-surface around authoring and solving coding exercises, not
 around preserving the current IDE wrapper. The target is the quality of the
 selected competitor workflows in
-[`COMPETITIVE-BASELINE.md`](./06-refoundation/COMPETITIVE-BASELINE.md), measured
-by the local [acceptance matrix](./06-refoundation/ACCEPTANCE-MATRIX.md).
+[`COMPETITIVE-BASELINE.md`](../../../03-coding-surface/reference/COMPETITIVE-BASELINE.md), measured
+by the local [acceptance matrix](../../../03-coding-surface/reference/ACCEPTANCE-MATRIX.md).
 This is not a promise of complete feature parity with every competitor.
 
 The instructor must be able to describe a problem, prepare a working
@@ -343,14 +343,14 @@ first, then only its contracts, acceptance rows, ADRs and consumers. Expand to
 upstream/history on demonstrated need. Do not reload every plan in every turn
 or create competing state trackers.
 
-- Record product and contract decisions in [DECISIONS.md](./DECISIONS.md)
+- Record product and contract decisions in [DECISIONS.md](../../../03-coding-surface/DECISIONS.md)
   before coding.
 - Keep gate status, commit, dirty worktree, commands, outcomes, unresolved
   decisions and exact next action in
   [IMPLEMENTATION-STATE.md](./IMPLEMENTATION-STATE.md).
 - Update [CONSUMER-MAP.md](./CONSUMER-MAP.md),
-  [EMCEPTION-CAPABILITY-GAPS.md](./EMCEPTION-CAPABILITY-GAPS.md) and the roadmap
-  [duplication register](../DUPLICATION-REGISTER.md) whenever an ownership or
+  [EMCEPTION-CAPABILITY-GAPS.md](../../../03-coding-surface/EMCEPTION-CAPABILITY-GAPS.md) and the roadmap
+  [duplication register](../../../DUPLICATION-REGISTER.md) whenever an ownership or
   reuse decision changes.
 - Reference stable `CS-REF-*` cases in tests and evidence. The acceptance matrix
   is a plan, not a generated claim that a capability passed.

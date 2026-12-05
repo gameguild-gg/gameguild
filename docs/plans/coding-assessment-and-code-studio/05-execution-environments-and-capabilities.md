@@ -6,7 +6,7 @@ This is a new product phase, not the archived `CODE-POL-*` proposal.
 
 ## Invariants and boundaries
 
-Apply the [Meta-Harness](./03-coding-surface/06-refoundation/GOVERNANCE.md):
+Apply the [Meta-Harness](./03-coding-surface/GOVERNANCE.md):
 Specification -> Contract/schema -> Test -> Minimum implementation -> Quality gate.
 Validate each contract before behavior; audit the result independently.
 

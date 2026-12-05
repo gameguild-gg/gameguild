@@ -1,6 +1,9 @@
 # 4.3. Contratos, API e seguranca
 
-Status: planejado; depende de `CODE-E2E-02`.
+Status: next core qualification, coordinated with rebuilt part-03 row 03-A1.
+The implemented basic lifecycle is available; full phase acceptance remains open.
+D-04-14 preserves existing suites and cases; qualify them before adding tests
+or concluding that product behavior is missing.
 
 ID: `CODE-E2E-03`.
 
@@ -21,6 +24,29 @@ conhecimento de code no core generico e sem vazamento de material privado.
 - score inteiro, `maxScore`, report por teste e feedback permitido;
 - autorizacao negativa, outsider e tenant isolation;
 - ausencia de private tests em responses, logs e evidence learner.
+- released gradebook agreement, positive/zero weights and no contribution from
+  local practice or hidden results.
+
+## Remaining atomic work
+
+Every row follows Specification -> Contract/schema -> Test -> Minimal
+implementation -> Quality gate. Use the [shared commands](../03-coding-surface/QUALITY-GATES.md).
+
+| Row / paired part 03 | Contract and independent assertion | Minimal action | Gate |
+| --- | --- | --- | --- |
+| Parity/identity/projection / 03-A1 | map actual TS/C# fixtures and negative assertions to `CG-CONTRACT-PARITY-001`, `CG-CONTRACT-IDENTITY-001`, `CG-PROJECTION-PRIVATE-001`; record what each proves | integrate named evidence; repair only a demonstrated divergence in its owner | `G-CONTRACT`, `G-CATALOG`, applicable `G-API`; strict TS success alone is not C# or HTTP evidence |
+| Technical and access cases / 03-B | each family's compile/runtime/timeout/cancel/worker/submission cases and `CG-ACCESS-*` use independent expected outcomes and actual authorized/denied endpoints | extend current API/executor tests and fixtures where the named assertion is absent | `G-API`, affected executor tests and actual official API evidence; required cases must execute and exit 0 |
+| Frozen grading and gradebook / 03-B/C2 | each family's `REGRADE`, `OVERRIDE`, `GRADEBOOK` cases tie integer scores, audit, weights and release to the correct frozen submission/round | qualify existing behavior; repair demonstrated assessment/adapter causes through their owner | `G-API`, applicable integration tests and E2E-04 UI/API agreement; no direct DB oracle |
+
+The executable catalog already contains these IDs. Selection/mapper changes
+use its strict contracts; actual API binding must be observed rather than
+copied from declared `expectedBinding`. Record exact test names/counts and
+source identities. A unit test cannot replace required HTTP authorization,
+persisted-result or real-worker evidence; add the appropriate layer explicitly.
+
+API and browser work can progress on independent qualified contracts. Their
+final acceptance still needs all retained cases and E2E-00; neither a complete
+plan-03 sign-off nor the final CI run is a prerequisite for producing these proofs.
 
 ## Suites minimas
 
@@ -44,7 +70,10 @@ conhecimento de code no core generico e sem vazamento de material privado.
 
 ## Tratamento de achados
 
-Correcao de harness pode permanecer neste subplano. Mudanca de regra de
-produto, schema, migration, plataforma ou Emception exige issue/reproducer e
-trabalho separado antes de alterar o codigo.
-
+Correct the harness here when its oracle is wrong or absent. A demonstrated
+product defect is repaired in its actual owner through the relevant part-03
+completion row, with independent evidence and affected regressions. Generic
+SDK/internal repairs retain standing SDK-first authorization. Record a decision
+only for an actual incompatible contract, product ambiguity, undeclared library
+or unrelated/destructive change. Necessary schema changes include migrations;
+test preparation never bypasses platform policy or writes directly to the DB.

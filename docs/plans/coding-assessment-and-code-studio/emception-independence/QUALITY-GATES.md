@@ -1,7 +1,7 @@
 # Independence checkpoint terminal gates
 
 Status: specification, not executed results. Commands run from repository root.
-Apply [governance](../03-coding-surface/06-refoundation/GOVERNANCE.md), root
+Apply [governance](../03-coding-surface/GOVERNANCE.md), root
 AGENTS and the [grading protocol](../../../testing/quiz-grading/AGENT_PROTOCOL.md)
 when changing official execution or learner results.
 
@@ -922,7 +922,7 @@ pnpm --filter @game-guild/web exec tsc --noEmit --pretty false
 ```
 
 Also execute the affected G-WEB group and exact host/UI lint from
-[part 3.6 gates](../03-coding-surface/06-refoundation/QUALITY-GATES.md).
+[part-03 completion gates](../03-coding-surface/QUALITY-GATES.md).
 `ui-emception` already uses serial Jest. Add strict contract compilation for any
 new UI-to-domain adapters; don't invent a nonexistent package typecheck script.
 For runtime repairs, use that document's applicable native/graphics/workbench
@@ -932,7 +932,7 @@ measurements. A Jest pass is not an interactive-IDE or real-host pass.
 ## G-EMC-API and G-EMC-CI
 
 G-EMC-API uses the exact G-API commands in
-[part 3.6 gates](../03-coding-surface/06-refoundation/QUALITY-GATES.md), including
+[part-03 completion gates](../03-coding-surface/QUALITY-GATES.md), including
 CodeAdapter/domain tests, the required architecture/security projects and the
 warning-clean complete solution build when backend code/contracts change.
 Run backend launch/configuration regressions even if extraction changes only

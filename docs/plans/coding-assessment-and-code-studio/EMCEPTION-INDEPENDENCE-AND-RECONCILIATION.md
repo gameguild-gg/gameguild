@@ -97,7 +97,7 @@ on Emception and `ui-emception` for this scope. Historical ADRs retain their
 original authorizations and results. Ordinary generic repairs no longer require
 repeated permission; structural requirement conflicts, new undeclared libraries,
 destructive compatibility changes and unrelated products still require a decision.
-Use the [Meta-Harness](./03-coding-surface/06-refoundation/GOVERNANCE.md).
+Use the [Meta-Harness](./03-coding-surface/GOVERNANCE.md).
 
 ## SDK-first repair policy
 

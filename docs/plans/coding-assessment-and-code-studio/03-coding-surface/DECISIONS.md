@@ -319,7 +319,7 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   statement only in a React prop; reusing private starter files as a reference
   solution; an autosave label that claims server persistence after a local edit.
 - Implementation trace and layouts:
-  [`PRODUCT-MODEL.md`](./06-refoundation/PRODUCT-MODEL.md).
+  [`PRODUCT-MODEL.md`](./reference/PRODUCT-MODEL.md).
 - Affects: `CS-REF-06` through `09`, `15`, `16`, `19`, `22`; `CODE-UX-02` onward.
 
 ## `CS-ADR-015`. Compound values require an explicit upstream disposition
@@ -375,8 +375,8 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   Test -> Minimal implementation -> Quality gate. Adopt the invariant/import
   graph, negative constraints, tiered context, structural Stop & Ask and
   Builder/Auditor passes in
-  [`GOVERNANCE.md`](./06-refoundation/GOVERNANCE.md).
-- Terminal: use [`QUALITY-GATES.md`](./06-refoundation/QUALITY-GATES.md), with
+  [`GOVERNANCE.md`](./GOVERNANCE.md).
+- Terminal: use [`QUALITY-GATES.md`](./QUALITY-GATES.md), with
   strict checks, actual selected cases and exit 0. Missing tests, required skips
   and relaxed assertions cannot pass. Runtime and human acceptance are separate.
 - Memory: keep `IMPLEMENTATION-STATE.md` as the single required state ledger;
@@ -396,7 +396,7 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   recovery states are missing; realistic host constraints require another
   layout iteration. Historical navigation/overflow checks remain limited.
 - Decision: perform
-  [`3.6.1a`](./06-refoundation/01a-prototype-workflows-and-critical-review.md)
+  [`3.6.1a`](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/06-refoundation/01a-prototype-workflows-and-critical-review.md)
   inside the current CODE-UX-01 gate, with typed synthetic states, independent
   behavioral oracles, adversarial audit and human design review. Complete
   teacher and learner journeys before approving the implementation blueprint.
@@ -2544,6 +2544,42 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
 - Supersedes: the broad completion dependency in CS-ADR-081 and earlier plans
   where it would require transferred capabilities/UX before closing 03/04.
   It preserves CS-ADR-054/062 architecture/repair policy and all passed evidence.
+
+## `CS-ADR-085`. Rebuild part 03 as a current-code completion plan
+
+- Date: 2026-12-04.
+- Status: accepted by the user's explicit reconstruction request.
+- Context: the execution ledger exceeded 6,000 lines and older subplans still
+  instructed creation of existing consumers/lifecycle, retained superseded
+  upstream restrictions, or described already-qualified bounded proofs as next.
+- Decision: keep the established coordinator path, archive its previous queue
+  and chronology, and define three completion slices: 03-A contracts/authoring,
+  03-B learner/review/host behavior, 03-C acceptance and part-04 handoff. Inspect
+  current code and evidence; distinguish implemented/proved, unqualified and
+  confirmed defects. Existing correct work is reused rather than recreated.
+- Ownership: part 04 continues its authorized catalog/lifecycle/named official
+  oracles alongside 03. A proven product cause is fixed in its 03/actual-owner
+  slice. Final E2E-00 consumes local/human acceptance and closes official CI;
+  it does not block the preparation needed to obtain that evidence.
+- Preservation: all old gate IDs, 22 CS-REF requirements, original 25 host case
+  IDs, 39 legacy assertion dispositions, ADRs and shared findings retain their
+  meaning. The prototype/reference files move together at unchanged depth.
+  Reports remain candidates; no canonical status or historical failure changes.
+- Explicit open work: failed global-preference C3 oracle under CS-ADR-050,
+  empty-delta warning, light-theme diagnostics, named technical/access/gradebook
+  checks, full human walkthrough and exact applicable CI. The existing coding
+  lane calls the historical cycle; its integration with newer core coverage
+  must be proved in E2E-00. A planning rewrite cannot waive those gates.
+- Scope: preserve CS-ADR-084's functional 03/04, capability 05, broader UX 06,
+  language 07 and conditional Code Studio 08 split. Preserve independent-tool
+  SDK-first authorization, frozen identities, one-way dependencies and data/
+  migration rules. No new runtime, compatibility version, CLI or IDE release.
+- Memory: replace the compact current state at each checkpoint; keep extended
+  chronology in dated archives. Read old documents only for specific evidence.
+- Supersedes: the original 3.1-3.6 execution queue and stale next-action text,
+  not accepted requirements, completed implementation or failed observations.
+- Evidence: code/import/script inspection and documentary integrity audit only;
+  no application/runtime gate is rerun or promoted by this change.
 
 ## Modelo para novas decisoes
 
