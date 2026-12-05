@@ -1,0 +1,62 @@
+# Coding grading executable catalog
+
+The source of case IDs and contracts is
+[`coding-validation-catalog.mts`](../../../apps/web/scripts/coding-validation-catalog.mts).
+Its [typed contracts](../../../apps/web/scripts/coding-validation-contracts.mts)
+and [independent checks](../../../apps/web/scripts/coding-validation-catalog.test.mjs)
+define the gate. This document is an index, not a second editable registry.
+
+The initial catalog contains 57 cases: 54 in the functional 03/04 core, one
+graphical capability assigned to 05, one expanded UX obligation assigned to 06,
+and the explicitly accepted scalar-function limitation. All 22 CS-REF
+requirements retain mappings. A mapped bounded case does not prove every
+assertion of its broader parent requirement.
+
+## Existing actual-host evidence
+
+The 25 original IDs remain unchanged: eight `UX04-C-*` authoring cases, eight
+`UX05-A3-*` solving cases and nine `UX05-B*`/`UX05-C*` official-cycle cases.
+The registry names each original source kind and case ID. The source oracle,
+including its mandatory complete case set, failures and cleanup, must pass
+before its rows receive candidate `pass` observations.
+
+Authoring and solving cannot certify academic grading. The official source
+requires independent correct/incorrect submissions in both families, exact
+captured files, retry/round integrity, frozen review, withholding, release and
+fresh-session results. It does not establish missing gradebook, override,
+regrade or broader negative checks by inference.
+
+## Named remaining core obligations
+
+Each family has separate `CG-FUNCTION-*` and `CG-STANDARD-IO-*` cases for
+`COMPILE`, `RUNTIME`, `TIMEOUT`, `CANCEL`, `WORKER`, `SUBMISSION`, `REGRADE`,
+`OVERRIDE` and `GRADEBOOK`. These cases have no borrowed passing host source.
+Four `CG-ACCESS-*` cases cover outsider, inactive/missing enrollment, reviewer
+without grant and other-tenant operations. Additional named cases cover
+candidate validation/reset, parity/identity, private projection, affected
+independent consumers and the complete human academic walkthrough.
+
+Selection defaults to core scope, preserves catalog order and rejects unknown
+or duplicate IDs/families, empty selection and a requested ID outside its chosen
+family/scope. `phase-05`, `phase-06` and `accepted-limitation` require explicit
+scope selection. Driver integration for arbitrary selected cases remains open;
+selection is not evidence that those cases have executed.
+
+## Previous runner assertion inventory
+
+[`coding-validation-legacy-map.mts`](../../../apps/web/scripts/coding-validation-legacy-map.mts)
+assigns all 39 distinct report assertions from `coding-cycle-browser-e2e.mjs`
+to current case obligations or explicitly transient diagnostics. Its test uses
+the existing TypeScript parser to inspect source without executing the runner;
+any added, removed or unclassified report assertion fails the inventory gate.
+
+That map retains obligations, not equivalent execution evidence: the old mixed
+fixture cannot prove either new family independently. Fixed DOM labels, row
+counts and transport observations are incidental. The direct
+`RubricScoresPayload` database probe is a prohibited acceptance oracle and
+remains diagnostic only. Host failures, no-browser-error checks, frozen
+artifact preflight and owned cleanup remain cross-cutting required guards.
+The old runner is not removed or made optional by this mapping.
+
+Follow [AGENT_PROTOCOL.md](./AGENT_PROTOCOL.md) for execution/privacy and
+[capability-status.md](./capability-status.md) for the unpromoted inventory.

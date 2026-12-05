@@ -1,0 +1,115 @@
+# Coding grading validation protocol
+
+Use the [executable catalog](../../../apps/web/scripts/coding-validation-catalog.mts)
+and [capability status](./capability-status.md) before changing a validation
+case. The catalog owns stable IDs, scope, personas, expected UI/API/grading/
+release/audit behavior, forbidden data and failure ownership. CS-REF IDs are
+requirements, not another executable status list.
+
+## Scope and boundaries
+
+Record the source commit, worktree, selected IDs/families, local origins and
+exact source/artifact hashes. Use only the existing tools and owned synthetic
+scenarios. SystemAdmin prepares the web lab; instructor and learner behavior
+uses separate real Member sessions. Never replace authorization with props,
+browser storage or direct database operations.
+
+Interactive practice executes in the client. The existing trusted official
+executor produces technical evidence for backend grading. This validation
+program changes neither boundary and introduces no scenario lifecycle CLI.
+
+## Start with contracts
+
+```bash
+pnpm --filter @game-guild/web typecheck:coding:validation
+pnpm --filter @game-guild/web test:coding:validation:catalog
+```
+
+These checks qualify the catalog, source-oracle mapping, legacy assertion
+inventory, strict selection and candidate privacy. They do not run a compiler,
+start the API, prepare a course or establish new runtime acceptance.
+
+The existing full official core entry remains:
+
+```bash
+E2E_RUN=1 pnpm --filter @game-guild/web test:browser:coding-cycle:core
+```
+
+It prepares/resets the same protected web lab used by
+[manual-core.md](./manual-core.md). Do not silently replace a retained human
+scenario. Keep one heavy proof active, preserve OS headroom and leave at least
+two CPU cores free where practical. Do not stop the user's stack, change
+`dev:fast` or switch bundlers to facilitate a test.
+
+Root `coding:validation:contracts`, `coding:validation:smoke` and
+`coding:validation:full` are still pending integration. Do not report them as
+available or passing. Selecting catalog IDs does not yet give the old fixed
+host runners arbitrary per-case execution; that driver integration remains open.
+
+## Evidence and result classification
+
+Allowed acceptance oracles are real persona UI, authorized public API contracts,
+official persisted result/audit contracts, and trusted executor evidence tied
+to the submission/revision/handler/round. Incidental log text, direct database
+queries and local practice output cannot establish an academic result.
+
+Use the eight catalog statuses: `pass`, `bug`, `partial`, `missing`,
+`decision-needed`, `harness-gap`, `external-blocker`, `not-applicable`.
+Skipped or unimplemented required checks need their ID, reason, tracking and
+owner. A technical failure does not become a wrong-answer success or an
+arbitrary zero grade. See [product heuristics](./product-heuristics.md).
+
+Existing source reports keep their original identities. The mapper reruns the
+full original authoring, solving or official oracle; individual `passed: true`
+rows from a failed/incomplete report cannot become passing candidates. A
+metadata/identity failure prevents report creation. A failed source oracle
+creates a nonpassing candidate and makes the report writer reject, preserving
+the host command's nonzero outcome.
+
+## Candidate reports and privacy
+
+The three actual-host entrypoints write sanitized candidates under:
+
+```text
+apps/web/test-results/coding-grading-validation/candidate-*/
+  report.json
+  report.md
+```
+
+Only catalog IDs/statuses, the source-oracle result, commit, credential-free
+loopback origins, allowlisted source hashes and an artifact fingerprint are
+projected. Raw messages, payloads, private tests/solutions, account credentials,
+cookies, tokens, worker URLs and screenshots are not copied. Files are private
+on platforms supporting POSIX permissions. Source reports remain local and are
+not safe upload artifacts merely because the candidate passed its mapper.
+
+`expectedBinding` records the declared harness contract
+`code-assessment-type@1` / `code-wasm-review@1` / `code-files`. It is explicitly
+not a newly observed API binding. Runtime reports require their original
+manifest hash; authoring records no runtime artifact execution. Handler/version
+negative acceptance and exact artifact integrity retain their own named gates.
+
+Replaying a preserved report validates conversion of that report. It neither
+reruns the application nor qualifies changed sources or current CI. Never
+rewrite its commit/hashes to imply a fresh run.
+
+Generated reports never edit `capability-status.md` or promote canonical status.
+Only human-reviewed sanitized evidence belongs in [reports/](./reports/README.md).
+Keep failure artifacts until the finding is reviewed and a reproducer/owner is
+recorded; do not erase them to obtain a green summary. Clean only the explicitly
+owned local report directories. CI retention follows the repository's existing
+artifact policy; configuring/uploading the coding lane remains a later gate.
+
+## Findings and follow-up
+
+Record case ID, source identity, expected and observed official behavior,
+sanitized evidence, actual owner and next reproducer. Use the existing shared
+finding register for Emception findings. Fix in the owning layer and regress
+the affected contracts/consumers; do not weaken an oracle or add a hidden skip.
+Generic SDK repairs remain authorized under the SDK-first policy and preserve
+Emception independence. A schema change requires its actual migration.
+
+Stop only for undefined required product behavior, an incompatible contract,
+undeclared dependency or destructive action. Routine scoped repairs and
+read-only diagnosis retain their existing authorization. Human academic/UX
+acceptance is recorded separately from automated gate results.

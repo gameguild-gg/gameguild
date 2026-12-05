@@ -112,3 +112,10 @@ It refuses to replace an already-retained human scenario implicitly. Reset
 that scenario explicitly in the lab before running the isolated automation.
 Automated evidence does not sign off this human walkthrough, weighted course
 grades, all negative paths, graphics, additional languages or the full plans.
+
+The actual-host commands also emit sanitized candidate reports under
+`apps/web/test-results/coding-grading-validation/candidate-*/`. These reports
+retain source identity and distinguish observations from unexecuted catalog
+obligations; they never promote canonical acceptance automatically. See the
+[coding validation protocol](./AGENT_PROTOCOL.md) for the cheap contract checks,
+case inventory and evidence/privacy rules.

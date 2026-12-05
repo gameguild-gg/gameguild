@@ -1,0 +1,188 @@
+import { AUTHORING_HOST_CASE_IDS, assertAuthoringHostEvidence } from './coding-authoring-browser-contracts.mts';
+import { LEARNER_HOST_CASE_IDS, assertLearnerHostEvidence } from './coding-learner-browser-contracts.mts';
+import type { LearnerHostEvidence } from './coding-learner-browser-contracts.mts';
+import { CORE_CODING_CASE_IDS, assertCoreCodingEvidence } from './coding-cycle-core-contracts.mts';
+import type { CoreCodingEvidence, CoreCodingFlowEvidence } from './coding-cycle-core-contracts.mts';
+import { CODING_VALIDATION_CASES, assertCodingValidationCatalog } from './coding-validation-catalog.mts';
+import type { CodingProofKind, CodingValidationCandidate } from './coding-validation-contracts.mts';
+
+const artifactPath = 'apps/web/public/emception/manifest.json';
+const hostPaths = [
+  'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.API.dll',
+  'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Assessments.CodeAdapter.dll',
+];
+const sourcePaths: Readonly<Record<CodingProofKind, readonly string[]>> = {
+  'actual-host-coding-authoring': [
+    ...hostPaths,
+    'apps/web/scripts/coding-authoring-browser-contracts.mts',
+    'apps/web/scripts/coding-authoring-browser-proof.mts',
+  ],
+  'actual-host-coding-solving': [
+    ...hostPaths,
+    'apps/web/scripts/coding-learner-browser-contracts.mts',
+    'apps/web/scripts/coding-learner-browser-proof.mts', artifactPath,
+  ],
+  'actual-host-coding-official-cycle': [
+    ...hostPaths,
+    'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Assessments.dll',
+    'apps/web/scripts/coding-cycle-core-contracts.mts',
+    'apps/web/scripts/coding-learner-browser-proof.mts',
+    'apps/web/src/lib/coding-assignment/submission-intent.ts',
+    'packages/features/grading-executor-code/dist/build-receipt.json', artifactPath,
+  ],
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+function object(value: unknown): Record<string, unknown> {
+  if (!isRecord(value)) throw new TypeError('The coding source evidence requires an object.');
+  return value;
+}
+function list(value: unknown): readonly unknown[] {
+  if (!Array.isArray(value)) throw new TypeError('The coding source evidence requires an array.');
+  return value;
+}
+function text(value: unknown): string {
+  if (typeof value !== 'string' || !value.trim()) throw new TypeError('The coding source evidence requires text.');
+  return value;
+}
+function integer(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 0) throw new TypeError('The coding source evidence requires a nonnegative integer.');
+  return value;
+}
+function boolean(value: unknown): boolean {
+  if (typeof value !== 'boolean') throw new TypeError('The coding source evidence requires a boolean.');
+  return value;
+}
+function flag(value: unknown, expected: boolean): void {
+  if (value !== expected) throw new TypeError('The coding source evidence has an invalid proof scope.');
+}
+function messages(value: unknown): readonly string[] {
+  return list(value).map(text);
+}
+function kind(value: unknown): CodingProofKind {
+  if (value !== 'actual-host-coding-authoring' && value !== 'actual-host-coding-solving' && value !== 'actual-host-coding-official-cycle') {
+    throw new TypeError('Unknown coding source kind.');
+  }
+  return value;
+}
+function origin(value: unknown): string {
+  try {
+    const url = new URL(text(value));
+    if (!['http:', 'https:'].includes(url.protocol) ||
+      !(url.hostname === 'localhost' || url.hostname.endsWith('.localhost') || url.hostname === '127.0.0.1' || url.hostname === '[::1]') ||
+      url.username || url.password || url.pathname !== '/' || url.search || url.hash) throw new TypeError();
+    return url.origin;
+  } catch {
+    throw new TypeError('Coding evidence requires a credential-free loopback origin.');
+  }
+}
+function hash(value: unknown): string {
+  if (typeof value !== 'string' || !/^[a-f\d]{64}$/.test(value)) throw new TypeError('A coding evidence hash must be SHA-256.');
+  return value;
+}
+function sourceCases<T extends string>(value: unknown, ids: readonly T[]): { id: T; passed: boolean }[] {
+  return list(value).map((raw) => {
+    const entry = object(raw);
+    const id = ids.find((candidate) => candidate === entry.id);
+    if (!id) throw new TypeError('Unknown coding source case.');
+    return { id, passed: boolean(entry.passed) };
+  });
+}
+function personas(value: unknown): CoreCodingEvidence['personas'] {
+  const expected = ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'] as const;
+  const actual = list(value);
+  if (actual.length !== expected.length || expected.some((entry, index) => actual[index] !== entry)) {
+    throw new TypeError('Coding source personas must be independent real Members.');
+  }
+  return expected;
+}
+function flow(value: unknown): CoreCodingFlowEvidence {
+  const entry = object(value);
+  if ((entry.family !== 'function' && entry.family !== 'standard-io') || (entry.answer !== 'correct' && entry.answer !== 'incorrect')) {
+    throw new TypeError('The coding source flow requires its actual family and answer.');
+  }
+  return {
+    family: entry.family, answer: entry.answer,
+    captureRequests: integer(entry.captureRequests), sameResponseAndKey: boolean(entry.sameResponseAndKey),
+    attemptCount: integer(entry.attemptCount), roundCount: integer(entry.roundCount),
+    snapshotMatches: boolean(entry.snapshotMatches), localDraftIgnored: boolean(entry.localDraftIgnored),
+    frozenReview: boolean(entry.frozenReview), withheldBeforeAndAfterReview: boolean(entry.withheldBeforeAndAfterReview),
+    automatedScore: integer(entry.automatedScore), finalScore: integer(entry.finalScore),
+    releasedScore: integer(entry.releasedScore), maxScore: integer(entry.maxScore),
+    freshSessionFeedback: boolean(entry.freshSessionFeedback),
+  };
+}
+
+/** Reuse the original gate; a row's boolean alone is never an acceptance oracle. */
+function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKind): void {
+  flag(source.nextHost, true);
+  flag(source.realApi, true);
+  const common = { errors: messages(source.errors), cleanupErrors: messages(source.cleanupErrors) };
+  if (sourceKind === 'actual-host-coding-authoring') {
+    if (source.persona !== 'non-admin-course-owner') throw new TypeError('Authoring source must use a Member owner.');
+    flag(source.officialGrading, false);
+    assertAuthoringHostEvidence({
+      ...common, kind: sourceKind, nextHost: true, realApi: true, persona: source.persona, officialGrading: false,
+      cases: sourceCases(source.cases, AUTHORING_HOST_CASE_IDS), compilerRequests: integer(source.compilerRequests),
+      academicBrowserRequests: integer(source.academicBrowserRequests),
+    });
+    return;
+  }
+  if (source.authentication !== 'real-browser-credentials-route') throw new TypeError('The coding source requires real credentials sessions.');
+  const shared = {
+    ...common, nextHost: true as const, realApi: true as const, personas: personas(source.personas),
+    authentication: source.authentication, privateLeaks: integer(source.privateLeaks), activeRuntimeWorkers: integer(source.activeRuntimeWorkers),
+  };
+  if (sourceKind === 'actual-host-coding-solving') {
+    flag(source.officialGrading, false);
+    const protectedDefinitions = list(source.protectedDefinitions).map((value): LearnerHostEvidence['protectedDefinitions'][number] => {
+      const entry = object(value);
+      if (entry.family !== 'function' && entry.family !== 'standard-io') throw new TypeError('Unknown source definition family.');
+      return { family: entry.family, ownerStatus: integer(entry.ownerStatus), learnerStatus: integer(entry.learnerStatus) };
+    });
+    assertLearnerHostEvidence({
+      ...shared, kind: sourceKind, authentication: 'real-browser-credentials-route', officialGrading: false,
+      protectedDefinitions, cases: sourceCases(source.cases, LEARNER_HOST_CASE_IDS),
+      academicMutationsDuringPractice: integer(source.academicMutationsDuringPractice),
+      authoringMutationsDuringPractice: integer(source.authoringMutationsDuringPractice),
+    });
+    return;
+  }
+  flag(source.officialGrading, true);
+  assertCoreCodingEvidence({
+    ...shared, kind: sourceKind, authentication: 'real-browser-credentials-route', officialGrading: true,
+    cases: sourceCases(source.cases, CORE_CODING_CASE_IDS), flows: list(source.flows).map(flow),
+  });
+}
+
+export function createCodingValidationCandidate(value: unknown): CodingValidationCandidate {
+  assertCodingValidationCatalog(CODING_VALIDATION_CASES);
+  const source = object(value);
+  const sourceKind = kind(source.kind);
+  if (typeof source.commit !== 'string' || !/^[a-f\d]{40}$/.test(source.commit)) throw new TypeError('Coding evidence requires the full source commit.');
+  const environment = object(source.environment);
+  const hashes = object(source.hashes);
+  const sourceHashes = Object.fromEntries(sourcePaths[sourceKind].map((path) => [path, hash(hashes[path])]));
+  let sourceFailure: CodingValidationCandidate['sourceFailure'] = source.passed === true ? null : 'source-reported-failure';
+  if (sourceFailure === null) {
+    try { verifySource(source, sourceKind); }
+    catch { sourceFailure = 'source-contract-rejected'; }
+  }
+  const sourceOraclePassed = sourceFailure === null;
+  return {
+    kind: 'coding-validation-candidate', schemaVersion: 1, canonicalStatusUpdated: false,
+    sourceKind, sourceOraclePassed, sourceFailure, commit: source.commit,
+    environment: { webBaseUrl: origin(environment.webBaseUrl), apiBaseUrl: origin(environment.apiBaseUrl) },
+    expectedBinding: {
+      basis: 'harness-contract', assessmentType: 'code-assessment-type', assessmentTypeVersion: 1,
+      handlerId: 'code-wasm-review', handlerVersion: 1, payloadSchema: 'code-files',
+      artifactSha256: sourceKind === 'actual-host-coding-authoring' ? null : hash(sourceHashes[artifactPath]),
+    },
+    sourceHashes,
+    cases: CODING_VALIDATION_CASES.map((entry) => entry.source?.kind === sourceKind
+      ? { id: entry.id, status: sourceOraclePassed ? 'pass' : 'partial', evidence: sourceOraclePassed ? 'passed-host-oracle' : 'failed-host-oracle' }
+      : { id: entry.id, status: entry.baseline.status === 'pass' ? 'partial' : entry.baseline.status, evidence: 'not-observed' }),
+  };
+}

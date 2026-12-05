@@ -1,0 +1,12 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "incremental": false,
+    "noEmit": true,
+    "strict": true,
+    "types": ["node"]
+  },
+  "include": ["./coding-validation-*.mts", "./coding-validation-*.test.mjs"],
+  "exclude": ["../node_modules", "../test-results"]
+}
