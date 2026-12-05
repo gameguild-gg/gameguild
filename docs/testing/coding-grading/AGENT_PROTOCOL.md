@@ -29,6 +29,13 @@ These checks qualify the catalog, source-oracle mapping, legacy assertion
 inventory, strict selection and candidate privacy. They do not run a compiler,
 start the API, prepare a course or establish new runtime acceptance.
 
+Before changing the official driver, also run its pure oracle and owned fault
+control units. These units must work without a private root `.env`:
+
+```bash
+node --test --test-concurrency=1 apps/web/scripts/coding-cycle-core-contracts.test.mjs apps/web/scripts/coding-cycle-worker-control.test.mjs
+```
+
 The existing full official core entry remains:
 
 ```bash
@@ -42,14 +49,21 @@ two CPU cores free where practical. Do not stop the user's stack, change
 `dev:fast` or switch bundlers to facilitate a test.
 
 The current official oracle retains the nine original cases/four correct-wrong
-flows, both families' four named COMPILE/RUNTIME cases and two SUBMISSION cases.
+flows, both families' four named COMPILE/RUNTIME cases and two SUBMISSION cases,
+and adds both WORKER cases.
 All four technical flows must preserve capture/retry, frozen identity,
 withholding, instructor-visible category and fresh-session released feedback.
 The submission cases require twelve malformed/protected-edit HTTP rejections
 per family, unchanged learner/instructor state and a subsequent complete valid
 flow. An empty editable delta remains valid; it is not a negative fixture.
-Its candidate mapper requires that complete 15-case oracle; a row flag alone
-or a prior nine/13-case report cannot certify the newly added application checks.
+WORKER requires actual learner UI failure/retry, HTTP 409, unchanged academic
+snapshots and complete same-intent recovery after restoring an owned browser
+dependency directory. The isolated official entry requires free API/web ports,
+installed Chrome, and no shadowing browser-directory/channel settings in `.env`.
+It refuses an occupied stack rather than stopping it. No installed worker,
+SDK/CDN file, `.env` or `dev:fast` code is changed to inject the fault.
+Its candidate mapper requires that complete 17-case oracle; a row flag alone
+or a prior nine/13/15-case report cannot certify the newly added application checks.
 Historical reports retain their original source/oracle hashes and scope.
 
 Root `coding:validation:contracts`, `coding:validation:smoke` and

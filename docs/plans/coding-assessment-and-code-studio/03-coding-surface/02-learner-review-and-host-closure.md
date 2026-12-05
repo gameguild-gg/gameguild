@@ -36,9 +36,12 @@ flows; all nine original cases/four correct-wrong flows remain mandatory.
 The [submission extension](../../../testing/coding-grading/submission-application-evidence.md)
 adds both SUBMISSION cases, twelve actual HTTP rejections per family and
 unchanged academic state followed by complete valid-flow recovery. All 15
-cases are now mandatory in the current official oracle. Its separate
+cases are mandatory in that recorded oracle. Its separate
 practice/final-check results remain explicit in the evidence.
-TIMEOUT/CANCEL/WORKER application negatives remain open; this is
+The [worker extension](../../../testing/coding-grading/worker-application-evidence.md)
+adds both WORKER obligations to the current 17-case oracle. Its actual gate
+result, failed attempts and recovery evidence are recorded there; the source
+mapping alone is not a pass. TIMEOUT/CANCEL application negatives remain open; this is
 not full 03-B1 closure. The separately observed
 `CS-HOST-REQUEST-ERROR-PRIVACY` blocks final shared-host safety acceptance and
 must not inherit C3's unrelated preference deferral.

@@ -108,12 +108,17 @@ E2E-03/04**, technical failures/recovery and immutable submission. Its
 [bounded repair and replay](../../testing/coding-grading/technical-recovery-evidence.md)
 pass. The [application extension](../../testing/coding-grading/technical-application-evidence.md)
 also qualifies both families' COMPILE/RUNTIME cases through the full 13-case
-official oracle, retaining the original nine cases. Named TIMEOUT/CANCEL/
-WORKER application checks remain open. The subsequent
+official oracle, retaining the original nine cases. TIMEOUT/CANCEL/WORKER
+application checks were still open at that recorded source. The subsequent
 [submission qualification](../../testing/coding-grading/submission-application-evidence.md)
 adds both SUBMISSION cases to the complete 15-case oracle, with 24 rejected
 HTTP requests, unchanged academic state and successful valid-flow recovery.
 Its separate practice/final-check closure is recorded in that evidence.
+The [worker extension](../../testing/coding-grading/worker-application-evidence.md)
+adds both WORKER cases to the current 17-case oracle; consult its actual
+gate result before claiming acceptance. TIMEOUT/CANCEL remain separate open
+application obligations. No installed worker or SDK/CDN bytes, `.env` or
+`dev:fast` implementation is changed by its temporary deployment fault control.
 Preserve the C3 exception;
 do not rerun or weaken it merely
 to obtain a different result. The newly observed shared-host request-error

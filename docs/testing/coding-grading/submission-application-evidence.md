@@ -9,6 +9,11 @@ Status: the 15-case official application gate, eight-case practice regression
 and source audits pass locally. Strict full-web types also pass. No canonical
 promotion or full 03-B1 closure is claimed.
 
+Historical scope: this records the 15-case source oracle. The later
+[worker extension](./worker-application-evidence.md) requires a new 17-case
+proof. Neither the raw reports nor their original hashes/accepted scope are
+rewritten to imply that they observed those additional cases.
+
 ## Atomic scope and contract
 
 The two existing catalog IDs are `CG-FUNCTION-SUBMISSION-001` and
@@ -153,10 +158,12 @@ read-only `/tmp/audit-coding-current-links.mjs` checks 111 Markdown documents
 and 595 relative links/anchors with no missing target or anchor. These
 structural checks do not promote a runtime, human or CI gate.
 
-## Remaining obligations
+## Remaining obligations at this recorded source
 
 Both families' TIMEOUT/CANCEL/WORKER cases remain unqualified application
 work. The shared-host privacy blocker, failed whole C3, B2 feedback/contrast,
 access, regrade/override/gradebook, human review and final build/CI gates are
 unchanged. Previous nine/13-case reports keep their actual source/oracle
 identity; the stricter current mapper cannot retroactively certify them.
+Subsequent WORKER qualification belongs to the linked worker evidence, not
+retroactive promotion of this report.
