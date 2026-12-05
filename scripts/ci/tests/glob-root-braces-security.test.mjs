@@ -31,8 +31,8 @@ assert.ok(attestedRoots.size > 0, "The installed dependency graph must contain g
 
 const directoryNames = ["plain", "root{7,8}", "root{a,b,c}"];
 
-const everything = ["keep.txt", "skip.log", "skip/", "skip/inner.txt"];
-const withoutSkipLog = ["keep.txt", "skip/", "skip/inner.txt"];
+const everything = ["keep.txt", "skip", "skip.log", "skip/inner.txt"];
+const withoutSkipLog = ["keep.txt", "skip", "skip/inner.txt"];
 const withoutSkipTree = ["keep.txt", "skip.log"];
 
 const posix = value => value.replace(/\\/g, "/");
@@ -85,7 +85,9 @@ function relativeNames(directory, entries) {
 }
 
 async function enumerate(glob, directory, options) {
-  const scanOptions = { cwd: directory, root: directory, mark: true, ...options };
+  // No `mark`, as in the advisory's reproduction. With it, glob 7 leaves the
+  // directory mark off an absolute entry on Linux and keeps it on Windows.
+  const scanOptions = { cwd: directory, root: directory, ...options };
   const callback = await new Promise((done, reject) => glob("**", scanOptions, (error, entries) => error ? reject(error) : done(entries)));
   return {
     callback: relativeNames(directory, callback),
