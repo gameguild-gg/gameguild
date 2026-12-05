@@ -99,9 +99,12 @@ for earlier chronology. Do not recreate implemented structures.
 | 03-C2: human academic acceptance | E2E-02/05 shared lab and E2E-04 journeys | one recorded walkthrough, not a second course/lifecycle or inferred approval |
 | 03-C3: final branch/CI | E2E-00 baseline and official coding lane; E2E-06 acceptance | same CI evidence closes `CODE-UI-07`; E2E-07 then prepares the integrated PR |
 
-**Next: 03-A1 with E2E-03.** Qualify `CG-CONTRACT-PARITY-001`,
-`CG-CONTRACT-IDENTITY-001` and `CG-PROJECTION-PRIVATE-001` using actual existing
-assertions before extending the missing official negatives.
+03-A1's E2E-03 contract qualification passes locally; the
+[named evidence](../../testing/coding-grading/contract-evidence.md) retains the
+three catalog IDs and their unexecuted HTTP/runtime obligations.
+**Next: 03-A2 with E2E-04 authoring qualification.** Qualify the existing
+candidate/reference, stale validation, reset cancellation and exact
+save/publication assertions. Technical/access/gradebook negatives remain E2E-03/04.
 
 E2E-00 has an early inspection/preflight and a final CI closure. Its final gate
 consumes local 03-A/B and 03-C1/C2 evidence; it does not require 03-C3 to have
@@ -120,7 +123,7 @@ requirement to finish final CI before producing the evidence it needs.
 | [4.0 Baseline and final CI](./04-end-to-end-validation/00-entry-baseline-and-part-3-closure.md) | scoped local preflight exists | fresh branch assessment, applicable provenance and official coding coverage; `CODE-E2E-00` / `CODE-UI-07` |
 | [4.1 Catalog and oracles](./04-end-to-end-validation/01-capability-catalog-and-oracles.md) | implemented, locally qualified | integrate missing named sources without changing IDs or promoting status; `CODE-E2E-01` |
 | [4.2 Scenario lifecycle](./04-end-to-end-validation/02-scenario-lifecycle.md) | basic shared lifecycle implemented | recovery, additional personas/checkpoints and full lifecycle evidence; `CODE-E2E-02` |
-| [4.3 Contracts, API and security](./04-end-to-end-validation/03-contract-api-and-security.md) | next qualification row | parity/identity, technical/access, review and gradebook cases; `CODE-E2E-03` |
+| [4.3 Contracts, API and security](./04-end-to-end-validation/03-contract-api-and-security.md) | contract slice locally qualified | coding-specific HTTP/privacy, technical/access, review and gradebook cases; `CODE-E2E-03` |
 | [4.4 Browser personas](./04-end-to-end-validation/04-browser-personas.md) | bounded solving and official core proved | missing authoring/negative/review cases and source-matching acceptance; `CODE-E2E-04` |
 | [4.5 Web lab](./04-end-to-end-validation/05-web-validation-lab.md) | basic lab and real shared replay proved | remaining lifecycle UI, diagnostic/recovery and human acceptance; `CODE-E2E-05` |
 | [4.6 Acceptance and develop integration](./04-end-to-end-validation/06-acceptance-and-develop-integration.md) | open | root orchestration, reviewed evidence and integrated PR readiness; `CODE-E2E-06` / `CODE-E2E-07` |

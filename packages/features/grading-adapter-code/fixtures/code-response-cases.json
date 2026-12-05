@@ -1,0 +1,89 @@
+{
+  "authoredFiles": {
+    "/home/user/private-control.h": { "Id": "private-control", "Content": "SYNTHETIC-PRIVATE-CONTROL", "Encoding": "text", "Visibility": "Private", "Modifiable": false },
+    "/home/user/readonly-control.h": { "Id": "readonly-control", "Content": "SYNTHETIC-READONLY-CONTROL", "Encoding": "text", "Visibility": "Public", "Modifiable": false }
+  },
+  "accepted": [
+    {
+      "id": "canonical-text",
+      "envelope": { "schemaVersion": 1, "contentType": "coding-assignment", "payloadSchema": "code-files", "payload": { "files": { "/home/user/main.cpp": { "content": "// exact learner text\nint main() { return 0; }\n", "encoding": "text" } } } },
+      "expectedFiles": { "/home/user/main.cpp": { "content": "// exact learner text\nint main() { return 0; }\n", "encoding": "text" } }
+    },
+    {
+      "id": "relative-path",
+      "envelope": { "schemaVersion": 1, "contentType": "coding-assignment", "payloadSchema": "code-files", "payload": { "files": { "main.cpp": { "content": "// relative answer", "encoding": "text" } } } },
+      "expectedFiles": { "/home/user/main.cpp": { "content": "// relative answer", "encoding": "text" } }
+    },
+    {
+      "id": "workspace-alias",
+      "envelope": { "schemaVersion": 1, "contentType": "coding-assignment", "payloadSchema": "code-files", "payload": { "files": { "/user/main.cpp": { "content": "// aliased answer", "encoding": "text" } } } },
+      "expectedFiles": { "/home/user/main.cpp": { "content": "// aliased answer", "encoding": "text" } }
+    },
+    {
+      "id": "empty-delta",
+      "envelope": { "schemaVersion": 1, "contentType": "coding-assignment", "payloadSchema": "code-files", "payload": { "files": {} } },
+      "expectedFiles": {}
+    }
+  ],
+  "definitionRejected": [
+    { "id": "unknown-definition-type", "overrides": { "Type": "unknown-content" } },
+    { "id": "unknown-definition-version", "overrides": { "Version": 2 } },
+    { "id": "unknown-exercise-family", "overrides": { "ExerciseType": "unknown-family" } }
+  ],
+  "identityRejected": [
+    {
+      "id": "unknown-envelope-version",
+      "envelope": { "schemaVersion": 2, "contentType": "coding-assignment", "payloadSchema": "code-files", "payload": { "files": {} } }
+    },
+    {
+      "id": "unknown-content-type",
+      "envelope": { "schemaVersion": 1, "contentType": "unknown-content", "payloadSchema": "code-files", "payload": { "files": {} } }
+    },
+    {
+      "id": "unknown-payload-schema",
+      "envelope": { "schemaVersion": 1, "contentType": "coding-assignment", "payloadSchema": "unknown-schema", "payload": { "files": {} } }
+    }
+  ],
+  "responseRejected": [
+    {
+      "id": "private-file",
+      "envelope": { "schemaVersion": 1, "contentType": "coding-assignment", "payloadSchema": "code-files", "payload": { "files": { "/home/user/private-control.h": { "content": "// forged", "encoding": "text" } } } }
+    },
+    {
+      "id": "private-file-alias",
+      "envelope": { "schemaVersion": 1, "contentType": "coding-assignment", "payloadSchema": "code-files", "payload": { "files": { "/user/private-control.h": { "content": "// forged", "encoding": "text" } } } }
+    },
+    {
+      "id": "readonly-file",
+      "envelope": { "schemaVersion": 1, "contentType": "coding-assignment", "payloadSchema": "code-files", "payload": { "files": { "readonly-control.h": { "content": "// forged", "encoding": "text" } } } }
+    },
+    {
+      "id": "unapproved-new-file",
+      "envelope": { "schemaVersion": 1, "contentType": "coding-assignment", "payloadSchema": "code-files", "payload": { "files": { "extra.cpp": { "content": "// forged", "encoding": "text" } } } }
+    },
+    {
+      "id": "duplicate-aliases",
+      "envelope": { "schemaVersion": 1, "contentType": "coding-assignment", "payloadSchema": "code-files", "payload": { "files": { "main.cpp": { "content": "// first", "encoding": "text" }, "/user/main.cpp": { "content": "// second", "encoding": "text" } } } }
+    },
+    {
+      "id": "path-traversal",
+      "envelope": { "schemaVersion": 1, "contentType": "coding-assignment", "payloadSchema": "code-files", "payload": { "files": { "../main.cpp": { "content": "// forged", "encoding": "text" } } } }
+    },
+    {
+      "id": "forged-score",
+      "envelope": { "schemaVersion": 1, "contentType": "coding-assignment", "payloadSchema": "code-files", "payload": { "files": {}, "score": 10000 } }
+    },
+    {
+      "id": "non-text-encoding",
+      "envelope": { "schemaVersion": 1, "contentType": "coding-assignment", "payloadSchema": "code-files", "payload": { "files": { "main.cpp": { "content": "eA==", "encoding": "base64" } } } }
+    },
+    {
+      "id": "missing-encoding",
+      "envelope": { "schemaVersion": 1, "contentType": "coding-assignment", "payloadSchema": "code-files", "payload": { "files": { "main.cpp": { "content": "// incomplete" } } } }
+    },
+    {
+      "id": "injected-file-field",
+      "envelope": { "schemaVersion": 1, "contentType": "coding-assignment", "payloadSchema": "code-files", "payload": { "files": { "main.cpp": { "content": "// forged", "encoding": "text", "score": 10000 } } } }
+    }
+  ]
+}

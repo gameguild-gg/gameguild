@@ -6,20 +6,22 @@ not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/REA
 
 ## Current checkpoint
 
-- Branch: `feature/coding-grading`; HEAD `8d679aeb99`. Existing uncommitted
-  E2E-01 implementation and part-03 reconstruction are preserved. Record a fresh
-  source/worktree identity before executing the next row.
-- Next: **E2E-03 / specification, paired with 03-A1**. Inventory actual TS/C#
-  parity, frozen-identity and private-projection assertions; map them to
-  `CG-CONTRACT-PARITY-001`, `CG-CONTRACT-IDENTITY-001` and
-  `CG-PROJECTION-PRIVATE-001`. Do not start another catalog or lifecycle.
-- Initial allowed files: existing catalog/evidence contracts and corresponding
-  coding/adapter/API tests. Add product files only after a reproduced failure
-  identifies the owner and affected regressions.
-- First gates: `G-CONTRACT`, `G-CATALOG`, applicable `G-API` in the
-  [shared recipes](../03-coding-surface/QUALITY-GATES.md).
-  Case inspection needs no compiler/browser boot. Run actual selected assertions
-  before claiming parity; source/report mapping alone is insufficient.
+- Branch: `feature/coding-grading`; committed catalog `8529561850`, plans/history
+  `ad0ed4fc22` and strict web import-resolution repair `5006cef0be`.
+- **E2E-03's 03-A1 contract slice passes locally**. The
+  [evidence](../../../testing/coding-grading/contract-evidence.md), D-04-15, maps
+  actual TS/C# publication, response, identity and private-projection assertions
+  to the three stable catalog IDs, with 40 identical shared rows per language.
+  This does not close their HTTP/browser/official-result requirements.
+- Active next: **03-A2 specification with E2E-04 authoring qualification**.
+  Map existing reference/current-candidate, stale validation, reset cancellation,
+  and save/publication acknowledgement assertions before adding missing tests.
+- Initial allowed files: authoring/validation/persistence tests and corresponding
+  catalog/evidence mapping. Add product files only after reproducing a scoped
+  failure and identifying the owner/affected regressions.
+- Next gates: applicable `G-SURFACE`, `G-WEB`, `G-AUTHOR-HOST` in the
+  [shared recipes](../03-coding-surface/QUALITY-GATES.md). Keep C3's full oracle
+  and the recorded global-preference deferral explicit. No second lifecycle.
 
 ## Current delivery and remaining work
 
@@ -28,7 +30,7 @@ not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/REA
 | `CODE-E2E-00` / `CODE-UI-07` | scoped local asset/consumer proofs exist | fresh integration baseline, source-matching builds and official coding lane coverage/provenance |
 | `CODE-E2E-01` | catalog/report implementation locally qualified | named-source integration and final evidence review; no canonical promotion |
 | `CODE-E2E-02` | shared basic two-family lifecycle | additional personas/checkpoints, interruption/environment-recreation recovery and full ownership proof |
-| `CODE-E2E-03` | existing domain/adapter contracts and bounded official core | named TS/C# parity/identity/projection, technical/access, regrade/override and gradebook qualification |
+| `CODE-E2E-03` | TS/C# contract slice qualified; bounded official core retained | coding-specific HTTP/privacy negatives, technical/access, regrade/override and gradebook qualification |
 | `CODE-E2E-04` | eight solving and nine official cases locally proved | remaining authoring/technical/access/review cases, basic usability and current integrated evidence |
 | `CODE-E2E-05` | protected Code lab and real shared prepare/reset replay | later checkpoint/diagnostic/recovery UI and full human academic acceptance |
 | `CODE-E2E-06` / `CODE-E2E-07` | requirements and source mappings recorded | root command/driver contracts, reviewed full reports, human/CI gates and integrated PR readiness |
@@ -62,6 +64,14 @@ conversion is not a new runtime run, and declared `expectedBinding` is not
 newly observed API binding. Canonical inventory remains 30 partial, 26
 harness-gap, one scoped not-applicable and zero passes until human review.
 
+Latest 03-A1 qualification: 1,609 distinct selected tests pass with no failures
+or skips (147 coding, 16 adapter, 72 host, 242 CodeAdapter, 392 Courses coding,
+176 Authorization, 177 Authentication, 372 API security/architecture, 15 catalog).
+Package/proof/full-web strict types, scoped lint and warning-clean applicable
+.NET builds pass. Exact commands, raw local report hashes and resolved initial
+web-check failures are in the linked evidence. No live coding browser/native
+WASM/official-worker, remote CI or human academic gate ran in this slice.
+
 ## Open failures and unqualified work
 
 - `CS-HOST-OFFLINE-PREFERENCES`: complete authoring C3 is failed despite eight
@@ -86,28 +96,13 @@ existing shared lab. A borrowed dev stack must have its own valid official-worke
 configuration; a passing test-owned API proves nothing about that deployment.
 Do not alter authentication, `dev:fast` or global data to prepare the proof.
 
-## Alignment audit
+## Retained planning audit
 
-D-04-14 updates documentation only: current responsibilities, atomic remaining
-rows and gate references replace obsolete creation/restart instructions.
-The former ledger is preserved with rebased links. Catalog, reports, application
-code, fixtures, workflows and canonical capability status are unchanged.
-
-Verification on 2026-12-05:
-
-- `/tmp/audit-coding-plan04.mjs`: exit 0; all seven original subplans and eight
-  E2E gate IDs retained; archived state identical except rebased links.
-- Its shared audit checks 106 Markdown documents, 538 links/anchors, 22
-  requirement rows, 42 finding IDs and 34 existing command lines. Prior
-  tracked/untracked implementation and canonical capability status are unchanged.
-- Catalog, evidence and legacy-map tests: 15 passed, zero skips, using Node's
-  `--test --test-isolation=none --test-concurrency=1` over the three existing
-  `coding-validation-*.test.mjs` files.
-- Strict `tsc --project apps/web/scripts/coding-validation-proof.tsconfig.json
-  --noEmit --pretty false` and `git diff --check`: exit 0.
-
-Builder/Auditor: same agent, separate review pass. No live API/browser, full
-build, human acceptance or CI was rerun or inferred from these checks.
+The D-04-14 documentation-only alignment and its successful audit are preserved
+in `ad0ed4fc22`: seven original subplans/eight E2E IDs, intact archived state,
+106 Markdown documents/538 links, 22 requirements and 42 findings. That earlier
+audit did not execute application acceptance. The 03-A1 results above are the
+subsequent actual contract/security qualification; their scope remains bounded.
 
 ## Handoff discipline
 

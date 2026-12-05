@@ -1,6 +1,7 @@
 # 03-A. Contracts and authoring closure
 
-Status: implemented foundation; remaining qualification open.
+Status: 03-A1 contract qualification passed locally on 2026-12-05;
+03-A2/03-A3 remain open. See [named evidence](../../../testing/coding-grading/contract-evidence.md).
 Start with [governance](./GOVERNANCE.md) and [baseline](./BASELINE.md).
 Preserved obligations: `CODE-CONTRACT-CANONICALIZATION`, `CODE-UX-02/04`, `UX04-C3`.
 

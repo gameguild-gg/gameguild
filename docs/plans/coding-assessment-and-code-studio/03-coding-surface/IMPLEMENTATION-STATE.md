@@ -5,27 +5,31 @@ Decision: CS-ADR-085. Historical execution: [archived ledger](../archive/part-03
 
 ## Current checkpoint
 
-- Baseline: `feature/coding-grading`, HEAD `8d679aeb99`; prior uncommitted
-  E2E-01 catalog/report work is preserved. Record a fresh identity before executing.
-- Active row: **03-A1 / specification**, coordinated with `CODE-E2E-03`.
-- Next action: map existing TS/backend parity and frozen-binding negatives to
-  `CG-CONTRACT-PARITY-001` / `CG-CONTRACT-IDENTITY-001`; qualify the actual
-  assertions before extending the official host cycle's missing cases.
-- Initial allowed files: current catalog/evidence contracts and corresponding
-  coding/adapter/API tests. Add production files only after a reproduced failure
-  identifies the owner; record the reason and affected regressions.
-- Initial gates: `G-CONTRACT`, `G-CATALOG`, applicable `G-API` in
-  [QUALITY-GATES.md](./QUALITY-GATES.md). No heavy runtime is needed to inspect
-  the contract mapping. Full API/browser/CI runs remain separately scheduled.
-- Part 04's alignment (D-04-14, 2026-12-05) preserves this same next row and
-  existing implementation. Its [compact state](../04-end-to-end-validation/IMPLEMENTATION-STATE.md)
-  records the evidence handoff; the two plans do not run duplicate programs.
+- Branch: `feature/coding-grading`. E2E-01 and plans/history are committed in
+  `8529561850` and `ad0ed4fc22`; the web import-resolution repair is `5006cef0be`.
+- **03-A1 is locally qualified at the contract layer**, paired with E2E-03.
+  Exact commands, counts, source/report hashes and limits are in
+  [contract-evidence.md](../../../testing/coding-grading/contract-evidence.md), D-04-15.
+  Both languages execute the same 40 rows; publication and frozen identity use
+  existing assertions plus missing negatives. Canonical statuses are unchanged.
+- Active next row: **03-A2 / specification**. Map existing candidate/reference,
+  stale validation, destructive-change cancellation and exact save/publication
+  assertions to `CG-AUTHOR-VALIDATE-001`, `CG-AUTHOR-RESET-001` and the eight C3 IDs.
+  Qualify those assertions before adding behavior or rerunning a heavy proof.
+- Initial allowed files: current authoring/validation/persistence tests and
+  corresponding catalog/evidence mapping. Add production files only for a
+  demonstrated owner-scoped failure; preserve the single Learning writer.
+- Next gates: applicable `G-SURFACE`, `G-WEB`, `G-AUTHOR-HOST` in
+  [QUALITY-GATES.md](./QUALITY-GATES.md). Runtime candidate checks need actual
+  execution; preserve C3's complete error/cleanup oracle and existing exception.
+- Part 04 records the same handoff in its
+  [compact state](../04-end-to-end-validation/IMPLEMENTATION-STATE.md).
 
 ## Completion status
 
 | Slice | State | Remaining obligation |
 | --- | --- | --- |
-| 03-A contracts and authoring | implemented foundation; qualification open | named parity/identity evidence, current authoring validation/reset coverage, failed C3 disposition |
+| 03-A contracts and authoring | 03-A1 contract-qualified; authoring closure open | current validation/reset/save/publication coverage and failed C3 disposition; broader HTTP negatives remain E2E-03/04 |
 | 03-B learner/reviewer/host | bounded local core qualified; closure open | named technical/access/gradebook negatives, retained feedback fixes and natural-navigation/basic usability evidence |
 | 03-C acceptance/handoff | open | human academic walkthrough, affected regressions, source-matching builds and E2E-00 CI |
 
@@ -61,22 +65,19 @@ before reuse; report replay is not a fresh runtime test.
 - Additional environments/canvas -> 05; broader UX -> 06; languages -> 07.
   Preserve affected SDK/IDE regression gates and the shared findings register.
 
-## This planning change
+## Latest gate result
 
-Archived the previous execution plans, long ledger, old consumer snapshot and
-gate recipes; reconstructed the current coordinator and three completion slices.
-Preserved ADRs, all CS-REF/case IDs, prototype/reference material and unresolved
-findings. No product implementation, live run or acceptance promotion occurs.
+03-A1: 1,609 distinct selected tests pass with zero failures/skips: coding 147,
+adapter 16, host 72, CodeAdapter 242, Courses coding 392, Authorization security
+176, Authentication security/context 177, API architecture/security 372 and
+catalog 15. Strict package/proof/full-web types and scoped lint pass; applicable
+.NET builds are warning-clean. The 4 GB web-check OOM and subsequent TS5097
+failure/rerun are retained in the evidence, not counted as passes.
 
-Documentation audit: `/tmp/audit-coding-plan03.mjs` exits 0; 104 Markdown
-documents, 524 local links/anchors, all 17 archived documents unchanged apart
-from link rebasing, 22 requirement rows unchanged, all 42 finding IDs preserved
-and 34 declared command lines checked. Prior tracked/untracked implementation
-changes and canonical capability status are unchanged. `git diff --check`
-exits 0; no production reference uses the relocated prototype path.
-The relocated prototype passes strict TypeScript and its 14 existing contract
-tests (zero skips). No native/API/live-browser/build or CI gate was rerun.
-Builder/Auditor: same agent, separate review pass; no independent/human approval.
+The same-agent Auditor verifies the actual Vitest/TRX 40-row family/case sets.
+No live browser/native WASM/official-worker or remote CI gate ran; human and
+canonical acceptance remain open. The previous rebuild/link/prototype audit is
+preserved by `ad0ed4fc22` and the archives, not rerun as application evidence.
 
 ## Checkpoint discipline
 

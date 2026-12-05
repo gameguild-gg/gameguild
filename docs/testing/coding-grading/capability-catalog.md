@@ -42,6 +42,14 @@ family/scope. `phase-05`, `phase-06` and `accepted-limitation` require explicit
 scope selection. Driver integration for arbitrary selected cases remains open;
 selection is not evidence that those cases have executed.
 
+The [cross-language contract evidence](./contract-evidence.md) maps the actual
+publication, response, identity and redaction assertions for
+`CG-CONTRACT-PARITY-001`, `CG-CONTRACT-IDENTITY-001` and
+`CG-PROJECTION-PRIVATE-001`. The host bridge and backend consume the same
+synthetic response corpus in separate tests. Contract success does not satisfy
+HTTP, browser storage/log, real-worker or academic-result requirements, and
+does not promote these canonical statuses.
+
 ## Previous runner assertion inventory
 
 [`coding-validation-legacy-map.mts`](../../../apps/web/scripts/coding-validation-legacy-map.mts)
