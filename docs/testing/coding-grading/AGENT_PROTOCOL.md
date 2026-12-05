@@ -41,6 +41,14 @@ scenario. Keep one heavy proof active, preserve OS headroom and leave at least
 two CPU cores free where practical. Do not stop the user's stack, change
 `dev:fast` or switch bundlers to facilitate a test.
 
+The current official oracle retains the nine original cases/four correct-wrong
+flows and additionally requires both families' named COMPILE/RUNTIME cases.
+All four technical flows must preserve capture/retry, frozen identity,
+withholding, instructor-visible category and fresh-session released feedback.
+Its candidate mapper requires that complete 13-case oracle; a row flag alone
+or a prior nine-case report cannot certify the newly added application checks.
+Historical reports retain their original source/oracle hashes and scope.
+
 Root `coding:validation:contracts`, `coding:validation:smoke` and
 `coding:validation:full` are still pending integration. Do not report them as
 available or passing. Selecting catalog IDs does not yet give the old fixed

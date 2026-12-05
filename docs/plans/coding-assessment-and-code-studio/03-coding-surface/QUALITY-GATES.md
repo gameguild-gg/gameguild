@@ -117,7 +117,11 @@ node --test --test-concurrency=1 apps/web/scripts/coding-cycle-core-contracts.te
 E2E_RUN=1 pnpm --filter @game-guild/web test:browser:coding-cycle:core
 ```
 
-Retain all nine original IDs/four correct-wrong flows. The test uses the same
+Retain all nine original IDs/four correct-wrong flows. The current extension
+also requires four named COMPILE/RUNTIME cases, with full technical flow
+evidence and unchanged retry/review/release guards: 13 cases in total, not a
+replacement happy path. Previous nine-case reports keep their historical scope.
+The test uses the same
 protected lab lifecycle as humans, builds the owned executor and verifies frozen
 assets. It must not replace a retained human scenario implicitly.
 Its current coverage is bounded: missing named technical/access/regrade/override/

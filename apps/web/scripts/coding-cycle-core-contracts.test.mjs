@@ -1,15 +1,15 @@
 // @ts-check
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CORE_CODING_CASE_IDS, assertCoreCodingEvidence } from './coding-cycle-core-contracts.mts';
-import { createCoreCodingDefinition } from './coding-learner-browser-proof.mts';
+import { CORE_CODING_CASE_IDS, CORE_CODING_PROOF_CASE_IDS, assertCoreCodingEvidence } from './coding-cycle-core-contracts.mts';
+import { coreCodingSubmissionSource, createCoreCodingDefinition } from './coding-learner-browser-proof.mts';
 
 /** @type {import('./coding-cycle-core-contracts.mts').CoreCodingEvidence} */
 const complete = {
   kind: 'actual-host-coding-official-cycle', nextHost: true, realApi: true,
   authentication: 'real-browser-credentials-route', officialGrading: true,
   personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
-  cases: CORE_CODING_CASE_IDS.map((id) => ({ id, passed: true })),
+  cases: CORE_CODING_PROOF_CASE_IDS.map((id) => ({ id, passed: true })),
   flows: /** @type {const} */ (['function', 'standard-io']).flatMap((family) =>
     /** @type {const} */ (['correct', 'incorrect']).map((answer) => ({
       family, answer, captureRequests: 2, sameResponseAndKey: true,
@@ -18,12 +18,22 @@ const complete = {
       automatedScore: answer === 'correct' ? 10_000 : 0, finalScore: answer === 'correct' ? 10_000 : 0,
       releasedScore: answer === 'correct' ? 10_000 : 0, maxScore: 10_000,
     }))),
+  technicalFlows: /** @type {const} */ (['function', 'standard-io']).flatMap((family) =>
+    /** @type {const} */ (['compile-error', 'runtime-error']).map((outcome) => ({
+      family, outcome, captureRequests: 2, sameResponseAndKey: true, attemptCount: 1, roundCount: 1,
+      snapshotMatches: true, localDraftIgnored: true, frozenReview: true, withheldBeforeAndAfterReview: true,
+      automatedScore: 0, finalScore: 0, releasedScore: 0, maxScore: 10_000, freshSessionFeedback: true,
+      categoryVisibleToInstructor: true, categoryVisibleAfterRelease: true,
+      observedContext: 'official-submission', observedHandlerKey: 'code-wasm-review', observedHandlerVersion: '1',
+      sameSubmissionRevisionRound: true,
+    }))),
   privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
 };
 
 test('official core oracle requires every named case exactly once', () => {
   assert.doesNotThrow(() => assertCoreCodingEvidence(complete));
-  for (const id of CORE_CODING_CASE_IDS) {
+  assert.equal(CORE_CODING_CASE_IDS.length, 9, 'The original nine-case oracle must remain intact.');
+  for (const id of CORE_CODING_PROOF_CASE_IDS) {
     assert.throws(() => assertCoreCodingEvidence({ ...complete, cases: complete.cases.filter((value) => value.id !== id) }), /case/);
     assert.throws(() => assertCoreCodingEvidence({ ...complete, cases: [...complete.cases, { id, passed: true }] }), /case/);
     assert.throws(() => assertCoreCodingEvidence({ ...complete, cases: complete.cases.map((value) => ({ ...value, passed: value.id !== id })) }), /case/);
@@ -59,6 +69,19 @@ test('official core fixtures are separate addition families with positive, zero 
   }
 });
 
+test('technical fixture programs exercise source compilation and a deliberate unexpected exit', () => {
+  for (const family of /** @type {const} */ (['function', 'standard-io'])) {
+    const compile = coreCodingSubmissionSource(family, 'compile-error');
+    const runtime = coreCodingSubmissionSource(family, 'runtime-error');
+    assert.ok(compile.includes(family === 'function' ? 'return left + ;' : 'return ;'));
+    assert.ok(runtime.includes(family === 'function' ? 'std::_Exit(7)' : 'return 7'));
+    assert.ok(runtime.includes(family === 'function' ? 'int add(int, int)' : 'int main()'));
+    assert.notEqual(compile, coreCodingSubmissionSource(family, 'incorrect'));
+    assert.notEqual(runtime, coreCodingSubmissionSource(family, 'incorrect'));
+    assert.notEqual(coreCodingSubmissionSource(family, 'correct'), coreCodingSubmissionSource(family, 'incorrect'));
+  }
+});
+
 test('official core oracle refuses missing/duplicated families and false flow observations', () => {
   assert.throws(() => assertCoreCodingEvidence({ ...complete, flows: complete.flows.slice(1) }), /flow/);
   assert.throws(() => assertCoreCodingEvidence({ ...complete, flows: [complete.flows[0], complete.flows[0], ...complete.flows.slice(2)] }), /flow/);
@@ -75,4 +98,20 @@ test('official core oracle does not accept local solving, admin substitution or 
     { personas: ['SystemAdmin', 'enrolled-member', 'independent-enrolled-member'] },
     { privateLeaks: 1 }, { activeRuntimeWorkers: 1 }, { errors: ['failed'] }, { cleanupErrors: ['failed'] },
   ]) assert.throws(() => assertCoreCodingEvidence(Object.assign({}, complete, defect)), /host|persona|leak|worker|error|cleanup/);
+});
+
+test('official technical extension rejects unobserved academic failure categories', () => {
+  for (const technicalFlows of [undefined, [], [{ family: 'function', outcome: 'compile-error' }]]) {
+    assert.throws(() => assertCoreCodingEvidence(Object.assign({}, complete, { technicalFlows })), /technical/i);
+  }
+});
+
+test('official technical extension rejects duplicate families and every false observation', () => {
+  const first = complete.technicalFlows[0];
+  assert.ok(first);
+  assert.throws(() => assertCoreCodingEvidence({ ...complete, technicalFlows: [first, first, ...complete.technicalFlows.slice(2)] }), /technical/i);
+  for (const [key, value] of Object.entries(first)) {
+    const invalid = { ...first, [key]: typeof value === 'boolean' ? false : typeof value === 'number' ? -1 : 'not-observed' };
+    assert.throws(() => assertCoreCodingEvidence({ ...complete, technicalFlows: [invalid, ...complete.technicalFlows.slice(1)] }), /technical|flow/i, key);
+  }
 });

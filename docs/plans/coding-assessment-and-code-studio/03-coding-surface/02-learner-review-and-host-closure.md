@@ -29,8 +29,12 @@ wire version, persistence change or Emception IDE change is required.
 
 The [current qualification](../../../testing/coding-grading/technical-recovery-evidence.md)
 passes the bounded contract/native/transport repair and unchanged eight-case
-practice/nine-case official oracles. Named authorized-application negatives
-remain open; this is not full 03-B1 closure. The separately observed
+practice/nine-case official oracles. Its subsequent
+[application extension](../../../testing/coding-grading/technical-application-evidence.md)
+qualifies COMPILE/RUNTIME in both families with four additional complete
+flows; all nine original cases/four correct-wrong flows remain mandatory.
+TIMEOUT/CANCEL/WORKER/SUBMISSION application negatives remain open; this is
+not full 03-B1 closure. The separately observed
 `CS-HOST-REQUEST-ERROR-PRIVACY` blocks final shared-host safety acceptance and
 must not inherit C3's unrelated preference deferral.
 

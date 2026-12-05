@@ -4,7 +4,7 @@ import { mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { CORE_CODING_CASE_IDS } from './coding-cycle-core-contracts.mts';
+import { CORE_CODING_CASE_IDS, CORE_CODING_PROOF_CASE_IDS } from './coding-cycle-core-contracts.mts';
 import { LEARNER_HOST_CASE_IDS } from './coding-learner-browser-contracts.mts';
 import { AUTHORING_HOST_CASE_IDS } from './coding-authoring-browser-contracts.mts';
 import { createCodingValidationCandidate } from './coding-validation-evidence.mts';
@@ -29,12 +29,20 @@ function official() {
     kind: 'actual-host-coding-official-cycle', nextHost: true, realApi: true,
     authentication: 'real-browser-credentials-route', officialGrading: true,
     personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
-    cases: CORE_CODING_CASE_IDS.map((id) => ({ id, passed: true })),
+    cases: CORE_CODING_PROOF_CASE_IDS.map((id) => ({ id, passed: true })),
     flows: ['function', 'standard-io'].flatMap((family) => ['correct', 'incorrect'].map((answer) => ({
       family, answer, captureRequests: 2, sameResponseAndKey: true, attemptCount: 1, roundCount: 1,
       snapshotMatches: true, localDraftIgnored: true, frozenReview: true, withheldBeforeAndAfterReview: true,
       automatedScore: answer === 'correct' ? 10_000 : 0, finalScore: answer === 'correct' ? 10_000 : 0,
       releasedScore: answer === 'correct' ? 10_000 : 0, maxScore: 10_000, freshSessionFeedback: true,
+    }))),
+    technicalFlows: ['function', 'standard-io'].flatMap((family) => ['compile-error', 'runtime-error'].map((outcome) => ({
+      family, outcome, captureRequests: 2, sameResponseAndKey: true, attemptCount: 1, roundCount: 1,
+      snapshotMatches: true, localDraftIgnored: true, frozenReview: true, withheldBeforeAndAfterReview: true,
+      automatedScore: 0, finalScore: 0, releasedScore: 0, maxScore: 10_000, freshSessionFeedback: true,
+      categoryVisibleToInstructor: true, categoryVisibleAfterRelease: true,
+      observedContext: 'official-submission', observedHandlerKey: 'code-wasm-review', observedHandlerVersion: '1',
+      sameSubmissionRevisionRound: true,
     }))),
     privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [], passed: true,
     commit: 'b'.repeat(40), hashes,
@@ -51,7 +59,7 @@ test('candidate maps the full original official oracle and leaves missing cases 
   assert.equal(result.expectedBinding.handlerId, 'code-wasm-review');
   assert.equal(result.expectedBinding.handlerVersion, 1);
   assert.equal(result.expectedBinding.artifactSha256, 'a'.repeat(64));
-  assert.deepEqual(result.cases.filter((entry) => entry.status === 'pass').map((entry) => entry.id).sort(), [...CORE_CODING_CASE_IDS].sort());
+  assert.deepEqual(result.cases.filter((entry) => entry.status === 'pass').map((entry) => entry.id).sort(), [...CORE_CODING_PROOF_CASE_IDS].sort());
   const pending = result.cases.find((entry) => entry.id === 'CG-FUNCTION-GRADEBOOK-001');
   assert.deepEqual(pending, { id: 'CG-FUNCTION-GRADEBOOK-001', status: 'harness-gap', evidence: 'not-observed' });
 });
@@ -65,6 +73,10 @@ test('partial, failed or structurally incomplete official proof cannot promote a
     { flows: official().flows.slice(1) },
     { flows: official().flows.map((flow) => ({ ...flow, finalScore: 1 })) },
     { flows: official().flows.map((flow) => ({ ...flow, frozenReview: false })) },
+    { technicalFlows: undefined }, { technicalFlows: [] }, { technicalFlows: official().technicalFlows.slice(1) },
+    { technicalFlows: official().technicalFlows.map((flow) => ({ ...flow, categoryVisibleToInstructor: false })) },
+    { technicalFlows: official().technicalFlows.map((flow) => ({ ...flow, categoryVisibleAfterRelease: false })) },
+    { technicalFlows: official().technicalFlows.map((flow) => ({ ...flow, observedHandlerKey: 'not-observed' })) },
   ]) {
     const result = createCodingValidationCandidate({ ...official(), ...defect });
     assert.equal(result.cases.filter((entry) => entry.status === 'pass').length, 0);
@@ -80,6 +92,7 @@ test('candidate projection discards secrets, payloads, error text and arbitrary 
     instructorVisibleContent: secret, submittedResponse: secret, screenshots: [secret],
     ownedFixture: { key: secret }, runtimeWorkerUrls: [secret],
     hashes: { ...hashes, [`private/${secret}`]: 'c'.repeat(64) } };
+  Object.assign(input.technicalFlows[0], { privateDiagnostics: secret, submittedResponse: secret, cookie: secret });
   const serialized = JSON.stringify(createCodingValidationCandidate(input));
   assert.ok(!serialized.includes(secret));
   assert.doesNotMatch(serialized, /instructorVisibleContent|submittedResponse|password|token|cookies/);

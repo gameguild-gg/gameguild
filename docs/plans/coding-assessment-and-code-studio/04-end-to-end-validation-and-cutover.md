@@ -108,8 +108,10 @@ attempt still exits 1 despite eight completed functional rows, preserving the
 recorded offline exception and nonpassing candidate. **Next independent row:
 03-B1 with E2E-03/04** for named technical/recovery/submission cases. Its
 [bounded repair and replay](../../testing/coding-grading/technical-recovery-evidence.md)
-now pass without changing the original official/practice oracles. Named
-authorized-application negatives, full 03-A3, access/regrade/override/gradebook
+pass. The [application extension](../../testing/coding-grading/technical-application-evidence.md)
+qualifies both families' COMPILE/RUNTIME cases in the existing official driver,
+requiring 13 cases while preserving all nine original cases/four flows.
+TIMEOUT/CANCEL/WORKER/SUBMISSION application negatives, full 03-A3, access/regrade/override/gradebook
 and human/CI gates remain open. The new shared-host request-error privacy
 finding is an explicit final safety blocker, not a waived C3 error.
 

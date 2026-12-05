@@ -30,7 +30,12 @@ regrade or broader negative checks by inference.
 
 Each family has separate `CG-FUNCTION-*` and `CG-STANDARD-IO-*` cases for
 `COMPILE`, `RUNTIME`, `TIMEOUT`, `CANCEL`, `WORKER`, `SUBMISSION`, `REGRADE`,
-`OVERRIDE` and `GRADEBOOK`. These cases have no borrowed passing host source.
+`OVERRIDE` and `GRADEBOOK`. The current official host extension implements
+the four COMPILE/RUNTIME checks as additional flows in the same owned course.
+Their source mapping requires the complete extended 13-case oracle; the nine
+original cases/four correct-wrong flows remain mandatory. This mapping alone
+is not fresh execution evidence or a canonical status change. The other named
+negatives still have no passing host source.
 Four `CG-ACCESS-*` cases cover outsider, inactive/missing enrollment, reviewer
 without grant and other-tenant operations. Additional named cases cover
 candidate validation/reset, parity/identity, private projection, affected
@@ -63,7 +68,10 @@ the 21-case native regression, ten actual C#-worker transport controls and fresh
 unchanged eight-case solving/nine-case official proofs. These do not replace the
 named authorized-application negatives. The separately observed shared-host
 request-error privacy defect remains a final safety blocker; no canonical
-status changes through a bounded source-oracle pass.
+status changes through a bounded source-oracle pass. Its subsequent
+[application evidence](./technical-application-evidence.md) qualifies the four
+COMPILE/RUNTIME cases in the extended official host, not the still-unobserved
+TIMEOUT/CANCEL/WORKER/SUBMISSION checks or final global safety.
 
 ## Previous runner assertion inventory
 
