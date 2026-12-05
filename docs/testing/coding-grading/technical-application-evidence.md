@@ -5,6 +5,11 @@ Source: `0d70b487bd4e35852e5add6aa9e2a351d3689261` plus the captured
 test-harness worktree. The earlier executor/native/transport qualification is
 retained in [technical-recovery-evidence.md](./technical-recovery-evidence.md).
 
+Historical scope: this document preserves that source's 13-case qualification.
+The later [submission extension](./submission-application-evidence.md) requires
+15 cases at its own source, adding both SUBMISSION negatives. It does not
+rewrite these original reports or qualify their additional cases retroactively.
+
 ## Atomic scope and contract
 
 This extension targets four already cataloged cases:
@@ -141,7 +146,7 @@ are not described as new executions from this test-harness extension.
 The Auditor also inspects `standard-io-results-320.png`: the existing pale
 light diagnostic remains the recorded 03-B2 contrast defect, not UX approval.
 
-## Unchanged open obligations
+## Open obligations at this recorded source
 
 Full 03-B1 still needs named TIMEOUT/CANCEL/WORKER/SUBMISSION application
 evidence. Access/regrade/override/gradebook, failed full C3, human review, final
@@ -149,3 +154,5 @@ build/CI and broader UX remain separate gates. In particular, the shared-web
 `CS-HOST-REQUEST-ERROR-PRIVACY` finding blocks final safety acceptance; bounded
 browser/academic evidence cannot waive it or inherit C3's unrelated deferral.
 No canonical capability status is changed.
+The later submission evidence above qualifies that named subset separately;
+TIMEOUT/CANCEL/WORKER and final shared-host safety still remain open.

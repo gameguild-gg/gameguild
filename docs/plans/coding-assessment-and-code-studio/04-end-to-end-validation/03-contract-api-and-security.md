@@ -5,7 +5,11 @@ HTTP/privacy, technical/access, grading and gradebook qualification remains open
 See [named evidence](../../../testing/coding-grading/contract-evidence.md), D-04-15.
 The subsequent [application qualification](../../../testing/coding-grading/technical-application-evidence.md)
 proves both families' COMPILE/RUNTIME through the existing authenticated host,
-review, withholding and release; other named technical/access cases remain open.
+review, withholding and release. The subsequent
+[submission qualification](../../../testing/coding-grading/submission-application-evidence.md)
+adds both SUBMISSION cases: 24 actual HTTP rejections with unchanged academic
+state and subsequent valid-flow recovery in the complete 15-case oracle.
+TIMEOUT/CANCEL/WORKER and other named access cases remain open.
 The shared lifecycle and existing assertions are preserved; inspect them before
 adding tests or concluding that product behavior is missing.
 
