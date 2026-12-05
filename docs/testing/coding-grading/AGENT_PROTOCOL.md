@@ -42,11 +42,14 @@ two CPU cores free where practical. Do not stop the user's stack, change
 `dev:fast` or switch bundlers to facilitate a test.
 
 The current official oracle retains the nine original cases/four correct-wrong
-flows and additionally requires both families' named COMPILE/RUNTIME cases.
+flows, both families' four named COMPILE/RUNTIME cases and two SUBMISSION cases.
 All four technical flows must preserve capture/retry, frozen identity,
 withholding, instructor-visible category and fresh-session released feedback.
-Its candidate mapper requires that complete 13-case oracle; a row flag alone
-or a prior nine-case report cannot certify the newly added application checks.
+The submission cases require twelve malformed/protected-edit HTTP rejections
+per family, unchanged learner/instructor state and a subsequent complete valid
+flow. An empty editable delta remains valid; it is not a negative fixture.
+Its candidate mapper requires that complete 15-case oracle; a row flag alone
+or a prior nine/13-case report cannot certify the newly added application checks.
 Historical reports retain their original source/oracle hashes and scope.
 
 Root `coding:validation:contracts`, `coding:validation:smoke` and

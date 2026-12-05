@@ -31,9 +31,11 @@ regrade or broader negative checks by inference.
 Each family has separate `CG-FUNCTION-*` and `CG-STANDARD-IO-*` cases for
 `COMPILE`, `RUNTIME`, `TIMEOUT`, `CANCEL`, `WORKER`, `SUBMISSION`, `REGRADE`,
 `OVERRIDE` and `GRADEBOOK`. The current official host extension implements
-the four COMPILE/RUNTIME checks as additional flows in the same owned course.
-Their source mapping requires the complete extended 13-case oracle; the nine
-original cases/four correct-wrong flows remain mandatory. This mapping alone
+the four COMPILE/RUNTIME checks as additional flows in the same owned course,
+plus both SUBMISSION cases with twelve HTTP rejections each, unchanged
+academic state and a complete valid recovery. Their source mapping requires
+the complete extended 15-case oracle; the nine original cases/four correct-wrong
+flows remain mandatory. This mapping alone
 is not fresh execution evidence or a canonical status change. The other named
 negatives still have no passing host source.
 Four `CG-ACCESS-*` cases cover outsider, inactive/missing enrollment, reviewer
@@ -70,8 +72,10 @@ named authorized-application negatives. The separately observed shared-host
 request-error privacy defect remains a final safety blocker; no canonical
 status changes through a bounded source-oracle pass. Its subsequent
 [application evidence](./technical-application-evidence.md) qualifies the four
-COMPILE/RUNTIME cases in the extended official host, not the still-unobserved
-TIMEOUT/CANCEL/WORKER/SUBMISSION checks or final global safety.
+COMPILE/RUNTIME cases in the extended official host. The subsequent
+[submission evidence](./submission-application-evidence.md) qualifies both
+SUBMISSION cases, not the still-unobserved TIMEOUT/CANCEL/WORKER checks or
+final global safety.
 
 ## Previous runner assertion inventory
 

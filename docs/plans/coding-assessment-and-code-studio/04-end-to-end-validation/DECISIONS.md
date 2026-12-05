@@ -28,8 +28,11 @@ Atualizado: 2026-12-05.
 - The subsequent [application evidence](../../../testing/coding-grading/technical-application-evidence.md)
   qualifies both families' COMPILE/RUNTIME with four additional required flows
   in the existing official oracle. All nine original cases/four correct-wrong
-  flows remain mandatory. TIMEOUT/CANCEL/WORKER/SUBMISSION application checks
-  and final shared-host safety remain open; this is no broader acceptance.
+  flows remain mandatory. The [submission qualification](../../../testing/coding-grading/submission-application-evidence.md)
+  adds both SUBMISSION cases with unchanged academic snapshots and valid
+  recovery after 24 HTTP rejections; the complete current oracle requires
+  15 cases. TIMEOUT/CANCEL/WORKER application checks and final shared-host
+  safety remain open; this is no broader acceptance.
 
 ### `D-04-16`. Qualify authoring without promoting a failed whole-host oracle
 

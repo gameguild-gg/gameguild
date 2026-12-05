@@ -22,7 +22,7 @@ Decision: CS-ADR-085. Historical execution: [archived ledger](../archive/part-03
   fetch errors. Cleanup succeeds and compiler/academic commands stay zero.
   `candidate-M29Z8v` promotes no case. CS-ADR-050/062's separate owner-scoped
   investigation remains deferred; exact global caller attribution is not proved.
-- Active row: **03-B1 / bounded repair and four application negatives qualified**,
+- Active row: **03-B1 / bounded repair and six application negatives qualified**,
   with E2E-03/04. [Technical/recovery evidence](../../../testing/coding-grading/technical-recovery-evidence.md)
   records actual commands, source identities, RED/GREEN and remaining acceptance.
   D-04-17 records the user's decision to distinguish student compile/link/runtime
@@ -48,7 +48,7 @@ Decision: CS-ADR-085. Historical execution: [archived ledger](../archive/part-03
   error. Browser/academic oracles pass, but do not certify global server logs.
   The raw local log is mode 0600; no credential is copied into evidence/candidates.
   Final shared-host/03/04 safety acceptance needs the web owner's repair.
-- Current atomic extension: qualify both families' named COMPILE/RUNTIME cases
+- Preceding extension: qualify both families' named COMPILE/RUNTIME cases
   through the existing official host, retaining its nine original cases/four
   flows. Contracts and independent negative assertions precede driver edits.
   Extra synthetic learners use the same owned course and normal enrollment;
@@ -63,9 +63,23 @@ Decision: CS-ADR-085. Historical execution: [archived ledger](../archive/part-03
   `candidate-mPJ7UR`. The no-stack bootstrap failure/candidate is retained,
   not counted as a product failure or successful case. Full-web types pass.
   Both owned stacks stop normally; no new native/API unit run is inferred.
-- Next action: qualify both families' TIMEOUT/CANCEL/WORKER/SUBMISSION at the
+- Current atomic extension: both families' named SUBMISSION cases pass in
+  `host-official-ufB165`, preserving all 13 preceding cases/eight flows.
+  The 24 actual HTTP-400 rejections retain unchanged instructor/learner
+  snapshots, no grade/round/completion, usable drafts and subsequent complete
+  valid flows. The 32 local contracts pass; the Auditor verifies 19 source/built
+  hashes, 26 captures, exact `candidate-v8P3ua`, private log/candidate permissions
+  and owned reset/process cleanup. Source: `81ec703165` plus the captured
+  harness worktree. See [submission evidence](../../../testing/coding-grading/submission-application-evidence.md).
+  The unchanged practice replay `host-solving-1fiE7z` passes all eight A3 IDs,
+  24 captures, exact `candidate-1IY8wB` and 20 source/built hashes. Rechecking
+  the official report after teardown still matches its 19 hashes: 39 current
+  comparisons. Full-web strict types, narrow proof types and scoped lint pass.
+  Four request-error log entries leave the shared safety blocker open; raw
+  credentials are not published. Duration precision is recorded for 06.
+- Next action: qualify both families' TIMEOUT/CANCEL/WORKER at the
   application boundary. Preserve the original 8/9 oracles and four new
-  required flows. Apply the recipes in
+  required flows and the two new submission cases. Apply the recipes in
   [QUALITY-GATES.md](./QUALITY-GATES.md); do not repeat qualified native work
   without a source change or rerun/weaken C3 merely to obtain green.
 - Part 04 records the same handoff in its
@@ -117,19 +131,23 @@ before reuse; report replay is not a fresh runtime test.
 
 ## Latest gate result
 
-The fresh official extension passes all 13 cases and eight flows, including
-both families' compile/runtime categories through instructor review and
-released fresh-session feedback. Actual context/handler and immutable identity
-checks pass. The Auditor verifies the complete oracle, 19 source/built hashes,
-the exact private candidate, 24 captures and owned reset/process cleanup.
-Local contracts, narrow/full-web strict types and unsuppressed lint pass. The
-shared proof's unchanged practice replay passes all eight A3 cases; its 20
-source/built hashes and exact candidate also pass the Auditor, for 39 combined
-current fingerprint comparisons. Both owned stacks/fixtures clean up normally.
+The fresh official extension passes all 15 cases and eight flows, including
+24 HTTP-400 invalid submissions across both families. Each rejection preserves
+the instructor/learner academic snapshot; the same valid work then completes
+capture/retry, frozen review, withholding, release and fresh-session feedback.
+The four required compile/runtime flows and all nine original IDs remain intact.
+The Auditor verifies 19 source/built hashes, the exact private candidate,
+26 captures and owned reset/process cleanup. The unchanged practice replay
+passes all eight A3 cases, 24 captures, 20 source/built hashes and its exact
+candidate, for 39 combined current fingerprint comparisons. The 32 local
+contracts, narrow/full-web strict types and unsuppressed lint pass. Both owned
+stacks/fixtures clean up normally; ports 3000/8080 are free.
 
-Five request-error log entries from unchanged shared instrumentation keep the
-separate privacy blocker open. Known B2 copy/presentation defects remain; no
-canonical, human, full-03-B1, failed C3, final-build or CI gate is promoted.
+Four official request-error log entries from unchanged shared instrumentation
+keep the separate privacy blocker open; the practice log has none, not a fix.
+Known B2 copy/presentation defects remain and duration precision is recorded
+for 06. No canonical, human, full-03-B1, failed C3, final-build or CI gate is
+promoted.
 Earlier A1/A2 and executor/native qualifications retain their own source scope.
 
 ## Checkpoint discipline

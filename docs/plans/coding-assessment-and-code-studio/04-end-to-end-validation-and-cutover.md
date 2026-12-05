@@ -111,7 +111,10 @@ recorded offline exception and nonpassing candidate. **Next independent row:
 pass. The [application extension](../../testing/coding-grading/technical-application-evidence.md)
 qualifies both families' COMPILE/RUNTIME cases in the existing official driver,
 requiring 13 cases while preserving all nine original cases/four flows.
-TIMEOUT/CANCEL/WORKER/SUBMISSION application negatives, full 03-A3, access/regrade/override/gradebook
+The [submission qualification](../../testing/coding-grading/submission-application-evidence.md)
+adds both SUBMISSION cases and requires 15 cases in the complete oracle, with
+unchanged academic state and valid recovery after 24 HTTP rejections.
+TIMEOUT/CANCEL/WORKER application negatives, full 03-A3, access/regrade/override/gradebook
 and human/CI gates remain open. The new shared-host request-error privacy
 finding is an explicit final safety blocker, not a waived C3 error.
 

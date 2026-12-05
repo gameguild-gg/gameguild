@@ -28,8 +28,12 @@ attribution remains with its separately scoped owner investigation.
 The [technical application extension](../../../testing/coding-grading/technical-application-evidence.md)
 retains all nine original official cases/four flows and adds four required
 COMPILE/RUNTIME flows with real Member sessions, frozen retries and released
-category feedback. The current official oracle requires 13 cases. This proves
-those four named checks, not the remaining technical/access/review obligations.
+category feedback in its recorded 13-case oracle. The subsequent
+[submission extension](../../../testing/coding-grading/submission-application-evidence.md)
+adds both SUBMISSION cases to the current complete 15-case oracle, with
+24 HTTP rejections, unchanged academic snapshots and full valid-flow recovery.
+The unchanged eight-case practice replay also passes. These results do not
+qualify the remaining TIMEOUT/CANCEL/WORKER/access/review obligations.
 
 ## Jornadas obrigatorias
 

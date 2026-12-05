@@ -33,7 +33,12 @@ practice/nine-case official oracles. Its subsequent
 [application extension](../../../testing/coding-grading/technical-application-evidence.md)
 qualifies COMPILE/RUNTIME in both families with four additional complete
 flows; all nine original cases/four correct-wrong flows remain mandatory.
-TIMEOUT/CANCEL/WORKER/SUBMISSION application negatives remain open; this is
+The [submission extension](../../../testing/coding-grading/submission-application-evidence.md)
+adds both SUBMISSION cases, twelve actual HTTP rejections per family and
+unchanged academic state followed by complete valid-flow recovery. All 15
+cases are now mandatory in the current official oracle. Its separate
+practice/final-check results remain explicit in the evidence.
+TIMEOUT/CANCEL/WORKER application negatives remain open; this is
 not full 03-B1 closure. The separately observed
 `CS-HOST-REQUEST-ERROR-PRIVACY` blocks final shared-host safety acceptance and
 must not inherit C3's unrelated preference deferral.

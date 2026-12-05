@@ -109,7 +109,12 @@ E2E-03/04**, technical failures/recovery and immutable submission. Its
 pass. The [application extension](../../testing/coding-grading/technical-application-evidence.md)
 also qualifies both families' COMPILE/RUNTIME cases through the full 13-case
 official oracle, retaining the original nine cases. Named TIMEOUT/CANCEL/
-WORKER/SUBMISSION application checks remain open. Preserve the C3 exception;
+WORKER application checks remain open. The subsequent
+[submission qualification](../../testing/coding-grading/submission-application-evidence.md)
+adds both SUBMISSION cases to the complete 15-case oracle, with 24 rejected
+HTTP requests, unchanged academic state and successful valid-flow recovery.
+Its separate practice/final-check closure is recorded in that evidence.
+Preserve the C3 exception;
 do not rerun or weaken it merely
 to obtain a different result. The newly observed shared-host request-error
 privacy finding remains an explicit final safety blocker, not part of that exception.
