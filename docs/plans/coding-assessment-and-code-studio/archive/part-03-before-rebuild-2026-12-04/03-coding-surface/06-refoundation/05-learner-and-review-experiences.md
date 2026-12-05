@@ -22,8 +22,8 @@ to the official core. `host-official-7Dnuif` passes all nine cases/four flows
 using protected web preparation/reset, with 19 matched hashes and no errors,
 leaks, remaining workers or cleanup failures. Its learner-ready preparation
 does not answer for learners. Follow the
-[manual walkthrough](../../../../testing/coding-grading/manual-core.md) and
-[CORE-DELIVERY.md](../../CORE-DELIVERY.md), retaining technical/access negatives and
+[manual walkthrough](../../../../../../testing/coding-grading/manual-core.md) and
+[CORE-DELIVERY.md](../../../../CORE-DELIVERY.md), retaining technical/access negatives and
 human acceptance rather than claiming the whole B/C or CS-REF matrix closed.
 The full independence checkpoint is not a blanket entry requirement, but
 affected SDK/IDE regressions remain mandatory. Full B/C acceptance stays open.
@@ -38,7 +38,7 @@ entry requirements or any learner/grading/security gate in this subplan.
 
 ## Invariants and boundaries
 
-Apply [GOVERNANCE.md](./GOVERNANCE.md). Surface owns solving/inspection views
+Apply [GOVERNANCE.md](../../../../03-coding-surface/GOVERNANCE.md). Surface owns solving/inspection views
 and local diagnostics; host/grading own submission, authorization and release.
 Consume frozen/redacted data and existing recovery contracts. Reviewer views
 cannot restore mutable learner drafts or imply release through local execution.
@@ -62,7 +62,7 @@ implementation -> Quality gate; see [QUALITY-GATES.md](./QUALITY-GATES.md).
 
 ### UX05-A execution checkpoints
 
-Boundary decision: [CS-ADR-051](../DECISIONS.md#cs-adr-051-prepare-learner-cases-independently-from-execution-and-grades).
+Boundary decision: [CS-ADR-051](../../../../03-coding-surface/DECISIONS.md#cs-adr-051-prepare-learner-cases-independently-from-execution-and-grades).
 
 1. **A1, offline case preparation:** define/compile public-only controlled
    practice state and component ports, then prove immutable public cases,

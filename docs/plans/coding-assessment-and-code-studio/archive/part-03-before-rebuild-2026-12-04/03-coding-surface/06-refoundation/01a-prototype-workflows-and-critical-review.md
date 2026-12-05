@@ -6,14 +6,14 @@ Updated: 2026-11-20. This is not production cutover or runtime acceptance.
 
 ## Invariants, topology and dependencies
 
-Apply [GOVERNANCE.md](./GOVERNANCE.md) before any work. The relevant graph is
+Apply [GOVERNANCE.md](../../../../03-coding-surface/GOVERNANCE.md) before any work. The relevant graph is
 prototype presentation -> explicit fixture contracts; test harness -> declared
 TypeScript/Node/Playwright. Production never imports the prototype. The allowed
 scope is this directory's HTML/evidence and isolated `prototype/` sources/tests,
 plus shared state/ADRs. Runtime, API, database, auth and upstream source are
 outside this design iteration.
 
-The existing [product model](./PRODUCT-MODEL.md) and accepted `CS-ADR-014`
+The existing [product model](../../../../03-coding-surface/reference/PRODUCT-MODEL.md) and accepted `CS-ADR-014`
 remain the ownership baseline. Product contracts are implemented in 3.6.2;
 prototype contracts describe presentation states/events and synthetic examples.
 No new library, general IDE, compiler, grading policy or scenario CLI.
@@ -27,7 +27,7 @@ under `CS-ADR-024`; closing 01a does not establish runtime readiness.
 ## Findings to resolve
 
 The 2026-11-19 review inspected the actual HTML in Chromium and rechecked the
-primary sources in [COMPETITIVE-BASELINE.md](./COMPETITIVE-BASELINE.md).
+primary sources in [COMPETITIVE-BASELINE.md](../../../../03-coding-surface/reference/COMPETITIVE-BASELINE.md).
 
 | Finding | Observed problem | Required design outcome |
 | --- | --- | --- |
@@ -173,11 +173,11 @@ Do not label this as authenticated competitor benchmarking or live E2E.
 
 ## Reviewable implementation
 
-Open [layout-prototype.html](./layout-prototype.html) directly. The Study controls
+Open [layout-prototype.html](../../../../03-coding-surface/reference/layout-prototype.html) directly. The Study controls
 select blank/function/I/O/20-case examples and simulated failure responses.
 They collapse on narrow screens. The five author tasks and the independent
 learner/preview views use current draft data. See the
-[frozen oracle checklist](./prototype/REVIEW-CHECKLIST.md).
+[frozen oracle checklist](../../../../03-coding-surface/reference/prototype/REVIEW-CHECKLIST.md).
 
 UXP-01..06 retain their earlier terminal evidence. The subsequent UXP-07
 editor-fidelity iteration adds a shared visual workbench for starter code,

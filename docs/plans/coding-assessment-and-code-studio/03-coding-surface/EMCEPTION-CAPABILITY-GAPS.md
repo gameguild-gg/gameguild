@@ -33,8 +33,9 @@ codigo existente em um internal nao provam um gap.
 
 Encontrar um gap exige contrato e teste independente. CS-ADR-054 permite
 correcao generica no SDK e adaptacao necessaria de `ui-emception`; nao permite
-import `src/**`, alias privado ou dependencia upstream na GameGuild. Aplicar o
-`EMCEPTION-GATE` atualizado do indice da parte 3.
+import `src/**`, alias privado ou dependencia upstream na GameGuild. Aplicar a
+politica SDK-first e os gates de compatibilidade da
+[governanca atual](./GOVERNANCE.md).
 
 ## Registro
 
@@ -142,7 +143,7 @@ exports instalados antes de afirmar suporte a uma combinacao.
   owner, then TS/backend parity and browser/server conformance. The limited
   initial algorithm scope is now explicitly approved. No external issue was published
   during this task. The capability matrix is in
-  [`PRODUCT-MODEL.md`](./06-refoundation/PRODUCT-MODEL.md).
+  [`PRODUCT-MODEL.md`](./reference/PRODUCT-MODEL.md).
 
 ## Integracao ausente nao e capability upstream ausente
 

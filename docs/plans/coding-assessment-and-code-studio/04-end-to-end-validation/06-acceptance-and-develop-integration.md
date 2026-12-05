@@ -1,6 +1,8 @@
 # 4.6. Aceite e integracao em develop
 
-Status: planejado; depende de `CODE-E2E-05` no corte funcional CS-ADR-084.
+Status: orchestration and final acceptance open; reuse the implemented catalog
+and shared lab. Final closure depends on all retained gates, not only E2E-05.
+Paired work: 03-C1/C2/C3 and E2E-00, under D-04-14.
 Capacidades ampliadas (05), UI/UX (06), linguagens (07) e Code Studio (08)
 sao entregas posteriores, sem dispensar as regressoes afetadas pelo core.
 
@@ -11,6 +13,26 @@ IDs: `CODE-E2E-06`, `CODE-E2E-07`.
 Executar a validacao consolidada, revisar humanamente os reports e preparar o
 PR integrado das partes 01 a 04 sem incluir expansao de linguagem ou Code
 Studio.
+
+## Remaining atomic work
+
+Every row follows Specification -> Contract/schema -> Test -> Minimal
+implementation -> Quality gate. Use the [existing command recipes](../03-coding-surface/QUALITY-GATES.md)
+until the new root commands below are implemented and contract-tested.
+
+| Row | Contract and independent test | Minimal action | Gate |
+| --- | --- | --- | --- |
+| Root orchestration / 03-C1 | strict explicit ID/family/suite selection; complete required coverage; unknown, empty, missing and failed sources cannot return success; failure exit propagates | register planned contracts/smoke/full commands over existing suites/drivers, with one shared lifecycle | `G-CATALOG` and new orchestration contract tests must exit 0 before using the commands; then execute each registered command on its declared scope |
+| Current full evidence / 03-C2 | both families, every required negative, frozen review, release and gradebook; selected source/artifact hashes; no legacy assertion silently dropped | fill remaining E2E-03/04 assertions and collect candidates, preserving original failed evidence | relevant `G-API`/actual-host/consumer gates plus registered full; `G-HUMAN` remains a separate recorded decision |
+| Final source/CI / 03-C3 and E2E-00 | integration source, preserved independent consumers and actual coding-lane coverage/provenance | connect the qualified orchestration to the existing lane; do not claim its older entry already runs the new core | `G-REGRESSION`, `G-FINAL`, applicable `G-API` and official CI run ID with the exact selected cases |
+| Acceptance/PR / E2E-06/07 | reviewed canonical outcomes, complete core gates, accurate limitations and matching approved diff | prepare one integrated parts 01-04 PR after acceptance; remote actions follow the user's request | source-matching prior gates, reviewed report/status and explicit human acceptance; no automatic promotion |
+
+Orchestration contracts may be prepared alongside 03-A/B and E2E-03/04; they
+are not blocked waiting for final CI to run the very commands CI needs.
+03-C1/C2 supplies local/human evidence; E2E-00 and 03-C3 share one final CI
+closure. Only then can E2E-06/07 claim complete integration readiness.
+Per-case driver integration is still missing even though catalog selection
+already exists. Do not substitute filtering an old report for executing a case.
 
 ## Implementacao
 
@@ -25,13 +47,15 @@ Studio.
 4. Validar o `DUPLICATION-REGISTER.md` contra o diff real.
 5. Confirmar que os consumidores de grading migrados na parte 3 usam
    `coding-surface` e que os consumidores preservados continuam funcionando.
-6. Mapear toda assertiva restante do runner anterior para case ID ou divida de
-   harness explicita.
+6. Preserve the existing inventory of 39 legacy assertion dispositions. Qualify
+   equivalent executable oracles before retiring any old regression; a mapping
+   or diagnostic label alone does not replace a required assertion.
 7. Registrar blockers de linguagem na parte 7 e questoes de Code Studio no
    plano correspondente, sem inclui-los neste aceite.
 8. Revisar o diff para excluir trabalho alheio ao programa.
-9. Abrir um unico PR para `develop` cobrindo as partes 01 a 04, com comandos,
-   resultados, case IDs, riscos e blockers aceitos.
+9. Prepare the single parts 01-04 PR to `develop` with commands, results, case
+   IDs, risks and separately scoped limitations. Commit/push/PR actions follow
+   the user's request; this documentation alignment performs none of them.
 10. Reconcile all Emception-related findings into the
     [shared register](../emception-independence/FINDINGS.md), preserving
     IDs, source evidence, owners, failures and repair oracles. Critical core
@@ -83,8 +107,11 @@ Successful code execution alone still cannot close the integrated PR gates.
 
 ## Gate de aceite
 
-- todos os casos obrigatorios estao `pass` ou possuem blocker externo aceito e
-  documentado; the basic-core table above admits no blocker waiver;
+- all required core cases have reviewed passing evidence; separately scoped
+  optional limitations/external findings retain their real results and owners,
+  never substitute for a required pass;
+- the complete C3 authoring gate is passing before full parts 03/04 closure;
+  CS-ADR-050 permits independent work while failed, not a final waiver;
 - `function` e `standard-io` passam pelo fluxo completo;
 - validacao humana e automatica usam o mesmo lifecycle;
 - nenhum aceite final depende de leitura direta do banco;

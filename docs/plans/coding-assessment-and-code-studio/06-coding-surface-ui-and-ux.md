@@ -5,7 +5,7 @@ Decision: CS-ADR-084. Entry: accepted part-05 capability matrix and part-04 core
 
 ## Invariants and boundaries
 
-Apply the [Meta-Harness](./03-coding-surface/06-refoundation/GOVERNANCE.md) and
+Apply the [Meta-Harness](./03-coding-surface/GOVERNANCE.md) and
 its Specification -> Contract/schema -> Test -> Minimum implementation ->
 Quality gate cycle. This phase improves the actual instructor/learner/reviewer
 experience over working capabilities; it does not replace their contracts.
@@ -35,8 +35,8 @@ Necessary generic SDK fixes still use public contracts and compatibility tests.
 - Cross-cutting: panel resize/persistence, navigation, focus, keyboard access,
   contrast, themes, responsive sizing and clear loading/error/recovery states.
 
-Reuse the [product model](./03-coding-surface/06-refoundation/PRODUCT-MODEL.md)
-and [competitive evidence](./03-coding-surface/06-refoundation/COMPETITIVE-BASELINE.md),
+Reuse the [product model](./03-coding-surface/reference/PRODUCT-MODEL.md)
+and [competitive evidence](./03-coding-surface/reference/COMPETITIVE-BASELINE.md),
 but revalidate relevant assumptions against actual tasks and part-05 features.
 Do not reproduce an IDE layout merely because its runtime is reused. Use the
 existing Monaco/terminal/public canvas integrations and declared UI controls.

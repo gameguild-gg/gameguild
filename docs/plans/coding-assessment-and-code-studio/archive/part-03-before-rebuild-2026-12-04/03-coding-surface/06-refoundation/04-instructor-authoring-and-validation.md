@@ -44,7 +44,7 @@ as post-04 polish (CS-ADR-049).
 
 ## Invariants and boundaries
 
-Apply [GOVERNANCE.md](./GOVERNANCE.md). Implement the accepted 01a interactions
+Apply [GOVERNANCE.md](../../../../03-coding-surface/GOVERNANCE.md). Implement the accepted 01a interactions
 inside owned surface/host boundaries using 3.6.2 contracts. Forms start no
 compiler; reference data stays protected; academic settings stay with grading.
 Do not copy prototype state into a competing persistence/schema layer.

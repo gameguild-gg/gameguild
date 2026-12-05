@@ -1,6 +1,6 @@
-# Refoundation execution governance
+# Coding surface execution governance
 
-Status: required for planning and execution of part 3.6 and its subplans;
+Status: required for the rebuilt part 03, its completion slices and part-04 validation;
 also inherited by the new roadmap parts 05/06 under CS-ADR-084.
 Adopted: 2026-11-19, by explicit product instruction (Meta-Harness).
 
@@ -21,8 +21,8 @@ Adopted: 2026-11-19, by explicit product instruction (Meta-Harness).
    SDK through generic public contracts and its own tests. No dependency on
    GameGuild features/apps or product-specific behavior belongs upstream.
    Consume public exports; no private import or competing runtime/test engine.
-   Extract official integration into `@game-guild/grading-executor-code` and
-   remove its UI dependencies. Necessary `ui-emception` contract/import and
+   Keep the extracted official integration in `@game-guild/grading-executor-code`
+   without UI dependencies. Necessary `ui-emception` contract/import and
    composition repairs are allowed with preserved public behavior/consumers.
    The standalone IDE remains independent and operational. Earlier exact-file
    exceptions in ADRs 028/034/036/037/038/046 retain historical evidence, not a
@@ -30,7 +30,7 @@ Adopted: 2026-11-19, by explicit product instruction (Meta-Harness).
    require repeated permission. Incompatible contracts, undeclared libraries
    and genuine scope conflicts still require a recorded decision. Preserve
    canonical artifact builds, historical identities and CI provenance.
-   Apply the [SDK-first repair policy](../../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md#sdk-first-repair-policy):
+   Apply the [SDK-first repair policy](../EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md#sdk-first-repair-policy):
    investigate the public SDK first and correct the actual internal owner
    surgically when necessary. Core, browser, terminal, IDE and artifact layers
    keep their existing responsibilities. No file-location veto or mandatory
@@ -47,7 +47,8 @@ Adopted: 2026-11-19, by explicit product instruction (Meta-Harness).
    capability and academic policy remain distinct axes. Availability requires
    evidence for the combination, not merely a visible checkbox.
 9. Form editing starts no compiler. Use one browser worker, bounded logs,
-   sequential heavy checks and the resource budget in `PRODUCT-MODEL.md`.
+   sequential heavy checks and the resource policy in
+   [PRODUCT-MODEL.md](./reference/PRODUCT-MODEL.md).
    Keep at least two CPU cores free where hardware permits. Do not change
    `dev:fast`, stop unrelated services or reset data to facilitate a test.
 
@@ -56,8 +57,8 @@ Adopted: 2026-11-19, by explicit product instruction (Meta-Harness).
 | Location | Owner / permitted responsibility |
 | --- | --- |
 | `docs/plans/coding-assessment-and-code-studio/03-coding-surface/` | shared state, ADRs, consumers and upstream gaps |
-| `06-refoundation/` below that directory | product evidence, this governance, gates and prototype plans |
-| `06-refoundation/prototype/` | isolated typed design fixture and bounded tests; never imported by production |
+| `reference/` below that directory | retained product model, requirements, competitive evidence and approved prototype; not an execution queue |
+| `reference/prototype/` | isolated typed design fixture and bounded tests; never imported by production |
 | `packages/features/coding/src/` | framework-independent contracts, parsers and transformations |
 | `packages/features/grading-adapter-code/src/` | pure translation between coding and generic grading |
 | `packages/features/grading-executor-code/` | product-owned official worker/build/bindings/tests; public coding and SDK contracts only |
@@ -110,8 +111,8 @@ Emception SDK/IDE -X-> GameGuild features, apps, emception-ui or executor
 Callback ports invert control without reversing these imports. Existing
 third-party dependencies are not authorization to install another library.
 Check public exports and declared dependencies before planning their use.
-The product-specific wrapper now lives in `grading-executor-code`; EMC01
-extracts its tests/build and migrates consumers before retiring old sources.
+The product-specific wrapper, build and tests now live in `grading-executor-code`;
+the EMC01 extraction and owned consumer migration are implemented.
 Its wire/path guards retain independent negative tests. Generic test engines and
 runtime mechanics stay upstream. Review earlier native support/framing
 accommodations in the checkpoint; do not replace correct product composition
@@ -166,8 +167,8 @@ promoted while its recorded oracle fails.
 
 The old CODE-POL proposal stays archived. CS-ADR-084 creates explicit product
 phases: 05 environments/capabilities, 06 UI/UX, 07 languages and 08 Code Studio.
-Keep findings in the [shared register](../../emception-independence/FINDINGS.md).
-[Basic delivery](../../CORE-DELIVERY.md) and the updated CS-REF matrix define
+Keep findings in the [shared register](../emception-independence/FINDINGS.md).
+[Basic delivery](../CORE-DELIVERY.md) and the updated CS-REF matrix define
 03/04 closure: retain the already qualified A3/core/lab proofs and complete
 technical/access/gradebook, human and CI acceptance. Transferred requirements
 retain IDs and open results with new owners; no false pass or hidden test skip.
@@ -255,9 +256,9 @@ same row to its earliest affected stage. Fix the cause; preserve the gate.
 
 ## Memory and handoff
 
-[`../IMPLEMENTATION-STATE.md`](../IMPLEMENTATION-STATE.md) is this workstream's
+[`IMPLEMENTATION-STATE.md`](./IMPLEMENTATION-STATE.md) is this workstream's
 required `state.md` ledger. Retain that established filename and a single
-source of truth. [`../DECISIONS.md`](../DECISIONS.md) holds short numbered ADRs;
+source of truth. [`DECISIONS.md`](./DECISIONS.md) holds numbered ADRs;
 do not create another mutable tracker in this directory.
 
 Keep the current checkpoint compact:
@@ -276,7 +277,8 @@ Open decision/blocker: evidence, owner, dependent work
 Next exact action:
 ```
 
-After each approved row, update this checkpoint and any affected ADR/consumer/
-gap entry. Replace obsolete *current* instructions, link superseded decisions,
-and retain compact historical evidence. Never erase an unresolved failure or
-an immutable migration to make the context look cleaner.
+After each approved row, replace this checkpoint and update affected ADR/consumer/
+gap entries. Preserve longer history in a dated archive, with a link from the
+current state. CS-ADR-085 replaces the old execution queue; consult archived
+plans only for a specific historical decision or proof. Never erase an
+unresolved failure or an immutable migration to make the context look cleaner.

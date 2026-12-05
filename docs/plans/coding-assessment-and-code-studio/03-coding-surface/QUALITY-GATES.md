@@ -1,0 +1,194 @@
+# Part-03 completion gates
+
+Commands below are existing repository entries, inspected on 2026-12-04.
+Run from the repository root with its installed Node/pnpm. Select the gates
+for the current atomic row; do not rerun every heavy suite after a prose edit.
+Old specialized proof recipes are retained in the archive, not the default queue.
+
+## Rules
+
+- Contract checks precede implementation. A behavior change needs independent
+  failing evidence, minimal repair, and passing affected regressions.
+- Required selected tests must run and exit 0, without hidden skips, suppressed
+  diagnostics or relaxed assertions. Record count, identity, command and exit.
+- Use one heavy browser/compiler/API run at a time. Leave OS headroom and at
+  least two CPU cores where practical; do not force allocation of all RAM/swap.
+  Do not stop the user's stack, alter `dev:fast` or substitute Webpack.
+- Apply ESLint to exact changed source/test paths with `--no-inline-config`
+  and `--max-warnings=0`. Existing suppression baselines must not hide findings
+  in touched files; use the established empty-suppression audit when needed.
+- Live gates require verified assets, actual personas and owned cleanup. A
+  source-report replay verifies conversion only. No local success claims CI.
+- Reports are candidates. Human review alone promotes canonical capability
+  status, and automated checks never sign off the human walkthrough.
+
+## G-DOC: plan integrity
+
+```bash
+git diff --check
+```
+
+Audit local links, retained gate/case/finding IDs, actual command paths and
+archive-to-successor mapping. Record any script used and its output in the
+current checkpoint. Documentation-only changes need no compiler/API restart.
+
+## G-CONTRACT: pure coding and adapter
+
+```bash
+pnpm --filter @game-guild/coding typecheck
+pnpm --filter @game-guild/grading-adapter-code typecheck
+pnpm --filter @game-guild/coding test --maxWorkers=1
+pnpm --filter @game-guild/grading-adapter-code test --maxWorkers=1
+```
+
+For 03-A1, identify exact TS/backend assertions for parity, frozen identity and
+private projections in E2E-03. Passing this TS group alone cannot prove C# parity.
+
+## G-CATALOG: strict IDs, selection and evidence
+
+```bash
+pnpm --filter @game-guild/web typecheck:coding:validation
+pnpm --filter @game-guild/web test:coding:validation:catalog
+```
+
+These are available package commands. Root `coding:validation:contracts`,
+`coding:validation:smoke` and `coding:validation:full` are still planned.
+Part 04 must implement strict selection, exit propagation and CI integration
+before reporting those commands as available. Catalog selection alone does
+not give the current fixed host drivers arbitrary per-case execution.
+
+## G-SURFACE: components, state and ownership
+
+```bash
+pnpm --filter @game-guild/coding-surface typecheck
+pnpm --filter @game-guild/coding-surface test --maxWorkers=1
+```
+
+Local fake-port tests establish typed behavior, not real compiler, permission
+or official grading acceptance. Add the applicable actual-host gate below.
+
+## G-WEB: current host consumers
+
+```bash
+pnpm --filter @game-guild/web exec vitest run src/lib/coding-assignment src/components/learning/authoring/coding-authoring-route.test.ts src/components/learning/authoring/coding-authoring-route-contracts.test.ts src/components/learning/authoring/lesson-authoring-workspace.test.tsx src/components/learning/authoring/lesson-authoring-workspace-picker.test.tsx src/components/learning/coding-activity-client.test.tsx src/components/learning/assessment-grading/assessment-grader.test.tsx 'src/app/[locale]/learn/courses/[slug]/activities/[activityId]/coding-activity.test.tsx' --maxWorkers=1
+pnpm --filter @game-guild/web exec tsc --noEmit --pretty false
+```
+
+Include any additional touched test paths in the recorded selection. Source
+types and generated-client provenance must be current; do not hand-edit clients
+or substitute a narrow proof config for a failing full web typecheck.
+
+## G-AUTHOR-HOST: real instructor persistence
+
+```bash
+pnpm --filter @game-guild/web exec tsc --project scripts/coding-authoring-proof.tsconfig.json --noEmit --pretty false
+node --test --test-concurrency=1 apps/web/scripts/coding-authoring-browser-contracts.test.mjs
+E2E_RUN=1 node apps/web/scripts/coding-definition-authoring-browser-e2e.mjs
+```
+
+Retain all eight C3 cases and the zero-uncaught-error/cleanup oracle. The known
+global-preference failure remains nonpassing under CS-ADR-050; eight completed
+functional rows do not close this gate. Independent work may proceed with
+that disposition explicitly recorded. Use existing runtime validation proof
+when candidate/reference execution is affected:
+
+```bash
+GAMEGUILD_CODE_WORKER_BROWSER_CHANNEL=chrome node apps/web/scripts/coding-surface-exercise-validation-e2e.mjs
+```
+
+The diagnostic proof does not replace real host persistence or human review.
+
+## G-LEARNER-HOST: real public practice
+
+```bash
+pnpm --filter @game-guild/web exec tsc --project scripts/coding-learner-proof.tsconfig.json --noEmit --pretty false
+node --test --test-concurrency=1 apps/web/scripts/coding-learner-browser-contracts.test.mjs
+E2E_RUN=1 node apps/web/scripts/coding-activity-browser-e2e.mjs
+```
+
+Eight A3 cases, two independent enrolled learners and owner 200/learner 403
+protected reads for both families remain required. Assert no practice academic
+mutations, private leaks, surviving workers or uncaught errors.
+
+## G-OFFICIAL-HOST: frozen submission, review and release
+
+```bash
+node --test --test-concurrency=1 apps/web/scripts/coding-cycle-core-contracts.test.mjs
+E2E_RUN=1 pnpm --filter @game-guild/web test:browser:coding-cycle:core
+```
+
+Retain all nine original IDs/four correct-wrong flows. The test uses the same
+protected lab lifecycle as humans, builds the owned executor and verifies frozen
+assets. It must not replace a retained human scenario implicitly.
+Its current coverage is bounded: missing named technical/access/regrade/override/
+gradebook cases must be implemented and run through E2E-03/04 before claiming
+their acceptance. A successful existing command alone does not prove them.
+
+## G-CORE-LAB: shared lifecycle regressions
+
+```bash
+pnpm --filter @game-guild/web exec tsc --project scripts/coding-scenario-proof.tsconfig.json --noEmit --pretty false
+pnpm --filter @game-guild/web exec vitest run src/lib/grading-scenarios src/components/learning/grading-validation --maxWorkers=1
+pnpm --filter @game-guild/grading-executor-code test:consumers
+```
+
+Use G-OFFICIAL-HOST for the real prepare/reset path. Preserve manifest ownership,
+partial failures, explicit locks and both family selections. Never mutate the
+database directly to make the scenario ready or clean.
+
+## G-API: backend changes and named server evidence
+
+```bash
+dotnet test apps/api/tests/GameGuild.Learning.Assessments.CodeAdapter.UnitTests/GameGuild.Learning.Assessments.CodeAdapter.UnitTests.csproj -m:1
+dotnet test apps/api/tests/GameGuild.Learning.Courses.UnitTests/GameGuild.Learning.Courses.UnitTests.csproj -m:1
+dotnet test apps/api/tests/GameGuild.Learning.Assessments.UnitTests/GameGuild.Learning.Assessments.UnitTests.csproj -m:1
+dotnet test apps/api/tests/GameGuild.Identity.Authorization.UnitTests/GameGuild.Identity.Authorization.UnitTests.csproj -m:1
+dotnet test apps/api/tests/GameGuild.Identity.Authentication.UnitTests/GameGuild.Identity.Authentication.UnitTests.csproj -m:1
+dotnet test apps/api/tests/GameGuild.API.UnitTests/GameGuild.API.UnitTests.csproj -m:1
+dotnet build apps/api/GameGuild.sln --nologo -m:1 -p:TreatWarningsAsErrors=true
+```
+
+Select touched projects plus mandatory security/architecture checks from
+AGENTS.md. Focused filters must name actual tests and record counts; zero tests
+is not evidence. Backend acceptance needs warning-clean relevant builds and
+public API/persisted-result oracles where units cannot establish the behavior.
+
+## G-REGRESSION: preserved consumers and artifact classification
+
+```bash
+pnpm --filter @game-guild/emception-ui test
+pnpm --filter @game-guild/grading-executor-code test:consumers
+node --test --test-concurrency=1 apps/web/scripts/coding-cycle-toolchain-support.test.mjs apps/web/scripts/coding-cycle-editor-support.test.mjs apps/web/scripts/coding-cycle-web-runtime.test.mjs scripts/ci/tests/classify-release-changes.test.mjs scripts/ci/tests/pr-required-gate.test.mjs
+```
+
+An SDK/executor change additionally runs its affected strict package and actual
+native/consumer checks from [the independence gates](../emception-independence/QUALITY-GATES.md).
+Choose by the changed contract, not all unrelated environment cells. Keep
+independence, frozen identities and working IDE consumers. Adjacent Quiz/Grading
+changes follow their [protocol](../../../testing/quiz-grading/AGENT_PROTOCOL.md).
+
+## G-FINAL: builds and official CI
+
+```bash
+pnpm run build:web
+```
+
+Run the applicable G-API and regression set for the final integration diff.
+Part-04 E2E-00 records the actual `PR Verify` coding run, source commit,
+selected checks and schema-2 artifact identity/provenance. Reconcile its older
+cycle entry with named core coverage before closing `CODE-UI-07`. A local
+build cannot close the remote lane; missing CI stays pending.
+
+Use compatible published assets when allowed by the existing classifier. Build
+generic packages or a candidate only when changed/absent/stale outputs require
+it; source-classified SDK changes keep their exact-source provenance. Do not
+dispatch an independent IDE release merely to test this consumer.
+
+## G-HUMAN: separate acceptance record
+
+Follow [manual-core.md](../../../testing/coding-grading/manual-core.md) with real
+Member instructor/learner sessions. Record both families, correct/wrong work,
+review/release/new-session feedback and gradebook; include a mistake/recovery
+and usable narrow view. Inspect wide/narrow and light/dark captures for the
+affected core views. Terminal success is necessary but cannot supply this
+human decision. Keep the gate pending until the user/reviewer confirms it.

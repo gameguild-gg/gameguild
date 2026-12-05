@@ -154,7 +154,7 @@ Emception, `@game-guild/emception-ui` ou suas APIs existentes.
 ## Copias previstas para a nova implementacao
 
 Os targets sao indicativos ate
-[`CODE-UI-01`](./03-coding-surface/01-characterization-and-decision-baseline.md).
+[`CODE-UI-01`](./archive/part-03-before-rebuild-2026-12-04/03-coding-surface/01-characterization-and-decision-baseline.md).
 A implementacao deve substituir o
 target pelo path real, registrar o commit exato de origem e descrever o delta.
 
@@ -346,7 +346,7 @@ UX04-A temporarily overlapped the host's `standard-test-editor.tsx`,
 controlled authoring surface through the one Learning writer and redirects both
 owned definition routes to it. After zero-consumer proof, only those superseded
 owned forms, their old preview and associated presentation tests are removed.
-The [consumer map](./03-coding-surface/CONSUMER-MAP.md#ux04-c-consumer-cutover-and-test-retirement---2026-11-24)
+The [consumer map](./archive/part-03-before-rebuild-2026-12-04/03-coding-surface/CONSUMER-MAP.md#ux04-c-consumer-cutover-and-test-retirement---2026-11-24)
 records the 35 retired cases, replacement coverage and remaining graphics/binary
 workflow limitations. CS-ADR-048 records the decision. This closes that owned
 form overlap; it does not remove or merge Emception UI/runtime code, consolidate

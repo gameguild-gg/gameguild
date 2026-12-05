@@ -2,6 +2,8 @@
 
 Status: basic core adapter/lifecycle and real replay qualified; human acceptance
 pending. Full closure still depends on `CODE-E2E-04`.
+Paired work: E2E-02 supplies the lifecycle; 03-C2 uses its human journey.
+D-04-14 preserves the implemented lab and its bounded evidence.
 
 CS-ADR-081 allows the core lab slice alongside the official-flow integration,
 once its shared adapter/lifecycle contracts pass. Full phase closure keeps the
@@ -19,8 +21,9 @@ See the [manual walkthrough](../../../testing/coding-grading/manual-core.md).
 `host-official-7Dnuif` proves lab preparation/reset and all nine official core
 cases with four correct/incorrect flows; 42 lab regressions and 19 private
 executor consumer controls pass. This does not close the full lab gate.
-Automated review-ready/released checkpoints, the broader capability catalog,
-crash/environment-recreation recovery and human sign-off remain unqualified.
+Automatic review-ready/released preparation, runtime coverage for the remaining
+catalog cases, crash/environment-recreation recovery and human sign-off remain
+unqualified. The catalog itself is implemented under E2E-01.
 
 ## Objetivo
 
@@ -29,10 +32,10 @@ automacao sem montar manualmente curso, personas, exercises e reviews.
 
 ## Integracao
 
-First deliver one owned course with the simple scalar function and standard-I/O
-exercise, with individual selection and a combined scenario. Prepare a
-learner-ready checkpoint: published exercises, active enrollments and no
-automatic learner answers, so the human can solve both. A review-ready
+Preserve the implemented owned course with the simple scalar function and
+standard-I/O exercise, individual selection and a combined scenario. Its
+learner-ready checkpoint has published exercises, active enrollments and no
+automatic learner answers, so the human can solve both. A future review-ready
 checkpoint may submit the declared fixture answers for automated review tests;
 label it distinctly. Show per-persona URLs/checkpoints and retain resources
 until an explicit owned reset or the chosen test teardown policy.
@@ -41,7 +44,7 @@ The automated cases and the human course must use the same lifecycle and
 definitions. Do not create a second seeder or direct database mutation, and
 do not require the broad graphics/language matrix to prepare this basic course.
 
-- registrar o adapter de code em
+- preserve the code adapter registration in
   `apps/web/src/lib/grading-scenarios/registry.server.ts`;
 - usar o contrato generico `GradingScenarioAdapter`;
 - manter a UI em `/workspace/learning/grading-validation`;
@@ -54,6 +57,21 @@ do not require the broad graphics/language matrix to prepare this basic course.
 Quiz e code continuam adapters independentes. O registry generico pode
 conhecer ambos; o adapter de quiz nao pode ganhar condicionais de code e o
 adapter de code nao pode depender de fixtures de quiz.
+
+## Remaining atomic work
+
+Apply Specification -> Contract/schema -> Test -> Minimal implementation ->
+Quality gate, using the [shared commands](../03-coding-surface/QUALITY-GATES.md).
+
+| Row | Contract and independent test | Minimal action | Gate |
+| --- | --- | --- | --- |
+| Present extended lifecycle | show only implemented E2E-02 checkpoints; explicit persona/resource ownership and separate unanswered learner-ready from prepared review/released work | extend the existing lab contracts/components only as lifecycle capability is proved | `G-CORE-LAB`, `G-WEB`, real protected-page prepare/verify/refresh/reset; no misleading ready state |
+| Recovery and diagnostics | API/auth/artifact/worker failure and interrupted setup remain actionable, without leaking private material or erasing unrelated resources | expose the same E2E-02 result, not a second retry/reset engine | lifecycle failure contracts and actual controlled recovery flow; normal core replay alone is insufficient |
+| Human academic acceptance / 03-C2 | the existing manual course supports each persona answering/reviewing/releasing both families, including wrong work and gradebook | repair a reproduced core blocker in its owner; retain the scenario until explicit owned reset | `G-OFFICIAL-HOST`, `G-HUMAN` with recorded user/reviewer confirmation |
+
+No new course/lab implementation is required to begin the manual walkthrough.
+Later automatic checkpoints remain pending work and must not be silently
+renamed to learner-ready. Root test commands belong to E2E-06, not a new human CLI.
 
 ## Gate
 

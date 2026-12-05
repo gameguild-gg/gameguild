@@ -1,8 +1,63 @@
 # Decisoes da parte 4
 
-Atualizado: 2026-12-04.
+Atualizado: 2026-12-05.
 
 ## Decisoes vigentes
+
+### `D-04-14`. Align remaining validation with 03-A/B/C, without restarting
+
+Recorded: 2026-12-05, following the user's requested review of part 04.
+
+- Preserve the implemented catalog, source mapper, reports, protected shared
+  lab and actual-host drivers. All 57 case IDs, 25 original host IDs, 22 CS-REF
+  mappings and 39 legacy assertion dispositions remain; no canonical status
+  changes through documentation or report generation.
+- Part 03 owns demonstrated product repairs; part 04 owns independent oracles,
+  harness/lifecycle evidence and final validation. Qualify existing tests first.
+  Start 03-A1/E2E-03 with parity, frozen identity and private projection; continue
+  named negatives and gradebook through E2E-03/04, without duplicating cases.
+- E2E-00 has early baseline/preflight work and final official CI closure. Scoped
+  E2E-01/02/03/04/05 work and E2E-06 orchestration contracts can supply evidence
+  alongside 03-A/B and 03-C1/C2. E2E-00 and 03-C3 then use the same final CI proof;
+  neither requires the other to have already closed that proof. E2E-06/07 final
+  acceptance and integrated PR readiness still require all retained gates.
+- Reuse the existing shared gate commands. Root validation commands and arbitrary
+  case-driver integration remain planned E2E-06 work until their contracts and
+  actual failure propagation pass. Mapping does not retire the older runner
+  without equivalent qualified coverage.
+- C3's failed complete oracle and CS-ADR-050's global-owner deferral stay explicit.
+  No required gate is waived. Later checkpoint/recovery, human and CI obligations
+  remain open; the user's successful execution is not full academic acceptance.
+- Move the previous mixed state/chronology to the dated archive. The active
+  state describes current evidence and one next action. Older gate IDs and ADRs
+  remain traceable; no code, workflow, artifact, schema or test oracle is changed.
+
+### `D-04-12`. Catalogo e candidato de evidencia sem promover aceite
+
+- Status: accepted implementation of E2E-01 contracts, 2026-12-04.
+- Preserve the 25 existing actual-host authoring, solving and official case
+  IDs. Map their assertions to CS-REF requirements without treating a bounded
+  case as complete coverage of its parent requirement. Add named missing
+  technical, access, regrade and gradebook cases for both exercise families.
+- The executable registry lives with the existing browser harness in
+  `apps/web/scripts/coding-validation-catalog.mts`. Its contracts and tests are
+  pure Node/TypeScript. The three existing host entrypoints emit sanitized
+  candidates through the shared report writer; no runtime, database, lifecycle
+  CLI or dependency is added.
+  Documentation links that registry instead of maintaining a second case list.
+- A source report is a candidate, never a canonical promotion. A mapper must
+  validate the original host oracle and project only catalog IDs, statuses,
+  commit, loopback origins, declared expected adapter/handler identity and
+  source/artifact hashes. The expected binding is explicitly labeled as the
+  harness contract, not a newly observed API result. Raw payloads, private
+  cases, accounts, tokens and error text stay out.
+  Partial/failed reports cannot promote their individually successful rows.
+- Selection fails closed on unknown/duplicate IDs or families, empty matches
+  or a requested case outside the selected scope. No implicit skip or widening.
+- E2E-01 may qualify locally under CS-ADR-081/084. Full E2E-00, missing negative
+  browser/API proofs, human acceptance and CI remain separate open obligations.
+- Gate: strict `coding-validation-proof.tsconfig.json`, focused Node contracts
+  and scoped ESLint with no suppressions. Product behavior is unchanged.
 
 ### `D-04-11`. Aceite do core antes da expansao de capacidades e UX
 
@@ -86,6 +141,19 @@ without weakening conditional CI provenance or creating a dependency cycle.
 Os casos `CS-REF-*` da refundacao sao requisitos a mapear ao catalogo desta
 parte, nao uma segunda fonte de status executavel. Evidencia antiga so e
 reaproveitada quando o commit e o escopo ainda correspondem ao produto atual.
+
+### `D-04-13`. Consume the rebuilt part-03 completion plan
+
+Recorded: 2026-12-04, with CS-ADR-085. Current 03-A/B/C rows replace the old
+refoundation execution queue. E2E-01/02/03/04/05 scoped core preparation already
+has authorization and supplies the evidence for those rows. A product defect
+is repaired in its actual owner; a harness gap is not evidence of a missing
+product feature. Final E2E-00 consumes local/human core acceptance and closes
+the remaining official CI obligation. It does not block the proofs needed to
+reach that point. The current coding lane invokes the older cycle, so reconcile
+named core/catalog coverage and retained legacy assertions before final closure.
+No artifact identity, case, human gate or failed C3 exception is waived. This
+clarifies scheduling under D-04-11/12, not a new validation architecture.
 
 ## Como atualizar
 

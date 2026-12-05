@@ -1,24 +1,24 @@
 # 4.1. Catalogo de capabilities e oracles
 
-Status: planejado; depende de `CODE-E2E-00`.
+Status: implemented and locally qualified on 2026-12-04 under D-04-12;
+integrated acceptance still depends on `CODE-E2E-00`.
 
 ID: `CODE-E2E-01`.
 
-CS-ADR-081 permits contract-first core preparation before full E2E-00 closure.
-First map the simple function and standard-I/O course to stable individual case
-IDs, known correct/wrong/error outcomes, real personas and release/access
-negatives under [CORE-DELIVERY.md](../CORE-DELIVERY.md). Keep the broader catalog
-below; unimplemented/unverified cases retain their actual status rather than
-disappearing from full acceptance. A combined run cannot replace per-case evidence.
+Preserve the implemented D-04-12 catalog. Under D-04-14, E2E-03/04 supplies
+new qualified sources for the existing IDs, and 03-C1 consumes the same evidence.
+Keep known correct/wrong/error outcomes, real personas and release/access
+negatives under [CORE-DELIVERY.md](../CORE-DELIVERY.md). Unverified cases retain
+their actual status; a combined run cannot replace per-case evidence.
 
 ## Objetivo
 
 Definir um programa executavel e auditavel para coding grading, com IDs
 estaveis, oracles autorizados e ownership de cada falha.
 
-## Implementacao
+## Existing implementation to preserve
 
-Criar:
+These artifacts already exist; do not recreate them or start a second registry:
 
 ```text
 docs/testing/coding-grading/
@@ -29,7 +29,7 @@ docs/testing/coding-grading/
   reports/
 ```
 
-O catalogo deve:
+Maintain the catalog contract:
 
 - possuir casos separados para `function` e `standard-io`;
 - cobrir authoring, projecao, test run, learner, submission, review, release,
@@ -55,6 +55,20 @@ Leitura direta de banco, texto incidental de log e estado apenas local nao sao
 oracles de aceite. O probe de `RubricScoresPayload` continua somente como
 diagnostico transitorio ate existir oracle oficial equivalente.
 
+## Remaining atomic work
+
+Apply Specification -> Contract/schema -> Test -> Minimal implementation ->
+Quality gate to each addition. Use the [shared commands](../03-coding-surface/QUALITY-GATES.md).
+
+| Row | Contract and independent test | Minimal action | Gate |
+| --- | --- | --- | --- |
+| Qualify a new named source | exact case IDs/families, actual assertions, provenance and forbidden-data projection; missing/failed/unknown source must reject | extend the existing typed mapper only when E2E-03/04 produces the corresponding source | `G-CATALOG` plus the source's own contract/API/browser gate; conversion alone proves no product behavior |
+| Reconcile acceptance mappings | preserve all 22 CS-REF mappings, original host IDs and legacy assertion dispositions; no required case can disappear | update references when the real oracle changes through a justified decision | `G-CATALOG`, `G-DOC`; human review remains separate from automated candidates |
+
+E2E-06 owns root command registration and driver selection. This catalog's
+selection API is not already an arbitrary-case runtime driver. Keep the older
+cycle until equivalent execution coverage is qualified, not merely mapped.
+
 ## Gate
 
 - IDs sao unicos e estaveis;
@@ -69,3 +83,40 @@ diagnostico transitorio ate existir oracle oficial equivalente.
 - corrigir bugs descobertos;
 - criar fixtures no banco;
 - copiar o catalogo de quiz ou misturar seus IDs com coding.
+
+## Local delivery and remaining acceptance
+
+The executable
+[catalog](../../../../apps/web/scripts/coding-validation-catalog.mts)
+contains 57 cases: 54 core obligations, phase-05 graphics, phase-06 UX and the
+accepted scalar limitation. All 25 original host IDs and all 22 CS-REF mappings
+are retained. The
+[legacy assertion inventory](../../../../apps/web/scripts/coding-validation-legacy-map.mts)
+assigns each of the old runner's 39 report assertions to a case or explicit
+diagnostic; the database probe cannot close academic acceptance.
+
+The [coding protocol](../../../testing/coding-grading/AGENT_PROTOCOL.md),
+[status inventory](../../../testing/coding-grading/capability-status.md) and
+candidate report writer are implemented. The three host entrypoints emit
+private sanitized reports; a failed source writes a nonpassing candidate and
+rejects instead of returning command success. Expected adapter/handler binding
+is explicitly distinguished from a newly observed API binding.
+
+Existing executable gates:
+
+```bash
+pnpm --filter @game-guild/web typecheck:coding:validation
+pnpm --filter @game-guild/web test:coding:validation:catalog
+```
+
+The local catalog/mapper suite passes 15 tests; 15 adjacent host-oracle contract
+tests also pass. Preserved solving/official reports convert with 8/9 passing
+candidate cases at their original commits. A failed authoring source yields
+zero passing candidates; an older source without required API hashes is
+rejected without fabricated metadata. This replay is not a new browser run.
+
+No canonical capability is promoted and no product, API, SDK, migration or
+human acceptance is inferred. Per-case driver integration, new technical/
+access/gradebook oracles, runtime/CI entry gates and the full human walkthrough
+remain open in their existing subplans. Root smoke/full/contract orchestration
+is not registered by this catalog delivery.

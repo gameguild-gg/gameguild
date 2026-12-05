@@ -7,7 +7,7 @@ The rows and commands below retain the former proposal only. Use the current
 
 Historical status: command contract, not executed product results.
 Inherit the [coordinator](./README.md) and
-[existing strict gates](../../03-coding-surface/06-refoundation/QUALITY-GATES.md).
+[existing strict gates](../../03-coding-surface/QUALITY-GATES.md).
 Commands run from the repository root. Use installed tools and existing configs;
 missing planned cases, required skips, resource stops or nonzero exits keep the
 gate open. Record exact selected IDs/counts and paths, not only a test total.

@@ -2,9 +2,11 @@
 
 Status: requirements and phase ownership, not executed results. Updated: 2026-12-04.
 
-These IDs are stable requirements for part 3.6, not a second executable
-capability catalog. Part 4 maps them to its catalog and reuses evidence rather
-than creating conflicting statuses. Record actual results in the part 3
+These IDs are retained requirements for the rebuilt part 03, not a second
+executable capability catalog. Original gate IDs below map to the current
+completion rows in [TRACEABILITY.md](../TRACEABILITY.md). Part 4 maps them to
+its catalog and reuses evidence rather than creating conflicting statuses.
+Record actual results in the part 3
 `IMPLEMENTATION-STATE.md`, with commit, persona, test, evidence and reviewer.
 
 `Required` means no completion without evidence. `Decision-gated` means either
@@ -52,8 +54,8 @@ not acceptance of the whole academic or usability journey.
 
 ## Prototype review mapping
 
-The [Meta-Harness](./GOVERNANCE.md) governs all evidence. The current
-[01a iteration](./01a-prototype-workflows-and-critical-review.md) resolves
+The [Meta-Harness](../GOVERNANCE.md) governs all evidence. The archived
+[01a iteration](../../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/06-refoundation/01a-prototype-workflows-and-critical-review.md) resolves
 design findings before production implementation. Its UXP IDs are atomic
 design slices, not new canonical capability IDs or replacement CS-REF statuses.
 

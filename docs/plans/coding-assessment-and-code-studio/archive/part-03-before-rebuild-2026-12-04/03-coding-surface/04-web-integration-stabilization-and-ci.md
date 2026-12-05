@@ -140,7 +140,7 @@ learner e grader e validar ao menos:
   [parte 3.5](./05-canonical-coding-contract-consolidation.md) esta concluida;
 - a consolidacao 3.5 permanece como evidencia tecnica, mas a refundacao da
   [parte 3.6](./06-authoring-information-architecture-and-teacher-ux.md) passa
-  antes da [parte 4](../04-end-to-end-validation-and-cutover.md);
+  antes da [parte 4](../../../04-end-to-end-validation-and-cutover.md);
 - `IMPLEMENTATION-STATE.md` registra os seis subplanos e aponta `CODE-UX-01`
   como proximo gate enquanto o modelo de produto da refundacao estiver pendente.
 
