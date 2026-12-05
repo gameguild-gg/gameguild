@@ -103,7 +103,7 @@ export function NewBlogPostForm() {
                 htmlFor={`blog-new-editor-${option.value}`}
                 className={cn(
                   "flex min-h-20 cursor-pointer flex-col items-start gap-1 rounded-lg border p-4 font-normal transition-colors",
-                  "has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5",
+                  "has-data-checked:border-primary has-data-checked:bg-primary/5",
                 )}
               >
                 <span className="flex w-full items-center justify-between">
