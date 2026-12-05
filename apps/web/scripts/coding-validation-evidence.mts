@@ -1,8 +1,8 @@
 import { AUTHORING_HOST_CASE_IDS, assertAuthoringHostEvidence } from './coding-authoring-browser-contracts.mts';
 import { LEARNER_HOST_CASE_IDS, assertLearnerHostEvidence } from './coding-learner-browser-contracts.mts';
 import type { LearnerHostEvidence } from './coding-learner-browser-contracts.mts';
-import { CORE_CODING_PROOF_CASE_IDS, assertCoreCodingEvidence } from './coding-cycle-core-contracts.mts';
-import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlowEvidence } from './coding-cycle-core-contracts.mts';
+import { CORE_CODING_PROOF_CASE_IDS, CORE_CODING_SUBMISSION_VARIANTS, assertCoreCodingEvidence } from './coding-cycle-core-contracts.mts';
+import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlowEvidence, CoreCodingSubmissionNegativeEvidence } from './coding-cycle-core-contracts.mts';
 import { CODING_VALIDATION_CASES, assertCodingValidationCatalog } from './coding-validation-catalog.mts';
 import type { CodingProofKind, CodingValidationCandidate } from './coding-validation-contracts.mts';
 
@@ -129,6 +129,24 @@ function technicalFlow(value: unknown): CoreCodingTechnicalFlowEvidence {
   };
 }
 
+function submissionNegative(value: unknown): CoreCodingSubmissionNegativeEvidence {
+  const entry = object(value);
+  if (entry.family !== 'function' && entry.family !== 'standard-io') throw new TypeError('A submission rejection requires its actual family.');
+  return {
+    family: entry.family, observedContext: text(entry.observedContext),
+    frozenIdentityUnchanged: boolean(entry.frozenIdentityUnchanged), attemptCount: integer(entry.attemptCount), roundCount: integer(entry.roundCount),
+    noResultBeforeOrAfterRejection: boolean(entry.noResultBeforeOrAfterRejection),
+    learnerCanSubmitAfterRejection: boolean(entry.learnerCanSubmitAfterRejection), validSubmissionRecovered: boolean(entry.validSubmissionRecovered),
+    rejections: list(entry.rejections).map((raw) => {
+      const rejection = object(raw);
+      const variant = CORE_CODING_SUBMISSION_VARIANTS.find((candidate) => candidate === rejection.variant);
+      if (!variant) throw new TypeError('Unknown coding submission rejection variant.');
+      return { variant, status: integer(rejection.status), instructorSnapshotUnchanged: boolean(rejection.instructorSnapshotUnchanged),
+        learnerSnapshotUnchanged: boolean(rejection.learnerSnapshotUnchanged), redactedProblem: boolean(rejection.redactedProblem) };
+    }),
+  };
+}
+
 /** Reuse the original gate; a row's boolean alone is never an acceptance oracle. */
 function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKind): void {
   flag(source.nextHost, true);
@@ -169,6 +187,7 @@ function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKi
     ...shared, kind: sourceKind, authentication: 'real-browser-credentials-route', officialGrading: true,
     cases: sourceCases(source.cases, CORE_CODING_PROOF_CASE_IDS), flows: list(source.flows).map(flow),
     technicalFlows: list(source.technicalFlows).map(technicalFlow),
+    submissionNegatives: list(source.submissionNegatives).map(submissionNegative),
   });
 }
 

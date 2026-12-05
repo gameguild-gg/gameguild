@@ -4,7 +4,7 @@ import { mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { CORE_CODING_CASE_IDS, CORE_CODING_PROOF_CASE_IDS } from './coding-cycle-core-contracts.mts';
+import { CORE_CODING_CASE_IDS, CORE_CODING_PROOF_CASE_IDS, CORE_CODING_SUBMISSION_VARIANTS } from './coding-cycle-core-contracts.mts';
 import { LEARNER_HOST_CASE_IDS } from './coding-learner-browser-contracts.mts';
 import { AUTHORING_HOST_CASE_IDS } from './coding-authoring-browser-contracts.mts';
 import { createCodingValidationCandidate } from './coding-validation-evidence.mts';
@@ -44,6 +44,12 @@ function official() {
       observedContext: 'official-submission', observedHandlerKey: 'code-wasm-review', observedHandlerVersion: '1',
       sameSubmissionRevisionRound: true,
     }))),
+    submissionNegatives: ['function', 'standard-io'].map((family) => ({
+      family, observedContext: 'official-submission', frozenIdentityUnchanged: true, attemptCount: 1, roundCount: 0,
+      noResultBeforeOrAfterRejection: true, learnerCanSubmitAfterRejection: true, validSubmissionRecovered: true,
+      rejections: CORE_CODING_SUBMISSION_VARIANTS.map((variant) => ({ variant, status: 400,
+        instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, redactedProblem: true })),
+    })),
     privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [], passed: true,
     commit: 'b'.repeat(40), hashes,
     environment: { webBaseUrl: 'http://localhost:3000', apiBaseUrl: 'http://localhost:8080' },
@@ -77,6 +83,12 @@ test('partial, failed or structurally incomplete official proof cannot promote a
     { technicalFlows: official().technicalFlows.map((flow) => ({ ...flow, categoryVisibleToInstructor: false })) },
     { technicalFlows: official().technicalFlows.map((flow) => ({ ...flow, categoryVisibleAfterRelease: false })) },
     { technicalFlows: official().technicalFlows.map((flow) => ({ ...flow, observedHandlerKey: 'not-observed' })) },
+    { submissionNegatives: undefined }, { submissionNegatives: [] },
+    { submissionNegatives: official().submissionNegatives.slice(1) },
+    { submissionNegatives: official().submissionNegatives.map((entry) => ({ ...entry, validSubmissionRecovered: false })) },
+    { submissionNegatives: official().submissionNegatives.map((entry) => ({ ...entry, noResultBeforeOrAfterRejection: false })) },
+    { submissionNegatives: official().submissionNegatives.map((entry) => ({ ...entry, rejections: entry.rejections.slice(1) })) },
+    { submissionNegatives: official().submissionNegatives.map((entry) => ({ ...entry, rejections: entry.rejections.map((row) => ({ ...row, status: 200 })) })) },
   ]) {
     const result = createCodingValidationCandidate({ ...official(), ...defect });
     assert.equal(result.cases.filter((entry) => entry.status === 'pass').length, 0);
@@ -93,6 +105,8 @@ test('candidate projection discards secrets, payloads, error text and arbitrary 
     ownedFixture: { key: secret }, runtimeWorkerUrls: [secret],
     hashes: { ...hashes, [`private/${secret}`]: 'c'.repeat(64) } };
   Object.assign(input.technicalFlows[0], { privateDiagnostics: secret, submittedResponse: secret, cookie: secret });
+  Object.assign(input.submissionNegatives[0], { response: secret, authorization: secret });
+  Object.assign(input.submissionNegatives[0]?.rejections[0], { problem: secret, cookies: secret });
   const serialized = JSON.stringify(createCodingValidationCandidate(input));
   assert.ok(!serialized.includes(secret));
   assert.doesNotMatch(serialized, /instructorVisibleContent|submittedResponse|password|token|cookies/);

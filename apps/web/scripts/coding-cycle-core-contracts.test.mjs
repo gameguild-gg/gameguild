@@ -1,7 +1,7 @@
 // @ts-check
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CORE_CODING_CASE_IDS, CORE_CODING_PROOF_CASE_IDS, assertCoreCodingEvidence } from './coding-cycle-core-contracts.mts';
+import { CORE_CODING_CASE_IDS, CORE_CODING_PROOF_CASE_IDS, CORE_CODING_SUBMISSION_VARIANTS, assertCoreCodingEvidence, invalidCoreCodingResponses } from './coding-cycle-core-contracts.mts';
 import { coreCodingSubmissionSource, createCoreCodingDefinition } from './coding-learner-browser-proof.mts';
 
 /** @type {import('./coding-cycle-core-contracts.mts').CoreCodingEvidence} */
@@ -27,6 +27,12 @@ const complete = {
       observedContext: 'official-submission', observedHandlerKey: 'code-wasm-review', observedHandlerVersion: '1',
       sameSubmissionRevisionRound: true,
     }))),
+  submissionNegatives: /** @type {const} */ (['function', 'standard-io']).map((family) => ({
+    family, observedContext: 'official-submission', frozenIdentityUnchanged: true, attemptCount: 1, roundCount: 0,
+    noResultBeforeOrAfterRejection: true, learnerCanSubmitAfterRejection: true, validSubmissionRecovered: true,
+    rejections: CORE_CODING_SUBMISSION_VARIANTS.map((variant) => ({ variant, status: 400,
+      instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, redactedProblem: true })),
+  })),
   privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
 };
 
@@ -113,5 +119,54 @@ test('official technical extension rejects duplicate families and every false ob
   for (const [key, value] of Object.entries(first)) {
     const invalid = { ...first, [key]: typeof value === 'boolean' ? false : typeof value === 'number' ? -1 : 'not-observed' };
     assert.throws(() => assertCoreCodingEvidence({ ...complete, technicalFlows: [invalid, ...complete.technicalFlows.slice(1)] }), /technical|flow/i, key);
+  }
+});
+
+test('official oracle cannot certify submission rejection without application observations', () => {
+  for (const submissionNegatives of [undefined, [], [{ family: 'function', rejections: [] }]]) {
+    assert.throws(() => assertCoreCodingEvidence(Object.assign({}, complete, { submissionNegatives })), /submission/i);
+  }
+});
+
+test('official submission oracle requires every rejection, both families, unchanged state and recovery', () => {
+  const first = complete.submissionNegatives[0];
+  assert.ok(first);
+  /** @param {unknown} observation */
+  const check = (observation) => assert.throws(() => assertCoreCodingEvidence(Object.assign({}, complete, {
+    submissionNegatives: [observation, ...complete.submissionNegatives.slice(1)],
+  })), /submission/i);
+  check(complete.submissionNegatives[1]);
+  for (const [key, value] of Object.entries(first)) {
+    if (key === 'rejections') continue;
+    check({ ...first, [key]: typeof value === 'boolean' ? false : typeof value === 'number' ? -1 : 'not-observed' });
+  }
+  for (const row of first.rejections) {
+    check({ ...first, rejections: first.rejections.filter((value) => value.variant !== row.variant) });
+    check({ ...first, rejections: [...first.rejections, row] });
+    for (const [key, value] of Object.entries(row)) {
+      check({ ...first, rejections: first.rejections.map((entry) => entry === row
+        ? { ...row, [key]: typeof value === 'boolean' ? false : typeof value === 'number' ? 200 : 'not-observed' } : entry) });
+    }
+  }
+});
+
+test('submission fixtures cover malformed envelopes and protected workspace edits, not an unchanged starter', () => {
+  for (const family of /** @type {const} */ (['function', 'standard-io'])) {
+    const cases = invalidCoreCodingResponses(family);
+    assert.deepEqual(cases.map((value) => value.variant), [...CORE_CODING_SUBMISSION_VARIANTS]);
+    assert.deepEqual(cases[0].response.payload, {});
+    assert.deepEqual(cases[1].response.payload, { files: [] });
+    assert.equal(cases[2].response.schemaVersion, 99);
+    assert.equal(cases[3].response.contentType, 'quiz');
+    assert.equal(cases[4].response.payloadSchema, 'quiz-answers');
+    assert.ok('/home/user/teacher-notes.txt' in cases[5].response.payload.files);
+    assert.ok('/home/user/extra.cpp' in cases[6].response.payload.files);
+    assert.deepEqual(Object.keys(cases[7].response.payload.files), ['/home/user/main.cpp', 'main.cpp']);
+    assert.equal(cases[8].response.payload.files['/home/user/main.cpp'].encoding, 'base64');
+    assert.ok('/home/user/../main.cpp' in cases[9].response.payload.files);
+    assert.equal(cases[10].response.payload.exerciseType, family === 'function' ? 'standard-io' : 'function');
+    assert.deepEqual(cases[11].response.payload.files['/home/user/main.cpp'], { encoding: 'text' });
+    assert.ok(cases.every((value) => JSON.stringify(value.response.payload) !== '{"files":{}}'),
+      'An empty editable delta is valid and must not be treated as a malformed submission.');
   }
 });
