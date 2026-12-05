@@ -210,19 +210,39 @@ public sealed class CodeAssessmentTypeAdapter : IAssessmentTypeAdapter
         }
 
         var result = await _executor.ExecuteAsync(definition with { ValidationSolutions = null }, files, toolchain, cancellationToken).ConfigureAwait(false);
+        cancellationToken.ThrowIfCancellationRequested();
         var tests = definition.Tests.Public.Concat(definition.Tests.Private).ToArray();
-        if (result.Passed.Count != tests.Length || result.ReceiptHash.Length != 64 || result.ReceiptHash.Any(character => !char.IsAsciiHexDigitLower(character)))
+        if (result.Outcomes.Count != tests.Length || result.Outcomes.Any(outcome => !Enum.IsDefined(outcome)) || result.ReceiptHash.Length != 64 || result.ReceiptHash.Any(character => !char.IsAsciiHexDigitLower(character)))
         {
             throw new InvalidOperationException("Code executor returned an incomplete test receipt.");
         }
 
         var totalWeight = tests.Sum(test => test.Weight);
-        var passedWeight = tests.Where((_, index) => result.Passed[index]).Sum(test => test.Weight);
+        var passedWeight = tests.Where((_, index) => result.Outcomes[index] == CodeTestOutcome.Passed).Sum(test => test.Weight);
         var maxUnits = request.ProjectedItems[0].GetProperty("maxScore").GetInt32();
         var score = ScoreValue.FromUnits(checked((int)Math.Round(passedWeight / totalWeight * maxUnits, MidpointRounding.AwayFromZero)));
         var maxScore = ScoreValue.FromUnits(maxUnits);
         // Private names, expected values and execution diagnostics never enter learner feedback.
         var feedback = "Code tests completed by the trusted grading worker.";
+        if (result.Outcomes.Contains(CodeTestOutcome.CompileError))
+        {
+            feedback += " Compilation error in the submitted code.";
+        }
+
+        if (result.Outcomes.Contains(CodeTestOutcome.LinkError))
+        {
+            feedback += " Linking error in the submitted code.";
+        }
+
+        if (result.Outcomes.Contains(CodeTestOutcome.RuntimeError))
+        {
+            feedback += " Runtime error in the submitted program.";
+        }
+
+        if (result.Outcomes.Contains(CodeTestOutcome.WrongAnswer))
+        {
+            feedback += " The submitted program did not meet test expectations.";
+        }
         var evidence = $"code-wasm:{Version}:{result.ReceiptHash}";
         var item = new GradeItemResultV1(CodeAssessmentContracts.ItemId, GradeItemState.Graded, score, maxScore, [evidence], ReviewMethod.AutomatedReview, request.HandlerKey, request.HandlerVersion, feedback);
         return new GradeResultV1(1, "final", score, maxScore, [item], [evidence], feedback);
@@ -259,7 +279,16 @@ public sealed class CodeAssessmentTypeAdapter : IAssessmentTypeAdapter
     }
 }
 
-public sealed record CodeExecutionReceipt(IReadOnlyList<bool> Passed, string ReceiptHash);
+public enum CodeTestOutcome
+{
+    Passed,
+    WrongAnswer,
+    CompileError,
+    LinkError,
+    RuntimeError,
+}
+
+public sealed record CodeExecutionReceipt(IReadOnlyList<CodeTestOutcome> Outcomes, string ReceiptHash);
 /// <summary>
 /// Immutable executable identity for the canonical adapter. A future
 /// toolchain change requires a real adapter-version decision before release.

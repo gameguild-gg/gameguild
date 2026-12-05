@@ -1,14 +1,14 @@
 import assert from 'node:assert/strict';
-import { spawn } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { codeWorkerFailureSchema, codeWorkerReceiptSchema, type CodeWorkerFailure, type CodeWorkerRequest } from '../src/contracts.ts';
+import { codeWorkerFailureSchema, codeWorkerReceiptSchema, type CodeTestOutcome, type CodeWorkerFailure, type CodeWorkerRequest } from '../src/contracts.ts';
 
 export interface NativeProbeCase {
   readonly id: string;
   readonly request: CodeWorkerRequest;
-  readonly expected: { readonly kind: 'receipt'; readonly passed: readonly boolean[] }
+  readonly expected: { readonly kind: 'receipt'; readonly outcomes: readonly CodeTestOutcome[] }
     | { readonly kind: 'failure'; readonly failure: CodeWorkerFailure };
 }
 
@@ -53,11 +53,22 @@ async function availableMemory(): Promise<void> {
 }
 
 /** Shared test-only native transport oracle; no production code imports it. */
-export async function createNativeProbe(name: 'extraction' | 'execution') {
+export async function createNativeProbe(name: 'extraction' | 'execution' | 'technical') {
   const evidenceRoot = resolve(root, `test-results/${name}`);
   await mkdir(evidenceRoot, { recursive: true });
   const evidence = await mkdtemp(resolve(evidenceRoot, 'package-'));
   const observations: unknown[] = [];
+  const hashes: Record<string, string> = {};
+  for (const path of ['src/contracts.ts', 'src/test-outcomes.ts', 'browser.ts', 'execution-budget.ts', 'worker.mjs',
+    'tests/extraction-cases.ts', 'tests/runtime-execution.test.mts', 'tests/runtime-extraction.test.mts', 'tests/runtime-technical.test.mts',
+    'dist/node/worker.mjs', 'dist/runtime/grading.js', 'dist/build-receipt.json']) {
+    hashes[path] = createHash('sha256').update(await readFile(resolve(root, path))).digest('hex');
+  }
+  const sourceIdentity = {
+    commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: repo, encoding: 'utf8' }).trim(),
+    worktreeDirty: Boolean(execFileSync('git', ['status', '--porcelain'], { cwd: repo, encoding: 'utf8' }).trim()),
+    hashes,
+  };
   console.log(`Native ${name} evidence: ${evidence}`);
   return async (fixture: NativeProbeCase): Promise<void> => {
     await availableMemory();
@@ -93,7 +104,7 @@ export async function createNativeProbe(name: 'extraction' | 'execution') {
             const receipt = codeWorkerReceiptSchema.parse(JSON.parse(stdout));
             assert.equal(receipt.requestHash, requestHash);
             assert.equal(receipt.manifestHash, manifestHash);
-            assert.deepEqual(receipt.passed, fixture.expected.passed);
+            assert.deepEqual(receipt.outcomes, fixture.expected.outcomes);
             assert.equal(stderr, '');
           } else {
             assert.equal(code, 1, 'Unavailable execution must fail without a student receipt.');
@@ -134,14 +145,15 @@ export async function createNativeProbe(name: 'extraction' | 'execution') {
       const receipt = codeWorkerReceiptSchema.safeParse(json(stdout));
       const failure = codeWorkerFailureSchema.safeParse(json(stderr));
       observations.push({ id: fixture.id, requestHash, manifestHash,
-        expected: fixture.expected.kind === 'receipt' ? fixture.expected.passed : null,
+        expected: fixture.expected.kind === 'receipt' ? fixture.expected.outcomes : null,
         expectedFailure: fixture.expected.kind === 'failure' ? fixture.expected.failure : null,
-        observed: receipt.success ? receipt.data.passed : null,
+        observed: receipt.success ? receipt.data.outcomes : null,
         receiptValid: receipt.success, failureValid: failure.success,
         failure: failure.success ? failure.data : null, exitCode: child.exitCode, signal: child.signalCode,
         clean: lingering.length === 0 });
       await writeFile(resolve(evidence, 'report.json'), JSON.stringify({
         candidateOnly: true, baseline: false, worker, runtime, manifestHash, observations,
+        sourceIdentity,
       }, null, 2) + '\n');
     }
     if (lingering.length) errors.push(new Error('Worker/browser children required harness cleanup.'));

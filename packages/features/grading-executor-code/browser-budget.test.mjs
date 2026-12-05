@@ -18,7 +18,7 @@ const mockModules = new Map([
     export const resolveBuild = input => { globalThis.${fixtureKey}.build = input; return {toolchain: input.preset, ...input.callsite}; };`],
   ['./execution-plan', `export const buildOfficialExecutionPlan = definition => {
     const tests = [...(definition.Tests?.Public ?? []), ...(definition.Tests?.Private ?? [])];
-    if (!tests.length) return {plan: {cases: [{}]}, overlay: []};
+    if (!tests.length) return {plan: {cases: [{kind: 'stdio', expectedStdout: ''}]}, overlay: []};
     return {plan: {cases: tests.map((test, index) => ({kind: 'doctest', name: test.Name, weight: test.Weight, sourceFiles: ['/home/user/retained-' + index + '.cpp']}))},
       overlay: tests.map((_test, index) => ({path: '/home/user/retained-' + index + '.cpp', content: 'retained harness'}))};
   };
@@ -30,6 +30,9 @@ const hooks = registerHooks({
       if (specifier === functionSupportSpecifier) return { url: functionSupportUrl, shortCircuit: true };
       if (specifier === './execution-budget.js') {
         return { url: new URL('./execution-budget.ts', import.meta.url).href, shortCircuit: true };
+      }
+      if (specifier === './src/test-outcomes') {
+        return { url: new URL('./src/test-outcomes.ts', import.meta.url).href, shortCircuit: true };
       }
       if (mockModules.has(specifier)) {
         return { url: `data:text/javascript,${encodeURIComponent(mockModules.get(specifier))}`, shortCircuit: true };
@@ -159,14 +162,30 @@ test('worker: no further case runs after a failed/disposed runtime', async () =>
   assert.equal(state.disposed(), 1);
 });
 
-test('worker: successful result retains the existing boolean receipt and one disposal', async () => {
+test('worker: successful result retains a passing category and one disposal', async () => {
   const state = setup(async () => result);
-  assert.deepEqual(await executeCodeAssessment(request), [true]);
+  assert.deepEqual(await executeCodeAssessment(request), ['passed']);
+  assert.equal(state.disposed(), 1);
+});
+
+test('worker: unexecuted cases cannot become categorized student receipts', async () => {
+  const state = setup(async () => result);
+  state.fixture.runTests = async () => ({ cases: [{ passed: true }] });
+  await assert.rejects(executeCodeAssessment(request), /Incomplete Code test report/);
+  assert.equal(state.invoked(), 0);
+  assert.equal(state.disposed(), 1);
+});
+
+test('worker: transport rejection cannot be classified from private exception text', async () => {
+  const failure = new Error('PRIVATE-CANARY runtime-error compile-error');
+  const state = setup(async () => { throw failure; });
+  await assert.rejects(executeCodeAssessment(request), error => error === failure);
   assert.equal(state.disposed(), 1);
 });
 
 function functionRequest(language = 'cpp') {
   const input = configuredRequest();
+  input.definition.Execution.Limits.OutputLimitBytes = 2_000_000;
   input.definition.ExerciseType = 'function';
   input.definition.Environment.Language = language;
   input.definition.Execution.Toolchain.Key = `${language}-emception`;
@@ -181,19 +200,21 @@ function functionRequest(language = 'cpp') {
 
 for (const language of ['c', 'cpp']) {
   test(`function support: official ${language} regenerates transient helpers and retains group receipts`, async () => {
-    const state = setup(async () => result);
+    let compiled = 0;
+    const state = setup(async () => ({ ...result, stdout: `[doctest] Status: ${++compiled === 1 ? 'SUCCESS' : 'FAILURE'}!\n` }));
     let overlay;
     state.fixture.withOverlay = async (_workspace, files, operation) => { overlay = files; return operation(); };
-    state.fixture.runTests = async (_api, plan) => {
+    state.fixture.runTests = async (api, plan) => {
       assert.deepEqual(plan.cases.map(item => item.name), ['public function', 'private function']);
       assert.deepEqual(plan.cases.map(item => item.weight), [1.25, 2.5]);
       assert.deepEqual(plan.cases.map(item => item.sourceFiles), [
         [`/tmp/gameguild-function-0.${language === 'c' ? 'c' : 'cpp'}`],
         [`/tmp/gameguild-function-1.${language === 'c' ? 'c' : 'cpp'}`],
       ]);
+      for (let index = 0; index < plan.cases.length; index++) await api.compileAndRun(undefined, {});
       return { cases: [{ passed: true }, { passed: false }] };
     };
-    assert.deepEqual(await executeCodeAssessment(functionRequest(language)), [true, false]);
+    assert.deepEqual(await executeCodeAssessment(functionRequest(language)), ['passed', 'wrong-answer']);
     assert.equal(overlay.length, 2);
     assert.ok(overlay.every(file => file.path.startsWith('/tmp/gameguild-function-')));
     assert.ok(overlay.every(file => file.content.includes('__attribute__((weak)) int main(void)')));
@@ -220,13 +241,18 @@ test('function support: graphics execution is not silently treated as WASI funct
 });
 
 test('function support: historical definitions retain their original execution mapper', async () => {
-  const state = setup(async () => result);
+  let compiled = 0;
+  const state = setup(async () => ({ ...result, stdout: `[doctest] Status: ${++compiled === 1 ? 'SUCCESS' : 'FAILURE'}!\n` }));
   const configured = functionRequest();
   const input = { ...configured, definition: { ...configured.definition, Execution: undefined, Environment: { Language: 'cpp' } } };
   let paths;
   state.fixture.withOverlay = async (_workspace, files, operation) => { paths = files.map(file => file.path); return operation(); };
-  state.fixture.runTests = async () => ({ cases: [{ passed: true }, { passed: false }] });
-  assert.deepEqual(await executeCodeAssessment(input), [true, false]);
+  state.fixture.runTests = async api => {
+    await api.compileAndRun(undefined, {});
+    await api.compileAndRun(undefined, {});
+    return { cases: [{ passed: true }, { passed: false }] };
+  };
+  assert.deepEqual(await executeCodeAssessment(input), ['passed', 'wrong-answer']);
   assert.deepEqual(paths, ['/home/user/retained-0.cpp', '/home/user/retained-1.cpp']);
 });
 
@@ -239,6 +265,18 @@ for (const phase of [undefined, null, 'unknown', 1]) {
 }
 
 for (const phase of ['compile', 'link']) {
+  for (const family of ['function', 'standard-io']) {
+    test(`03-B1 ${family}: ${phase} failure retains its category in the official receipt`, async () => {
+      const state = setup(async () => ({ ...result, exitCode: 1, phase }));
+      state.fixture.runTests = async api => {
+        await api.compileAndRun(undefined, {});
+        return { cases: [{ passed: false }] };
+      };
+      assert.deepEqual(await executeCodeAssessment({ ...request, definition: { ...request.definition, ExerciseType: family } }), [`${phase}-error`]);
+      assert.equal(state.disposed(), 1);
+    });
+  }
+
   test(`phase: official worker preserves ${phase} as a student failure, not unavailable execution`, async () => {
     const state = setup(async () => ({ ...result, exitCode: 1, phase }));
     state.fixture.runTests = async api => {
@@ -246,7 +284,7 @@ for (const phase of ['compile', 'link']) {
       assert.equal(observation.phase, phase);
       return { cases: [{ passed: false }] };
     };
-    assert.deepEqual(await executeCodeAssessment(request), [false]);
+    assert.deepEqual(await executeCodeAssessment(request), [`${phase}-error`]);
     assert.equal(state.disposed(), 1);
   });
 }
@@ -281,7 +319,7 @@ function configuredRequest() {
 
 test('WB-B worker: preserves timeout and source ordering without excluding other translation units', async () => {
   const state = setup(async () => result);
-  assert.deepEqual(await executeCodeAssessment(configuredRequest()), [true]);
+  assert.deepEqual(await executeCodeAssessment(configuredRequest()), ['passed']);
   assert.equal(state.fixture.plan.timeoutMsPerCase, 1379);
   assert.deepEqual(state.fixture.build.callsite.sources, ['/home/user/solution.cpp', '/home/user/main.cpp']);
   assert.equal(state.disposed(), 1);
@@ -337,7 +375,7 @@ test('phase budgets worker: preparation does not spend the frozen student allowa
     options.onPhase('run'); options.onProgramStart(); context.mock.timers.tick(1378);
     return result;
   }, false);
-  assert.deepEqual(await executeCodeAssessment(configuredRequest()), [true]);
+  assert.deepEqual(await executeCodeAssessment(configuredRequest()), ['passed']);
   assert.equal(state.disposed(), 1);
 });
 
@@ -370,7 +408,7 @@ test('phase budgets worker: fallback raw compiler calls are not charged a nested
     return result;
   }, false);
   state.fixture.api.run = async () => { context.mock.timers.tick(2000); return result; };
-  assert.deepEqual(await executeCodeAssessment(configuredRequest()), [true]);
+  assert.deepEqual(await executeCodeAssessment(configuredRequest()), ['passed']);
   assert.equal(state.disposed(), 1);
 });
 
@@ -388,7 +426,7 @@ test('program start worker: WASM startup does not spend the frozen student allow
     options.onProgramStart(); context.mock.timers.tick(1378);
     return result;
   }, false);
-  assert.deepEqual(await executeCodeAssessment(configuredRequest()), [true]);
+  assert.deepEqual(await executeCodeAssessment(configuredRequest()), ['passed']);
   assert.equal(state.fixture.plan.timeoutMsPerCase, 1379);
   assert.equal(state.disposed(), 1);
 });
@@ -416,7 +454,7 @@ test('program start worker: preserves the caller acknowledgement exactly once', 
     });
     return { cases: [{ passed: true }] };
   };
-  assert.deepEqual(await executeCodeAssessment(configuredRequest()), [true]);
+  assert.deepEqual(await executeCodeAssessment(configuredRequest()), ['passed']);
   assert.deepEqual(phases, ['compile', 'link', 'run']);
   assert.equal(started, 1);
   assert.equal(state.disposed(), 1);

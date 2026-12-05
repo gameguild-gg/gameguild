@@ -7,6 +7,10 @@ export const CODE_WORKER_MAX_TESTS = 100;
 
 const digest = z.string().regex(/^[a-f0-9]{64}$/);
 
+/** Student outcomes only; infrastructure failures never produce a receipt. */
+export const codeTestOutcomeSchema = z.enum(['passed', 'wrong-answer', 'compile-error', 'link-error', 'runtime-error']);
+export type CodeTestOutcome = z.infer<typeof codeTestOutcomeSchema>;
+
 export const codeWorkerToolchainSchema = z.strictObject({
   artifactVersion: z.literal('4.5.2'),
   runtimeAbi: z.literal('emception-browser-v1'),
@@ -41,7 +45,7 @@ export const codeWorkerReceiptSchema = z.strictObject({
   schemaVersion: z.literal(CODE_WORKER_SCHEMA_VERSION),
   requestHash: digest,
   manifestHash: digest,
-  passed: z.array(z.boolean()).min(1).max(CODE_WORKER_MAX_TESTS),
+  outcomes: z.array(codeTestOutcomeSchema).min(1).max(CODE_WORKER_MAX_TESTS),
 });
 
 export type CodeWorkerReceipt = z.infer<typeof codeWorkerReceiptSchema>;
@@ -62,7 +66,7 @@ export function parseCodeWorkerReceipt(value: unknown, expected: { readonly requ
   const result = codeWorkerReceiptSchema.safeParse(value);
   if (!result.success || !digest.safeParse(expected.requestHash).success
     || !Number.isSafeInteger(expected.testCount) || expected.testCount < 1 || expected.testCount > CODE_WORKER_MAX_TESTS
-    || result.data.requestHash !== expected.requestHash || result.data.passed.length !== expected.testCount) {
+    || result.data.requestHash !== expected.requestHash || result.data.outcomes.length !== expected.testCount) {
     throw new TypeError('Invalid Code worker receipt.');
   }
   return result.data;

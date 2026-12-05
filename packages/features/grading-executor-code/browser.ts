@@ -1,12 +1,13 @@
 import { createEmception } from '@gameguild/emception-browser';
 import { generateDoctestHarness, runTests, withWorkspaceOverlay } from 'emception/testing';
-import { resolveBuild, ToolchainPreset, type TestPlan } from 'emception';
+import { resolveBuild, ToolchainPreset, type TestPlan, type ToolResult } from 'emception';
 import { buildOfficialExecutionPlan, createOfficialWorkspaceBuild, type CodingLanguage } from './execution-plan';
 import type { CodingAssessmentDefinition, CodingAssessmentParameter } from '@game-guild/coding/assessment-wire';
 import { composeCodingNativeFunctionSupport } from '@game-guild/coding/native-function-support';
 import type { CodingFunctionTest, CodingScalarType, CodingScalarValue } from '@game-guild/coding/contracts';
 import { CODE_PREPARATION_BUDGET, executeBudgetedCode, validateCodeExecutionBudget, type CodeBudgetedOperation, type CodeExecutionBudget } from './execution-budget.js';
-import type { CodeWorkerRequest } from './src/contracts';
+import type { CodeTestOutcome, CodeWorkerRequest } from './src/contracts';
+import { classifyCodeTestOutcome } from './src/test-outcomes';
 import { CODE_TOOLCHAIN_V3 } from './toolchain-binding.mjs';
 
 const EXECUTION_BUDGET = Object.freeze({ timeLimitMs: 30_000, outputLimitBytes: 2_000_000 });
@@ -18,7 +19,7 @@ interface PublishedExecutionConfiguration {
 }
 
 /** Runs only in a fresh, server-owned Chromium context. This is never a learner API. */
-export async function executeCodeAssessment(request: Pick<CodeWorkerRequest, 'definition' | 'files'>): Promise<boolean[]> {
+export async function executeCodeAssessment(request: Pick<CodeWorkerRequest, 'definition' | 'files'>): Promise<CodeTestOutcome[]> {
   const definition = request.definition;
   const configuration = readExecutionConfiguration(definition);
   const budget = configuration?.limits ?? EXECUTION_BUDGET;
@@ -68,6 +69,7 @@ export async function executeCodeAssessment(request: Pick<CodeWorkerRequest, 'de
       }
     };
     const compile = api.compileAndRun.bind(api);
+    const observations: ToolResult[] = [];
     let compiling = false;
     api.compileAndRun = (source, options) => protect(async (onOutput, onPhase, onProgramStart) => {
       compiling = true;
@@ -79,6 +81,7 @@ export async function executeCodeAssessment(request: Pick<CodeWorkerRequest, 'de
         if (result.phase !== 'compile' && result.phase !== 'link' && result.phase !== 'run') {
           throw new Error('Code runtime did not report a valid execution phase.');
         }
+        observations.push(result);
         return result;
       } finally {
         compiling = false;
@@ -113,8 +116,13 @@ export async function executeCodeAssessment(request: Pick<CodeWorkerRequest, 'de
     // The reusable preview engine represents errors as failed cases. Official
     // grading must distinguish a failed student test from unavailable execution.
     if (failed) throw infrastructureFailure;
-    if (report.cases.length !== plan.cases.length) throw new Error('Incomplete Code test report.');
-    return report.cases.map((test) => test.passed);
+    if (report.cases.length !== plan.cases.length || observations.length !== plan.cases.length) throw new Error('Incomplete Code test report.');
+    return report.cases.map((test, index) => {
+      const planned = plan.cases[index];
+      const observation = observations[index];
+      if (!planned || !observation) throw new Error('Incomplete Code execution evidence.');
+      return classifyCodeTestOutcome(planned, observation, test.passed);
+    });
   } finally {
     dispose();
   }

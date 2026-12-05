@@ -349,7 +349,7 @@ public sealed class CodeExecutionConfigurationAdapterTests
             Definition = definition;
             Files = files.Clone();
             Toolchain = toolchain;
-            return Task.FromResult(new CodeExecutionReceipt([true, true], new string('a', 64)));
+            return Task.FromResult(new CodeExecutionReceipt([CodeTestOutcome.Passed, CodeTestOutcome.Passed], new string('a', 64)));
         }
     }
 }

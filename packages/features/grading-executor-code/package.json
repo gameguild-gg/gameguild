@@ -21,7 +21,8 @@
     "test": "vitest run --maxWorkers=1 && pnpm run test:node",
     "test:runtime:api": "dotnet build tests/api-probe/ApiProbe.csproj --nologo -m:1 -p:UseSharedCompilation=false -p:TreatWarningsAsErrors=true --verbosity minimal && node --test --test-concurrency=1 tests/runtime-api.test.mts",
     "test:runtime:extraction": "node --test --test-concurrency=1 tests/runtime-extraction.test.mts",
-    "test:runtime": "node --test --test-concurrency=1 tests/runtime-execution.test.mts tests/runtime-extraction.test.mts"
+    "test:runtime:technical": "node --test --test-concurrency=1 tests/runtime-technical.test.mts",
+    "test:runtime": "node --test --test-concurrency=1 tests/runtime-execution.test.mts tests/runtime-extraction.test.mts tests/runtime-technical.test.mts"
   },
   "dependencies": {
     "@game-guild/coding": "workspace:^",

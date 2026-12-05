@@ -12,6 +12,102 @@ vi.mock('./preview-runner', () => ({ runCodingPreview: vi.fn() }));
 afterEach(() => vi.restoreAllMocks());
 
 describe('owned workbench composition', () => {
+  describe.each(['function', 'standard-io'] as const)('%s recovery', (family) => {
+    it('keeps unavailable execution separate from a zero estimate and allows capture and explicit recovery', async () => {
+      const fixture = setup(family);
+      const unavailable = new Error('Runtime worker unavailable.');
+      vi.mocked(runCodingPreview).mockRejectedValueOnce(unavailable);
+      const session = createCodingWorkbenchSession(fixture.options);
+      fixture.files[0].content = 'learner bytes retained after runtime failure';
+
+      await expect(session.run()).rejects.toBe(unavailable);
+      expect(session.status).toBe('failed');
+      expect(session.result).toBeNull();
+      expect(session.getState()).toMatchObject({ operation: 'idle', executionId: 1, result: null, error: unavailable.message });
+      expect((await session.getSubmission()).files).toEqual([
+        { fileId: fixture.definition.files[0].id, path: fixture.files[0].path, encoding: 'text', content: fixture.files[0].content },
+      ]);
+      expect(runCodingPreview).toHaveBeenCalledTimes(1);
+      expect(fixture.createProgram).not.toHaveBeenCalled();
+
+      await expect(session.run()).resolves.toBe(preview);
+      expect(session.status).toBe('ready');
+      expect(session.getState()).toMatchObject({ operation: 'idle', executionId: 2, error: null, result: preview });
+      expect(vi.mocked(runCodingPreview).mock.calls.map(([options]) => options.definition.exerciseType)).toEqual([family, family]);
+      await session.dispose();
+    });
+
+    it('waits for actual cancellation settlement before starting another execution', async () => {
+      const fixture = setup(family);
+      const pending = deferred<CodingPreviewResult>();
+      vi.mocked(runCodingPreview).mockReturnValueOnce(pending.promise);
+      const session = createCodingWorkbenchSession(fixture.options);
+      const running = session.run().catch((error: unknown) => error);
+      await vi.waitFor(() => expect(runCodingPreview).toHaveBeenCalledOnce());
+      const signal = vi.mocked(runCodingPreview).mock.calls[0]?.[0].signal;
+      const stopping = session.stop();
+
+      expect(signal?.aborted).toBe(true);
+      expect(session.getState().operation).toBe('stopping');
+      await expect(session.run()).rejects.toMatchObject({ message: 'A coding execution is already active.' });
+      expect(runCodingPreview).toHaveBeenCalledOnce();
+      pending.resolve(preview);
+      await stopping;
+      expect(await running).toMatchObject({ message: 'Coding execution cancelled.' });
+      expect(session.getState()).toMatchObject({ operation: 'idle', result: null, error: null });
+
+      await expect(session.run()).resolves.toBe(preview);
+      expect(runCodingPreview).toHaveBeenCalledTimes(2);
+      expect(session.getState().executionId).toBe(2);
+      await session.dispose();
+    });
+
+    it('does not let a late actor/revision result enter the next context', async () => {
+      const previous = setup(family);
+      const pending = deferred<CodingPreviewResult>();
+      vi.mocked(runCodingPreview).mockReturnValueOnce(pending.promise);
+      const oldSession = createCodingWorkbenchSession({ ...previous.options, candidateKey: 'learner-a:revision-a' });
+      const oldRun = oldSession.run().catch((error: unknown) => error);
+      await vi.waitFor(() => expect(runCodingPreview).toHaveBeenCalledOnce());
+      const nextFiles: WorkspaceFile[] = [{ ...previous.files[0], content: 'independent learner-b revision-b bytes' }];
+      const nextSession = createCodingWorkbenchSession({
+        ...previous.options,
+        candidateKey: 'learner-b:revision-b',
+        editor: { getFiles: async () => nextFiles },
+        beforeExecution: oldSession.dispose(),
+      });
+      const nextRun = nextSession.run();
+      await Promise.resolve();
+      expect(runCodingPreview).toHaveBeenCalledOnce();
+      expect(nextSession.getState()).toMatchObject({ candidateKey: 'learner-b:revision-b', result: null });
+
+      pending.resolve(preview);
+      expect(await oldRun).toBeInstanceOf(Error);
+      await nextRun;
+      expect(oldSession.getState()).toMatchObject({ operation: 'disposed', result: null });
+      const current = vi.mocked(runCodingPreview).mock.calls[1]?.[0];
+      expect(current?.definition.exerciseType).toBe(family);
+      expect(current?.definition.files.find((file) => file.path === nextFiles[0].path)?.content).toBe(nextFiles[0].content);
+      expect(nextSession.getState()).toMatchObject({ candidateKey: 'learner-b:revision-b', result: preview, error: null });
+      await nextSession.dispose();
+    });
+
+    it('fails closed after unsuccessful cleanup instead of acquiring another runtime', async () => {
+      const fixture = setup(family);
+      const failure = new AggregateError([new Error('worker still owned')], 'Coding preview cleanup failed.');
+      vi.mocked(runCodingPreview).mockRejectedValueOnce(failure);
+      const session = createCodingWorkbenchSession(fixture.options);
+
+      await expect(session.run()).rejects.toMatchObject({ message: 'Coding cleanup failed: Coding preview cleanup failed.', cause: failure });
+      expect(session.getState()).toMatchObject({ operation: 'idle', result: null, error: expect.stringContaining('cleanup failed') });
+      await expect(session.run()).rejects.toMatchObject({ message: 'Coding cleanup failed: Coding preview cleanup failed.', cause: failure });
+      await expect(session.getSubmission()).rejects.toMatchObject({ message: 'Coding cleanup failed: Coding preview cleanup failed.', cause: failure });
+      expect(runCodingPreview).toHaveBeenCalledOnce();
+      expect(fixture.createProgram).not.toHaveBeenCalled();
+      await expect(session.dispose()).rejects.toMatchObject({ message: 'Coding context cleanup failed.' });
+    });
+  });
+
   it('captures submissions offline without a runtime or judge', async () => {
     const fixture = setup();
     const session = createCodingWorkbenchSession(fixture.options);
@@ -265,14 +361,14 @@ const preview: CodingPreviewResult = {
   score: { score: 100, passed: true, feedback: 'Local preview' },
 };
 
-function setup() {
+function setup(family: 'function' | 'standard-io' = 'standard-io') {
   vi.mocked(runCodingPreview).mockReset().mockResolvedValue(preview);
-  const definition: CodingAuthoringDefinition = structuredClone(codingContractFixture.authoring);
+  const definition: CodingAuthoringDefinition = structuredClone(family === 'function' ? codingContractFixture.functionAuthoring : codingContractFixture.authoring);
   definition.toolchain = { ...CODING_TOOLCHAIN, key: 'cpp-emception' };
   definition.environment = { language: 'cpp', runtime: 'wasi' };
   definition.limits = { timeLimitMs: 30_000, outputLimitBytes: 2_000_000, maxFileCount: 100 };
   definition.files = definition.files.filter((file) => file.visibility === 'public');
-  definition.tests = definition.tests.filter((test) => test.kind === 'stdio');
+  definition.tests = definition.tests.filter((test) => test.kind === (family === 'function' ? 'function' : 'stdio'));
   let files: WorkspaceFile[] = definition.files.map((file) => ({ path: file.path, type: 'text', content: file.content }));
   const createRuntime = vi.fn<CodingWorkbenchSessionOptions['createRuntime'] & object>();
   const program = {
