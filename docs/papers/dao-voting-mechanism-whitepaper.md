@@ -210,7 +210,7 @@ Roles carry no weight. **Proposed:** they decide who may do what around a propos
 - Rate-limit submissions and ballots.
 - Review anomalies during the timelock (Section 8.3).
 
-Section 11.8 states the limit plainly. The durable fix is account linking, which is roadmap work (Section 12).
+Section 11.8 states the limit plainly. Account linking (Section 12, Phase 2) would close one duplicate: the wallet-native account of a person who also holds a verified account. It would not tell two accounts with two verified email addresses apart, and nothing in this paper proves that one person holds one account.
 
 ---
 
@@ -282,7 +282,7 @@ Three options: **For**, **Against**, **Abstain**. Every ballot in an electorate 
 
 - The percentage keeps a large tenant from being decided by a handful.
 - The floor keeps a small tenant from being decided by two people. A tenant with fewer than five eligible members cannot reach quorum, and for it the mechanism is not available.
-- The denominator is the electorate recorded at submission, minus recorded exclusions (Section 8.2). It never changes with turnout.
+- The denominator is the electorate recorded at submission, minus exclusions recorded before the window opens (Section 8.2). It never changes with turnout, and it does not change during the vote.
 - A tenant may raise its quorum within platform bounds. It may not lower it below the floor.
 
 Quorum not met is an outcome in its own right, distinct from defeat. Nothing was decided, and the question may come back (Section 6.6).
@@ -308,6 +308,8 @@ Quorum not met is an outcome in its own right, distinct from defeat. Nothing was
 
 #5 describes a choice among several proposed events, which a for/against ballot does not express. A multi-option ballot, one choice among several options, is a natural extension and is not defined here. It needs a tally rule and a product decision that belong to #5. Any such ballot would inherit this paper's electorate, snapshot, window and ledger rules unchanged.
 
+Phase 1 therefore offers only the binary form of #5: whether one proposed event takes place. Choosing one event among several waits for the multi-option rule.
+
 ---
 
 ## 8. Snapshot and timelock rules
@@ -316,7 +318,7 @@ Quorum not met is an outcome in its own right, distinct from defeat. Nothing was
 
 **Proposed.** When a proposal is submitted, the platform records the electorate once:
 
-- the eligible member accounts, each with weight 1;
+- the eligible members, each under a pseudonym (Section 11.7), each with weight 1;
 - the size of the electorate, which is the quorum denominator;
 - the parameters in force: windows, quorum and approval threshold.
 
@@ -331,8 +333,13 @@ The cost: a member who joins the tenant during discussion cannot vote on that pr
 ### 8.2 The snapshot does not change, except by recorded exclusion
 
 - The snapshot is immutable once taken. Its content hash is written to the ledger.
-- Eligibility is checked again when a ballot is cast and again when the window closes. A member who became ineligible after the snapshot, by suspension, a compliance hold or leaving the tenant, has their ballot voided. The member leaves the electorate, the denominator is reduced accordingly, and the exclusion is written to the ledger with its reason.
-- No ballot is ever removed for how it was cast. Exclusions follow account state only.
+- Eligibility is checked when a ballot is cast. A ballot is accepted only from an account that is in the snapshot and eligible at that moment.
+- **Before the window opens,** an account that becomes ineligible, by suspension, a compliance hold or leaving the tenant, leaves the electorate. The denominator is reduced accordingly, and the exclusion is written to the ledger with its reason. No ballot exists yet, so none is voided.
+- **During the window,** an account that becomes ineligible can cast no ballot and cannot change the one it cast. The ballot it already cast is counted, and the denominator does not change.
+- **After the window closes,** the outcome is computed from the ballots as cast. Evidence that a result was invalid is a reason to cancel an executable proposal inside the timelock (Section 8.3), with a recorded reason. It is not a reason to edit the tally.
+- No ballot is ever removed for how it was cast, and none is removed by an account-state change that came after it was cast.
+
+Why a ballot survives a later change: a tenant's member managers can suspend a member's access to the tenant while a vote is running (existing: the membership endpoints, Section 10.4). If that voided the member's ballot and shrank the denominator, a manager could change a live result by removing voters. Removing an Against voter takes an Against ballot away and lowers the participation needed. A ballot that was valid when cast is a fact about the vote. An account that changed state afterwards is a fact about the account.
 
 ### 8.3 Timelock
 
@@ -350,7 +357,7 @@ The timelock exists so that an invalid result can be stopped before anything hap
 **Proposed.** Execution is deterministic and narrowly scoped.
 
 - A proposal can execute only an **action template**: a typed action that the tenant's Owner or Admin has authorized in advance, with its approval threshold. The template defines what the vote may change. The vote chooses whether it happens.
-- Phase 1 has one template, the community pick of a recurring event, to serve #5. Others are added one at a time by platform decision.
+- Phase 1 has one template, **event approval**: a proposal names one recurring event, and the vote decides whether it takes place. It serves #5 in its binary form. A choice among several events needs a multi-option ballot (Section 7.7). Other templates are added one at a time by platform decision.
 - No template may move money, grant or revoke a role, reach another tenant, or change a company decision.
 - The executor is idempotent: a proposal is executed at most once. A failed execution is recorded and retried. It never partially applies.
 - An advisory proposal has no execution. Its result is published, and that is its whole effect.
@@ -363,7 +370,7 @@ The timelock exists so that an invalid result can be stopped before anything hap
 
 Reasons:
 
-1. **It multiplies the account problem.** One member, one vote holds only per account today (Section 5.5). Delegation lets whoever collects delegations turn many accounts into one block of weight, before account linking exists to tell accounts apart.
+1. **It multiplies the account problem.** One member, one vote holds only per account today (Section 5.5). Delegation lets whoever collects delegations turn many accounts into one block of weight, while one person can still hold several accounts.
 2. **It needs a definition of what a delegate may decide**, and the platform does not have one. A delegate who could execute an action would hold a power the voter never exercised.
 3. **Nothing asks for it yet.** No consumer of the voting layer has requested it.
 
@@ -389,7 +396,7 @@ For voting, all of these are equal. Each produces an account, and the account is
 **Existing.** Wallet sign-in is implemented end to end.
 
 - The sign-in page offers wallet buttons. The wallet signs a Sign-In with Ethereum message (EIP-4361), verified with an EIP-191 signature, through `POST /v1/auth/web3/challenge` and `POST /v1/auth/web3:verify`.
-- The challenge has a five-minute lifetime and is stored in process memory.
+- The challenge has a five-minute lifetime. It is held in the platform's distributed cache (`IDistributedCache`), so a verify request can land on any instance.
 - Only externally owned accounts are supported. Smart-contract wallets (EIP-1271) are not.
 - Sign-in resolves the account through an external-login row with provider `web3`. If none exists, it creates a wallet-native account with an unverified identifier of the form `<address>@web3.local`, and adds the row. The service states that a matching email must not silently link to, or take over, an existing account.
 - OAuth providers have an account-linking endpoint. Wallets do not. No endpoint attaches a wallet to an account that already exists.
@@ -412,11 +419,15 @@ For voting, all of these are equal. Each produces an account, and the account is
 
 - Casting a ballot and every administrative action on a proposal require a signed-in session.
 - Proposal administration, meaning authorizing a template and cancelling an execution, is covered by the `RequireMfa` policy.
-- A ballot belongs to the account. If the account is suspended or placed on hold before the window closes, the ballot is voided (Section 8.2). Otherwise it stands.
+- A ballot belongs to the account. If the account is suspended or placed on hold during the window, it can cast no further ballot and cannot change the one it cast. The ballot it already cast stands (Section 8.2).
 
 ### 10.4 Tenant boundaries
 
 **Existing.** Tenant-scoped records carry a `TenantId`. The tenancy documentation records that the tenant middleware does not fall back to the default tenant for authenticated traffic that fails tenant resolution, as a deliberate guard against cross-tenant authorization.
+
+**Existing.** Tenant lifecycle changes are gated inside the module. `ITenantAdministrationGuard` (issue #1287 T1) is called by the handler of each lifecycle command: update, activate, deactivate, archive, delete and recover, purge, the bulk operations and metadata. A reversible management change needs an active Owner or Admin membership of the tenant being changed, or a platform administrator. Deletion needs an Owner membership or a platform administrator. A missing, inactive or unresolvable membership is denied. The guard has unit tests for each of these decisions.
+
+**Existing.** Membership changes are gated at the endpoint, not in the handler. Changing a member's role or suspending a member's access goes through `UserMembershipsController`. It requires the `Members.Manage` policy, and it checks that the caller is a platform administrator, or is acting in their own tenant as a tenant administrator or as a holder of the member-management permission. The command handlers carry no caller check. Today that controller is the only sender of those commands.
 
 **Proposed.** The voting layer follows the same line, strictly:
 
@@ -425,7 +436,11 @@ For voting, all of these are equal. Each produces an account, and the account is
 3. Memberships in other tenants confer nothing on a proposal.
 4. Each endpoint carries an explicit authorization policy. None relies on a class-level `[Authorize]` alone.
 
-**Dependency to clear first.** The tenancy documentation records that several tenant lifecycle endpoints carry only class-level `[Authorize]`, so that any authenticated principal can change tenant state. Voting integrity rests on tenant integrity: if tenant state can be changed by an arbitrary principal, so can an electorate. Executable votes should not be enabled in production until that finding is closed.
+**Three dependencies before any executable vote is enabled.** Voting integrity rests on tenant integrity, and the electorate is made of memberships.
+
+- **Membership changes get the gate in the handler.** A caller check that lives in one controller protects the electorate only for as long as that controller is the only way in. The lifecycle commands show the pattern: the gate in the handler, so that every entry point inherits it.
+- **Each lifecycle handler gets a test that it calls the guard.** Only the deletion handler has one. The other lifecycle handler tests run against a double that allows every change, so they do not show that the guard is reached. A handler that stops calling the guard would keep its tests green.
+- **The tenancy README is corrected.** It still lists unguarded lifecycle endpoints as an open finding. The code no longer matches that entry. The next audit of what a vote depends on will read that page.
 
 ### 10.5 Existing precedent: committee review in the Testing Lab
 
@@ -451,9 +466,9 @@ It is the right design for what it is: a small appointed body deciding an applic
 | Vote buyer or coercer | Buy or force ballots | No proof of how a ballot was cast (11.3) |
 | Wallet or token holder | Borrow weight for an instant | No borrowable asset confers weight (11.4) |
 | Compromised account | Cast ballots the member did not | Session and MFA rules, changeable ballot (10.3, 7.5) |
-| Rogue tenant admin | Overrule the membership | Cancel only inside the timelock, with a recorded reason (8.3) |
+| Rogue tenant admin | Overrule the membership | Can cancel only inside the timelock, with a recorded reason (8.3). Cannot void a ballot or shrink the electorate during a vote (8.2) |
 | Cross-tenant actor | Vote or read in a tenant they do not belong to | Tenant resolved from the session, explicit policies (10.4) |
-| Replay or race | Cast twice, or flip a tally | One ballot per account and proposal, idempotent cast, tally computed at close (11.5) |
+| Replay or race | Cast twice, or land a ballot after the count | One ballot per account and proposal, idempotent cast, cast and close serialized, tally over a sealed ledger prefix (11.5) |
 | Insider | Alter a record | Append-only, hash-chained ledger (11.6) |
 
 ### 11.2 Sybil resistance
@@ -507,8 +522,9 @@ A flash-loan attack borrows an asset, uses the weight the asset carries at one i
 - One ballot slot per account per proposal, enforced by a uniqueness constraint and not by a check-then-insert.
 - A cast is idempotent. Repeating the same request does not add a ballot.
 - A changed ballot supersedes the previous one. Both are written, and only the latest counts.
-- Eligibility is checked at cast and at close (Section 8.2).
-- The tally is computed once, at close, from the ledger. No running tally is authoritative, which also means there is nothing to race against near the deadline.
+- Eligibility is checked when the ballot is cast (Section 8.2).
+- The tally is computed once, at close, from the ledger. No running tally is authoritative.
+- Casting and closing are serialized on the proposal. A cast holds the proposal's lock, and is accepted only if the window is still open at that moment. Closing takes the same lock and records the ledger's last sequence number as the sealed prefix. The tally is computed over that prefix. A ballot that commits after the seal is recorded as late, and is not counted.
 - Administrative actions carry an expected version, so two administrators cannot both act on the same state.
 
 ### 11.6 Audit trail
@@ -526,7 +542,8 @@ A flash-loan attack borrows an asset, uses the weight the asset carries at one i
 **Proposed.**
 
 - A ballot links an account to a choice, which is personal data. It is stored, not published.
-- When an account is deleted, the ballot records that reference it are pseudonymized, so that aggregate results and the hash chain remain verifiable without keeping the identity.
+- A ballot never stores the account identifier. Each member of the electorate receives a random pseudonym for the proposal at submission (Section 8.1). The snapshot and the ballots carry that pseudonym, and administrative entries name their actor the same way. A separate mapping links a pseudonym to the account while the account exists.
+- When an account is deleted, its mappings are erased. The snapshot, the ballots and the ledger do not change, so the hash chain and the published result commitment stay verifiable (Section 11.6), and nothing in them leads back to the account. A committed record is never rewritten.
 - A retention period for ballots after a proposal is final is set by maintainers (Open question 9).
 
 ### 11.8 What this model does not guarantee
@@ -551,10 +568,10 @@ Maintainers review this paper and settle the open questions (Section 14). Exit: 
 
 - Proposals with review, discussion and voting windows, for/against/abstain ballots, quorum and tally under this paper.
 - Snapshot at submission, and an append-only, hash-chained ledger.
-- One action template, the community pick of a recurring event (#5), behind a tenant-level feature flag.
+- One action template, event approval (#5 in its binary form, Section 7.7), behind a tenant-level feature flag.
 - Advisory proposals for everything else.
-- The tenancy finding in Section 10.4 closed before any executable vote is enabled.
-- Not included: delegation, wallets in the electorate, a platform-wide constituency, multi-option ballots.
+- Before any executable vote is enabled: the three dependencies in Section 10.4.
+- Not included: delegation, wallets in the electorate, a platform-wide constituency, multi-option ballots and so a choice among several events.
 
 ### Phase 2: Integrity hardening
 
@@ -580,13 +597,13 @@ Each of the following needs a product decision recorded before design starts:
 2. Every proposal belongs to exactly one tenant, and only that tenant's members vote on it.
 3. One eligible account, one vote. No sign-in method, role, coin or wallet changes the weight.
 4. Nothing that can be bought, borrowed or transferred confers voting power.
-5. The electorate is fixed at submission and changes only by recorded exclusion.
+5. The electorate is fixed at submission. It shrinks only by exclusions recorded before the window opens, and a ballot validly cast is counted.
 6. A proposal is approved when For exceeds Against, and decided only if quorum is met.
 7. A tie fails. There is no tie-breaking vote.
 8. Voting windows are fixed. No early end, and no early execution.
 9. An executable proposal waits out the timelock. A cancellation needs a reason and is shown on the proposal.
 10. A vote can execute only a pre-authorized action template.
-11. Every transition, ballot, exclusion and cancellation is in an append-only, hash-chained ledger.
+11. Every transition, ballot, exclusion and cancellation is in an append-only, hash-chained ledger, and a committed record is never rewritten.
 12. No artifact lets a third party prove how an account voted.
 
 ---
@@ -605,8 +622,8 @@ Each question carries the recommendation this paper is written around.
 | 6 | Should individual ballots be public, as in many on-chain DAOs? | No. Aggregates, plus a verifiable commitment (Section 11.3). |
 | 7 | Are the proposed parameters acceptable: five-day discussion, five-day voting, a 48-hour timelock, quorum of 20 % with a floor of 5, approval by simple majority? | Adopt them as defaults, tenant-adjustable upward (Appendix B). |
 | 8 | Who may cancel an execution inside the timelock, and where is a contested vote reviewed? | The tenant's Owner or Admin, and platform trust and safety, with a recorded reason. Contested cases go through the TrustSafety appeal path. |
-| 9 | How long are ballots kept after a proposal is final? | To be set with the privacy owner. Pseudonymize on account deletion regardless. |
-| 10 | Is #5, recurring events chosen by the community, the first consumer and the first action template? | Yes. |
+| 9 | How long are ballots kept after a proposal is final? | To be set with the privacy owner. Erase the pseudonym mapping on account deletion regardless (Section 11.7). |
+| 10 | Is #5, recurring events chosen by the community, the first consumer and the first action template? | Yes, in Phase 1 as approval of one proposed event. A choice among several events waits for a multi-option rule (Section 7.7). |
 | 11 | Should an adopted platform outcome be copied into `governance/appendix-decisions-log.md`? | Yes, as a governors' decision that cites the proposal, never as an automatic entry. |
 | 12 | Is optional on-chain anchoring of result hashes wanted, given the no-on-chain decision? | Not in Phase 1. Decide in Phase 2. |
 
@@ -625,8 +642,10 @@ Each **Existing** statement above, with its source. Paths are relative to the re
 | Account fields `IsActive`, `IsSuspended`, `IsEmailVerified`, token version | `apps/api/Source/Modules/GameGuild.Identity.Users/Entities/User.cs` |
 | Tenant and membership entities, tenant roles, hierarchy not affecting permissions | `apps/api/Source/Modules/GameGuild.Identity.Tenants/Entities/Tenant.cs` and `TenantMember.cs`; `TenantRole.cs` |
 | Self-service registrations join the public tenant | `apps/api/Source/Modules/GameGuild.Identity.Authentication/Services/DefaultTenantMembershipProvisioner.cs` |
-| No default-tenant fallback for authenticated traffic; tenant lifecycle endpoints with class-level `[Authorize]` only | `docs/identity/tenants/README.md` |
-| Wallet sign-in: challenge and verify endpoints, five-minute process-local challenge, externally owned accounts only, wallet-native account, external-login row with provider `web3` | `apps/api/Source/Modules/GameGuild.Identity.Authentication/Services/Web3AuthService.cs` and `Controllers/AuthController.cs`; `docs/auth/flows/web3-siwe-flow.md` |
+| No default-tenant fallback for authenticated traffic; the README still lists unguarded tenant lifecycle endpoints as an open finding | `docs/identity/tenants/README.md` |
+| Tenant lifecycle changes gated in each command handler by `ITenantAdministrationGuard`: Owner or Admin of the changed tenant, or platform administrator, for a reversible change; Owner or platform administrator for deletion; denied for a missing, inactive or unresolvable membership. The guard has unit tests. Only the deletion handler has a test that it calls the guard; the other lifecycle handler tests use a double that allows every change | `apps/api/Source/Modules/GameGuild.Identity.Tenants/Abstractions/ITenantAdministrationGuard.cs`; `Services/TenantAdministrationGuard.cs`; the handlers under `Commands/`; `apps/api/tests/GameGuild.Identity.Tenants.UnitTests/Services/TenantAdministrationGuardTests.cs`, `Commands/DeleteTenantCommandHandlerTests.cs` and `AllowAllTenantAdministrationGuard.cs` |
+| Membership role and status changes gated at the endpoint, with no caller check in the command handlers; the controller is their only sender | `apps/api/Source/Modules/GameGuild.Identity.Tenants/Controllers/UserMembershipsController.cs`; `Commands/SetTenantMembershipStatus/SetTenantMembershipStatusCommandHandler.cs` and `Commands/UpdateTenantMemberRole/UpdateTenantMemberRoleCommandHandler.cs` |
+| Wallet sign-in: challenge and verify endpoints, a five-minute challenge held in the distributed cache, externally owned accounts only, wallet-native account, external-login row with provider `web3` | `apps/api/Source/Modules/GameGuild.Identity.Authentication/Services/Web3Service.cs` (challenge) and `Web3AuthService.cs` (wallet-native account); `Controllers/AuthController.cs`; `docs/auth/flows/web3-siwe-flow.md` |
 | Account-linking endpoint for OAuth providers, none for wallets | `apps/api/Source/Modules/GameGuild.Identity.Authentication/Controllers/AuthController.cs` |
 | SCIM provisioning | `docs/identity/provisioning/README.md` |
 | Wallet buttons on the sign-in page | `apps/web/src/components/wallet-sign-in-buttons.tsx` |
