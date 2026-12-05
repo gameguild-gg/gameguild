@@ -4,6 +4,29 @@ Atualizado: 2026-12-05.
 
 ## Decisoes vigentes
 
+### `D-04-15`. Qualify shared response inputs without inferring HTTP acceptance
+
+Recorded: 2026-12-05, implementing 03-A1 / CODE-E2E-03.
+
+- Reuse the existing two-family publication fixture and its qualified assertion
+  owners. Add one synthetic response corpus with literal canonical file maps,
+  unknown publication/envelope identities and protected-file/injected-value
+  negatives. The actual host bridge/TypeScript adapter and backend CodeAdapter
+  execute the same cases independently.
+- Extend the existing adapter/handler and frozen executable identity negatives
+  where coverage was absent. No production academic behavior change or new
+  compatibility rule is implied by these tests.
+- Retain current catalog IDs and canonical statuses. Record named test/source
+  evidence in [contract-evidence.md](../../../testing/coding-grading/contract-evidence.md).
+  Unit/domain persistence results cannot certify actual HTTP authorization,
+  browser storage/log redaction, real-worker execution, release or gradebook.
+- Include the new host test in the strict validation proof config. The full web
+  check also reproduced TS5097 in E2E-01's direct `.mts` imports; the root config
+  now permits those imports in its existing `noEmit` mode. Source inclusion and
+  strictness stay intact. Record the original failure and the full rerun.
+- SDK/IDE, platform policy, tables and migrations are unchanged. The next
+  product row remains 03-A2 once this contract qualification's gates pass.
+
 ### `D-04-14`. Align remaining validation with 03-A/B/C, without restarting
 
 Recorded: 2026-12-05, following the user's requested review of part 04.

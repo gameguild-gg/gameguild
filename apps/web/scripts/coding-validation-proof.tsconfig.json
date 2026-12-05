@@ -7,6 +7,10 @@
     "strict": true,
     "types": ["node"]
   },
-  "include": ["./coding-validation-*.mts", "./coding-validation-*.test.mjs"],
+  "include": [
+    "./coding-validation-*.mts",
+    "./coding-validation-*.test.mjs",
+    "../src/lib/coding-assignment/code-contract-parity.test.ts"
+  ],
   "exclude": ["../node_modules", "../test-results"]
 }

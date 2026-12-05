@@ -212,19 +212,46 @@ public sealed class CodeGradingAdapterContractTests
         current.ReviewHandlers[ReviewMethod.AutomatedReview].Version.Should().Be("1");
         handlers.Resolve(ReviewMethod.AutomatedReview, CodeAssessmentContracts.HandlerKey, "1",
             ReviewExecutionContext.OfficialSubmission).Version.Should().Be("1");
-        Action unknown = () => adapters.Resolve(current.ContentType, current.Key, "2", ReviewExecutionContext.OfficialSubmission);
-        unknown.Should().Throw<InvalidOperationException>();
+        foreach (var (contentType, key, version) in new[]
+        {
+            (current.ContentType, current.Key, "2"),
+            (current.ContentType, "unknown-adapter", "1"),
+            ("unknown-content", current.Key, "1"),
+        })
+        {
+            Action unknown = () => adapters.Resolve(contentType, key, version, ReviewExecutionContext.OfficialSubmission);
+            unknown.Should().Throw<InvalidOperationException>();
+        }
+        foreach (var (key, version) in new[] { (CodeAssessmentContracts.HandlerKey, "2"), ("unknown-handler", "1") })
+        {
+            Action unknown = () => handlers.Resolve(ReviewMethod.AutomatedReview, key, version,
+                ReviewExecutionContext.OfficialSubmission);
+            unknown.Should().Throw<InvalidOperationException>();
+        }
     }
 
-    [Fact]
-    public async Task Review_RejectsAnotherToolchainBeforeInvokingTheExecutor()
+    [Theory]
+    [InlineData("function", "version")]
+    [InlineData("function", "abi")]
+    [InlineData("function", "digest")]
+    [InlineData("standard-io", "version")]
+    [InlineData("standard-io", "abi")]
+    [InlineData("standard-io", "digest")]
+    public async Task Review_RejectsAnotherToolchainBeforeInvokingTheExecutor(string family, string field)
     {
         var executor = new RecordingExecutor([true, false]);
         var adapter = new CodeAssessmentTypeAdapter(executor);
-        var projection = adapter.ProjectAuthoring(Definition()).Items.Single().PrivateProjection;
+        var projection = adapter.ProjectAuthoring(CodePublicationMetadataTests.Definition(family)).Items.Single().PrivateProjection;
         var altered = System.Text.Json.Nodes.JsonNode.Parse(projection.GetRawText())!;
+        var toolchain = field switch
+        {
+            "version" => CodeToolchainIdentity.Current with { ArtifactVersion = "other" },
+            "abi" => CodeToolchainIdentity.Current with { RuntimeAbi = "other" },
+            "digest" => CodeToolchainIdentity.Current with { ToolchainLockHash = new string('b', 64) },
+            _ => throw new InvalidOperationException("Unknown identity control."),
+        };
         altered["toolchain"] = JsonSerializer.SerializeToNode(
-            CodeToolchainIdentity.Current with { ArtifactVersion = "other" }, GradingJson.Options);
+            toolchain, GradingJson.Options);
 
         Func<Task> review = async () => await adapter.EvaluateDeterministicAsync(new DeterministicReviewRequest(
             [JsonSerializer.SerializeToElement(altered, GradingJson.Options)],
@@ -236,16 +263,21 @@ public sealed class CodeGradingAdapterContractTests
         executor.CapturedDefinition.Should().BeNull();
     }
 
-    [Fact]
-    public async Task Review_RejectsAnotherHandlerVersionBeforeInvokingTheExecutor()
+    [Theory]
+    [InlineData("function", "key")]
+    [InlineData("function", "version")]
+    [InlineData("standard-io", "key")]
+    [InlineData("standard-io", "version")]
+    public async Task Review_RejectsAnotherHandlerVersionBeforeInvokingTheExecutor(string family, string field)
     {
         var executor = new RecordingExecutor([true, true]);
         var adapter = new CodeAssessmentTypeAdapter(executor);
-        var projection = adapter.ProjectAuthoring(Definition()).Items.Single().PrivateProjection;
+        var projection = adapter.ProjectAuthoring(CodePublicationMetadataTests.Definition(family)).Items.Single().PrivateProjection;
         Func<Task> review = async () => await adapter.EvaluateDeterministicAsync(new DeterministicReviewRequest([projection],
             new AssessmentExecutionDeliveryV1(1, Guid.NewGuid(), new string('a', 64), [],
                 new Dictionary<string, AssessmentExecutionDeliveryItemV1>()),
-            Decode(new Dictionary<string, object>()), CodeAssessmentContracts.HandlerKey, "2"), CancellationToken.None);
+            Decode(new Dictionary<string, object>()), field == "key" ? "unknown-handler" : CodeAssessmentContracts.HandlerKey,
+            field == "version" ? "2" : "1"), CancellationToken.None);
         await review.Should().ThrowAsync<InvalidOperationException>().WithMessage("*handler binding is invalid*");
         executor.CapturedDefinition.Should().BeNull();
     }

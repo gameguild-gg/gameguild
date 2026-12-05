@@ -146,15 +146,20 @@ describe('code grading adapter', () => {
         }),
       ),
     ).toThrow(/every frozen test/);
-    expect(() =>
-      codeAssessmentTypeAdapter.mapExecutionReport(
-        projected,
-        parseCodingExecutionReport({
-          ...codeAdapterFixture.report,
-          toolchain: { ...codeAdapterFixture.report.toolchain, version: 'other' },
-        }),
-      ),
-    ).toThrow(/frozen toolchain/);
+    for (const changed of [
+      { key: 'other' }, { version: 'other' }, { runtimeAbi: 'other' },
+      { artifactDigest: `sha256:${'b'.repeat(64)}` },
+    ]) {
+      expect(() =>
+        codeAssessmentTypeAdapter.mapExecutionReport(
+          projected,
+          parseCodingExecutionReport({
+            ...codeAdapterFixture.report,
+            toolchain: { ...codeAdapterFixture.report.toolchain, ...changed },
+          }),
+        ),
+      ).toThrow(/frozen toolchain/);
+    }
   });
 
   it('declares automated and instructor review support without registering a code-specific instructor', () => {
@@ -170,5 +175,11 @@ describe('code grading adapter', () => {
     expect(
       registry.resolveReview('AutomatedReview', CODE_AUTOMATED_REVIEW_HANDLER.key, CODE_AUTOMATED_REVIEW_HANDLER.version, 'official-submission'),
     ).not.toBeNull();
+    for (const [key, version] of [[CODE_ASSESSMENT_TYPE_ADAPTER.key, '2'], ['unknown-adapter', '1']] as const) {
+      expect(registry.resolveComponent('assessment-type-adapter', key, version, 'official-submission')).toBeNull();
+    }
+    for (const [key, version] of [[CODE_AUTOMATED_REVIEW_HANDLER.key, '2'], ['unknown-handler', '1']] as const) {
+      expect(registry.resolveReview('AutomatedReview', key, version, 'official-submission')).toBeNull();
+    }
   });
 });

@@ -1,9 +1,10 @@
 # 4.3. Contratos, API e seguranca
 
-Status: next core qualification, coordinated with rebuilt part-03 row 03-A1.
-The implemented basic lifecycle is available; full phase acceptance remains open.
-D-04-14 preserves existing suites and cases; qualify them before adding tests
-or concluding that product behavior is missing.
+Status: 03-A1's contract slice passed locally on 2026-12-05; coding-specific
+HTTP/privacy, technical/access, grading and gradebook qualification remains open.
+See [named evidence](../../../testing/coding-grading/contract-evidence.md), D-04-15.
+The shared lifecycle and existing assertions are preserved; inspect them before
+adding tests or concluding that product behavior is missing.
 
 ID: `CODE-E2E-03`.
 
@@ -34,7 +35,7 @@ implementation -> Quality gate. Use the [shared commands](../03-coding-surface/Q
 
 | Row / paired part 03 | Contract and independent assertion | Minimal action | Gate |
 | --- | --- | --- | --- |
-| Parity/identity/projection / 03-A1 | map actual TS/C# fixtures and negative assertions to `CG-CONTRACT-PARITY-001`, `CG-CONTRACT-IDENTITY-001`, `CG-PROJECTION-PRIVATE-001`; record what each proves | integrate named evidence; repair only a demonstrated divergence in its owner | `G-CONTRACT`, `G-CATALOG`, applicable `G-API`; strict TS success alone is not C# or HTTP evidence |
+| Parity/identity/projection / 03-A1, contract-qualified locally | retained actual TS/C# shared fixtures and negative assertions map to `CG-CONTRACT-PARITY-001`, `CG-CONTRACT-IDENTITY-001`, `CG-PROJECTION-PRIVATE-001` | preserve the named evidence and rerun when affected; complete the separate HTTP/privacy obligations | `G-CONTRACT`, `G-CATALOG`, applicable `G-API` passed in this scope; units do not establish HTTP acceptance |
 | Technical and access cases / 03-B | each family's compile/runtime/timeout/cancel/worker/submission cases and `CG-ACCESS-*` use independent expected outcomes and actual authorized/denied endpoints | extend current API/executor tests and fixtures where the named assertion is absent | `G-API`, affected executor tests and actual official API evidence; required cases must execute and exit 0 |
 | Frozen grading and gradebook / 03-B/C2 | each family's `REGRADE`, `OVERRIDE`, `GRADEBOOK` cases tie integer scores, audit, weights and release to the correct frozen submission/round | qualify existing behavior; repair demonstrated assessment/adapter causes through their owner | `G-API`, applicable integration tests and E2E-04 UI/API agreement; no direct DB oracle |
 

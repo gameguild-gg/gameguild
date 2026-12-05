@@ -97,9 +97,12 @@ gate to its completed foundation, retained obligation or later phase.
 Part 04's already authorized core work continues alongside these slices.
 It supplies the failing/passing oracle; part 03 fixes a demonstrated product
 cause in its owner. This is one evidence stream, not two competing implementations.
-The current next step is **03-A1 with E2E-03**: qualify the existing parity and
-identity tests as `CG-CONTRACT-PARITY-001` / `CG-CONTRACT-IDENTITY-001`, then
-exercise the named missing technical/access/gradebook cases.
+03-A1's contract slice is locally qualified; its
+[named evidence](../../testing/coding-grading/contract-evidence.md) records both
+languages, actual assertions and the remaining HTTP/runtime boundaries.
+The current next step is **03-A2 with E2E-04**: qualify candidate/reference,
+reset and save/publication behavior. Named technical/access/gradebook cases
+remain with 03-B / E2E-03/04.
 
 ## Completion is explicit
 

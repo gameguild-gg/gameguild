@@ -34,6 +34,11 @@ current code, not intended future migrations.
 
 ## Updating this map
 
+The 03-A1 [contract qualification](../../../testing/coding-grading/contract-evidence.md)
+adds shared wire/response evidence through these existing owners. It changes no
+consumer import, route, runtime or permission boundary; full official/HTTP
+consumer acceptance remains separately tracked in E2E-03/04.
+
 Change a row only after inspecting the import/route, source-of-truth and
 authorization boundary. Link its actual tests and evidence; distinguish
 implemented, locally observed and accepted. Historical test retirement is
