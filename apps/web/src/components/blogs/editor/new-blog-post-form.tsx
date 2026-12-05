@@ -90,7 +90,10 @@ export function NewBlogPostForm() {
           <legend className="text-sm font-medium">Editor</legend>
           <RadioGroup
             value={format}
-            onValueChange={(next: string) => setFormat(next as BlogContentFormat)}
+            onValueChange={(next: string) => {
+              const option = EDITORS.find((editor) => editor.value === next);
+              if (option) setFormat(option.value);
+            }}
             aria-label="Editor"
             className="mt-2 grid gap-3 sm:grid-cols-2"
           >

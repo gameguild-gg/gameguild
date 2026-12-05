@@ -114,4 +114,29 @@ describe("NewBlogPostForm", () => {
 
     expect(screen.getByRole("button", { name: "Create post" })).toBeDisabled();
   });
+
+  it("keeps the selected editor when the radio group reports one that does not exist", async () => {
+    // The real radio group can only report its own values, so this one is replaced.
+    vi.resetModules();
+    vi.doMock("@game-guild/ui/components/radio-group", () => ({
+      RadioGroup: ({ onValueChange }: { onValueChange: (value: string) => void }) => (
+        <button type="button" onClick={() => onValueChange("Rich")}>
+          report an unknown editor
+        </button>
+      ),
+      RadioGroupItem: () => null,
+    }));
+    const { NewBlogPostForm: FormWithMockedGroup } = await import("./new-blog-post-form");
+    const user = userEvent.setup();
+    render(<FormWithMockedGroup />);
+
+    await user.click(screen.getByRole("button", { name: "report an unknown editor" }));
+    await user.type(screen.getByRole("textbox", { name: "Title" }), "Kept");
+    await user.click(screen.getByRole("button", { name: "Create post" }));
+
+    await waitFor(() =>
+      expect(mocks.createPost).toHaveBeenCalledWith({ title: "Kept", format: "Lexical" }),
+    );
+    vi.doUnmock("@game-guild/ui/components/radio-group");
+  });
 });
