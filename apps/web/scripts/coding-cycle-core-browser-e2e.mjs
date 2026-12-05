@@ -8,6 +8,7 @@ import { resolveLearnerHostEnvironment } from './coding-learner-browser-contract
 import { runCoreCodingProof } from './coding-learner-browser-proof.mts';
 import { verifyCodingCycleToolchain } from './coding-cycle-toolchain-support.mjs';
 import { E2E_ADMIN_TOTP_SECRET } from './sign-in-mfa-support.mjs';
+import { writeCodingValidationReport } from './coding-validation-report.mts';
 
 const environment = resolveLearnerHostEnvironment(process.env);
 const root = resolve(import.meta.dirname, '../../..');
@@ -30,6 +31,7 @@ process.once('SIGTERM', () => shutdown(143));
 try {
   const evidence = await runCoreCodingProof(environment, assertCoreCodingEvidence);
   for (const error of [...evidence.errors, ...evidence.cleanupErrors]) console.error(`[coding-official-host] ${error}`);
+  console.log(`[coding-official-host] candidate: ${await writeCodingValidationReport(evidence)}`);
   assertCoreCodingEvidence(evidence);
 } finally {
   await stop();

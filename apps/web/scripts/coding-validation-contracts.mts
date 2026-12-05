@@ -1,0 +1,87 @@
+export const CODING_VALIDATION_STATUSES = [
+  'pass', 'bug', 'partial', 'missing', 'decision-needed', 'harness-gap',
+  'external-blocker', 'not-applicable',
+] as const;
+
+export type CodingValidationStatus = (typeof CODING_VALIDATION_STATUSES)[number];
+export type CodingValidationFamily = 'function' | 'standard-io';
+export type CodingValidationScope = 'core' | 'phase-05' | 'phase-06' | 'accepted-limitation';
+export type CodingValidationLayer = 'contract' | 'api' | 'browser' | 'runtime' | 'human' | 'architecture';
+export type CodingValidationOwner =
+  | 'coding' | 'coding-surface' | 'grading-adapter-code' | 'code-adapter'
+  | 'assessments' | 'courses' | 'web' | 'harness' | 'emception';
+export type CodingValidationSuite =
+  | 'authoring' | 'solving' | 'submission' | 'review' | 'release'
+  | 'access' | 'failure' | 'gradebook' | 'contract' | 'consumer' | 'capability' | 'ux' | 'manual';
+export type CodingProofKind =
+  | 'actual-host-coding-authoring' | 'actual-host-coding-solving' | 'actual-host-coding-official-cycle';
+
+export interface CodingValidationCase {
+  readonly id: string;
+  readonly title: string;
+  readonly suite: CodingValidationSuite;
+  readonly families: readonly CodingValidationFamily[];
+  readonly scope: CodingValidationScope;
+  readonly owner: CodingValidationOwner;
+  readonly personas: readonly ('instructor' | 'learnerA' | 'learnerB' | 'outsider' | 'unreviewed-member' | 'other-tenant')[];
+  readonly requirements: readonly string[];
+  readonly preconditions: readonly string[];
+  readonly steps: readonly string[];
+  readonly expected: {
+    readonly ui: readonly string[];
+    readonly api: readonly string[];
+    readonly grading: readonly string[];
+    readonly release: readonly string[];
+    readonly audit: readonly string[];
+  };
+  readonly layers: readonly CodingValidationLayer[];
+  readonly forbiddenData: readonly string[];
+  readonly source: { readonly kind: CodingProofKind; readonly caseId: string } | null;
+  readonly baseline: {
+    readonly status: CodingValidationStatus;
+    readonly reason: string;
+    readonly tracking: string;
+  };
+}
+
+export interface CodingValidationSelection {
+  readonly ids?: readonly string[];
+  readonly families?: readonly CodingValidationFamily[];
+  readonly scope?: CodingValidationScope;
+}
+
+/** Only these measured fields may leave a raw host report. No raw payloads. */
+export interface CodingValidationObservation {
+  readonly id: string;
+  readonly status: CodingValidationStatus;
+  readonly evidence: 'passed-host-oracle' | 'failed-host-oracle' | 'not-observed';
+}
+
+export interface CodingValidationCandidate {
+  readonly kind: 'coding-validation-candidate';
+  readonly schemaVersion: 1;
+  readonly canonicalStatusUpdated: false;
+  readonly sourceKind: CodingProofKind;
+  readonly sourceOraclePassed: boolean;
+  readonly sourceFailure: 'source-reported-failure' | 'source-contract-rejected' | null;
+  readonly commit: string;
+  readonly environment: { readonly webBaseUrl: string; readonly apiBaseUrl: string };
+  readonly expectedBinding: {
+    readonly basis: 'harness-contract';
+    readonly assessmentType: 'code-assessment-type';
+    readonly assessmentTypeVersion: 1;
+    readonly handlerId: 'code-wasm-review';
+    readonly handlerVersion: 1;
+    readonly payloadSchema: 'code-files';
+    readonly artifactSha256: string | null;
+  };
+  readonly sourceHashes: Readonly<Record<string, string>>;
+  readonly cases: readonly CodingValidationObservation[];
+}
+
+export interface CodingLegacyAssertionDisposition {
+  readonly kind: 'case' | 'diagnostic';
+  readonly caseIds: readonly string[];
+  readonly reason: string;
+  readonly tracking: string;
+}

@@ -1,0 +1,154 @@
+// @ts-check
+import assert from 'node:assert/strict';
+import { mkdtemp, readFile, readdir, rm, stat } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { CORE_CODING_CASE_IDS } from './coding-cycle-core-contracts.mts';
+import { LEARNER_HOST_CASE_IDS } from './coding-learner-browser-contracts.mts';
+import { AUTHORING_HOST_CASE_IDS } from './coding-authoring-browser-contracts.mts';
+import { createCodingValidationCandidate } from './coding-validation-evidence.mts';
+import { writeCodingValidationReport } from './coding-validation-report.mts';
+
+const hashes = Object.fromEntries([
+  'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.API.dll',
+  'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Assessments.CodeAdapter.dll',
+  'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Assessments.dll',
+  'apps/web/scripts/coding-authoring-browser-contracts.mts',
+  'apps/web/scripts/coding-authoring-browser-proof.mts',
+  'apps/web/scripts/coding-learner-browser-contracts.mts',
+  'apps/web/scripts/coding-learner-browser-proof.mts',
+  'apps/web/scripts/coding-cycle-core-contracts.mts',
+  'apps/web/src/lib/coding-assignment/submission-intent.ts',
+  'packages/features/grading-executor-code/dist/build-receipt.json',
+  'apps/web/public/emception/manifest.json',
+].map((path) => [path, 'a'.repeat(64)]));
+
+function official() {
+  return {
+    kind: 'actual-host-coding-official-cycle', nextHost: true, realApi: true,
+    authentication: 'real-browser-credentials-route', officialGrading: true,
+    personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
+    cases: CORE_CODING_CASE_IDS.map((id) => ({ id, passed: true })),
+    flows: ['function', 'standard-io'].flatMap((family) => ['correct', 'incorrect'].map((answer) => ({
+      family, answer, captureRequests: 2, sameResponseAndKey: true, attemptCount: 1, roundCount: 1,
+      snapshotMatches: true, localDraftIgnored: true, frozenReview: true, withheldBeforeAndAfterReview: true,
+      automatedScore: answer === 'correct' ? 10_000 : 0, finalScore: answer === 'correct' ? 10_000 : 0,
+      releasedScore: answer === 'correct' ? 10_000 : 0, maxScore: 10_000, freshSessionFeedback: true,
+    }))),
+    privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [], passed: true,
+    commit: 'b'.repeat(40), hashes,
+    environment: { webBaseUrl: 'http://localhost:3000', apiBaseUrl: 'http://localhost:8080' },
+  };
+}
+
+test('candidate maps the full original official oracle and leaves missing cases unobserved', () => {
+  const result = createCodingValidationCandidate(official());
+  assert.equal(result.kind, 'coding-validation-candidate');
+  assert.equal(result.canonicalStatusUpdated, false);
+  assert.equal(result.commit, 'b'.repeat(40));
+  assert.equal(result.expectedBinding.basis, 'harness-contract');
+  assert.equal(result.expectedBinding.handlerId, 'code-wasm-review');
+  assert.equal(result.expectedBinding.handlerVersion, 1);
+  assert.equal(result.expectedBinding.artifactSha256, 'a'.repeat(64));
+  assert.deepEqual(result.cases.filter((entry) => entry.status === 'pass').map((entry) => entry.id).sort(), [...CORE_CODING_CASE_IDS].sort());
+  const pending = result.cases.find((entry) => entry.id === 'CG-FUNCTION-GRADEBOOK-001');
+  assert.deepEqual(pending, { id: 'CG-FUNCTION-GRADEBOOK-001', status: 'harness-gap', evidence: 'not-observed' });
+});
+
+test('partial, failed or structurally incomplete official proof cannot promote any source row', () => {
+  for (const defect of [
+    { passed: false }, { errors: ['secret failure'] }, { cleanupErrors: ['secret cleanup'] },
+    { privateLeaks: 1 }, { activeRuntimeWorkers: 1 }, { nextHost: false }, { realApi: false },
+    { officialGrading: false }, { personas: ['SystemAdmin'] },
+    { cases: official().cases.slice(1) }, { cases: [...official().cases, official().cases[0]] },
+    { flows: official().flows.slice(1) },
+    { flows: official().flows.map((flow) => ({ ...flow, finalScore: 1 })) },
+    { flows: official().flows.map((flow) => ({ ...flow, frozenReview: false })) },
+  ]) {
+    const result = createCodingValidationCandidate({ ...official(), ...defect });
+    assert.equal(result.cases.filter((entry) => entry.status === 'pass').length, 0);
+    assert.equal(result.sourceOraclePassed, false);
+    assert.ok(result.sourceFailure);
+    assert.ok(result.cases.filter((entry) => CORE_CODING_CASE_IDS.some((id) => id === entry.id)).every((entry) => entry.evidence === 'failed-host-oracle'));
+  }
+});
+
+test('candidate projection discards secrets, payloads, error text and arbitrary metadata', () => {
+  const secret = 'PRIVATE-DO-NOT-EXPORT';
+  const input = { ...official(), token: secret, cookies: secret, password: secret,
+    instructorVisibleContent: secret, submittedResponse: secret, screenshots: [secret],
+    ownedFixture: { key: secret }, runtimeWorkerUrls: [secret],
+    hashes: { ...hashes, [`private/${secret}`]: 'c'.repeat(64) } };
+  const serialized = JSON.stringify(createCodingValidationCandidate(input));
+  assert.ok(!serialized.includes(secret));
+  assert.doesNotMatch(serialized, /instructorVisibleContent|submittedResponse|password|token|cookies/);
+  const failed = JSON.stringify(createCodingValidationCandidate({ ...input, errors: [secret] }));
+  assert.ok(!failed.includes(secret));
+});
+
+test('source commit, required hashes, runtime artifact and loopback origin are mandatory', () => {
+  for (const defect of [
+    { kind: 'mock' }, { commit: '' }, { commit: 'not-a-commit' }, { hashes: {} },
+    { hashes: { ...hashes, 'apps/web/public/emception/manifest.json': 'wrong' } },
+    { environment: { webBaseUrl: 'https://example.com', apiBaseUrl: 'http://localhost:8080' } },
+    { environment: { webBaseUrl: 'http://user:secret@localhost:3000', apiBaseUrl: 'http://localhost:8080' } },
+    { environment: { webBaseUrl: 'http://localhost:3000/?token=secret', apiBaseUrl: 'http://localhost:8080' } },
+  ]) assert.throws(() => createCodingValidationCandidate({ ...official(), ...defect }), /source|commit|hash|origin|artifact/i);
+});
+
+test('authoring and solving keep their own gates and cannot certify academic cases', () => {
+  const author = { ...official(), kind: 'actual-host-coding-authoring', officialGrading: false,
+    persona: 'non-admin-course-owner', compilerRequests: 0, academicBrowserRequests: 0,
+    cases: AUTHORING_HOST_CASE_IDS.map((id) => ({ id, passed: true })) };
+  const solving = { ...official(), kind: 'actual-host-coding-solving', officialGrading: false,
+    protectedDefinitions: ['function', 'standard-io'].map((family) => ({ family, ownerStatus: 200, learnerStatus: 403 })),
+    academicMutationsDuringPractice: 0, authoringMutationsDuringPractice: 0,
+    cases: LEARNER_HOST_CASE_IDS.map((id) => ({ id, passed: true })) };
+  for (const [source, ids] of /** @type {const} */ ([[author, AUTHORING_HOST_CASE_IDS], [solving, LEARNER_HOST_CASE_IDS]])) {
+    const result = createCodingValidationCandidate(source);
+    assert.deepEqual(result.cases.filter((entry) => entry.status === 'pass').map((entry) => entry.id).sort(), [...ids].sort());
+    assert.ok(result.cases.filter((entry) => CORE_CODING_CASE_IDS.some((id) => id === entry.id)).every((entry) => entry.evidence === 'not-observed'));
+  }
+  assert.equal(createCodingValidationCandidate({ ...author, compilerRequests: 1 }).cases.filter((entry) => entry.status === 'pass').length, 0);
+  assert.equal(createCodingValidationCandidate({ ...solving, academicMutationsDuringPractice: 1 }).cases.filter((entry) => entry.status === 'pass').length, 0);
+});
+
+test('report writer creates private sanitized candidate artifacts with no canonical writes', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'coding-validation-report-'));
+  try {
+    const path = await writeCodingValidationReport({ ...official(), password: 'PRIVATE-DO-NOT-EXPORT' }, root);
+    assert.equal((await readdir(root)).length, 1);
+    assert.ok(path.startsWith(root + '/'));
+    const json = await readFile(join(path, 'report.json'), 'utf8');
+    const markdown = await readFile(join(path, 'report.md'), 'utf8');
+    assert.equal(json, JSON.stringify(createCodingValidationCandidate(official()), null, 2) + '\n');
+    assert.ok(!json.includes('PRIVATE-DO-NOT-EXPORT') && !markdown.includes('PRIVATE-DO-NOT-EXPORT'));
+    assert.match(markdown, /candidate/i);
+    assert.match(markdown, /CG-FUNCTION-GRADEBOOK-001.*harness-gap/);
+    assert.deepEqual((await readdir(path)).sort(), ['report.json', 'report.md']);
+    if (process.platform !== 'win32') {
+      assert.equal((await stat(path)).mode & 0o777, 0o700);
+      assert.equal((await stat(join(path, 'report.json'))).mode & 0o777, 0o600);
+    }
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('failed source writes a nonpassing candidate and rejects the command instead of returning success', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'coding-validation-failed-report-'));
+  try {
+    const source = { ...official(), passed: false };
+    await assert.rejects(writeCodingValidationReport(source, root), /source.*oracle.*failed/i);
+    const names = await readdir(root);
+    assert.equal(names.length, 1);
+    assert.equal(await readFile(join(root, names[0], 'report.json'), 'utf8'), JSON.stringify(createCodingValidationCandidate(source), null, 2) + '\n');
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('unidentifiable source is rejected before creating report artifacts', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'coding-validation-invalid-report-'));
+  try {
+    await assert.rejects(writeCodingValidationReport({ ...official(), commit: '' }, root), /source commit/);
+    assert.deepEqual(await readdir(root), []);
+  } finally { await rm(root, { recursive: true, force: true }); }
+});
