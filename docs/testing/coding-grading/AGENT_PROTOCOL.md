@@ -56,8 +56,11 @@ queries and local practice output cannot establish an academic result.
 Use the eight catalog statuses: `pass`, `bug`, `partial`, `missing`,
 `decision-needed`, `harness-gap`, `external-blocker`, `not-applicable`.
 Skipped or unimplemented required checks need their ID, reason, tracking and
-owner. A technical failure does not become a wrong-answer success or an
-arbitrary zero grade. See [product heuristics](./product-heuristics.md).
+owner. Student compile/link/runtime failures remain explicit categories in the
+official result, distinct from wrong answers. Worker unavailability,
+cancellation and infrastructure/budget failures do not produce a receipt or
+an arbitrary zero grade (D-04-17). Never infer a student failure from raw error
+messages. See [product heuristics](./product-heuristics.md).
 
 Existing source reports keep their original identities. The mapper reruns the
 full original authoring, solving or official oracle; individual `passed: true`

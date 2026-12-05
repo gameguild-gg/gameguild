@@ -102,9 +102,16 @@ for earlier chronology. Do not recreate implemented structures.
 03-A1's E2E-03 contract qualification passes locally; the
 [named evidence](../../testing/coding-grading/contract-evidence.md) retains the
 three catalog IDs and their unexecuted HTTP/runtime obligations.
-**Next: 03-A2 with E2E-04 authoring qualification.** Qualify the existing
-candidate/reference, stale validation, reset cancellation and exact
-save/publication assertions. Technical/access/gradebook negatives remain E2E-03/04.
+03-A2's [authoring qualification](../../testing/coding-grading/authoring-evidence.md)
+passes its contract/component/native-runtime checks. The fresh complete C3
+attempt still exits 1 despite eight completed functional rows, preserving the
+recorded offline exception and nonpassing candidate. **Next independent row:
+03-B1 with E2E-03/04** for named technical/recovery/submission cases. Its
+[bounded repair and replay](../../testing/coding-grading/technical-recovery-evidence.md)
+now pass without changing the original official/practice oracles. Named
+authorized-application negatives, full 03-A3, access/regrade/override/gradebook
+and human/CI gates remain open. The new shared-host request-error privacy
+finding is an explicit final safety blocker, not a waived C3 error.
 
 E2E-00 has an early inspection/preflight and a final CI closure. Its final gate
 consumes local 03-A/B and 03-C1/C2 evidence; it does not require 03-C3 to have

@@ -63,6 +63,9 @@ plan-03 sign-off nor the final CI run is a prerequisite for producing these proo
 ## Gate
 
 - erro tecnico permanece erro tecnico e nunca vira resposta errada;
+- D-04-17 distinguishes identifiable student compile/link/runtime outcomes
+  from unavailable infrastructure/cancelled execution: only valid student
+  receipts can contribute a grade; private diagnostics never become feedback;
 - resultado aponta causalmente para submission, revision, handler e round;
 - regrade usa as identidades congeladas, nao defaults atuais;
 - core de assessments continua sem condicionais de code;

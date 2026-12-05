@@ -1,6 +1,6 @@
 # Part-04 implementation state
 
-Updated: 2026-12-05. Current authority: D-04-11/12/13/14 and CS-ADR-085.
+Updated: 2026-12-05. Current authority: D-04-11/12/13/14/15/16/17 and CS-ADR-085.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
@@ -8,20 +8,45 @@ not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/REA
 
 - Branch: `feature/coding-grading`; committed catalog `8529561850`, plans/history
   `ad0ed4fc22` and strict web import-resolution repair `5006cef0be`.
-- **E2E-03's 03-A1 contract slice passes locally**. The
+- **E2E-03's 03-A1 contract slice passes locally**, committed in `974e0ef07d`. The
   [evidence](../../../testing/coding-grading/contract-evidence.md), D-04-15, maps
   actual TS/C# publication, response, identity and private-projection assertions
   to the three stable catalog IDs, with 40 identical shared rows per language.
   This does not close their HTTP/browser/official-result requirements.
-- Active next: **03-A2 specification with E2E-04 authoring qualification**.
-  Map existing reference/current-candidate, stale validation, reset cancellation,
-  and save/publication acknowledgement assertions before adding missing tests.
-- Initial allowed files: authoring/validation/persistence tests and corresponding
-  catalog/evidence mapping. Add product files only after reproducing a scoped
-  failure and identifying the owner/affected regressions.
-- Next gates: applicable `G-SURFACE`, `G-WEB`, `G-AUTHOR-HOST` in the
-  [shared recipes](../03-coding-surface/QUALITY-GATES.md). Keep C3's full oracle
-  and the recorded global-preference deferral explicit. No second lifecycle.
+- **E2E-04's 03-A2 contract/component/native-runtime slice passes locally**.
+  [Authoring evidence](../../../testing/coding-grading/authoring-evidence.md),
+  D-04-16, maps reset/stale/preview and publication acknowledgement assertions
+  to the retained IDs. Product contracts/behavior and canonical status are unchanged.
+- **The fresh C3 attempt still fails**: `host-authoring-vMJTDX` completes all
+  eight functional rows but records three uncaught offline Server Action fetch
+  errors, with no cleanup failure or compiler/academic commands. The sanitized
+  `candidate-M29Z8v` correctly promotes no case. Keep CS-ADR-050/062's existing
+  global-owner investigation disposition, without claiming exact attribution.
+- Active row: **03-B1 with E2E-03/04: bounded repair qualified; named application
+  negatives open**, under D-04-17. The user
+  approved explicit student compile/link/runtime categories, distinct from wrong
+  answers; unavailable infrastructure/cancellation cannot produce a grade.
+  A RED category assertion reproduced the boolean-only transport's limitation.
+- [Technical/recovery evidence](../../../testing/coding-grading/technical-recovery-evidence.md)
+  records the owned executor/CodeAdapter repair, both families' recovery/capture
+  tests, 21 actual native and ten actual C# worker-transport controls. Surface
+  465, web 370, executor 258, CodeAdapter 276, Assessments 463, focused mandatory
+  security/architecture, strict types/lint and adjacent contract gates pass.
+  No SDK, IDE, schema, platform or generic grading production change is involved.
+- Unchanged real-host proofs pass: `host-official-Limng6` has nine IDs/four
+  flows; `host-solving-8jeiCE` has all eight A3 IDs. The retained synthetic
+  `basic-coding` reset was explicitly approved and performed through the UI.
+  Both source oracles/candidate mappings pass and owned processes/fixtures clean up.
+- **Final safety remains blocked** by new `CS-HOST-REQUEST-ERROR-PRIVACY`:
+  shared web instrumentation logs credential-bearing request headers after a
+  server stream error. Its exact abort cause is not proved. Raw output is mode
+  0600, and no credential enters candidates/docs. This is separate from, and
+  cannot inherit, the deferred C3 global-preference exception.
+- Next action: integrate the named technical cases at the authorized application
+  boundary while retaining the original 8/9 oracles and the
+  [affected gate recipes](../03-coding-surface/QUALITY-GATES.md). Full B1,
+  final host privacy, failed C3, human and CI gates are not inferred from these
+  bounded results. Do not rerun/weaken C3 merely to obtain green.
 
 ## Current delivery and remaining work
 
@@ -30,8 +55,8 @@ not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/REA
 | `CODE-E2E-00` / `CODE-UI-07` | scoped local asset/consumer proofs exist | fresh integration baseline, source-matching builds and official coding lane coverage/provenance |
 | `CODE-E2E-01` | catalog/report implementation locally qualified | named-source integration and final evidence review; no canonical promotion |
 | `CODE-E2E-02` | shared basic two-family lifecycle | additional personas/checkpoints, interruption/environment-recreation recovery and full ownership proof |
-| `CODE-E2E-03` | TS/C# contract slice qualified; bounded official core retained | coding-specific HTTP/privacy negatives, technical/access, regrade/override and gradebook qualification |
-| `CODE-E2E-04` | eight solving and nine official cases locally proved | remaining authoring/technical/access/review cases, basic usability and current integrated evidence |
+| `CODE-E2E-03` | TS/C# contracts, categorical native/worker-transport controls and bounded official core qualified | authorized-application technical/privacy/access negatives, shared-host log redaction, regrade/override and gradebook |
+| `CODE-E2E-04` | current authoring contracts/native runtime, fresh eight solving and nine official cases qualified within their bounds | failed whole C3, named technical/access/review cases, shared-host privacy, basic usability and integrated evidence |
 | `CODE-E2E-05` | protected Code lab and real shared prepare/reset replay | later checkpoint/diagnostic/recovery UI and full human academic acceptance |
 | `CODE-E2E-06` / `CODE-E2E-07` | requirements and source mappings recorded | root command/driver contracts, reviewed full reports, human/CI gates and integrated PR readiness |
 
@@ -64,19 +89,26 @@ conversion is not a new runtime run, and declared `expectedBinding` is not
 newly observed API binding. Canonical inventory remains 30 partial, 26
 harness-gap, one scoped not-applicable and zero passes until human review.
 
-Latest 03-A1 qualification: 1,609 distinct selected tests pass with no failures
-or skips (147 coding, 16 adapter, 72 host, 242 CodeAdapter, 392 Courses coding,
-176 Authorization, 177 Authentication, 372 API security/architecture, 15 catalog).
-Package/proof/full-web strict types, scoped lint and warning-clean applicable
-.NET builds pass. Exact commands, raw local report hashes and resolved initial
-web-check failures are in the linked evidence. No live coding browser/native
-WASM/official-worker, remote CI or human academic gate ran in this slice.
+Latest 03-B1 qualification: all selected local/native/transport/official/practice
+commands exit 0. The same-agent Auditor verifies 21 native observations,
+75 current source/built fingerprint comparisons, both unchanged source oracles
+and their exact sanitized candidate projections. Wide/narrow captures retain
+the known B2 copy/contrast defects. API/executor builds are warning-clean;
+the full web typecheck also passes after teardown. The shared-host server-log
+privacy failure remains explicit, outside the bounded browser/academic oracles.
+Canonical status and human/remote-CI acceptance remain unchanged. Earlier A1/A2
+qualification retains its own source scope and failed C3 disposition.
 
 ## Open failures and unqualified work
 
-- `CS-HOST-OFFLINE-PREFERENCES`: complete authoring C3 is failed despite eight
-  completed functional rows. CS-ADR-050 defers the unrelated global owner's
-  repair, not its unchanged error-free oracle or full-closure requirement.
+- `CS-HOST-REQUEST-ERROR-PRIVACY`: a confirmed shared-web logging/telemetry
+  redaction defect blocks final 03/04 safety acceptance. Retain sanitized
+  reproducer and owner follow-up; do not upload the credential-bearing raw log
+  or transfer this blocker to environment/UI expansion or C3's unrelated exception.
+- `CS-HOST-OFFLINE-PREFERENCES`: original and fresh complete authoring C3 remain
+  failed despite eight completed functional rows. CS-ADR-050/062 retain the
+  unrelated owner investigation's deferral, not a waived error-free oracle,
+  proven exact attribution or full-closure requirement.
 - `CS-REVIEW-EMPTY-DELTA-WARNING` and
   `CS-SURFACE-LIGHT-DIAGNOSTIC-CONTRAST`: product feedback repairs in 03-B;
   part 04 verifies their affected journeys.

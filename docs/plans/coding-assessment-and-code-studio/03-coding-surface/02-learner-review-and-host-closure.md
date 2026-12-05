@@ -19,6 +19,21 @@ Official execution/adjudication remains with the extracted executor, CodeAdapter
 and existing generic assessment workflow. Do not add coding policy to generic
 grading or GameGuild policy to the Emception SDK.
 
+03-B1 clarification approved on 2026-12-05: student compilation/link/runtime
+failures must remain identifiable academic outcomes, distinct from an ordinary
+wrong answer. Worker unavailability, cancellation and infrastructure failures
+produce no grade receipt. The current executor transport must therefore carry
+explicit categories rather than boolean-only results. Keep the single current
+contract, exact request/count validation and private-data redaction; no parallel
+wire version, persistence change or Emception IDE change is required.
+
+The [current qualification](../../../testing/coding-grading/technical-recovery-evidence.md)
+passes the bounded contract/native/transport repair and unchanged eight-case
+practice/nine-case official oracles. Named authorized-application negatives
+remain open; this is not full 03-B1 closure. The separately observed
+`CS-HOST-REQUEST-ERROR-PRIVACY` blocks final shared-host safety acceptance and
+must not inherit C3's unrelated preference deferral.
+
 ## Atomic sequence
 
 | Row | Specification and contract | Test before implementation | Minimal change if needed | Terminal gate |

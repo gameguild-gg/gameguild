@@ -50,6 +50,21 @@ synthetic response corpus in separate tests. Contract success does not satisfy
 HTTP, browser storage/log, real-worker or academic-result requirements, and
 does not promote these canonical statuses.
 
+The [authoring evidence](./authoring-evidence.md) maps candidate/reference,
+stale/reset and acknowledgement assertions to `CG-AUTHOR-VALIDATE-001`,
+`CG-AUTHOR-RESET-001` and the retained eight C3 IDs. Contract/component and
+native-runtime checks pass, but the fresh complete C3 host attempt fails for
+three uncaught offline fetch errors. Its candidate remains nonpassing; named
+source-driver integration and human canonical review remain separate gates.
+
+The [technical/recovery evidence](./technical-recovery-evidence.md) records the
+closed student-outcome receipt, six named native compile/runtime/timeout controls,
+the 21-case native regression, ten actual C#-worker transport controls and fresh
+unchanged eight-case solving/nine-case official proofs. These do not replace the
+named authorized-application negatives. The separately observed shared-host
+request-error privacy defect remains a final safety blocker; no canonical
+status changes through a bounded source-oracle pass.
+
 ## Previous runner assertion inventory
 
 [`coding-validation-legacy-map.mts`](../../../apps/web/scripts/coding-validation-legacy-map.mts)
