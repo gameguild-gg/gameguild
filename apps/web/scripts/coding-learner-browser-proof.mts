@@ -10,8 +10,8 @@ import type { CodingAssignmentContent, Test } from '../src/lib/coding-assignment
 import { CODE_TOOLCHAIN_V3 } from '@game-guild/grading-executor-code/toolchain-binding';
 import { verifyCodingCycleToolchain } from './coding-cycle-toolchain-support.mjs';
 import type { CodeSubmissionEnvelope } from '@game-guild/grading-adapter-code';
-import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlowEvidence } from './coding-cycle-core-contracts.mjs';
-import { CORE_CODING_PROOF_CASE_IDS, CORE_CODING_TECHNICAL_CASE_IDS } from './coding-cycle-core-contracts.mts';
+import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlowEvidence, CoreCodingSubmissionNegativeEvidence } from './coding-cycle-core-contracts.mjs';
+import { CORE_CODING_PROOF_CASE_IDS, CORE_CODING_TECHNICAL_CASE_IDS, CORE_CODING_SUBMISSION_CASE_IDS, invalidCoreCodingResponses } from './coding-cycle-core-contracts.mts';
 import { assertRenderedEditorSource } from './coding-cycle-editor-support.mjs';
 import { createCoreCodingDefinition, coreCodingSolution as coreSolution } from '../src/lib/grading-scenarios/adapters/code/fixtures.mjs';
 import { openCoreCodingLab } from './coding-lab-browser-support.mjs';
@@ -640,6 +640,7 @@ interface CoreHostReport extends CoreCodingEvidence {
   cases: { id: CoreCodingEvidence['cases'][number]['id']; passed: boolean }[];
   flows: CoreCodingFlowEvidence[];
   technicalFlows: CoreCodingTechnicalFlowEvidence[];
+  submissionNegatives: CoreCodingSubmissionNegativeEvidence[];
   privateLeaks: number;
   activeRuntimeWorkers: number;
   errors: string[];
@@ -695,6 +696,55 @@ async function pasteCoreSource(page: Page, surface: Locator, source: string): Pr
   await assertRenderedEditorSource(page, editor, source);
 }
 
+async function rejectInvalidCoreSubmissions(
+  owner: Persona, learner: Persona, lesson: Lesson, submissionId: string, secret: string,
+): Promise<Omit<CoreCodingSubmissionNegativeEvidence, 'learnerCanSubmitAfterRejection' | 'validSubmissionRecovered'>> {
+  const path = `/v1/assessments/runtime-submissions/${submissionId}`;
+  const beforeOwner = record(await request(owner.api, path));
+  const beforeLearner = record(await request(learner.api, path));
+  const execution = record(beforeOwner.execution);
+  assert.equal(beforeOwner.submissionId, submissionId);
+  assert.equal(beforeOwner.assessmentId, lesson.assessmentId);
+  assert.equal(beforeOwner.definitionRevisionId, lesson.revisionId);
+  assert.equal(execution.definitionRevisionId, lesson.revisionId);
+  assert.equal(execution.context, 'official-submission');
+  assert.equal(beforeOwner.attemptNumber, 1);
+  assert.equal(beforeOwner.contentCompleted, false);
+  assert.equal(beforeOwner.submittedAt, null);
+  assert.equal(execution.submittedResponse, null);
+  assert.equal(execution.activeRoundId, null);
+  assert.equal(execution.instructorVisibleResult, null);
+  assert.equal(execution.learnerVisibleResult, null);
+  assert.equal(objects(execution.history).length, 0);
+  assert.equal(record(beforeLearner.execution).instructorVisibleContent, null);
+  const rejections: CoreCodingSubmissionNegativeEvidence['rejections'][number][] = [];
+  // Reusing this rejected key across different invalid bodies also proves that
+  // an earlier rejection did not persist an idempotency receipt.
+  const idempotencyKey = randomUUID();
+  for (const { variant, response: invalid } of invalidCoreCodingResponses(lesson.family)) {
+    const response = await fetch(`${learner.api.baseUrl}${path}/submit`, {
+      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(30_000),
+      headers: { Authorization: `Bearer ${text(learner.api.token)}`, 'X-Tenant-Id': text(learner.api.tenantId), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ response: invalid, idempotencyKey }),
+    });
+    assert.equal(response.status, 400, `The ${lesson.family} ${variant} submission must be rejected before grading.`);
+    const body = await response.text();
+    assert.ok(!body.includes(secret) && !body.includes('ValidationSolutions') && !body.includes('"Private"'),
+      'A rejected submission disclosed private assessment material.');
+    const problem = record(JSON.parse(body));
+    assert.equal(problem.status, 400);
+    assert.equal(problem.title, 'Bad Request');
+    assert.ok(isDeepStrictEqual(await request(owner.api, path), beforeOwner),
+      `The ${variant} rejection changed the instructor-visible submission, frozen content, result or round.`);
+    assert.ok(isDeepStrictEqual(await request(learner.api, path), beforeLearner),
+      `The ${variant} rejection changed the learner-visible submission or result.`);
+    rejections.push({ variant, status: response.status, instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, redactedProblem: true });
+  }
+  return { family: lesson.family, observedContext: text(execution.context), frozenIdentityUnchanged: true,
+    attemptCount: coreScore(beforeOwner.attemptNumber), roundCount: objects(execution.history).length,
+    noResultBeforeOrAfterRejection: true, rejections };
+}
+
 /** Same real-host fixture/auth/Monaco owner as A3; official effects have a separate oracle. */
 export async function runCoreCodingProof(environment: LearnerHostEnvironment, verify: (evidence: CoreCodingEvidence) => void): Promise<CoreCodingEvidence> {
   const base = resolve(root, 'apps/web/test-results/coding-surface-refoundation');
@@ -722,7 +772,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     kind: 'actual-host-coding-official-cycle', nextHost: true, realApi: true,
     authentication: 'real-browser-credentials-route', officialGrading: true,
     personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
-    cases: [], flows: [], technicalFlows: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
+    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
     commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), environment, hashes,
     runtimeWorkerUrls: [], screenshots: [], accountLifecycle: 'sign-up-only-no-account-deletion',
     ownedFixture: { courseId: null, lessonIds: [] }, passed: false,
@@ -741,6 +791,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
   const submitted: SubmittedCoreFlow[] = [];
   const memberships = new Map<string, string>();
   const definitions = new Map<Family, CodingAssignmentContent>();
+  const rejectedByFamily = new Map<Family, Omit<CoreCodingSubmissionNegativeEvidence, 'validSubmissionRecovered'>>();
   let secret = `core-private-${randomUUID()}`;
   let browser: Browser | undefined;
   let owner: Persona | undefined;
@@ -826,6 +877,14 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
           .filter((value) => value.assessmentId === lesson.assessmentId);
         assert.equal(baseline.length, 1);
         const submissionId = text(baseline[0]?.id);
+        if (answer === 'correct') {
+          const negative = await rejectInvalidCoreSubmissions(owner, learner, lesson, submissionId, secret);
+          await assertRenderedEditorSource(student.page, surface.locator('.monaco-editor'), source);
+          await expect(student.page.getByRole('button', { name: 'Submit', exact: true })).toBeEnabled();
+          await expect(student.page.getByRole('status').filter({ hasText: 'Submission received.' })).toHaveCount(0);
+          await capture(student.page, `${lesson.family}-submission-rejected`);
+          rejectedByFamily.set(lesson.family, { ...negative, learnerCanSubmitAfterRejection: true });
+        }
         const dispatches: SubmittedCoreFlow['dispatches'] = [];
         const expected: CodeSubmissionEnvelope = { schemaVersion: 1, contentType: 'coding-assignment', payloadSchema: 'code-files',
           payload: { files: answer === 'incorrect' ? {} : { [sourcePath]: { content: source, encoding: 'text' } } } };
@@ -999,7 +1058,14 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
           categoryVisibleToInstructor: true, categoryVisibleAfterRelease: true,
           observedContext: text(execution.context), observedHandlerKey: text(autoItem.handlerKey), observedHandlerVersion: text(autoItem.handlerVersion),
           sameSubmissionRevisionRound: true });
-      } else report.flows.push({ ...observed, answer: flow.answer });
+      } else {
+        report.flows.push({ ...observed, answer: flow.answer });
+        if (flow.answer === 'correct') {
+          const negative = rejectedByFamily.get(flow.lesson.family);
+          assert.ok(negative, 'The accepted submission has no preceding rejection observations.');
+          report.submissionNegatives.push({ ...negative, validSubmissionRecovered: true });
+        }
+      }
       await closePage(fresh);
       await persist();
     }
@@ -1011,6 +1077,8 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     passed('UX05-BC-context-isolation');
     assert.equal(report.technicalFlows.length, CORE_CODING_TECHNICAL_CASE_IDS.length);
     for (const id of CORE_CODING_TECHNICAL_CASE_IDS) passed(id);
+    assert.equal(report.submissionNegatives.length, CORE_CODING_SUBMISSION_CASE_IDS.length);
+    for (const id of CORE_CODING_SUBMISSION_CASE_IDS) passed(id);
     await Promise.all(pages.flatMap((owned) => owned.pending));
     assert.equal(report.errors.length, 0);
   } catch (error: unknown) {
