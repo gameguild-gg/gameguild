@@ -31,8 +31,11 @@ Atualizado: 2026-12-05.
   flows remain mandatory. The [submission qualification](../../../testing/coding-grading/submission-application-evidence.md)
   adds both SUBMISSION cases with unchanged academic snapshots and valid
   recovery after 24 HTTP rejections; the complete current oracle requires
-  15 cases. TIMEOUT/CANCEL/WORKER application checks and final shared-host
-  safety remain open; this is no broader acceptance.
+  15 cases at its recorded source. The
+  [worker extension](../../../testing/coding-grading/worker-application-evidence.md)
+  requires 17 cases including both WORKER failures and complete recovery;
+  consult its actual gate result rather than inferring acceptance from mapping.
+  TIMEOUT/CANCEL application checks and final shared-host safety remain open.
 
 ### `D-04-16`. Qualify authoring without promoting a failed whole-host oracle
 

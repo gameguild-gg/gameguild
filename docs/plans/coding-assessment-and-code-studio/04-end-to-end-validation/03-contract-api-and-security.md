@@ -9,7 +9,11 @@ review, withholding and release. The subsequent
 [submission qualification](../../../testing/coding-grading/submission-application-evidence.md)
 adds both SUBMISSION cases: 24 actual HTTP rejections with unchanged academic
 state and subsequent valid-flow recovery in the complete 15-case oracle.
-TIMEOUT/CANCEL/WORKER and other named access cases remain open.
+The [worker extension](../../../testing/coding-grading/worker-application-evidence.md)
+adds both WORKER obligations to the complete 17-case oracle, with actual
+UI/API rejection, unchanged academic state and same-intent recovery required.
+Its actual qualification and failed attempts are recorded separately.
+TIMEOUT/CANCEL and other named access cases remain open.
 The shared lifecycle and existing assertions are preserved; inspect them before
 adding tests or concluding that product behavior is missing.
 

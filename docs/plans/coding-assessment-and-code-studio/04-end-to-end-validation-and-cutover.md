@@ -114,7 +114,10 @@ requiring 13 cases while preserving all nine original cases/four flows.
 The [submission qualification](../../testing/coding-grading/submission-application-evidence.md)
 adds both SUBMISSION cases and requires 15 cases in the complete oracle, with
 unchanged academic state and valid recovery after 24 HTTP rejections.
-TIMEOUT/CANCEL/WORKER application negatives, full 03-A3, access/regrade/override/gradebook
+The [worker extension](../../testing/coding-grading/worker-application-evidence.md)
+adds both WORKER obligations to the current complete 17-case oracle, retaining
+failed attempts and qualifying its actual source separately. TIMEOUT/CANCEL
+application negatives, full 03-A3, access/regrade/override/gradebook
 and human/CI gates remain open. The new shared-host request-error privacy
 finding is an explicit final safety blocker, not a waived C3 error.
 

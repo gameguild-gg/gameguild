@@ -33,8 +33,10 @@ Each family has separate `CG-FUNCTION-*` and `CG-STANDARD-IO-*` cases for
 `OVERRIDE` and `GRADEBOOK`. The current official host extension implements
 the four COMPILE/RUNTIME checks as additional flows in the same owned course,
 plus both SUBMISSION cases with twelve HTTP rejections each, unchanged
-academic state and a complete valid recovery. Their source mapping requires
-the complete extended 15-case oracle; the nine original cases/four correct-wrong
+academic state and a complete valid recovery. The worker extension adds both
+WORKER cases with real UI/API rejection, unchanged academic state and same-intent
+recovery. Their source mapping requires
+the complete extended 17-case oracle; the nine original cases/four correct-wrong
 flows remain mandatory. This mapping alone
 is not fresh execution evidence or a canonical status change. The other named
 negatives still have no passing host source.
@@ -74,8 +76,9 @@ status changes through a bounded source-oracle pass. Its subsequent
 [application evidence](./technical-application-evidence.md) qualifies the four
 COMPILE/RUNTIME cases in the extended official host. The subsequent
 [submission evidence](./submission-application-evidence.md) qualifies both
-SUBMISSION cases, not the still-unobserved TIMEOUT/CANCEL/WORKER checks or
-final global safety.
+SUBMISSION cases. The [worker extension](./worker-application-evidence.md)
+records its exact contract/runtime qualification, retained failed attempts and
+remaining TIMEOUT/CANCEL checks. None qualifies final global safety.
 
 ## Previous runner assertion inventory
 
