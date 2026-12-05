@@ -7,6 +7,13 @@
     "strict": true,
     "types": ["node"]
   },
-  "include": ["./coding-authoring-browser-contracts.mts", "./coding-authoring-browser-contracts.test.mjs", "./coding-authoring-browser-proof.mts"],
+  "include": [
+    "../next-env.d.ts",
+    "./coding-authoring-browser-contracts.mts",
+    "./coding-authoring-browser-contracts.test.mjs",
+    "./coding-authoring-browser-proof.mts",
+    "../src/lib/coding-assignment/learning-authoring-document-contracts.test.ts",
+    "../src/components/learning/authoring/lesson-authoring-workspace.test.tsx"
+  ],
   "exclude": ["../node_modules", "../test-results"]
 }

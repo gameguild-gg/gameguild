@@ -15,11 +15,14 @@ import {
   type CodingAuthoringDraft,
 } from "@game-guild/coding";
 import type { CodingAuthoringSurfaceProps } from "@game-guild/coding-surface";
+import { parseReviewMethods } from "@game-guild/grading";
 import type {
   AuthoringActionResult,
   AuthoringContentPayload,
   AuthoringDraft,
 } from "@/lib/learning/authoring";
+import type { Assessment } from "@/lib/learning/queries/assessments";
+import type { CourseContentItemDetailViewModel } from "@/lib/learning/view-models";
 import codingDraftFixtures from "../../../../../../packages/features/coding/fixtures/coding-authoring-drafts.json";
 
 const mocks = vi.hoisted(() => ({
@@ -296,14 +299,67 @@ const initialDraft = {
   lastEditedAt: "2026-09-10T12:00:00Z",
 } as const;
 
-const item = {
+const item: CourseContentItemDetailViewModel = {
   id: "lesson-1",
   title: "Original lesson",
   slug: "original-lesson",
   type: "Lesson",
   status: "draft",
   order: 1,
-} as never;
+  version: 1,
+  parentId: null,
+  description: null,
+  visibility: "Public",
+  duration: null,
+  estimatedMinutesSource: "Manual",
+  metadata: {},
+  gradingConfig: null,
+  createdAt: "2026-09-10T12:00:00Z",
+  updatedAt: "2026-09-10T12:00:00Z",
+  content: "Original body",
+  jsonBody: null,
+  lessonFormat: "Markdown",
+  settings: {},
+};
+
+function assessment(overrides: Partial<Assessment> = {}): Assessment {
+  return {
+    id: "assessment-1",
+    slug: "test",
+    title: "Test",
+    courseId: "course-1",
+    contentId: "lesson-1",
+    assessmentGroupId: null,
+    assessmentGroupName: null,
+    assessmentGroupWeightPercent: null,
+    assessmentGroupOrder: null,
+    description: null,
+    type: "Assignment",
+    maxScore: 100,
+    passingScore: 70,
+    timeLimitMinutes: null,
+    maxAttempts: null,
+    isRequired: true,
+    order: 1,
+    availableFrom: null,
+    availableUntil: null,
+    presentationMode: "Continuous",
+    dueAt: null,
+    allowLateSubmissions: false,
+    lateSubmissionDeadline: null,
+    isAvailable: true,
+    reviewMethods: parseReviewMethods(8),
+    groupSetId: null,
+    publishedDefinitionRevisionId: null,
+    reviewConfigurationCanonicalJson: null,
+    attemptContributionMode: null,
+    contentCompletionMode: "on-release-and-pass",
+    resultReleaseMode: "manual",
+    resultReleaseScheduledFor: null,
+    version: 1,
+    ...overrides,
+  };
+}
 
 const pendingProposal = {
   id: "proposal-1",
@@ -461,7 +517,7 @@ describe("LessonAuthoringWorkspace", () => {
     options: {
       activeItem?: typeof item;
       curriculum?: (typeof item)[];
-      linkedAssessment?: { id: string; slug: string; title: string } | null;
+      linkedAssessment?: Assessment | null;
       initialCodingAssignment?: Record<string, unknown> | null;
     } = {},
   ) {
@@ -473,7 +529,7 @@ describe("LessonAuthoringWorkspace", () => {
         courseTitle="Course title"
         item={activeItem}
         curriculum={options.curriculum ?? [activeItem]}
-        initialDraft={draft as never}
+        initialDraft={draft}
         linkedAssessment={options.linkedAssessment}
         initialCodingAssignment={options.initialCodingAssignment as never}
       />,
@@ -516,10 +572,10 @@ describe("LessonAuthoringWorkspace", () => {
         screen.queryByTestId("coding-definition-editor"),
       ).not.toBeInTheDocument();
       expect(
-        screen.queryByRole("button", { name: "preview", exact: true }),
+        screen.queryByRole("button", { name: "preview" }),
       ).not.toBeInTheDocument();
       expect(
-        screen.queryByRole("button", { name: "split", exact: true }),
+        screen.queryByRole("button", { name: "split" }),
       ).not.toBeInTheDocument();
       expect(mocks.codingSurfaceProps?.draft).toEqual(document);
       expect(mocks.codingSurfaceProps?.contextKey).toContain("lesson-1");
@@ -756,6 +812,72 @@ describe("LessonAuthoringWorkspace", () => {
     );
     expect(screen.getByText("Saved", { exact: true })).toBeInTheDocument();
   });
+
+  it.each(["revision", "scope", "body", "version", "slug"] as const)(
+    "UX04-C: rejects an inconsistent publication %s acknowledgement without success navigation",
+    async (invalid) => {
+      let stored = currentCodingDraft();
+      mocks.saveDraft.mockImplementation(
+        async (
+          _courseId: string,
+          _contentId: string,
+          revision: number,
+          payload: AuthoringContentPayload,
+        ) => {
+          stored = {
+            ...stored,
+            revision: revision + 1,
+            payload: structuredClone(payload),
+          };
+          return { success: true, data: stored };
+        },
+      );
+      mocks.publishDraft.mockImplementation(
+        async (_courseId: string, _contentId: string, revision: number) => ({
+          success: true,
+          data: {
+            draft: {
+              ...stored,
+              revision: invalid === "revision" ? revision : revision + 1,
+              basePublishedVersion: 5,
+              ...(invalid === "body"
+                ? { payload: { ...stored.payload, title: "Not the sent candidate" } }
+                : {}),
+            },
+            publishedContent: {
+              id: invalid === "scope" ? "other-lesson" : "lesson-1",
+              programId: "course-1",
+              version: invalid === "version" ? 6 : 5,
+              slug: invalid === "slug" ? "other-slug" : stored.payload.slug,
+            },
+          },
+        }),
+      );
+      renderWorkspace(currentCodingDraft());
+      await act(async () =>
+        fireEvent.click(screen.getByRole("button", { name: "Publish changes" })),
+      );
+      expect(mocks.saveDraft).toHaveBeenCalledTimes(1);
+      expect(mocks.publishDraft).toHaveBeenCalledExactlyOnceWith(
+        "course-1",
+        "lesson-1",
+        2,
+      );
+      expect(mocks.refresh).not.toHaveBeenCalled();
+      expect(mocks.replace).not.toHaveBeenCalled();
+      expect(screen.queryByText("Saved", { exact: true })).not.toBeInTheDocument();
+      expect(screen.getByText("Offline", { exact: true })).toBeInTheDocument();
+      expect(
+        screen.getByText(
+          /The coding (?:draft save|publication) acknowledgement does not match/,
+        ),
+      ).toBeInTheDocument();
+      expect(screen.getByLabelText("Coding statement")).toHaveValue(
+        "Return the sum of two integers.",
+      );
+      expect(screen.getByRole("button", { name: "Publish changes" })).toBeEnabled();
+    },
+  );
 
   it("UX04-C: refuses publication of incomplete coding data without writing it as executable content", async () => {
     renderWorkspace(
@@ -1286,7 +1408,7 @@ describe("LessonAuthoringWorkspace", () => {
               payload: { ...initialDraft.payload, type, lessonFormat: null },
             } as never
           }
-          linkedAssessment={{ id: "assessment-1", slug: assessmentSlug }}
+          linkedAssessment={assessment({ slug: assessmentSlug })}
         />,
       );
 
@@ -1672,7 +1794,7 @@ describe("LessonAuthoringWorkspace", () => {
     ).not.toBeInTheDocument();
 
     expect(
-      screen.queryByRole("button", { name: "preview", exact: true }),
+      screen.queryByRole("button", { name: "preview" }),
     ).not.toBeInTheDocument();
     expect(screen.queryByTestId("learner-renderer")).not.toBeInTheDocument();
   });
@@ -1821,11 +1943,7 @@ describe("LessonAuthoringWorkspace", () => {
       } as never,
       {
         activeItem: { ...item, type: "Code" } as never,
-        linkedAssessment: {
-          id: "assessment-1",
-          slug: "test",
-          title: "Test",
-        } as never,
+        linkedAssessment: assessment(),
         initialCodingAssignment: null,
       },
     );
@@ -1870,11 +1988,7 @@ describe("LessonAuthoringWorkspace", () => {
       } as never,
       {
         activeItem: { ...item, type: "Code" } as never,
-        linkedAssessment: {
-          id: "assessment-1",
-          slug: "test",
-          title: "Test",
-        } as never,
+        linkedAssessment: assessment(),
         initialCodingAssignment: assignment,
       },
     );
@@ -1927,12 +2041,7 @@ describe("LessonAuthoringWorkspace", () => {
       } as never,
       {
         activeItem: { ...item, type: "Code" } as never,
-        linkedAssessment: {
-          id: "assessment-1",
-          slug: "test",
-          title: "Test",
-          reviewMethods: 12,
-        } as never,
+        linkedAssessment: assessment({ reviewMethods: parseReviewMethods(12) }),
         initialCodingAssignment: null,
       },
     );

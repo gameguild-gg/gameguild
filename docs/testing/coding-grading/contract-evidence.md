@@ -184,7 +184,8 @@ worker, release/regrade/override/gradebook journey or remote CI ran in this
 qualification. The API security selection is a regression gate, not evidence
 for those unexecuted coding cases. C3's global-preference failure remains open.
 
-Proceed to 03-A2: qualify current-candidate/reference validation, stale results,
-destructive-change cancellation and exact save/publication acknowledgement.
-The broader E2E-03 cases and all human/CI gates remain open; no catalog status
-is automatically promoted by this record.
+This slice handed off to 03-A2 for current-candidate/reference validation,
+stale results, destructive-change cancellation and exact save/publication
+acknowledgement. Its subsequent [authoring qualification](./authoring-evidence.md)
+and the compact state own the current next action. Broader E2E-03 and all
+human/CI gates remain open; this record promotes no catalog status.
