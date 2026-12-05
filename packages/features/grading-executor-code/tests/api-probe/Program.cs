@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using GameGuild.Learning.Assessments.CodeAdapter;
 using GameGuild.Learning.Courses;
 using Microsoft.Extensions.Options;
@@ -15,6 +16,7 @@ try
     var definition = root.GetProperty("definition").Deserialize<CodingAssignmentContent>(CodeAssessmentContracts.ContentJson)
         ?? throw new JsonException("A definition is required.");
     var json = new JsonSerializerOptions(JsonSerializerDefaults.Web);
+    json.Converters.Add(new JsonStringEnumConverter(JsonNamingPolicy.KebabCaseLower));
     var toolchain = root.GetProperty("toolchain").Deserialize<CodeToolchainIdentity>(json)
         ?? throw new JsonException("A toolchain identity is required.");
     using var worker = new CodeGradingWorker(Options.Create(new CodeGradingWorkerOptions

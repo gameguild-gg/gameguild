@@ -321,7 +321,7 @@ public sealed class CodeGradingAdapterContractTests
             CapturedDefinition = definition;
             toolchain.Should().Be(expectedToolchain ?? CodeToolchainIdentity.Current);
             Files = files.Clone();
-            return Task.FromResult(new CodeExecutionReceipt(passed, new string('a', 64)));
+            return Task.FromResult(new CodeExecutionReceipt(passed.Select(value => value ? CodeTestOutcome.Passed : CodeTestOutcome.WrongAnswer).ToArray(), new string('a', 64)));
         }
     }
 }

@@ -98,27 +98,8 @@ public sealed class CodeGradingWorker(IOptions<CodeGradingWorkerOptions> configu
                     throw new InvalidOperationException("The trusted Code grading worker failed. Retry this submission.");
                 }
 
-                using var receipt = JsonDocument.Parse(output);
-                var root = receipt.RootElement;
-                if (root.ValueKind != JsonValueKind.Object || root.EnumerateObject().Count() != 4 || !root.EnumerateObject().Select(property => property.Name).ToHashSet(StringComparer.Ordinal).SetEquals(["schemaVersion", "requestHash", "manifestHash", "passed"]) || root.GetProperty("schemaVersion").GetInt32() != 1 || root.GetProperty("requestHash").GetString() != requestHash)
-                {
-                    throw new InvalidOperationException("The Code worker receipt does not match its frozen request.");
-                }
-
-                var manifestHash = root.GetProperty("manifestHash").GetString();
-                if (manifestHash is null || manifestHash.Length != 64 || manifestHash.Any(character => !char.IsAsciiHexDigitLower(character)))
-                {
-                    throw new InvalidOperationException("The Code worker receipt requires an artifact manifest hash.");
-                }
-
-                var passed = root.GetProperty("passed").EnumerateArray().Select(value => value.GetBoolean()).ToArray();
                 var expectedTests = definition.Tests.Public.Count + definition.Tests.Private.Count;
-                if (passed.Length != expectedTests || passed.Length == 0 || passed.Length > CodeAssessmentContracts.MaxTests)
-                {
-                    throw new InvalidOperationException("The Code worker test receipt is incomplete.");
-                }
-
-                return new CodeExecutionReceipt(passed, Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(output))));
+                return ReadExecutionReceipt(output, requestHash, expectedTests);
             }
             catch (OperationCanceledException)when (!cancellationToken.IsCancellationRequested)
             {
@@ -134,6 +115,41 @@ public sealed class CodeGradingWorker(IOptions<CodeGradingWorkerOptions> configu
         {
             _slot.Release();
         }
+    }
+
+    internal static CodeExecutionReceipt ReadExecutionReceipt(string output, string requestHash, int expectedTests)
+    {
+        using var receipt = JsonDocument.Parse(output);
+        var root = receipt.RootElement;
+        if (root.ValueKind != JsonValueKind.Object || root.EnumerateObject().Count() != 4 ||
+            !root.EnumerateObject().Select(property => property.Name).ToHashSet(StringComparer.Ordinal)
+                .SetEquals(["schemaVersion", "requestHash", "manifestHash", "outcomes"]) ||
+            root.GetProperty("schemaVersion").GetInt32() != 1 || root.GetProperty("requestHash").GetString() != requestHash)
+        {
+            throw new InvalidOperationException("The Code worker receipt does not match its frozen request.");
+        }
+
+        var manifestHash = root.GetProperty("manifestHash").GetString();
+        if (manifestHash is null || manifestHash.Length != 64 || manifestHash.Any(character => !char.IsAsciiHexDigitLower(character)))
+        {
+            throw new InvalidOperationException("The Code worker receipt requires an artifact manifest hash.");
+        }
+
+        var outcomes = root.GetProperty("outcomes").EnumerateArray().Select(value => value.GetString() switch
+        {
+            "passed" => CodeTestOutcome.Passed,
+            "wrong-answer" => CodeTestOutcome.WrongAnswer,
+            "compile-error" => CodeTestOutcome.CompileError,
+            "link-error" => CodeTestOutcome.LinkError,
+            "runtime-error" => CodeTestOutcome.RuntimeError,
+            _ => throw new InvalidOperationException("The Code worker returned an unknown student outcome."),
+        }).ToArray();
+        if (expectedTests < 1 || expectedTests > CodeAssessmentContracts.MaxTests || outcomes.Length != expectedTests)
+        {
+            throw new InvalidOperationException("The Code worker test receipt is incomplete.");
+        }
+
+        return new CodeExecutionReceipt(outcomes, Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(output))));
     }
 
     internal static (string Phase, string Kind) ReadFailureDiagnostic(string diagnostic)

@@ -32,6 +32,27 @@ function receipt(response: CodeSubmissionEnvelope): AssessmentSubmissionRuntimeV
 }
 
 describe('captured Code submission intent', () => {
+  it.each([
+    { family: 'function', content: 'int sum(int left, int right) { return left + right; }' },
+    { family: 'standard-io', content: '#include <stdio.h>\nint main() { int a,b; scanf("%d%d", &a, &b); printf("%d\\n", a+b); }' },
+  ])('$family keeps the exact response bytes and key while another actor/revision captures independently', ({ family, content }) => {
+    const editor = capture();
+    editor.files[0].content = content;
+    const first = createCodeSubmissionIntent(attempt, editor, `${family}-retry-key`);
+    const serialized = JSON.stringify(first.response);
+    editor.files[0].content = 'later bytes for another actor and revision';
+    const second = createCodeSubmissionIntent({ submissionId: 'attempt-b', definitionRevisionId: 'revision-b' }, editor, `${family}-other-key`);
+
+    expect(JSON.stringify(first.response)).toBe(serialized);
+    expect(first.idempotencyKey).toBe(`${family}-retry-key`);
+    expect(first.response.payload.files['/home/user/main.cpp'].content).toBe(content);
+    expect(second.response.payload.files['/home/user/main.cpp'].content).toBe(editor.files[0].content);
+    expect(first.response).not.toBe(second.response);
+    expect(confirmsCodeSubmission(first, receipt(first.response))).toBe(true);
+    expect(confirmsCodeSubmission(first, { ...receipt(second.response), submissionId: 'attempt-b', definitionRevisionId: 'revision-b' })).toBe(false);
+    expect(JSON.stringify(first.response)).toBe(serialized);
+  });
+
   it('copies and freezes every level without freezing the editor-owned buffer', () => {
     const editor = capture();
     const intent = createCodeSubmissionIntent(attempt, editor, 'submit-key');

@@ -20,6 +20,16 @@ official identity; it deliberately does not claim to validate the whole exercise
 The receipt guard verifies hashes/counts without calculating a grade or exposing
 private source/output. This server integration must not enter learner bundles.
 
+The current receipt carries `outcomes`, with exactly one closed category per
+executed test group: `passed`, `wrong-answer`, `compile-error`, `link-error` or
+`runtime-error`. There is no boolean-only fallback or parallel wire version.
+The backend validates the same vocabulary before applying frozen weights;
+only `passed` earns the group's weight. Student failure categories can appear
+in sanitized feedback, never raw compiler output, private names or expectations.
+Worker/capability unavailability, cancellation, incomplete execution evidence
+and budget failures still yield no receipt or academic result. D-04-17 records
+the user-approved distinction; this does not turn those failures into zeros.
+
 The generic compiler, workspace and technical test engine remain in the
 independent Emception packages. Production imports are restricted to declared
 public coding and SDK exports, required Node tooling and protocol dependencies.
@@ -48,6 +58,7 @@ pnpm --filter @game-guild/grading-executor-code test:migration
 pnpm --filter @game-guild/grading-executor-code test
 pnpm --filter @game-guild/grading-executor-code build
 pnpm --filter @game-guild/grading-executor-code test:runtime:extraction
+pnpm --filter @game-guild/grading-executor-code test:runtime:technical
 pnpm --filter @game-guild/grading-executor-code test:runtime:api
 ```
 
@@ -66,6 +77,9 @@ the existing bundled-browser default and mandatory sandbox. Missing browser,
 assets, OS headroom or required capability fails rather than skipping controls.
 Reports under `test-results/extraction` contain only technical case outcomes,
 hashes and cleanup state, never submitted source or private expectations.
+`test:runtime` also preserves the three unavailable-capability controls and
+runs both families' named compile/runtime/timeout native controls sequentially.
+These native proofs do not replace the actual API/persona/grade-release oracles.
 
 The old baseline comparison remains historical evidence only. Native tests now
 always select this package; migration controls reject retired source/output
@@ -77,7 +91,8 @@ real backend `CodeGradingWorker` with the package paths. It uses the API's
 existing central dependency pins/framework, adds no production dependency and
 requires no API/web server or database. Correct/wrong StdIO cases must retain
 their technical outcomes, and missing deployment assets must fail without a
-receipt. This integration proof is distinct from the full official application
+receipt. It also checks both families' categorized compile/runtime failures and
+unavailable assets. This integration proof is distinct from the full official application
 cycle. Run both native commands serially, after building the current package.
 
 ## Deployment boundary

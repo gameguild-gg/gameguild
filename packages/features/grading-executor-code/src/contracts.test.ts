@@ -34,7 +34,7 @@ const request: CodeWorkerRequest = {
   files: { 'main.cpp': { content: 'int main(){}', encoding: 'text' } },
   toolchain,
 };
-const receipt = { schemaVersion: 1, requestHash: 'a'.repeat(64), manifestHash: 'b'.repeat(64), passed: [true, false] };
+const receipt = { schemaVersion: 1, requestHash: 'a'.repeat(64), manifestHash: 'b'.repeat(64), outcomes: ['passed', 'wrong-answer'] };
 const expected = { requestHash: 'a'.repeat(64), testCount: 2 };
 
 describe('existing worker protocol', () => {
@@ -81,16 +81,24 @@ describe('existing worker protocol', () => {
     expect(codeWorkerToolchainSchema.safeParse({ ...toolchain, allowUnknown: true }).success).toBe(false);
   });
 
-  it('retains technical boolean outcomes and verifies the exact request/count', () => {
+  it('retains categorical student outcomes and verifies the exact request/count', () => {
     expect(parseCodeWorkerReceipt(receipt, expected)).toEqual(receipt);
     expect(() => parseCodeWorkerReceipt(receipt, { ...expected, requestHash: 'c'.repeat(64) })).toThrow('Invalid Code worker receipt.');
     expect(() => parseCodeWorkerReceipt(receipt, { ...expected, testCount: 1 })).toThrow();
   });
 
+  it.each(['passed', 'wrong-answer', 'compile-error', 'link-error', 'runtime-error'])('accepts the explicit %s student category without diagnostics or scores', (outcome) => {
+    const categorized = { ...receipt, outcomes: [outcome, outcome] };
+    expect(parseCodeWorkerReceipt(categorized, expected)).toEqual(categorized);
+  });
+
   it.each([
     { schemaVersion: 2 }, { requestHash: 'x' }, { requestHash: 'A'.repeat(64) },
-    { manifestHash: 'bad' }, { manifestHash: '' }, { passed: [] },
-    { passed: Array.from({ length: 101 }, () => true) }, { passed: [1, 0] },
+    { manifestHash: 'bad' }, { manifestHash: '' }, { outcomes: [] },
+    { outcomes: Array.from({ length: 101 }, () => 'passed') }, { outcomes: [true, false] },
+    { outcomes: ['cancelled', 'passed'] }, { outcomes: ['worker-unavailable', 'passed'] },
+    { outcomes: ['infrastructure-error', 'passed'] }, { outcomes: ['unknown', 'passed'] },
+    { outcomes: undefined, passed: [true, false] }, { passed: [true, false] },
     { score: 100 }, { feedback: 'PRIVATE-CANARY' }, { privateTests: ['PRIVATE-CANARY'] },
   ])('rejects altered, incomplete or extended receipts %#', (patch) => {
     const input = { ...receipt, ...patch };

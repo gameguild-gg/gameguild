@@ -8,7 +8,7 @@ import { chromium } from '@playwright/test';
 import { requireFrozenCodeToolchain } from './toolchain-binding.mjs';
 import { createWorkerFailureDiagnostic } from './worker-diagnostics.mjs';
 import { createCodeBrowserLaunchOptions } from './browser-launch-options.mjs';
-import { CODE_WORKER_MAX_INPUT_BYTES, codeWorkerEnvelopeSchema } from './src/contracts.ts';
+import { CODE_WORKER_MAX_INPUT_BYTES, codeWorkerEnvelopeSchema, codeWorkerReceiptSchema } from './src/contracts.ts';
 
 // The API starts one process per frozen grading request, with no credential-bearing
 // environment. Only built runtime/CDN bytes are served; submitted files stay in VFS.
@@ -103,14 +103,12 @@ try {
     return typeof scope.executeCodeAssessment === 'function';
   });
   phase = 'WebAssembly evaluation';
-  const passed = await page.evaluate((input) => {
+  const outcomes = await page.evaluate((input) => {
     const scope = /** @type {typeof globalThis & {executeCodeAssessment: (value: import('./src/contracts.ts').CodeWorkerEnvelope) => Promise<unknown>}} */ (globalThis);
     return scope.executeCodeAssessment(input);
   }, request);
-  if (!Array.isArray(passed) || passed.length > 100 || passed.some((value) => typeof value !== 'boolean')) {
-    throw new Error('Invalid Code execution report.');
-  }
-  process.stdout.write(JSON.stringify({ schemaVersion: 1, requestHash, manifestHash, passed }));
+  const receipt = codeWorkerReceiptSchema.parse({ schemaVersion: 1, requestHash, manifestHash, outcomes });
+  process.stdout.write(JSON.stringify(receipt));
 } catch (error) {
   process.stderr.write(createWorkerFailureDiagnostic(phase, error) + '\n');
   process.exitCode = 1;

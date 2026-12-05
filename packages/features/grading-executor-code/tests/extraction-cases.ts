@@ -1,10 +1,10 @@
 import type { CodingAssessmentTest } from '@game-guild/coding/assessment-wire';
-import type { CodeWorkerRequest } from '../src/contracts';
+import type { CodeTestOutcome, CodeWorkerRequest } from '../src/contracts';
 
 export interface ExtractionCase {
   readonly id: string;
   readonly request: CodeWorkerRequest;
-  readonly passed: readonly boolean[];
+  readonly outcomes: readonly CodeTestOutcome[];
 }
 
 const toolchain: CodeWorkerRequest['toolchain'] = {
@@ -45,23 +45,23 @@ const functionTests: readonly CodingAssessmentTest[] = [4, 0].map(value => ({
 
 /** Frozen in EMC00: do not invert a failure or select cases after observing it. */
 export const extractionCases: readonly ExtractionCase[] = [
-  { id: 'EMC-EX-STDIO-CORRECT', passed: [true, true],
+  { id: 'EMC-EX-STDIO-CORRECT', outcomes: ['passed', 'passed'],
     request: request('cpp', '#include <stdio.h>\nint main(){int x=0;scanf("%d",&x);printf("%d\\n",x*2);return 0;}', stdio) },
-  { id: 'EMC-EX-STDIO-WRONG', passed: [false, false],
+  { id: 'EMC-EX-STDIO-WRONG', outcomes: ['wrong-answer', 'wrong-answer'],
     request: request('cpp', '#include <stdio.h>\nint main(){int x=0;scanf("%d",&x);printf("0\\n");return 0;}', stdio) },
-  { id: 'EMC-EX-COMPILE-FAILURE', passed: [false, false], request: request('cpp', 'int main( invalid syntax', stdio) },
-  { id: 'EMC-EX-LINK-FAILURE', passed: [false, false],
+  { id: 'EMC-EX-COMPILE-FAILURE', outcomes: ['compile-error', 'compile-error'], request: request('cpp', 'int main( invalid syntax', stdio) },
+  { id: 'EMC-EX-LINK-FAILURE', outcomes: ['link-error', 'link-error'],
     request: request('cpp', 'int main(){return 0;}', stdio, { 'duplicate.cpp': 'int main(){return 0;}' }) },
-  { id: 'EMC-EX-EMPTY-OUTPUT', passed: [true], request: request('cpp', 'int main(){return 0;}',
+  { id: 'EMC-EX-EMPTY-OUTPUT', outcomes: ['passed'], request: request('cpp', 'int main(){return 0;}',
     [{ kind: 'standard', Stdout: '', ExitCode: 0 }]) },
-  { id: 'EMC-EX-NONZERO-EXIT', passed: [true], request: request('cpp', 'int main(){return 7;}',
+  { id: 'EMC-EX-NONZERO-EXIT', outcomes: ['passed'], request: request('cpp', 'int main(){return 7;}',
     [{ kind: 'standard', Stdout: '', ExitCode: 7 }]) },
-  ...(['c', 'cpp'] as const).flatMap(language => [
-    { id: `EMC-EX-FUNCTION-${language.toUpperCase()}-CORRECT`, passed: [true, true],
+  ...(['c', 'cpp'] as const).flatMap((language): ExtractionCase[] => [
+    { id: `EMC-EX-FUNCTION-${language.toUpperCase()}-CORRECT`, outcomes: ['passed', 'passed'],
       request: request(language, 'int twice(int x){return x*2;}', functionTests) },
-    { id: `EMC-EX-FUNCTION-${language.toUpperCase()}-WRONG`, passed: [false, true],
+    { id: `EMC-EX-FUNCTION-${language.toUpperCase()}-WRONG`, outcomes: ['wrong-answer', 'passed'],
       request: request(language, 'int twice(int x){(void)x;return 0;}', functionTests) },
-    { id: `EMC-EX-FUNCTION-${language.toUpperCase()}-MISSING`, passed: [false, false],
+    { id: `EMC-EX-FUNCTION-${language.toUpperCase()}-MISSING`, outcomes: language === 'c' ? ['wrong-answer', 'wrong-answer'] : ['runtime-error', 'runtime-error'],
       request: request(language, 'int other(){return 0;}', functionTests) },
   ]),
 ];

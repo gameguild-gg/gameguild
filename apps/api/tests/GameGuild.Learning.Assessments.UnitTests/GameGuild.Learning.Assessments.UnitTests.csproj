@@ -41,6 +41,8 @@
         <ProjectReference Include="..\..\Source\Modules\GameGuild.SharedKernel\GameGuild.SharedKernel.csproj" />
     </ItemGroup>
     <ItemGroup>
+        <EmbeddedResource Include="..\..\..\..\packages\features\coding\fixtures\coding-publication-cases.json"
+                          LogicalName="GameGuild.Coding.Fixtures.coding-publication-cases.json" />
         <EmbeddedResource Include="..\..\..\..\packages\features\grading-adapter-quiz\fixtures\quiz-answer-envelope-v1.json"
                           LogicalName="GameGuild.Grading.Fixtures.quiz-answer-envelope-v1.json" />
         <EmbeddedResource Include="..\..\..\..\packages\features\grading-adapter-quiz\fixtures\quiz-partial-credit-v1.json"
