@@ -108,10 +108,10 @@ for (const packageRoot of installedConsumers("dompurify")) {
       context.after(() => dom.window.close());
       const purify = require(packageRoot)(dom.window);
       const clean = purify.sanitize(input, { SAFE_FOR_TEMPLATES: true });
-      const host = dom.window.document.createElement("div");
-      host.innerHTML = clean;
+      // Parsing into an inert document is the same reparse, without assigning to innerHTML.
+      const reparsed = new dom.window.DOMParser().parseFromString(clean, "text/html");
       assert.equal(clean.includes("constructor"), false);
-      assert.equal(/\{\{[\s\S]*\}\}/.test(host.textContent), false);
+      assert.equal(/\{\{[\s\S]*\}\}/.test(reparsed.body.textContent), false);
     });
   }
 }

@@ -6,12 +6,17 @@ import { dirname, join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-// GHSA-c6wh-w8c3-cv3g (CVE-2026-144291): glob drops an absolute `ignore`
-// pattern when the `root`/`cwd` path contains braces, because the resolved
-// root is pasted into a glob string and brace-expanded when it is parsed
-// again. That code exists in glob 10 and later. This file proves, on every
-// installed copy of the attested release, that glob 7 is not affected: a
-// brace in the root path never changes which entries are ignored.
+// GHSA-c6wh-w8c3-cv3g (CVE-2026-144291): an absolute `ignore` pattern is
+// silently dropped when the `root`/`cwd` path contains braces. The reported
+// range is everything up to 14.0.5. The cause is in the TypeScript rewrite: an
+// absolute pattern is anchored at `root` by pasting the resolved root path into
+// a glob string and parsing that string again, so braces in the path are
+// expanded. glob 7 has no such code. It matches an `ignore` pattern against
+// each entry's path relative to the scanned directory, and never combines a
+// pattern with the root. This file proves, on every installed copy of the
+// attested release, that a brace in the root path never changes which entries
+// are ignored: for relative patterns, for the advisory's absolute pattern, and
+// for absolute paths taken from the fixture itself.
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const virtualStore = join(repositoryRoot, "node_modules/.pnpm");
 const require = createRequire(import.meta.url);
@@ -25,14 +30,30 @@ for (const entry of fs.readdirSync(virtualStore, { withFileTypes: true })) {
 assert.ok(attestedRoots.size > 0, "The installed dependency graph must contain glob 7.2.3");
 
 const directoryNames = ["plain", "root{7,8}", "root{a,b,c}"];
-const bracedNames = directoryNames.slice(1);
 
-const ignoreOptions = [
-  {},
-  { ignore: ["skip.log"] },
-  { ignore: ["/skip.log"] },
-  { ignore: ["skip/**", "/skip/**"] },
-  { absolute: true, ignore: ["skip.log", "/skip.log"] },
+const everything = ["keep.txt", "skip.log", "skip/", "skip/inner.txt"];
+const withoutSkipLog = ["keep.txt", "skip/", "skip/inner.txt"];
+const withoutSkipTree = ["keep.txt", "skip.log"];
+
+const posix = value => value.replace(/\\/g, "/");
+
+// Each rule: a name, the options it scans with (given the directory, so that an
+// absolute rule can be written from the fixture's own path) and the entries it
+// must leave. glob 7 never applies an absolute rule, with or without braces in
+// the root, because the pattern cannot match a path relative to the scanned
+// directory. `everything` records that. The relative rules do remove entries,
+// so those results are not an artefact of ignoring being off.
+const rules = [
+  ["no rule", () => ({}), everything],
+  ["a relative file rule", () => ({ ignore: ["skip.log"] }), withoutSkipLog],
+  ["a relative directory rule", () => ({ ignore: ["skip/**"] }), withoutSkipTree],
+  ["the advisory's absolute rule, alone", () => ({ ignore: ["/skip.log"] }), everything],
+  ["an absolute directory rule, alone", () => ({ ignore: ["/skip/**"] }), everything],
+  ["relative and absolute directory rules together", () => ({ ignore: ["skip/**", "/skip/**"] }), withoutSkipTree],
+  ["a relative file rule, absolute output", () => ({ absolute: true, ignore: ["skip.log"] }), withoutSkipLog],
+  ["the advisory's absolute rule, absolute output", () => ({ absolute: true, ignore: ["/skip.log"] }), everything],
+  ["an absolute path to the fixture's file", directory => ({ ignore: [posix(join(directory, "skip.log"))] }), everything],
+  ["an absolute path to the fixture's directory", directory => ({ ignore: [posix(join(directory, "skip")) + "/**"] }), everything],
 ];
 
 function fixture(context) {
@@ -79,22 +100,16 @@ for (const root of attestedRoots) {
     assert.equal(manifest.version, "7.2.3");
     for (const hook of ["preinstall", "install", "postinstall"]) assert.equal(manifest.scripts?.[hook], undefined);
     const directories = fixture(context);
-    // The comparison below is not vacuous: without an ignore rule, every entry
-    // of the fixture is found.
-    const everything = await enumerate(glob, directories.plain, {});
-    const entries = ["keep.txt", "skip.log", "skip/", "skip/inner.txt"];
-    assert.deepEqual(everything.callback, entries);
-    assert.deepEqual(everything.sync, entries);
-    for (const options of ignoreOptions) {
-      const expected = await enumerate(glob, directories.plain, options);
-      for (const name of bracedNames) {
-        assert.deepEqual(await enumerate(glob, directories[name], options), expected, `${name}: ${JSON.stringify(options)}`);
+    // Every directory, the braced ones included, is compared with the entries
+    // written out for its rule, never only with another directory's result:
+    // with no rule, each directory is seen to hold every entry, and a relative
+    // rule is seen to remove entries in each of them.
+    for (const [rule, options, expected] of rules) {
+      for (const name of directoryNames) {
+        const found = await enumerate(glob, directories[name], options(directories[name]));
+        assert.deepEqual(found.callback, expected, `${name}: ${rule}`);
+        assert.deepEqual(found.sync, expected, `${name}: ${rule}`);
       }
     }
-    // The comparison can fail: a relative ignore pattern does exclude entries,
-    // in a braced directory as in a plain one.
-    const ignored = await enumerate(glob, directories[directoryNames[1]], { ignore: ["skip.log", "skip/**"] });
-    assert.deepEqual(ignored.callback, ["keep.txt"]);
-    assert.deepEqual(ignored.sync, ["keep.txt"]);
   });
 }
