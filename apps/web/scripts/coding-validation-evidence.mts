@@ -1,8 +1,8 @@
 import { AUTHORING_HOST_CASE_IDS, assertAuthoringHostEvidence } from './coding-authoring-browser-contracts.mts';
 import { LEARNER_HOST_CASE_IDS, assertLearnerHostEvidence } from './coding-learner-browser-contracts.mts';
 import type { LearnerHostEvidence } from './coding-learner-browser-contracts.mts';
-import { CORE_CODING_CASE_IDS, assertCoreCodingEvidence } from './coding-cycle-core-contracts.mts';
-import type { CoreCodingEvidence, CoreCodingFlowEvidence } from './coding-cycle-core-contracts.mts';
+import { CORE_CODING_PROOF_CASE_IDS, assertCoreCodingEvidence } from './coding-cycle-core-contracts.mts';
+import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlowEvidence } from './coding-cycle-core-contracts.mts';
 import { CODING_VALIDATION_CASES, assertCodingValidationCatalog } from './coding-validation-catalog.mts';
 import type { CodingProofKind, CodingValidationCandidate } from './coding-validation-contracts.mts';
 
@@ -98,13 +98,12 @@ function personas(value: unknown): CoreCodingEvidence['personas'] {
   }
   return expected;
 }
-function flow(value: unknown): CoreCodingFlowEvidence {
-  const entry = object(value);
-  if ((entry.family !== 'function' && entry.family !== 'standard-io') || (entry.answer !== 'correct' && entry.answer !== 'incorrect')) {
-    throw new TypeError('The coding source flow requires its actual family and answer.');
+function flowFields(entry: Record<string, unknown>): Omit<CoreCodingFlowEvidence, 'answer'> {
+  if (entry.family !== 'function' && entry.family !== 'standard-io') {
+    throw new TypeError('The coding source flow requires its actual family.');
   }
   return {
-    family: entry.family, answer: entry.answer,
+    family: entry.family,
     captureRequests: integer(entry.captureRequests), sameResponseAndKey: boolean(entry.sameResponseAndKey),
     attemptCount: integer(entry.attemptCount), roundCount: integer(entry.roundCount),
     snapshotMatches: boolean(entry.snapshotMatches), localDraftIgnored: boolean(entry.localDraftIgnored),
@@ -112,6 +111,21 @@ function flow(value: unknown): CoreCodingFlowEvidence {
     automatedScore: integer(entry.automatedScore), finalScore: integer(entry.finalScore),
     releasedScore: integer(entry.releasedScore), maxScore: integer(entry.maxScore),
     freshSessionFeedback: boolean(entry.freshSessionFeedback),
+  };
+}
+function flow(value: unknown): CoreCodingFlowEvidence {
+  const entry = object(value);
+  if (entry.answer !== 'correct' && entry.answer !== 'incorrect') throw new TypeError('The coding source flow requires its actual answer.');
+  return { ...flowFields(entry), answer: entry.answer };
+}
+function technicalFlow(value: unknown): CoreCodingTechnicalFlowEvidence {
+  const entry = object(value);
+  if (entry.outcome !== 'compile-error' && entry.outcome !== 'runtime-error') throw new TypeError('The coding source requires an observed technical category.');
+  return {
+    ...flowFields(entry), outcome: entry.outcome,
+    categoryVisibleToInstructor: boolean(entry.categoryVisibleToInstructor), categoryVisibleAfterRelease: boolean(entry.categoryVisibleAfterRelease),
+    observedContext: text(entry.observedContext), observedHandlerKey: text(entry.observedHandlerKey), observedHandlerVersion: text(entry.observedHandlerVersion),
+    sameSubmissionRevisionRound: boolean(entry.sameSubmissionRevisionRound),
   };
 }
 
@@ -153,7 +167,8 @@ function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKi
   flag(source.officialGrading, true);
   assertCoreCodingEvidence({
     ...shared, kind: sourceKind, authentication: 'real-browser-credentials-route', officialGrading: true,
-    cases: sourceCases(source.cases, CORE_CODING_CASE_IDS), flows: list(source.flows).map(flow),
+    cases: sourceCases(source.cases, CORE_CODING_PROOF_CASE_IDS), flows: list(source.flows).map(flow),
+    technicalFlows: list(source.technicalFlows).map(technicalFlow),
   });
 }
 

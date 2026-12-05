@@ -25,6 +25,11 @@ Atualizado: 2026-12-05.
 - Current bounded implementation, actual native/transport replay, unchanged
   official/practice proofs and explicit remaining gates are recorded in
   [technical-recovery-evidence.md](../../../testing/coding-grading/technical-recovery-evidence.md).
+- The subsequent [application evidence](../../../testing/coding-grading/technical-application-evidence.md)
+  qualifies both families' COMPILE/RUNTIME with four additional required flows
+  in the existing official oracle. All nine original cases/four correct-wrong
+  flows remain mandatory. TIMEOUT/CANCEL/WORKER/SUBMISSION application checks
+  and final shared-host safety remain open; this is no broader acceptance.
 
 ### `D-04-16`. Qualify authoring without promoting a failed whole-host oracle
 

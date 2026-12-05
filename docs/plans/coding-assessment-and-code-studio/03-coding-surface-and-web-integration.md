@@ -106,8 +106,11 @@ host run still fails its complete oracle for the recorded offline exception;
 03-A3 and full 03-A acceptance remain open. **Next independent row: 03-B1 with
 E2E-03/04**, technical failures/recovery and immutable submission. Its
 [bounded repair and replay](../../testing/coding-grading/technical-recovery-evidence.md)
-now pass; named technical cases at the authorized application boundary still
-need integration. Preserve the C3 exception; do not rerun or weaken it merely
+pass. The [application extension](../../testing/coding-grading/technical-application-evidence.md)
+also qualifies both families' COMPILE/RUNTIME cases through the full 13-case
+official oracle, retaining the original nine cases. Named TIMEOUT/CANCEL/
+WORKER/SUBMISSION application checks remain open. Preserve the C3 exception;
+do not rerun or weaken it merely
 to obtain a different result. The newly observed shared-host request-error
 privacy finding remains an explicit final safety blocker, not part of that exception.
 

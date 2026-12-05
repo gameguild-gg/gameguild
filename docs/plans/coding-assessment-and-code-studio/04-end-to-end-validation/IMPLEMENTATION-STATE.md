@@ -8,6 +8,8 @@ not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/REA
 
 - Branch: `feature/coding-grading`; committed catalog `8529561850`, plans/history
   `ad0ed4fc22` and strict web import-resolution repair `5006cef0be`.
+  Subsequent authoring qualification, owned outcome repair and evidence are
+  committed separately in `8bb8e44300`, `99617d7f44` and `0d70b487bd`.
 - **E2E-03's 03-A1 contract slice passes locally**, committed in `974e0ef07d`. The
   [evidence](../../../testing/coding-grading/contract-evidence.md), D-04-15, maps
   actual TS/C# publication, response, identity and private-projection assertions
@@ -22,8 +24,8 @@ not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/REA
   errors, with no cleanup failure or compiler/academic commands. The sanitized
   `candidate-M29Z8v` correctly promotes no case. Keep CS-ADR-050/062's existing
   global-owner investigation disposition, without claiming exact attribution.
-- Active row: **03-B1 with E2E-03/04: bounded repair qualified; named application
-  negatives open**, under D-04-17. The user
+- Active row: **03-B1 with E2E-03/04: bounded repair and four named application
+  negatives qualified**, under D-04-17. The user
   approved explicit student compile/link/runtime categories, distinct from wrong
   answers; unavailable infrastructure/cancellation cannot produce a grade.
   A RED category assertion reproduced the boolean-only transport's limitation.
@@ -37,13 +39,25 @@ not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/REA
   flows; `host-solving-8jeiCE` has all eight A3 IDs. The retained synthetic
   `basic-coding` reset was explicitly approved and performed through the UI.
   Both source oracles/candidate mappings pass and owned processes/fixtures clean up.
+- The [application extension](../../../testing/coding-grading/technical-application-evidence.md)
+  now requires the original nine official cases plus both families' named
+  COMPILE/RUNTIME cases. `host-official-WQZOlo` passes all 13 cases/eight flows,
+  preserving frozen retry/review/release and fresh-session category feedback.
+  Its current audit matches 19 source/built hashes, 24 captures and the exact
+  `candidate-HYHPBq` projection; cleanup/owned reset pass. The 29 local
+  contract/oracle/catalog/privacy controls, strict proof types and exact
+  unsuppressed lint pass. The unchanged practice replay `host-solving-1Nhflv`
+  passes all eight A3 cases; its exact `candidate-mPJ7UR`, 20 source/built hashes,
+  24 captures and cleanup pass the Auditor. Full-web types pass after teardown.
+  Its initial no-stack bootstrap failure/nonpassing candidate is preserved.
 - **Final safety remains blocked** by new `CS-HOST-REQUEST-ERROR-PRIVACY`:
   shared web instrumentation logs credential-bearing request headers after a
   server stream error. Its exact abort cause is not proved. Raw output is mode
   0600, and no credential enters candidates/docs. This is separate from, and
   cannot inherit, the deferred C3 global-preference exception.
-- Next action: integrate the named technical cases at the authorized application
-  boundary while retaining the original 8/9 oracles and the
+- Next action: qualify both families' TIMEOUT/CANCEL/WORKER/SUBMISSION at the
+  authorized application boundary, retaining the original 8/9 oracles and
+  four required new flows. Use the
   [affected gate recipes](../03-coding-surface/QUALITY-GATES.md). Full B1,
   final host privacy, failed C3, human and CI gates are not inferred from these
   bounded results. Do not rerun/weaken C3 merely to obtain green.
@@ -55,8 +69,8 @@ not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/REA
 | `CODE-E2E-00` / `CODE-UI-07` | scoped local asset/consumer proofs exist | fresh integration baseline, source-matching builds and official coding lane coverage/provenance |
 | `CODE-E2E-01` | catalog/report implementation locally qualified | named-source integration and final evidence review; no canonical promotion |
 | `CODE-E2E-02` | shared basic two-family lifecycle | additional personas/checkpoints, interruption/environment-recreation recovery and full ownership proof |
-| `CODE-E2E-03` | TS/C# contracts, categorical native/worker-transport controls and bounded official core qualified | authorized-application technical/privacy/access negatives, shared-host log redaction, regrade/override and gradebook |
-| `CODE-E2E-04` | current authoring contracts/native runtime, fresh eight solving and nine official cases qualified within their bounds | failed whole C3, named technical/access/review cases, shared-host privacy, basic usability and integrated evidence |
+| `CODE-E2E-03` | TS/C# contracts, categorical native/worker-transport controls and four named COMPILE/RUNTIME application cases qualified | TIMEOUT/CANCEL/WORKER/SUBMISSION application checks, privacy/access negatives, shared-host log redaction, regrade/override and gradebook |
+| `CODE-E2E-04` | current authoring contracts/native runtime, fresh eight-case solving and extended 13-case official oracle qualified | failed whole C3, other technical/access/review cases, shared-host privacy, basic usability and integrated evidence |
 | `CODE-E2E-05` | protected Code lab and real shared prepare/reset replay | later checkpoint/diagnostic/recovery UI and full human academic acceptance |
 | `CODE-E2E-06` / `CODE-E2E-07` | requirements and source mappings recorded | root command/driver contracts, reviewed full reports, human/CI gates and integrated PR readiness |
 
@@ -89,15 +103,18 @@ conversion is not a new runtime run, and declared `expectedBinding` is not
 newly observed API binding. Canonical inventory remains 30 partial, 26
 harness-gap, one scoped not-applicable and zero passes until human review.
 
-Latest 03-B1 qualification: all selected local/native/transport/official/practice
-commands exit 0. The same-agent Auditor verifies 21 native observations,
-75 current source/built fingerprint comparisons, both unchanged source oracles
-and their exact sanitized candidate projections. Wide/narrow captures retain
-the known B2 copy/contrast defects. API/executor builds are warning-clean;
-the full web typecheck also passes after teardown. The shared-host server-log
-privacy failure remains explicit, outside the bounded browser/academic oracles.
-Canonical status and human/remote-CI acceptance remain unchanged. Earlier A1/A2
-qualification retains its own source scope and failed C3 disposition.
+Latest 03-B1 qualification: the fresh official extension passes 13 cases and
+eight flows, with four named application negatives and no loss of the original
+nine-case oracle. The Auditor matches its 19 source/built hashes and exact
+private candidate, inspects category/released-feedback captures and confirms
+owned reset/process cleanup. Contracts, strict proof types and lint pass; the
+affected practice replay also passes its unchanged eight-case oracle, 20
+source/built hash comparisons and exact candidate. All 39 combined fingerprints
+match; full-web types pass and both owned stacks stop normally. The API build
+is warning-clean.
+Five request-error log entries keep the separate shared-host privacy blocker
+visible. Canonical, human, full-B1, failed C3, final-build and remote-CI gates
+are not promoted. Earlier A1/A2/native evidence retains its actual source scope.
 
 ## Open failures and unqualified work
 

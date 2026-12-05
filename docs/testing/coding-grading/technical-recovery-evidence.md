@@ -5,6 +5,11 @@ Date: 2026-12-05. Slice: 03-B1 with E2E-03/04, decision
 Source: `974e0ef07d095ee97ba67fd0551d5bf93d8b306d` plus the current worktree.
 Previous [authoring qualification](./authoring-evidence.md) remains separate;
 the failed complete C3 oracle is not rerun, waived or promoted here.
+The captured work was subsequently committed in `8bb8e44300`, `99617d7f44`
+and `0d70b487bd`. This record retains its actual earlier source identity.
+The [subsequent application extension](./technical-application-evidence.md)
+owns the current four-case COMPILE/RUNTIME qualification and stronger source
+oracle; it does not rewrite these historical nine-case reports.
 
 ## Contract and bounded repair
 

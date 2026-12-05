@@ -3,6 +3,9 @@
 Status: 03-A1's contract slice passed locally on 2026-12-05; coding-specific
 HTTP/privacy, technical/access, grading and gradebook qualification remains open.
 See [named evidence](../../../testing/coding-grading/contract-evidence.md), D-04-15.
+The subsequent [application qualification](../../../testing/coding-grading/technical-application-evidence.md)
+proves both families' COMPILE/RUNTIME through the existing authenticated host,
+review, withholding and release; other named technical/access cases remain open.
 The shared lifecycle and existing assertions are preserved; inspect them before
 adding tests or concluding that product behavior is missing.
 

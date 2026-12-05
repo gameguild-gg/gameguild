@@ -10,7 +10,8 @@ import type { CodingAssignmentContent, Test } from '../src/lib/coding-assignment
 import { CODE_TOOLCHAIN_V3 } from '@game-guild/grading-executor-code/toolchain-binding';
 import { verifyCodingCycleToolchain } from './coding-cycle-toolchain-support.mjs';
 import type { CodeSubmissionEnvelope } from '@game-guild/grading-adapter-code';
-import type { CoreCodingEvidence, CoreCodingFlowEvidence } from './coding-cycle-core-contracts.mjs';
+import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlowEvidence } from './coding-cycle-core-contracts.mjs';
+import { CORE_CODING_PROOF_CASE_IDS, CORE_CODING_TECHNICAL_CASE_IDS } from './coding-cycle-core-contracts.mts';
 import { assertRenderedEditorSource } from './coding-cycle-editor-support.mjs';
 import { createCoreCodingDefinition, coreCodingSolution as coreSolution } from '../src/lib/grading-scenarios/adapters/code/fixtures.mjs';
 import { openCoreCodingLab } from './coding-lab-browser-support.mjs';
@@ -638,6 +639,7 @@ export { createCoreCodingDefinition };
 interface CoreHostReport extends CoreCodingEvidence {
   cases: { id: CoreCodingEvidence['cases'][number]['id']; passed: boolean }[];
   flows: CoreCodingFlowEvidence[];
+  technicalFlows: CoreCodingTechnicalFlowEvidence[];
   privateLeaks: number;
   activeRuntimeWorkers: number;
   errors: string[];
@@ -655,12 +657,24 @@ interface CoreHostReport extends CoreCodingEvidence {
 interface SubmittedCoreFlow {
   readonly persona: Persona;
   readonly lesson: Lesson;
-  readonly correct: boolean;
+  readonly answer: CoreCodingAnswer;
   readonly submissionId: string;
   readonly revisionId: string;
   readonly dispatches: { response: CodeSubmissionEnvelope; key: string }[];
   readonly localDraftIgnored: boolean;
   readonly snapshotMatches: boolean;
+}
+
+type CoreCodingAnswer = CoreCodingFlowEvidence['answer'] | CoreCodingTechnicalFlowEvidence['outcome'];
+
+export function coreCodingSubmissionSource(family: Family, answer: CoreCodingAnswer): string {
+  if (answer === 'compile-error') return family === 'function'
+    ? 'int add(int left, int right) { return left + ; }\n'
+    : 'int main() { return ; }\n';
+  if (answer === 'runtime-error') return family === 'function'
+    ? '#include <cstdlib>\nint add(int, int) { std::_Exit(7); }\n'
+    : 'int main() { return 7; }\n';
+  return coreSolution(family, answer === 'correct');
 }
 
 function coreScore(value: unknown): number {
@@ -708,7 +722,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     kind: 'actual-host-coding-official-cycle', nextHost: true, realApi: true,
     authentication: 'real-browser-credentials-route', officialGrading: true,
     personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
-    cases: [], flows: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
+    cases: [], flows: [], technicalFlows: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
     commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), environment, hashes,
     runtimeWorkerUrls: [], screenshots: [], accountLifecycle: 'sign-up-only-no-account-deletion',
     ownedFixture: { courseId: null, lessonIds: [] }, passed: false,
@@ -755,11 +769,28 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       return result;
     };
     owner = await persona('instructor');
-    const learners = [await persona('learnerA'), await persona('learnerB')];
+    const learners: { persona: Persona; answer: CoreCodingAnswer }[] = [
+      { persona: await persona('learnerA'), answer: 'correct' },
+      { persona: await persona('learnerB'), answer: 'incorrect' },
+    ];
     courseId = text(resources.courseId);
     report.ownedFixture.courseId = courseId;
     await persist();
     const slug = text(resources.courseSlug);
+    // Additional synthetic Members share this manifest-owned course; reset
+    // removes their course resources, while accounts follow the retained lifecycle.
+    for (const answer of ['compile-error', 'runtime-error'] as const) {
+      const learner = await member(environment, `${randomUUID().slice(0, 8)}-${answer}`);
+      assert.equal(learner.api.tenantId, owner.api.tenantId, 'The technical learner belongs to another tenant.');
+      await request(owner.api, `/v1/courses/${courseId}/users/${learner.userId}`, 'POST');
+      const enrollment = record(await request(learner.api, '/api/learning/enrollments', 'POST', {
+        courseId, userId: learner.userId, cohortId: null,
+      }));
+      assert.equal(enrollment.courseId, courseId);
+      assert.equal(enrollment.userId, learner.userId);
+      assert.equal(enrollment.status, 'Active');
+      learners.push({ persona: learner, answer });
+    }
     for (const target of objects(resources.targets)) {
       assert.ok(target.key === 'function' || target.key === 'standard-io');
       const family = target.key;
@@ -771,21 +802,23 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       definitions.set(family, definition);
     }
     assert.equal(lessons.length, 2);
-    for (const learner of learners) {
+    for (const { persona: learner } of learners) {
       memberships.set(learner.userId, resolveLearnerHostMembership(await request(learner.api, `/v1/courses/${courseId}/me/progress`), { courseId, userId: learner.userId }));
     }
-    for (const [index, originalLearner] of learners.entries()) {
+    for (const { persona: originalLearner, answer } of learners) {
       const learner = await renewMember(environment, originalLearner);
-      const correct = index === 0;
       const student = await openPage(browser, environment, learner, secret, report, true, pages);
       for (const lesson of lessons) {
-        console.log(`[coding-official-host] solve ${lesson.family} ${correct ? 'correct' : 'incorrect'}`);
+        console.log(`[coding-official-host] solve ${lesson.family} ${answer}`);
+        const source = coreCodingSubmissionSource(lesson.family, answer);
         const url = `${environment.webBaseUrl}/learn/courses/${slug}/activities/assessment-${lesson.assessmentId}`;
         const surface = await solver(student, url);
-        await publicTests(surface, false, 2);
-        await drained(student);
-        if (correct) {
-          await pasteCoreSource(student.page, surface, coreSolution(lesson.family, true));
+        if (answer === 'correct' || answer === 'incorrect') {
+          await publicTests(surface, false, 2);
+          await drained(student);
+        }
+        if (answer !== 'incorrect') await pasteCoreSource(student.page, surface, source);
+        if (answer === 'correct') {
           await publicTests(surface, true, 2);
           await drained(student);
         }
@@ -795,7 +828,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
         const submissionId = text(baseline[0]?.id);
         const dispatches: SubmittedCoreFlow['dispatches'] = [];
         const expected: CodeSubmissionEnvelope = { schemaVersion: 1, contentType: 'coding-assignment', payloadSchema: 'code-files',
-          payload: { files: correct ? { [sourcePath]: { content: coreSolution(lesson.family, true), encoding: 'text' } } : {} } };
+          payload: { files: answer === 'incorrect' ? {} : { [sourcePath]: { content: source, encoding: 'text' } } } };
         const matcher = `**/activities/assessment-${lesson.assessmentId}*`;
         await student.page.route(matcher, async (route) => {
           const incoming = route.request();
@@ -827,8 +860,8 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
         await view(surface, 'Code');
         await student.page.locator('.monaco-editor .view-lines').click();
         await student.page.keyboard.insertText('changed after sending');
-        await assertRenderedEditorSource(student.page, surface.locator('.monaco-editor'), coreSolution(lesson.family, correct));
-        await capture(student.page, `${lesson.family}-${correct ? 'correct' : 'incorrect'}-unconfirmed`);
+        await assertRenderedEditorSource(student.page, surface.locator('.monaco-editor'), source);
+        await capture(student.page, `${lesson.family}-${answer}-unconfirmed`);
         await student.page.getByRole('button', { name: 'Retry submission', exact: true }).click();
         await expect(student.page).toHaveURL(new RegExp(`/learn/courses/${slug}/activities$`), { timeout: 330_000 });
         await student.page.unroute(matcher);
@@ -849,10 +882,10 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
         }, { tenant: text(learner.api.tenantId), actor: learner.userId, revision: lesson.revisionId, attempt: submissionId, value: draft });
         const restored = await solver(student, url);
         await view(restored, 'Code');
-        await assertRenderedEditorSource(student.page, restored.locator('.monaco-editor'), coreSolution(lesson.family, correct));
+        await assertRenderedEditorSource(student.page, restored.locator('.monaco-editor'), source);
         await expect(student.page.getByRole('button', { name: 'Submit', exact: true })).toBeDisabled();
         await expect(student.page.getByRole('status').filter({ hasText: 'Submission received.' })).toContainText('when available');
-        submitted.push({ persona: learner, lesson, correct, submissionId, revisionId: lesson.revisionId, dispatches, localDraftIgnored: true, snapshotMatches: true });
+        submitted.push({ persona: learner, lesson, answer, submissionId, revisionId: lesson.revisionId, dispatches, localDraftIgnored: true, snapshotMatches: true });
       }
       await closePage(student);
     }
@@ -872,8 +905,10 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       assert.ok(submitted.filter((flow) => flow.lesson === lesson).every((flow) => flow.revisionId !== lesson.revisionId));
     }
     for (const flow of submitted) {
-      console.log(`[coding-official-host] review ${flow.lesson.family} ${flow.correct ? 'correct' : 'incorrect'}`);
-      const expectedScore = flow.correct ? 10_000 : 0;
+      console.log(`[coding-official-host] review ${flow.lesson.family} ${flow.answer}`);
+      const expectedScore = flow.answer === 'correct' ? 10_000 : 0;
+      const technical = flow.answer === 'compile-error' || flow.answer === 'runtime-error';
+      const category = flow.answer === 'compile-error' ? 'Compilation error in the submitted code.' : 'Runtime error in the submitted program.';
       owner = await renewMember(environment, owner);
       const activeLearner = await renewMember(environment, flow.persona);
       const runtimePath = `/v1/assessments/runtime-submissions/${flow.submissionId}`;
@@ -887,14 +922,26 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       assert.equal(autoItem.reviewMethod, 'AutomatedReview');
       assert.equal(coreScore(autoItem.score), expectedScore);
       assert.equal(coreScore(autoItem.maxScore), 10_000);
+      const roundId = text(execution.activeRoundId);
+      assert.equal(beforeReview.submissionId, flow.submissionId);
+      assert.equal(execution.definitionRevisionId, flow.revisionId);
+      assert.equal(execution.context, 'official-submission');
+      assert.equal(autoItem.handlerKey, 'code-wasm-review');
+      assert.equal(autoItem.handlerVersion, '1');
+      if (technical) {
+        assert.ok(text(autoItem.feedback).includes(category), 'The official item lost the student failure category.');
+        assert.ok(!text(autoItem.feedback).includes('did not meet test expectations'), 'A technical code failure became an ordinary wrong answer.');
+      }
       const frozen = record(execution.instructorVisibleContent);
       assert.equal(record(frozen.Problem).Statement, definitions.get(flow.lesson.family)?.Problem?.Statement);
       const teacher = await openPage(browser, environment, owner, secret, report, false, pages);
       await teacher.page.goto(`${environment.webBaseUrl}/speedgrader/assessments/${flow.lesson.assessmentId}?course=${slug}&submission=${flow.submissionId}`, { waitUntil: 'load' });
       const grader = teacher.page.getByTestId('code-grader-panel');
       await expect(grader.locator('.monaco-editor')).toBeVisible({ timeout: 120_000 });
-      await assertRenderedEditorSource(teacher.page, grader.locator('.monaco-editor'), coreSolution(flow.lesson.family, flow.correct));
-      const feedback = `Reviewed ${flow.lesson.family}: ${flow.correct ? 'sum is correct' : 'sum needs correction'}.`;
+      await assertRenderedEditorSource(teacher.page, grader.locator('.monaco-editor'), coreCodingSubmissionSource(flow.lesson.family, flow.answer));
+      if (technical) await expect(teacher.page.getByPlaceholder('Item feedback', { exact: true })).toHaveValue(text(autoItem.feedback));
+      const feedback = technical ? `Reviewed ${flow.lesson.family}: ${category}`
+        : `Reviewed ${flow.lesson.family}: ${flow.answer === 'correct' ? 'sum is correct' : 'sum needs correction'}.`;
       await teacher.page.getByTestId('item-score-code').fill(String(expectedScore / 100));
       await teacher.page.getByLabel('Overall feedback', { exact: true }).fill(feedback);
       await teacher.page.getByTestId('resolve-instructor-review').click();
@@ -910,7 +957,10 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       await expect(waiting.page.getByRole('status').filter({ hasText: 'Submission received.' })).toContainText('when available');
       await expect(waiting.page.getByText(feedback, { exact: true })).toHaveCount(0);
       await closePage(waiting);
-      await capture(teacher.page, `${flow.lesson.family}-${flow.correct ? 'correct' : 'incorrect'}-ready`);
+      assert.equal(reviewed.submissionId, flow.submissionId);
+      assert.equal(reviewed.definitionRevisionId, flow.revisionId);
+      assert.equal(reviewedExecution.activeRoundId, roundId);
+      await capture(teacher.page, `${flow.lesson.family}-${flow.answer}-ready`);
       await teacher.page.getByTestId('release-result').click();
       await expect(teacher.page.getByTestId('result-release-status')).toContainText('Released to learner', { timeout: 60_000 });
       await closePage(teacher);
@@ -922,20 +972,34 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       await fresh.page.reload({ waitUntil: 'load' });
       await expect(visible).toContainText(feedback);
       await expect(visible).toContainText(`Score: ${expectedScore / 100} / 100`);
-      await capture(fresh.page, `${flow.lesson.family}-${flow.correct ? 'correct' : 'incorrect'}-released`);
+      if (technical) await expect(visible).toContainText(category);
+      await capture(fresh.page, `${flow.lesson.family}-${flow.answer}-released`);
       const released = record(await request(activeLearner.api, runtimePath));
       const releasedExecution = record(released.execution);
       assert.ok(isDeepStrictEqual(releasedExecution.submittedResponse, flow.dispatches[0]?.response), 'The released response differs from its snapshot.');
+      assert.equal(released.submissionId, flow.submissionId);
+      assert.equal(released.definitionRevisionId, flow.revisionId);
+      assert.equal(releasedExecution.activeRoundId, roundId);
+      if (technical) {
+        const releasedItem = objects(record(releasedExecution.learnerVisibleResult).items).find((value) => value.itemId === 'code');
+        assert.ok(releasedItem && text(releasedItem.feedback).includes(category), 'Released item feedback lost the official failure category.');
+      }
       const count = objects(await request(activeLearner.api, `/v1/assessments/my-submissions/${text(memberships.get(activeLearner.userId))}`))
         .filter((value) => value.assessmentId === flow.lesson.assessmentId).length;
-      report.flows.push({ family: flow.lesson.family, answer: flow.correct ? 'correct' : 'incorrect',
+      const observed = { family: flow.lesson.family,
         captureRequests: flow.dispatches.length, sameResponseAndKey: isDeepStrictEqual(flow.dispatches[0], flow.dispatches[1]),
         attemptCount: count, roundCount: objects(reviewedExecution.history).length,
         snapshotMatches: flow.snapshotMatches, localDraftIgnored: flow.localDraftIgnored, frozenReview: true,
         withheldBeforeAndAfterReview: true, automatedScore: coreScore(autoItem.score),
         finalScore: coreScore(record(reviewedExecution.instructorVisibleResult).score),
         releasedScore: coreScore(record(releasedExecution.learnerVisibleResult).score),
-        maxScore: coreScore(record(releasedExecution.learnerVisibleResult).maxScore), freshSessionFeedback: true });
+        maxScore: coreScore(record(releasedExecution.learnerVisibleResult).maxScore), freshSessionFeedback: true };
+      if (flow.answer === 'compile-error' || flow.answer === 'runtime-error') {
+        report.technicalFlows.push({ ...observed, outcome: flow.answer,
+          categoryVisibleToInstructor: true, categoryVisibleAfterRelease: true,
+          observedContext: text(execution.context), observedHandlerKey: text(autoItem.handlerKey), observedHandlerVersion: text(autoItem.handlerVersion),
+          sameSubmissionRevisionRound: true });
+      } else report.flows.push({ ...observed, answer: flow.answer });
       await closePage(fresh);
       await persist();
     }
@@ -945,6 +1009,8 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     }
     passed('UX05-BC-wrong-answer');
     passed('UX05-BC-context-isolation');
+    assert.equal(report.technicalFlows.length, CORE_CODING_TECHNICAL_CASE_IDS.length);
+    for (const id of CORE_CODING_TECHNICAL_CASE_IDS) passed(id);
     await Promise.all(pages.flatMap((owned) => owned.pending));
     assert.equal(report.errors.length, 0);
   } catch (error: unknown) {
@@ -964,7 +1030,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     catch { report.cleanupErrors.push('The official proof browser could not close.'); }
     report.activeRuntimeWorkers = pages.reduce((sum, owned) => sum + runtimeWorkers(owned).length, 0);
     report.ownedFixture = { courseId: courseId ?? null, lessonIds: lessons.map((lesson) => lesson.id) };
-    if (report.cases.length === 8 && report.activeRuntimeWorkers === 0 && report.errors.length === 0 && report.cleanupErrors.length === 0) passed('UX05-BC-cleanup');
+    if (report.cases.length === CORE_CODING_PROOF_CASE_IDS.length - 1 && report.activeRuntimeWorkers === 0 && report.errors.length === 0 && report.cleanupErrors.length === 0) passed('UX05-BC-cleanup');
     try { verify(report); report.passed = true; }
     catch (error: unknown) { report.errors.push(error instanceof Error ? error.message : 'The official coding gate failed.'); }
     await persist();

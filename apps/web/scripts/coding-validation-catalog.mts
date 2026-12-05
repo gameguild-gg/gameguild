@@ -1,6 +1,6 @@
 import { AUTHORING_HOST_CASE_IDS } from './coding-authoring-browser-contracts.mts';
 import { LEARNER_HOST_CASE_IDS } from './coding-learner-browser-contracts.mts';
-import { CORE_CODING_CASE_IDS } from './coding-cycle-core-contracts.mts';
+import { CORE_CODING_PROOF_CASE_IDS, CORE_CODING_TECHNICAL_CASE_IDS } from './coding-cycle-core-contracts.mts';
 import { CODING_VALIDATION_STATUSES } from './coding-validation-contracts.mts';
 import type {
   CodingProofKind, CodingValidationCase, CodingValidationFamily,
@@ -12,7 +12,7 @@ const forbiddenData = ['tokens', 'cookies', 'passwords', 'private cases', 'refer
 const sourceIds: Readonly<Record<CodingProofKind, readonly string[]>> = {
   'actual-host-coding-authoring': AUTHORING_HOST_CASE_IDS,
   'actual-host-coding-solving': LEARNER_HOST_CASE_IDS,
-  'actual-host-coding-official-cycle': CORE_CODING_CASE_IDS,
+  'actual-host-coding-official-cycle': CORE_CODING_PROOF_CASE_IDS,
 };
 
 type CaseInput = Pick<CodingValidationCase, 'id' | 'title' | 'suite' | 'requirements' | 'steps' | 'expected'> &
@@ -98,14 +98,19 @@ const technicalSpecs = [
   ['SUBMISSION', 'Submit missing, malformed or protected file edits', 'Invalid response fails closed; it cannot run another family, replace protected files or create a successful grade.'],
 ] as const;
 const familyNegatives = both.flatMap((family) => [
-  ...technicalSpecs.map(([operation, title, oracle]) => defineCase({
-    id: `CG-${family.toUpperCase()}-${operation}-001`, title: `${title}: ${family}`, suite: 'failure',
-    families: [family], requirements: ['CS-REF-09', 'CS-REF-12', 'CS-REF-13'], owner: 'code-adapter',
-    steps: [title, 'Observe the official execution state and learner/instructor views through authorized contracts.'],
-    expected: expected('The UI exposes an actionable outcome with no fake passing result.', oracle, oracle,
-      'No unearned successful result or infrastructure-derived zero grade is released.',
-      'The failure remains associated with its submission, revision, handler and round.'),
-  })),
+  ...technicalSpecs.map(([operation, title, oracle]) => {
+    const id = `CG-${family.toUpperCase()}-${operation}-001`;
+    const integrated = CORE_CODING_TECHNICAL_CASE_IDS.some((value) => value === id);
+    return defineCase({
+      id, title: `${title}: ${family}`, suite: 'failure',
+      families: [family], requirements: ['CS-REF-09', 'CS-REF-12', 'CS-REF-13'], owner: 'code-adapter',
+      steps: [title, 'Observe the official execution state and learner/instructor views through authorized contracts.'],
+      expected: expected('The UI exposes an actionable outcome with no fake passing result.', oracle, oracle,
+        'No unearned successful result or infrastructure-derived zero grade is released.',
+        'The failure remains associated with its submission, revision, handler and round.'),
+      source: integrated ? { kind: 'actual-host-coding-official-cycle', caseId: id } : null,
+    });
+  }),
   defineCase({ id: `CG-${family.toUpperCase()}-REGRADE-001`, title: `Regrade frozen ${family} work`, suite: 'review', families: [family],
     requirements: ['CS-REF-06', 'CS-REF-15', 'CS-REF-16'], owner: 'assessments',
     steps: ['Release the original round, change the author draft and open a justified regrade.', 'Inspect current and historical rounds as authorized personas.'],

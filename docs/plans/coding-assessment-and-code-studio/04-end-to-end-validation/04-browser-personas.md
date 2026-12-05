@@ -25,6 +25,12 @@ also records passing contract/component and six-case actual-runtime checks.
 Preserve the failed whole-host result and candidate; the precise global caller
 attribution remains with its separately scoped owner investigation.
 
+The [technical application extension](../../../testing/coding-grading/technical-application-evidence.md)
+retains all nine original official cases/four flows and adds four required
+COMPILE/RUNTIME flows with real Member sessions, frozen retries and released
+category feedback. The current official oracle requires 13 cases. This proves
+those four named checks, not the remaining technical/access/review obligations.
+
 ## Jornadas obrigatorias
 
 Para `function` e `standard-io`:

@@ -7,6 +7,8 @@ Decision: CS-ADR-085. Historical execution: [archived ledger](../archive/part-03
 
 - Branch: `feature/coding-grading`. E2E-01 and plans/history are committed in
   `8529561850` and `ad0ed4fc22`; the web import-resolution repair is `5006cef0be`.
+  The authoring qualification, owned outcome repair and evidence were committed
+  separately in `8bb8e44300`, `99617d7f44` and `0d70b487bd`.
 - 03-A1's contract qualification is committed in `974e0ef07d`; its
   [evidence](../../../testing/coding-grading/contract-evidence.md), D-04-15,
   remains bounded to its actual TS/C# assertions. No canonical status changed.
@@ -20,23 +22,25 @@ Decision: CS-ADR-085. Historical execution: [archived ledger](../archive/part-03
   fetch errors. Cleanup succeeds and compiler/academic commands stay zero.
   `candidate-M29Z8v` promotes no case. CS-ADR-050/062's separate owner-scoped
   investigation remains deferred; exact global caller attribution is not proved.
-- Active row: **03-B1 / bounded repair qualified; named application negatives open**,
+- Active row: **03-B1 / bounded repair and four application negatives qualified**,
   with E2E-03/04. [Technical/recovery evidence](../../../testing/coding-grading/technical-recovery-evidence.md)
   records actual commands, source identities, RED/GREEN and remaining acceptance.
   D-04-17 records the user's decision to distinguish student compile/link/runtime
   outcomes from wrong answers while keeping infrastructure/cancellation failures
   without an academic receipt. The old boolean-only transport reproduced the
   category loss; the current contract now requires closed `outcomes` categories.
-- Allowed changes: owned executor contracts/mapper/worker and CodeAdapter reader,
-  scoring/feedback/cancellation guard; their native/C# regressions and existing
-  surface/submission-intent tests. No SDK/IDE, platform/schema/migration, generic
-  grading production, authentication or `dev:fast` change is involved.
-- Current checks pass: surface 465, web 370, executor 258, CodeAdapter 276,
-  Assessments 463, native 21, actual C# worker transport 10 and the mandatory
+- The preceding owned executor/CodeAdapter repair and its native/C# regressions
+  are committed. The current extension changes only the existing official proof,
+  shared learner proof, strict catalog/evidence contracts/tests and plan records.
+  No SDK/IDE, platform/schema/migration, generic grading production,
+  authentication or `dev:fast` change is involved.
+- Earlier repair checks remain recorded: surface 465, web 370, executor 258,
+  CodeAdapter 276, Assessments 463, native 21, actual C# worker transport 10 and the mandatory
   focused security/architecture selections. Strict types, scoped unsuppressed
   lint, catalog, host contracts, consumers and Quiz/Grading contracts also pass.
-- Unchanged real-host oracles pass: `host-official-Limng6` has nine IDs/four
-  correct-wrong flows; `host-solving-8jeiCE` has all eight A3 IDs. The user-approved
+- Previous real-host oracles pass at their recorded source:
+  `host-official-Limng6` has nine IDs/four correct-wrong flows;
+  `host-solving-8jeiCE` has all eight A3 IDs. The user-approved
   retained `basic-coding` reset used the existing UI. Both owned API/web processes
   stop normally and the fixture manifest is removed after teardown.
 - **New safety blocker, not waived:** `CS-HOST-REQUEST-ERROR-PRIVACY` records
@@ -44,8 +48,24 @@ Decision: CS-ADR-085. Historical execution: [archived ledger](../archive/part-03
   error. Browser/academic oracles pass, but do not certify global server logs.
   The raw local log is mode 0600; no credential is copied into evidence/candidates.
   Final shared-host/03/04 safety acceptance needs the web owner's repair.
-- Next action: integrate the named technical cases at the authorized application
-  boundary, preserving the original 8/9 oracles. Apply the affected recipes in
+- Current atomic extension: qualify both families' named COMPILE/RUNTIME cases
+  through the existing official host, retaining its nine original cases/four
+  flows. Contracts and independent negative assertions precede driver edits.
+  Extra synthetic learners use the same owned course and normal enrollment;
+  no new lifecycle, API bypass or product/SDK change is authorized by this slice.
+  The 29 local contract/oracle/catalog/privacy controls, strict proof types and
+  exact unsuppressed script lint pass. `host-official-WQZOlo` passes all 13
+  cases/eight flows; its audit matches 19 source/built hashes and the exact
+  `candidate-HYHPBq` projection, with 24 captures and owned cleanup. See the
+  [application evidence](../../../testing/coding-grading/technical-application-evidence.md).
+  The unchanged practice replay `host-solving-1Nhflv` passes all eight A3 IDs;
+  its audit matches 20 source/built hashes, 24 captures and exact
+  `candidate-mPJ7UR`. The no-stack bootstrap failure/candidate is retained,
+  not counted as a product failure or successful case. Full-web types pass.
+  Both owned stacks stop normally; no new native/API unit run is inferred.
+- Next action: qualify both families' TIMEOUT/CANCEL/WORKER/SUBMISSION at the
+  application boundary. Preserve the original 8/9 oracles and four new
+  required flows. Apply the recipes in
   [QUALITY-GATES.md](./QUALITY-GATES.md); do not repeat qualified native work
   without a source change or rerun/weaken C3 merely to obtain green.
 - Part 04 records the same handoff in its
@@ -97,19 +117,20 @@ before reuse; report replay is not a fresh runtime test.
 
 ## Latest gate result
 
-03-B1's owned receipt now retains student categories and rejects unavailable
-evidence; budgets, score weights and the generic academic workflow are intact.
-Native/transport and full affected test selections pass with zero selected
-failures/skips. Actual official/practice entrypoints exit 0 through the shared
-web lifecycle with warning-clean builds and no browser/cleanup failures.
+The fresh official extension passes all 13 cases and eight flows, including
+both families' compile/runtime categories through instructor review and
+released fresh-session feedback. Actual context/handler and immutable identity
+checks pass. The Auditor verifies the complete oracle, 19 source/built hashes,
+the exact private candidate, 24 captures and owned reset/process cleanup.
+Local contracts, narrow/full-web strict types and unsuppressed lint pass. The
+shared proof's unchanged practice replay passes all eight A3 cases; its 20
+source/built hashes and exact candidate also pass the Auditor, for 39 combined
+current fingerprint comparisons. Both owned stacks/fixtures clean up normally.
 
-The same-agent Auditor reapplies both source validators and candidate mapper,
-verifies 21 native observations and 75 source/built fingerprint comparisons,
-and inspects wide/narrow captures. Canonical status remains unchanged. The
-separately observed server-log privacy defect stays a final safety blocker;
-known B2 copy/contrast defects remain visible in captures. This is not full
-03-B1, failed C3, human, final-build or remote-CI acceptance. Earlier A1/A2
-evidence retains its own source and scope rather than becoming a new run.
+Five request-error log entries from unchanged shared instrumentation keep the
+separate privacy blocker open. Known B2 copy/presentation defects remain; no
+canonical, human, full-03-B1, failed C3, final-build or CI gate is promoted.
+Earlier A1/A2 and executor/native qualifications retain their own source scope.
 
 ## Checkpoint discipline
 
