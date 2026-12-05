@@ -4,6 +4,51 @@ Atualizado: 2026-12-05.
 
 ## Decisoes vigentes
 
+### `D-04-17`. Distinguish student outcomes from unavailable official execution
+
+- User decision: 2026-12-05, during 03-B1. Compilation/link/runtime errors in
+  submitted student code are identifiable academic outcomes, not infrastructure
+  errors or indistinguishable wrong answers. Unavailable workers, cancellation
+  and infrastructure failures must not yield an academic receipt or grade.
+- Evidence before change: the executor returns only booleans; retained native
+  extraction controls deliberately map compilation/link failures to false. The
+  backend consequently cannot preserve the category in released feedback.
+- Action: extend the one current owned executor contract with a closed student
+  outcome vocabulary, validate it independently in TS and C#, and prove actual
+  compiler/error controls and preserved correct/wrong flows. No compatibility
+  version, database/schema change, generic grading policy or Emception IDE edit.
+- Scope: runtime/preparation/output budgets retain their separate enforcement.
+  A budget/transport failure cannot be guessed into a student result from raw
+  exception messages. Missing lifecycle evidence and unexecuted cases fail closed.
+- Acceptance remains open until the new contract, implementation and named
+  native/API/browser gates pass. Existing canonical capability status is unchanged.
+- Current bounded implementation, actual native/transport replay, unchanged
+  official/practice proofs and explicit remaining gates are recorded in
+  [technical-recovery-evidence.md](../../../testing/coding-grading/technical-recovery-evidence.md).
+
+### `D-04-16`. Qualify authoring without promoting a failed whole-host oracle
+
+Recorded: 2026-12-05, 03-A2 / CODE-E2E-04.
+
+- Reuse the existing authoring/runtime/persistence implementations. Add the
+  missing combined reset/stale/cancel assertions for both families and invalid
+  publication-acknowledgement host negatives; no product change is warranted
+  by passing independent checks.
+- Typecheck the touched host test explicitly through the existing authoring
+  proof. Repair its older incomplete/`never` fixtures with real host contracts
+  and the existing review-method parser; include Next's environment declarations
+  instead of weakening types or suppressing CSS imports.
+- Preserve the unchanged six-case real-runtime proof and complete eight-case
+  C3 oracle. `host-authoring-vMJTDX` repeats the three uncaught offline Server
+  Action fetch errors; eight successful functional rows do not make it pass.
+  The candidate must remain nonpassing. Global synchronizers are candidate
+  owners, not newly proved individual stack attributions.
+- Carry CS-ADR-050/062's existing owner-scoped exception without a new phase-05
+  assignment or repeated permission question. Proceed to independent 03-B1
+  technical/recovery work; full 03-A, human, CI and canonical status stay open.
+  Commands, raw report hashes and limits are in
+  [authoring-evidence.md](../../../testing/coding-grading/authoring-evidence.md).
+
 ### `D-04-15`. Qualify shared response inputs without inferring HTTP acceptance
 
 Recorded: 2026-12-05, implementing 03-A1 / CODE-E2E-03.

@@ -100,9 +100,16 @@ cause in its owner. This is one evidence stream, not two competing implementatio
 03-A1's contract slice is locally qualified; its
 [named evidence](../../testing/coding-grading/contract-evidence.md) records both
 languages, actual assertions and the remaining HTTP/runtime boundaries.
-The current next step is **03-A2 with E2E-04**: qualify candidate/reference,
-reset and save/publication behavior. Named technical/access/gradebook cases
-remain with 03-B / E2E-03/04.
+03-A2's [current qualification](../../testing/coding-grading/authoring-evidence.md)
+passes at the contract/component/native-runtime layers. The fresh eight-case
+host run still fails its complete oracle for the recorded offline exception;
+03-A3 and full 03-A acceptance remain open. **Next independent row: 03-B1 with
+E2E-03/04**, technical failures/recovery and immutable submission. Its
+[bounded repair and replay](../../testing/coding-grading/technical-recovery-evidence.md)
+now pass; named technical cases at the authorized application boundary still
+need integration. Preserve the C3 exception; do not rerun or weaken it merely
+to obtain a different result. The newly observed shared-host request-error
+privacy finding remains an explicit final safety blocker, not part of that exception.
 
 ## Completion is explicit
 
