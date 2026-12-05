@@ -7,6 +7,6 @@
     "strict": true,
     "types": ["node"]
   },
-  "include": ["./coding-learner-browser-contracts.mts", "./coding-learner-browser-contracts.test.mjs", "./coding-learner-browser-proof.mts", "./coding-cycle-core-contracts.mts", "./coding-cycle-core-contracts.test.mjs", "./coding-cycle-core-browser-e2e.mjs", "../src/lib/coding-assignment/submission-intent.test.ts"],
+  "include": ["./coding-learner-browser-contracts.mts", "./coding-learner-browser-contracts.test.mjs", "./coding-learner-browser-proof.mts", "./coding-cycle-core-contracts.mts", "./coding-cycle-core-contracts.test.mjs", "./coding-cycle-core-browser-e2e.mjs", "./coding-cycle-worker-control.mts", "./coding-cycle-worker-control.test.mjs", "../src/lib/coding-assignment/submission-intent.test.ts"],
   "exclude": ["../node_modules", "../test-results"]
 }

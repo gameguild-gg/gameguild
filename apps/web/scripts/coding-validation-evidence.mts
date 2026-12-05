@@ -2,7 +2,7 @@ import { AUTHORING_HOST_CASE_IDS, assertAuthoringHostEvidence } from './coding-a
 import { LEARNER_HOST_CASE_IDS, assertLearnerHostEvidence } from './coding-learner-browser-contracts.mts';
 import type { LearnerHostEvidence } from './coding-learner-browser-contracts.mts';
 import { CORE_CODING_PROOF_CASE_IDS, CORE_CODING_SUBMISSION_VARIANTS, assertCoreCodingEvidence } from './coding-cycle-core-contracts.mts';
-import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlowEvidence, CoreCodingSubmissionNegativeEvidence } from './coding-cycle-core-contracts.mts';
+import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlowEvidence, CoreCodingSubmissionNegativeEvidence, CoreCodingWorkerNegativeEvidence } from './coding-cycle-core-contracts.mts';
 import { CODING_VALIDATION_CASES, assertCodingValidationCatalog } from './coding-validation-catalog.mts';
 import type { CodingProofKind, CodingValidationCandidate } from './coding-validation-contracts.mts';
 
@@ -26,6 +26,8 @@ const sourcePaths: Readonly<Record<CodingProofKind, readonly string[]>> = {
     ...hostPaths,
     'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Assessments.dll',
     'apps/web/scripts/coding-cycle-core-contracts.mts',
+    'apps/web/scripts/coding-cycle-core-browser-e2e.mjs',
+    'apps/web/scripts/coding-cycle-worker-control.mts',
     'apps/web/scripts/coding-learner-browser-proof.mts',
     'apps/web/src/lib/coding-assignment/submission-intent.ts',
     'packages/features/grading-executor-code/dist/build-receipt.json', artifactPath,
@@ -147,6 +149,19 @@ function submissionNegative(value: unknown): CoreCodingSubmissionNegativeEvidenc
   };
 }
 
+function workerNegative(value: unknown): CoreCodingWorkerNegativeEvidence {
+  const entry = object(value);
+  if (entry.family !== 'function' && entry.family !== 'standard-io') throw new TypeError('An unavailable worker requires its actual family.');
+  return {
+    family: entry.family, observedContext: text(entry.observedContext), unavailableStatus: integer(entry.unavailableStatus),
+    instructorSnapshotUnchanged: boolean(entry.instructorSnapshotUnchanged), learnerSnapshotUnchanged: boolean(entry.learnerSnapshotUnchanged),
+    frozenIdentityUnchanged: boolean(entry.frozenIdentityUnchanged), noResultBeforeOrAfterFailure: boolean(entry.noResultBeforeOrAfterFailure),
+    attemptCount: integer(entry.attemptCount), roundCount: integer(entry.roundCount), errorVisible: boolean(entry.errorVisible), retryVisible: boolean(entry.retryVisible),
+    captureRequests: integer(entry.captureRequests), sameResponseAndKey: boolean(entry.sameResponseAndKey),
+    workerRestored: boolean(entry.workerRestored), validSubmissionRecovered: boolean(entry.validSubmissionRecovered),
+  };
+}
+
 /** Reuse the original gate; a row's boolean alone is never an acceptance oracle. */
 function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKind): void {
   flag(source.nextHost, true);
@@ -188,6 +203,7 @@ function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKi
     cases: sourceCases(source.cases, CORE_CODING_PROOF_CASE_IDS), flows: list(source.flows).map(flow),
     technicalFlows: list(source.technicalFlows).map(technicalFlow),
     submissionNegatives: list(source.submissionNegatives).map(submissionNegative),
+    workerNegatives: list(source.workerNegatives).map(workerNegative),
   });
 }
 

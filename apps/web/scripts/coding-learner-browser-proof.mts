@@ -10,8 +10,9 @@ import type { CodingAssignmentContent, Test } from '../src/lib/coding-assignment
 import { CODE_TOOLCHAIN_V3 } from '@game-guild/grading-executor-code/toolchain-binding';
 import { verifyCodingCycleToolchain } from './coding-cycle-toolchain-support.mjs';
 import type { CodeSubmissionEnvelope } from '@game-guild/grading-adapter-code';
-import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlowEvidence, CoreCodingSubmissionNegativeEvidence } from './coding-cycle-core-contracts.mjs';
-import { CORE_CODING_PROOF_CASE_IDS, CORE_CODING_TECHNICAL_CASE_IDS, CORE_CODING_SUBMISSION_CASE_IDS, invalidCoreCodingResponses } from './coding-cycle-core-contracts.mts';
+import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlowEvidence, CoreCodingSubmissionNegativeEvidence, CoreCodingWorkerNegativeEvidence } from './coding-cycle-core-contracts.mjs';
+import { CORE_CODING_PROOF_CASE_IDS, CORE_CODING_TECHNICAL_CASE_IDS, CORE_CODING_SUBMISSION_CASE_IDS, CORE_CODING_WORKER_CASE_IDS, invalidCoreCodingResponses } from './coding-cycle-core-contracts.mts';
+import type { CoreCodingWorkerControl } from './coding-cycle-worker-control.mts';
 import { assertRenderedEditorSource } from './coding-cycle-editor-support.mjs';
 import { createCoreCodingDefinition, coreCodingSolution as coreSolution } from '../src/lib/grading-scenarios/adapters/code/fixtures.mjs';
 import { openCoreCodingLab } from './coding-lab-browser-support.mjs';
@@ -641,6 +642,7 @@ interface CoreHostReport extends CoreCodingEvidence {
   flows: CoreCodingFlowEvidence[];
   technicalFlows: CoreCodingTechnicalFlowEvidence[];
   submissionNegatives: CoreCodingSubmissionNegativeEvidence[];
+  workerNegatives: CoreCodingWorkerNegativeEvidence[];
   privateLeaks: number;
   activeRuntimeWorkers: number;
   errors: string[];
@@ -745,14 +747,84 @@ async function rejectInvalidCoreSubmissions(
     noResultBeforeOrAfterRejection: true, rejections };
 }
 
+async function observeUnavailableCoreWorker(
+  worker: CoreCodingWorkerControl, student: OwnedPage, surface: Locator,
+  owner: Persona, learner: Persona, lesson: Lesson, submissionId: string, expected: CodeSubmissionEnvelope, secret: string,
+): Promise<{ observation: Omit<CoreCodingWorkerNegativeEvidence, 'captureRequests' | 'sameResponseAndKey' | 'validSubmissionRecovered'>;
+  dispatch: SubmittedCoreFlow['dispatches'][number] }> {
+  const path = `/v1/assessments/runtime-submissions/${submissionId}`;
+  const beforeOwner = record(await request(owner.api, path));
+  const beforeLearner = record(await request(learner.api, path));
+  const execution = record(beforeOwner.execution);
+  assert.equal(beforeOwner.submissionId, submissionId);
+  assert.equal(beforeOwner.definitionRevisionId, lesson.revisionId);
+  assert.equal(beforeOwner.attemptNumber, 1);
+  assert.equal(beforeOwner.contentCompleted, false);
+  assert.equal(beforeOwner.submittedAt, null);
+  assert.equal(execution.context, 'official-submission');
+  assert.equal(execution.submittedResponse, null);
+  assert.equal(execution.activeRoundId, null);
+  assert.equal(execution.instructorVisibleResult, null);
+  assert.equal(execution.learnerVisibleResult, null);
+  assert.equal(objects(execution.history).length, 0);
+  const matcher = `**/activities/assessment-${lesson.assessmentId}*`;
+  const dispatches: SubmittedCoreFlow['dispatches'] = [];
+  await worker.unavailable(async () => {
+    await student.page.route(matcher, async (route) => {
+      const incoming = route.request();
+      if (incoming.method() === 'POST' && incoming.headers()['next-action'] && incoming.postData()?.includes('"code-files"')) {
+        const raw: unknown = JSON.parse(incoming.postData() ?? '');
+        assert.ok(Array.isArray(raw) && raw.length === 3);
+        const args: readonly unknown[] = raw;
+        assert.equal(args[0], submissionId);
+        assert.ok(isDeepStrictEqual(args[1], expected), 'The failed submit changed the visible work.');
+        dispatches.push({ response: structuredClone(expected), key: text(args[2]) });
+      }
+      // Observe the actual Server Action; do not replace its response.
+      await route.continue();
+    });
+    try {
+      await student.page.getByRole('button', { name: 'Submit', exact: true }).click();
+      await expect(student.page.locator('form').getByRole('alert').filter({ hasText: 'The trusted Code worker requires existing absolute asset directories.' }))
+        .toHaveText('The trusted Code worker requires existing absolute asset directories.', { timeout: 60_000 });
+      await expect(student.page.getByRole('button', { name: 'Retry submission', exact: true })).toBeEnabled();
+      await expect(student.page.getByRole('status').filter({ hasText: 'Submission not confirmed.' })).toBeVisible();
+      await expect(student.page.getByRole('status').filter({ hasText: 'Submission received.' })).toHaveCount(0);
+      await assertRenderedEditorSource(student.page, surface.locator('.monaco-editor'), coreCodingSubmissionSource(lesson.family, 'correct'));
+      assert.equal(dispatches.length, 1);
+      const captured = dispatches[0];
+      assert.ok(captured);
+      const response = await fetch(`${learner.api.baseUrl}${path}/submit`, {
+        method: 'POST', redirect: 'error', signal: AbortSignal.timeout(30_000),
+        headers: { Authorization: `Bearer ${text(learner.api.token)}`, 'X-Tenant-Id': text(learner.api.tenantId), 'Content-Type': 'application/json' },
+        body: JSON.stringify({ response: captured.response, idempotencyKey: captured.key }),
+      });
+      assert.equal(response.status, 409, 'An unavailable deployment worker must reject without an academic receipt.');
+      const body = await response.text();
+      assert.ok(!body.includes(secret) && !body.includes('ValidationSolutions') && !body.includes(worker.scriptPath) && !body.includes(worker.browserDirectory), 'The worker failure disclosed private data.');
+      const problem = record(JSON.parse(body));
+      assert.equal(problem.status, 409);
+      assert.equal(problem.detail, 'The trusted Code worker requires existing absolute asset directories.');
+      assert.ok(isDeepStrictEqual(await request(owner.api, path), beforeOwner), 'An unavailable worker mutated the instructor academic snapshot.');
+      assert.ok(isDeepStrictEqual(await request(learner.api, path), beforeLearner), 'An unavailable worker mutated the learner academic snapshot.');
+    } finally { await student.page.unroute(matcher); }
+  });
+  const dispatch = dispatches[0];
+  assert.ok(dispatch);
+  return { dispatch, observation: { family: lesson.family, observedContext: text(execution.context), unavailableStatus: 409,
+    instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, frozenIdentityUnchanged: true,
+    noResultBeforeOrAfterFailure: true, attemptCount: 1, roundCount: 0, errorVisible: true, retryVisible: true, workerRestored: true } };
+}
+
 /** Same real-host fixture/auth/Monaco owner as A3; official effects have a separate oracle. */
-export async function runCoreCodingProof(environment: LearnerHostEnvironment, verify: (evidence: CoreCodingEvidence) => void): Promise<CoreCodingEvidence> {
+export async function runCoreCodingProof(environment: LearnerHostEnvironment, verify: (evidence: CoreCodingEvidence) => void, worker: CoreCodingWorkerControl): Promise<CoreCodingEvidence> {
   const base = resolve(root, 'apps/web/test-results/coding-surface-refoundation');
   await mkdir(base, { recursive: true });
   const directory = await mkdtemp(resolve(base, 'host-official-'));
   const hashes: Record<string, string> = {};
   for (const path of [
     'apps/web/scripts/coding-cycle-core-browser-e2e.mjs', 'apps/web/scripts/coding-cycle-core-contracts.mts',
+    'apps/web/scripts/coding-cycle-worker-control.mts',
     'apps/web/scripts/coding-learner-browser-proof.mts', 'apps/web/src/lib/coding-assignment/submission-intent.ts',
     'apps/web/scripts/coding-lab-browser-support.mjs',
     'apps/web/src/lib/grading-scenarios/adapters/code/fixtures.mjs',
@@ -772,7 +844,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     kind: 'actual-host-coding-official-cycle', nextHost: true, realApi: true,
     authentication: 'real-browser-credentials-route', officialGrading: true,
     personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
-    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
+    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
     commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), environment, hashes,
     runtimeWorkerUrls: [], screenshots: [], accountLifecycle: 'sign-up-only-no-account-deletion',
     ownedFixture: { courseId: null, lessonIds: [] }, passed: false,
@@ -792,6 +864,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
   const memberships = new Map<string, string>();
   const definitions = new Map<Family, CodingAssignmentContent>();
   const rejectedByFamily = new Map<Family, Omit<CoreCodingSubmissionNegativeEvidence, 'validSubmissionRecovered'>>();
+  const unavailableByFamily = new Map<Family, Omit<CoreCodingWorkerNegativeEvidence, 'validSubmissionRecovered'>>();
   let secret = `core-private-${randomUUID()}`;
   let browser: Browser | undefined;
   let owner: Persona | undefined;
@@ -888,6 +961,9 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
         const dispatches: SubmittedCoreFlow['dispatches'] = [];
         const expected: CodeSubmissionEnvelope = { schemaVersion: 1, contentType: 'coding-assignment', payloadSchema: 'code-files',
           payload: { files: answer === 'incorrect' ? {} : { [sourcePath]: { content: source, encoding: 'text' } } } };
+        const unavailable: Awaited<ReturnType<typeof observeUnavailableCoreWorker>> | undefined = answer === 'correct'
+          ? await observeUnavailableCoreWorker(worker, student, surface, owner, learner, lesson, submissionId, expected, secret) : undefined;
+        if (unavailable) await capture(student.page, `${lesson.family}-worker-unavailable`);
         const matcher = `**/activities/assessment-${lesson.assessmentId}*`;
         await student.page.route(matcher, async (route) => {
           const incoming = route.request();
@@ -913,7 +989,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
             await route.abort('failed');
           }
         });
-        await student.page.getByRole('button', { name: 'Submit', exact: true }).click();
+        await student.page.getByRole('button', { name: unavailable ? 'Retry submission' : 'Submit', exact: true }).click();
         await expect(student.page.getByRole('button', { name: 'Retry submission', exact: true })).toBeEnabled({ timeout: 330_000 });
         assert.equal(report.errors.length, 0, 'The lost-ack observer failed before confirming backend commit.');
         await view(surface, 'Code');
@@ -926,6 +1002,10 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
         await student.page.unroute(matcher);
         assert.equal(dispatches.length, 2);
         assert.ok(isDeepStrictEqual(dispatches[1], dispatches[0]), 'The retry changed the captured response or idempotency key.');
+        if (unavailable) {
+          assert.ok(dispatches.every((dispatch) => isDeepStrictEqual(dispatch, unavailable.dispatch)), 'Restoring the worker changed the frozen response or retry key.');
+          unavailableByFamily.set(lesson.family, { ...unavailable.observation, captureRequests: dispatches.length + 1, sameResponseAndKey: true });
+        }
         const runtime = record(await request(learner.api, `/v1/assessments/runtime-submissions/${submissionId}`));
         assert.equal(runtime.definitionRevisionId, lesson.revisionId);
         assert.ok(isDeepStrictEqual(record(runtime.execution).submittedResponse, expected), 'The restored official response differs from its snapshot.');
@@ -1064,6 +1144,9 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
           const negative = rejectedByFamily.get(flow.lesson.family);
           assert.ok(negative, 'The accepted submission has no preceding rejection observations.');
           report.submissionNegatives.push({ ...negative, validSubmissionRecovered: true });
+          const unavailable = unavailableByFamily.get(flow.lesson.family);
+          assert.ok(unavailable, 'The accepted submission has no preceding unavailable-worker observations.');
+          report.workerNegatives.push({ ...unavailable, validSubmissionRecovered: true });
         }
       }
       await closePage(fresh);
@@ -1079,6 +1162,8 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     for (const id of CORE_CODING_TECHNICAL_CASE_IDS) passed(id);
     assert.equal(report.submissionNegatives.length, CORE_CODING_SUBMISSION_CASE_IDS.length);
     for (const id of CORE_CODING_SUBMISSION_CASE_IDS) passed(id);
+    assert.equal(report.workerNegatives.length, CORE_CODING_WORKER_CASE_IDS.length);
+    for (const id of CORE_CODING_WORKER_CASE_IDS) passed(id);
     await Promise.all(pages.flatMap((owned) => owned.pending));
     assert.equal(report.errors.length, 0);
   } catch (error: unknown) {

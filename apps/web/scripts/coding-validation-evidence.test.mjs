@@ -19,6 +19,8 @@ const hashes = Object.fromEntries([
   'apps/web/scripts/coding-learner-browser-contracts.mts',
   'apps/web/scripts/coding-learner-browser-proof.mts',
   'apps/web/scripts/coding-cycle-core-contracts.mts',
+  'apps/web/scripts/coding-cycle-core-browser-e2e.mjs',
+  'apps/web/scripts/coding-cycle-worker-control.mts',
   'apps/web/src/lib/coding-assignment/submission-intent.ts',
   'packages/features/grading-executor-code/dist/build-receipt.json',
   'apps/web/public/emception/manifest.json',
@@ -49,6 +51,12 @@ function official() {
       noResultBeforeOrAfterRejection: true, learnerCanSubmitAfterRejection: true, validSubmissionRecovered: true,
       rejections: CORE_CODING_SUBMISSION_VARIANTS.map((variant) => ({ variant, status: 400,
         instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, redactedProblem: true })),
+    })),
+    workerNegatives: ['function', 'standard-io'].map((family) => ({
+      family, observedContext: 'official-submission', unavailableStatus: 409,
+      instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, frozenIdentityUnchanged: true,
+      noResultBeforeOrAfterFailure: true, attemptCount: 1, roundCount: 0, errorVisible: true, retryVisible: true,
+      captureRequests: 3, sameResponseAndKey: true, workerRestored: true, validSubmissionRecovered: true,
     })),
     privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [], passed: true,
     commit: 'b'.repeat(40), hashes,
@@ -89,6 +97,8 @@ test('partial, failed or structurally incomplete official proof cannot promote a
     { submissionNegatives: official().submissionNegatives.map((entry) => ({ ...entry, noResultBeforeOrAfterRejection: false })) },
     { submissionNegatives: official().submissionNegatives.map((entry) => ({ ...entry, rejections: entry.rejections.slice(1) })) },
     { submissionNegatives: official().submissionNegatives.map((entry) => ({ ...entry, rejections: entry.rejections.map((row) => ({ ...row, status: 200 })) })) },
+    { workerNegatives: undefined }, { workerNegatives: [] }, { workerNegatives: official().workerNegatives.slice(1) },
+    ...Object.keys(official().workerNegatives[0]).map((key) => ({ workerNegatives: official().workerNegatives.map((entry) => ({ ...entry, [key]: null })) })),
   ]) {
     const result = createCodingValidationCandidate({ ...official(), ...defect });
     assert.equal(result.cases.filter((entry) => entry.status === 'pass').length, 0);
@@ -107,6 +117,7 @@ test('candidate projection discards secrets, payloads, error text and arbitrary 
   Object.assign(input.technicalFlows[0], { privateDiagnostics: secret, submittedResponse: secret, cookie: secret });
   Object.assign(input.submissionNegatives[0], { response: secret, authorization: secret });
   Object.assign(input.submissionNegatives[0]?.rejections[0], { problem: secret, cookies: secret });
+  Object.assign(input.workerNegatives[0], { workerPath: secret, problem: secret, response: secret, idempotencyKey: secret });
   const serialized = JSON.stringify(createCodingValidationCandidate(input));
   assert.ok(!serialized.includes(secret));
   assert.doesNotMatch(serialized, /instructorVisibleContent|submittedResponse|password|token|cookies/);
