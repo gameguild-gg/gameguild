@@ -1,7 +1,10 @@
 # 03-A. Contracts and authoring closure
 
-Status: 03-A1 contract qualification passed locally on 2026-12-05;
-03-A2/03-A3 remain open. See [named evidence](../../../testing/coding-grading/contract-evidence.md).
+Status: 03-A1 contract qualification passes locally. On 2026-12-05, 03-A2's
+contract/component/runtime checks pass, but its shared real-host gate and
+03-A3 remain nonpassing under the recorded offline exception. See
+[contracts](../../../testing/coding-grading/contract-evidence.md) and
+[current authoring evidence](../../../testing/coding-grading/authoring-evidence.md).
 Start with [governance](./GOVERNANCE.md) and [baseline](./BASELINE.md).
 Preserved obligations: `CODE-CONTRACT-CANONICALIZATION`, `CODE-UX-02/04`, `UX04-C3`.
 
@@ -30,6 +33,20 @@ additional independent evidence. Do not duplicate passing tests by renaming them
 | **03-A3: authoring failure disposition** | full C3 requires no uncaught errors and owned cleanup; distinguish a coding defect from `CS-HOST-OFFLINE-PREFERENCES` | preserve failed `host-authoring-AvKD2P` and original oracle; after an owner correction, rerun that oracle against current sources | repair core-owned causes; carry CS-ADR-050's existing global-owner deferral explicitly, without changing unrelated preferences/auth | `G-AUTHOR-HOST` must exit 0 to close C3; otherwise retain failed gate/owner and continue only independent work |
 
 ## Evidence and stop condition
+
+03-A2 now has 844 passing selected contract/component tests, both families'
+six-case actual-runtime proof and a fresh complete C3 attempt. The unchanged
+`host-authoring-vMJTDX` completes all eight functional rows with no compiler/
+academic calls or cleanup errors, but three uncaught offline Server Action
+fetch errors keep the command at exit 1. Its sanitized candidate correctly
+promotes none of those rows. This is the same observed failure class as
+`host-authoring-AvKD2P`, not a new clean C3 result or precise attribution of
+each stack to a global synchronizer.
+
+03-A3's disposition is recorded under the existing CS-ADR-050/062 deferral;
+the full authoring gate is still open. The next independent row is 03-B1.
+No new global-owner repair question or repeated attempt to obtain green is
+needed. A later scoped owner repair must pass the original complete oracle.
 
 03-A1 uses the existing catalog and
 [E2E-03 contract/security work](../04-end-to-end-validation/03-contract-api-and-security.md).

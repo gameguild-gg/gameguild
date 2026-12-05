@@ -21,6 +21,7 @@ afterEach(() => {
 function open(initial = exerciseValidationFixture(), strict = false) {
   let current = initial;
   let counter = 0;
+  const changed = vi.fn<(draft: typeof initial) => void>();
   function Host() {
     const [draft, setDraft] = useState(initial);
     return (
@@ -30,6 +31,7 @@ function open(initial = exerciseValidationFixture(), strict = false) {
         createId={(kind) => `${kind}-${++counter}`}
         onChange={(next) => {
           current = next;
+          changed(next);
           setDraft(next);
         }}
       />
@@ -45,7 +47,7 @@ function open(initial = exerciseValidationFixture(), strict = false) {
     ),
   );
   fireEvent.click(screen.getByRole('tab', { name: 'Validate exercise' }));
-  return { ...rendered, current: () => structuredClone(current) };
+  return { ...rendered, changed, current: () => structuredClone(current) };
 }
 function command(name: string) {
   fireEvent.click(screen.getByRole('button', { name }));
@@ -114,8 +116,8 @@ describe('UX04-B instructor preparation task', () => {
     expect(view.current().files).toEqual(exerciseValidationFixture().files);
   });
 
-  it('shows per-solution/case evidence, not academic scores, and marks changes stale', async () => {
-    open();
+  it.each(['function', 'standard-io'] as const)('shows per-solution/case evidence, not academic scores, and marks changes stale (%s)', async (family) => {
+    open(exerciseValidationFixture(family));
     runner.mockResolvedValueOnce(result(true)).mockResolvedValueOnce(result(false));
     command('Check all solutions');
     expect(await screen.findByText('Reference passed')).toBeTruthy();
@@ -129,6 +131,82 @@ describe('UX04-B instructor preparation task', () => {
     expect(await screen.findByText('Outdated checks. Exercise changed.')).toBeTruthy();
   });
 
+  it.each([
+    ['function', 'family'],
+    ['standard-io', 'family'],
+    ['function', 'language'],
+    ['standard-io', 'language'],
+    ['function', 'starter'],
+    ['standard-io', 'starter'],
+  ] as const)('CG-AUTHOR-RESET-001: cancellation retains current checks and confirmation makes one stale edit (%s/%s)', async (family, change) => {
+    const initial = exerciseValidationFixture(family);
+    const original = JSON.stringify(initial);
+    const view = open(initial);
+    runner.mockResolvedValueOnce(result(true)).mockResolvedValueOnce(result(false));
+    command('Check all solutions');
+    await screen.findByText('Reference passed');
+    await screen.findByText('Incorrect solution detected');
+
+    function requestChange() {
+      if (change === 'family') edit('Exercise type', family === 'function' ? 'standard-io' : 'function');
+      else if (change === 'language') {
+        fireEvent.click(screen.getByRole('tab', { name: 'Environment' }));
+        edit('Language', 'c');
+      } else {
+        fireEvent.click(screen.getByRole('tab', { name: 'Starter code' }));
+        command('Generate starter');
+      }
+    }
+
+    requestChange();
+    const dialog = screen.getByRole('dialog');
+    expect(within(dialog).getAllByRole('listitem').map((item) => item.textContent)).toEqual(
+      change === 'starter'
+        ? ['Replace source in /home/user/main.cpp', 'Protected solutions remain unchanged']
+        : [`${change === 'family' ? 2 : 0} tests removed`, '0 cases reconciled', '2 files to review'],
+    );
+    expect(view.changed).not.toHaveBeenCalled();
+    command('Cancel');
+    expect(JSON.stringify(view.current())).toBe(original);
+    expect(JSON.stringify(initial)).toBe(original);
+    expect(view.changed).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('tab', { name: 'Validate exercise' }));
+    const results = screen.getByRole('region', { name: 'Exercise check results' });
+    expect(within(results).getByText('Reference passed')).toBeTruthy();
+    expect(within(results).getByText('Incorrect solution detected')).toBeTruthy();
+    expect(within(results).queryByText('Outdated checks. Exercise changed.')).toBeNull();
+
+    requestChange();
+    command('Confirm change');
+    expect(view.changed).toHaveBeenCalledTimes(1);
+    const confirmed = view.current();
+    expect(JSON.stringify(initial)).toBe(original);
+    expect(confirmed.validationSolutions).toEqual(initial.validationSolutions);
+    expect(confirmed.problem).toEqual(initial.problem);
+    if (change === 'family') {
+      expect(confirmed.exerciseType).toBe(family === 'function' ? 'standard-io' : 'function');
+      expect(confirmed.tests).toEqual([]);
+      expect(confirmed.files).toEqual(initial.files);
+    } else if (change === 'language') {
+      expect(confirmed.environment).toEqual({ language: 'c', runtime: 'wasi' });
+      expect(confirmed.toolchain.key).toBe('c-emception');
+      expect(confirmed.files).toEqual(initial.files);
+      expect(confirmed.tests).toEqual(initial.tests);
+    } else {
+      expect(confirmed.files[0]?.content).toBe(
+        family === 'function' ? 'int sum(int a, int b) {\n  return 0;\n}\n' : '#include <iostream>\n\nint main() {\n  return 0;\n}\n',
+      );
+      expect(confirmed.files[1]).toEqual(initial.files[1]);
+      expect(confirmed.tests).toEqual(initial.tests);
+    }
+    fireEvent.click(screen.getByRole('tab', { name: 'Validate exercise' }));
+    await screen.findByText('Outdated checks. Exercise changed.');
+    const previous = screen.getByRole('region', { name: 'Exercise check results' }).querySelectorAll('article');
+    expect(previous).toHaveLength(2);
+    expect([...previous].every((article) => article.getAttribute('data-stale') === 'true')).toBe(true);
+    expect(runner).toHaveBeenCalledTimes(2);
+  });
+
   it('renders compilation/infrastructure errors without reporting a caught incorrect solution', async () => {
     open();
     command('Subtracts instead');
@@ -138,8 +216,8 @@ describe('UX04-B instructor preparation task', () => {
     expect(screen.queryByText('Incorrect solution detected')).toBeNull();
   });
 
-  it('opens the real learner composition with only public current data and isolated scratch', async () => {
-    const initial = exerciseValidationFixture();
+  it.each(['function', 'standard-io'] as const)('opens the real learner composition with only public current data and isolated scratch (%s)', async (family) => {
+    const initial = exerciseValidationFixture(family);
     initial.problem.statement = 'An edited learner problem.';
     initial.problem.examples[0]!.explanation = 'Use addition, not subtraction.';
     initial.problem.constraints = ['The values are single digits.'];

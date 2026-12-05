@@ -17,9 +17,13 @@ Preserve `host-solving-QrGu39` and the nine official cases/four flows from
 Extend missing assertions; do not restore an older UI to preserve selectors,
 restart the shared lifecycle or treat one family's success as the other's.
 
-The eight authoring functional rows are retained, but the complete C3 oracle
-remains nonpassing because of `CS-HOST-OFFLINE-PREFERENCES`. Preserve that
-failure and owner disposition; this status update does not certify authoring.
+The eight authoring functional rows are retained and rerun in
+`host-authoring-vMJTDX`; the complete C3 oracle remains nonpassing for the
+same observed offline failure class as `CS-HOST-OFFLINE-PREFERENCES`. The
+[current authoring evidence](../../../testing/coding-grading/authoring-evidence.md)
+also records passing contract/component and six-case actual-runtime checks.
+Preserve the failed whole-host result and candidate; the precise global caller
+attribution remains with its separately scoped owner investigation.
 
 ## Jornadas obrigatorias
 
