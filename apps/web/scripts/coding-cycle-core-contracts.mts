@@ -17,7 +17,8 @@ export const CORE_CODING_TECHNICAL_CASE_IDS = [
   'CG-STANDARD-IO-RUNTIME-001',
 ] as const;
 export const CORE_CODING_SUBMISSION_CASE_IDS = ['CG-FUNCTION-SUBMISSION-001', 'CG-STANDARD-IO-SUBMISSION-001'] as const;
-export const CORE_CODING_PROOF_CASE_IDS = [...CORE_CODING_CASE_IDS, ...CORE_CODING_TECHNICAL_CASE_IDS, ...CORE_CODING_SUBMISSION_CASE_IDS] as const;
+export const CORE_CODING_WORKER_CASE_IDS = ['CG-FUNCTION-WORKER-001', 'CG-STANDARD-IO-WORKER-001'] as const;
+export const CORE_CODING_PROOF_CASE_IDS = [...CORE_CODING_CASE_IDS, ...CORE_CODING_TECHNICAL_CASE_IDS, ...CORE_CODING_SUBMISSION_CASE_IDS, ...CORE_CODING_WORKER_CASE_IDS] as const;
 
 export const CORE_CODING_SUBMISSION_VARIANTS = [
   'missing-files', 'non-object-files', 'unknown-schema', 'foreign-content-type', 'foreign-payload-schema',
@@ -74,10 +75,29 @@ export interface CoreCodingEvidence {
   readonly flows: readonly CoreCodingFlowEvidence[];
   readonly technicalFlows: readonly CoreCodingTechnicalFlowEvidence[];
   readonly submissionNegatives: readonly CoreCodingSubmissionNegativeEvidence[];
+  readonly workerNegatives: readonly CoreCodingWorkerNegativeEvidence[];
   readonly privateLeaks: number;
   readonly activeRuntimeWorkers: number;
   readonly errors: readonly string[];
   readonly cleanupErrors: readonly string[];
+}
+
+export interface CoreCodingWorkerNegativeEvidence {
+  readonly family: 'function' | 'standard-io';
+  readonly observedContext: string;
+  readonly unavailableStatus: number;
+  readonly instructorSnapshotUnchanged: boolean;
+  readonly learnerSnapshotUnchanged: boolean;
+  readonly frozenIdentityUnchanged: boolean;
+  readonly noResultBeforeOrAfterFailure: boolean;
+  readonly attemptCount: number;
+  readonly roundCount: number;
+  readonly errorVisible: boolean;
+  readonly retryVisible: boolean;
+  readonly captureRequests: number;
+  readonly sameResponseAndKey: boolean;
+  readonly workerRestored: boolean;
+  readonly validSubmissionRecovered: boolean;
 }
 
 export interface CoreCodingSubmissionNegativeEvidence {
@@ -129,6 +149,22 @@ export function assertCoreCodingEvidence(evidence: CoreCodingEvidence): void {
   const personas = ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'];
   if (evidence.personas.length !== personas.length || personas.some((value, index) => evidence.personas[index] !== value)) {
     throw new TypeError('The official coding proof requires independent Member personas.');
+  }
+  if (!isList(evidence.workerNegatives) || evidence.workerNegatives.length !== 2) {
+    throw new TypeError('Both coding families require unavailable-worker application observations.');
+  }
+  for (const family of ['function', 'standard-io'] as const) {
+    const matches = evidence.workerNegatives.filter((value) => value.family === family);
+    if (matches.length !== 1) throw new TypeError('An unavailable-worker family is missing or duplicated.');
+    const observation = matches[0];
+    if (observation.observedContext !== 'official-submission' || observation.unavailableStatus !== 409 ||
+        observation.instructorSnapshotUnchanged !== true || observation.learnerSnapshotUnchanged !== true ||
+        observation.frozenIdentityUnchanged !== true || observation.noResultBeforeOrAfterFailure !== true ||
+        observation.attemptCount !== 1 || observation.roundCount !== 0 || observation.errorVisible !== true ||
+        observation.retryVisible !== true || observation.captureRequests !== 3 || observation.sameResponseAndKey !== true ||
+        observation.workerRestored !== true || observation.validSubmissionRecovered !== true) {
+      throw new TypeError('An unavailable worker lost its real rejection, unchanged academic state, usable retry or recovery.');
+    }
   }
   if (!isList(evidence.submissionNegatives) || evidence.submissionNegatives.length !== 2) {
     throw new TypeError('Both coding families require complete submission rejection observations.');

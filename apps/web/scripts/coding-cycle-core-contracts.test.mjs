@@ -33,6 +33,12 @@ const complete = {
     rejections: CORE_CODING_SUBMISSION_VARIANTS.map((variant) => ({ variant, status: 400,
       instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, redactedProblem: true })),
   })),
+  workerNegatives: /** @type {const} */ (['function', 'standard-io']).map((family) => ({
+    family, observedContext: 'official-submission', unavailableStatus: 409,
+    instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, frozenIdentityUnchanged: true,
+    noResultBeforeOrAfterFailure: true, attemptCount: 1, roundCount: 0, errorVisible: true, retryVisible: true,
+    captureRequests: 3, sameResponseAndKey: true, workerRestored: true, validSubmissionRecovered: true,
+  })),
   privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
 };
 
@@ -125,6 +131,22 @@ test('official technical extension rejects duplicate families and every false ob
 test('official oracle cannot certify submission rejection without application observations', () => {
   for (const submissionNegatives of [undefined, [], [{ family: 'function', rejections: [] }]]) {
     assert.throws(() => assertCoreCodingEvidence(Object.assign({}, complete, { submissionNegatives })), /submission/i);
+  }
+});
+
+test('official oracle cannot certify unavailable workers without application observations', () => {
+  for (const workerNegatives of [undefined, [], [{ family: 'function' }]]) {
+    assert.throws(() => assertCoreCodingEvidence(Object.assign({}, complete, { workerNegatives })), /worker/i);
+  }
+});
+
+test('official worker oracle requires both families, no academic mutation and complete visible recovery', () => {
+  const first = complete.workerNegatives[0];
+  assert.ok(first);
+  assert.throws(() => assertCoreCodingEvidence({ ...complete, workerNegatives: [first, first] }), /worker/i);
+  for (const [key, value] of Object.entries(first)) {
+    const invalid = { ...first, [key]: typeof value === 'boolean' ? false : typeof value === 'number' ? -1 : 'not-observed' };
+    assert.throws(() => assertCoreCodingEvidence({ ...complete, workerNegatives: [invalid, ...complete.workerNegatives.slice(1)] }), /worker/i, key);
   }
 });
 

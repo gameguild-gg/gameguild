@@ -1,6 +1,6 @@
 import { AUTHORING_HOST_CASE_IDS } from './coding-authoring-browser-contracts.mts';
 import { LEARNER_HOST_CASE_IDS } from './coding-learner-browser-contracts.mts';
-import { CORE_CODING_PROOF_CASE_IDS, CORE_CODING_TECHNICAL_CASE_IDS, CORE_CODING_SUBMISSION_CASE_IDS } from './coding-cycle-core-contracts.mts';
+import { CORE_CODING_PROOF_CASE_IDS, CORE_CODING_TECHNICAL_CASE_IDS, CORE_CODING_SUBMISSION_CASE_IDS, CORE_CODING_WORKER_CASE_IDS } from './coding-cycle-core-contracts.mts';
 import { CODING_VALIDATION_STATUSES } from './coding-validation-contracts.mts';
 import type {
   CodingProofKind, CodingValidationCase, CodingValidationFamily,
@@ -100,7 +100,7 @@ const technicalSpecs = [
 const familyNegatives = both.flatMap((family) => [
   ...technicalSpecs.map(([operation, title, oracle]) => {
     const id = `CG-${family.toUpperCase()}-${operation}-001`;
-    const integrated = [...CORE_CODING_TECHNICAL_CASE_IDS, ...CORE_CODING_SUBMISSION_CASE_IDS].some((value) => value === id);
+    const integrated = [...CORE_CODING_TECHNICAL_CASE_IDS, ...CORE_CODING_SUBMISSION_CASE_IDS, ...CORE_CODING_WORKER_CASE_IDS].some((value) => value === id);
     return defineCase({
       id, title: `${title}: ${family}`, suite: 'failure',
       families: [family], requirements: ['CS-REF-09', 'CS-REF-12', 'CS-REF-13'], owner: 'code-adapter',
