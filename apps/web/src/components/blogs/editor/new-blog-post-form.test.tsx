@@ -115,6 +115,26 @@ describe("NewBlogPostForm", () => {
     expect(screen.getByRole("button", { name: "Create post" })).toBeDisabled();
   });
 
+  it("gives the selected card the attribute its highlight looks for", async () => {
+    // The highlight is a `has-data-checked:` style on each card. Base UI marks the
+    // checked radio with `data-checked`, and sets no `data-state` on it.
+    const user = userEvent.setup();
+    render(<NewBlogPostForm />);
+
+    const { richText, markdown } = editorChoices();
+    for (const radio of [richText, markdown]) {
+      expect(radio.closest("label")).toHaveClass("has-data-checked:border-primary");
+    }
+    expect(richText).toHaveAttribute("data-checked");
+    expect(markdown).not.toHaveAttribute("data-checked");
+    expect(richText).not.toHaveAttribute("data-state");
+
+    await user.click(markdown);
+
+    expect(markdown).toHaveAttribute("data-checked");
+    expect(richText).not.toHaveAttribute("data-checked");
+  });
+
   it("keeps the selected editor when the radio group reports one that does not exist", async () => {
     // The real radio group can only report its own values, so this one is replaced.
     vi.resetModules();
