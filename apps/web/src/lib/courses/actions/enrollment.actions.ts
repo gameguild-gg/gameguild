@@ -30,6 +30,7 @@ export interface Product {
 export interface EnrollmentResult {
     success: boolean;
     message: string;
+    /** Authoritative enrollment record id returned by the backend on success (#1222). */
     enrollmentId?: string;
     learningUrl?: string;
 }
@@ -278,6 +279,8 @@ export async function enrollInFreeCourse(courseSlug: string): Promise<Enrollment
         return {
             success: true,
             message: 'Enrollment complete. You can continue in the learning app now.',
+            // Authoritative enrollment id for verified conversion tracking (#1222).
+            enrollmentId: enrollmentResult.data.enrollmentId ?? undefined,
             learningUrl: getLearnerCourseContentHref(courseSlug),
         };
     } catch (error) {
