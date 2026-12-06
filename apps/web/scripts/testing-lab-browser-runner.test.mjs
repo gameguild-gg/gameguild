@@ -76,8 +76,8 @@ test("isolates the browser journey in a disposable PostgreSQL database", async (
   assert.match(runner, /next dev --turbopack/);
   assert.match(runner, /pnpm --filter @game-guild\/client build/);
   assert.match(runner, /TESTING_LAB_E2E_SKIP_CLIENT_BUILD/);
-  // Issue #1470: the API is built once without the shared compiler server and started
-  // without building again.
+  // Issue #1470: the API is built once up front without the shared compiler server and
+  // started without building again.
   assert.match(runner, /TESTING_LAB_E2E_SKIP_API_BUILD/);
   assert.match(
     runner,
