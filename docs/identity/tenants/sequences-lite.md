@@ -52,7 +52,7 @@ Status at `develop` `1180bb904a` (2026-12-06, handler line updated after PR #146
 
 ## 3. Tenant deletion vs members and sessions (absent coordination)
 
-Status at `develop` `1180bb904a` (2026-12-06): the actor labels reflect the handler guard of issue #1287 — deletion needs the tenant's active Owner membership or a system administrator, and the handler consults `ValidateForDeletion` before deleting, although that validator counts only memberships already loaded in the context. The two notes about absent cleanup describe the `7ae5a28a65` snapshot and were not re-verified.
+Status at `develop` `1180bb904a` (2026-12-06): the actor labels reflect the handler guard of issue #1287 — deletion needs the tenant's active Owner membership or a system administrator, and the handler consults `ValidateForDeletion` before deleting. Since the fix for issue #1468 the handler loads the memberships (`GetByIdWithMembersAsync`) and the repository refuses a purge whose tenant has an active persisted membership (422), so the contract holds for every caller instead of counting only memberships already loaded in the context. The two notes about absent cleanup describe the `7ae5a28a65` snapshot and were not re-verified.
 
 ```mermaid
 sequenceDiagram
@@ -63,7 +63,7 @@ sequenceDiagram
     participant AUTHN as Authentication sessions
 
     A->>DC: POST tenants id purge - EnsureCanPurgeAsync since issue 1287
-    DC->>DC: ValidateForDeletion - counts only memberships already loaded since issue 1287
+    DC->>DC: ValidateForDeletion - memberships loaded and persisted rows re-checked - fix for issue 1468
     DC->>DB: repository DeleteAsync
     DC-->>A: 204
     Note over MEM: memberships remain pointing at a deleted tenant - no event no cleanup

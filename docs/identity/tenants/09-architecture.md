@@ -24,7 +24,7 @@ Architecture/       UseCaseEventContracts.g.cs - 29 command contracts
 ## 3. Storage model
 
 - Flags-not-states: `IsActive` + `IsArchived` (+ `ArchivedAt`) on `Tenant`; membership `IsActive` + JSON `Metadata` hosting `TenantMemberInviteMetadata` on `TenantMember`.
-- Entity validators exist (`ValidateForMemberAddition`, `ValidateConfiguration`, `ValidateForArchive`, `ValidateForDeletion`, `Entities/Tenant.cs:207-300`) but the corresponding commands consult only the member-addition one — the rest are dead validation surface.
+- Entity validators exist (`ValidateForMemberAddition`, `ValidateConfiguration`, `ValidateForArchive`, `ValidateForDeletion`, `Entities/Tenant.cs:207-300`). The deletion one is live and enforced: the purge handler consults it over loaded memberships, and `TenantRepository.DeleteAsync` re-checks it against persisted rows since the fix for issue #1468 (`Repositories/TenantRepository.cs:121-151`); the archive validator is consulted since issue #1287 T1a; `ValidateConfiguration` remains unconsulted.
 - `TenantAuditLog` table + repository read projection (`Repositories/TenantRepository.cs:188`) with **no writer** in this module.
 
 ## 4. Event architecture (summary)
