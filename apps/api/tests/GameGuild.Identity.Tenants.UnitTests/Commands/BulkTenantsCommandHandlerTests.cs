@@ -169,6 +169,12 @@ public class BulkTenantsCommandHandlerTests
         result.TotalRequested.Should().Be(3);
         result.SuccessfulOperations.Should().Be(1);
         result.FailedOperations.Should().Be(2);
+
+        // Issue #1468: every resolved target still reaches DeleteAsync(Tenant) — the
+        // deletion contract (archived, no persisted active members) is enforced inside
+        // the real repository, so a refusal surfaces here as a failed item.
+        repo.Verify(r => r.DeleteAsync(deletedTenant, It.IsAny<CancellationToken>()), Times.Once);
+        repo.Verify(r => r.DeleteAsync(brokenTenant, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
