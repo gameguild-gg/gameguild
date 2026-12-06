@@ -7,6 +7,8 @@ const baseUrl = 'http://example.test';
 const email = 'admin@example.test';
 const resourceDenial = 'Failed to load resource: the server responded with a status of 403 (Forbidden)';
 const challenge = { error: 'MfaRequired', status: 403, mfaToken: 'x'.repeat(43), availableMethods: ['TOTP', 'BackupCode'] };
+// The pending sign-in names the subject it was issued for (#1298 J2).
+const identifiedChallenge = { ...challenge, userId: 'verified-user', email };
 const session = { user: { id: 'verified-user', email } };
 
 function response({ status = 403, url = `${baseUrl}/api/auth/signin/credentials`, method = 'POST', body = { email, password: 'disposable-password' } } = {}) {
@@ -44,6 +46,20 @@ test('recognizes exactly the native first-factor challenge after the same accoun
   assert.doesNotThrow(() => throwForBrowserQualityFailures(quality));
 });
 
+for (const [name, firstFactor] of [
+  ['that names the verified subject', identifiedChallenge],
+  ['that names the subject id only', { ...challenge, userId: 'verified-user' }],
+  ['that names the subject with a normalized email', { ...identifiedChallenge, email: ' ADMIN@EXAMPLE.TEST ' }],
+]) {
+  test(`recognizes the native first-factor challenge ${name}`, () => {
+    const { monitor, quality, submitted } = fixture();
+    monitor.completeSignIn(submitted, firstFactor, email, session);
+    monitor.flush(quality);
+    assert.deepEqual(quality, { failedResponses: [], browserErrors: [] });
+    assert.doesNotThrow(() => throwForBrowserQualityFailures(quality));
+  });
+}
+
 for (const verifiedEmail of ['ADMIN@EXAMPLE.TEST', ' admin@example.test ']) {
   test(`recognizes the same normalized account email ${JSON.stringify(verifiedEmail)}`, () => {
     const { monitor, quality, submitted } = fixture();
@@ -65,8 +81,11 @@ for (const [name, mutate] of [
   ['missing verified actor', () => ({ verifiedSession: { user: { id: '', email } } })],
   ['missing verified account email', () => ({ verifiedSession: { user: { id: 'verified-user' } } })],
   ['another account session', () => ({ verifiedSession: { user: { id: 'other', email: 'other@example.test' } } })],
-  ...['accessToken', 'refreshToken', 'sessionId', 'user', 'userId', 'url'].map(field =>
-    [`unexpected ${field} in first factor`, () => ({ firstFactor: { ...challenge, [field]: 'unexpected' } })]),
+  ['first factor naming another account', () => ({ firstFactor: { ...identifiedChallenge, email: 'other@example.test' } })],
+  ['subject id of the wrong type', () => ({ firstFactor: { ...identifiedChallenge, userId: 42 } })],
+  ['malformed subject email', () => ({ firstFactor: { ...identifiedChallenge, email: 7 } })],
+  ...['accessToken', 'refreshToken', 'sessionId', 'user', 'url'].map(field =>
+    [`unexpected ${field} in first factor`, () => ({ firstFactor: { ...identifiedChallenge, [field]: 'unexpected' } })]),
 ]) {
   test(`does not qualify ${name}`, () => {
     const { monitor, quality, submitted } = fixture();
