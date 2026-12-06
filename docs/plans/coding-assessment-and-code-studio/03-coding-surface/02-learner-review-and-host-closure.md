@@ -54,9 +54,14 @@ leave no observed owned processes or academic result, then recover the same
 intent through full UI review/release/new-session feedback. A retitled Chrome
 renderer required only a harness observation repair; preserve its failed
 attempt and independent RED. No new official Cancel button, SDK/backend change
-or longer deadline is implied. The next independent row is **03-B2**; the
-remaining public failed-boot, B2/B3 and final requirements are not inferred from
-these named official checks. The separately observed
+or longer deadline is implied. The subsequent
+[feedback qualification](../../../testing/coding-grading/feedback-application-evidence.md)
+repairs the two named B2 defects and passes all 21 official/eight practice
+cases, both families' frozen-note/read-only observations and twelve actual
+theme/state contrasts. It preserves the standalone dark fallback. The next
+independent row is **03-B3**; real failed-editor/boot transport and final
+requirements are not inferred from component or healthy-browser checks.
+The separately observed
 `CS-HOST-REQUEST-ERROR-PRIVACY` blocks final shared-host safety acceptance and
 must not inherit C3's unrelated preference deferral.
 
@@ -72,6 +77,34 @@ Each row follows Specification -> Contract/schema -> Test -> Minimal
 implementation -> Quality gate. Public error states and cancellation semantics
 must be agreed in the current typed contracts before changing behavior.
 Record an expected assertion failure, not a dependency/bootstrap error, as RED.
+
+### 03-B2 execution contract
+
+- Preserve the single `code-files` envelope: an explicit empty `files` object
+  means unchanged frozen starter files; a missing or malformed response is an
+  error, not evidence of an empty delta. Use the existing adapter parser.
+- Review must identify unchanged starter files without implying absent code,
+  while changed files (including an intentionally empty file) remain changed
+  responses. Never manufacture submitted files or change a score.
+- Practice passed/failed/stale labels must retain their literal meaning and
+  measure at least 4.5:1 against their actual opaque background in both host
+  themes and the package's standalone dark fallback. A stylesheet/browser
+  control precedes the minimal color repair; real learner views must
+  independently qualify both families and themes. Use the consumer foreground
+  without requiring a product theme import; keep explicit verdict text.
+- Add read-only B2 observations to the existing host reports and strict
+  candidate projection. Retain all 21 official cases and eight practice cases;
+  incomplete B2 observations cannot become a current passing candidate.
+- Keep released feedback readable independently of editor startup. Retain the
+  explicit failed-editor component control; do not claim actual failed-module
+  transport acceptance without a separately observed browser failure.
+- Allowed product owners are the existing reviewer host, its frozen-response
+  reader and `learner-solving.css`. No SDK/IDE, executor, backend, schema,
+  authentication, dependency, runtime-budget or generic grading-policy change.
+- Quality gates: independent RED, focused regressions, G-SURFACE/G-WEB,
+  G-LEARNER-HOST/G-OFFICIAL-HOST, strict proof types, scoped unsuppressed lint,
+  inspected light/dark captures and source/artifact/cleanup audit. Human UX,
+  C3, shared log privacy, B3 and final 03/04 acceptance remain separate.
 
 ## Coordination with part 04
 

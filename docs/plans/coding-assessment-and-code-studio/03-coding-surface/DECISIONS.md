@@ -2581,6 +2581,38 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
 - Evidence: code/import/script inspection and documentary integrity audit only;
   no application/runtime gate is rerun or promoted by this change.
 
+## `CS-ADR-086`. Truthful frozen-code feedback and measured diagnostic themes
+
+- Date: 2026-12-06. Status: accepted bounded 03-B2 repair; scoped actual host
+  and local gates pass. Full-host, failed-module, human and final gates remain open.
+- Contract: explicit `code-files` / `files: {}` means no file changes against
+  the frozen starter. It does not mean missing code. The existing adapter
+  parser distinguishes absent/malformed envelopes before review; no legacy
+  response shape, new wire version or fabricated file is introduced.
+- Presentation: use a neutral unchanged-starter note, not an absent-code
+  warning. An intentionally empty changed file stays changed. Preserve
+  read-only frozen source, official responses and scores.
+- Theme contract: passed/failed/stale practice labels retain their literal
+  verdict and semantic color, with measured normal-text contrast >=4.5:1 in
+  both host themes and the package's unthemed dark fallback. Derive text from
+  the existing consumer foreground plus its semantic accent; if no foreground
+  is supplied, retain the original dark-default semantic color. Change only
+  the owned learner stylesheet; no shared token rewrite or color-only verdict.
+- Evidence: retain the original 21 official cases/eight flows and eight
+  practice cases. Add strict, private-projected B2 observations and actual
+  source hashes; current candidates cannot pass from incomplete feedback
+  observations. Theme switching is temporary DOM presentation control, never
+  a persisted preference, actor substitution or academic mutation.
+- Failure isolation: a rejected reviewer read must show an error instead of
+  an unhandled rejection/infinite loading. Retain independent RED and the
+  existing learner failed-editor/released-feedback component control. Real
+  failed-editor/runtime transport acceptance needs its own observed proof;
+  healthy-editor captures or component mocks do not establish it.
+- Boundary: no Emception/SDK/IDE, executor, backend/schema/migration, platform,
+  auth, dependency, `.env`, `dev:fast`, runtime budget or grading-policy change.
+  C3, shared log privacy, B3, human review, final builds and CI stay separate.
+- Evidence: [03-B2 qualification](../../../testing/coding-grading/feedback-application-evidence.md).
+
 ## Modelo para novas decisoes
 
 ```text

@@ -106,8 +106,8 @@ three catalog IDs and their unexecuted HTTP/runtime obligations.
 passes its contract/component/native-runtime checks. The fresh complete C3
 attempt still exits 1 despite eight completed functional rows, preserving the
 recorded offline exception and nonpassing candidate. **03-B1's named official
-application negatives qualify locally with E2E-03/04; next independent row:
-03-B2**. The technical/recovery/submission
+application negatives and 03-B2's named feedback repairs qualify locally with
+E2E-03/04; next independent row: 03-B3**. The technical/recovery/submission
 [bounded repair and replay](../../testing/coding-grading/technical-recovery-evidence.md)
 pass. The [application extension](../../testing/coding-grading/technical-application-evidence.md)
 qualifies both families' COMPILE/RUNTIME cases in the existing official driver,
@@ -129,8 +129,13 @@ Both authenticated request aborts require owned worker/browser start/cleanup,
 unchanged academic state and complete same-intent review/release recovery;
 this adds no official Cancel button. Its first failed observer attempt and
 retitled-renderer RED remain retained; no SDK/backend or deadline change.
-Full 03-A3, B2/B3, access/regrade/override/gradebook
-and human/CI gates remain open. The new shared-host request-error privacy
+The [feedback qualification](../../testing/coding-grading/feedback-application-evidence.md)
+retains all 21 official/eight practice cases and adds both families' truthful
+unchanged-starter/read-only observations and twelve theme/state contrasts.
+The standalone fallback repair is qualified separately by final Chrome/practice
+gates; no source report or canonical status is relabeled. Full 03-A3,
+failed-editor/boot transport, B3/access/regrade/override/gradebook and human/CI
+gates remain open. The new shared-host request-error privacy
 finding is an explicit final safety blocker, not a waived C3 error.
 
 E2E-00 has an early inspection/preflight and a final CI closure. Its final gate

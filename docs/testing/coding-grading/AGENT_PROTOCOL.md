@@ -36,6 +36,24 @@ control units. These units must work without a private root `.env`:
 node --test --test-concurrency=1 apps/web/scripts/coding-cycle-core-contracts.test.mjs apps/web/scripts/coding-cycle-worker-control.test.mjs apps/web/scripts/coding-cycle-cancellation-control.test.mjs
 ```
 
+03-B2 feedback changes also require their strict observations and actual
+stylesheet/browser control:
+
+```bash
+node --test --test-concurrency=1 apps/web/scripts/coding-feedback-contracts.test.mjs apps/web/scripts/coding-feedback-contrast.test.mjs apps/web/scripts/coding-learner-browser-contracts.test.mjs
+```
+
+The stylesheet control uses installed Chrome without API/scenario setup,
+including the package's standalone dark fallback. It qualifies colors, not
+learner/authentication/academic behavior. The full
+practice host independently requires passed/failed/stale text contrast in
+both themes for both families; the official host requires truthful unchanged
+starter/changed-response notes and actual read-only frozen source. All prior
+case/flow oracles remain mandatory. Missing feedback observations cannot
+certify a current candidate. Original reports retain their own oracle hashes.
+An unavailable-editor component test is not a real failed-module transport
+proof; retain that qualification separately from healthy-editor captures.
+
 The existing full official core entry remains:
 
 ```bash

@@ -104,7 +104,8 @@ languages, actual assertions and the remaining HTTP/runtime boundaries.
 passes at the contract/component/native-runtime layers. The fresh eight-case
 host run still fails its complete oracle for the recorded offline exception;
 03-A3 and full 03-A acceptance remain open. **03-B1's named official application
-negatives qualify locally with E2E-03/04; next independent row: 03-B2**.
+negatives and 03-B2's named feedback repairs qualify locally with E2E-03/04;
+next independent row: 03-B3**.
 The technical failures/recovery and immutable-submission
 [bounded repair and replay](../../testing/coding-grading/technical-recovery-evidence.md)
 pass. The [application extension](../../testing/coding-grading/technical-application-evidence.md)
@@ -130,8 +131,14 @@ Both authenticated request aborts show owned worker/browser start and cleanup,
 unchanged academic state and same-intent review/release recovery. A retitled
 Chrome renderer exposed a harness-only observation defect; its failed attempt,
 independent RED and scoped correction are retained, with no SDK/backend or
-deadline change. This does not add an official Cancel button. B2/B3,
-access/review/gradebook and human/CI obligations remain open.
+deadline change. This does not add an official Cancel button.
+The subsequent [feedback qualification](../../testing/coding-grading/feedback-application-evidence.md)
+retains all 21 official cases/eight practice cases and proves both families'
+truthful unchanged-starter/read-only review and twelve readable theme/state
+observations. It also retains the standalone fallback compatibility RED and
+repair. Actual failed-editor/boot transport, B3/access/review/gradebook and
+human/CI obligations remain open; controlled captures do not approve full-host
+dark UX or replace normal navigation.
 Preserve the C3 exception;
 do not rerun or weaken it merely
 to obtain a different result. The newly observed shared-host request-error
