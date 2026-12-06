@@ -6,8 +6,7 @@ import type { TestingProjectVersionOption } from '@/lib/testing-lab/queries';
 import { Button } from '@game-guild/ui/components/button';
 import { Label } from '@game-guild/ui/components/label';
 import { Textarea } from '@game-guild/ui/components/textarea';
-import { useState } from 'react';
-import { useTransition } from 'react';
+import { useState, useTransition } from 'react';
 
 export function LaunchPadApplicationForm({ eventId, versions, initialProjectId }: { eventId: string; versions: TestingProjectVersionOption[]; initialProjectId?: string }) {
   const [versionId, setVersionId] = useState(
