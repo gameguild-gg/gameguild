@@ -76,6 +76,14 @@ test("isolates the browser journey in a disposable PostgreSQL database", async (
   assert.match(runner, /next dev --turbopack/);
   assert.match(runner, /pnpm --filter @game-guild\/client build/);
   assert.match(runner, /TESTING_LAB_E2E_SKIP_CLIENT_BUILD/);
+  // Issue #1470: the API is built once without the shared compiler server and started
+  // without building again.
+  assert.match(runner, /TESTING_LAB_E2E_SKIP_API_BUILD/);
+  assert.match(
+    runner,
+    /MSBUILDDISABLENODEREUSE=1 DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER=1 \\\s+dotnet build apps\/api\/Source\/GameGuild\.API\/GameGuild\.API\.csproj --nologo --verbosity quiet -m:2 -p:UseSharedCompilation=false/,
+  );
+  assert.match(runner, /dotnet run --no-build --no-launch-profile/);
   assert.match(runner, /TESTING_LAB_E2E_LOCK_DIR/);
   assert.match(runner, /mkdir "\$\{LOCK_DIR\}"/);
   assert.match(runner, /rmdir "\$\{LOCK_DIR\}"/);

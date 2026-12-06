@@ -407,7 +407,20 @@ jobs:
       - name: Run Testing Lab browser workflow
         env:
           TESTING_LAB_E2E_ARTIFACTS: ${{ github.workspace }}/artifacts/test-results/testing-lab
-        run: pnpm --filter @game-guild/web test:browser:testing-lab
+        # TEMPORARY measurement for issue #1470, to be removed before merge: sample memory
+        # and the largest processes every 20 seconds, and bound the flow so that a hang
+        # ends with evidence instead of a lost runner.
+        run: |
+          mkdir -p "${TESTING_LAB_E2E_ARTIFACTS}"
+          ( while true; do { date -u +%H:%M:%SZ; free -m | sed -n 2p; ps -eo rss=,comm= --sort=-rss | head -n 8; } >> "${TESTING_LAB_E2E_ARTIFACTS}/heartbeat.log"; sleep 20; done ) &
+          monitor_pid=$!
+          set +e
+          timeout --signal=TERM --kill-after=90s 3300 pnpm --filter @game-guild/web test:browser:testing-lab
+          code=$?
+          set -e
+          kill "${monitor_pid}" 2>/dev/null || true
+          echo "testing-lab-browser-e2e exited with ${code} (124 means stopped by the 55-minute bound)"
+          exit "${code}"
       - name: Upload Testing Lab evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
