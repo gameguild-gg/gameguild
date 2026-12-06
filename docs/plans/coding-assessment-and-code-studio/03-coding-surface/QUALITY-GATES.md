@@ -1,7 +1,7 @@
 # Part-03 completion gates
 
-Commands below are repository entries checked on 2026-12-06; the B2 feedback
-controls were added under CS-ADR-086.
+Commands below are repository entries checked on 2026-12-06; B2 feedback and
+B3 natural-navigation/access observations retain separate scoped contracts.
 Run from the repository root with its installed Node/pnpm. Select the gates
 for the current atomic row; do not rerun every heavy suite after a prose edit.
 Old specialized proof recipes are retained in the archive, not the default queue.
@@ -76,6 +76,7 @@ an academic gate. Actual host theme observations remain separately mandatory.
 ```bash
 pnpm --filter @game-guild/web exec vitest run src/lib/coding-assignment src/components/learning/authoring/coding-authoring-route.test.ts src/components/learning/authoring/coding-authoring-route-contracts.test.ts src/components/learning/authoring/lesson-authoring-workspace.test.tsx src/components/learning/authoring/lesson-authoring-workspace-picker.test.tsx src/components/learning/coding-activity-client.test.tsx src/components/learning/assessment-grading/assessment-grader.test.tsx 'src/app/[locale]/learn/courses/[slug]/activities/[activityId]/coding-activity.test.tsx' --maxWorkers=1
 pnpm --filter @game-guild/web exec vitest run 'src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/speedgrader-viewers.test.tsx' 'src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/code-grader-panel.test.tsx' --maxWorkers=1
+pnpm --filter @game-guild/web exec vitest run 'src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/speedgrader-route.test.tsx' 'src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/speedgrader-shell.test.tsx' src/components/learning/learning-shell.test.tsx src/components/learning/learning-shell-a11y.test.tsx src/components/learning/course-learner-nav.test.tsx src/components/learning/my-courses-list.test.tsx src/lib/learner/routes.test.ts --maxWorkers=1
 pnpm --filter @game-guild/web exec tsc --noEmit --pretty false
 ```
 
@@ -108,6 +109,7 @@ The diagnostic proof does not replace real host persistence or human review.
 ```bash
 pnpm --filter @game-guild/web exec tsc --project scripts/coding-learner-proof.tsconfig.json --noEmit --pretty false
 node --test --test-concurrency=1 apps/web/scripts/coding-learner-browser-contracts.test.mjs
+node --test --test-concurrency=1 apps/web/scripts/coding-navigation-contracts.test.mjs apps/web/scripts/coding-navigation-browser-support.test.mjs
 E2E_RUN=1 node apps/web/scripts/coding-activity-browser-e2e.mjs
 ```
 

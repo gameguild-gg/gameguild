@@ -55,10 +55,16 @@ The [03-B2 feedback qualification](../../../testing/coding-grading/feedback-appl
 preserves all 21 official/eight practice cases and adds both families'
 truthful empty-delta/read-only checks and twelve actual theme/state contrasts.
 Standalone dark fallback is also regressed without importing a host theme.
-Real failed-editor/boot transport, B3 access/natural navigation and human/CI
-requirements stay open. Reproduce controlled dark-grader and sticky-header
-capture observations through supported preferences/ordinary viewport behavior
-before attributing a product versus harness defect.
+The subsequent [B3 navigation/access qualification](../../../testing/coding-grading/navigation-access-evidence.md)
+retains both complete oracles and B2 rows, four real English/Portuguese
+navigation rows per host, 28 same-tenant API denials and four supported-theme
+rows. Actual practice controls pass viewport hit tests and mobile Escape/focus
+restore. The earlier controlled dark-grader text condition is not reproduced
+for the measured enabled controls through supported theme actions/reload; no
+general theme cause/fix or human approval is inferred. Full UI negatives,
+inactive enrollment, another tenant, reviewer narrow/console context and the
+new picker-label triage remain in B3. Real failed-editor/boot transport and
+human/CI requirements remain open; broad access catalog cases stay unobserved.
 
 ## Jornadas obrigatorias
 

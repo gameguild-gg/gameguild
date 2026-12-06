@@ -58,9 +58,15 @@ or longer deadline is implied. The subsequent
 [feedback qualification](../../../testing/coding-grading/feedback-application-evidence.md)
 repairs the two named B2 defects and passes all 21 official/eight practice
 cases, both families' frozen-note/read-only observations and twelve actual
-theme/state contrasts. It preserves the standalone dark fallback. The next
-independent row is **03-B3**; real failed-editor/boot transport and final
-requirements are not inferred from component or healthy-browser checks.
+theme/state contrasts. It preserves the standalone dark fallback. The
+[03-B3 navigation/access qualification](../../../testing/coding-grading/navigation-access-evidence.md)
+retains those complete oracles, four navigation rows per host, 28 same-tenant
+API denials and four supported-theme rows. It repairs the reviewer back links
+and qualifies actual English/Portuguese return/reopen paths. **03-B3 remains
+open** for full UI/inactive/other-tenant access, reviewer narrow/console context
+and the newly observed picker-label triage. Real failed-editor/boot transport
+and final requirements are not inferred from component or healthy-browser
+checks, and no whole access catalog case is promoted.
 The separately observed
 `CS-HOST-REQUEST-ERROR-PRIVACY` blocks final shared-host safety acceptance and
 must not inherit C3's unrelated preference deferral.
@@ -107,6 +113,44 @@ Record an expected assertion failure, not a dependency/bootstrap error, as RED.
   C3, shared log privacy, B3 and final 03/04 acceptance remain separate.
 
 ## Coordination with part 04
+
+### 03-B3 bounded execution contract
+
+The first B3 slice uses the current two-family course and existing personas.
+It does not create another lifecycle or change authorization policy.
+
+- Specify and validate read-only navigation/access observations before editing
+  the existing browser drivers. Retain all 21 official and eight practice IDs
+  and the independent B2 observations in their full source oracles.
+- Learners reach both exercises through My courses -> course -> Activities,
+  using both default English and explicit Portuguese routes. Reviewers use
+  the course assessment list -> submissions -> Grade -> Back to submissions.
+  Assert real link activation, locale/course/assessment/submission identity and
+  return paths; direct URL construction alone cannot qualify navigation.
+  Reuse the existing author-qualified workspace course resolver. Explicit
+  locale-prop links can prefix English under the installed next-intl/RSC
+  contract; accept only those exact two English destinations, never a foreign
+  course, resource, query, origin or locale. Keep the learner paths strict.
+  Check course/assessment-list navigation before the expensive submission loop.
+- Use existing theme menu actions and normal navigation/reload when attributing
+  the controlled dark-grader observation. Measure actual text/control contrast.
+  Do not use root-class overrides as evidence of persisted application themes.
+- Observe wide and narrow controls in the actual viewport, including scrolling,
+  focus and modal navigation. A full-page screenshot alone does not prove an
+  unobscured button or usable focus restoration.
+- On each family's known submission, the lab outsider and an independent
+  enrolled learner must be denied private-definition, foreign-runtime,
+  foreign-start/submit, queue, instructor-review and release operations.
+  Use structurally valid requests, actual HTTP 403, redacted denial bodies and
+  unchanged authorized snapshots, never malformed requests that fail binding.
+- This same-tenant subset cannot close inactive-enrollment or other-tenant
+  acceptance. Retain those catalog obligations without promotion, alongside
+  real failed-editor/boot paths, C3, shared log privacy and final human gates.
+- Quality gates: strict observation counterfactuals and candidate privacy,
+  narrow/full web types, unsuppressed lint, affected G-WEB, complete actual
+  G-LEARNER-HOST/G-OFFICIAL-HOST, inspected viewport captures and owned cleanup.
+  A failed application assertion remains nonpassing until its owning defect is
+  repaired and the unchanged complete oracle is rerun.
 
 Part 04 owns the tests, case selection and candidate reporting. Qualify
 instructor override, regrade and weighted gradebook there using the existing

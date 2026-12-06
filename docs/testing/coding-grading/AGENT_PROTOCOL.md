@@ -54,6 +54,32 @@ certify a current candidate. Original reports retain their own oracle hashes.
 An unavailable-editor component test is not a real failed-module transport
 proof; retain that qualification separately from healthy-editor captures.
 
+03-B3 adds independent navigation/access contracts before changing its drivers:
+
+```bash
+node --test --test-concurrency=1 apps/web/scripts/coding-navigation-contracts.test.mjs apps/web/scripts/coding-navigation-browser-support.test.mjs
+```
+
+Current solving observations require both families reached through My courses,
+course navigation and Activities in canonical English and explicit Portuguese,
+with keyboard link activation and a real return/reopen path. Actual viewport
+hit tests and mobile-modal focus checks supplement, not replace, screenshots.
+The isolated Chrome route fixture proves harness synchronization and persisted
+locale selection, not product access or grading. Reuse the real course-route
+helper and exact next-intl locale variants; wait for the streamed redirect and
+select English explicitly after Portuguese rather than altering identity or
+product cookie policy. Keep the early list-navigation preflight.
+The official extension requires normal assessment-list/submission-list/Grade/
+Back links in both locales, supported theme menu actions followed by reload,
+and readable enabled score/feedback controls. Same-tenant negative observations
+require every declared operation for the lab outsider and another active
+learner to return actual HTTP 403, without disclosure or authorized snapshot
+changes. A 400 binding error, 404 missing resource or 500 is not authorization
+acceptance. Retain all 21 official/eight practice cases and B2 observations.
+This bounded subset does not promote the broader access catalog cases:
+inactive-enrollment, other-tenant and full UI negative obligations still need
+their named proofs. The canonical status remains human-controlled.
+
 The existing full official core entry remains:
 
 ```bash
