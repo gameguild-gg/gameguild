@@ -78,6 +78,11 @@ export function SpeedgraderShell({
     setRawIndex(next);
     const params = new URLSearchParams(searchParams?.toString());
     params.set('nav', String(next));
+    if (params.has('submission')) {
+      const submissionId = items[next]?.submissionId;
+      if (submissionId) params.set('submission', submissionId);
+      else params.delete('submission');
+    }
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
@@ -144,6 +149,7 @@ export function SpeedgraderShell({
           </Button>
           <Select
             data-testid="item-picker"
+            items={items.map((item, i) => ({ value: String(i), label: itemLabel(item) }))}
             value={String(index)}
             onValueChange={(value) => goTo(Number.parseInt(value ?? String(index), 10))}
           >

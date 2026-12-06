@@ -5,7 +5,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({ access: vi.fn(), queue: vi.fn() }));
 vi.mock('@/lib/learning', () => ({ getCourseAccessCapabilities: mocks.access }));
 vi.mock('./grading-queue', () => ({ fetchGradingQueue: mocks.queue }));
-vi.mock('./speedgrader-workspace', () => ({ SpeedgraderWorkspace: () => null }));
+vi.mock('./speedgrader-workspace', () => ({
+  SpeedgraderWorkspace: ({ initialIndex }: { initialIndex: number }) => <output data-testid="selected-queue-index">{initialIndex}</output>,
+}));
 vi.mock('@/i18n/navigation', () => ({
   Link: ({ children, href, ...props }: ComponentProps<'a'> & { href: string }) => <a href={href} {...props}>{children}</a>,
 }));
@@ -42,5 +44,17 @@ describe('SpeedGrader route boundaries and recovery navigation', () => {
     await expect(Page({ params, searchParams: Promise.resolve({}) })).rejects.toThrow('Missing route');
     expect(mocks.access).not.toHaveBeenCalled();
     expect(mocks.queue).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    { submission: 'sub-2', nav: '0', expected: '1' },
+    { submission: 'sub-1', nav: '1', expected: '0' },
+    { submission: 'unknown', nav: '1', expected: '1' },
+  ])('resolves the requested submission before the positional fallback ($submission, $nav)', async ({ submission, nav, expected }) => {
+    mocks.queue.mockResolvedValue({ ok: true, data: { items: [{ submissionId: 'sub-1' }, { submissionId: 'sub-2' }] } });
+
+    render(await Page({ params, searchParams: Promise.resolve({ course: 'course-1', submission, nav }) }));
+
+    expect(screen.getByTestId('selected-queue-index').textContent).toBe(expected);
   });
 });
