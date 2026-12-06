@@ -27,7 +27,7 @@ Transitions audit:
 | → Deleted | none (no member census — contrast Users `ValidatePurge`) | `Commands/DeleteTenant/DeleteTenantCommandHandler.cs:11-19` |
 | Archive→Active via Unarchive | unconditional | `Entities/Tenant.cs:187-199` |
 
-Validation result types that exist on the entity but are consulted only partially: `ValidateForMemberAddition` (`:207`), `ValidateConfiguration` (`:237`), `ValidateForArchive` (`:278`), `ValidateForDeletion` (`:293`) — the deletion validator is not called by the delete handler (see `gaps.md` T1a).
+Validation result types that exist on the entity: `ValidateForMemberAddition` (`:207`), `ValidateConfiguration` (`:237`), `ValidateForArchive` (`:278`), `ValidateForDeletion` (`:293`). The deletion validator is consulted by the purge handler and enforced against persisted memberships since the fix for issue #1468 — the handler loads the graph and the repository refuses a tenant that is not archived or that has an active membership (`Repositories/TenantRepository.cs:121-151`; see `gaps.md` T1a); `ValidateConfiguration` remains unconsulted.
 
 ## 2. Membership state
 

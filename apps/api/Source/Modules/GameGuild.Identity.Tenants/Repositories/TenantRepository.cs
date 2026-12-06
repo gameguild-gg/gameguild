@@ -12,6 +12,14 @@ public class TenantRepository(IApplicationDbContext context) : ITenantRepository
         return await context.Set<Tenant>().FirstOrDefaultAsync(t => t.Id == id && t.DeletedAt == null, cancellationToken).ConfigureAwait(false);
     }
 
+    public async Task<Tenant?> GetByIdWithMembersAsync(Guid id, CancellationToken cancellationToken = default)
+    {
+        return await context.Set<Tenant>()
+            .Include(t => t.TenantMembers)
+            .FirstOrDefaultAsync(t => t.Id == id && t.DeletedAt == null, cancellationToken)
+            .ConfigureAwait(false);
+    }
+
     public async Task<Tenant?> GetBySlugAsync(string slug, CancellationToken cancellationToken = default)
     {
         return await context.Set<Tenant>().FirstOrDefaultAsync(t => t.Slug == slug && t.DeletedAt == null, cancellationToken).ConfigureAwait(false);
@@ -106,15 +114,38 @@ public class TenantRepository(IApplicationDbContext context) : ITenantRepository
 
         if (tenant != null)
         {
-            EnsureTenantCanBeDeleted(tenant);
-            tenant.SoftDelete();
-            await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            await DeleteAsync(tenant, cancellationToken).ConfigureAwait(false);
         }
     }
 
     public async Task DeleteAsync(Tenant tenant, CancellationToken cancellationToken = default)
     {
         EnsureTenantCanBeDeleted(tenant);
+
+        // Issue #1468: the entity contract can only see memberships already loaded
+        // into the context, so deletion enforces it against the database — every
+        // caller of DeleteAsync holds, even one that loaded a bare tenant.
+        var deletion = tenant.ValidateForDeletion();
+        if (!deletion.IsSuccess)
+        {
+            throw new BusinessRuleViolationException(
+                "Tenant.ValidateForDeletion",
+                deletion.Error ?? "Tenant cannot be deleted.",
+                new { tenant.Id });
+        }
+
+        var activeMemberCount = await context.Set<TenantMember>()
+            .CountAsync(m => m.TenantId == tenant.Id && m.IsActive && m.DeletedAt == null, cancellationToken)
+            .ConfigureAwait(false);
+
+        if (activeMemberCount > 0)
+        {
+            throw new BusinessRuleViolationException(
+                "Tenant.ValidateForDeletion",
+                $"Tenant has {activeMemberCount} active members. Remove members before deletion.",
+                new { tenant.Id });
+        }
+
         tenant.SoftDelete();
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
     }
