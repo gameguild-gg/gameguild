@@ -113,7 +113,7 @@ mutations, private leaks, surviving workers or uncaught errors.
 ## G-OFFICIAL-HOST: frozen submission, review and release
 
 ```bash
-node --test --test-concurrency=1 apps/web/scripts/coding-cycle-core-contracts.test.mjs apps/web/scripts/coding-cycle-worker-control.test.mjs
+node --test --test-concurrency=1 apps/web/scripts/coding-cycle-core-contracts.test.mjs apps/web/scripts/coding-cycle-worker-control.test.mjs apps/web/scripts/coding-cycle-cancellation-control.test.mjs
 E2E_RUN=1 pnpm --filter @game-guild/web test:browser:coding-cycle:core
 ```
 
@@ -123,9 +123,16 @@ retry/review/release guards. The current extension adds both families'
 SUBMISSION cases: twelve HTTP-400 rejections each, unchanged academic state,
 redacted errors, usable draft and a complete subsequent valid flow. The WORKER
 extension requires both families' real UI failure/retry, HTTP 409, unchanged
-academic state and complete same-intent recovery. The complete
-oracle now requires 17 cases, not a replacement happy path. Previous nine/13/15-case
-reports keep their historical scope.
+academic state and complete same-intent recovery. TIMEOUT requires real
+runtime-budget failures with no grade and corrected new-intent recovery after
+reload. CANCEL requires an authenticated submit request aborted after the
+owned worker/browser starts, observed cleanup, unchanged academic snapshots
+and full same-intent UI retry/review/release recovery. It is not practice Stop
+or a newly implemented official Cancel button. Its process observer requires
+Linux and never signals processes or reads their environments; unsupported
+hosts fail explicitly rather than skipping the requirement. The complete
+oracle requires 21 cases, not a replacement happy path. Previous nine/13/15/
+17/19-case reports keep their original source identities and historical scope.
 The test uses the same
 protected lab lifecycle as humans, builds the owned executor and verifies frozen
 assets. It must not replace a retained human scenario implicitly. The official

@@ -33,7 +33,7 @@ Before changing the official driver, also run its pure oracle and owned fault
 control units. These units must work without a private root `.env`:
 
 ```bash
-node --test --test-concurrency=1 apps/web/scripts/coding-cycle-core-contracts.test.mjs apps/web/scripts/coding-cycle-worker-control.test.mjs
+node --test --test-concurrency=1 apps/web/scripts/coding-cycle-core-contracts.test.mjs apps/web/scripts/coding-cycle-worker-control.test.mjs apps/web/scripts/coding-cycle-cancellation-control.test.mjs
 ```
 
 The existing full official core entry remains:
@@ -50,7 +50,7 @@ two CPU cores free where practical. Do not stop the user's stack, change
 
 The current official oracle retains the nine original cases/four correct-wrong
 flows, both families' four named COMPILE/RUNTIME cases and two SUBMISSION cases,
-and both WORKER cases, and now adds both TIMEOUT cases.
+and both WORKER/TIMEOUT cases, and now requires both official CANCEL cases.
 All four technical flows must preserve capture/retry, frozen identity,
 withholding, instructor-visible category and fresh-session released feedback.
 The submission cases require twelve malformed/protected-edit HTTP rejections
@@ -67,10 +67,15 @@ unchanged academic snapshots and corrected-code recovery after reload under
 a new intent through the complete review/release flow. All four learners now
 belong to the shared lab's recorded/verified lifecycle; the runner may not seed
 their enrollments separately. The original architecture guard remains mandatory.
-Its candidate mapper requires that complete 19-case oracle and the lab contract
-source hash; a row flag alone or a prior nine/13/15/17-case report cannot certify
-the newly added application checks. Official CANCEL stays unqualified; local
-practice cancellation cannot substitute for that application proof.
+CANCEL requires the actual authenticated HTTP request to abort only after its
+owned worker/browser starts, observed descendant cleanup, unchanged authorized
+academic snapshots and complete same-intent UI retry/review/release recovery.
+The Linux test-only observer never sends signals or reads process environments;
+only start/cleanup counters leave it. No new official Cancel button or HTTP
+response status is inferred from this transport proof. Local practice Stop
+cannot substitute for it. Its candidate mapper requires the complete 21-case
+oracle, the lab contract and cancellation-observer source hashes; a row flag
+alone or a prior nine/13/15/17/19-case report cannot certify these checks.
 Historical reports retain their original source/oracle hashes and scope.
 
 Root `coding:validation:contracts`, `coding:validation:smoke` and

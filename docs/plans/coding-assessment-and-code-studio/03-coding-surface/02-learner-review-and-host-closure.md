@@ -47,8 +47,16 @@ typed runtime-budget failure preserves academic state, exposes a real form
 error/HTTP 409 and permits corrected-code recovery after reload under a new
 intent, followed by frozen review/release in both families. The lab owns all
 four learners and the original architecture guard stays intact.
-Official CANCEL application negatives remain open; this is
-not full 03-B1 closure. The separately observed
+The [cancellation extension](../../../testing/coding-grading/cancellation-application-evidence.md)
+passes all 21 official cases/eight flows and eight unchanged practice cases.
+Both authenticated HTTP aborts occur after observed worker/browser startup,
+leave no observed owned processes or academic result, then recover the same
+intent through full UI review/release/new-session feedback. A retitled Chrome
+renderer required only a harness observation repair; preserve its failed
+attempt and independent RED. No new official Cancel button, SDK/backend change
+or longer deadline is implied. The next independent row is **03-B2**; the
+remaining public failed-boot, B2/B3 and final requirements are not inferred from
+these named official checks. The separately observed
 `CS-HOST-REQUEST-ERROR-PRIVACY` blocks final shared-host safety acceptance and
 must not inherit C3's unrelated preference deferral.
 

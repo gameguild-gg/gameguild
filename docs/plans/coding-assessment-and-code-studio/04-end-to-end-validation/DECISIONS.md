@@ -4,6 +4,41 @@ Atualizado: 2026-12-05.
 
 ## Decisoes vigentes
 
+### `D-04-19`. Observe cancellation at the authenticated official request boundary
+
+Recorded: 2026-12-05, qualifying D-04-17 in 03-B1 / E2E-03/04.
+
+- Extend the existing official proof, not the Emception SDK or the product's
+  API. Reuse each family's exact response/key captured from the real learner
+  UI; cancel its authenticated submit HTTP request only after the actual
+  server-owned worker and browser renderer have started.
+- A Linux test-only observer reads metadata from this runner's descendants,
+  including children of managed threads. Bind workers to the exact selected
+  script and track PID/start identity through cleanup. Never read process
+  environments, inspect unrelated roots, send observer signals or use logs/
+  process state as an academic oracle. Serialize only bounded observations,
+  not command lines or credentials. Missing startup/cleanup fails the gate.
+- Require unchanged owner/learner snapshots, no receipt/result/round/completion
+  and full recovery of the same immutable intent through real UI retry,
+  frozen review, withholding and fresh-session released feedback. An aborted
+  request has no fabricated HTTP status. A committed/lost acknowledgement is
+  a different retained case; cancellation cannot undo a legitimate result.
+- This qualifies transport cancellation; it neither adds nor claims a new
+  official Cancel button. Local practice Stop cannot substitute for it.
+  Retain all 19 preceding cases/eight flows, shared web-only lifecycle and the
+  unchanged eight-case practice oracle. No schema/version, migration,
+  platform/authentication, `.env`, `dev:fast` or generic grading policy change.
+- Independent oracle REDs reproduce missing cancellation guards. Strict
+  contracts and synthetic observer controls precede the real application
+  proof; their success alone cannot certify these two named cases. Full C3,
+  shared-host privacy, human, regrade/override/gradebook and CI stay separate.
+- [Application evidence](../../../testing/coding-grading/cancellation-application-evidence.md)
+  records the passing 21-case official/eight-case practice replays, exact
+  source/candidate/cleanup audit and retained first observer failure. Actual
+  Chrome retitles renderer argv; the scoped observer repair keeps ownership,
+  complete-token matching and original deadlines, with an independent RED.
+  No product/SDK/backend change is required by this qualification.
+
 ### `D-04-18`. Preserve owner-issued budget failures across the worker boundary
 
 Recorded: 2026-12-05, implementing the existing D-04-17 policy in 03-B1.
@@ -62,8 +97,9 @@ Recorded: 2026-12-05, implementing the existing D-04-17 policy in 03-B1.
   consult its actual gate result rather than inferring acceptance from mapping.
   At that recorded source, TIMEOUT/CANCEL remained open. D-04-18's subsequent
   [timeout qualification](../../../testing/coding-grading/timeout-application-evidence.md)
-  passes both TIMEOUT cases in the current 19-case oracle. Official CANCEL and
-  final shared-host safety remain open.
+  passes both TIMEOUT cases in its recorded 19-case oracle. D-04-19 subsequently
+  qualifies both CANCEL cases in the 21-case oracle; final shared-host safety
+  and the other retained acceptance obligations remain open.
 
 ### `D-04-16`. Qualify authoring without promoting a failed whole-host oracle
 

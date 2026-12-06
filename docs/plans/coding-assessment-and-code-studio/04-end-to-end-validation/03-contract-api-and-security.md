@@ -18,7 +18,13 @@ now passes both TIMEOUT cases in the complete 19-case official oracle, with
 actual no-grade UI/HTTP 409 errors, unchanged academic state and corrected-code
 review/release recovery. The unchanged eight-case practice regression passes;
 strict TS/C# budget labels do not create a student receipt or a new wire version.
-Official CANCEL and the other named access/review/gradebook cases remain open.
+The [cancellation qualification](../../../testing/coding-grading/cancellation-application-evidence.md)
+passes both CANCEL cases in the complete 21-case official oracle and unchanged
+eight-case practice replay. Each real authenticated request abort follows
+owned worker/browser startup, preserves academic snapshots and completes
+same-intent UI retry/review/release recovery. No official Cancel button or new
+backend/SDK behavior is introduced. Access/review/gradebook and shared-host
+privacy requirements remain open; next independent repair row is 03-B2.
 The shared lifecycle and existing assertions are preserved; inspect them before
 adding tests or concluding that product behavior is missing.
 
