@@ -50,8 +50,15 @@ owned worker/browser startup, preserves academic state and completes same-intent
 UI retry/review/release/new-session recovery. This does not add an official
 Cancel button or prove tab-close cancellation through every intermediary.
 Its first observer failure remains retained and its scoped retitled-renderer
-repair changes no SDK/backend or deadline. B2/B3, broader access/review and
-human/CI requirements stay open.
+repair changes no SDK/backend or deadline.
+The [03-B2 feedback qualification](../../../testing/coding-grading/feedback-application-evidence.md)
+preserves all 21 official/eight practice cases and adds both families'
+truthful empty-delta/read-only checks and twelve actual theme/state contrasts.
+Standalone dark fallback is also regressed without importing a host theme.
+Real failed-editor/boot transport, B3 access/natural navigation and human/CI
+requirements stay open. Reproduce controlled dark-grader and sticky-header
+capture observations through supported preferences/ordinary viewport behavior
+before attributing a product versus harness defect.
 
 ## Jornadas obrigatorias
 

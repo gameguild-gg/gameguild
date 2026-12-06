@@ -91,6 +91,15 @@ qualifies both CANCEL cases with all 21 official cases/eight flows and unchanged
 practice, preserving its first failed observer attempt and independent RED.
 None qualifies final global safety, broader B2/B3, gradebook or human/CI closure.
 
+The [03-B2 feedback evidence](./feedback-application-evidence.md) preserves all
+21 official and eight practice case IDs. Current source oracles additionally
+require both families' truthful unchanged-starter/read-only review and twelve
+actual theme/state contrast observations. The stylesheet control also preserves
+the independent dark fallback. Missing observations or a prior report without
+the current source hashes cannot certify this qualification. Real failed-editor/
+boot transport, natural navigation/access, full-host themes and human/CI gates
+remain distinct; the canonical catalog/status is not promoted automatically.
+
 ## Previous runner assertion inventory
 
 [`coding-validation-legacy-map.mts`](../../../apps/web/scripts/coding-validation-legacy-map.mts)

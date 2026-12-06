@@ -1,6 +1,7 @@
 # Part-03 completion gates
 
-Commands below are existing repository entries, inspected on 2026-12-04.
+Commands below are repository entries checked on 2026-12-06; the B2 feedback
+controls were added under CS-ADR-086.
 Run from the repository root with its installed Node/pnpm. Select the gates
 for the current atomic row; do not rerun every heavy suite after a prose edit.
 Old specialized proof recipes are retained in the archive, not the default queue.
@@ -62,15 +63,19 @@ not give the current fixed host drivers arbitrary per-case execution.
 ```bash
 pnpm --filter @game-guild/coding-surface typecheck
 pnpm --filter @game-guild/coding-surface test --maxWorkers=1
+node --test --test-concurrency=1 apps/web/scripts/coding-feedback-contracts.test.mjs apps/web/scripts/coding-feedback-contrast.test.mjs
 ```
 
 Local fake-port tests establish typed behavior, not real compiler, permission
 or official grading acceptance. Add the applicable actual-host gate below.
+The B2 stylesheet control uses installed Chrome but no API/scenario; it is not
+an academic gate. Actual host theme observations remain separately mandatory.
 
 ## G-WEB: current host consumers
 
 ```bash
 pnpm --filter @game-guild/web exec vitest run src/lib/coding-assignment src/components/learning/authoring/coding-authoring-route.test.ts src/components/learning/authoring/coding-authoring-route-contracts.test.ts src/components/learning/authoring/lesson-authoring-workspace.test.tsx src/components/learning/authoring/lesson-authoring-workspace-picker.test.tsx src/components/learning/coding-activity-client.test.tsx src/components/learning/assessment-grading/assessment-grader.test.tsx 'src/app/[locale]/learn/courses/[slug]/activities/[activityId]/coding-activity.test.tsx' --maxWorkers=1
+pnpm --filter @game-guild/web exec vitest run 'src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/speedgrader-viewers.test.tsx' 'src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/code-grader-panel.test.tsx' --maxWorkers=1
 pnpm --filter @game-guild/web exec tsc --noEmit --pretty false
 ```
 

@@ -1,31 +1,42 @@
 # Coding surface implementation state
 
-Updated: 2026-12-05. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Decision: CS-ADR-085. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Updated: 2026-12-06. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
+Decisions: CS-ADR-085/086. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
 
-03-B1's named official application negatives qualify locally under D-04-19,
-source `cf4cb73269` plus captured worktree. Both CANCEL cases now pass.
-`host-official-YDtkvA` / `candidate-wFYalE` passes all 21 cases/eight flows.
-`host-solving-6BWeCY` / `candidate-hjPe1h` passes the unchanged eight practice
-cases. The Auditor matches 22 official/20 practice source/built comparisons,
-32/24 captures, exact private candidates and owned cleanup. Both cancellations
-observe 12 owned processes, zero survivors, unchanged academic state and full
-same-intent review/release/new-session recovery.
+03-B2's two named feedback repairs qualify locally under CS-ADR-086, source
+`5692dc1c09` plus each report's captured worktree. Canonical empty deltas now
+identify unchanged frozen starters, while missing/malformed responses fail
+explicitly; a rejected reviewer read no longer leaves infinite loading.
+Theme-aware diagnostic text preserves the standalone dark fallback.
 
-The 47 local controls, 126 existing host/CI controls, 44 unchanged lab controls,
-narrow/full-web strict types and scoped unsuppressed lint pass. The first
-`host-official-GYyUCy` remains nonpassing: actual Chrome diagnosis and an
-independent RED expose retitled renderer metadata, corrected only in the
-observer without extending deadlines. [Evidence](../../../testing/coding-grading/cancellation-application-evidence.md)
-records actual source identities, exits, inspected captures and limits.
-Three official request-error entries leave shared-host privacy blocked. No
-product backend/SDK/IDE/schema/migration change, canonical/human acceptance or
-whole 03-B/03/04 closure. Next independent row: **03-B2**.
+`host-official-Vofdje` / `candidate-1scN3r` passes all 21 cases/eight flows and
+both families' truthful-note/read-only observations. `host-solving-KuLqnx` /
+`candidate-nM5BMW` passes all eight original practice cases and twelve actual
+diagnostic observations, minimum contrast 6.96:1. The Auditor matches 26
+official/24 practice scoped source/built comparisons, 36/36 captures and exact
+private candidates after owned cleanup. The separate stylesheet-only fallback
+repair follows the official entry and is qualified by the final Chrome/practice
+gates, not by a relabeled official palette claim.
+
+All 60 controls, 465 surface and 385 selected web tests, narrow/full-web strict
+types and 15-path unsuppressed lint pass. Independent copy/malformed-read,
+1.74:1 light contrast, rejected-read and 2.79:1 fallback REDs are retained in
+the [evidence](../../../testing/coding-grading/feedback-application-evidence.md).
+Five official request-error entries leave shared-host privacy blocked. No SDK,
+IDE, executor, backend/schema/migration, auth, dependency or policy change.
+Real failed-editor/runtime transport, C3, human and final 03/04 acceptance are
+not inferred. Next independent row: **03-B3**.
 
 ## Qualified history
 
+- D-04-19's [cancellation evidence](../../../testing/coding-grading/cancellation-application-evidence.md),
+  source `cf4cb73269` plus worktree, retains `host-official-YDtkvA` /
+  `host-solving-6BWeCY`, 21 official/eight practice cases, 42 scoped comparisons,
+  32/24 captures and the first observer failure/independent RED. Harness and
+  evidence are committed in `43a0f886de` / `5692dc1c09`. Its 47/126/44 local
+  control results are historical, not newly rerun gates in the feedback slice.
 - D-04-18: [timeout evidence](../../../testing/coding-grading/timeout-application-evidence.md),
   source `95f0ddd144` plus worktree, `host-official-pJ0SXz` / `host-solving-dPErcs`,
   records 19 official/eight practice cases, 21 native and ten C# transport
@@ -126,14 +137,15 @@ whole 03-B/03/04 closure. Next independent row: **03-B2**.
   are released; no canonical or human acceptance is inferred.
 ## Next Action
 
-- Execute **03-B2** for `CS-REVIEW-EMPTY-DELTA-WARNING` and
-  `CS-SURFACE-LIGHT-DIAGNOSTIC-CONTRAST`, retaining the complete 21-case
-  official/eight-case practice oracles. Apply the recipes in
-  [QUALITY-GATES.md](./QUALITY-GATES.md); do not repeat qualified native work
-  without a source change or rerun/weaken C3 merely to obtain green.
-- Keep 03-B3's natural navigation/access/viewport work open, including the
-  scrolled-header capture observation in the current evidence; reproduce it
-  before attributing a product versus full-page-capture defect.
+- Execute **03-B3** through normal persona navigation: qualify named access
+  cases, locale/context/focus, wide/narrow layouts and supported theme controls.
+  Reproduce the sticky-header and controlled dark-grader capture observations
+  before attributing product versus harness behavior. Preserve all 21 official
+  cases, eight practice cases and current B2 observations.
+- Retain the separate real failed-editor/runtime transport qualification and
+  public failed-boot obligation; existing component/successful-browser checks
+  do not prove them. Use [QUALITY-GATES.md](./QUALITY-GATES.md); do not repeat
+  native work without changed source or rerun/weaken C3 merely to obtain green.
 - Part 04 records the same handoff in its
   [compact state](../04-end-to-end-validation/IMPLEMENTATION-STATE.md).
 
@@ -142,7 +154,7 @@ whole 03-B/03/04 closure. Next independent row: **03-B2**.
 | Slice | State | Remaining obligation |
 | --- | --- | --- |
 | 03-A contracts and authoring | contract/component/native-runtime qualified; full host closure still failed | scoped global-owner investigation and unchanged error-free C3; broader HTTP negatives remain E2E-03/04 |
-| 03-B learner/reviewer/host | bounded local core qualified; closure open | named technical/access/gradebook negatives, retained feedback fixes and natural-navigation/basic usability evidence |
+| 03-B learner/reviewer/host | bounded local core and named B2 feedback repairs qualified; closure open | real failed-editor/boot paths, access/gradebook negatives and natural-navigation/basic usability evidence |
 | 03-C acceptance/handoff | open; shared-host privacy closure blocked | request-error log/telemetry redaction, human academic walkthrough, final builds and E2E-00 CI |
 
 These are workflow checkpoints, not canonical capability statuses.
@@ -175,7 +187,11 @@ before reuse; report replay is not a fresh runtime test.
   the unrelated owner investigation's deferral; independent work may continue.
   This is no C3 pass, exact attribution or general waiver.
 - `CS-REVIEW-EMPTY-DELTA-WARNING` and
-  `CS-SURFACE-LIGHT-DIAGNOSTIC-CONTRAST`: core feedback fixes retained in 03-B.
+  `CS-SURFACE-LIGHT-DIAGNOSTIC-CONTRAST`: bounded repairs qualify in 03-B2;
+  [evidence](../../../testing/coding-grading/feedback-application-evidence.md)
+  preserves the REDs, failed fallback attempt and actual theme/read-only checks.
+- `CS-HOST-GRADER-DARK-CAPTURE`: controlled observation, not a confirmed
+  product bug or full-host theme pass; reproduce normally in B3.
 - Remaining named negatives, regrade/override, gradebook, human review and
   root orchestration/CI are unqualified. Check code before calling them missing.
 - Additional environments/canvas -> 05; broader UX -> 06; languages -> 07.
@@ -183,19 +199,20 @@ before reuse; report replay is not a fresh runtime test.
 
 ## Latest gate result
 
-The current [qualification](../../../testing/coding-grading/cancellation-application-evidence.md)
-passes 21 official cases/eight flows and all eight practice cases. All 42
-source/built comparisons match after teardown at their actual `cf4cb73269`
-plus worktree identity. There are 32 official/24 practice captures, exact
-private candidates, no browser/private/client-worker/cleanup failure and no
-remaining owned manifest/fault directory/stack. The 47 local, 126 host/CI and
-44 lab controls, narrow/full-web strict types and scoped lint pass. The passing
-host API builds are warning-clean; prior native/backend scope is not rerun or relabeled.
+The [feedback qualification](../../../testing/coding-grading/feedback-application-evidence.md)
+passes all 21 official cases/eight flows, both frozen-review observations,
+eight practice cases and twelve theme/state observations. All 50 recorded
+scoped comparisons match after teardown at `5692dc1c09` plus the captured
+worktrees; there are 36/36 captures and exact private candidates. API builds
+are warning-clean. All 60 controls, 465 surface and 385 web tests, strict types
+and scoped lint pass. Owned API/web ports, manifests and fault directories are
+released; unrelated Docker/services remain untouched.
 
-B2/B3, regrade/override/gradebook and human/CI obligations remain open. Three
-official request-error entries do not repair the separate privacy blocker;
-failed C3 stays nonpassing. No canonical, human, full-B1/03-B, complete
-part-03/04 or remote CI acceptance is inferred.
+Real failed-editor/boot, B3, regrade/override/gradebook, human and CI requirements
+stay open. Five official request-error entries do not repair shared privacy;
+failed C3 stays nonpassing. No canonical, human, complete B1/B2/03-B/03/04 or
+remote CI acceptance is inferred. The evidence distinguishes the official
+source scope from the subsequently qualified learner stylesheet.
 
 ## Checkpoint discipline
 
