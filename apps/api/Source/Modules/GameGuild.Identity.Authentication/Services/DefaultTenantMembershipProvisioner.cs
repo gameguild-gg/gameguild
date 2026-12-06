@@ -37,14 +37,17 @@ internal static class DefaultTenantMembershipProvisioner
             return;
         }
 
-        // AddTenantMemberCommand reactivates inactive memberships. Preserve the existing
-        // role so a cancelled SystemAdmin is never silently downgraded to Member.
+        // AddDefaultTenantMemberCommand reactivates inactive memberships. Preserve the
+        // existing role so a cancelled SystemAdmin is never silently downgraded to Member.
         var role = string.IsNullOrWhiteSpace(existingMembership?.Role)
             ? MemberRole
             : existingMembership.Role.Trim();
 
+        // The dedicated default-tenant seam (not the manager-gated AddTenantMemberCommand):
+        // self-service provisioning runs without a privileged actor and joins only the
+        // public default tenant.
         var result = await sender
-            .Send(new AddTenantMemberCommand(defaultTenant.Id, userId, role), cancellationToken)
+            .Send(new AddDefaultTenantMemberCommand(defaultTenant.Id, userId, role), cancellationToken)
             .ConfigureAwait(false);
 
         if (!result.Success && !string.Equals(result.Message, ExistingMembershipMessage, StringComparison.Ordinal))

@@ -33,6 +33,24 @@ public class ValidatorTests
     }
 
     [Fact]
+    public void AddDefaultTenantMemberCommandValidator_Should_Fail_On_Invalid_Data()
+    {
+        var validator = new AddDefaultTenantMemberCommandValidator();
+        var result = validator.Validate(new AddDefaultTenantMemberCommand(Guid.Empty, Guid.Empty, ""));
+
+        result.IsValid.Should().BeFalse();
+    }
+
+    [Fact]
+    public void AddDefaultTenantMemberCommandValidator_Should_Pass_On_Valid_Data()
+    {
+        var validator = new AddDefaultTenantMemberCommandValidator();
+        var result = validator.Validate(new AddDefaultTenantMemberCommand(Guid.NewGuid(), Guid.NewGuid(), "Member"));
+
+        result.IsValid.Should().BeTrue();
+    }
+
+    [Fact]
     public void RemoveTenantMemberCommandValidator_Should_Fail_On_Empty_Ids()
     {
         var validator = new RemoveTenantMemberCommandValidator();

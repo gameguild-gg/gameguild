@@ -540,7 +540,7 @@ public class OAuthAuthServiceTests
                 ]
             });
         _senderMock
-            .Setup(x => x.Send(It.IsAny<AddTenantMemberCommand>(), It.IsAny<CancellationToken>()))
+            .Setup(x => x.Send(It.IsAny<AddDefaultTenantMemberCommand>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new AddTenantMemberResponse { Success = true, MemberId = Guid.NewGuid() });
 
         var result = await CreateSut().GoogleIdTokenSignInAsync(Request());
@@ -548,7 +548,7 @@ public class OAuthAuthServiceTests
         result.TenantId.Should().Be(defaultTenant.Id);
         _senderMock.Verify(
             x => x.Send(
-                It.Is<AddTenantMemberCommand>(command =>
+                It.Is<AddDefaultTenantMemberCommand>(command =>
                     command.TenantId == defaultTenant.Id && command.UserId == result.UserId && command.Role == "Member"),
                 It.IsAny<CancellationToken>()),
             Times.Once);
@@ -566,7 +566,7 @@ public class OAuthAuthServiceTests
             IsActive = true
         };
         var user = User.CreateOAuthUser("user@example.com", "System administrator");
-        AddTenantMemberCommand? capturedCommand = null;
+        AddDefaultTenantMemberCommand? capturedCommand = null;
 
         _externalLoginRepoMock
             .Setup(x => x.GetByProviderKeyAsync("google", "google-sub-default", It.IsAny<CancellationToken>()))
@@ -586,8 +586,8 @@ public class OAuthAuthServiceTests
                 Memberships = [new UserMembershipDto { TenantId = defaultTenant.Id, TenantName = defaultTenant.Name, TenantSlug = defaultTenant.Slug, TenantIsActive = true, Role = "SystemAdmin", IsActive = true }]
             });
         _senderMock
-            .Setup(x => x.Send(It.IsAny<AddTenantMemberCommand>(), It.IsAny<CancellationToken>()))
-            .Callback<IRequest<AddTenantMemberResponse>, CancellationToken>((request, _) => capturedCommand = (AddTenantMemberCommand)request)
+            .Setup(x => x.Send(It.IsAny<AddDefaultTenantMemberCommand>(), It.IsAny<CancellationToken>()))
+            .Callback<IRequest<AddTenantMemberResponse>, CancellationToken>((request, _) => capturedCommand = (AddDefaultTenantMemberCommand)request)
             .ReturnsAsync(new AddTenantMemberResponse { Success = true, MemberId = Guid.NewGuid() });
 
         var result = await CreateSut().GoogleIdTokenSignInAsync(Request());
