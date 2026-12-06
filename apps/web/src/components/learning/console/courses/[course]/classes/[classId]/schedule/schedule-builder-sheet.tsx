@@ -230,7 +230,7 @@ export function ScheduleBuilderSheet({
                 <h3 id="meeting-rules-heading" className="text-sm font-semibold">Meeting pattern</h3>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {meetingDayOptions.map((day) => (
-                    <label key={day.value} className="flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5">
+                    <label key={day.value} className="flex cursor-pointer items-center gap-2 rounded-md border px-3 py-2 text-sm has-data-checked:border-primary has-data-checked:bg-primary/5">
                       <Checkbox checked={rules.meetingDays.includes(day.value)} onCheckedChange={(checked) => toggleMeetingDay(day.value, checked === true)} />
                       {day.label}
                     </label>
