@@ -111,11 +111,11 @@ function defaultTrackingWindow(): TrackingWindow | null {
   return typeof window === 'undefined' ? null : window;
 }
 
-function createDefaultAdsDispatcher(): GoogleAdsDispatcher | null {
+function createDefaultAdsDispatcher(getConsent: () => ConsentState | null): GoogleAdsDispatcher | null {
   // Unset/blank id → the dispatcher reports `disabled` for every event.
   return createGoogleAdsDispatcher({
     adsId: process.env.NEXT_PUBLIC_GOOGLE_ADS_ID?.trim() || undefined,
-    getConsent: readConsent,
+    getConsent,
   });
 }
 
@@ -127,14 +127,17 @@ function createDefaultAdsDispatcher(): GoogleAdsDispatcher | null {
 export function createConversionTracker(
   overrides: Partial<ConversionTrackerDependencies> = {},
 ): { track(input: ConversionTrackingInput): ConversionTrackingResult } {
+  // One consent source for the ledger, the emitter, and the Ads dispatcher, so
+  // injected or not, every gate of a `track` call reads the same consent.
+  const getConsent = overrides.getConsent ?? readConsent;
   const deps: ConversionTrackerDependencies = {
-    getConsent: overrides.getConsent ?? readConsent,
+    getConsent,
     getAttribution: overrides.getAttribution ?? readStoredAttribution,
     getDataLayer: overrides.getDataLayer ?? defaultDataLayer,
     getTrackingWindow: overrides.getTrackingWindow ?? defaultTrackingWindow,
     ledger: overrides.ledger ?? createConversionLedger(),
-    emitter: overrides.emitter ?? createDataLayerEmitter(overrides.getConsent ?? readConsent),
-    adsDispatcher: overrides.adsDispatcher ?? createDefaultAdsDispatcher(),
+    emitter: overrides.emitter ?? createDataLayerEmitter(getConsent),
+    adsDispatcher: overrides.adsDispatcher ?? createDefaultAdsDispatcher(getConsent),
   };
 
   return {
