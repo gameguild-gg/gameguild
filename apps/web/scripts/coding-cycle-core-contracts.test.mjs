@@ -10,6 +10,8 @@ const complete = {
   authentication: 'real-browser-credentials-route', officialGrading: true,
   personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
   cases: CORE_CODING_PROOF_CASE_IDS.map((id) => ({ id, passed: true })),
+  reviewFeedback: /** @type {const} */ (['function', 'standard-io']).map(family => ({ family,
+    unchangedStarterIdentified: true, changedResponseNoteAbsent: true, frozenSourceReadOnly: true })),
   flows: /** @type {const} */ (['function', 'standard-io']).flatMap((family) =>
     /** @type {const} */ (['correct', 'incorrect']).map((answer) => ({
       family, answer, captureRequests: 2, sameResponseAndKey: true,
@@ -63,6 +65,13 @@ test('official core oracle requires every named case exactly once', () => {
     assert.throws(() => assertCoreCodingEvidence({ ...complete, cases: complete.cases.filter((value) => value.id !== id) }), /case/);
     assert.throws(() => assertCoreCodingEvidence({ ...complete, cases: [...complete.cases, { id, passed: true }] }), /case/);
     assert.throws(() => assertCoreCodingEvidence({ ...complete, cases: complete.cases.map((value) => ({ ...value, passed: value.id !== id })) }), /case/);
+  }
+});
+
+test('official core requires independent truthful frozen-review observations', () => {
+  assert.throws(() => assertCoreCodingEvidence({ ...complete, reviewFeedback: [] }), /review/);
+  for (const key of /** @type {const} */ (['unchangedStarterIdentified', 'changedResponseNoteAbsent', 'frozenSourceReadOnly'])) {
+    assert.throws(() => assertCoreCodingEvidence({ ...complete, reviewFeedback: complete.reviewFeedback.map(value => ({ ...value, [key]: false })) }), /Frozen review/);
   }
 });
 

@@ -9,6 +9,7 @@ import { LEARNER_HOST_CASE_IDS } from './coding-learner-browser-contracts.mts';
 import { AUTHORING_HOST_CASE_IDS } from './coding-authoring-browser-contracts.mts';
 import { createCodingValidationCandidate } from './coding-validation-evidence.mts';
 import { writeCodingValidationReport } from './coding-validation-report.mts';
+import { CODING_DIAGNOSTIC_STATES, CODING_FEEDBACK_THEMES } from './coding-feedback-contracts.mts';
 
 const hashes = Object.fromEntries([
   'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.API.dll',
@@ -22,6 +23,12 @@ const hashes = Object.fromEntries([
   'apps/web/scripts/coding-cycle-core-browser-e2e.mjs',
   'apps/web/scripts/coding-cycle-worker-control.mts',
   'apps/web/scripts/coding-cycle-cancellation-control.mts',
+  'apps/web/scripts/coding-feedback-contracts.mts',
+  'apps/web/scripts/coding-feedback-browser-support.mts',
+  'apps/web/src/components/learning/assessment-grading/assessment-grader.tsx',
+  'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/submission-viewer.tsx',
+  'packages/features/coding-surface/src/learner-solving.css',
+  'packages/ui/src/styles/globals.css',
   'apps/web/src/lib/grading-scenarios/adapters/code/contracts.ts',
   'apps/web/src/lib/coding-assignment/submission-intent.ts',
   'packages/features/grading-executor-code/dist/build-receipt.json',
@@ -34,6 +41,8 @@ function official() {
     authentication: 'real-browser-credentials-route', officialGrading: true,
     personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
     cases: CORE_CODING_PROOF_CASE_IDS.map((id) => ({ id, passed: true })),
+    reviewFeedback: ['function', 'standard-io'].map(family => ({ family,
+      unchangedStarterIdentified: true, changedResponseNoteAbsent: true, frozenSourceReadOnly: true })),
     flows: ['function', 'standard-io'].flatMap((family) => ['correct', 'incorrect'].map((answer) => ({
       family, answer, captureRequests: 2, sameResponseAndKey: true, attemptCount: 1, roundCount: 1,
       snapshotMatches: true, localDraftIgnored: true, frozenReview: true, withheldBeforeAndAfterReview: true,
@@ -119,6 +128,8 @@ test('partial, failed or structurally incomplete official proof cannot promote a
     ...Object.keys(official().timeoutNegatives[0]).map((key) => ({ timeoutNegatives: official().timeoutNegatives.map((entry) => ({ ...entry, [key]: null })) })),
     { cancellationNegatives: undefined }, { cancellationNegatives: [] }, { cancellationNegatives: official().cancellationNegatives.slice(1) },
     ...Object.keys(official().cancellationNegatives[0]).map((key) => ({ cancellationNegatives: official().cancellationNegatives.map((entry) => ({ ...entry, [key]: null })) })),
+    { reviewFeedback: undefined }, { reviewFeedback: [] }, { reviewFeedback: official().reviewFeedback.slice(1) },
+    ...Object.keys(official().reviewFeedback[0]).map(key => ({ reviewFeedback: official().reviewFeedback.map(entry => ({ ...entry, [key]: null })) })),
   ]) {
     const result = createCodingValidationCandidate({ ...official(), ...defect });
     assert.equal(result.cases.filter((entry) => entry.status === 'pass').length, 0);
@@ -140,6 +151,7 @@ test('candidate projection discards secrets, payloads, error text and arbitrary 
   Object.assign(input.workerNegatives[0], { workerPath: secret, problem: secret, response: secret, idempotencyKey: secret });
   Object.assign(input.timeoutNegatives[0], { problem: secret, response: secret, idempotencyKey: secret, stderr: secret });
   Object.assign(input.cancellationNegatives[0], { processArgs: secret, pid: secret, response: secret, idempotencyKey: secret, authorization: secret });
+  Object.assign(input.reviewFeedback[0], { source: secret, submittedResponse: secret });
   const serialized = JSON.stringify(createCodingValidationCandidate(input));
   assert.ok(!serialized.includes(secret));
   assert.doesNotMatch(serialized, /instructorVisibleContent|submittedResponse|password|token|cookies/);
@@ -165,7 +177,9 @@ test('authoring and solving keep their own gates and cannot certify academic cas
   const solving = { ...official(), kind: 'actual-host-coding-solving', officialGrading: false,
     protectedDefinitions: ['function', 'standard-io'].map((family) => ({ family, ownerStatus: 200, learnerStatus: 403 })),
     academicMutationsDuringPractice: 0, authoringMutationsDuringPractice: 0,
-    cases: LEARNER_HOST_CASE_IDS.map((id) => ({ id, passed: true })) };
+    cases: LEARNER_HOST_CASE_IDS.map((id) => ({ id, passed: true })),
+    diagnostics: ['function', 'standard-io'].flatMap(family => CODING_FEEDBACK_THEMES.flatMap(theme =>
+      CODING_DIAGNOSTIC_STATES.map(state => ({ family, theme, state, contrastRatio: 7 })))) };
   for (const [source, ids] of /** @type {const} */ ([[author, AUTHORING_HOST_CASE_IDS], [solving, LEARNER_HOST_CASE_IDS]])) {
     const result = createCodingValidationCandidate(source);
     assert.deepEqual(result.cases.filter((entry) => entry.status === 'pass').map((entry) => entry.id).sort(), [...ids].sort());
@@ -173,6 +187,11 @@ test('authoring and solving keep their own gates and cannot certify academic cas
   }
   assert.equal(createCodingValidationCandidate({ ...author, compilerRequests: 1 }).cases.filter((entry) => entry.status === 'pass').length, 0);
   assert.equal(createCodingValidationCandidate({ ...solving, academicMutationsDuringPractice: 1 }).cases.filter((entry) => entry.status === 'pass').length, 0);
+  for (const diagnostics of [undefined, [], solving.diagnostics.slice(1), solving.diagnostics.map(value => ({ ...value, contrastRatio: 1.9 }))]) {
+    assert.equal(createCodingValidationCandidate({ ...solving, diagnostics }).cases.filter(entry => entry.status === 'pass').length, 0);
+  }
+  const privateDiagnostics = solving.diagnostics.map(value => ({ ...value, rawSource: 'PRIVATE-B2-DIAGNOSTIC' }));
+  assert.ok(!JSON.stringify(createCodingValidationCandidate({ ...solving, diagnostics: privateDiagnostics })).includes('PRIVATE-B2-DIAGNOSTIC'));
 });
 
 test('report writer creates private sanitized candidate artifacts with no canonical writes', async () => {

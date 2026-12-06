@@ -1,5 +1,6 @@
 import type { AuthoringHostEnvironment } from './coding-authoring-browser-contracts.mjs';
 import { resolveCodingHostEnvironment } from './coding-host-environment.mjs';
+import { assertCodingDiagnosticEvidence, type CodingDiagnosticEvidence } from './coding-feedback-contracts.mts';
 
 export const LEARNER_HOST_CASE_IDS = [
   'UX05-A3-standard-io-solve',
@@ -34,6 +35,7 @@ export interface LearnerHostEvidence {
     readonly learnerStatus: number;
   }[];
   readonly cases: readonly LearnerHostCaseEvidence[];
+  readonly diagnostics: readonly CodingDiagnosticEvidence[];
   readonly academicMutationsDuringPractice: number;
   readonly authoringMutationsDuringPractice: number;
   readonly privateLeaks: number;
@@ -74,6 +76,7 @@ export function assertLearnerHostEvidence(evidence: LearnerHostEvidence): void {
   if (evidence.academicMutationsDuringPractice !== 0 || evidence.authoringMutationsDuringPractice !== 0)
     throw new TypeError('Local practice caused an academic or authoring mutation.');
   if (evidence.privateLeaks !== 0) throw new TypeError('The solving proof recorded a private leak.');
+  assertCodingDiagnosticEvidence(evidence.diagnostics);
   if (evidence.activeRuntimeWorkers !== 0) throw new TypeError('The solving proof left an active runtime worker.');
   if (evidence.errors.length) throw new TypeError('The solving proof recorded an error.');
   if (evidence.cleanupErrors.length) throw new TypeError('Owned solving fixture cleanup failed.');
