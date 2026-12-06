@@ -1,0 +1,83 @@
+// @ts-check
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { chromium } from 'playwright/test';
+import { codingLocalePath, codingReviewerDestinations, resolveCodingReviewerCourse, reviewerCodingListNavigation } from './coding-navigation-browser-support.mts';
+
+const origin = 'http://localhost:3000';
+
+test('B3 consumes existing author-qualified course routes without accepting another course or locale', () => {
+  for (const locale of /** @type {const} */ (['en-US', 'pt-BR'])) {
+    const expected = { origin, courseSlug: 'addition', locale };
+    for (const param of ['addition', 'addition-by-course-owner']) {
+      assert.equal(resolveCodingReviewerCourse(`${origin}${codingLocalePath(locale, `/workspace/learning/courses/${param}/overview`)}`, expected), param);
+    }
+    for (const href of [
+      `https://example.com${codingLocalePath(locale, '/workspace/learning/courses/addition/overview')}`,
+      `${origin}${codingLocalePath(locale, '/workspace/learning/courses/other-by-course-owner/overview')}`,
+      `${origin}${codingLocalePath(locale, '/workspace/learning/courses/addition/assessments')}`,
+      `${origin}${codingLocalePath(locale, '/workspace/learning/courses/addition%2Fextra/overview')}`,
+      `${origin}${codingLocalePath(locale, '/workspace/learning/courses/addition/overview')}?course=other`,
+      `${origin}${codingLocalePath(locale, '/workspace/learning/courses/addition/overview')}#other`,
+      `${origin}${codingLocalePath(locale === 'en-US' ? 'pt-BR' : 'en-US', '/workspace/learning/courses/addition/overview')}`,
+    ]) assert.throws(() => resolveCodingReviewerCourse(href, expected), /course|locale|Reviewer/);
+  }
+  assert.equal(resolveCodingReviewerCourse(`${origin}/en-US/workspace/learning/courses/addition-by-course-owner/overview`, {
+    origin, courseSlug: 'addition', locale: 'en-US',
+  }), 'addition-by-course-owner');
+});
+
+test('B3 permits only the installed locale-link variants for the exact requested reviewer destination', () => {
+  const path = '/speedgrader/assessments/assessment-1?course=addition-by-owner&submission=submission-1';
+  assert.deepEqual(codingReviewerDestinations(origin, 'en-US', path), [`${origin}${path}`, `${origin}/en-US${path}`]);
+  assert.deepEqual(codingReviewerDestinations(origin, 'pt-BR', path), [`${origin}/pt-BR${path}`]);
+});
+
+test('B3 waits for streamed redirects and explicitly selects English after persisted Portuguese navigation', async () => {
+  const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true });
+  try {
+    const context = await browser.newContext();
+    for (const locale of /** @type {const} */ (['en-US', 'pt-BR', 'en-US'])) {
+      const page = await context.newPage();
+      const target = { origin, courseSlug: 'addition', assessmentId: 'assessment-1', family: /** @type {const} */ ('function'), locale };
+      const entry = codingLocalePath(locale, '/workspace/learning/courses/addition');
+      const overview = codingLocalePath(locale, '/workspace/learning/courses/addition-by-owner/overview');
+      const explicitPrefix = `/${locale}`;
+      const assessments = `${explicitPrefix}/workspace/learning/courses/addition-by-owner/assessments`;
+      const submissions = `${assessments}/assessment-1/submissions`;
+      /** @type {string[]} */ const unexpected = [];
+      await page.route('**/*', async route => {
+        const url = new URL(route.request().url());
+        assert.equal(url.origin, origin);
+        if (url.pathname === '/en-US/workspace/learning/courses/addition') {
+          await route.fulfill({ contentType: 'text/html', headers: { 'Set-Cookie': 'NEXT_LOCALE=en-US; Path=/' },
+            body: `<p>Course loading</p><script>setTimeout(() => location.replace(${JSON.stringify(overview)}), 100)</script>` });
+        } else if (url.pathname === entry) {
+          const persistedPortuguese = locale === 'en-US' && (route.request().headers().cookie ?? '').includes('NEXT_LOCALE=pt-BR');
+          const destination = persistedPortuguese ? `/pt-BR/workspace/learning/courses/addition-by-owner/overview` : overview;
+          await route.fulfill({ contentType: 'text/html', headers: locale === 'pt-BR' ? { 'Set-Cookie': 'NEXT_LOCALE=pt-BR; Path=/' } : {},
+            body: `<p>Course loading</p><script>setTimeout(() => location.replace(${JSON.stringify(destination)}), 100)</script>` });
+        } else if (url.pathname === overview) {
+          await route.fulfill({ contentType: 'text/html', body: `<a href="${assessments}">Assessments</a>` });
+        } else if (url.pathname === '/pt-BR/workspace/learning/courses/addition-by-owner/overview') {
+          await route.fulfill({ contentType: 'text/html', body: '<p>Persisted Portuguese course</p>' });
+        } else if (url.pathname === assessments) {
+          await route.fulfill({ contentType: 'text/html', body: `<a data-testid="grade-link-assessment-1" href="${submissions}">Grade</a>` });
+        } else if (url.pathname === submissions) {
+          await route.fulfill({ contentType: 'text/html', body: '<h1>Submissions</h1>' });
+        } else if (url.pathname === '/favicon.ico') {
+          await route.fulfill({ status: 204, body: '' });
+        } else {
+          unexpected.push(url.pathname);
+          await route.abort();
+        }
+      });
+      assert.deepEqual(await reviewerCodingListNavigation(page, target), {
+        courseParam: 'addition-by-owner', submissions: '/workspace/learning/courses/addition-by-owner/assessments/assessment-1/submissions',
+      });
+      assert.equal(page.url(), `${origin}${submissions}`);
+      assert.deepEqual(unexpected, []);
+      await page.close();
+    }
+  } finally { await browser.close(); }
+});

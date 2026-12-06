@@ -12,6 +12,17 @@ const complete = {
   cases: CORE_CODING_PROOF_CASE_IDS.map((id) => ({ id, passed: true })),
   reviewFeedback: /** @type {const} */ (['function', 'standard-io']).map(family => ({ family,
     unchangedStarterIdentified: true, changedResponseNoteAbsent: true, frozenSourceReadOnly: true })),
+  navigation: /** @type {const} */ (['function', 'standard-io']).flatMap(family => /** @type {const} */ (['en-US', 'pt-BR']).map(locale => ({
+    family, locale, route: /** @type {const} */ ('reviewer'), listLinkActivated: true, destinationObserved: true,
+    keyboardActivated: true, contextPreserved: true, returnedToList: true,
+  }))),
+  access: /** @type {const} */ (['function', 'standard-io']).flatMap(family => /** @type {const} */ (['outsider', 'independent-learner']).flatMap(actor =>
+    /** @type {const} */ (['private-definition', 'foreign-runtime', 'foreign-start', 'foreign-submit', 'grading-queue', 'instructor-review', 'release']).map(operation => ({
+      family, actor, operation, status: 403, redactedDenial: true, instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true,
+    })))),
+  reviewerThemes: /** @type {const} */ (['function', 'standard-io']).flatMap(family => /** @type {const} */ (['light', 'dark']).map(theme => ({
+    family, theme, persistedAfterReload: true, scoreContrast: 7, feedbackContrast: 7,
+  }))),
   flows: /** @type {const} */ (['function', 'standard-io']).flatMap((family) =>
     /** @type {const} */ (['correct', 'incorrect']).map((answer) => ({
       family, answer, captureRequests: 2, sameResponseAndKey: true,
@@ -73,6 +84,13 @@ test('official core requires independent truthful frozen-review observations', (
   for (const key of /** @type {const} */ (['unchangedStarterIdentified', 'changedResponseNoteAbsent', 'frozenSourceReadOnly'])) {
     assert.throws(() => assertCoreCodingEvidence({ ...complete, reviewFeedback: complete.reviewFeedback.map(value => ({ ...value, [key]: false })) }), /Frozen review/);
   }
+});
+
+test('B3 official oracle refuses missing natural navigation or authorization observations', () => {
+  assert.throws(() => assertCoreCodingEvidence({ ...complete, navigation: [] }), /navigation/);
+  assert.throws(() => assertCoreCodingEvidence({ ...complete, access: [] }), /access/);
+  assert.throws(() => assertCoreCodingEvidence({ ...complete, reviewerThemes: [] }), /themes/);
+  assert.throws(() => assertCoreCodingEvidence({ ...complete, access: complete.access.map(value => ({ ...value, status: 400 })) }), /Access/);
 });
 
 test('official core fixtures are separate addition families with positive, zero and negative cases', () => {

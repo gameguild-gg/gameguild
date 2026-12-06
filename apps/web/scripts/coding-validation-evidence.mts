@@ -6,6 +6,7 @@ import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlo
 import { CODING_VALIDATION_CASES, assertCodingValidationCatalog } from './coding-validation-catalog.mts';
 import type { CodingProofKind, CodingValidationCandidate } from './coding-validation-contracts.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
+import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence } from './coding-navigation-contracts.mts';
 
 const artifactPath = 'apps/web/public/emception/manifest.json';
 const hostPaths = [
@@ -24,6 +25,10 @@ const sourcePaths: Readonly<Record<CodingProofKind, readonly string[]>> = {
     'apps/web/scripts/coding-learner-browser-proof.mts', artifactPath,
     'apps/web/scripts/coding-feedback-contracts.mts',
     'apps/web/scripts/coding-feedback-browser-support.mts',
+    'apps/web/scripts/coding-navigation-contracts.mts',
+    'apps/web/scripts/coding-navigation-browser-support.mts',
+    'apps/web/src/lib/learning/course-route.ts',
+    'apps/web/src/i18n/routing.ts',
     'packages/features/coding-surface/src/learner-solving.css',
     'packages/ui/src/styles/globals.css',
   ],
@@ -38,6 +43,10 @@ const sourcePaths: Readonly<Record<CodingProofKind, readonly string[]>> = {
     'apps/web/scripts/coding-learner-browser-proof.mts',
     'apps/web/scripts/coding-feedback-contracts.mts',
     'apps/web/scripts/coding-feedback-browser-support.mts',
+    'apps/web/scripts/coding-navigation-contracts.mts',
+    'apps/web/scripts/coding-navigation-browser-support.mts',
+    'apps/web/src/lib/learning/course-route.ts',
+    'apps/web/src/i18n/routing.ts',
     'apps/web/src/components/learning/assessment-grading/assessment-grader.tsx',
     'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/submission-viewer.tsx',
     'packages/ui/src/styles/globals.css',
@@ -148,6 +157,35 @@ function reviewFeedback(value: unknown): CodingReviewFeedbackEvidence {
   return { family: entry.family, unchangedStarterIdentified: boolean(entry.unchangedStarterIdentified),
     changedResponseNoteAbsent: boolean(entry.changedResponseNoteAbsent), frozenSourceReadOnly: boolean(entry.frozenSourceReadOnly) };
 }
+function navigation(value: unknown): CodingNavigationEvidence {
+  const entry = object(value);
+  if ((entry.family !== 'function' && entry.family !== 'standard-io') ||
+      (entry.locale !== 'en-US' && entry.locale !== 'pt-BR') || (entry.route !== 'learner' && entry.route !== 'reviewer')) {
+    throw new TypeError('Navigation requires a known family, locale and actual host route.');
+  }
+  return { family: entry.family, locale: entry.locale, route: entry.route,
+    listLinkActivated: boolean(entry.listLinkActivated), destinationObserved: boolean(entry.destinationObserved),
+    keyboardActivated: boolean(entry.keyboardActivated), contextPreserved: boolean(entry.contextPreserved), returnedToList: boolean(entry.returnedToList) };
+}
+function access(value: unknown): CodingAccessEvidence {
+  const entry = object(value);
+  const actor = CODING_ACCESS_ACTORS.find(value => value === entry.actor);
+  const operation = CODING_ACCESS_OPERATIONS.find(value => value === entry.operation);
+  if ((entry.family !== 'function' && entry.family !== 'standard-io') || !actor || !operation) {
+    throw new TypeError('Access requires a known family, real persona relationship and operation.');
+  }
+  return { family: entry.family, actor, operation, status: integer(entry.status), redactedDenial: boolean(entry.redactedDenial),
+    instructorSnapshotUnchanged: boolean(entry.instructorSnapshotUnchanged), learnerSnapshotUnchanged: boolean(entry.learnerSnapshotUnchanged) };
+}
+function reviewerTheme(value: unknown): CodingReviewerThemeEvidence {
+  const entry = object(value);
+  if ((entry.family !== 'function' && entry.family !== 'standard-io') || (entry.theme !== 'light' && entry.theme !== 'dark') ||
+      typeof entry.scoreContrast !== 'number' || typeof entry.feedbackContrast !== 'number') {
+    throw new TypeError('Reviewer themes require known family/theme and numeric contrast observations.');
+  }
+  return { family: entry.family, theme: entry.theme, persistedAfterReload: boolean(entry.persistedAfterReload),
+    scoreContrast: entry.scoreContrast, feedbackContrast: entry.feedbackContrast };
+}
 function technicalFlow(value: unknown): CoreCodingTechnicalFlowEvidence {
   const entry = object(value);
   if (entry.outcome !== 'compile-error' && entry.outcome !== 'runtime-error') throw new TypeError('The coding source requires an observed technical category.');
@@ -250,6 +288,7 @@ function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKi
       ...shared, kind: sourceKind, authentication: 'real-browser-credentials-route', officialGrading: false,
       protectedDefinitions, cases: sourceCases(source.cases, LEARNER_HOST_CASE_IDS),
       diagnostics: list(source.diagnostics).map(diagnostic),
+      navigation: list(source.navigation).map(navigation),
       academicMutationsDuringPractice: integer(source.academicMutationsDuringPractice),
       authoringMutationsDuringPractice: integer(source.authoringMutationsDuringPractice),
     });
@@ -265,6 +304,8 @@ function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKi
     timeoutNegatives: list(source.timeoutNegatives).map(timeoutNegative),
     cancellationNegatives: list(source.cancellationNegatives).map(cancellationNegative),
     reviewFeedback: list(source.reviewFeedback).map(reviewFeedback),
+    navigation: list(source.navigation).map(navigation), access: list(source.access).map(access),
+    reviewerThemes: list(source.reviewerThemes).map(reviewerTheme),
   });
 }
 

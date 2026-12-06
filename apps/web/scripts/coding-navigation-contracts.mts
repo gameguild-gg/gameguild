@@ -1,0 +1,78 @@
+export const CODING_NAVIGATION_LOCALES = ['en-US', 'pt-BR'] as const;
+export const CODING_ACCESS_ACTORS = ['outsider', 'independent-learner'] as const;
+export const CODING_ACCESS_OPERATIONS = ['private-definition', 'foreign-runtime', 'foreign-start', 'foreign-submit', 'grading-queue', 'instructor-review', 'release'] as const;
+
+export interface CodingNavigationEvidence {
+  readonly family: 'function' | 'standard-io';
+  readonly locale: (typeof CODING_NAVIGATION_LOCALES)[number];
+  readonly route: 'learner' | 'reviewer';
+  readonly listLinkActivated: boolean;
+  readonly destinationObserved: boolean;
+  readonly keyboardActivated: boolean;
+  readonly contextPreserved: boolean;
+  readonly returnedToList: boolean;
+}
+
+export interface CodingAccessEvidence {
+  readonly family: 'function' | 'standard-io';
+  readonly actor: (typeof CODING_ACCESS_ACTORS)[number];
+  readonly operation: (typeof CODING_ACCESS_OPERATIONS)[number];
+  readonly status: number;
+  readonly redactedDenial: boolean;
+  readonly instructorSnapshotUnchanged: boolean;
+  readonly learnerSnapshotUnchanged: boolean;
+}
+
+export interface CodingReviewerThemeEvidence {
+  readonly family: 'function' | 'standard-io';
+  readonly theme: 'light' | 'dark';
+  readonly persistedAfterReload: boolean;
+  readonly scoreContrast: number;
+  readonly feedbackContrast: number;
+}
+
+function isList(value: unknown): value is readonly unknown[] { return Array.isArray(value); }
+
+export function assertCodingNavigationEvidence(evidence: readonly CodingNavigationEvidence[], route: CodingNavigationEvidence['route']): void {
+  if (!isList(evidence) || evidence.length !== 4) throw new TypeError('Both navigation families require both actual locales.');
+  for (const family of ['function', 'standard-io'] as const) {
+    for (const locale of CODING_NAVIGATION_LOCALES) {
+      const entries = evidence.filter(value => value.family === family && value.locale === locale && value.route === route);
+      const entry = entries[0];
+      if (entries.length !== 1 || !entry || entry.listLinkActivated !== true || entry.destinationObserved !== true ||
+          entry.keyboardActivated !== true || entry.contextPreserved !== true || entry.returnedToList !== true) {
+        throw new TypeError('Navigation must observe real links, keyboard activation, context and the return path.');
+      }
+    }
+  }
+}
+
+export function assertCodingAccessEvidence(evidence: readonly CodingAccessEvidence[]): void {
+  if (!isList(evidence) || evidence.length !== 28) throw new TypeError('Both families require every same-tenant access observation.');
+  for (const family of ['function', 'standard-io'] as const) {
+    for (const actor of CODING_ACCESS_ACTORS) {
+      for (const operation of CODING_ACCESS_OPERATIONS) {
+        const entries = evidence.filter(value => value.family === family && value.actor === actor && value.operation === operation);
+        const entry = entries[0];
+        if (entries.length !== 1 || !entry || entry.status !== 403 || entry.redactedDenial !== true ||
+            entry.instructorSnapshotUnchanged !== true || entry.learnerSnapshotUnchanged !== true) {
+          throw new TypeError('Access requires an actual authorization denial, no disclosure and unchanged academic state.');
+        }
+      }
+    }
+  }
+}
+
+export function assertCodingReviewerThemes(evidence: readonly CodingReviewerThemeEvidence[]): void {
+  if (!isList(evidence) || evidence.length !== 4) throw new TypeError('Both review families require both supported host themes.');
+  for (const family of ['function', 'standard-io'] as const) {
+    for (const theme of ['light', 'dark'] as const) {
+      const entries = evidence.filter(value => value.family === family && value.theme === theme);
+      const entry = entries[0];
+      if (entries.length !== 1 || !entry || entry.persistedAfterReload !== true ||
+          [entry.scoreContrast, entry.feedbackContrast].some(value => !Number.isFinite(value) || value < 4.5 || value > 21)) {
+        throw new TypeError('Reviewer themes require persisted host actions and readable score and feedback controls.');
+      }
+    }
+  }
+}
