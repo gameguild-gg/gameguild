@@ -14,7 +14,7 @@ flowchart TD
     ARCH --> UNARCH["tenants id undelete - Unarchive sets IsActive true - Tenant.cs 187-199"]
     UPD --> SDEL["DELETE tenants id - repository delete - soft or hard by implementation"]
     SDEL --> RECOVER["tenants id recover or bulk undelete - Commands RecoverTenant RestoreTenant"]
-    SDEL --> PURGE["tenants id purge or bulk purge - Authorize only"]
+    SDEL --> PURGE["tenants id purge or bulk purge - Owner or system administrator - deletion contract enforced"]
     ARCH -->|"raises TenantArchivedEvent - discarded see event-flows"| VOID["in-memory void"]
 ```
 
