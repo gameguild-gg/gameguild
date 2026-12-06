@@ -12,11 +12,22 @@ namespace GameGuild.Identity.Tenants;
 ///     the platform default tenant. There is no actor requirement: the flow runs during
 ///     sign-up/sign-in/OAuth where no privileged actor exists, and the default-tenant
 ///     restriction is the gate.
+///     <para>
+///         The role is decided here, never taken from the caller: the base member role is
+///         passed down, and the addition core keeps the role a reactivated membership
+///         already had. The ungated path therefore cannot grant an administrative role.
+///     </para>
 /// </remarks>
 public sealed class AddDefaultTenantMemberCommandHandler(
     ITenantRepository tenantRepository,
     ITenantMemberRepository memberRepository) : ICommandHandler<AddDefaultTenantMemberCommand, AddTenantMemberResponse>
 {
+    /// <summary>
+    ///     The role of a self-service membership. A reactivated membership keeps its stored
+    ///     role; this one applies only to a new membership or to one whose role is blank.
+    /// </summary>
+    private const string MemberRole = "Member";
+
     private readonly TenantMemberAdditionCore _core = new(tenantRepository, memberRepository);
 
     public async Task<AddTenantMemberResponse> Handle(AddDefaultTenantMemberCommand request, CancellationToken cancellationToken)
@@ -32,7 +43,7 @@ public sealed class AddDefaultTenantMemberCommandHandler(
         }
 
         return await _core
-            .AddAsync(new AddTenantMemberCommand(request.TenantId, request.UserId, request.Role), tenant, cancellationToken)
+            .AddAsync(new AddTenantMemberCommand(request.TenantId, request.UserId, MemberRole), tenant, cancellationToken)
             .ConfigureAwait(false);
     }
 }

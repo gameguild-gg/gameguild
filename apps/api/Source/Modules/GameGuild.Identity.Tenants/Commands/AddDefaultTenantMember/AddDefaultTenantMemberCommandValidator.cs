@@ -12,7 +12,5 @@ public sealed class AddDefaultTenantMemberCommandValidator : AbstractValidator<A
         RuleFor(x => x.TenantId).NotEmpty().WithMessage("Tenant ID is required");
 
         RuleFor(x => x.UserId).NotEmpty().WithMessage("User ID is required");
-
-        RuleFor(x => x.Role).NotEmpty().WithMessage("Role is required").MaximumLength(50).WithMessage("Role must not exceed 50 characters");
     }
 }
