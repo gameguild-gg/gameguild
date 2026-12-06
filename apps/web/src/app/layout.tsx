@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import { getLocale } from 'next-intl/server';
 import { DevelopmentReactDiagnostics } from '@/components/app/development-react-diagnostics';
 import { AnalyticsConsent } from '@/components/app/analytics-consent';
+import { AttributionCapture } from '@/components/app/attribution-capture';
 import { buildOrganizationJsonLd, buildWebSiteJsonLd, JsonLd } from '@/lib/seo/jsonld';
 import '@/styles/globals.css';
 
@@ -49,6 +50,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       </head>
       <body suppressHydrationWarning>
         <AnalyticsConsent />
+        {/* #1222: campaign attribution capture — consent-gated, no-op without analytics consent. */}
+        <AttributionCapture />
         <DevelopmentReactDiagnostics />
         {children}
       </body>

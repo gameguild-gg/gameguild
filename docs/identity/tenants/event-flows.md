@@ -12,6 +12,8 @@ Contract: `ConditionalEventTypes = [TenantMemberInviteRequestedV1]` on `AddTenan
 
 ## 2. Seven events published into the void — `AddDomainEvent` is a discard bin
 
+**Status at `develop` `1180bb904a` (2026-12-06): closed.** None of the seven raises exists any more — the member add and remove raises were removed in issue #1287 T8 and nothing under the module calls `AddDomainEvent`. The save pipeline is unchanged (it still only clears collected events), so the table below is kept as the record of why the raises were removed rather than wired.
+
 `ApplicationDbContext` collects `IHasDomainEvents.DomainEvents` and then only `ClearDomainEvents()`s them — **nothing dispatches or persists in-memory domain events** (`GameGuild.API/Database/ApplicationDbContext.cs:179-183` collect, `:348-351` clear; no other consumer of the collection exists). Every `AddDomainEvent` call in the product is therefore a silent no-op:
 
 | Event | Producer (into the void) | Intended consumers (none) |
@@ -27,6 +29,8 @@ Contract: `ConditionalEventTypes = [TenantMemberInviteRequestedV1]` on `AddTenan
 This is a **distinct failure class from the G4 guard**: G4 catches events never constructed; these seven ARE constructed but no dispatch path exists. The wiring-gap guard cannot see them (its rule is constructor-based, `apps/api/tests/GameGuild.API.UnitTests/Architecture/wiring-gap-baseline.txt:30-31`). Fix direction: either migrate them to `AddIntegrationEvent` (durable V1 events) or add a post-save dispatcher for `IHasDomainEvents`.
 
 ## 3. Dead domain events (never constructed — baselined)
+
+**Status at `develop` `1180bb904a` (2026-12-06): closed by issue #1184.** `TenantCreatedEvent` and `TenantDeletedEvent` are published by their producing handlers through `IPublisher`; `TenantSubscriptionPlanChangedEvent` was removed as machinery with no runtime producer. The table below is the `7ae5a28a65` record.
 
 | Event | Baseline entry | Issue |
 |---|---|---|

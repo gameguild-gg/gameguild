@@ -74,3 +74,72 @@ to match** GA4 / Firebase / ad-platform totals one-to-one:
    blocked or delayed up to 24–48h in reporting views.
 4. **Absence of attribution:** direct/organic/post-revocation conversions omit
    `utm_*` fields cleanly rather than fabricating synthetic values.
+
+## 5. Wiring — what the app actually calls today
+
+Browser-side wiring for the modules above (no tag is enabled by this wiring
+alone: GA4/GTM/Meta/Ads still activate only through their environment variables,
+and nothing fires without consent).
+
+### Attribution capture
+
+- `apps/web/src/components/app/attribution-capture.tsx` is mounted once in the
+  root layout (`apps/web/src/app/layout.tsx`, next to `AnalyticsConsent`). On
+  mount, on every pathname change, and on every consent change it runs
+  `runAttributionCapture` (`apps/web/src/lib/analytics/attribution-capture.ts`):
+  `resolveAttribution({ url, referrer, currentHost, consent: readConsent(),
+  existing: readStoredAttribution() })`, persisted through `persistAttribution`
+  only when the resolved snapshot differs from what is stored. Without granted
+  analytics consent it does nothing; auth/callback, locale, and internal hops
+  (`isProtectedInternalTransition`) are skipped entirely. The pure decision
+  lives in `decideAttributionCapture` and is unit-tested.
+
+### Verified conversion entry point
+
+`apps/web/src/lib/analytics/track-conversion.ts` (`createConversionTracker` /
+`trackVerifiedConversion`) is the single browser entry point. Per call it
+re-reads consent, builds the verified input from `readStoredAttribution()`,
+deduplicates through the shared `createConversionLedger`, and on acceptance:
+
+- pushes to `window.dataLayer` via `createDataLayerEmitter` (sanitized,
+  `event_version`-stamped, stale-parameter-safe, #1221);
+- pairs the Meta Pixel browser event with the identical
+  `(event_name, event_id)` tuple, only under `marketing` consent (#1223);
+- dispatches through `createGoogleAdsDispatcher` bound to
+  `NEXT_PUBLIC_GOOGLE_ADS_ID` — a no-op while unset, with every default mapping
+  `ga4_import` (#1224).
+
+`initiated` / `pending` statuses record nothing; the tracker never throws into
+product flows.
+
+### Call sites (one call, after confirmed success only)
+
+| Point | Milestone | Authoritative id source | File |
+|---|---|---|---|
+| Free course self-enrollment confirmed | `course_enrollment` | `enrollmentId` surfaced by `enrollInFreeCourse` (self-enroll response) | `apps/web/src/components/courses/course/course-self-enroll-button.tsx` |
+| Marketplace Stripe order captured + completed | `purchase` | `orderId` prop; `total`/`currency` surfaced by `reconcileMarketplaceStripeOrderAction` | `apps/web/src/components/marketplace/stripe-payment-element.tsx` |
+| Launch Pad project application submitted | `application_submitted` | `LaunchPadApplication.id` returned by `submitLaunchPadApplication` | `apps/web/src/components/launch-pad/launch-pad-application-form.tsx` |
+| Content-creator application (course proposal) submitted | `application_submitted` | created proposal `id` surfaced by `submitContentCreatorApplicationAction` | `apps/web/src/components/content-creators/content-creator-application-wizard.tsx` |
+
+### Deliberately NOT wired
+
+- **Server-side Meta CAPI dispatch** (`meta-capi.ts`): requires `META_CAPI_*`
+  env, owner sign-off, and a privacy-policy update. The browser Pixel pairing is
+  itself inert until `NEXT_PUBLIC_META_PIXEL_ID` is set.
+- **Native Google Ads dispatch**: `NEXT_PUBLIC_GOOGLE_ADS_ID` stays unset; every
+  default mapping remains `ga4_import` (single-owner invariant untouched).
+- **Sign-up / registration** (`registration` milestone): the browser has no
+  authoritative user id at registration time; needs the server-authoritative
+  path.
+- **Subscription conversions from the checkout screens**: checkout only receives
+  an `initiated` subscription, which the lifecycle rules never count; confirmed
+  activation must come from server state.
+- **Economy (virtual-currency) marketplace checkout** (`checkoutMarketplaceEconomyAction`):
+  settles in `Hard`/`Soft`/`FixedMix` with no ISO-4217 amount in hand, so the
+  `purchase` monetary contract cannot be satisfied from the browser.
+- **Paid course checkout** (`completeCourseCheckout`): the response carries an
+  entitlement id and amount, not an authoritative `orderId`, so the
+  `conv:purchase:{orderId}` identity cannot be built in the browser.
+- **Mentorship profile upsert** (`upsertMentorProfileAction`): a profile *edit*
+  surface (fires on every save), not an application confirmation — emitting
+  there would re-emit `generate_lead` after routine edits.

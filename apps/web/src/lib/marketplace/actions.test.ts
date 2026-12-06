@@ -215,14 +215,30 @@ describe('Marketplace server actions', () => {
 
   it('completes a captured order so the buyer receives what was paid for', async () => {
     // A captured order is paid and nothing more: no webhook completes a marketplace order (#1426).
-    mocks.captureOrder.mockResolvedValueOnce({ ok: true, data: { paymentState: 'Succeeded' } });
+    mocks.captureOrder.mockResolvedValueOnce({ ok: true, data: { paymentState: 'Succeeded', total: 49.9, currency: 'USD' } });
 
     const result = await reconcileMarketplaceStripeOrderAction('order', 'pm');
 
-    expect(result).toEqual({ success: true, message: 'Stripe confirmed payment. Your order is complete.' });
+    // The confirmed capture's authoritative monetary fields ride along for the
+    // buyer's verified purchase conversion (#1222).
+    expect(result).toEqual({
+      success: true,
+      message: 'Stripe confirmed payment. Your order is complete.',
+      data: { confirmed: true, total: 49.9, currency: 'USD' },
+    });
     expect(mocks.completeOrder).toHaveBeenCalledWith('order');
     // The pages are refreshed after the completion, so the buyer sees the order as it now stands.
     expect(mocks.revalidatePath.mock.invocationCallOrder[0]).toBeGreaterThan(mocks.completeOrder.mock.invocationCallOrder[0]);
+  });
+
+  it('reports a confirmed capture without monetary fields when the provider omits them', async () => {
+    mocks.captureOrder.mockResolvedValueOnce({ ok: true, data: { paymentState: 'Succeeded', currency: null } });
+
+    expect(await reconcileMarketplaceStripeOrderAction('order', 'pm')).toEqual({
+      success: true,
+      message: 'Stripe confirmed payment. Your order is complete.',
+      data: { confirmed: true, total: undefined, currency: null },
+    });
   });
 
   it('does not ask to complete a payment the provider has not confirmed', async () => {
