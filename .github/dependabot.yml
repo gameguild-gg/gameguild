@@ -5,6 +5,7 @@ updates:
   # Frontend (pnpm)
   - package-ecosystem: "npm"
     directory: "/"
+    labels: ["dependencies"]
     schedule:
       interval: "weekly"
     groups:
@@ -17,6 +18,7 @@ updates:
   # .NET API
   - package-ecosystem: "nuget"
     directory: "/apps/api"
+    labels: ["dependencies"]
     schedule:
       interval: "weekly"
     groups:
@@ -29,11 +31,13 @@ updates:
   # Docker
   - package-ecosystem: "docker"
     directory: "/apps/api"
+    labels: ["dependencies"]
     schedule:
       interval: "weekly"
 
   # GitHub Actions
   - package-ecosystem: "github-actions"
     directory: "/"
+    labels: ["dependencies"]
     schedule:
       interval: "weekly"
