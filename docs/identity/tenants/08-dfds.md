@@ -8,7 +8,7 @@
 flowchart LR
     USER["Tenant member"]
     ADMIN["Tenant admin - SettingsManage MembersManage"]
-    ANYAUTH["Any authenticated principal - lifecycle verbs"]
+    ANYAUTH["Active Owner or Admin member of the tenant or system admin - lifecycle verbs since issue 1287"]
     NOTIF["Notifications module"]
 
     TEN(["0.0 GameGuild Identity.Tenants module"])
@@ -19,7 +19,7 @@ flowchart LR
 
     USER -->|"self membership reads"| TEN
     ADMIN -->|"settings and membership writes"| TEN
-    ANYAUTH -->|"CRUD lifecycle bulk - class Authorize only - STRIDE T1"| TEN
+    ANYAUTH -->|"CRUD lifecycle bulk - class Authorize only - gated in the handlers since issue 1287"| TEN
     TEN -->|"tenant rows"| PG
     TEN -->|"TenantMemberInviteRequestedV1"| OB
     OB -->|"invite emails"| NOTIF

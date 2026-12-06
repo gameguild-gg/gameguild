@@ -51,16 +51,18 @@ Verdict: invite email **durable**; the member-added side-signal **lost**.
 
 ## 3. Tenant deletion vs members and sessions (absent coordination)
 
+Status at `develop` `1180bb904a` (2026-12-06): the actor labels reflect the handler guard of issue #1287 — deletion needs the tenant's active Owner membership or a system administrator, and the handler consults `ValidateForDeletion` before deleting. The two notes about absent cleanup describe the `7ae5a28a65` snapshot and were not re-verified.
+
 ```mermaid
 sequenceDiagram
-    participant A as Any authenticated principal - see STRIDE T1
+    participant A as Active Owner member of the tenant or system admin - guarded since issue 1287
     participant DC as DeleteTenantCommandHandler
     participant DB as Tenant row
     participant MEM as TenantMember rows
     participant AUTHN as Authentication sessions
 
-    A->>DC: DELETE tenants id - class Authorize only
-    DC->>DB: repository DeleteAsync - no member census
+    A->>DC: DELETE tenants id - EnsureCanPurgeAsync since issue 1287
+    DC->>DB: repository DeleteAsync - only after ValidateForDeletion passes since issue 1287
     DC-->>A: 200
     Note over MEM: memberships remain pointing at a deleted tenant - no event no cleanup
     Note over AUTHN: session eviction on tenant deletion is the Authentication module story docs auth cross-module-sequences section 2 - here nothing notifies it
