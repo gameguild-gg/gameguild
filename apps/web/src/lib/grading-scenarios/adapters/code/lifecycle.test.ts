@@ -57,7 +57,11 @@ function fixture() {
     if (path.endsWith('/authoring-state')) return { assessmentVersion: 1, publishedMatchesDraft: true, published: { revisionId: String(assessments.find((entry) => path.includes(String(entry.id)))?.id) } };
     if (path.endsWith('/revisions/unpublish')) return {};
     if (path.includes('/users/')) { const learner = CODE_PERSONAS.find((candidate) => path.includes(identities[candidate]!)); if (learner) members.set(learner, members.get(learner) ?? randomUUID()); return {}; }
-    if (path === '/api/learning/enrollments') return { id: members.get(key), courseId: course?.id, userId: identities[key] };
+    if (path === '/api/learning/enrollments') {
+      expect(method).toBe('POST');
+      expect(value).toEqual({ courseId: course?.id, userId: identities[key], cohortId: null });
+      return { id: members.get(key), courseId: course?.id, userId: identities[key] };
+    }
     if (path.startsWith('/api/learning/enrollments/')) return { id: members.get(key), courseId: course?.id, userId: identities[key], status: 'Active' };
     if (path.endsWith('/me/progress')) return { courseId: course?.id, userId: identities[key], enrollmentId: members.get(key) };
     if (path.endsWith('/test-runs')) {
@@ -97,10 +101,14 @@ describe('Code lab lifecycle boundaries', () => {
     const result = await f.lifecycle.prepare(f.input);
     expect(result.state.confirmedCheckpoint).toBe('learner-ready');
     expect(result.state.targets.map((target) => target.key)).toEqual(['function', 'standard-io']);
-    expect(result.state.personas).toHaveLength(4);
+    expect(result.state.personas).toHaveLength(6);
     expect(f.contents).toHaveLength(2);
     expect(f.calls.filter((call) => call.method === 'POST' && call.path === '/v1/courses')).toHaveLength(1);
-    expect(f.calls.filter((call) => call.path === '/api/learning/enrollments')).toHaveLength(2);
+    expect(f.calls.filter((call) => call.path === '/api/learning/enrollments').map((call) => call.key))
+      .toEqual(['learnerA', 'learnerB', 'learnerC', 'learnerD']);
+    expect(result.state.checks.filter((check) => check.name.endsWith(': active enrollment')).map((check) => check.name))
+      .toEqual(['learnerA', 'learnerB', 'learnerC', 'learnerD'].map((key) => `${key}: active enrollment`));
+    expect(f.manifest.personas.outsider.enrollmentId).toBeNull();
     expect(f.calls.some((call) => call.path.includes('runtime-submissions'))).toBe(false);
     expect(f.calls.filter((call) => call.path.endsWith('/submit')).every((call) => call.key === 'instructor' && call.path.includes('/test-runs/'))).toBe(true);
     expect(JSON.stringify(result.state)).not.toMatch(/teacher-notes|ValidationSolutions|accessToken|Positive sum/);

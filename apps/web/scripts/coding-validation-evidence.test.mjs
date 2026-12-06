@@ -21,6 +21,7 @@ const hashes = Object.fromEntries([
   'apps/web/scripts/coding-cycle-core-contracts.mts',
   'apps/web/scripts/coding-cycle-core-browser-e2e.mjs',
   'apps/web/scripts/coding-cycle-worker-control.mts',
+  'apps/web/src/lib/grading-scenarios/adapters/code/contracts.ts',
   'apps/web/src/lib/coding-assignment/submission-intent.ts',
   'packages/features/grading-executor-code/dist/build-receipt.json',
   'apps/web/public/emception/manifest.json',
@@ -57,6 +58,12 @@ function official() {
       instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, frozenIdentityUnchanged: true,
       noResultBeforeOrAfterFailure: true, attemptCount: 1, roundCount: 0, errorVisible: true, retryVisible: true,
       captureRequests: 3, sameResponseAndKey: true, workerRestored: true, validSubmissionRecovered: true,
+    })),
+    timeoutNegatives: ['function', 'standard-io'].map((family) => ({
+      family, observedContext: 'official-submission', timeoutStatus: 409, reportedBudget: 'runtime', timeLimitMs: 5000,
+      captureRequests: 1, sameRejectedResponseAndKey: true, instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true,
+      frozenIdentityUnchanged: true, noResultBeforeOrAfterFailure: true, attemptCount: 1, roundCount: 0,
+      errorVisible: true, retryVisible: true, editorPreserved: true, newIntentAfterReload: true, validSubmissionRecovered: true,
     })),
     privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [], passed: true,
     commit: 'b'.repeat(40), hashes,
@@ -99,6 +106,8 @@ test('partial, failed or structurally incomplete official proof cannot promote a
     { submissionNegatives: official().submissionNegatives.map((entry) => ({ ...entry, rejections: entry.rejections.map((row) => ({ ...row, status: 200 })) })) },
     { workerNegatives: undefined }, { workerNegatives: [] }, { workerNegatives: official().workerNegatives.slice(1) },
     ...Object.keys(official().workerNegatives[0]).map((key) => ({ workerNegatives: official().workerNegatives.map((entry) => ({ ...entry, [key]: null })) })),
+    { timeoutNegatives: undefined }, { timeoutNegatives: [] }, { timeoutNegatives: official().timeoutNegatives.slice(1) },
+    ...Object.keys(official().timeoutNegatives[0]).map((key) => ({ timeoutNegatives: official().timeoutNegatives.map((entry) => ({ ...entry, [key]: null })) })),
   ]) {
     const result = createCodingValidationCandidate({ ...official(), ...defect });
     assert.equal(result.cases.filter((entry) => entry.status === 'pass').length, 0);
@@ -118,6 +127,7 @@ test('candidate projection discards secrets, payloads, error text and arbitrary 
   Object.assign(input.submissionNegatives[0], { response: secret, authorization: secret });
   Object.assign(input.submissionNegatives[0]?.rejections[0], { problem: secret, cookies: secret });
   Object.assign(input.workerNegatives[0], { workerPath: secret, problem: secret, response: secret, idempotencyKey: secret });
+  Object.assign(input.timeoutNegatives[0], { problem: secret, response: secret, idempotencyKey: secret, stderr: secret });
   const serialized = JSON.stringify(createCodingValidationCandidate(input));
   assert.ok(!serialized.includes(secret));
   assert.doesNotMatch(serialized, /instructorVisibleContent|submittedResponse|password|token|cookies/);
@@ -129,6 +139,7 @@ test('source commit, required hashes, runtime artifact and loopback origin are m
   for (const defect of [
     { kind: 'mock' }, { commit: '' }, { commit: 'not-a-commit' }, { hashes: {} },
     { hashes: { ...hashes, 'apps/web/public/emception/manifest.json': 'wrong' } },
+    { hashes: { ...hashes, 'apps/web/src/lib/grading-scenarios/adapters/code/contracts.ts': undefined } },
     { environment: { webBaseUrl: 'https://example.com', apiBaseUrl: 'http://localhost:8080' } },
     { environment: { webBaseUrl: 'http://user:secret@localhost:3000', apiBaseUrl: 'http://localhost:8080' } },
     { environment: { webBaseUrl: 'http://localhost:3000/?token=secret', apiBaseUrl: 'http://localhost:8080' } },

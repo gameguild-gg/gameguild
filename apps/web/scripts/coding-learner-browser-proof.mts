@@ -10,8 +10,8 @@ import type { CodingAssignmentContent, Test } from '../src/lib/coding-assignment
 import { CODE_TOOLCHAIN_V3 } from '@game-guild/grading-executor-code/toolchain-binding';
 import { verifyCodingCycleToolchain } from './coding-cycle-toolchain-support.mjs';
 import type { CodeSubmissionEnvelope } from '@game-guild/grading-adapter-code';
-import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlowEvidence, CoreCodingSubmissionNegativeEvidence, CoreCodingWorkerNegativeEvidence } from './coding-cycle-core-contracts.mjs';
-import { CORE_CODING_PROOF_CASE_IDS, CORE_CODING_TECHNICAL_CASE_IDS, CORE_CODING_SUBMISSION_CASE_IDS, CORE_CODING_WORKER_CASE_IDS, invalidCoreCodingResponses } from './coding-cycle-core-contracts.mts';
+import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlowEvidence, CoreCodingSubmissionNegativeEvidence, CoreCodingWorkerNegativeEvidence, CoreCodingTimeoutNegativeEvidence } from './coding-cycle-core-contracts.mjs';
+import { CORE_CODING_PROOF_CASE_IDS, CORE_CODING_TECHNICAL_CASE_IDS, CORE_CODING_SUBMISSION_CASE_IDS, CORE_CODING_WORKER_CASE_IDS, CORE_CODING_TIMEOUT_CASE_IDS, invalidCoreCodingResponses } from './coding-cycle-core-contracts.mts';
 import type { CoreCodingWorkerControl } from './coding-cycle-worker-control.mts';
 import { assertRenderedEditorSource } from './coding-cycle-editor-support.mjs';
 import { createCoreCodingDefinition, coreCodingSolution as coreSolution } from '../src/lib/grading-scenarios/adapters/code/fixtures.mjs';
@@ -643,6 +643,7 @@ interface CoreHostReport extends CoreCodingEvidence {
   technicalFlows: CoreCodingTechnicalFlowEvidence[];
   submissionNegatives: CoreCodingSubmissionNegativeEvidence[];
   workerNegatives: CoreCodingWorkerNegativeEvidence[];
+  timeoutNegatives: CoreCodingTimeoutNegativeEvidence[];
   privateLeaks: number;
   activeRuntimeWorkers: number;
   errors: string[];
@@ -670,7 +671,10 @@ interface SubmittedCoreFlow {
 
 type CoreCodingAnswer = CoreCodingFlowEvidence['answer'] | CoreCodingTechnicalFlowEvidence['outcome'];
 
-export function coreCodingSubmissionSource(family: Family, answer: CoreCodingAnswer): string {
+export function coreCodingSubmissionSource(family: Family, answer: CoreCodingAnswer | 'timeout'): string {
+  if (answer === 'timeout') return family === 'function'
+    ? 'int add(int, int) { volatile int running = 1; while (running) {} return 0; }\n'
+    : 'int main() { volatile int running = 1; while (running) {} return 0; }\n';
   if (answer === 'compile-error') return family === 'function'
     ? 'int add(int left, int right) { return left + ; }\n'
     : 'int main() { return ; }\n';
@@ -816,6 +820,78 @@ async function observeUnavailableCoreWorker(
     noResultBeforeOrAfterFailure: true, attemptCount: 1, roundCount: 0, errorVisible: true, retryVisible: true, workerRestored: true } };
 }
 
+async function observeCoreProgramTimeout(
+  student: OwnedPage, surface: Locator, owner: Persona, learner: Persona,
+  lesson: Lesson, submissionId: string, secret: string,
+): Promise<{ readonly dispatch: SubmittedCoreFlow['dispatches'][number];
+  readonly observation: Omit<CoreCodingTimeoutNegativeEvidence, 'newIntentAfterReload' | 'validSubmissionRecovered'> }> {
+  const path = `/v1/assessments/runtime-submissions/${submissionId}`;
+  const beforeOwner = record(await request(owner.api, path));
+  const beforeLearner = record(await request(learner.api, path));
+  const execution = record(beforeOwner.execution);
+  assert.equal(beforeOwner.submissionId, submissionId);
+  assert.equal(beforeOwner.assessmentId, lesson.assessmentId);
+  assert.equal(beforeOwner.definitionRevisionId, lesson.revisionId);
+  assert.equal(execution.definitionRevisionId, lesson.revisionId);
+  assert.equal(execution.context, 'official-submission');
+  assert.equal(beforeOwner.attemptNumber, 1);
+  assert.equal(beforeOwner.contentCompleted, false);
+  assert.equal(beforeOwner.submittedAt, null);
+  for (const key of ['submittedResponse', 'activeRoundId', 'instructorVisibleResult', 'learnerVisibleResult']) assert.equal(execution[key], null);
+  assert.equal(objects(execution.history).length, 0);
+  const timeLimitMs = coreScore(record(record(record(execution.instructorVisibleContent).Execution).Limits).TimeLimitMs);
+  assert.equal(timeLimitMs, 5000, 'The timeout must exercise the actual frozen program limit.');
+  const source = coreCodingSubmissionSource(lesson.family, 'timeout');
+  await pasteCoreSource(student.page, surface, source);
+  const expected: CodeSubmissionEnvelope = { schemaVersion: 1, contentType: 'coding-assignment', payloadSchema: 'code-files',
+    payload: { files: { [sourcePath]: { content: source, encoding: 'text' } } } };
+  const dispatches: SubmittedCoreFlow['dispatches'] = [];
+  const matcher = `**/activities/assessment-${lesson.assessmentId}*`;
+  const message = 'Code execution exceeded its runtime budget. No grade was recorded. Review your code and retry this submission.';
+  await student.page.route(matcher, async route => {
+    const incoming = route.request();
+    if (incoming.method() === 'POST' && incoming.headers()['next-action'] && incoming.postData()?.includes('"code-files"')) {
+      const args: unknown = JSON.parse(incoming.postData() ?? '');
+      assert.ok(Array.isArray(args) && args.length === 3);
+      assert.equal(args[0], submissionId);
+      assert.ok(isDeepStrictEqual(args[1], expected), 'The timeout request must match visible student source.');
+      dispatches.push({ response: structuredClone(expected), key: text(args[2]) });
+    }
+    await route.continue();
+  });
+  try {
+    await student.page.getByRole('button', { name: 'Submit', exact: true }).click();
+    await expect(student.page.locator('form').getByRole('alert').filter({ hasText: message })).toHaveText(message, { timeout: 330_000 });
+    await expect(student.page.getByRole('button', { name: 'Retry submission', exact: true })).toBeEnabled();
+    await expect(student.page.getByRole('status').filter({ hasText: 'Submission not confirmed.' })).toBeVisible();
+    await expect(student.page.getByRole('status').filter({ hasText: 'Submission received.' })).toHaveCount(0);
+    await assertRenderedEditorSource(student.page, surface.locator('.monaco-editor'), source);
+    assert.equal(dispatches.length, 1);
+    assert.ok(isDeepStrictEqual(await request(owner.api, path), beforeOwner), 'A program timeout mutated the instructor academic snapshot.');
+    assert.ok(isDeepStrictEqual(await request(learner.api, path), beforeLearner), 'A program timeout mutated the learner academic snapshot.');
+    const captured = dispatches[0];
+    assert.ok(captured);
+    // Replaying the same rejected intent must run and fail again, not replay a grade receipt.
+    const response = await fetch(`${learner.api.baseUrl}${path}/submit`, {
+      method: 'POST', redirect: 'error', signal: AbortSignal.timeout(330_000),
+      headers: { Authorization: `Bearer ${text(learner.api.token)}`, 'X-Tenant-Id': text(learner.api.tenantId), 'Content-Type': 'application/json' },
+      body: JSON.stringify({ response: captured.response, idempotencyKey: captured.key }),
+    });
+    assert.equal(response.status, 409, 'A program timeout must reject without an academic receipt.');
+    const body = await response.text();
+    assert.ok(!body.includes(secret) && !body.includes('ValidationSolutions') && !body.includes('teacher-notes'), 'A program timeout disclosed private assessment material.');
+    const problem = record(JSON.parse(body));
+    assert.equal(problem.status, 409);
+    assert.equal(problem.detail, message);
+    assert.ok(isDeepStrictEqual(await request(owner.api, path), beforeOwner), 'Repeated timeout changed the instructor academic snapshot.');
+    assert.ok(isDeepStrictEqual(await request(learner.api, path), beforeLearner), 'Repeated timeout changed the learner academic snapshot.');
+    return { dispatch: captured, observation: { family: lesson.family, observedContext: text(execution.context), timeoutStatus: response.status,
+      reportedBudget: 'runtime', timeLimitMs, captureRequests: dispatches.length, sameRejectedResponseAndKey: true,
+      instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, frozenIdentityUnchanged: true,
+      noResultBeforeOrAfterFailure: true, attemptCount: 1, roundCount: 0, errorVisible: true, retryVisible: true, editorPreserved: true } };
+  } finally { await student.page.unroute(matcher); }
+}
+
 /** Same real-host fixture/auth/Monaco owner as A3; official effects have a separate oracle. */
 export async function runCoreCodingProof(environment: LearnerHostEnvironment, verify: (evidence: CoreCodingEvidence) => void, worker: CoreCodingWorkerControl): Promise<CoreCodingEvidence> {
   const base = resolve(root, 'apps/web/test-results/coding-surface-refoundation');
@@ -827,6 +903,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     'apps/web/scripts/coding-cycle-worker-control.mts',
     'apps/web/scripts/coding-learner-browser-proof.mts', 'apps/web/src/lib/coding-assignment/submission-intent.ts',
     'apps/web/scripts/coding-lab-browser-support.mjs',
+    'apps/web/src/lib/grading-scenarios/adapters/code/contracts.ts',
     'apps/web/src/lib/grading-scenarios/adapters/code/fixtures.mjs',
     'apps/web/src/lib/grading-scenarios/adapters/code/lifecycle.server.ts',
     'apps/web/src/lib/grading-scenarios/adapters/code/api.server.ts',
@@ -844,7 +921,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     kind: 'actual-host-coding-official-cycle', nextHost: true, realApi: true,
     authentication: 'real-browser-credentials-route', officialGrading: true,
     personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
-    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
+    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
     commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), environment, hashes,
     runtimeWorkerUrls: [], screenshots: [], accountLifecycle: 'sign-up-only-no-account-deletion',
     ownedFixture: { courseId: null, lessonIds: [] }, passed: false,
@@ -865,6 +942,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
   const definitions = new Map<Family, CodingAssignmentContent>();
   const rejectedByFamily = new Map<Family, Omit<CoreCodingSubmissionNegativeEvidence, 'validSubmissionRecovered'>>();
   const unavailableByFamily = new Map<Family, Omit<CoreCodingWorkerNegativeEvidence, 'validSubmissionRecovered'>>();
+  const timedOutByFamily = new Map<Family, Omit<CoreCodingTimeoutNegativeEvidence, 'validSubmissionRecovered'>>();
   let secret = `core-private-${randomUUID()}`;
   let browser: Browser | undefined;
   let owner: Persona | undefined;
@@ -896,25 +974,13 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     const learners: { persona: Persona; answer: CoreCodingAnswer }[] = [
       { persona: await persona('learnerA'), answer: 'correct' },
       { persona: await persona('learnerB'), answer: 'incorrect' },
+      { persona: await persona('learnerC'), answer: 'compile-error' },
+      { persona: await persona('learnerD'), answer: 'runtime-error' },
     ];
     courseId = text(resources.courseId);
     report.ownedFixture.courseId = courseId;
     await persist();
     const slug = text(resources.courseSlug);
-    // Additional synthetic Members share this manifest-owned course; reset
-    // removes their course resources, while accounts follow the retained lifecycle.
-    for (const answer of ['compile-error', 'runtime-error'] as const) {
-      const learner = await member(environment, `${randomUUID().slice(0, 8)}-${answer}`);
-      assert.equal(learner.api.tenantId, owner.api.tenantId, 'The technical learner belongs to another tenant.');
-      await request(owner.api, `/v1/courses/${courseId}/users/${learner.userId}`, 'POST');
-      const enrollment = record(await request(learner.api, '/api/learning/enrollments', 'POST', {
-        courseId, userId: learner.userId, cohortId: null,
-      }));
-      assert.equal(enrollment.courseId, courseId);
-      assert.equal(enrollment.userId, learner.userId);
-      assert.equal(enrollment.status, 'Active');
-      learners.push({ persona: learner, answer });
-    }
     for (const target of objects(resources.targets)) {
       assert.ok(target.key === 'function' || target.key === 'standard-io');
       const family = target.key;
@@ -961,9 +1027,23 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
         const dispatches: SubmittedCoreFlow['dispatches'] = [];
         const expected: CodeSubmissionEnvelope = { schemaVersion: 1, contentType: 'coding-assignment', payloadSchema: 'code-files',
           payload: { files: answer === 'incorrect' ? {} : { [sourcePath]: { content: source, encoding: 'text' } } } };
+        const timedOut: Awaited<ReturnType<typeof observeCoreProgramTimeout>> | undefined = answer === 'correct'
+          ? await observeCoreProgramTimeout(student, surface, owner, learner, lesson, submissionId, secret) : undefined;
+        if (timedOut) {
+          await capture(student.page, `${lesson.family}-program-timeout`);
+          const restored = await solver(student, url);
+          await pasteCoreSource(student.page, restored, source);
+          await expect(student.page.getByRole('button', { name: 'Submit', exact: true })).toBeEnabled();
+          await expect(student.page.getByRole('button', { name: 'Retry submission', exact: true })).toHaveCount(0);
+        }
         const unavailable: Awaited<ReturnType<typeof observeUnavailableCoreWorker>> | undefined = answer === 'correct'
           ? await observeUnavailableCoreWorker(worker, student, surface, owner, learner, lesson, submissionId, expected, secret) : undefined;
         if (unavailable) await capture(student.page, `${lesson.family}-worker-unavailable`);
+        if (timedOut) {
+          assert.ok(unavailable && unavailable.dispatch.key !== timedOut.dispatch.key, 'Corrected source must start a new submission intent, not rewrite the rejected one.');
+          assert.ok(!isDeepStrictEqual(unavailable.dispatch.response, timedOut.dispatch.response));
+          timedOutByFamily.set(lesson.family, { ...timedOut.observation, newIntentAfterReload: true });
+        }
         const matcher = `**/activities/assessment-${lesson.assessmentId}*`;
         await student.page.route(matcher, async (route) => {
           const incoming = route.request();
@@ -1147,6 +1227,9 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
           const unavailable = unavailableByFamily.get(flow.lesson.family);
           assert.ok(unavailable, 'The accepted submission has no preceding unavailable-worker observations.');
           report.workerNegatives.push({ ...unavailable, validSubmissionRecovered: true });
+          const timedOut = timedOutByFamily.get(flow.lesson.family);
+          assert.ok(timedOut, 'The accepted submission has no preceding timeout observations.');
+          report.timeoutNegatives.push({ ...timedOut, validSubmissionRecovered: true });
         }
       }
       await closePage(fresh);
@@ -1164,6 +1247,8 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     for (const id of CORE_CODING_SUBMISSION_CASE_IDS) passed(id);
     assert.equal(report.workerNegatives.length, CORE_CODING_WORKER_CASE_IDS.length);
     for (const id of CORE_CODING_WORKER_CASE_IDS) passed(id);
+    assert.equal(report.timeoutNegatives.length, CORE_CODING_TIMEOUT_CASE_IDS.length);
+    for (const id of CORE_CODING_TIMEOUT_CASE_IDS) passed(id);
     await Promise.all(pages.flatMap((owned) => owned.pending));
     assert.equal(report.errors.length, 0);
   } catch (error: unknown) {
