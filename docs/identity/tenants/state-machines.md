@@ -14,17 +14,17 @@ stateDiagram-v2
     Active --> Archived : Archive sets IsArchived true AND IsActive false - Tenant.cs 173-183
     Archived --> Active : Unarchive clears archive AND reactivates - Tenant.cs 187-199
     Inactive --> Archived : Archive from inactive
-    anyState --> Deleted : Delete command - no entity precondition
+    Archived --> Deleted : Purge - guard then ValidateForDeletion - archived and no active members
     Deleted --> Active : Recover or Restore command via repository
-    Deleted --> Purged : Purge - no ValidatePurge equivalent exists for tenants
+    Deleted --> Purged : no such transition - no tenant command removes the row
 ```
 
 Transitions audit:
 
 | Transition | Guard | Evidence |
 |---|---|---|
-| → Archived | `ValidateForArchive` result type exists (`Entities/Tenant.cs:278`) but the archive **command does not consult it** | `Entities/Tenant.cs:173-183` vs `Commands/ArchiveTenant/` |
-| → Deleted | none (no member census — contrast Users `ValidatePurge`) | `Commands/DeleteTenant/DeleteTenantCommandHandler.cs:11-19` |
+| → Archived | `ValidateForArchive` (`Entities/Tenant.cs:269-279`) is consulted by the archive command since issue #1287 T1a; it refuses a tenant that is already archived, and active members do not block | `Commands/ArchiveTenant/ArchiveTenantCommandHandler.cs:28-36` |
+| → Deleted (the purge verbs) | `ValidateForDeletion` (`Entities/Tenant.cs:284-297`): archived first and no active members. Since the fix for issue #1468 the purge handler consults it on the loaded memberships and `TenantRepository.DeleteAsync` enforces it again against persisted rows (422; a failed item on the bulk paths). Every purge verb soft-deletes; nothing removes the row | `Commands/DeleteTenant/DeleteTenantCommandHandler.cs:19-41`; `Repositories/TenantRepository.cs:121-151` |
 | Archive→Active via Unarchive | unconditional | `Entities/Tenant.cs:187-199` |
 
 Validation result types that exist on the entity: `ValidateForMemberAddition` (`:207`), `ValidateConfiguration` (`:237`), `ValidateForArchive` (`:278`), `ValidateForDeletion` (`:293`). The deletion validator is consulted by the purge handler and enforced against persisted memberships since the fix for issue #1468 — the handler loads the graph and the repository refuses a tenant that is not archived or that has an active membership (`Repositories/TenantRepository.cs:121-151`; see `gaps.md` T1a); `ValidateConfiguration` remains unconsulted.

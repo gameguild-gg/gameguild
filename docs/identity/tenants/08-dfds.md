@@ -35,9 +35,9 @@ flowchart TD
     subgraph API["B1 B2"]
         L1(["1.1 Create - creator becomes Owner"]) --> L2(["1.2 Update - E9 500 on missing"])
         L1 --> L3(["1.3 Activate Deactivate - events discarded"])
-        L1 --> L4(["1.4 Archive Unarchive - ValidateForArchive not consulted"])
+        L1 --> L4(["1.4 Archive Unarchive - ValidateForArchive consulted - issue 1287"])
         L1 --> L5(["1.5 Delete - ValidateForDeletion enforced against persisted memberships - fix for issue 1468"])
-        L5 --> L6(["1.6 Recover Restore Purge - no purge gate"])
+        L5 --> L6(["1.6 Undelete Purge - guard per tier - issue 1287"])
         L1 --> L7(["1.7 Bulk x9 - per-item accounting"])
     end
     subgraph STORES["B3"]
