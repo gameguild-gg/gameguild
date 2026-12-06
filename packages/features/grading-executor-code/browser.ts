@@ -5,8 +5,8 @@ import { buildOfficialExecutionPlan, createOfficialWorkspaceBuild, type CodingLa
 import type { CodingAssessmentDefinition, CodingAssessmentParameter } from '@game-guild/coding/assessment-wire';
 import { composeCodingNativeFunctionSupport } from '@game-guild/coding/native-function-support';
 import type { CodingFunctionTest, CodingScalarType, CodingScalarValue } from '@game-guild/coding/contracts';
-import { CODE_PREPARATION_BUDGET, executeBudgetedCode, validateCodeExecutionBudget, type CodeBudgetedOperation, type CodeExecutionBudget } from './execution-budget.js';
-import type { CodeTestOutcome, CodeWorkerRequest } from './src/contracts';
+import { CODE_PREPARATION_BUDGET, CodeExecutionBudgetError, executeBudgetedCode, validateCodeExecutionBudget, type CodeBudgetedOperation, type CodeExecutionBudget } from './execution-budget.js';
+import type { CodeTestOutcome, CodeWorkerEvaluation, CodeWorkerRequest } from './src/contracts';
 import { classifyCodeTestOutcome } from './src/test-outcomes';
 import { CODE_TOOLCHAIN_V3 } from './toolchain-binding.mjs';
 
@@ -16,6 +16,16 @@ interface PublishedExecutionConfiguration {
   readonly environment: { readonly language: 'c' | 'cpp'; readonly runtime: 'wasi' | 'sdl3' | 'raylib' | 'allegro5' };
   readonly limits: CodeExecutionBudget & { readonly maxFileCount: number };
   readonly entryPoint: { readonly path: string; readonly symbol?: string };
+}
+
+/** Preserve owner-issued budget categories across Playwright's error boundary. */
+export async function executeCodeWorkerRequest(request: Pick<CodeWorkerRequest, 'definition' | 'files'>): Promise<CodeWorkerEvaluation> {
+  try {
+    return { state: 'completed', outcomes: await executeCodeAssessment(request) };
+  } catch (error) {
+    if (error instanceof CodeExecutionBudgetError) return { state: 'budget-exceeded', budget: error.kind };
+    throw error;
+  }
 }
 
 /** Runs only in a fresh, server-owned Chromium context. This is never a learner API. */

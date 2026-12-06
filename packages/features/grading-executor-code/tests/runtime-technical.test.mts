@@ -29,6 +29,6 @@ for (const family of ['function', 'standard-io'] as const) {
   test(`CG-${family.toUpperCase()}-TIMEOUT-001 native: the exercise budget cannot produce a fabricated receipt`, { timeout: 310_000 }, () => probe({
     id: `CG-${family.toUpperCase()}-TIMEOUT-001`,
     request: replace(family === 'function' ? 'int twice(int x){volatile int running=1;while(running){}return x;}' : 'int main(){volatile int running=1;while(running){}return 0;}'),
-    expected: { kind: 'failure', failure: { schemaVersion: 1, phase: 'WebAssembly evaluation', kind: 'execution-failed' } },
+    expected: { kind: 'failure', failure: { schemaVersion: 1, phase: 'WebAssembly evaluation', kind: 'runtime-budget-exceeded' } },
   }));
 }

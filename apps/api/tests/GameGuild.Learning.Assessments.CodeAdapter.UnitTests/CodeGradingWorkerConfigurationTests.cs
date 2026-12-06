@@ -135,10 +135,28 @@ public sealed class CodeGradingWorkerConfigurationTests
     [Theory]
     [InlineData("browser startup", "browser-sandbox-unavailable")]
     [InlineData("artifact verification", "artifact-binding-failed")]
+    [InlineData("WebAssembly evaluation", "runtime-budget-exceeded")]
+    [InlineData("WebAssembly evaluation", "preparation-budget-exceeded")]
+    [InlineData("WebAssembly evaluation", "output-budget-exceeded")]
     public void Diagnostics_AcceptsOnlyTheKnownInfrastructureContract(string phase, string kind)
     {
         var diagnostic = JsonSerializer.Serialize(new { schemaVersion = 1, phase, kind });
         CodeGradingWorker.ReadFailureDiagnostic(diagnostic).Should().Be((phase, kind));
+    }
+
+    [Theory]
+    [InlineData("runtime")]
+    [InlineData("preparation")]
+    [InlineData("output")]
+    public void Diagnostics_MapsOnlyOwnedBudgetLabelsToSafeActionableMessages(string budget)
+    {
+        var message = CodeGradingWorker.FailureMessage(("WebAssembly evaluation", budget + "-budget-exceeded"));
+        message.Should().StartWith("Code execution exceeded its " + budget + " budget. No grade was recorded.");
+        message.Should().NotContain("private-source");
+        CodeGradingWorker.FailureMessage(("browser startup", budget + "-budget-exceeded"))
+            .Should().Be("The trusted Code grading worker failed. Retry this submission.");
+        CodeGradingWorker.FailureMessage(("WebAssembly evaluation", "private-source"))
+            .Should().Be("The trusted Code grading worker failed. Retry this submission.");
     }
 
     [Theory]

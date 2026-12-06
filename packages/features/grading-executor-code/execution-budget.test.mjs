@@ -92,6 +92,20 @@ test('deadline: timed-out runtime result is not a completed student test', async
   assert.equal(disposed, 1);
 });
 
+test('deadline: the owner reports a closed runtime-budget category, not a guessed message', async () => {
+  let disposed = 0;
+  await assert.rejects(executeBudgetedCode(budget, {
+    execute: async () => ({ ...result(), timedOut: true }),
+    dispose: () => { disposed++; },
+  }), error => {
+    assert.equal(error.name, 'CodeExecutionBudgetError');
+    assert.equal(error.kind, 'runtime');
+    assert.equal(error.message, 'Code execution exceeded its runtime budget.');
+    return true;
+  });
+  assert.equal(disposed, 1);
+});
+
 test('settlement: fast success clears its timer and keeps the runtime alive', async context => {
   context.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 0 });
   let disposed = 0;

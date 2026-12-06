@@ -5,6 +5,7 @@ import type { CodeBudgetedOperation } from '../execution-budget';
 import { parseCodingLearnerDelivery, projectCodingDefinitionForLearner } from '@game-guild/coding';
 import {
   codeWorkerEnvelopeSchema,
+  codeWorkerEvaluationSchema,
   codeWorkerFailureSchema,
   codeWorkerReceiptSchema,
   codeWorkerToolchainSchema,
@@ -126,6 +127,29 @@ describe('existing worker protocol', () => {
       { schemaVersion: 1, phase: 'unknown', kind: 'unknown' },
       { schemaVersion: 1, phase: 'input', kind: 'invalid-request', message: 'PRIVATE-CANARY' },
     ]) expect(codeWorkerFailureSchema.safeParse(input).success).toBe(false);
+  });
+
+  it('distinguishes owned budgets without accepting arbitrary failure details or student outcomes', () => {
+    for (const kind of ['runtime-budget-exceeded', 'preparation-budget-exceeded', 'output-budget-exceeded']) {
+      const diagnostic = { schemaVersion: 1, phase: 'WebAssembly evaluation', kind };
+      expect(codeWorkerFailureSchema.safeParse(diagnostic).success).toBe(true);
+      expect(codeWorkerFailureSchema.safeParse({ ...diagnostic, message: 'PRIVATE-CANARY' }).success).toBe(false);
+      expect(codeWorkerFailureSchema.safeParse({ ...diagnostic, phase: 'browser startup' }).success).toBe(false);
+      expect(codeWorkerReceiptSchema.safeParse({ ...receipt, outcomes: [kind, kind] }).success).toBe(false);
+    }
+  });
+
+  it('keeps browser budget failures separate from completed outcomes with a strict closed shape', () => {
+    expect(codeWorkerEvaluationSchema.parse({ state: 'completed', outcomes: receipt.outcomes })).toEqual({ state: 'completed', outcomes: receipt.outcomes });
+    for (const budget of ['runtime', 'preparation', 'output']) {
+      expect(codeWorkerEvaluationSchema.parse({ state: 'budget-exceeded', budget })).toEqual({ state: 'budget-exceeded', budget });
+    }
+    for (const value of [
+      { state: 'completed', outcomes: [] }, { state: 'completed', outcomes: ['timeout'] },
+      { state: 'budget-exceeded', budget: 'unknown' }, { state: 'budget-exceeded', budget: 'runtime', outcomes: ['wrong-answer'] },
+      { state: 'budget-exceeded', budget: 'runtime', message: 'PRIVATE-CANARY' },
+      { state: 'completed', outcomes: receipt.outcomes, budget: 'runtime' },
+    ]) expect(codeWorkerEvaluationSchema.safeParse(value).success).toBe(false);
   });
 
   it('keeps the technical transport out of learner projection', () => {

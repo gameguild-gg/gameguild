@@ -95,7 +95,7 @@ public sealed class CodeGradingWorker(IOptions<CodeGradingWorkerOptions> configu
                 {
                     var failure = ReadFailureDiagnostic(diagnostic);
                     WorkerFailure(logger, process.ExitCode, failure.Phase, failure.Kind, null);
-                    throw new InvalidOperationException("The trusted Code grading worker failed. Retry this submission.");
+                    throw new InvalidOperationException(FailureMessage(failure));
                 }
 
                 var expectedTests = definition.Tests.Public.Count + definition.Tests.Private.Count;
@@ -177,7 +177,10 @@ public sealed class CodeGradingWorker(IOptions<CodeGradingWorkerOptions> configu
                 ("runtime server", "runtime-server-failed") or
                 ("browser startup", "browser-startup-failed") or
                 ("browser startup", "browser-sandbox-unavailable") or
-                ("WebAssembly evaluation", "execution-failed")
+                ("WebAssembly evaluation", "execution-failed") or
+                ("WebAssembly evaluation", "runtime-budget-exceeded") or
+                ("WebAssembly evaluation", "preparation-budget-exceeded") or
+                ("WebAssembly evaluation", "output-budget-exceeded")
                 ? (phase, kind) : ("unavailable", "unknown");
         }
         catch (JsonException)
@@ -185,6 +188,17 @@ public sealed class CodeGradingWorker(IOptions<CodeGradingWorkerOptions> configu
             return ("unavailable", "unknown");
         }
     }
+
+    internal static string FailureMessage((string Phase, string Kind) failure) => failure switch
+    {
+        ("WebAssembly evaluation", "runtime-budget-exceeded") =>
+            "Code execution exceeded its runtime budget. No grade was recorded. Review your code and retry this submission.",
+        ("WebAssembly evaluation", "preparation-budget-exceeded") =>
+            "Code execution exceeded its preparation budget. No grade was recorded. Retry this submission.",
+        ("WebAssembly evaluation", "output-budget-exceeded") =>
+            "Code execution exceeded its output budget. No grade was recorded. Review your code and retry this submission.",
+        _ => "The trusted Code grading worker failed. Retry this submission.",
+    };
 
     internal static ProcessStartInfo CreateStartInfo(CodeGradingWorkerOptions options) =>
         CreateStartInfo(options, CodeToolchainIdentity.Current);
