@@ -43,7 +43,15 @@ passes all 19 current official cases and eight original practice cases. Both
 families preserve academic state on actual program timeout, then complete
 corrected new-intent review/release. Its actual shared-lab prepare/reset owns
 all four learner personas, rather than creating enrollments in the runner.
-Official CANCEL, broader access/review and human/CI requirements remain open.
+The [cancellation extension](../../../testing/coding-grading/cancellation-application-evidence.md)
+passes both CANCEL cases in all 21 official cases/eight flows, plus unchanged
+eight-case practice. Each real authenticated request abort follows observed
+owned worker/browser startup, preserves academic state and completes same-intent
+UI retry/review/release/new-session recovery. This does not add an official
+Cancel button or prove tab-close cancellation through every intermediary.
+Its first observer failure remains retained and its scoped retitled-renderer
+repair changes no SDK/backend or deadline. B2/B3, broader access/review and
+human/CI requirements stay open.
 
 ## Jornadas obrigatorias
 

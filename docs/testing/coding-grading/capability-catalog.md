@@ -37,11 +37,15 @@ academic state and a complete valid recovery. The worker extension adds both
 WORKER cases with real UI/API rejection, unchanged academic state and same-intent
 recovery. The timeout extension adds both TIMEOUT cases with real no-grade
 UI/HTTP errors, unchanged academic state and corrected new-intent recovery.
-Their source mapping requires the complete extended 19-case oracle and the
-current lab contract hash; the nine original cases/four correct-wrong
+The cancellation extension adds both CANCEL cases, requiring an authenticated
+HTTP abort after owned worker/browser startup, observed cleanup, unchanged
+academic state and full same-intent review/release recovery. This is not a new
+official Cancel button. Their source mapping requires the complete extended
+21-case oracle and current lab/cancellation-observer source hashes; the nine
+original cases/four correct-wrong
 flows remain mandatory. This mapping alone
 is not fresh execution evidence or a canonical status change. The other named
-negatives still have no passing host source.
+obligations still have no passing host source.
 Four `CG-ACCESS-*` cases cover outsider, inactive/missing enrollment, reviewer
 without grant and other-tenant operations. Additional named cases cover
 candidate validation/reset, parity/identity, private projection, affected
@@ -82,7 +86,10 @@ SUBMISSION cases. The [worker extension](./worker-application-evidence.md)
 records its exact contract/runtime qualification and retained failed attempts.
 The [timeout extension](./timeout-application-evidence.md) qualifies both TIMEOUT
 application cases with the full original/technical flows and unchanged practice
-regression. Official CANCEL remains unobserved. None qualifies final global safety.
+regression. The [cancellation extension](./cancellation-application-evidence.md)
+qualifies both CANCEL cases with all 21 official cases/eight flows and unchanged
+practice, preserving its first failed observer attempt and independent RED.
+None qualifies final global safety, broader B2/B3, gradebook or human/CI closure.
 
 ## Previous runner assertion inventory
 

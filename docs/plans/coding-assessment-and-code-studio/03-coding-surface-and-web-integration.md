@@ -103,8 +103,9 @@ languages, actual assertions and the remaining HTTP/runtime boundaries.
 03-A2's [current qualification](../../testing/coding-grading/authoring-evidence.md)
 passes at the contract/component/native-runtime layers. The fresh eight-case
 host run still fails its complete oracle for the recorded offline exception;
-03-A3 and full 03-A acceptance remain open. **Next independent row: 03-B1 with
-E2E-03/04**, technical failures/recovery and immutable submission. Its
+03-A3 and full 03-A acceptance remain open. **03-B1's named official application
+negatives qualify locally with E2E-03/04; next independent row: 03-B2**.
+The technical failures/recovery and immutable-submission
 [bounded repair and replay](../../testing/coding-grading/technical-recovery-evidence.md)
 pass. The [application extension](../../testing/coding-grading/technical-application-evidence.md)
 also qualifies both families' COMPILE/RUNTIME cases through the full 13-case
@@ -119,11 +120,18 @@ adds both WORKER cases to its recorded 17-case oracle; consult its actual
 gate result before claiming acceptance. No installed worker or SDK/CDN bytes, `.env` or
 `dev:fast` implementation is changed by its temporary deployment fault control.
 The [timeout qualification](../../testing/coding-grading/timeout-application-evidence.md)
-now passes the complete 19-case official oracle and unchanged eight-case
+passes its recorded complete 19-case official oracle and unchanged eight-case
 practice replay, with typed no-grade errors, unchanged academic snapshots and
 corrected-code review/release in both families. The shared lab owns all four
-learners; its original architecture guard is unchanged. Official CANCEL and
-the remaining B2/B3, access/review/gradebook and human/CI obligations stay open.
+learners; its original architecture guard is unchanged. The subsequent
+[cancellation qualification](../../testing/coding-grading/cancellation-application-evidence.md)
+passes all 21 official cases/eight flows and eight unchanged practice cases.
+Both authenticated request aborts show owned worker/browser start and cleanup,
+unchanged academic state and same-intent review/release recovery. A retitled
+Chrome renderer exposed a harness-only observation defect; its failed attempt,
+independent RED and scoped correction are retained, with no SDK/backend or
+deadline change. This does not add an official Cancel button. B2/B3,
+access/review/gradebook and human/CI obligations remain open.
 Preserve the C3 exception;
 do not rerun or weaken it merely
 to obtain a different result. The newly observed shared-host request-error

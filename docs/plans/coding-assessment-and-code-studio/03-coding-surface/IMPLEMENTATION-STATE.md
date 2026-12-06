@@ -5,26 +5,34 @@ Decision: CS-ADR-085. Historical execution: [archived ledger](../archive/part-03
 
 ## Current checkpoint
 
-03-B1 qualifies both named TIMEOUT cases under D-04-18, source `95f0ddd144`
-plus captured worktree. `host-official-pJ0SXz` passes all 19 cases/eight flows;
-`host-solving-dPErcs` passes the unchanged eight practice cases. Both timeouts
-show an actual no-grade error/HTTP 409, unchanged academic snapshots and
-corrected-code recovery through frozen review, withholding and fresh-session
-released feedback. The Auditor matches 21 official, 20 practice and 36 native
-source/built comparisons, exact private candidates and owned cleanup.
+03-B1's named official application negatives qualify locally under D-04-19,
+source `cf4cb73269` plus captured worktree. Both CANCEL cases now pass.
+`host-official-YDtkvA` / `candidate-wFYalE` passes all 21 cases/eight flows.
+`host-solving-6BWeCY` / `candidate-hjPe1h` passes the unchanged eight practice
+cases. The Auditor matches 22 official/20 practice source/built comparisons,
+32/24 captures, exact private candidates and owned cleanup. Both cancellations
+observe 12 owned processes, zero survivors, unchanged academic state and full
+same-intent review/release/new-session recovery.
 
-The lab owns/prepares/verifies all four learners; its unchanged architecture
-guard exposed and no longer permits the preceding runner-owned enrollments.
-The 44 local oracle controls, 44 lab controls, 282 CodeAdapter units, 21 native
-and ten C# transport controls pass. Full solution build has zero warnings/errors;
-mandatory security selections, full-web/narrow types and scoped unsuppressed
-lint pass. [Timeout evidence](../../../testing/coding-grading/timeout-application-evidence.md)
-records all exits, source identities, failures and scope. Two official log
-request-error entries leave shared-host privacy blocked. No SDK/IDE or
-database/migration change, canonical/human acceptance or full B1 closure.
+The 47 local controls, 126 existing host/CI controls, 44 unchanged lab controls,
+narrow/full-web strict types and scoped unsuppressed lint pass. The first
+`host-official-GYyUCy` remains nonpassing: actual Chrome diagnosis and an
+independent RED expose retitled renderer metadata, corrected only in the
+observer without extending deadlines. [Evidence](../../../testing/coding-grading/cancellation-application-evidence.md)
+records actual source identities, exits, inspected captures and limits.
+Three official request-error entries leave shared-host privacy blocked. No
+product backend/SDK/IDE/schema/migration change, canonical/human acceptance or
+whole 03-B/03/04 closure. Next independent row: **03-B2**.
 
 ## Qualified history
 
+- D-04-18: [timeout evidence](../../../testing/coding-grading/timeout-application-evidence.md),
+  source `95f0ddd144` plus worktree, `host-official-pJ0SXz` / `host-solving-dPErcs`,
+  records 19 official/eight practice cases, 21 native and ten C# transport
+  controls, 282 CodeAdapter units, full solution/mandatory security, strict
+  types/lint and 77 source/built comparisons. Repair, lab/driver and evidence
+  are committed in `8a0ea88e48`, `af9fb72ad9` and `cf4cb73269`. These are
+  historical identities/results, not newly rerun native/backend gates.
 - Branch: `feature/coding-grading`. E2E-01 and plans/history are committed in
   `8529561850` and `ad0ed4fc22`; the web import-resolution repair is `5006cef0be`.
   The authoring qualification, owned outcome repair and evidence were committed
@@ -118,11 +126,14 @@ database/migration change, canonical/human acceptance or full B1 closure.
   are released; no canonical or human acceptance is inferred.
 ## Next Action
 
-- Qualify both families' official CANCEL at the application boundary. Preserve
-  the original 8/9 oracles, four technical flows, two submission cases, two
-  worker cases and two program-timeout cases. Apply the recipes in
+- Execute **03-B2** for `CS-REVIEW-EMPTY-DELTA-WARNING` and
+  `CS-SURFACE-LIGHT-DIAGNOSTIC-CONTRAST`, retaining the complete 21-case
+  official/eight-case practice oracles. Apply the recipes in
   [QUALITY-GATES.md](./QUALITY-GATES.md); do not repeat qualified native work
   without a source change or rerun/weaken C3 merely to obtain green.
+- Keep 03-B3's natural navigation/access/viewport work open, including the
+  scrolled-header capture observation in the current evidence; reproduce it
+  before attributing a product versus full-page-capture defect.
 - Part 04 records the same handoff in its
   [compact state](../04-end-to-end-validation/IMPLEMENTATION-STATE.md).
 
@@ -172,18 +183,19 @@ before reuse; report replay is not a fresh runtime test.
 
 ## Latest gate result
 
-The current [qualification](../../../testing/coding-grading/timeout-application-evidence.md)
-passes 19 official cases/eight flows, all eight practice cases and 21 native
-controls. All 77 source/built comparisons match after teardown; the raw reports
-retain their actual `95f0ddd144` plus worktree identity. There are 30 official
-and 24 practice captures, no browser/private/worker/cleanup failure, exact
-private candidates and no remaining owned manifest/fault directory/process.
-Full solution, mandatory security, strict types and scoped lint gates pass.
+The current [qualification](../../../testing/coding-grading/cancellation-application-evidence.md)
+passes 21 official cases/eight flows and all eight practice cases. All 42
+source/built comparisons match after teardown at their actual `cf4cb73269`
+plus worktree identity. There are 32 official/24 practice captures, exact
+private candidates, no browser/private/client-worker/cleanup failure and no
+remaining owned manifest/fault directory/stack. The 47 local, 126 host/CI and
+44 lab controls, narrow/full-web strict types and scoped lint pass. The passing
+host API builds are warning-clean; prior native/backend scope is not rerun or relabeled.
 
-Official CANCEL, B2/B3, regrade/override/gradebook and human/CI obligations remain
-open. The two official request-error log entries do not repair the separate
-privacy blocker; failed C3 also stays nonpassing. No canonical, human, full-B1,
-complete part-03/04 or remote CI acceptance is inferred.
+B2/B3, regrade/override/gradebook and human/CI obligations remain open. Three
+official request-error entries do not repair the separate privacy blocker;
+failed C3 stays nonpassing. No canonical, human, full-B1/03-B, complete
+part-03/04 or remote CI acceptance is inferred.
 
 ## Checkpoint discipline
 

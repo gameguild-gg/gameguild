@@ -105,8 +105,9 @@ three catalog IDs and their unexecuted HTTP/runtime obligations.
 03-A2's [authoring qualification](../../testing/coding-grading/authoring-evidence.md)
 passes its contract/component/native-runtime checks. The fresh complete C3
 attempt still exits 1 despite eight completed functional rows, preserving the
-recorded offline exception and nonpassing candidate. **Next independent row:
-03-B1 with E2E-03/04** for named technical/recovery/submission cases. Its
+recorded offline exception and nonpassing candidate. **03-B1's named official
+application negatives qualify locally with E2E-03/04; next independent row:
+03-B2**. The technical/recovery/submission
 [bounded repair and replay](../../testing/coding-grading/technical-recovery-evidence.md)
 pass. The [application extension](../../testing/coding-grading/technical-application-evidence.md)
 qualifies both families' COMPILE/RUNTIME cases in the existing official driver,
@@ -118,11 +119,17 @@ The [worker extension](../../testing/coding-grading/worker-application-evidence.
 adds both WORKER obligations to its recorded complete 17-case oracle, retaining
 failed attempts and qualifying its actual source separately. The
 [timeout extension](../../testing/coding-grading/timeout-application-evidence.md)
-passes all 19 current official cases and the unchanged eight-case practice
+passes its recorded 19 official cases and the unchanged eight-case practice
 oracle, with no-grade HTTP/UI errors, preserved academic state and corrected
 new-intent recovery through review/release. The shared lab now owns all four
 learners; no runner-owned enrollment or weaker architecture test is used.
-Official CANCEL, full 03-A3, access/regrade/override/gradebook
+The [cancellation extension](../../testing/coding-grading/cancellation-application-evidence.md)
+passes all 21 official cases/eight flows and eight unchanged practice cases.
+Both authenticated request aborts require owned worker/browser start/cleanup,
+unchanged academic state and complete same-intent review/release recovery;
+this adds no official Cancel button. Its first failed observer attempt and
+retitled-renderer RED remain retained; no SDK/backend or deadline change.
+Full 03-A3, B2/B3, access/regrade/override/gradebook
 and human/CI gates remain open. The new shared-host request-error privacy
 finding is an explicit final safety blocker, not a waived C3 error.
 

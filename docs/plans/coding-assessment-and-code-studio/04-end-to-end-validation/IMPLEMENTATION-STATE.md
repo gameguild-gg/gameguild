@@ -1,30 +1,38 @@
 # Part-04 implementation state
 
-Updated: 2026-12-05. Current authority: D-04-11/12/13/14/15/16/17/18 and CS-ADR-085.
+Updated: 2026-12-05. Current authority: D-04-11/12/13/14/15/16/17/18/19 and CS-ADR-085.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
 
-03-B1 / E2E-03/04 qualifies both named TIMEOUT cases, D-04-18, source
-`95f0ddd144` plus captured worktree. `host-official-pJ0SXz` passes all 19 cases
-and eight flows; `host-solving-dPErcs` passes all eight original practice cases.
-Actual runtime-budget errors and HTTP 409 preserve academic snapshots; a
-corrected new intent completes frozen review, withholding and released
-fresh-session feedback. The Auditor matches 21 official, 20 practice and 36
-native source/built comparisons, exact private candidates and owned cleanup.
+03-B1's named official application negatives qualify locally under D-04-19,
+source `cf4cb73269` plus captured worktree. Both CANCEL cases now pass.
+`host-official-YDtkvA` / `candidate-wFYalE` passes all 21 cases/eight flows;
+`host-solving-6BWeCY` / `candidate-hjPe1h` passes the unchanged eight practice
+cases. The Auditor matches 22 official/20 practice source/built comparisons,
+32/24 captures, exact private candidates and owned cleanup. Both cancellations
+observe 12 owned processes, zero survivors, unchanged academic state and full
+same-intent review/release/new-session recovery.
 
-The lab owns all four learners; its unchanged architecture test caught the
-preceding runner-owned enrollments. The 44 oracle controls, 44 lab controls,
-282 CodeAdapter units, 21 native and ten actual C# transport controls pass.
-Full solution build is warning-clean; mandatory security selections, narrow/
-full-web strict types and scoped unsuppressed lint pass. The
-[timeout evidence](../../../testing/coding-grading/timeout-application-evidence.md)
-retains actual exits/failures. Two official request-error entries keep shared
-host privacy blocked. CANCEL, C3, human and full-closure gates remain open.
+All 47 local, 126 existing host/CI and 44 unchanged lab controls, narrow/full-web
+strict types and scoped unsuppressed lint pass. Keep the failed
+`host-official-GYyUCy` / `candidate-oDtFqs` and independent retitled-renderer RED;
+only the observer changes, without deadline or oracle waiver. The
+[cancellation evidence](../../../testing/coding-grading/cancellation-application-evidence.md)
+records actual exits and limits. Three official request-error entries leave
+shared-host privacy blocked. No product/backend/SDK/schema/migration, canonical,
+human or whole 03-B/03/04 acceptance. Next independent row: **03-B2**.
 
 ## Qualified history
 
+- D-04-18: [timeout evidence](../../../testing/coding-grading/timeout-application-evidence.md),
+  source `95f0ddd144` plus worktree, `host-official-pJ0SXz` / `host-solving-dPErcs`,
+  records 19 official/eight practice cases, 21 native and ten C# transport
+  controls, 282 CodeAdapter units, full solution/mandatory security, strict
+  types/lint and 77 source/built comparisons. Repair, lab/driver and evidence
+  are committed in `8a0ea88e48`, `af9fb72ad9` and `cf4cb73269`. Their historical
+  identities are not relabeled as newly rerun native/backend gates.
 - Branch: `feature/coding-grading`; committed catalog `8529561850`, plans/history
   `ad0ed4fc22` and strict web import-resolution repair `5006cef0be`.
   Subsequent authoring qualification, owned outcome repair and evidence are
@@ -105,12 +113,14 @@ host privacy blocked. CANCEL, C3, human and full-closure gates remain open.
   cannot inherit, the deferred C3 global-preference exception.
 ## Next Action
 
-- Qualify both families' official CANCEL at the authorized application boundary,
-  retaining the original 8/9 oracles, four technical flows, two submission,
-  two worker and two program-timeout cases. Use the
-  [affected gate recipes](../03-coding-surface/QUALITY-GATES.md). Full B1,
+- Execute **03-B2** for `CS-REVIEW-EMPTY-DELTA-WARNING` and
+  `CS-SURFACE-LIGHT-DIAGNOSTIC-CONTRAST`, retaining all 21 official/eight
+  practice cases. Use the [affected gate recipes](../03-coding-surface/QUALITY-GATES.md). Full B1,
   final host privacy, failed C3, human and CI gates are not inferred from these
   bounded results. Do not rerun/weaken C3 merely to obtain green.
+- Keep 03-B3's natural navigation/access/viewport work open, including the
+  scrolled-header observation in the current capture evidence; reproduce it
+  before product versus screenshot attribution.
 
 ## Current delivery and remaining work
 
@@ -119,8 +129,8 @@ host privacy blocked. CANCEL, C3, human and full-closure gates remain open.
 | `CODE-E2E-00` / `CODE-UI-07` | scoped local asset/consumer proofs exist | fresh integration baseline, source-matching builds and official coding lane coverage/provenance |
 | `CODE-E2E-01` | catalog/report implementation locally qualified | named-source integration and final evidence review; no canonical promotion |
 | `CODE-E2E-02` | shared basic two-family lifecycle | additional personas/checkpoints, interruption/environment-recreation recovery and full ownership proof |
-| `CODE-E2E-03` | TS/C# contracts, native/worker-transport controls, four COMPILE/RUNTIME, two SUBMISSION, two WORKER and two TIMEOUT application cases qualified | official CANCEL, privacy/access negatives, shared-host log redaction, regrade/override and gradebook |
-| `CODE-E2E-04` | current authoring contracts/native runtime, fresh eight-case solving and 19-case official oracle qualified | failed whole C3, official cancellation/access/review cases, shared-host privacy, basic usability and integrated evidence |
+| `CODE-E2E-03` | TS/C# contracts, recorded native/worker transport and both families' COMPILE/RUNTIME/SUBMISSION/WORKER/TIMEOUT/CANCEL application cases qualified | remaining privacy/access negatives, shared-host log redaction, regrade/override and gradebook |
+| `CODE-E2E-04` | current authoring contracts/recorded native runtime, fresh eight-case solving and 21-case official oracle qualified | failed whole C3, access/review cases, shared-host privacy, basic usability and integrated evidence |
 | `CODE-E2E-05` | protected Code lab and real shared prepare/reset replay | later checkpoint/diagnostic/recovery UI and full human academic acceptance |
 | `CODE-E2E-06` / `CODE-E2E-07` | requirements and source mappings recorded | root command/driver contracts, reviewed full reports, human/CI gates and integrated PR readiness |
 
@@ -153,15 +163,17 @@ conversion is not a new runtime run, and declared `expectedBinding` is not
 newly observed API binding. Canonical inventory remains 30 partial, 26
 harness-gap, one scoped not-applicable and zero passes until human review.
 
-Latest 03-B1 qualification: [timeout evidence](../../../testing/coding-grading/timeout-application-evidence.md)
-records 19 passing official cases/eight flows, all eight unchanged practice
-cases and 21 actual native controls. The Auditor matches all 77 source/built
-comparisons after teardown, 30 official/24 practice captures, exact private
-candidates and owned fixture/process/dependency cleanup. Full solution,
-mandatory security selections, strict types and scoped lint pass. The two
-official request-error entries keep shared-host safety blocked; zero practice
-entries are not a repair. CANCEL, B2/B3, gradebook/regrade/override, failed C3,
-human and official CI remain open. No canonical or complete part-03/04 promotion.
+Latest 03-B1 qualification: [cancellation evidence](../../../testing/coding-grading/cancellation-application-evidence.md)
+records 21 passing official cases/eight flows and all eight unchanged practice
+cases, at actual `cf4cb73269` plus captured worktree. The Auditor matches all
+42 source/built comparisons after teardown, 32 official/24 practice captures,
+exact private candidates and owned cleanup. The 47 local, 126 host/CI and
+44 lab controls, narrow/full-web strict types and scoped lint pass. Passing
+host API builds are warning-clean; no fresh native/backend-unit/solution
+acceptance is inferred. Three official request-error entries keep shared-host
+safety blocked; zero practice entries are not a repair. B2/B3, gradebook/
+regrade/override, failed C3, human and official CI remain open. No canonical,
+full-B1/03-B or complete part-03/04 promotion.
 
 ## Open failures and unqualified work
 
