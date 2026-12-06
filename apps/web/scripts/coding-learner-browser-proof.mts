@@ -10,9 +10,10 @@ import type { CodingAssignmentContent, Test } from '../src/lib/coding-assignment
 import { CODE_TOOLCHAIN_V3 } from '@game-guild/grading-executor-code/toolchain-binding';
 import { verifyCodingCycleToolchain } from './coding-cycle-toolchain-support.mjs';
 import type { CodeSubmissionEnvelope } from '@game-guild/grading-adapter-code';
-import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlowEvidence, CoreCodingSubmissionNegativeEvidence, CoreCodingWorkerNegativeEvidence, CoreCodingTimeoutNegativeEvidence } from './coding-cycle-core-contracts.mjs';
-import { CORE_CODING_PROOF_CASE_IDS, CORE_CODING_TECHNICAL_CASE_IDS, CORE_CODING_SUBMISSION_CASE_IDS, CORE_CODING_WORKER_CASE_IDS, CORE_CODING_TIMEOUT_CASE_IDS, invalidCoreCodingResponses } from './coding-cycle-core-contracts.mts';
+import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlowEvidence, CoreCodingSubmissionNegativeEvidence, CoreCodingWorkerNegativeEvidence, CoreCodingTimeoutNegativeEvidence, CoreCodingCancellationNegativeEvidence } from './coding-cycle-core-contracts.mjs';
+import { CORE_CODING_PROOF_CASE_IDS, CORE_CODING_TECHNICAL_CASE_IDS, CORE_CODING_SUBMISSION_CASE_IDS, CORE_CODING_WORKER_CASE_IDS, CORE_CODING_TIMEOUT_CASE_IDS, CORE_CODING_CANCELLATION_CASE_IDS, invalidCoreCodingResponses } from './coding-cycle-core-contracts.mts';
 import type { CoreCodingWorkerControl } from './coding-cycle-worker-control.mts';
+import { observeCoreRequestCancellation } from './coding-cycle-cancellation-control.mts';
 import { assertRenderedEditorSource } from './coding-cycle-editor-support.mjs';
 import { createCoreCodingDefinition, coreCodingSolution as coreSolution } from '../src/lib/grading-scenarios/adapters/code/fixtures.mjs';
 import { openCoreCodingLab } from './coding-lab-browser-support.mjs';
@@ -644,6 +645,7 @@ interface CoreHostReport extends CoreCodingEvidence {
   submissionNegatives: CoreCodingSubmissionNegativeEvidence[];
   workerNegatives: CoreCodingWorkerNegativeEvidence[];
   timeoutNegatives: CoreCodingTimeoutNegativeEvidence[];
+  cancellationNegatives: CoreCodingCancellationNegativeEvidence[];
   privateLeaks: number;
   activeRuntimeWorkers: number;
   errors: string[];
@@ -892,6 +894,47 @@ async function observeCoreProgramTimeout(
   } finally { await student.page.unroute(matcher); }
 }
 
+async function observeCoreOfficialCancellation(
+  worker: CoreCodingWorkerControl, student: OwnedPage, surface: Locator, owner: Persona, learner: Persona,
+  lesson: Lesson, submissionId: string, dispatch: SubmittedCoreFlow['dispatches'][number],
+): Promise<Omit<CoreCodingCancellationNegativeEvidence, 'validSubmissionRecovered'>> {
+  const path = `/v1/assessments/runtime-submissions/${submissionId}`;
+  const beforeOwner = record(await request(owner.api, path));
+  const beforeLearner = record(await request(learner.api, path));
+  const execution = record(beforeOwner.execution);
+  assert.equal(beforeOwner.submissionId, submissionId);
+  assert.equal(beforeOwner.assessmentId, lesson.assessmentId);
+  assert.equal(beforeOwner.definitionRevisionId, lesson.revisionId);
+  assert.equal(execution.definitionRevisionId, lesson.revisionId);
+  assert.equal(execution.context, 'official-submission');
+  assert.equal(beforeOwner.attemptNumber, 1);
+  assert.equal(beforeOwner.contentCompleted, false);
+  assert.equal(beforeOwner.submittedAt, null);
+  for (const key of ['submittedResponse', 'activeRoundId', 'instructorVisibleResult', 'learnerVisibleResult']) assert.equal(execution[key], null);
+  assert.equal(objects(execution.history).length, 0);
+  // Replay the actual visible UI intent, then interrupt its authenticated HTTP
+  // request only after the real server-owned worker/browser has been observed.
+  const body = JSON.stringify({ response: dispatch.response, idempotencyKey: dispatch.key });
+  const cancelled = await observeCoreRequestCancellation(worker.scriptPath, async signal => {
+    const response = await fetch(`${learner.api.baseUrl}${path}/submit`, {
+      method: 'POST', redirect: 'error', signal,
+      headers: { Authorization: `Bearer ${text(learner.api.token)}`, 'X-Tenant-Id': text(learner.api.tenantId), 'Content-Type': 'application/json' },
+      body,
+    });
+    await response.text();
+  });
+  assert.ok(isDeepStrictEqual(await request(owner.api, path), beforeOwner), 'Official cancellation changed the instructor academic snapshot.');
+  assert.ok(isDeepStrictEqual(await request(learner.api, path), beforeLearner), 'Official cancellation changed the learner academic snapshot.');
+  await expect(student.page.getByRole('button', { name: 'Retry submission', exact: true })).toBeEnabled();
+  await expect(student.page.getByRole('status').filter({ hasText: 'Submission not confirmed.' })).toBeVisible();
+  await expect(student.page.getByRole('status').filter({ hasText: 'Submission received.' })).toHaveCount(0);
+  await assertRenderedEditorSource(student.page, surface.locator('.monaco-editor'), coreCodingSubmissionSource(lesson.family, 'correct'));
+  return { family: lesson.family, observedContext: text(execution.context), transport: 'authorized-runtime-submit-http', ...cancelled,
+    instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, frozenIdentityUnchanged: true,
+    noResultBeforeOrAfterCancellation: true, attemptCount: 1, roundCount: 0, retryVisible: true,
+    editorPreserved: true, sameResponseAndKey: true };
+}
+
 /** Same real-host fixture/auth/Monaco owner as A3; official effects have a separate oracle. */
 export async function runCoreCodingProof(environment: LearnerHostEnvironment, verify: (evidence: CoreCodingEvidence) => void, worker: CoreCodingWorkerControl): Promise<CoreCodingEvidence> {
   const base = resolve(root, 'apps/web/test-results/coding-surface-refoundation');
@@ -901,6 +944,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
   for (const path of [
     'apps/web/scripts/coding-cycle-core-browser-e2e.mjs', 'apps/web/scripts/coding-cycle-core-contracts.mts',
     'apps/web/scripts/coding-cycle-worker-control.mts',
+    'apps/web/scripts/coding-cycle-cancellation-control.mts',
     'apps/web/scripts/coding-learner-browser-proof.mts', 'apps/web/src/lib/coding-assignment/submission-intent.ts',
     'apps/web/scripts/coding-lab-browser-support.mjs',
     'apps/web/src/lib/grading-scenarios/adapters/code/contracts.ts',
@@ -921,7 +965,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     kind: 'actual-host-coding-official-cycle', nextHost: true, realApi: true,
     authentication: 'real-browser-credentials-route', officialGrading: true,
     personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
-    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
+    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
     commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), environment, hashes,
     runtimeWorkerUrls: [], screenshots: [], accountLifecycle: 'sign-up-only-no-account-deletion',
     ownedFixture: { courseId: null, lessonIds: [] }, passed: false,
@@ -943,6 +987,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
   const rejectedByFamily = new Map<Family, Omit<CoreCodingSubmissionNegativeEvidence, 'validSubmissionRecovered'>>();
   const unavailableByFamily = new Map<Family, Omit<CoreCodingWorkerNegativeEvidence, 'validSubmissionRecovered'>>();
   const timedOutByFamily = new Map<Family, Omit<CoreCodingTimeoutNegativeEvidence, 'validSubmissionRecovered'>>();
+  const cancelledByFamily = new Map<Family, Omit<CoreCodingCancellationNegativeEvidence, 'validSubmissionRecovered'>>();
   let secret = `core-private-${randomUUID()}`;
   let browser: Browser | undefined;
   let owner: Persona | undefined;
@@ -1043,6 +1088,10 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
           assert.ok(unavailable && unavailable.dispatch.key !== timedOut.dispatch.key, 'Corrected source must start a new submission intent, not rewrite the rejected one.');
           assert.ok(!isDeepStrictEqual(unavailable.dispatch.response, timedOut.dispatch.response));
           timedOutByFamily.set(lesson.family, { ...timedOut.observation, newIntentAfterReload: true });
+        }
+        if (unavailable) {
+          cancelledByFamily.set(lesson.family, await observeCoreOfficialCancellation(worker, student, surface, owner, learner, lesson, submissionId, unavailable.dispatch));
+          await capture(student.page, `${lesson.family}-official-request-cancelled`);
         }
         const matcher = `**/activities/assessment-${lesson.assessmentId}*`;
         await student.page.route(matcher, async (route) => {
@@ -1230,6 +1279,9 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
           const timedOut = timedOutByFamily.get(flow.lesson.family);
           assert.ok(timedOut, 'The accepted submission has no preceding timeout observations.');
           report.timeoutNegatives.push({ ...timedOut, validSubmissionRecovered: true });
+          const cancelled = cancelledByFamily.get(flow.lesson.family);
+          assert.ok(cancelled, 'The accepted submission has no preceding official cancellation observations.');
+          report.cancellationNegatives.push({ ...cancelled, validSubmissionRecovered: true });
         }
       }
       await closePage(fresh);
@@ -1249,6 +1301,8 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     for (const id of CORE_CODING_WORKER_CASE_IDS) passed(id);
     assert.equal(report.timeoutNegatives.length, CORE_CODING_TIMEOUT_CASE_IDS.length);
     for (const id of CORE_CODING_TIMEOUT_CASE_IDS) passed(id);
+    assert.equal(report.cancellationNegatives.length, CORE_CODING_CANCELLATION_CASE_IDS.length);
+    for (const id of CORE_CODING_CANCELLATION_CASE_IDS) passed(id);
     await Promise.all(pages.flatMap((owned) => owned.pending));
     assert.equal(report.errors.length, 0);
   } catch (error: unknown) {

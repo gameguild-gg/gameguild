@@ -45,6 +45,14 @@ const complete = {
     frozenIdentityUnchanged: true, noResultBeforeOrAfterFailure: true, attemptCount: 1, roundCount: 0,
     errorVisible: true, retryVisible: true, editorPreserved: true, newIntentAfterReload: true, validSubmissionRecovered: true,
   })),
+  cancellationNegatives: /** @type {const} */ (['function', 'standard-io']).map((family) => ({
+    family, observedContext: 'official-submission', transport: 'authorized-runtime-submit-http',
+    requestAborted: true, workerStartedBeforeAbort: true, browserStartedBeforeAbort: true,
+    observedOwnedProcesses: 3, survivingOwnedProcesses: 0, instructorSnapshotUnchanged: true,
+    learnerSnapshotUnchanged: true, frozenIdentityUnchanged: true, noResultBeforeOrAfterCancellation: true,
+    attemptCount: 1, roundCount: 0, retryVisible: true, editorPreserved: true,
+    sameResponseAndKey: true, validSubmissionRecovered: true,
+  })),
   privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
 };
 
@@ -155,6 +163,26 @@ test('official oracle cannot certify program timeouts without application observ
   for (const timeoutNegatives of [undefined, [], [{ family: 'function' }]]) {
     assert.throws(() => assertCoreCodingEvidence(Object.assign({}, complete, { timeoutNegatives })), /timeout/i);
   }
+});
+
+test('official oracle cannot certify cancellation without an observed official request', () => {
+  for (const cancellationNegatives of [undefined, [], [{ family: 'function' }]]) {
+    assert.throws(() => assertCoreCodingEvidence(Object.assign({}, complete, { cancellationNegatives })), /cancel/i);
+  }
+});
+
+test('official cancellation oracle requires both families, owned cleanup and every recovery observation', () => {
+  const first = complete.cancellationNegatives[0];
+  assert.ok(first);
+  assert.throws(() => assertCoreCodingEvidence({ ...complete, cancellationNegatives: [first, first] }), /cancel/i);
+  for (const [key, value] of Object.entries(first)) {
+    const invalid = { ...first, [key]: typeof value === 'boolean' ? false : typeof value === 'number' ? -1 : 'not-observed' };
+    assert.throws(() => assertCoreCodingEvidence({ ...complete, cancellationNegatives: [invalid, ...complete.cancellationNegatives.slice(1)] }), /cancel/i, key);
+  }
+  for (const observedOwnedProcesses of [0, 1]) {
+    assert.throws(() => assertCoreCodingEvidence({ ...complete, cancellationNegatives: [{ ...first, observedOwnedProcesses }, ...complete.cancellationNegatives.slice(1)] }), /cancel/i);
+  }
+  assert.throws(() => assertCoreCodingEvidence({ ...complete, cancellationNegatives: [{ ...first, survivingOwnedProcesses: 1 }, ...complete.cancellationNegatives.slice(1)] }), /cancel/i);
 });
 
 test('official timeout oracle requires both families, an actual budget failure and every recovery observation', () => {
