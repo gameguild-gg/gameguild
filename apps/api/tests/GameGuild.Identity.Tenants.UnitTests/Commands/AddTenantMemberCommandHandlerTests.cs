@@ -9,13 +9,18 @@ public class AddTenantMemberCommandHandlerTests
 {
     private readonly Mock<ITenantRepository> _tenantRepositoryMock;
     private readonly Mock<ITenantMemberRepository> _memberRepositoryMock;
+    private readonly Mock<ITenantAdministrationGuard> _administrationGuardMock;
     private readonly AddTenantMemberCommandHandler _handler;
 
     public AddTenantMemberCommandHandlerTests()
     {
         _tenantRepositoryMock = new Mock<ITenantRepository>();
         _memberRepositoryMock = new Mock<ITenantMemberRepository>();
-        _handler = new AddTenantMemberCommandHandler(_tenantRepositoryMock.Object, _memberRepositoryMock.Object);
+        _administrationGuardMock = new Mock<ITenantAdministrationGuard>();
+        _handler = new AddTenantMemberCommandHandler(
+            _tenantRepositoryMock.Object,
+            _memberRepositoryMock.Object,
+            _administrationGuardMock.Object);
     }
 
     [Fact]
@@ -29,6 +34,44 @@ public class AddTenantMemberCommandHandlerTests
 
         result.Success.Should().BeFalse();
         result.Message.Should().Contain("not found");
+    }
+
+    [Fact]
+    public async Task Handle_Should_ConsultTheMembersManageGuard()
+    {
+        var tenantId = Guid.NewGuid();
+        var userId = Guid.NewGuid();
+        _tenantRepositoryMock.Setup(r => r.GetByIdAsync(tenantId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Tenant { Id = tenantId, Name = "Tenant", Slug = "tenant" });
+        _memberRepositoryMock
+            .Setup(r => r.GetByUserAndTenantAsync(userId, tenantId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync((TenantMember?)null);
+        _memberRepositoryMock
+            .Setup(r => r.CreateAsync(It.IsAny<TenantMember>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((TenantMember member, CancellationToken _) => member);
+
+        await _handler.Handle(new TestAddTenantMemberCommand(tenantId, userId, "Member"), CancellationToken.None);
+
+        _administrationGuardMock.Verify(
+            guard => guard.EnsureCanManageMembersAsync(tenantId, "Member", It.IsAny<CancellationToken>()),
+            Times.Once,
+            "adding a member changes the tenant's electorate and must be gated");
+    }
+
+    [Fact]
+    public async Task Handle_WhenTheGuardDenies_ShouldNotTouchTheRepository()
+    {
+        var tenantId = Guid.NewGuid();
+        _administrationGuardMock
+            .Setup(guard => guard.EnsureCanManageMembersAsync(tenantId, It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new AccessDeniedException("denied"));
+
+        var act = () => _handler.Handle(new TestAddTenantMemberCommand(tenantId, Guid.NewGuid(), "Member"), CancellationToken.None);
+
+        await act.Should().ThrowAsync<AccessDeniedException>();
+        _tenantRepositoryMock.Verify(r => r.GetByIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
+        _memberRepositoryMock.Verify(r => r.CreateAsync(It.IsAny<TenantMember>(), It.IsAny<CancellationToken>()), Times.Never);
+        _memberRepositoryMock.Verify(r => r.UpdateAsync(It.IsAny<TenantMember>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -334,6 +377,7 @@ public class AddTenantMemberCommandHandlerTests
         var handler = new AddTenantMemberCommandHandler(
             _tenantRepositoryMock.Object,
             _memberRepositoryMock.Object,
+            _administrationGuardMock.Object,
             configuration);
 
         _tenantRepositoryMock.Setup(r => r.GetByIdAsync(tenantId, It.IsAny<CancellationToken>()))

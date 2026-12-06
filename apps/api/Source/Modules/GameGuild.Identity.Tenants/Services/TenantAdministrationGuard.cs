@@ -1,3 +1,4 @@
+using GameGuild.Identity.Authorization;
 using GameGuild.Identity.Context.Actors;
 
 namespace GameGuild.Identity.Tenants;
@@ -62,6 +63,61 @@ public sealed class TenantAdministrationGuard(
         }
     }
 
+    public Task EnsureCanManageMembersAsync(Guid tenantId, string? assignedRole = null, CancellationToken cancellationToken = default)
+    {
+        var actorId = ResolveActor();
+
+        EnsureTargetsOwnTenant(actorId, tenantId);
+
+        // Parity with UserMembershipsController.CanAssignRole: only platform
+        // administration may assign the SystemAdmin membership role.
+        if (assignedRole is not null && IsSystemAdminRole(assignedRole) && !IsSystemAdmin())
+        {
+            throw new AccessDeniedException(
+                $"User {actorId} is not a platform administrator; the SystemAdmin membership role can only be assigned by platform administration");
+        }
+
+        return Task.CompletedTask;
+    }
+
+    public Task EnsureCanManageInviteAsync(Guid tenantId, Guid inviteeUserId, TenantMemberInviteAction action, CancellationToken cancellationToken = default)
+    {
+        var actorId = ResolveActor();
+
+        // Parity with UserMembershipsController.CanUpdateInvite: accepting an invite is
+        // also available to the invited user acting on their own pending invite.
+        if (action == TenantMemberInviteAction.Accept && actorId == inviteeUserId)
+        {
+            return Task.CompletedTask;
+        }
+
+        EnsureTargetsOwnTenant(actorId, tenantId);
+
+        return Task.CompletedTask;
+    }
+
+    /// <summary>
+    ///     The members:manage rule <see cref="UserMembershipsController.CanManageTenant"/>
+    ///     applies at the HTTP boundary (issue #294), re-evaluated here against the actor's
+    ///     resolved context: platform administrators act anywhere; tenant actors must act
+    ///     within their own resolved tenant context (the permission set is tenant-scoped)
+    ///     and hold the tenant-administrative standing or the delegable members:manage
+    ///     permission for it.
+    /// </summary>
+    private void EnsureTargetsOwnTenant(Guid actorId, Guid tenantId)
+    {
+        var context = actorContextAccessor.ActorContext;
+
+        if (context.IsSystemAdmin ||
+            context.TenantId.HasValue && context.TenantId.Value == tenantId &&
+            (context.IsTenantAdmin || context.HasPermission(ManageMembersPermission.Keys.Manage)))
+        {
+            return;
+        }
+
+        throw AccessDeniedException.ForTenantMembership(actorId, tenantId);
+    }
+
     private Guid ResolveActor()
     {
         var context = actorContextAccessor.ActorContext;
@@ -109,4 +165,7 @@ public sealed class TenantAdministrationGuard(
 
     private static bool IsOwnerRole(string? role) =>
         string.Equals(role, TenantRole.Owner.Value, StringComparison.OrdinalIgnoreCase);
+
+    private static bool IsSystemAdminRole(string? role) =>
+        string.Equals(role, "SystemAdmin", StringComparison.OrdinalIgnoreCase);
 }
