@@ -8,7 +8,7 @@ import { chromium } from '@playwright/test';
 import { requireFrozenCodeToolchain } from './toolchain-binding.mjs';
 import { createWorkerFailureDiagnostic } from './worker-diagnostics.mjs';
 import { createCodeBrowserLaunchOptions } from './browser-launch-options.mjs';
-import { CODE_WORKER_MAX_INPUT_BYTES, codeWorkerEnvelopeSchema, codeWorkerReceiptSchema } from './src/contracts.ts';
+import { CODE_WORKER_MAX_INPUT_BYTES, codeWorkerEnvelopeSchema, codeWorkerEvaluationSchema, codeWorkerFailureSchema, codeWorkerReceiptSchema } from './src/contracts.ts';
 
 // The API starts one process per frozen grading request, with no credential-bearing
 // environment. Only built runtime/CDN bytes are served; submitted files stay in VFS.
@@ -59,7 +59,7 @@ try {
       const url = new URL(req.url ?? '/', 'http://localhost');
       if (url.pathname === '/') {
         res.setHeader('Content-Type', 'text/html');
-        res.end('<!doctype html><script type="module">import {executeCodeAssessment} from "/runtime/grading.js";globalThis.executeCodeAssessment=executeCodeAssessment;</script>');
+        res.end('<!doctype html><script type="module">import {executeCodeWorkerRequest} from "/runtime/grading.js";globalThis.executeCodeWorkerRequest=executeCodeWorkerRequest;</script>');
         return;
       }
       const root = url.pathname.startsWith('/runtime/') ? runtimeRoot
@@ -99,16 +99,22 @@ try {
   });
   await page.goto(origin, { waitUntil: 'domcontentloaded' });
   await page.waitForFunction(() => {
-    const scope = /** @type {{executeCodeAssessment?: unknown}} */ (globalThis);
-    return typeof scope.executeCodeAssessment === 'function';
+    const scope = /** @type {{executeCodeWorkerRequest?: unknown}} */ (globalThis);
+    return typeof scope.executeCodeWorkerRequest === 'function';
   });
   phase = 'WebAssembly evaluation';
-  const outcomes = await page.evaluate((input) => {
-    const scope = /** @type {typeof globalThis & {executeCodeAssessment: (value: import('./src/contracts.ts').CodeWorkerEnvelope) => Promise<unknown>}} */ (globalThis);
-    return scope.executeCodeAssessment(input);
-  }, request);
-  const receipt = codeWorkerReceiptSchema.parse({ schemaVersion: 1, requestHash, manifestHash, outcomes });
-  process.stdout.write(JSON.stringify(receipt));
+  const evaluation = codeWorkerEvaluationSchema.parse(await page.evaluate((input) => {
+    const scope = /** @type {typeof globalThis & {executeCodeWorkerRequest: (value: import('./src/contracts.ts').CodeWorkerEnvelope) => Promise<unknown>}} */ (globalThis);
+    return scope.executeCodeWorkerRequest(input);
+  }, request));
+  if (evaluation.state === 'budget-exceeded') {
+    const diagnostic = codeWorkerFailureSchema.parse({ schemaVersion: 1, phase, kind: `${evaluation.budget}-budget-exceeded` });
+    process.stderr.write(JSON.stringify(diagnostic) + '\n');
+    process.exitCode = 1;
+  } else {
+    const receipt = codeWorkerReceiptSchema.parse({ schemaVersion: 1, requestHash, manifestHash, outcomes: evaluation.outcomes });
+    process.stdout.write(JSON.stringify(receipt));
+  }
 } catch (error) {
   process.stderr.write(createWorkerFailureDiagnostic(phase, error) + '\n');
   process.exitCode = 1;

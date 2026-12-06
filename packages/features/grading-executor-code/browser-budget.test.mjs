@@ -44,7 +44,7 @@ const hooks = registerHooks({
     return next(specifier, context);
   },
 });
-const { executeCodeAssessment } = await import('./browser.ts');
+const { executeCodeAssessment, executeCodeWorkerRequest } = await import('./browser.ts');
 hooks.deregister();
 
 function assertWorkerFeatureImports(text) {
@@ -127,6 +127,45 @@ test('worker: streamed byte overflow is unavailable, not a successful student re
     return result;
   });
   await assert.rejects(executeCodeAssessment(request), /output budget/);
+  assert.equal(state.disposed(), 1);
+});
+
+test('worker boundary: typed runtime/output budgets cross the browser boundary without a receipt', async () => {
+  for (const [kind, compile] of [
+    ['runtime', async () => ({ ...result, timedOut: true })],
+    ['output', async (_source, options) => { options.stdout(new Uint8Array(2_000_001)); return result; }],
+  ]) {
+    const state = setup(compile);
+    assert.deepEqual(await executeCodeWorkerRequest(request), { state: 'budget-exceeded', budget: kind });
+    assert.equal(state.disposed(), 1);
+  }
+});
+
+test('worker boundary: student-looking text and forged error fields cannot select a budget failure', async () => {
+  for (const forged of [
+    new Error('Code execution exceeded its runtime budget.'),
+    Object.assign(new Error('PRIVATE-CANARY'), { name: 'CodeExecutionBudgetError', kind: 'runtime' }),
+  ]) {
+    const state = setup(async () => { throw forged; });
+    await assert.rejects(executeCodeWorkerRequest(request), error => error === forged);
+    assert.equal(state.disposed(), 1);
+  }
+});
+
+test('worker boundary: unresolved compilation retains a separate preparation-budget failure', async context => {
+  context.mock.timers.enable({ apis: ['Date', 'setTimeout'], now: 0 });
+  const state = setup(async (_source, options) => {
+    options.onPhase('compile');
+    context.mock.timers.tick(120_000);
+    return new Promise(() => undefined);
+  }, false);
+  assert.deepEqual(await executeCodeWorkerRequest(request), { state: 'budget-exceeded', budget: 'preparation' });
+  assert.equal(state.disposed(), 1);
+});
+
+test('worker boundary: completed student outcomes keep their original categorical receipt input', async () => {
+  const state = setup(async () => result);
+  assert.deepEqual(await executeCodeWorkerRequest(request), { state: 'completed', outcomes: ['passed'] });
   assert.equal(state.disposed(), 1);
 });
 

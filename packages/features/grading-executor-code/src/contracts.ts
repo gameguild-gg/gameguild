@@ -50,12 +50,21 @@ export const codeWorkerReceiptSchema = z.strictObject({
 
 export type CodeWorkerReceipt = z.infer<typeof codeWorkerReceiptSchema>;
 
+/** Browser-owned evaluation only; budgets are failures, never student receipts. */
+export const codeWorkerEvaluationSchema = z.discriminatedUnion('state', [
+  z.strictObject({ state: z.literal('completed'), outcomes: z.array(codeTestOutcomeSchema).min(1).max(CODE_WORKER_MAX_TESTS) }),
+  z.strictObject({ state: z.literal('budget-exceeded'), budget: z.enum(['runtime', 'preparation', 'output']) }),
+]);
+export type CodeWorkerEvaluation = z.infer<typeof codeWorkerEvaluationSchema>;
+
 export const codeWorkerFailureSchema = z.discriminatedUnion('phase', [
   z.strictObject({ schemaVersion: z.literal(1), phase: z.literal('input'), kind: z.literal('invalid-request') }),
   z.strictObject({ schemaVersion: z.literal(1), phase: z.literal('artifact verification'), kind: z.literal('artifact-binding-failed') }),
   z.strictObject({ schemaVersion: z.literal(1), phase: z.literal('runtime server'), kind: z.literal('runtime-server-failed') }),
   z.strictObject({ schemaVersion: z.literal(1), phase: z.literal('browser startup'), kind: z.enum(['browser-startup-failed', 'browser-sandbox-unavailable']) }),
-  z.strictObject({ schemaVersion: z.literal(1), phase: z.literal('WebAssembly evaluation'), kind: z.literal('execution-failed') }),
+  z.strictObject({ schemaVersion: z.literal(1), phase: z.literal('WebAssembly evaluation'), kind: z.enum([
+    'execution-failed', 'runtime-budget-exceeded', 'preparation-budget-exceeded', 'output-budget-exceeded',
+  ]) }),
   z.strictObject({ schemaVersion: z.literal(1), phase: z.literal('unavailable'), kind: z.literal('unknown') }),
 ]);
 

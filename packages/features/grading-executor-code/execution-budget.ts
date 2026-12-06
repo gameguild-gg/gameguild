@@ -18,6 +18,16 @@ export interface CodePreparationBudget {
   readonly timeLimitMs: number;
 }
 
+export class CodeExecutionBudgetError extends Error {
+  readonly kind: 'preparation' | 'runtime' | 'output';
+
+  constructor(kind: CodeExecutionBudgetError['kind']) {
+    super(`Code execution exceeded its ${kind} budget.`);
+    this.name = 'CodeExecutionBudgetError';
+    this.kind = kind;
+  }
+}
+
 // Infrastructure policy, never a teacher-controlled or persisted exercise limit.
 export const CODE_PREPARATION_BUDGET: CodePreparationBudget = Object.freeze({ timeLimitMs: 120_000 });
 
@@ -46,7 +56,7 @@ export async function executeBudgetedCode(
   let deadline = Date.now() + (preparation?.timeLimitMs ?? budget.timeLimitMs);
   let budgetKind: 'preparation' | 'runtime' = preparation ? 'preparation' : 'runtime';
   let stop: (error: Error) => Error = error => error;
-  const budgetError = (kind: 'preparation' | 'runtime' | 'output') => new Error(`Code execution exceeded its ${kind} budget.`);
+  const budgetError = (kind: CodeExecutionBudgetError['kind']) => new CodeExecutionBudgetError(kind);
   const exceeded = new Promise<never>((_resolve, reject) => {
     stop = error => {
       if (settled) return error;
