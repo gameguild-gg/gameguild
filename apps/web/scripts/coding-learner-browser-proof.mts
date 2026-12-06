@@ -16,8 +16,8 @@ import type { CoreCodingWorkerControl } from './coding-cycle-worker-control.mts'
 import { observeCoreRequestCancellation } from './coding-cycle-cancellation-control.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
 import { inCodingFeedbackThemes, observeCodingTextContrast } from './coding-feedback-browser-support.mts';
-import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_OPERATIONS, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence } from './coding-navigation-contracts.mts';
-import { learnerCodingNavigation, reviewerCodingNavigation, reviewerCodingListNavigation, assertCodingControlUnobscured, checkCodingMobileNavigation, selectCodingHostTheme } from './coding-navigation-browser-support.mts';
+import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_OPERATIONS, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence } from './coding-navigation-contracts.mts';
+import { learnerCodingNavigation, reviewerCodingNavigation, reviewerCodingListNavigation, codingReviewerDestinations, assertCodingControlUnobscured, checkCodingMobileNavigation, selectCodingHostTheme } from './coding-navigation-browser-support.mts';
 import { assertRenderedEditorSource } from './coding-cycle-editor-support.mjs';
 import { createCoreCodingDefinition, coreCodingSolution as coreSolution } from '../src/lib/grading-scenarios/adapters/code/fixtures.mjs';
 import { openCoreCodingLab } from './coding-lab-browser-support.mjs';
@@ -705,6 +705,7 @@ interface CoreHostReport extends CoreCodingEvidence {
   navigation: CodingNavigationEvidence[];
   access: CodingAccessEvidence[];
   reviewerThemes: CodingReviewerThemeEvidence[];
+  reviewerSelection: CodingReviewerSelectionEvidence[];
   privateLeaks: number;
   activeRuntimeWorkers: number;
   errors: string[];
@@ -728,6 +729,78 @@ interface SubmittedCoreFlow {
   readonly dispatches: { response: CodeSubmissionEnvelope; key: string }[];
   readonly localDraftIgnored: boolean;
   readonly snapshotMatches: boolean;
+}
+
+async function observeReviewerSelection(
+  page: Page, owner: Persona, original: SubmittedCoreFlow, alternate: SubmittedCoreFlow,
+  locale: CodingReviewerSelectionEvidence['locale'], capture: (page: Page, name: string) => Promise<void>,
+): Promise<CodingReviewerSelectionEvidence> {
+  assert.equal(original.lesson, alternate.lesson);
+  assert.notEqual(original.persona.userId, alternate.persona.userId);
+  const queuePath = `/v1/assessments/${original.lesson.assessmentId}/grading-queue`;
+  const queueBefore = record(await request(owner.api, queuePath));
+  const queue = objects(queueBefore.items);
+  const originalUrl = new URL(page.url());
+  const destinations = codingReviewerDestinations(originalUrl.origin, locale, `/speedgrader/assessments/${original.lesson.assessmentId}`);
+  assert.ok(destinations.includes(`${originalUrl.origin}${originalUrl.pathname}`), 'Reviewer selection must retain the known assessment and locale.');
+  const snapshots = new Map<string, unknown>();
+  for (const flow of [original, alternate]) {
+    snapshots.set(flow.submissionId, await request(owner.api, `/v1/assessments/runtime-submissions/${flow.submissionId}`));
+  }
+  const picker = page.getByRole('combobox', { name: 'Select submission', exact: true });
+  function item(flow: SubmittedCoreFlow) {
+    const index = queue.findIndex(value => value.submissionId === flow.submissionId);
+    const selected = queue[index];
+    assert.ok(selected && index >= 0, 'The selected submission must belong to this authorized queue.');
+    assert.equal(selected.userId, flow.persona.userId, 'The queue submission belongs to another learner.');
+    return { index, name: text(selected.displayName) };
+  }
+  assert.notEqual(item(original).name, item(alternate).name, 'The independent learner must have an identifiable queue label.');
+  async function assertTarget(flow: SubmittedCoreFlow): Promise<void> {
+    const expected = item(flow);
+    await expect(picker).toContainText(expected.name);
+    await expect(page.getByTestId('item-counter')).toHaveText(`${expected.index + 1} of ${queue.length}`);
+    await expect(page).toHaveURL(url => destinations.includes(`${url.origin}${url.pathname}`) &&
+      url.searchParams.get('course') === originalUrl.searchParams.get('course') && url.searchParams.get('submission') === flow.submissionId);
+    const editor = page.getByTestId('code-grader-panel').locator('.monaco-editor');
+    await expect(editor).toBeVisible({ timeout: 120_000 });
+    await assertRenderedEditorSource(page, editor, coreCodingSubmissionSource(flow.lesson.family, flow.answer));
+    await expect(page.getByTestId('item-score-code')).toHaveValue(flow.answer === 'correct' ? '100' : '0');
+  }
+  async function select(flow: SubmittedCoreFlow): Promise<void> {
+    const expected = item(flow);
+    await assertCodingControlUnobscured(picker);
+    await picker.focus();
+    await picker.press('Enter');
+    const option = page.getByRole('option').filter({ hasText: expected.name });
+    await expect(option).toHaveCount(1);
+    await expect(option).toBeVisible();
+    await page.keyboard.press('Home');
+    for (let index = 0; index < expected.index; index++) await page.keyboard.press('ArrowDown');
+    await expect(option).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(picker).toHaveAttribute('aria-expanded', 'false');
+    await expect(picker).toBeFocused();
+    await assertTarget(flow);
+    await expect(page).toHaveURL(url => url.searchParams.get('nav') === String(expected.index));
+  }
+  await assertTarget(original);
+  await select(alternate);
+  await page.reload({ waitUntil: 'load' });
+  await assertTarget(alternate);
+  await capture(page, `${original.lesson.family}-reviewer-selection-${locale}`);
+  await select(original);
+  await page.reload({ waitUntil: 'load' });
+  await assertTarget(original);
+  await capture(page, `${original.lesson.family}-reviewer-restored-${locale}`);
+  for (const flow of [original, alternate]) {
+    assert.ok(isDeepStrictEqual(snapshots.get(flow.submissionId), await request(owner.api, `/v1/assessments/runtime-submissions/${flow.submissionId}`)),
+      'Reviewer navigation must not mutate either academic snapshot.');
+  }
+  assert.ok(isDeepStrictEqual(queueBefore, await request(owner.api, queuePath)), 'Reviewer navigation changed the academic queue.');
+  return { family: original.lesson.family, locale, closedLabelMatchesQueue: true, keyboardSelectionMatchesTarget: true,
+    frozenSourceMatchesTarget: true, gradingScoreMatchesTarget: true, reloadPreservesTarget: true,
+    returnRestoresOriginal: true, academicSnapshotsUnchanged: true };
 }
 
 type CoreCodingAnswer = CoreCodingFlowEvidence['answer'] | CoreCodingTechnicalFlowEvidence['outcome'];
@@ -1064,6 +1137,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     'apps/web/src/lib/learning/course-route.ts',
     'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/speedgrader-shell.tsx',
     'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/page.tsx',
+    'packages/ui/src/components/select.tsx',
     'apps/web/scripts/coding-learner-browser-proof.mts', 'apps/web/src/lib/coding-assignment/submission-intent.ts',
     'apps/web/scripts/coding-lab-browser-support.mjs',
     'apps/web/src/lib/grading-scenarios/adapters/code/contracts.ts',
@@ -1086,7 +1160,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     kind: 'actual-host-coding-official-cycle', nextHost: true, realApi: true,
     authentication: 'real-browser-credentials-route', officialGrading: true,
     personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
-    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], reviewFeedback: [], navigation: [], access: [], reviewerThemes: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
+    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], reviewFeedback: [], navigation: [], access: [], reviewerThemes: [], reviewerSelection: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
     commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), environment, hashes,
     runtimeWorkerUrls: [], screenshots: [], accountLifecycle: 'sign-up-only-no-account-deletion',
     ownedFixture: { courseId: null, lessonIds: [] }, passed: false,
@@ -1351,6 +1425,9 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
         report.navigation.push(await reviewerCodingNavigation(teacher.page, { origin: environment.webBaseUrl, courseSlug: slug,
           assessmentId: flow.lesson.assessmentId, submissionId: flow.submissionId, family: flow.lesson.family, locale }));
         await capture(teacher.page, `${flow.lesson.family}-reviewer-navigation-${locale}`);
+        const alternate = submitted.find(candidate => candidate.lesson === flow.lesson && candidate.answer === (flow.answer === 'correct' ? 'incorrect' : 'correct'));
+        assert.ok(alternate, 'Reviewer selection requires another learner with a different frozen response and score.');
+        report.reviewerSelection.push(await observeReviewerSelection(teacher.page, owner, flow, alternate, locale, capture));
       } else await teacher.page.goto(graderUrl, { waitUntil: 'load' });
       if (flow.answer === 'correct') {
         for (const theme of ['light', 'dark'] as const) {

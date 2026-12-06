@@ -6,7 +6,7 @@ import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlo
 import { CODING_VALIDATION_CASES, assertCodingValidationCatalog } from './coding-validation-catalog.mts';
 import type { CodingProofKind, CodingValidationCandidate } from './coding-validation-contracts.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
-import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence } from './coding-navigation-contracts.mts';
+import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence } from './coding-navigation-contracts.mts';
 
 const artifactPath = 'apps/web/public/emception/manifest.json';
 const hostPaths = [
@@ -49,6 +49,9 @@ const sourcePaths: Readonly<Record<CodingProofKind, readonly string[]>> = {
     'apps/web/src/i18n/routing.ts',
     'apps/web/src/components/learning/assessment-grading/assessment-grader.tsx',
     'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/submission-viewer.tsx',
+    'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/speedgrader-shell.tsx',
+    'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/page.tsx',
+    'packages/ui/src/components/select.tsx',
     'packages/ui/src/styles/globals.css',
     'apps/web/src/lib/coding-assignment/submission-intent.ts',
     'packages/features/grading-executor-code/dist/build-receipt.json', artifactPath,
@@ -186,6 +189,17 @@ function reviewerTheme(value: unknown): CodingReviewerThemeEvidence {
   return { family: entry.family, theme: entry.theme, persistedAfterReload: boolean(entry.persistedAfterReload),
     scoreContrast: entry.scoreContrast, feedbackContrast: entry.feedbackContrast };
 }
+function reviewerSelection(value: unknown): CodingReviewerSelectionEvidence {
+  const entry = object(value);
+  if ((entry.family !== 'function' && entry.family !== 'standard-io') || (entry.locale !== 'en-US' && entry.locale !== 'pt-BR')) {
+    throw new TypeError('Reviewer selection requires its known family and locale.');
+  }
+  return { family: entry.family, locale: entry.locale,
+    closedLabelMatchesQueue: boolean(entry.closedLabelMatchesQueue), keyboardSelectionMatchesTarget: boolean(entry.keyboardSelectionMatchesTarget),
+    frozenSourceMatchesTarget: boolean(entry.frozenSourceMatchesTarget), gradingScoreMatchesTarget: boolean(entry.gradingScoreMatchesTarget),
+    reloadPreservesTarget: boolean(entry.reloadPreservesTarget), returnRestoresOriginal: boolean(entry.returnRestoresOriginal),
+    academicSnapshotsUnchanged: boolean(entry.academicSnapshotsUnchanged) };
+}
 function technicalFlow(value: unknown): CoreCodingTechnicalFlowEvidence {
   const entry = object(value);
   if (entry.outcome !== 'compile-error' && entry.outcome !== 'runtime-error') throw new TypeError('The coding source requires an observed technical category.');
@@ -306,6 +320,7 @@ function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKi
     reviewFeedback: list(source.reviewFeedback).map(reviewFeedback),
     navigation: list(source.navigation).map(navigation), access: list(source.access).map(access),
     reviewerThemes: list(source.reviewerThemes).map(reviewerTheme),
+    reviewerSelection: list(source.reviewerSelection).map(reviewerSelection),
   });
 }
 

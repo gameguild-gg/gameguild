@@ -1,7 +1,7 @@
 // @ts-check
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, assertCodingNavigationEvidence, assertCodingAccessEvidence, assertCodingReviewerThemes } from './coding-navigation-contracts.mts';
+import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, assertCodingNavigationEvidence, assertCodingAccessEvidence, assertCodingReviewerThemes, assertCodingReviewerSelection } from './coding-navigation-contracts.mts';
 
 /** @param {'learner' | 'reviewer'} route @returns {import('./coding-navigation-contracts.mts').CodingNavigationEvidence[]} */
 export function navigationFixture(route) {
@@ -59,6 +59,24 @@ test('B3 supported themes require actual persistence and independently readable 
     assert.throws(() => assertCodingReviewerThemes(evidence.map((value, key) => key === index ? { ...value, persistedAfterReload: false } : value)), /Reviewer/);
     for (const field of /** @type {const} */ (['scoreContrast', 'feedbackContrast'])) {
       for (const ratio of [1.1, NaN, Infinity, 22]) assert.throws(() => assertCodingReviewerThemes(evidence.map((value, key) => key === index ? { ...value, [field]: ratio } : value)), /Reviewer/);
+    }
+  }
+});
+
+test('B3 reviewer selection requires each locale, matching panels, reload identity and no academic mutation', () => {
+  const evidence = /** @type {const} */ (['function', 'standard-io']).flatMap(family => CODING_NAVIGATION_LOCALES.map(locale => ({
+    family, locale, closedLabelMatchesQueue: true, keyboardSelectionMatchesTarget: true,
+    frozenSourceMatchesTarget: true, gradingScoreMatchesTarget: true, reloadPreservesTarget: true,
+    returnRestoresOriginal: true, academicSnapshotsUnchanged: true,
+  })));
+  assert.doesNotThrow(() => assertCodingReviewerSelection(evidence));
+  for (const [index, entry] of evidence.entries()) {
+    assert.throws(() => assertCodingReviewerSelection(evidence.filter((_, key) => key !== index)), /selection/);
+    assert.throws(() => assertCodingReviewerSelection([...evidence, entry]), /selection/);
+    assert.throws(() => assertCodingReviewerSelection(evidence.map((value, key) => key === index ? { ...value, locale: 'pt-BR' } : { ...value, locale: 'en-US' })), /Reviewer/);
+    for (const field of /** @type {const} */ (['closedLabelMatchesQueue', 'keyboardSelectionMatchesTarget', 'frozenSourceMatchesTarget', 'gradingScoreMatchesTarget', 'reloadPreservesTarget', 'returnRestoresOriginal', 'academicSnapshotsUnchanged'])) {
+      assert.throws(() => assertCodingReviewerSelection(evidence.map((value, key) => key === index ? { ...value, [field]: false } : value)), /Reviewer/);
+      assert.throws(() => assertCodingReviewerSelection(evidence.map((value, key) => key === index ? { ...value, [field]: undefined } : value)), /Reviewer/);
     }
   }
 });
