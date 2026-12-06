@@ -407,7 +407,35 @@ jobs:
       - name: Run Testing Lab browser workflow
         env:
           TESTING_LAB_E2E_ARTIFACTS: ${{ github.workspace }}/artifacts/test-results/testing-lab
-        run: pnpm --filter @game-guild/web test:browser:testing-lab
+        # DIAGNOSTIC ONLY (draft pull request, never merged). The job lost its hosted
+        # runner twice at about 51 minutes into this step without leaving a log. Sample
+        # memory, disk and the largest processes every 20 seconds, and stop the flow
+        # with a time bound before that point so the job ends on its own and the
+        # evidence step below can upload what was collected.
+        run: |
+          mkdir -p "${TESTING_LAB_E2E_ARTIFACTS}"
+          (
+            while true; do
+              {
+                date -u +%H:%M:%SZ
+                free -m | sed -n 2p
+                df -h / "${GITHUB_WORKSPACE}" | tail -n +2
+                ps -eo rss=,comm= --sort=-rss | head -n 6
+              } >> "${TESTING_LAB_E2E_ARTIFACTS}/heartbeat.log"
+              sleep 20
+            done
+          ) &
+          monitor_pid=$!
+          set +e
+          timeout --signal=TERM --kill-after=90s 2760 pnpm --filter @game-guild/web test:browser:testing-lab
+          code=$?
+          set -e
+          kill "${monitor_pid}" 2>/dev/null || true
+          echo "testing-lab-browser-e2e exited with ${code} (124 means stopped by the diagnostic time bound)"
+          exit "${code}"
+      - name: Show the last resource samples
+        if: always()
+        run: tail -n 60 artifacts/test-results/testing-lab/heartbeat.log || true
       - name: Upload Testing Lab evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
