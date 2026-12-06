@@ -45,7 +45,7 @@
 
 ## Suggested issue split
 
-1. `bug(identity): tenant lifecycle verbs require permission policies — any authenticated principal can delete or purge arbitrary tenants` (T1+T1a+T9) — platform-grade severity. Filed as issue #1287 and closed; T1a only partly, see its row.
+1. `bug(identity): tenant lifecycle verbs require permission policies — any authenticated principal can delete or purge arbitrary tenants` (T1+T1a+T9) — platform-grade severity. Filed as issue #1287 and closed; it closed T1a only partly, and the fix for issue #1468 completed it, see its row.
 2. `bug(identity): tenants not-found signals as 500 — use EntityNotFoundException for 404` (T2+T3).
 3. `bug(platform): AddDomainEvent events are discarded by the save pipeline — 7 tenant events published into the void` (T8+T8a; coordinate with the Authorization/Users packages' identical finding).
 4. `chore(identity): remove dead TenantService and orphan PlanChangeRequest + add validators` (T4+T5+T6).
