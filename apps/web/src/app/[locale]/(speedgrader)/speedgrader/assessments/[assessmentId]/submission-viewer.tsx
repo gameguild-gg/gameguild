@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState, type ComponentType } from 'react';
 import type { AssessmentSubmissionRuntimeViewV1 } from '@game-guild/grading';
+import { parseCodeSubmissionEnvelope } from '@game-guild/grading-adapter-code';
 import {
   parseQuizAnswerEnvelope,
   QUIZ_ASSESSMENT_TYPE_ADAPTER,
@@ -13,7 +14,6 @@ import { Badge } from '@game-guild/ui/components/badge';
 import { getRuntimeSubmission } from '@/lib/learning/grading-runtime-actions';
 import { scoreUnitsToPoints } from '@/lib/learning/academic-values';
 import { readCodeRuntimeDefinition } from '@/lib/coding-assignment/runtime';
-import { codePayloadToFiles } from '@/lib/coding-assignment/code-payload';
 import { EMCEPTION_MANIFEST_URL } from '@/lib/emception/manifest-url';
 import type { AssessmentGraderProps } from '@/components/learning/assessment-grading/assessment-grader';
 
@@ -45,6 +45,8 @@ function SubmissionViewerSession({
       } else {
         setError(result.error);
       }
+    }).catch((failure: unknown) => {
+      if (!cancelled) setError(failure instanceof Error ? failure.message : 'The submission could not be loaded.');
     });
     return () => {
       cancelled = true;
@@ -154,8 +156,8 @@ function CodeRuntimeSubmission({ submission }: { submission: AssessmentSubmissio
 function readFrozenCodeSubmission(submission: AssessmentSubmissionRuntimeViewV1) {
   try {
     const definition = readCodeRuntimeDefinition(submission, true);
-    const payload = submission.execution.submittedResponse?.payload as { files?: unknown } | undefined;
-    const files = payload?.files ? codePayloadToFiles(JSON.stringify(payload.files)) : [];
+    const response = parseCodeSubmissionEnvelope(submission.execution.submittedResponse);
+    const files = Object.entries(response.payload.files).map(([path, file]) => ({ path, content: file.content }));
     return { success: true as const, definition, files };
   } catch (failure) {
     return { success: false as const,
@@ -204,7 +206,7 @@ function readQuizSubmission(submission: AssessmentSubmissionRuntimeViewV1): {
   );
   return {
     items: delivery.itemOrder.map((itemId) => {
-      const item = delivery.items[itemId]!;
+      const item = delivery.items[itemId];
       const learnerPayload = item.learnerPayload as QuizLearnerDeliveryItemV1;
       if (learnerPayload.itemId !== itemId) {
         throw new Error(`Quiz delivery item ${itemId} has a mismatched payload.`);
