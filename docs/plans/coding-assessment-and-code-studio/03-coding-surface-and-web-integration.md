@@ -104,8 +104,8 @@ languages, actual assertions and the remaining HTTP/runtime boundaries.
 passes at the contract/component/native-runtime layers. The fresh eight-case
 host run still fails its complete oracle for the recorded offline exception;
 03-A3 and full 03-A acceptance remain open. **03-B1's named official application
-negatives and 03-B2's named feedback repairs qualify locally with E2E-03/04;
-next independent row: 03-B3**.
+negatives, 03-B2's named feedback repairs and 03-B3's bounded navigation/access
+slice qualify locally with E2E-03/04; remaining active row: 03-B3**.
 The technical failures/recovery and immutable-submission
 [bounded repair and replay](../../testing/coding-grading/technical-recovery-evidence.md)
 pass. The [application extension](../../testing/coding-grading/technical-application-evidence.md)
@@ -136,9 +136,15 @@ The subsequent [feedback qualification](../../testing/coding-grading/feedback-ap
 retains all 21 official cases/eight practice cases and proves both families'
 truthful unchanged-starter/read-only review and twelve readable theme/state
 observations. It also retains the standalone fallback compatibility RED and
-repair. Actual failed-editor/boot transport, B3/access/review/gradebook and
-human/CI obligations remain open; controlled captures do not approve full-host
-dark UX or replace normal navigation.
+repair. The subsequent [navigation/access qualification](../../testing/coding-grading/navigation-access-evidence.md)
+retains those complete oracles and observes four actual learner/reviewer
+navigation rows per host, 28 same-tenant API denials and four supported-theme
+rows. It repairs only the removed dashboard back-link destination, preserves
+three failed harness attempts and qualifies their route-helper/locale controls.
+Full UI negatives, inactive enrollment, another tenant, reviewer narrow/console
+context and the newly observed picker-label triage remain in 03-B3. Actual
+failed-editor/boot transport, regrade/override/gradebook and human/CI obligations
+stay open; bounded measured controls do not approve full-host dark UX.
 Preserve the C3 exception;
 do not rerun or weaken it merely
 to obtain a different result. The newly observed shared-host request-error

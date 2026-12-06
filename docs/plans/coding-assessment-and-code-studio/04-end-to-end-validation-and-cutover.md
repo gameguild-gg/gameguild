@@ -106,8 +106,9 @@ three catalog IDs and their unexecuted HTTP/runtime obligations.
 passes its contract/component/native-runtime checks. The fresh complete C3
 attempt still exits 1 despite eight completed functional rows, preserving the
 recorded offline exception and nonpassing candidate. **03-B1's named official
-application negatives and 03-B2's named feedback repairs qualify locally with
-E2E-03/04; next independent row: 03-B3**. The technical/recovery/submission
+application negatives, 03-B2's named feedback repairs and 03-B3's bounded
+navigation/access slice qualify locally with E2E-03/04; remaining active row:
+03-B3**. The technical/recovery/submission
 [bounded repair and replay](../../testing/coding-grading/technical-recovery-evidence.md)
 pass. The [application extension](../../testing/coding-grading/technical-application-evidence.md)
 qualifies both families' COMPILE/RUNTIME cases in the existing official driver,
@@ -133,9 +134,15 @@ The [feedback qualification](../../testing/coding-grading/feedback-application-e
 retains all 21 official/eight practice cases and adds both families' truthful
 unchanged-starter/read-only observations and twelve theme/state contrasts.
 The standalone fallback repair is qualified separately by final Chrome/practice
-gates; no source report or canonical status is relabeled. Full 03-A3,
-failed-editor/boot transport, B3/access/regrade/override/gradebook and human/CI
-gates remain open. The new shared-host request-error privacy
+gates; no source report or canonical status is relabeled. The subsequent
+[navigation/access qualification](../../testing/coding-grading/navigation-access-evidence.md)
+preserves all 21 official/eight practice cases and B2 rows, adding four real
+navigation rows per host, 28 same-tenant API denials and four supported-theme
+rows. The reviewer back-link repair and three retained harness failures are
+qualified separately. Full UI/inactive/other-tenant access, reviewer narrow/
+console context and new picker-label triage remain in 03-B3. Full 03-A3,
+failed-editor/boot, regrade/override/gradebook and human/CI gates stay open.
+The shared-host request-error privacy
 finding is an explicit final safety blocker, not a waived C3 error.
 
 E2E-00 has an early inspection/preflight and a final CI closure. Its final gate

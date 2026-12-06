@@ -2613,6 +2613,46 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   C3, shared log privacy, B3, human review, final builds and CI stay separate.
 - Evidence: [03-B2 qualification](../../../testing/coding-grading/feedback-application-evidence.md).
 
+## `CS-ADR-087`. Real navigation and same-tenant access observations
+
+- Date: 2026-12-06. Status: accepted bounded 03-B3 contract; final application
+  replay is recorded separately in the evidence, not presumed from this ADR.
+- Preserve all 21 official/eight practice cases and the independent B2
+  observations. Add strict read-only navigation, supported-theme and denied
+  access observations to those same source oracles and candidate projection.
+- Distinguish the public course slug from the current author-qualified
+  workspace route. Consume the existing product route helper rather than
+  copying its lookup. Native Node 24 require(ESM) preserves the web package's
+  module settings and actual helper types without a warning suppression.
+- The installed next-intl explicitly prefixes locale-prop links; the proxy
+  supports that English RSC path. Allow only the exact declared locale-link
+  variants for the same resource/context. Select the locale through its
+  explicit entry URL, wait for the streamed overview redirect and validate
+  the resulting course/locale. Never reset browser identity or weaken locale
+  assertions to accommodate persisted Portuguese navigation.
+- Run real course/assessment/submission-list navigation before expensive
+  learner submissions. Qualify Grade/Back/reopen in the actual official flow;
+  an empty-list preflight cannot qualify review or academic acceptance.
+- Regress and minimally repair the dead dashboard submissions back links in
+  normal/empty/error SpeedGrader states. Use the current workspace route;
+  retain capability denial and missing-course guards. Do not invent a new
+  universal workspace/console-return policy.
+- The current lab outsider and another active Member must receive real 403
+  denials for seven valid operations in both families, with redacted bodies
+  and unchanged authorized snapshots. These 28 observations are not full
+  inactive-enrollment, cross-tenant or UI-negative catalog acceptance.
+- Qualify theme actions through existing menus and normal reload, and scoped
+  enabled control contrast. Actual viewport hit tests/mobile focus supplement
+  inspected screenshots; no global accessibility/human sign-off is implied.
+- Preserve every failed host entry/candidate. Isolated Chrome route fixtures
+  test harness sequencing only; they cannot establish API permissions, native
+  execution, official grades or a passing whole application oracle.
+- Boundary: no Emception/SDK/IDE/executor/backend/schema/migration, permission
+  policy, auth, dependency, `.env`, proxy or dev-script change. Shared logging
+  privacy, C3, failed-module/boot, broader access/academic/human/final gates
+  retain their owners and remain open without their own evidence.
+- Evidence: [03-B3 execution ledger](../../../testing/coding-grading/navigation-access-evidence.md).
+
 ## Modelo para novas decisoes
 
 ```text
