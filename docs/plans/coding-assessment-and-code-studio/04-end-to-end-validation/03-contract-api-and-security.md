@@ -13,7 +13,12 @@ The [worker extension](../../../testing/coding-grading/worker-application-eviden
 adds both WORKER obligations to the complete 17-case oracle, with actual
 UI/API rejection, unchanged academic state and same-intent recovery required.
 Its actual qualification and failed attempts are recorded separately.
-TIMEOUT/CANCEL and other named access cases remain open.
+The [timeout qualification](../../../testing/coding-grading/timeout-application-evidence.md)
+now passes both TIMEOUT cases in the complete 19-case official oracle, with
+actual no-grade UI/HTTP 409 errors, unchanged academic state and corrected-code
+review/release recovery. The unchanged eight-case practice regression passes;
+strict TS/C# budget labels do not create a student receipt or a new wire version.
+Official CANCEL and the other named access/review/gradebook cases remain open.
 The shared lifecycle and existing assertions are preserved; inspect them before
 adding tests or concluding that product behavior is missing.
 

@@ -33,11 +33,17 @@ category feedback in its recorded 13-case oracle. The subsequent
 adds both SUBMISSION cases to the current complete 15-case oracle, with
 24 HTTP rejections, unchanged academic snapshots and full valid-flow recovery.
 The unchanged eight-case practice replay also passes. These results do not
-qualify the remaining TIMEOUT/CANCEL/access/review obligations. The
+qualify the remaining TIMEOUT/CANCEL/access/review obligations at that source. The
 [worker extension](../../../testing/coding-grading/worker-application-evidence.md)
 adds both WORKER cases to the complete 17-case oracle, requiring real UI/API
 failure, unchanged academic state and same-intent recovery. Match its actual
 source/gate result; its retained failed attempts are not passing evidence.
+The [timeout extension](../../../testing/coding-grading/timeout-application-evidence.md)
+passes all 19 current official cases and eight original practice cases. Both
+families preserve academic state on actual program timeout, then complete
+corrected new-intent review/release. Its actual shared-lab prepare/reset owns
+all four learner personas, rather than creating enrollments in the runner.
+Official CANCEL, broader access/review and human/CI requirements remain open.
 
 ## Jornadas obrigatorias
 
