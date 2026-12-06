@@ -24,7 +24,7 @@ public sealed class AddDefaultTenantMemberCommandHandlerTests
         _tenantRepositoryMock.Setup(r => r.GetByIdAsync(tenantId, It.IsAny<CancellationToken>()))
             .ReturnsAsync((Tenant?)null);
 
-        var result = await CreateHandler().Handle(new AddDefaultTenantMemberCommand(tenantId, Guid.NewGuid(), "Member"), CancellationToken.None);
+        var result = await CreateHandler().Handle(new AddDefaultTenantMemberCommand(tenantId, Guid.NewGuid()), CancellationToken.None);
 
         result.Success.Should().BeFalse();
         result.Message.Should().Contain("not found");
@@ -38,7 +38,7 @@ public sealed class AddDefaultTenantMemberCommandHandlerTests
         _tenantRepositoryMock.Setup(r => r.GetByIdAsync(tenantId, It.IsAny<CancellationToken>()))
             .ReturnsAsync(new Tenant { Id = tenantId, Name = "Studio", Slug = "studio" });
 
-        var act = () => CreateHandler().Handle(new AddDefaultTenantMemberCommand(tenantId, Guid.NewGuid(), "Member"), CancellationToken.None);
+        var act = () => CreateHandler().Handle(new AddDefaultTenantMemberCommand(tenantId, Guid.NewGuid()), CancellationToken.None);
 
         // No actor scope exists at all: the default-tenant restriction must refuse
         // regardless of who (or what process) sent the command.
@@ -64,7 +64,7 @@ public sealed class AddDefaultTenantMemberCommandHandlerTests
             .Callback<TenantMember, CancellationToken>((member, _) => capturedMember = member)
             .ReturnsAsync((TenantMember member, CancellationToken _) => member);
 
-        var result = await CreateHandler().Handle(new AddDefaultTenantMemberCommand(tenantId, userId, "Member"), CancellationToken.None);
+        var result = await CreateHandler().Handle(new AddDefaultTenantMemberCommand(tenantId, userId), CancellationToken.None);
 
         result.Success.Should().BeTrue();
         result.Message.Should().Be("Member added successfully");
@@ -79,7 +79,7 @@ public sealed class AddDefaultTenantMemberCommandHandlerTests
     [Fact]
     public async Task Handle_WhenDefaultMembershipIsInactive_ShouldReactivateAndPreserveTheRole()
     {
-        // The provisioner's role-preservation contract: a cancelled SystemAdmin is never
+        // The seam's role-preservation contract: a cancelled SystemAdmin is never
         // silently downgraded to Member when the lapsed default membership reactivates.
         var tenantId = Guid.NewGuid();
         var userId = Guid.NewGuid();
@@ -106,7 +106,7 @@ public sealed class AddDefaultTenantMemberCommandHandlerTests
             .Setup(r => r.UpdateAsync(member, It.IsAny<CancellationToken>()))
             .ReturnsAsync(member);
 
-        var result = await CreateHandler().Handle(new AddDefaultTenantMemberCommand(tenantId, userId, "Member"), CancellationToken.None);
+        var result = await CreateHandler().Handle(new AddDefaultTenantMemberCommand(tenantId, userId), CancellationToken.None);
 
         result.Success.Should().BeTrue();
         result.Message.Should().Be("Member reactivated successfully");
@@ -137,12 +137,37 @@ public sealed class AddDefaultTenantMemberCommandHandlerTests
             .Setup(r => r.UpdateAsync(member, It.IsAny<CancellationToken>()))
             .ReturnsAsync(member);
 
-        var result = await CreateHandler().Handle(new AddDefaultTenantMemberCommand(tenantId, userId, "Member"), CancellationToken.None);
+        var result = await CreateHandler().Handle(new AddDefaultTenantMemberCommand(tenantId, userId), CancellationToken.None);
 
         result.Success.Should().BeTrue();
         result.Message.Should().Be("Member reactivated successfully");
         member.Role.Should().Be("Moderator", "an existing role is never overwritten by the seam");
         _memberRepositoryMock.Verify(r => r.UpdateAsync(member, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task Handle_WhenLapsedDefaultMembershipHasNoRole_ShouldReactivateWithTheBaseMemberRole()
+    {
+        // The seam takes no role from any sender, so a blank stored role can only come
+        // out as the base member role — never as an administrative one.
+        var tenantId = Guid.NewGuid();
+        var userId = Guid.NewGuid();
+        var tenant = new Tenant { Id = tenantId, Name = "GameGuild", Slug = "gameguild", IsDefault = true };
+        var member = new TenantMember { TenantId = tenantId, UserId = userId, Role = " ", IsActive = false };
+        _tenantRepositoryMock.Setup(r => r.GetByIdAsync(tenantId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(tenant);
+        _memberRepositoryMock
+            .Setup(r => r.GetByUserAndTenantAsync(userId, tenantId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(member);
+        _memberRepositoryMock
+            .Setup(r => r.UpdateAsync(member, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(member);
+
+        var result = await CreateHandler().Handle(new AddDefaultTenantMemberCommand(tenantId, userId), CancellationToken.None);
+
+        result.Success.Should().BeTrue();
+        member.IsActive.Should().BeTrue();
+        member.Role.Should().Be("Member");
     }
 
     [Fact]
@@ -164,7 +189,7 @@ public sealed class AddDefaultTenantMemberCommandHandlerTests
             .Callback<TenantMember, CancellationToken>((member, _) => capturedMember = member)
             .ReturnsAsync((TenantMember member, CancellationToken _) => member);
 
-        await CreateHandler().Handle(new AddDefaultTenantMemberCommand(tenantId, userId, "Member"), CancellationToken.None);
+        await CreateHandler().Handle(new AddDefaultTenantMemberCommand(tenantId, userId), CancellationToken.None);
 
         capturedMember!.IntegrationEvents.Should().BeEmpty();
     }

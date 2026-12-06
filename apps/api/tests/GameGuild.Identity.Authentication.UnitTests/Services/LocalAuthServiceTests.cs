@@ -607,7 +607,9 @@ public class LocalAuthServiceTests
         result.TenantId.Should().Be(defaultTenant.Id);
         capturedCommand.Should().NotBeNull();
         capturedCommand!.TenantId.Should().Be(defaultTenant.Id);
-        capturedCommand.Role.Should().Be("SystemAdmin");
+        // The command carries no role: the lapsed SystemAdmin keeps its stored role in the
+        // membership handler, not through anything the provisioner sends.
+        capturedCommand.UserId.Should().Be(user.Id);
         capturedTenantId.Should().Be(defaultTenant.Id);
     }
 
@@ -1036,7 +1038,7 @@ public class LocalAuthServiceTests
         _senderMock.Verify(
             x => x.Send(
                 It.Is<AddDefaultTenantMemberCommand>(command =>
-                    command.TenantId == defaultTenant.Id && command.UserId == result.UserId && command.Role == "Member"),
+                    command.TenantId == defaultTenant.Id && command.UserId == result.UserId),
                 It.IsAny<CancellationToken>()),
             Times.Once);
     }
@@ -1358,7 +1360,7 @@ public class LocalAuthServiceTests
 
         result.TenantId.Should().Be(defaultTenant.Id);
         capturedCommand.Should().NotBeNull();
-        capturedCommand!.Role.Should().Be("Member");
+        capturedCommand!.UserId.Should().Be(user.Id);
     }
 
     [Fact]

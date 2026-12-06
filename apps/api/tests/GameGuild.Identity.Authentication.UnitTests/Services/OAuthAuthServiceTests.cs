@@ -549,13 +549,13 @@ public class OAuthAuthServiceTests
         _senderMock.Verify(
             x => x.Send(
                 It.Is<AddDefaultTenantMemberCommand>(command =>
-                    command.TenantId == defaultTenant.Id && command.UserId == result.UserId && command.Role == "Member"),
+                    command.TenantId == defaultTenant.Id && command.UserId == result.UserId),
                 It.IsAny<CancellationToken>()),
             Times.Once);
     }
 
     [Fact]
-    public async Task GoogleIdTokenSignInAsync_InactiveDefaultMembership_ReactivatesAndPreservesRole()
+    public async Task GoogleIdTokenSignInAsync_InactiveDefaultMembership_IsReactivatedBeforeIssuingTenantToken()
     {
         var defaultTenant = new Tenant
         {
@@ -594,7 +594,9 @@ public class OAuthAuthServiceTests
 
         result.TenantId.Should().Be(defaultTenant.Id);
         capturedCommand.Should().NotBeNull();
-        capturedCommand!.Role.Should().Be("SystemAdmin");
+        // The command carries no role: the lapsed SystemAdmin keeps its stored role in the
+        // membership handler, not through anything the provisioner sends.
+        capturedCommand!.UserId.Should().Be(user.Id);
     }
     // ── (5) Exactly one refresh row ─────────────────────────────────────────
     //   Folded into baseline (0): GenerateRefreshTokenAsync once, CreateAsync never.

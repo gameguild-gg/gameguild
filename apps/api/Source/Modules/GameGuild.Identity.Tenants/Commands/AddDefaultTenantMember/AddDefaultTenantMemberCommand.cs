@@ -20,5 +20,10 @@ namespace GameGuild.Identity.Tenants;
 ///         default tenant, which is the only tenant a self-service registration may ever
 ///         join. No actor context is required — the default-tenant restriction IS the gate.
 ///     </para>
+///     <para>
+///         The command carries no role on purpose. A new membership always gets the base
+///         member role, and a reactivated membership keeps the role it already had, so no
+///         sender can use this ungated path to grant an administrative role.
+///     </para>
 /// </remarks>
-public sealed record AddDefaultTenantMemberCommand(Guid TenantId, Guid UserId, string Role) : ICommand<AddTenantMemberResponse>;
+public sealed record AddDefaultTenantMemberCommand(Guid TenantId, Guid UserId) : ICommand<AddTenantMemberResponse>;
