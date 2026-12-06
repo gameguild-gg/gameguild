@@ -540,7 +540,7 @@ public class OAuthAuthServiceTests
                 ]
             });
         _senderMock
-            .Setup(x => x.Send(It.IsAny<AddTenantMemberCommand>(), It.IsAny<CancellationToken>()))
+            .Setup(x => x.Send(It.IsAny<AddDefaultTenantMemberCommand>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new AddTenantMemberResponse { Success = true, MemberId = Guid.NewGuid() });
 
         var result = await CreateSut().GoogleIdTokenSignInAsync(Request());
@@ -548,14 +548,14 @@ public class OAuthAuthServiceTests
         result.TenantId.Should().Be(defaultTenant.Id);
         _senderMock.Verify(
             x => x.Send(
-                It.Is<AddTenantMemberCommand>(command =>
-                    command.TenantId == defaultTenant.Id && command.UserId == result.UserId && command.Role == "Member"),
+                It.Is<AddDefaultTenantMemberCommand>(command =>
+                    command.TenantId == defaultTenant.Id && command.UserId == result.UserId),
                 It.IsAny<CancellationToken>()),
             Times.Once);
     }
 
     [Fact]
-    public async Task GoogleIdTokenSignInAsync_InactiveDefaultMembership_ReactivatesAndPreservesRole()
+    public async Task GoogleIdTokenSignInAsync_InactiveDefaultMembership_IsReactivatedBeforeIssuingTenantToken()
     {
         var defaultTenant = new Tenant
         {
@@ -566,7 +566,7 @@ public class OAuthAuthServiceTests
             IsActive = true
         };
         var user = User.CreateOAuthUser("user@example.com", "System administrator");
-        AddTenantMemberCommand? capturedCommand = null;
+        AddDefaultTenantMemberCommand? capturedCommand = null;
 
         _externalLoginRepoMock
             .Setup(x => x.GetByProviderKeyAsync("google", "google-sub-default", It.IsAny<CancellationToken>()))
@@ -586,15 +586,17 @@ public class OAuthAuthServiceTests
                 Memberships = [new UserMembershipDto { TenantId = defaultTenant.Id, TenantName = defaultTenant.Name, TenantSlug = defaultTenant.Slug, TenantIsActive = true, Role = "SystemAdmin", IsActive = true }]
             });
         _senderMock
-            .Setup(x => x.Send(It.IsAny<AddTenantMemberCommand>(), It.IsAny<CancellationToken>()))
-            .Callback<IRequest<AddTenantMemberResponse>, CancellationToken>((request, _) => capturedCommand = (AddTenantMemberCommand)request)
+            .Setup(x => x.Send(It.IsAny<AddDefaultTenantMemberCommand>(), It.IsAny<CancellationToken>()))
+            .Callback<IRequest<AddTenantMemberResponse>, CancellationToken>((request, _) => capturedCommand = (AddDefaultTenantMemberCommand)request)
             .ReturnsAsync(new AddTenantMemberResponse { Success = true, MemberId = Guid.NewGuid() });
 
         var result = await CreateSut().GoogleIdTokenSignInAsync(Request());
 
         result.TenantId.Should().Be(defaultTenant.Id);
         capturedCommand.Should().NotBeNull();
-        capturedCommand!.Role.Should().Be("SystemAdmin");
+        // The command carries no role: the lapsed SystemAdmin keeps its stored role in the
+        // membership handler, not through anything the provisioner sends.
+        capturedCommand!.UserId.Should().Be(user.Id);
     }
     // ── (5) Exactly one refresh row ─────────────────────────────────────────
     //   Folded into baseline (0): GenerateRefreshTokenAsync once, CreateAsync never.

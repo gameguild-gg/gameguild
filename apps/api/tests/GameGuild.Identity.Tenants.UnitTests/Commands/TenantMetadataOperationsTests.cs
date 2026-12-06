@@ -248,4 +248,92 @@ public sealed class TenantMetadataOperationsTests
         updated!.ContactInfo.Address.Should().NotBeNull();
         updated.ContactInfo.Address!.Street.Should().BeNull();
     }
+
+    // ── Guard consultation (issue #1287 T1): all five metadata write handlers must
+    //    consult the mutation guard for the tenant being written, and a denial must
+    //    leave the metadata repository untouched. ─────────────────────────────────
+
+    [Fact]
+    public async Task MetadataHandlers_Should_ConsultTheMutationGuardForTheTargetTenant()
+    {
+        var tenantId = Guid.NewGuid();
+        var guard = new Mock<ITenantAdministrationGuard>();
+        var repository = new Mock<ITenantMetadataRepository>();
+
+        await new UpdateTenantMetadataCommandHandler(repository.Object, guard.Object).Handle(
+            new UpdateTenantMetadataCommand(tenantId, new UpdateTenantMetadataRequest(null, null, null, null, null, null)),
+            CancellationToken.None);
+        await new ReplaceTenantMetadataCommandHandler(repository.Object, guard.Object).Handle(
+            new ReplaceTenantMetadataCommand(
+                tenantId,
+                new ReplaceTenantMetadataRequest(
+                    new Dictionary<string, object?>(),
+                    new List<string>(),
+                    new Dictionary<string, string>(),
+                    new UpdateTenantBusinessInfoRequest(null, null, null, null, new List<string>()),
+                    new UpdateTenantContactInfoRequest(null, null, null, null, null, null),
+                    null)),
+            CancellationToken.None);
+        await new UpdateTenantCustomFieldsCommandHandler(repository.Object, guard.Object).Handle(
+            new UpdateTenantCustomFieldsCommand(tenantId, new UpdateTenantCustomFieldsRequest(new Dictionary<string, object?>())),
+            CancellationToken.None);
+        await new UpdateTenantTagsCommandHandler(repository.Object, guard.Object).Handle(
+            new UpdateTenantTagsCommand(tenantId, new UpdateTenantTagsRequest(new List<string>())),
+            CancellationToken.None);
+        await new ReplaceTenantTagsCommandHandler(repository.Object, guard.Object).Handle(
+            new ReplaceTenantTagsCommand(tenantId, new ReplaceTenantTagsRequest(new List<string>())),
+            CancellationToken.None);
+
+        guard.Verify(
+            repositoryGuard => repositoryGuard.EnsureCanMutateAsync(tenantId, It.IsAny<CancellationToken>()),
+            Times.Exactly(5),
+            "issue #1287 T1: every metadata write is a tenant mutation and must be gated");
+    }
+
+    [Theory]
+    [InlineData("update-metadata")]
+    [InlineData("replace-metadata")]
+    [InlineData("update-custom-fields")]
+    [InlineData("update-tags")]
+    [InlineData("replace-tags")]
+    public async Task MetadataHandlers_WhenTheGuardDenies_ShouldFailClosedWithoutPersisting(string handler)
+    {
+        var tenantId = Guid.NewGuid();
+        var guard = new Mock<ITenantAdministrationGuard>();
+        guard.Setup(repositoryGuard => repositoryGuard.EnsureCanMutateAsync(tenantId, It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new AccessDeniedException("denied"));
+        var repository = new Mock<ITenantMetadataRepository>();
+
+        Func<Task<GameGuild.CQRS.Unit>> act = handler switch
+        {
+            "update-metadata" => () => new UpdateTenantMetadataCommandHandler(repository.Object, guard.Object).Handle(
+                new UpdateTenantMetadataCommand(tenantId, new UpdateTenantMetadataRequest(null, null, null, null, null, null)),
+                CancellationToken.None),
+            "replace-metadata" => () => new ReplaceTenantMetadataCommandHandler(repository.Object, guard.Object).Handle(
+                new ReplaceTenantMetadataCommand(
+                    tenantId,
+                    new ReplaceTenantMetadataRequest(
+                        new Dictionary<string, object?>(),
+                        new List<string>(),
+                        new Dictionary<string, string>(),
+                        new UpdateTenantBusinessInfoRequest(null, null, null, null, new List<string>()),
+                        new UpdateTenantContactInfoRequest(null, null, null, null, null, null),
+                        null)),
+                CancellationToken.None),
+            "update-custom-fields" => () => new UpdateTenantCustomFieldsCommandHandler(repository.Object, guard.Object).Handle(
+                new UpdateTenantCustomFieldsCommand(tenantId, new UpdateTenantCustomFieldsRequest(new Dictionary<string, object?>())),
+                CancellationToken.None),
+            "update-tags" => () => new UpdateTenantTagsCommandHandler(repository.Object, guard.Object).Handle(
+                new UpdateTenantTagsCommand(tenantId, new UpdateTenantTagsRequest(new List<string>())),
+                CancellationToken.None),
+            _ => () => new ReplaceTenantTagsCommandHandler(repository.Object, guard.Object).Handle(
+                new ReplaceTenantTagsCommand(tenantId, new ReplaceTenantTagsRequest(new List<string>())),
+                CancellationToken.None)
+        };
+
+        await act.Should().ThrowAsync<AccessDeniedException>();
+        repository.Verify(candidate => candidate.AddAsync(It.IsAny<TenantMetadata>(), It.IsAny<CancellationToken>()), Times.Never);
+        repository.Verify(candidate => candidate.UpdateAsync(It.IsAny<TenantMetadata>(), It.IsAny<CancellationToken>()), Times.Never);
+        repository.Verify(candidate => candidate.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+    }
 }

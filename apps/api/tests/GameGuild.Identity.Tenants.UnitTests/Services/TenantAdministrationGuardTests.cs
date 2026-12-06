@@ -1,4 +1,5 @@
 using FluentAssertions;
+using GameGuild.Identity.Authorization;
 using GameGuild.Identity.Context.Actors;
 using Moq;
 using Xunit;
@@ -196,12 +197,190 @@ public class TenantAdministrationGuardTests : IDisposable
         await act.Should().ThrowAsync<AccessDeniedException>();
     }
 
-    private void BeginScope(string[] roles) =>
-        _actorAccessor.BeginActorContextScope(
-            ActorContextBuilder.ForUser(_actorId)
-                .WithTenantId(_tenantId)
-                .WithRoles(roles)
-                .Build());
+    // ── Members management tier (issue #294 parity, mirrors CanManageTenant) ──
+
+    [Fact]
+    public async Task EnsureCanManageMembersAsync_AnonymousActor_Should_Throw()
+    {
+        var act = () => _guard.EnsureCanManageMembersAsync(_tenantId);
+
+        await act.Should().ThrowAsync<AccessDeniedException>();
+    }
+
+    [Fact]
+    public async Task EnsureCanManageMembersAsync_NonMember_Should_Throw()
+    {
+        BeginScope(roles: [], tenantId: Guid.NewGuid());
+
+        var act = () => _guard.EnsureCanManageMembersAsync(_tenantId);
+
+        await act.Should().ThrowAsync<AccessDeniedException>(
+            "membership changes to a tenant the actor does not manage are the same takeover class as the #1287 lifecycle gap");
+    }
+
+    [Theory]
+    [InlineData("Member")]
+    [InlineData("Moderator")]
+    [InlineData("Guest")]
+    public async Task EnsureCanManageMembersAsync_RegularMemberOfTargetTenant_Should_Throw(string role)
+    {
+        BeginScope(roles: [role]);
+
+        var act = () => _guard.EnsureCanManageMembersAsync(_tenantId);
+
+        await act.Should().ThrowAsync<AccessDeniedException>(
+            "ordinary members never manage the tenant's electorate");
+    }
+
+    [Theory]
+    [InlineData("Owner")]
+    [InlineData("Admin")]
+    [InlineData("TenantAdmin")]
+    public async Task EnsureCanManageMembersAsync_TenantAdministratorOfTargetTenant_Should_BeAllowed(string role)
+    {
+        BeginScope(roles: [role]);
+
+        var act = () => _guard.EnsureCanManageMembersAsync(_tenantId);
+
+        await act.Should().NotThrowAsync("administrative standing within the target tenant carries member management");
+    }
+
+    [Fact]
+    public async Task EnsureCanManageMembersAsync_DelegatedMembersManagePermission_Should_BeAllowed()
+    {
+        // Issue #294 parity: members:manage is delegable per tenant, so a manager who
+        // holds only the grant (no administrative role) manages their own tenant's
+        // members — exactly what UserMembershipsController accepts at the HTTP boundary.
+        BeginScope(roles: ["Member"], permissions: [ManageMembersPermission.Keys.Manage]);
+
+        var act = () => _guard.EnsureCanManageMembersAsync(_tenantId);
+
+        await act.Should().NotThrowAsync("a delegated members:manage grant within the target tenant manages its members");
+    }
+
+    [Fact]
+    public async Task EnsureCanManageMembersAsync_DelegatedPermissionForAnotherTenant_Should_Throw()
+    {
+        // The permission set is scoped to the actor's resolved tenant context: a grant
+        // held in another tenant never reaches across (fail closed).
+        BeginScope(roles: ["Member"], permissions: [ManageMembersPermission.Keys.Manage], tenantId: Guid.NewGuid());
+
+        var act = () => _guard.EnsureCanManageMembersAsync(_tenantId);
+
+        await act.Should().ThrowAsync<AccessDeniedException>();
+    }
+
+    [Fact]
+    public async Task EnsureCanManageMembersAsync_SystemAdmin_Should_BeAllowedWithoutMembership()
+    {
+        BeginScope(roles: ["SystemAdmin"], tenantId: Guid.NewGuid());
+
+        var act = () => _guard.EnsureCanManageMembersAsync(_tenantId);
+
+        await act.Should().NotThrowAsync("platform administrators administer any tenant");
+    }
+
+    [Fact]
+    public async Task EnsureCanManageMembersAsync_TenantAdminAssigningSystemAdmin_Should_Throw()
+    {
+        // Parity with UserMembershipsController.CanAssignRole: only platform
+        // administration assigns the SystemAdmin membership role.
+        BeginScope(roles: ["TenantAdmin"]);
+
+        var act = () => _guard.EnsureCanManageMembersAsync(_tenantId, "SystemAdmin");
+
+        await act.Should().ThrowAsync<AccessDeniedException>("SystemAdmin is a platform role, not a tenant role");
+    }
+
+    [Fact]
+    public async Task EnsureCanManageMembersAsync_SystemAdminAssigningSystemAdmin_Should_BeAllowed()
+    {
+        BeginScope(roles: ["SystemAdmin"], tenantId: Guid.NewGuid());
+
+        var act = () => _guard.EnsureCanManageMembersAsync(_tenantId, "SystemAdmin");
+
+        await act.Should().NotThrowAsync();
+    }
+
+    [Fact]
+    public async Task EnsureCanManageMembersAsync_DelegatedManagerAssigningRegularRole_Should_BeAllowed()
+    {
+        BeginScope(roles: ["Member"], permissions: [ManageMembersPermission.Keys.Manage]);
+
+        var act = () => _guard.EnsureCanManageMembersAsync(_tenantId, "Moderator");
+
+        await act.Should().NotThrowAsync();
+    }
+
+    // ── Invite actions (parity with CanUpdateInvite) ──────────────────────────
+
+    [Fact]
+    public async Task EnsureCanManageInviteAsync_InviteeAcceptingOwnInvite_Should_BeAllowed()
+    {
+        var inviteeId = Guid.NewGuid();
+        BeginScope(roles: ["Member"], userId: inviteeId);
+
+        var act = () => _guard.EnsureCanManageInviteAsync(_tenantId, inviteeId, TenantMemberInviteAction.Accept);
+
+        await act.Should().NotThrowAsync("accepting an invite is self-service for the invited user");
+    }
+
+    [Fact]
+    public async Task EnsureCanManageInviteAsync_AnotherRegularMemberAccepting_Should_Throw()
+    {
+        BeginScope(roles: ["Member"], userId: Guid.NewGuid());
+
+        var act = () => _guard.EnsureCanManageInviteAsync(_tenantId, Guid.NewGuid(), TenantMemberInviteAction.Accept);
+
+        await act.Should().ThrowAsync<AccessDeniedException>("only the invitee (or a manager) accepts an invite");
+    }
+
+    [Theory]
+    [InlineData(TenantMemberInviteAction.Resend)]
+    [InlineData(TenantMemberInviteAction.Cancel)]
+    public async Task EnsureCanManageInviteAsync_InviteeResendingOrCancelling_Should_Throw(TenantMemberInviteAction action)
+    {
+        var inviteeId = Guid.NewGuid();
+        BeginScope(roles: ["Member"], userId: inviteeId);
+
+        var act = () => _guard.EnsureCanManageInviteAsync(_tenantId, inviteeId, action);
+
+        await act.Should().ThrowAsync<AccessDeniedException>("Resend/Cancel are management actions, not self-service");
+    }
+
+    [Theory]
+    [InlineData(TenantMemberInviteAction.Resend)]
+    [InlineData(TenantMemberInviteAction.Cancel)]
+    [InlineData(TenantMemberInviteAction.Accept)]
+    public async Task EnsureCanManageInviteAsync_TenantAdminManagingInvite_Should_BeAllowed(TenantMemberInviteAction action)
+    {
+        BeginScope(roles: ["TenantAdmin"]);
+
+        var act = () => _guard.EnsureCanManageInviteAsync(_tenantId, Guid.NewGuid(), action);
+
+        await act.Should().NotThrowAsync();
+    }
+
+    [Fact]
+    public async Task EnsureCanManageInviteAsync_AnonymousActor_Should_Throw()
+    {
+        var act = () => _guard.EnsureCanManageInviteAsync(_tenantId, Guid.NewGuid(), TenantMemberInviteAction.Accept);
+
+        await act.Should().ThrowAsync<AccessDeniedException>();
+    }
+
+    private void BeginScope(string[] roles, Guid? tenantId = null, Guid? userId = null, IReadOnlyCollection<string>? permissions = null)
+    {
+        var builder = ActorContextBuilder.ForUser(userId ?? _actorId)
+            .WithTenantId(tenantId ?? _tenantId)
+            .WithRoles(roles);
+        if (permissions is not null)
+        {
+            builder = builder.WithPermissions(permissions);
+        }
+
+        _actorAccessor.BeginActorContextScope(builder.Build());
+    }
 
     private void SetupMembership(string? role, bool isActive = true)
     {

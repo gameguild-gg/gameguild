@@ -40,6 +40,22 @@ public class DeleteTenantCommandHandlerTests
     }
 
     [Fact]
+    public async Task Handle_WhenTheGuardDenies_ShouldRethrowWithoutMutating()
+    {
+        var tenantId = Guid.NewGuid();
+        _administrationGuardMock
+            .Setup(guard => guard.EnsureCanPurgeAsync(tenantId, It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new AccessDeniedException("denied"));
+
+        var act = () => _handler.Handle(new DeleteTenantCommand(tenantId), CancellationToken.None);
+
+        await act.Should().ThrowAsync<AccessDeniedException>();
+        _tenantRepositoryMock.Verify(r => r.GetByIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
+        _tenantRepositoryMock.Verify(r => r.DeleteAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
+        _tenantRepositoryMock.Verify(r => r.DeleteAsync(It.IsAny<Tenant>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
     public async Task Handle_WhenTenantIsMissing_ShouldThrowEntityNotFound()
     {
         var tenantId = Guid.NewGuid();
