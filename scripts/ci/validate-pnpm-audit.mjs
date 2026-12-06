@@ -34,6 +34,17 @@ const picomatchAdvisory = {
   // Both installed majors carry the vulnerable parser; each is locally patched.
   patchedVersions: ['4.0.7', '2.3.2'],
 };
+const globRootBracesAdvisory = {
+  moduleName: 'glob',
+  id: 'GHSA-c6wh-w8c3-cv3g',
+  url: 'https://github.com/advisories/GHSA-c6wh-w8c3-cv3g',
+  cve: 'CVE-2026-144291',
+  // Not a local patch. glob 7 never anchors an absolute ignore pattern at the
+  // root, so a brace in the root path cannot change which files are ignored.
+  // The root-pasting code the advisory describes exists in glob 10 and later.
+  // glob-root-braces-security.test.mjs proves that on the installed copies.
+  attestedVersion: '7.2.3',
+};
 
 const readCounts = (report) => report?.metadata?.vulnerabilities;
 const readAdvisories = (report) => report?.advisories;
@@ -64,30 +75,34 @@ const matchesAdvisoryIdentity = (advisory, expected) =>
 const hasSingleExpectedCve = (advisory, expected) => Array.isArray(advisory.cves) && advisory.cves.length === 1 && advisory.cves[0] === expected.cve;
 
 const hasOnlyPatchedFindings = (advisory, expected) => {
-  const expectedVersions = expected.patchedVersions ?? [expected.patchedVersion];
+  const expectedVersions = expected.patchedVersions ?? [expected.patchedVersion ?? expected.attestedVersion];
   return Array.isArray(advisory.findings) && advisory.findings.length > 0 && advisory.findings.every((finding) => expectedVersions.includes(finding.version));
 };
 
 const matchesPatchedAdvisory = (advisory, expected) =>
   matchesAdvisoryIdentity(advisory, expected) && hasSingleExpectedCve(advisory, expected) && hasOnlyPatchedFindings(advisory, expected);
 
-const isLocallyPatchedAdvisory = (advisory, verifiedBracesPatch, verifiedSprintfPatch, verifiedDeepmergePatch, verifiedPicomatchPatch) => {
+// A reported advisory is verified when it is a locally patched release whose
+// installed bytes pass its security test, or the one glob attestation whose
+// not-affected proof passes. Every flag is set only after that proof ran.
+const isVerifiedAdvisory = (advisory, verifiedBracesPatch, verifiedSprintfPatch, verifiedDeepmergePatch, verifiedPicomatchPatch, verifiedGlobNotAffected) => {
   const knownBraces = verifiedBracesPatch && matchesPatchedAdvisory(advisory, bracesAdvisory);
   const knownSprintf = verifiedSprintfPatch && matchesPatchedAdvisory(advisory, sprintfAdvisory);
   const knownDeepmerge = verifiedDeepmergePatch && matchesPatchedAdvisory(advisory, deepmergeAdvisory);
   const knownPicomatch = verifiedPicomatchPatch && matchesPatchedAdvisory(advisory, picomatchAdvisory);
-  return knownBraces || knownSprintf || knownDeepmerge || knownPicomatch;
+  const knownGlob = verifiedGlobNotAffected && matchesPatchedAdvisory(advisory, globRootBracesAdvisory);
+  return knownBraces || knownSprintf || knownDeepmerge || knownPicomatch || knownGlob;
 };
 
-const requireLocallyPatchedAdvisory = (advisory, verifiedBracesPatch, verifiedSprintfPatch, verifiedDeepmergePatch, verifiedPicomatchPatch) => {
-  if (!isLocallyPatchedAdvisory(advisory, verifiedBracesPatch, verifiedSprintfPatch, verifiedDeepmergePatch, verifiedPicomatchPatch)) {
+const requireVerifiedAdvisory = (advisory, verifiedBracesPatch, verifiedSprintfPatch, verifiedDeepmergePatch, verifiedPicomatchPatch, verifiedGlobNotAffected) => {
+  if (!isVerifiedAdvisory(advisory, verifiedBracesPatch, verifiedSprintfPatch, verifiedDeepmergePatch, verifiedPicomatchPatch, verifiedGlobNotAffected)) {
     throw new Error(`Unmitigated dependency advisory: ${advisory.github_advisory_id ?? advisory.id ?? 'unknown'}`);
   }
 };
 
-const requireAllAdvisoriesPatched = (items, verifiedBracesPatch, verifiedSprintfPatch, verifiedDeepmergePatch, verifiedPicomatchPatch) => {
+const requireAllAdvisoriesVerified = (items, verifiedBracesPatch, verifiedSprintfPatch, verifiedDeepmergePatch, verifiedPicomatchPatch, verifiedGlobNotAffected) => {
   for (const advisory of items) {
-    requireLocallyPatchedAdvisory(advisory, verifiedBracesPatch, verifiedSprintfPatch, verifiedDeepmergePatch, verifiedPicomatchPatch);
+    requireVerifiedAdvisory(advisory, verifiedBracesPatch, verifiedSprintfPatch, verifiedDeepmergePatch, verifiedPicomatchPatch, verifiedGlobNotAffected);
   }
 };
 
@@ -103,20 +118,20 @@ const requireConsistentExitCode = (exitCode, advisoryCount) => {
   }
 };
 
-const validateAuditReport = (report, exitCode, verifiedBracesPatch = false, verifiedSprintfPatch = false, verifiedDeepmergePatch = false, verifiedPicomatchPatch = false) => {
+const validateAuditReport = (report, exitCode, verifiedBracesPatch = false, verifiedSprintfPatch = false, verifiedDeepmergePatch = false, verifiedPicomatchPatch = false, verifiedGlobNotAffected = false) => {
   const counts = readCounts(report),
     advisories = readAdvisories(report);
   requireCompleteReport(report, counts, advisories);
   requireValidSeverityCounts(counts);
   const items = Object.values(advisories);
   const reportedCount = severityLevels.reduce((sum, level) => sum + counts[level], 0);
-  requireAllAdvisoriesPatched(items, verifiedBracesPatch, verifiedSprintfPatch, verifiedDeepmergePatch, verifiedPicomatchPatch);
+  requireAllAdvisoriesVerified(items, verifiedBracesPatch, verifiedSprintfPatch, verifiedDeepmergePatch, verifiedPicomatchPatch, verifiedGlobNotAffected);
   // pnpm counts each workspace finding, while advisories are deduplicated.
   // Only verified advisories reach this point, so every findings array exists.
   const findingCount = items.reduce((sum, advisory) => sum + advisory.findings.length, 0);
   requireConsistentCounts(reportedCount, findingCount);
   requireConsistentExitCode(exitCode, items.length);
-  return { advisories: items.length, verifiedLocalPatches: items.length };
+  return { advisories: items.length, verifiedMitigations: items.length };
 };
 
 const invokedDirectly = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url);
@@ -131,12 +146,13 @@ if (invokedDirectly) {
         resolve(dirname(fileURLToPath(import.meta.url)), 'tests/sprintf-security.test.mjs'),
         resolve(dirname(fileURLToPath(import.meta.url)), 'tests/deepmerge-security.test.mjs'),
         resolve(dirname(fileURLToPath(import.meta.url)), 'tests/picomatch-security.test.mjs'),
+        resolve(dirname(fileURLToPath(import.meta.url)), 'tests/glob-root-braces-security.test.mjs'),
       ],
       { stdio: 'inherit' },
     );
     if (patchCheck.error || patchCheck.status !== 0) throw new Error('Installed dependency security patch verification failed');
-    const result = validateAuditReport(report, Number(process.argv[3]), true, true, true, true);
-    console.log(`Dependency audit passed: ${result.advisories} reported advisories, ${result.verifiedLocalPatches} verified local patches`);
+    const result = validateAuditReport(report, Number(process.argv[3]), true, true, true, true, true);
+    console.log(`Dependency audit passed: ${result.advisories} reported advisories, ${result.verifiedMitigations} verified mitigations`);
   } catch (error) {
     console.error(error.message);
     process.exitCode = 1;

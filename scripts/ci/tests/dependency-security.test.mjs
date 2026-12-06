@@ -73,7 +73,7 @@ const webRequire = createRequire(join(repositoryRoot, "apps/web/package.json"));
 const { JSDOM } = webRequire("jsdom");
 for (const packageRoot of installedConsumers("dompurify")) {
   test(`${packageRoot}: reviewed sanitizer retains ordinary content and removes executable attributes`, context => {
-    assert.equal(require(join(packageRoot, "package.json")).version, "3.4.17");
+    assert.equal(require(join(packageRoot, "package.json")).version, "3.5.0");
     // Default jsdom settings do not execute scripts or load external resources.
     const dom = new JSDOM("");
     context.after(() => dom.window.close());
@@ -109,7 +109,7 @@ function createSanitizerFixture(context, packageRoot) {
   const window = new JSDOM("<!doctype html><body></body>").window;
   context.after(() => window.close());
   const sanitizer = require(packageRoot)(window);
-  assert.equal(sanitizer.version, "3.4.17");
+  assert.equal(sanitizer.version, "3.5.0");
   assert.equal(sanitizer.isSupported, true);
   return { window, sanitizer };
 }
