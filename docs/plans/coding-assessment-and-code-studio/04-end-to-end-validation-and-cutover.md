@@ -139,8 +139,10 @@ gates; no source report or canonical status is relabeled. The subsequent
 preserves all 21 official/eight practice cases and B2 rows, adding four real
 navigation rows per host, 28 same-tenant API denials and four supported-theme
 rows. The reviewer back-link repair and three retained harness failures are
-qualified separately. Full UI/inactive/other-tenant access, reviewer narrow/
-console context and new picker-label triage remain in 03-B3. Full 03-A3,
+qualified separately. The subsequent [reviewer-selection qualification](../../testing/coding-grading/reviewer-selection-evidence.md)
+repairs closed labels and stale submission queries, preserving both families/
+locales' frozen source/score, keyboard and reload/return identity. Full UI/
+inactive/other-tenant access and reviewer narrow/console remain in 03-B3. Full 03-A3,
 failed-editor/boot, regrade/override/gradebook and human/CI gates stay open.
 The shared-host request-error privacy
 finding is an explicit final safety blocker, not a waived C3 error.

@@ -62,8 +62,11 @@ rows. Actual practice controls pass viewport hit tests and mobile Escape/focus
 restore. The earlier controlled dark-grader text condition is not reproduced
 for the measured enabled controls through supported theme actions/reload; no
 general theme cause/fix or human approval is inferred. Full UI negatives,
-inactive enrollment, another tenant, reviewer narrow/console context and the
-new picker-label triage remain in B3. Real failed-editor/boot transport and
+inactive enrollment, another tenant and reviewer narrow/console context remain
+in B3. Its subsequent [reviewer-selection qualification](../../../testing/coding-grading/reviewer-selection-evidence.md)
+repairs closed labels and stale direct-submission queries; keyboard changes,
+frozen source/score, reload/return identity and unchanged academic snapshots
+pass in both families/locales without replacing prior cases. Real failed-editor/boot transport and
 human/CI requirements remain open; broad access catalog cases stay unobserved.
 
 ## Jornadas obrigatorias

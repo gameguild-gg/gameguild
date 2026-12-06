@@ -80,6 +80,17 @@ This bounded subset does not promote the broader access catalog cases:
 inactive-enrollment, other-tenant and full UI negative obligations still need
 their named proofs. The canonical status remains human-controlled.
 
+Reviewer selection additionally requires four family/locale observations:
+the closed picker identifies the authorized queue learner, keyboard selection
+switches frozen source and score together, reload retains the selected
+submission and returning restores the original learner. Assert both runtime
+snapshots and the queue remain unchanged. Keep deep-link `submission` and
+positional `nav` consistent; retain the server's existing identity priority.
+Use only the exact installed English locale variants for the same assessment,
+and explicit Portuguese, without resetting browser identity. Candidate
+projection must discard raw learner labels, IDs, files and arbitrary metadata.
+A component pass cannot replace actual selection/reload proof.
+
 The existing full official core entry remains:
 
 ```bash

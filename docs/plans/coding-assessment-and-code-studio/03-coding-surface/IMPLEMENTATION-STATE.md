@@ -1,43 +1,45 @@
 # Coding surface implementation state
 
 Updated: 2026-12-06. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Decisions: CS-ADR-085/086/087. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Decisions: CS-ADR-085/086/087/088. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
 
-**03-B3's bounded navigation/access slice qualifies locally**, under CS-ADR-087,
-source `a815c80e70` plus the captured worktree. The
-[evidence](../../../testing/coding-grading/navigation-access-evidence.md)
-retains three failed harness attempts and their independent RED/GREEN controls.
-The only product repair redirects the normal/empty/error reviewer back links
-to the existing workspace submissions route; authorization stays unchanged.
-Repair/tests: `90ba7a8884`; harness/contracts: `e3d5210dde`. The reports retain
-their original pre-commit identity, not a fabricated replay at these commits.
+**03-B3's bounded reviewer selection passes the actual official host**, under
+CS-ADR-088. The [evidence](../../../testing/coding-grading/reviewer-selection-evidence.md)
+records source `32082a37dd` plus captured worktree, five independent REDs and
+the minimal shell repair: queue labels replace raw indices, and navigation
+keeps an existing submission query aligned with the selected item. Server
+identity priority and authorization remain unchanged.
 
-`host-official-PlCsTr` / `candidate-KTBwoY` passes all 21 cases/eight flows,
-four reviewer navigation rows, 28 real same-tenant HTTP-403 observations and
-four supported-theme rows. `host-solving-VOlgmH` / `candidate-mEyKf0` passes
-all eight practice cases, four learner navigation rows and twelve B2 diagnostic
-rows. Both families use actual English/Portuguese links, keyboard activation
-and return/reopen paths. Actual practice controls are hit-testable at
-1440/390/320 px; mobile Escape restores focus. Enabled reviewer score/feedback
-foreground contrast measures 19.798:1 light and 17.106:1 dark after supported
-theme actions and reload. This is no full-host/human accessibility approval.
+`host-official-gnUab3` / `candidate-VXQNar` passes all 21 cases/eight flows,
+four selection rows, four navigation rows, 28 same-tenant API denials and
+four supported-theme rows. Both families/locales preserve keyboard selection,
+frozen source/score, reload/return identity and both academic snapshots.
+The Auditor matches 34 source/built hashes, 52 captures, exact private
+candidate and owned reset/cleanup. Five request-error entries keep shared
+logging privacy blocked; no Emception/shared Select/backend source changes.
 
-The Auditor matches 33 official/30 practice scoped source/built comparisons,
-44/40 captures, exact private candidates and owned cleanup. Selected local
-regressions and final static checks are recorded in the evidence. No SDK,
-IDE, executor, backend/schema/migration, auth, dependency or policy change.
-Four official request-error entries keep shared-host privacy blocked.
+`host-solving-t9QKZR` / `candidate-r4KMm2` passes all eight unchanged practice
+cases, four navigation rows and twelve diagnostic rows, with 30 matched hashes,
+40 captures and owned cleanup. The repeated official audit still matches all
+34 hashes: 64 combined scoped comparisons. All 69 control tests, 84 affected
+web tests/nine files, final full/narrow types and exact ten-path unsuppressed
+lint pass. No canonical promotion or human approval is inferred.
 
-**03-B3 remains open**: triage the newly observed closed reviewer picker
-showing queue indices instead of identifiable learner labels, then qualify
-full UI negatives, inactive enrollment, another tenant and reviewer narrow/
-console context. No academic misassociation was observed, but learner
-identification is not approved. Real failed-editor/public failed-boot, C3,
-regrade/override/gradebook, human and final 03/04 gates also remain open.
+**03-B3 remains open** for full UI negatives, inactive enrollment, another
+tenant and reviewer narrow/console context. Failed editor/public boot, C3,
+regrade/override/gradebook, human and final 03/04 gates remain separate.
 
 ## Qualified history
+
+- Previous B3 navigation/access evidence is committed in `90ba7a8884`,
+  `e3d5210dde` and `32082a37dd`. Its [ledger](../../../testing/coding-grading/navigation-access-evidence.md)
+  retains three failed harness attempts and `host-official-PlCsTr` /
+  `host-solving-VOlgmH`, 21 official/eight practice cases, 33/30 scoped hash
+  comparisons and 44/40 captures at `a815c80e70` plus its captured worktree.
+  Those reports retain their original identities; no relabeling qualifies
+  the new selection observations or changed current source.
 
 - B2 repair/tests/evidence are committed in `69b1cff40c`, `68bb9e1448` and
   `a815c80e70`. Its [feedback evidence](../../../testing/coding-grading/feedback-application-evidence.md)
@@ -151,9 +153,9 @@ regrade/override/gradebook, human and final 03/04 gates also remain open.
   are released; no canonical or human acceptance is inferred.
 ## Next Action
 
-- Continue **03-B3** with `CS-HOST-REVIEW-PICKER-LABEL` triage, full UI
-  negatives, inactive enrollment, another tenant and reviewer narrow/console
-  context. Reuse the qualified navigation/access contracts and actual host
+- Continue **03-B3** with full UI negatives, inactive enrollment, another
+  tenant and reviewer narrow/console context. Reuse the qualified navigation/
+  access contracts and actual host
   drivers; preserve all 21 official cases, eight practice cases and B2 rows.
   Do not silently defer blocking identification or wrong-target behavior to 06.
 - Retain the separate real failed-editor/runtime transport qualification and
@@ -168,7 +170,7 @@ regrade/override/gradebook, human and final 03/04 gates also remain open.
 | Slice | State | Remaining obligation |
 | --- | --- | --- |
 | 03-A contracts and authoring | contract/component/native-runtime qualified; full host closure still failed | scoped global-owner investigation and unchanged error-free C3; broader HTTP negatives remain E2E-03/04 |
-| 03-B learner/reviewer/host | bounded core, B2 repairs and B3 navigation/same-tenant denials qualified; closure open | picker-label triage, real failed-editor/boot, remaining access/reviewer-context/regrade/override/gradebook and human evidence |
+| 03-B learner/reviewer/host | bounded core, B2 repairs and B3 navigation/same-tenant denials/reviewer selection qualified; closure open | real failed-editor/boot, remaining access/reviewer-context/regrade/override/gradebook and human evidence |
 | 03-C acceptance/handoff | open; shared-host privacy closure blocked | request-error log/telemetry redaction, human academic walkthrough, final builds and E2E-00 CI |
 
 These are workflow checkpoints, not canonical capability statuses.

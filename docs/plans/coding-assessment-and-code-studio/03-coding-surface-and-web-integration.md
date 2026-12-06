@@ -141,8 +141,11 @@ retains those complete oracles and observes four actual learner/reviewer
 navigation rows per host, 28 same-tenant API denials and four supported-theme
 rows. It repairs only the removed dashboard back-link destination, preserves
 three failed harness attempts and qualifies their route-helper/locale controls.
-Full UI negatives, inactive enrollment, another tenant, reviewer narrow/console
-context and the newly observed picker-label triage remain in 03-B3. Actual
+The subsequent [reviewer-selection qualification](../../testing/coding-grading/reviewer-selection-evidence.md)
+repairs closed queue labels and stale submission queries, preserving keyboard,
+frozen source/score and reload/return identity in both families/locales.
+Full UI negatives, inactive enrollment, another tenant and reviewer narrow/
+console context remain in 03-B3. Actual
 failed-editor/boot transport, regrade/override/gradebook and human/CI obligations
 stay open; bounded measured controls do not approve full-host dark UX.
 Preserve the C3 exception;

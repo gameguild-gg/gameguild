@@ -2653,6 +2653,26 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   retain their owners and remain open without their own evidence.
 - Evidence: [03-B3 execution ledger](../../../testing/coding-grading/navigation-access-evidence.md).
 
+## `CS-ADR-088`. Identifiable and reload-stable reviewer selection
+
+- Date: 2026-12-06. Status: accepted bounded 03-B3 contract; the actual
+  [official qualification](../../../testing/coding-grading/reviewer-selection-evidence.md)
+  passes without approving broader access, layouts or human UX.
+- The installed shared Base UI Select requires value/label items to display
+  labels instead of raw values. Provide them in the existing reviewer shell;
+  do not change the generic UI component or add a parallel picker.
+- Preserve positional navigation and all current queue identities. If a
+  direct submission query exists, keep it aligned with the selected item;
+  the server resolves that query before the positional index on reload.
+- Require independent component REDs, then both families/locales' actual
+  keyboard selection and frozen viewer/grading identity, reload and return
+  without academic mutations. Extend strict source oracles and private
+  candidate projection before changing the browser driver. Preserve all 21
+  official cases/eight flows and previous B2/B3 observations.
+- No Emception/IDE/SDK/executor/backend/auth/schema/migration, grading policy,
+  dependency or dev-script change. Broader access, narrow/console, shared
+  logging privacy, C3 and final human/CI gates remain separate.
+
 ## Modelo para novas decisoes
 
 ```text
