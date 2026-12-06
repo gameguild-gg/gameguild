@@ -151,6 +151,14 @@ Its current coverage is bounded: missing named technical/access/regrade/override
 gradebook cases must be implemented and run through E2E-03/04 before claiming
 their acceptance. A successful existing command alone does not prove them.
 
+CS-ADR-088 additionally requires four reviewer-selection observations across
+both families/locales: visible queue identity, keyboard-selected frozen
+source/score, reload and return identity, with both runtime snapshots and
+the queue unchanged. Preserve all existing cases. Shell/route/shared Select
+hashes are required provenance; raw learner labels and IDs never enter the
+sanitized candidate. Inspect the new selection/return captures separately
+from the prior theme/navigation captures.
+
 ## G-CORE-LAB: shared lifecycle regressions
 
 ```bash

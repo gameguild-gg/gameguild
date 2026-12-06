@@ -63,8 +63,10 @@ theme/state contrasts. It preserves the standalone dark fallback. The
 retains those complete oracles, four navigation rows per host, 28 same-tenant
 API denials and four supported-theme rows. It repairs the reviewer back links
 and qualifies actual English/Portuguese return/reopen paths. **03-B3 remains
-open** for full UI/inactive/other-tenant access, reviewer narrow/console context
-and the newly observed picker-label triage. Real failed-editor/boot transport
+open** for full UI/inactive/other-tenant access and reviewer narrow/console context.
+The subsequent [selection qualification](../../../testing/coding-grading/reviewer-selection-evidence.md)
+repairs closed labels and stale submission queries, preserving selected actor,
+frozen source/score and reload/return identity in both families/locales. Real failed-editor/boot transport
 and final requirements are not inferred from component or healthy-browser
 checks, and no whole access catalog case is promoted.
 The separately observed
@@ -170,6 +172,24 @@ automatic preparation is unqualified; no new checkpoint is required to let a
 human complete the flow.
 
 ## Acceptance and limits
+
+### 03-B3 reviewer selection qualification
+
+Continue the picker-label finding in the current shell, not the shared UI
+package. A closed picker must identify its selected queue learner/group and
+attempt. Keyboard selection, previous/next, frozen viewer and grading panel
+must agree on the same submission. When entering through a submission link,
+navigation must update that identity as well as the index; a reload cannot
+return to the previous learner because of a stale query parameter.
+
+Component REDs precede the minimal shell repair. Extend the existing strict
+official oracle with both families/locales' real keyboard selection, displayed
+queue identity, frozen source/score, URL/reload consistency, return to the
+original item and unchanged academic snapshots. Never edit grades to test
+selection. Keep all preceding cases/observations and candidate redaction.
+Run affected reviewer/Quiz regressions, strict types/lint and the whole
+official host. This slice does not approve inactive/other-tenant access,
+reviewer narrow/console layout, human UX or final 03/04 acceptance.
 
 Close retained core requirements only with separate results for both families,
 named negative cases, cleanup and source/artifact identities. No required skips

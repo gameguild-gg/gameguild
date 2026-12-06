@@ -266,3 +266,8 @@ zero-based queue value rather than an identifiable learner label. Track
 `CS-HOST-REVIEW-PICKER-LABEL` for 03-B3 triage; no wrong submission/grade
 association was observed by the route/frozen-response checks. This is not
 human identification approval or an automatic deferral to broader 06 work.
+
+Subsequent work is recorded in the [reviewer-selection evidence](./reviewer-selection-evidence.md):
+the shell's value/label mapping and stale direct-submission query are repaired
+and qualified separately. This original report keeps its own source, hashes,
+captures and observations; the follow-up does not retroactively expand it.
