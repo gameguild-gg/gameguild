@@ -1,14 +1,15 @@
 # Identity.Tenants Event Flows
 
 > `develop` 7ae5a28a65 · Producer/consumer census with durability. Paths relative to `apps/api/Source/Modules/GameGuild.Identity.Tenants/` unless stated.
+> 2026-12-06: the producer locations that pointed into `Commands/AddTenantMember/AddTenantMemberCommandHandler.cs` were updated after PR #1465, which moved that handler's body to `Services/TenantMemberAdditionCore.cs` and added a registration-only command. The rest keeps the original snapshot.
 
 ## 1. The one live durable event
 
 | Event | Producer | Consumer | Durability |
 |---|---|---|---|
-| `TenantMemberInviteRequestedV1` | `Commands/AddTenantMember/AddTenantMemberCommandHandler.cs:125-133` + `Commands/UpdateTenantMemberInvite/` (resend) — only when an invitee email exists | `GameGuild.Notifications/NotificationsModule.cs:92` → `TenantInviteRequestedHandler` | **durable** — `AddIntegrationEvent` → `OutboxMessage` in the same transaction (`GameGuild.API/Database/ApplicationDbContext.cs:184-230`), dispatched by `GameGuild.API/Core/Eventing/OutboxDispatcher.cs:153,283` |
+| `TenantMemberInviteRequestedV1` | `Services/TenantMemberAdditionCore.cs:145-158` (raised at `:152`; the shared add/reactivate body of `AddTenantMemberCommand` and `AddDefaultTenantMemberCommand`) + `Commands/UpdateTenantMemberInvite/` (resend) — only when an invitee email exists | `GameGuild.Notifications/NotificationsModule.cs:92` → `TenantInviteRequestedHandler` | **durable** — `AddIntegrationEvent` → `OutboxMessage` in the same transaction (`GameGuild.API/Database/ApplicationDbContext.cs:184-230`), dispatched by `GameGuild.API/Core/Eventing/OutboxDispatcher.cs:153,283` |
 
-Contract: `ConditionalEventTypes = [TenantMemberInviteRequestedV1]` on `AddTenantMemberCommand` and `UpdateTenantMemberInviteCommand` — "an invitation event is emitted only when an email-bearing invite is created or resent" (`Architecture/UseCaseEventContracts.g.cs:3,19`). 29 command contracts total; the rest declare the generic operation event only.
+Contract: `ConditionalEventTypes = [TenantMemberInviteRequestedV1]` on `AddTenantMemberCommand` and `UpdateTenantMemberInviteCommand` — "an invitation event is emitted only when an email-bearing invite is created or resent" (`Architecture/UseCaseEventContracts.g.cs:3,20`). 30 command contracts total; the rest declare the generic operation event only. `AddDefaultTenantMemberCommand` (`:4`) is one of the latter: it carries no invite fields, so the registration path can never queue this event.
 
 ## 2. Seven events published into the void — `AddDomainEvent` is a discard bin
 
@@ -23,7 +24,7 @@ Contract: `ConditionalEventTypes = [TenantMemberInviteRequestedV1]` on `AddTenan
 | `TenantUpdatedEvent` | `:167` | — cache invalidation, audit |
 | `TenantArchivedEvent` | `:181` | — retention, data-isolation |
 | `TenantRestoredEvent` | `:195` | — re-enable |
-| `TenantMemberAddedEvent` | `Commands/AddTenantMember/AddTenantMemberCommandHandler.cs:81,113` | — welcome, audit |
+| `TenantMemberAddedEvent` | former `Commands/AddTenantMember/AddTenantMemberCommandHandler.cs:81,113` — the body now lives in `Services/TenantMemberAdditionCore.cs`, which keeps the removal note at `:102,137` | — welcome, audit |
 | `TenantMemberRemovedEvent` | `Commands/RemoveTenantMember/RemoveTenantMemberCommandHandler.cs:33` | — access revocation fan-out, audit |
 
 This is a **distinct failure class from the G4 guard**: G4 catches events never constructed; these seven ARE constructed but no dispatch path exists. The wiring-gap guard cannot see them (its rule is constructor-based, `apps/api/tests/GameGuild.API.UnitTests/Architecture/wiring-gap-baseline.txt:30-31`). Fix direction: either migrate them to `AddIntegrationEvent` (durable V1 events) or add a post-save dispatcher for `IHasDomainEvents`.
