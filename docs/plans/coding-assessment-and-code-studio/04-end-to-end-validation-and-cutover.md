@@ -115,9 +115,14 @@ The [submission qualification](../../testing/coding-grading/submission-applicati
 adds both SUBMISSION cases and requires 15 cases in the complete oracle, with
 unchanged academic state and valid recovery after 24 HTTP rejections.
 The [worker extension](../../testing/coding-grading/worker-application-evidence.md)
-adds both WORKER obligations to the current complete 17-case oracle, retaining
-failed attempts and qualifying its actual source separately. TIMEOUT/CANCEL
-application negatives, full 03-A3, access/regrade/override/gradebook
+adds both WORKER obligations to its recorded complete 17-case oracle, retaining
+failed attempts and qualifying its actual source separately. The
+[timeout extension](../../testing/coding-grading/timeout-application-evidence.md)
+passes all 19 current official cases and the unchanged eight-case practice
+oracle, with no-grade HTTP/UI errors, preserved academic state and corrected
+new-intent recovery through review/release. The shared lab now owns all four
+learners; no runner-owned enrollment or weaker architecture test is used.
+Official CANCEL, full 03-A3, access/regrade/override/gradebook
 and human/CI gates remain open. The new shared-host request-error privacy
 finding is an explicit final safety blocker, not a waived C3 error.
 

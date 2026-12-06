@@ -50,7 +50,7 @@ two CPU cores free where practical. Do not stop the user's stack, change
 
 The current official oracle retains the nine original cases/four correct-wrong
 flows, both families' four named COMPILE/RUNTIME cases and two SUBMISSION cases,
-and adds both WORKER cases.
+and both WORKER cases, and now adds both TIMEOUT cases.
 All four technical flows must preserve capture/retry, frozen identity,
 withholding, instructor-visible category and fresh-session released feedback.
 The submission cases require twelve malformed/protected-edit HTTP rejections
@@ -62,8 +62,15 @@ dependency directory. The isolated official entry requires free API/web ports,
 installed Chrome, and no shadowing browser-directory/channel settings in `.env`.
 It refuses an occupied stack rather than stopping it. No installed worker,
 SDK/CDN file, `.env` or `dev:fast` code is changed to inject the fault.
-Its candidate mapper requires that complete 17-case oracle; a row flag alone
-or a prior nine/13/15-case report cannot certify the newly added application checks.
+TIMEOUT requires owner-issued budget labels, actual form error/HTTP 409,
+unchanged academic snapshots and corrected-code recovery after reload under
+a new intent through the complete review/release flow. All four learners now
+belong to the shared lab's recorded/verified lifecycle; the runner may not seed
+their enrollments separately. The original architecture guard remains mandatory.
+Its candidate mapper requires that complete 19-case oracle and the lab contract
+source hash; a row flag alone or a prior nine/13/15/17-case report cannot certify
+the newly added application checks. Official CANCEL stays unqualified; local
+practice cancellation cannot substitute for that application proof.
 Historical reports retain their original source/oracle hashes and scope.
 
 Root `coding:validation:contracts`, `coding:validation:smoke` and

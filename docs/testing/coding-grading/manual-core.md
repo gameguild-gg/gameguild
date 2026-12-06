@@ -49,9 +49,13 @@ it is not a wrong learner answer and must not produce a zero grade.
    learners. SystemAdmin prepares fixtures; it does not replace either persona.
 
 Learner-ready publishes the exercises, checks the official executor using
-instructor-owned test runs, and actively enrolls both learners. It does **not**
-start an academic attempt or answer/submit on behalf of either learner.
+instructor-owned test runs, and actively enrolls Learners A, B, C and D. It does
+**not** start an academic attempt or answer/submit on behalf of any learner.
 The outsider has no enrollment or course grant.
+
+The automatic core uses A for correct work, B for wrong answers, C for a
+compilation error and D for an unexpected program exit. All four remain
+unanswered in the human `learner-ready` checkpoint and can be used manually.
 
 The isolated accounts have role-named usernames and short run suffixes under
 `cgs.test`. Their generated passwords are available only in the local protected

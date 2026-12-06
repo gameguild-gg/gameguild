@@ -4,6 +4,31 @@ Atualizado: 2026-12-05.
 
 ## Decisoes vigentes
 
+### `D-04-18`. Preserve owner-issued budget failures across the worker boundary
+
+Recorded: 2026-12-05, implementing the existing D-04-17 policy in 03-B1.
+
+- The budget owner emits a closed typed preparation/runtime/output failure.
+  The browser wrapper catches only that class, not matching error text or
+  untrusted fields. Its strict result union is separate from completed student
+  outcomes; the Node worker emits only a validated safe failure diagnostic.
+- Extend the one current diagnostic vocabulary and the domain CodeAdapter's
+  strict reader/message mapping together. No new protocol version, receipt
+  field, grade calculation, SDK/IDE change, persistence change or migration.
+- Qualify both named TIMEOUT cases through actual five-second programs,
+  visible form failure/retry, repeated authorized HTTP rejection, unchanged
+  academic snapshots and corrected-code recovery under a new intent. Preserve
+  the 17 preceding official cases/eight flows and unchanged practice oracle.
+- Preserve D-04-02's lifecycle boundary: all four enrolled learners are now
+  prepared/verified by the Code lab, not by the official driver. The unchanged
+  architecture test exposed the preceding two runner-owned enrollments. Keep
+  six recorded personas including instructor/outsider, no automatic manifest
+  migration/deletion, no platform roles and no database/schema migration.
+- [Timeout evidence](../../../testing/coding-grading/timeout-application-evidence.md)
+  records independent REDs and actual exits. Source mapping cannot certify an
+  unexecuted application case. Official cancellation remains a separate gate;
+  privacy/C3, human and final CI acceptance are not waived.
+
 ### `D-04-17`. Distinguish student outcomes from unavailable official execution
 
 - User decision: 2026-12-05, during 03-B1. Compilation/link/runtime errors in
@@ -35,7 +60,10 @@ Atualizado: 2026-12-05.
   [worker extension](../../../testing/coding-grading/worker-application-evidence.md)
   requires 17 cases including both WORKER failures and complete recovery;
   consult its actual gate result rather than inferring acceptance from mapping.
-  TIMEOUT/CANCEL application checks and final shared-host safety remain open.
+  At that recorded source, TIMEOUT/CANCEL remained open. D-04-18's subsequent
+  [timeout qualification](../../../testing/coding-grading/timeout-application-evidence.md)
+  passes both TIMEOUT cases in the current 19-case oracle. Official CANCEL and
+  final shared-host safety remain open.
 
 ### `D-04-16`. Qualify authoring without promoting a failed whole-host oracle
 

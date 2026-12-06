@@ -115,10 +115,15 @@ adds both SUBMISSION cases to the complete 15-case oracle, with 24 rejected
 HTTP requests, unchanged academic state and successful valid-flow recovery.
 Its separate practice/final-check closure is recorded in that evidence.
 The [worker extension](../../testing/coding-grading/worker-application-evidence.md)
-adds both WORKER cases to the current 17-case oracle; consult its actual
-gate result before claiming acceptance. TIMEOUT/CANCEL remain separate open
-application obligations. No installed worker or SDK/CDN bytes, `.env` or
+adds both WORKER cases to its recorded 17-case oracle; consult its actual
+gate result before claiming acceptance. No installed worker or SDK/CDN bytes, `.env` or
 `dev:fast` implementation is changed by its temporary deployment fault control.
+The [timeout qualification](../../testing/coding-grading/timeout-application-evidence.md)
+now passes the complete 19-case official oracle and unchanged eight-case
+practice replay, with typed no-grade errors, unchanged academic snapshots and
+corrected-code review/release in both families. The shared lab owns all four
+learners; its original architecture guard is unchanged. Official CANCEL and
+the remaining B2/B3, access/review/gradebook and human/CI obligations stay open.
 Preserve the C3 exception;
 do not rerun or weaken it merely
 to obtain a different result. The newly observed shared-host request-error

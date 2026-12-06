@@ -39,9 +39,15 @@ unchanged academic state followed by complete valid-flow recovery. All 15
 cases are mandatory in that recorded oracle. Its separate
 practice/final-check results remain explicit in the evidence.
 The [worker extension](../../../testing/coding-grading/worker-application-evidence.md)
-adds both WORKER obligations to the current 17-case oracle. Its actual gate
+adds both WORKER obligations to its recorded 17-case oracle. Its actual gate
 result, failed attempts and recovery evidence are recorded there; the source
-mapping alone is not a pass. TIMEOUT/CANCEL application negatives remain open; this is
+mapping alone is not a pass. The [timeout extension](../../../testing/coding-grading/timeout-application-evidence.md)
+passes all 19 current official cases and eight unchanged practice cases. A
+typed runtime-budget failure preserves academic state, exposes a real form
+error/HTTP 409 and permits corrected-code recovery after reload under a new
+intent, followed by frozen review/release in both families. The lab owns all
+four learners and the original architecture guard stays intact.
+Official CANCEL application negatives remain open; this is
 not full 03-B1 closure. The separately observed
 `CS-HOST-REQUEST-ERROR-PRIVACY` blocks final shared-host safety acceptance and
 must not inherit C3's unrelated preference deferral.
