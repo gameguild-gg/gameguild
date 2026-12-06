@@ -1,4 +1,5 @@
 import { assertCodingReviewFeedbackEvidence, type CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
+import { assertCodingNavigationEvidence, assertCodingAccessEvidence, assertCodingReviewerThemes, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence } from './coding-navigation-contracts.mts';
 
 export const CORE_CODING_CASE_IDS = [
   'UX05-B-standard-io-capture-retry',
@@ -83,6 +84,9 @@ export interface CoreCodingEvidence {
   readonly timeoutNegatives: readonly CoreCodingTimeoutNegativeEvidence[];
   readonly cancellationNegatives: readonly CoreCodingCancellationNegativeEvidence[];
   readonly reviewFeedback: readonly CodingReviewFeedbackEvidence[];
+  readonly navigation: readonly CodingNavigationEvidence[];
+  readonly access: readonly CodingAccessEvidence[];
+  readonly reviewerThemes: readonly CodingReviewerThemeEvidence[];
   readonly privateLeaks: number;
   readonly activeRuntimeWorkers: number;
   readonly errors: readonly string[];
@@ -292,6 +296,9 @@ export function assertCoreCodingEvidence(evidence: CoreCodingEvidence): void {
     assertFrozenFlow(matches[0], answer === 'correct' ? 10_000 : 0);
   }
   assertCodingReviewFeedbackEvidence(evidence.reviewFeedback);
+  assertCodingNavigationEvidence(evidence.navigation, 'reviewer');
+  assertCodingAccessEvidence(evidence.access);
+  assertCodingReviewerThemes(evidence.reviewerThemes);
   if (evidence.privateLeaks !== 0 || evidence.activeRuntimeWorkers !== 0 || evidence.errors.length || evidence.cleanupErrors.length) {
     throw new TypeError('The official coding proof has a leak, surviving worker, error or failed cleanup.');
   }

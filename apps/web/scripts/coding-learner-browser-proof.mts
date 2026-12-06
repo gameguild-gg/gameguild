@@ -16,6 +16,8 @@ import type { CoreCodingWorkerControl } from './coding-cycle-worker-control.mts'
 import { observeCoreRequestCancellation } from './coding-cycle-cancellation-control.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
 import { inCodingFeedbackThemes, observeCodingTextContrast } from './coding-feedback-browser-support.mts';
+import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_OPERATIONS, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence } from './coding-navigation-contracts.mts';
+import { learnerCodingNavigation, reviewerCodingNavigation, reviewerCodingListNavigation, assertCodingControlUnobscured, checkCodingMobileNavigation, selectCodingHostTheme } from './coding-navigation-browser-support.mts';
 import { assertRenderedEditorSource } from './coding-cycle-editor-support.mjs';
 import { createCoreCodingDefinition, coreCodingSolution as coreSolution } from '../src/lib/grading-scenarios/adapters/code/fixtures.mjs';
 import { openCoreCodingLab } from './coding-lab-browser-support.mjs';
@@ -56,6 +58,7 @@ interface OwnedPage {
 interface HostReport extends LearnerHostEvidence {
   cases: LearnerHostCaseEvidence[];
   diagnostics: CodingDiagnosticEvidence[];
+  navigation: CodingNavigationEvidence[];
   protectedDefinitions: { family: Family; ownerStatus: number; learnerStatus: number }[];
   academicMutationsDuringPractice: number;
   authoringMutationsDuringPractice: number;
@@ -274,6 +277,9 @@ async function openPage(
 }
 async function solver(owned: OwnedPage, url: string): Promise<Locator> {
   await owned.page.goto(url, { waitUntil: 'load' });
+  return readySolver(owned);
+}
+async function readySolver(owned: OwnedPage): Promise<Locator> {
   const surface = owned.page.locator('[data-coding-mode="learner"]');
   await expect(surface.getByRole('region', { name: 'Coding solving workspace' })).toBeVisible({ timeout: 120_000 });
   await expect(surface.locator('.monaco-editor')).toBeAttached();
@@ -331,12 +337,15 @@ async function layouts(owned: OwnedPage, surface: Locator, family: Family, direc
     await owned.page.setViewportSize({ width, height: width === 1440 ? 1000 : 844 });
     for (const name of ['Problem', 'Code', 'Cases', 'Results'] as const) {
       await view(surface, name);
+      await assertCodingControlUnobscured(surface.getByRole('button', { name, exact: true }));
+      await assertCodingControlUnobscured(surface.getByRole('button', { name: 'Run public tests', exact: true }));
       await assertNoHorizontalOverflow(owned.page, `Learner ${family} ${name} ${width}`);
       if (name === 'Code') await expect(surface.locator('.monaco-editor')).toBeVisible();
       const screenshot = `${family}-${name.toLowerCase()}-${width}.png`;
-      await owned.page.screenshot({ path: resolve(directory, screenshot), fullPage: true });
+      await owned.page.screenshot({ path: resolve(directory, screenshot), fullPage: false });
       report.screenshots.push(screenshot);
     }
+    if (width === 390) await checkCodingMobileNavigation(owned.page);
   }
   await owned.page.setViewportSize({ width: 1440, height: 1000 });
 }
@@ -368,6 +377,12 @@ export async function runLearnerHostProof(environment: LearnerHostEnvironment, v
     'apps/web/scripts/coding-learner-browser-proof.mts',
     'apps/web/scripts/coding-feedback-contracts.mts',
     'apps/web/scripts/coding-feedback-browser-support.mts',
+    'apps/web/scripts/coding-navigation-contracts.mts',
+    'apps/web/scripts/coding-navigation-browser-support.mts',
+    'apps/web/src/components/learning/course-learner-nav.tsx',
+    'apps/web/src/components/learning/my-courses-list.tsx',
+    'apps/web/src/i18n/routing.ts',
+    'apps/web/src/lib/learning/course-route.ts',
     'packages/features/coding-surface/src/learner-solving.css',
     'packages/ui/src/styles/globals.css',
     'packages/features/coding-surface/src/coding-surface.tsx',
@@ -397,6 +412,7 @@ export async function runLearnerHostProof(environment: LearnerHostEnvironment, v
     officialGrading: false,
     cases: [],
     diagnostics: [],
+    navigation: [],
     academicMutationsDuringPractice: 0,
     authoringMutationsDuringPractice: 0,
     privateLeaks: 0,
@@ -530,7 +546,14 @@ export async function runLearnerHostProof(environment: LearnerHostEnvironment, v
     const student = await openPage(browser, environment, learner, secret, report, true, pages);
     const enrollmentId = text(enrollments.get(learner.userId));
     for (const lesson of lessons) {
-      const surface = await solver(student, `${environment.webBaseUrl}/learn/courses/${slug}/activities/assessment-${lesson.assessmentId}`);
+      for (const locale of CODING_NAVIGATION_LOCALES) {
+        report.navigation.push(await learnerCodingNavigation(student.page, { origin: environment.webBaseUrl, courseSlug: slug,
+          assessmentId: lesson.assessmentId, family: lesson.family, locale }));
+        const screenshot = `${lesson.family}-navigation-${locale}.png`;
+        await student.page.screenshot({ path: resolve(directory, screenshot), fullPage: false });
+        report.screenshots.push(screenshot);
+      }
+      const surface = await readySolver(student);
       await expect(surface.getByRole('heading', { name: 'Problem', exact: true })).toBeVisible();
       const before = await academic(learner, enrollmentId, lesson);
       const original = await authoring(owner, courseId, lesson);
@@ -679,6 +702,9 @@ interface CoreHostReport extends CoreCodingEvidence {
   timeoutNegatives: CoreCodingTimeoutNegativeEvidence[];
   cancellationNegatives: CoreCodingCancellationNegativeEvidence[];
   reviewFeedback: CodingReviewFeedbackEvidence[];
+  navigation: CodingNavigationEvidence[];
+  access: CodingAccessEvidence[];
+  reviewerThemes: CodingReviewerThemeEvidence[];
   privateLeaks: number;
   activeRuntimeWorkers: number;
   errors: string[];
@@ -968,6 +994,57 @@ async function observeCoreOfficialCancellation(
     editorPreserved: true, sameResponseAndKey: true };
 }
 
+async function observeCoreAccess(
+  owner: Persona, subject: Persona, actors: readonly { actor: CodingAccessEvidence['actor']; persona: Persona }[],
+  courseId: string, enrollmentId: string, lesson: Lesson, submissionId: string, secret: string,
+): Promise<CodingAccessEvidence[]> {
+  const path = `/v1/assessments/runtime-submissions/${submissionId}`;
+  const beforeOwner = await request(owner.api, path);
+  const beforeLearner = await request(subject.api, path);
+  const execution = record(record(beforeOwner).execution);
+  const response = execution.submittedResponse;
+  assert.ok(response && text(execution.activeRoundId), 'Access probes require a known submitted response and round.');
+  const evidence: CodingAccessEvidence[] = [];
+  for (const { actor, persona } of actors) {
+    assert.equal(persona.api.tenantId, owner.api.tenantId, 'The current access subset requires real same-tenant personas.');
+    assert.notEqual(persona.userId, subject.userId, 'A foreign-submission probe needs a different learner.');
+    const operations: Readonly<Record<CodingAccessEvidence['operation'], { readonly method: 'GET' | 'POST'; readonly path: string; readonly body?: unknown }>> = {
+      'private-definition': { method: 'GET', path: `/v1/courses/${courseId}/content/${lesson.id}/coding-assignment/full` },
+      'foreign-runtime': { method: 'GET', path },
+      'foreign-start': { method: 'POST', path: `/v1/assessments/${lesson.assessmentId}/runtime-submissions/individual`,
+        body: { enrollmentId, idempotencyKey: randomUUID() } },
+      'foreign-submit': { method: 'POST', path: `${path}/submit`, body: { response, idempotencyKey: randomUUID() } },
+      'grading-queue': { method: 'GET', path: `/v1/assessments/${lesson.assessmentId}/grading-queue` },
+      'instructor-review': { method: 'POST', path: `${path}/instructor-review`, body: { resolution: {
+        schemaVersion: 1, items: [{ itemId: 'code', score: 0, feedback: 'Unauthorized review probe.' }],
+      }, idempotencyKey: randomUUID() } },
+      release: { method: 'POST', path: `${path}/release`, body: { expectedRoundId: execution.activeRoundId,
+        expectedSubmissionVersion: record(beforeOwner).version, idempotencyKey: randomUUID(), reason: 'Unauthorized release probe.' } },
+    };
+    for (const operation of CODING_ACCESS_OPERATIONS) {
+      const probe = operations[operation];
+      const body = probe.body;
+      const denied: Response = await fetch(`${persona.api.baseUrl}${probe.path}`, {
+        method: probe.method, redirect: 'error', signal: AbortSignal.timeout(30_000),
+        headers: { Authorization: `Bearer ${text(persona.api.token)}`, 'X-Tenant-Id': text(persona.api.tenantId),
+          ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+      const deniedBody = await denied.text();
+      assert.equal(denied.status, 403, `${lesson.family} ${actor} ${operation} must fail authorization, not binding or infrastructure.`);
+      const problem = deniedBody.trim() ? record(JSON.parse(deniedBody)) : {};
+      assert.ok(!deniedBody.includes(secret) && !deniedBody.includes('teacher-notes.txt') &&
+        !['execution', 'submittedResponse', 'instructorVisibleContent', 'instructorVisibleResult', 'learnerVisibleResult', 'accessToken', 'files'].some(key => key in problem),
+      'A denied operation disclosed protected code, results or credentials.');
+      assert.deepEqual(await request(owner.api, path), beforeOwner, 'An unauthorized operation mutated the instructor snapshot.');
+      assert.deepEqual(await request(subject.api, path), beforeLearner, 'An unauthorized operation mutated the learner snapshot.');
+      evidence.push({ family: lesson.family, actor, operation, status: denied.status, redactedDenial: true,
+        instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true });
+    }
+  }
+  return evidence;
+}
+
 /** Same real-host fixture/auth/Monaco owner as A3; official effects have a separate oracle. */
 export async function runCoreCodingProof(environment: LearnerHostEnvironment, verify: (evidence: CoreCodingEvidence) => void, worker: CoreCodingWorkerControl): Promise<CoreCodingEvidence> {
   const base = resolve(root, 'apps/web/test-results/coding-surface-refoundation');
@@ -980,6 +1057,13 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     'apps/web/scripts/coding-cycle-cancellation-control.mts',
     'apps/web/scripts/coding-feedback-contracts.mts',
     'apps/web/scripts/coding-feedback-browser-support.mts',
+    'apps/web/scripts/coding-navigation-contracts.mts',
+    'apps/web/scripts/coding-navigation-browser-support.mts',
+    'apps/web/src/components/ui/theme-toggle.tsx',
+    'apps/web/src/i18n/routing.ts',
+    'apps/web/src/lib/learning/course-route.ts',
+    'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/speedgrader-shell.tsx',
+    'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/page.tsx',
     'apps/web/scripts/coding-learner-browser-proof.mts', 'apps/web/src/lib/coding-assignment/submission-intent.ts',
     'apps/web/scripts/coding-lab-browser-support.mjs',
     'apps/web/src/lib/grading-scenarios/adapters/code/contracts.ts',
@@ -1002,7 +1086,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     kind: 'actual-host-coding-official-cycle', nextHost: true, realApi: true,
     authentication: 'real-browser-credentials-route', officialGrading: true,
     personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
-    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], reviewFeedback: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
+    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], reviewFeedback: [], navigation: [], access: [], reviewerThemes: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
     commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), environment, hashes,
     runtimeWorkerUrls: [], screenshots: [], accountLifecycle: 'sign-up-only-no-account-deletion',
     ownedFixture: { courseId: null, lessonIds: [] }, passed: false,
@@ -1059,6 +1143,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       { persona: await persona('learnerC'), answer: 'compile-error' },
       { persona: await persona('learnerD'), answer: 'runtime-error' },
     ];
+    const outsider = await persona('outsider');
     courseId = text(resources.courseId);
     report.ownedFixture.courseId = courseId;
     await persist();
@@ -1077,6 +1162,15 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     for (const { persona: learner } of learners) {
       memberships.set(learner.userId, resolveLearnerHostMembership(await request(learner.api, `/v1/courses/${courseId}/me/progress`), { courseId, userId: learner.userId }));
     }
+    const navigationPreflight = await openPage(browser, environment, await renewMember(environment, owner), secret, report, false, pages);
+    for (const lesson of lessons) {
+      for (const locale of CODING_NAVIGATION_LOCALES) {
+        await reviewerCodingListNavigation(navigationPreflight.page, { origin: environment.webBaseUrl, courseSlug: slug,
+          assessmentId: lesson.assessmentId, family: lesson.family, locale });
+        console.log(`[coding-official-host] course-navigation-preflight ${lesson.family} ${locale}`);
+      }
+    }
+    await closePage(navigationPreflight);
     for (const { persona: originalLearner, answer } of learners) {
       const learner = await renewMember(environment, originalLearner);
       const student = await openPage(browser, environment, learner, secret, report, true, pages);
@@ -1196,6 +1290,16 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     }
     for (const family of ['standard-io', 'function'] as const) passed(`UX05-B-${family}-capture-retry`);
     await persist();
+    for (const lesson of lessons) {
+      const target = submitted.find(flow => flow.lesson === lesson && flow.answer === 'correct');
+      const independent = learners.find(learner => learner.answer === 'incorrect');
+      assert.ok(target && independent);
+      report.access.push(...await observeCoreAccess(await renewMember(environment, owner), await renewMember(environment, target.persona), [
+        { actor: 'outsider', persona: await renewMember(environment, outsider) },
+        { actor: 'independent-learner', persona: await renewMember(environment, independent.persona) },
+      ], courseId, text(memberships.get(target.persona.userId)), lesson, target.submissionId, secret));
+      await persist();
+    }
     owner = await renewMember(environment, owner);
     for (const lesson of lessons) {
       const path = `/v1/courses/${courseId}/content/${lesson.id}/authoring`;
@@ -1241,7 +1345,30 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       const frozen = record(execution.instructorVisibleContent);
       assert.equal(record(frozen.Problem).Statement, definitions.get(flow.lesson.family)?.Problem?.Statement);
       const teacher = await openPage(browser, environment, owner, secret, report, false, pages);
-      await teacher.page.goto(`${environment.webBaseUrl}/speedgrader/assessments/${flow.lesson.assessmentId}?course=${slug}&submission=${flow.submissionId}`, { waitUntil: 'load' });
+      const graderUrl = `${environment.webBaseUrl}/speedgrader/assessments/${flow.lesson.assessmentId}?course=${slug}&submission=${flow.submissionId}`;
+      if (!technical) {
+        const locale = flow.answer === 'correct' ? 'en-US' : 'pt-BR';
+        report.navigation.push(await reviewerCodingNavigation(teacher.page, { origin: environment.webBaseUrl, courseSlug: slug,
+          assessmentId: flow.lesson.assessmentId, submissionId: flow.submissionId, family: flow.lesson.family, locale }));
+        await capture(teacher.page, `${flow.lesson.family}-reviewer-navigation-${locale}`);
+      } else await teacher.page.goto(graderUrl, { waitUntil: 'load' });
+      if (flow.answer === 'correct') {
+        for (const theme of ['light', 'dark'] as const) {
+          await teacher.page.goto(`${environment.webBaseUrl}/learn`, { waitUntil: 'load' });
+          await selectCodingHostTheme(teacher.page, theme);
+          await teacher.page.goto(graderUrl, { waitUntil: 'load' });
+          await teacher.page.reload({ waitUntil: 'load' });
+          await expect.poll(() => teacher.page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(theme === 'dark');
+          const score = teacher.page.getByTestId('item-score-code');
+          await expect(score).toBeEnabled();
+          const feedback = teacher.page.getByLabel('Overall feedback', { exact: true });
+          const scoreContrast = await observeCodingTextContrast(score);
+          const feedbackContrast = await observeCodingTextContrast(feedback);
+          await capture(teacher.page, `${flow.lesson.family}-supported-reviewer-theme-${theme}`);
+          assert.ok(scoreContrast >= 4.5 && feedbackContrast >= 4.5, 'Supported reviewer theme leaves score or feedback unreadable.');
+          report.reviewerThemes.push({ family: flow.lesson.family, theme, persistedAfterReload: true, scoreContrast, feedbackContrast });
+        }
+      }
       const grader = teacher.page.getByTestId('code-grader-panel');
       await expect(grader.locator('.monaco-editor')).toBeVisible({ timeout: 120_000 });
       await assertRenderedEditorSource(teacher.page, grader.locator('.monaco-editor'), coreCodingSubmissionSource(flow.lesson.family, flow.answer));

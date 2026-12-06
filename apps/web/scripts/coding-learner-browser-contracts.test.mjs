@@ -20,6 +20,10 @@ const complete = {
   cases: LEARNER_HOST_CASE_IDS.map((id) => ({ id, passed: true })),
   diagnostics: /** @type {const} */ (['function', 'standard-io']).flatMap(family =>
     CODING_FEEDBACK_THEMES.flatMap(theme => CODING_DIAGNOSTIC_STATES.map(state => ({ family, theme, state, contrastRatio: 7 })))),
+  navigation: /** @type {const} */ (['function', 'standard-io']).flatMap(family => /** @type {const} */ (['en-US', 'pt-BR']).map(locale => ({
+    family, locale, route: /** @type {const} */ ('learner'), listLinkActivated: true, destinationObserved: true,
+    keyboardActivated: true, contextPreserved: true, returnedToList: true,
+  }))),
   academicMutationsDuringPractice: 0,
   authoringMutationsDuringPractice: 0,
   privateLeaks: 0,
@@ -101,6 +105,11 @@ test('A3 retains the eight original cases and independently requires current dia
   assert.equal(LEARNER_HOST_CASE_IDS.length, 8);
   assert.throws(() => assertLearnerHostEvidence({ ...complete, diagnostics: [] }), /diagnostic/);
   assert.throws(() => assertLearnerHostEvidence({ ...complete, diagnostics: complete.diagnostics.map(value => ({ ...value, contrastRatio: 1.9 })) }), /contrast/);
+});
+
+test('B3 practice oracle refuses missing real course-to-activity navigation', () => {
+  assert.throws(() => assertLearnerHostEvidence({ ...complete, navigation: [] }), /navigation/);
+  assert.throws(() => assertLearnerHostEvidence({ ...complete, navigation: complete.navigation.map(value => ({ ...value, keyboardActivated: false })) }), /Navigation/);
 });
 
 test('A3 contract: successful practice cannot hide a failed protected authoring read or learner exposure', () => {
