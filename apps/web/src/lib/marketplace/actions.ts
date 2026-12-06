@@ -139,7 +139,7 @@ export async function prepareMarketplaceStripeCheckoutAction(
 export async function reconcileMarketplaceStripeOrderAction(
   orderId: string,
   paymentMethodId: string,
-): Promise<MarketplaceActionResult> {
+): Promise<MarketplaceActionResult<{ confirmed: boolean; total?: number; currency?: string | null }>> {
   if (!orderId.trim() || !paymentMethodId.trim()) return failure('Stripe confirmation is incomplete.');
   const modules = await createMarketplaceModules();
   if (!modules) return failure('Sign in before reconciling payment.');
@@ -166,6 +166,9 @@ export async function reconcileMarketplaceStripeOrderAction(
     message: confirmed
       ? 'Stripe confirmed payment. Your order is complete.'
       : 'Stripe confirmation is pending durable reconciliation.',
+    // `confirmed` plus the capture's authoritative monetary fields, so the buyer's
+    // browser can emit the verified purchase conversion (#1222) exactly once.
+    data: confirmed ? { confirmed, total: result.data.total, currency: result.data.currency } : undefined,
   };
 }
 

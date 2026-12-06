@@ -154,3 +154,35 @@ activates (`NEXT_PUBLIC_GTM_CONTAINER_ID` is unset in every environment).
   `apps/web/src/lib/analytics/events.ts` enumerates every analytics and
   conversion event with a single explicit `deliveryOwner` and `consentPurpose`.
 
+## Wiring (issues #1221–#1224)
+
+- Engagement events (`web_vitals`, `page_load_timing`, `page_view`) keep their
+  single producer `web-vitals-reporter.tsx`; `page_view` ownership and the GTM
+  runbook above are unchanged, and GTM stays unset.
+- Verified conversion events (`sign_up`, `generate_lead`, `course_enrollment`,
+  `purchase`, `subscription_started`, `subscription_renewed`) are pushed to
+  `window.dataLayer` by `apps/web/src/lib/analytics/track-conversion.ts`
+  (`trackVerifiedConversion`) through `createDataLayerEmitter` — every push is
+  sanitized and stamped with `event_version`, consent-gated at emit time, and
+  ledger-deduplicated by the `conv:<milestone>:<id>` identity. Call sites (one
+  call each, only after a confirmed backend outcome): free course self-enrollment
+  → `course_enrollment`
+  (`apps/web/src/components/courses/course/course-self-enroll-button.tsx`),
+  marketplace Stripe order confirmed → `purchase`
+  (`apps/web/src/components/marketplace/stripe-payment-element.tsx`), Launch Pad
+  application submitted → `generate_lead`
+  (`apps/web/src/components/launch-pad/launch-pad-application-form.tsx`),
+  content-creator application submitted → `generate_lead`
+  (`apps/web/src/components/content-creators/content-creator-application-wizard.tsx`).
+- Campaign attribution capture (`apps/web/src/components/app/attribution-capture.tsx`,
+  mounted in the root layout) feeds the stored `utm_source` / `utm_medium` /
+  `utm_campaign` copied into verified payloads; it persists nothing without
+  granted analytics consent. See `campaign-attribution-and-conversions.md`.
+- Meta Pixel browser pairing fires only under `marketing` consent and only when
+  `NEXT_PUBLIC_META_PIXEL_ID` is set; server-side CAPI remains unwired (see
+  `meta-pixel-and-capi-architecture.md`). Native Google Ads dispatch stays
+  disabled (`NEXT_PUBLIC_GOOGLE_ADS_ID` unset; all mappings `ga4_import`).
+  Registration, subscription, virtual-currency economy checkout, and paid-course
+  checkout conversions are deliberately not emitted from the browser — see the
+  "Deliberately NOT wired" list in `campaign-attribution-and-conversions.md`.
+
