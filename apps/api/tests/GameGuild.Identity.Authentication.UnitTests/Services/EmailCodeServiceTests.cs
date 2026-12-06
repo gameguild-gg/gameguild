@@ -172,6 +172,30 @@ public sealed class EmailCodeServiceTests : IDisposable
         (await _service.VerifyEmailCodeAsync(Email, renewed)).Success.Should().BeTrue();
     }
 
+    // The throttle stores SystemClock.UtcNow in round-trip form. Read back without
+    // RoundtripKind, the trailing "Z" becomes local time and the instant shifts by the host
+    // offset, so the behavioural test above only fails without the fix on a host outside
+    // UTC. This one asserts the kind as well as the ticks, so it fails on any host.
+    [Fact]
+    public void TryReadIssuedAt_ReadsTheStoredInstantAsUtcOnAnyHost()
+    {
+        var issuedAt = new DateTime(2026, 12, 6, 13, 0, 0, DateTimeKind.Utc);
+
+        EmailCodeService.TryReadIssuedAt(issuedAt.ToString("O"), out var read).Should().BeTrue();
+
+        read.Ticks.Should().Be(issuedAt.Ticks);
+        read.Kind.Should().Be(DateTimeKind.Utc);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("not-an-instant")]
+    public void TryReadIssuedAt_WithAMissingOrMalformedInstant_ReturnsFalse(string? raw)
+    {
+        EmailCodeService.TryReadIssuedAt(raw, out _).Should().BeFalse();
+    }
+
 
     [Fact]
     public async Task VerifyEmailCodeAsync_LogPrivacy_UnknownCodeKeepsGenericFailureWithoutEmailOrCode()
