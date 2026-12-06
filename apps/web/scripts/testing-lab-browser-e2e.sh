@@ -244,10 +244,11 @@ API_ENV=(
 )
 
 if [[ "${API_MODE}" != "release" && "${TESTING_LAB_E2E_SKIP_API_BUILD:-0}" != "1" ]]; then
-  # `dotnet run` builds implicitly through the shared compiler server, which grew past
-  # 13 GB of the 16 GB hosted runner while compiling the API and then kept an idle
-  # process alive for the journeys (issue #1470). Build once with the bounded settings
-  # the other CI lanes use, then start without building.
+  # `dotnet run` builds implicitly and then keeps its compiler server and build nodes idle
+  # beside the API for the whole run, about 1.6 GB of the 16 GB hosted runner (issue #1470).
+  # Build once up front with the bounded settings the other CI lanes use, so the readiness
+  # timeout covers the start only and the journeys get the memory, then start without
+  # building. The compile itself still peaks near 13 GB either way.
   echo "[testing-lab-browser-e2e] building API"
   if ! (cd "${REPO_ROOT}" && MSBUILDDISABLENODEREUSE=1 DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER=1 \
       dotnet build apps/api/Source/GameGuild.API/GameGuild.API.csproj --nologo --verbosity quiet -m:2 -p:UseSharedCompilation=false) >>"${API_LOG}" 2>&1; then
