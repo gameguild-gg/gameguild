@@ -243,6 +243,20 @@ API_ENV=(
   "Authentication__JwtSecretKey=testing-lab-e2e-jwt-secret-key-at-least-32-characters"
 )
 
+if [[ "${API_MODE}" != "release" && "${TESTING_LAB_E2E_SKIP_API_BUILD:-0}" != "1" ]]; then
+  # `dotnet run` builds implicitly through the shared compiler server, which grew past
+  # 13 GB of the 16 GB hosted runner while compiling the API and then kept an idle
+  # process alive for the journeys (issue #1470). Build once with the bounded settings
+  # the other CI lanes use, then start without building.
+  echo "[testing-lab-browser-e2e] building API"
+  if ! (cd "${REPO_ROOT}" && MSBUILDDISABLENODEREUSE=1 DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER=1 \
+      dotnet build apps/api/Source/GameGuild.API/GameGuild.API.csproj --nologo --verbosity quiet -m:2 -p:UseSharedCompilation=false) >>"${API_LOG}" 2>&1; then
+    echo "[testing-lab-browser-e2e] API build failed; the last compiler output follows." >&2
+    tail -n 120 "${API_LOG}" >&2
+    exit 1
+  fi
+fi
+
 echo "[testing-lab-browser-e2e] starting API on ${API_PORT}"
 (
   if [[ "${API_MODE}" == "release" ]]; then
@@ -250,7 +264,7 @@ echo "[testing-lab-browser-e2e] starting API on ${API_PORT}"
     env "${API_ENV[@]}" dotnet "${API_RELEASE_DLL}"
   else
     cd "${REPO_ROOT}"
-    env "${API_ENV[@]}" dotnet run --no-launch-profile --project apps/api/Source/GameGuild.API/GameGuild.API.csproj --urls "http://127.0.0.1:${API_PORT}"
+    env "${API_ENV[@]}" dotnet run --no-build --no-launch-profile --project apps/api/Source/GameGuild.API/GameGuild.API.csproj --urls "http://127.0.0.1:${API_PORT}"
   fi
 ) >"${API_LOG}" 2>&1 &
 API_PID=$!

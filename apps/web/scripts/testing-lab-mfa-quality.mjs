@@ -1,9 +1,16 @@
 import { responseFailure } from './testing-lab-browser-quality.mjs';
 
 const resourceDenial = 'Failed to load resource: the server responded with a status of 403 (Forbidden)';
-const credentialFields = ['accessToken', 'refreshToken', 'sessionId', 'user', 'userId', 'url'];
+// The pending sign-in names the subject it was issued for (#1298 J2 carries userId and
+// email so the e-mail-code challenge can be driven for it). That naming is accepted only
+// when it matches the account that signed in; a credential never travels with it.
+const credentialFields = ['accessToken', 'refreshToken', 'sessionId', 'user', 'url'];
 
-/** Recognizes only the first-factor challenge of a subsequently verified native sign-in. */
+/**
+ * Recognizes only the first-factor challenge of a subsequently verified native sign-in:
+ * the 403 that the same account then completes, on the same origin, with the session to
+ * prove it.
+ */
 export function createTestingLabMfaQualityMonitor(webBaseUrl) {
   const origin = new URL(webBaseUrl).origin;
   const responses = [];
@@ -50,6 +57,8 @@ export function createTestingLabMfaQualityMonitor(webBaseUrl) {
           Array.isArray(firstFactor.availableMethods) && firstFactor.availableMethods.includes('TOTP') &&
           firstFactor.availableMethods.every(method => ['TOTP', 'BackupCode'].includes(method)) &&
           credentialFields.every(field => !Object.hasOwn(firstFactor, field)) &&
+          (firstFactor.userId === undefined || typeof firstFactor.userId === 'string') &&
+          (firstFactor.email === undefined || firstFactor.email.trim().toLowerCase() === email.trim().toLowerCase()) &&
           typeof session?.user?.id === 'string' && session.user.id.length > 0 &&
           typeof email === 'string' && email.trim().length > 0 && typeof session.user.email === 'string' &&
           session.user.email.trim().toLowerCase() === email.trim().toLowerCase();
