@@ -549,7 +549,7 @@ public class LocalAuthServiceTests
             "admin@example.com",
             "admin",
             BCrypt.Net.BCrypt.HashPassword("Password1!"));
-        AddTenantMemberCommand? capturedCommand = null;
+        AddDefaultTenantMemberCommand? capturedCommand = null;
         Guid? capturedTenantId = null;
 
         _userRepoMock.Setup(x => x.GetByEmailAsync(user.Email, It.IsAny<CancellationToken>())).ReturnsAsync(user);
@@ -592,8 +592,8 @@ public class LocalAuthServiceTests
                 ]
             });
         _senderMock
-            .Setup(x => x.Send(It.IsAny<AddTenantMemberCommand>(), It.IsAny<CancellationToken>()))
-            .Callback<IRequest<AddTenantMemberResponse>, CancellationToken>((request, _) => capturedCommand = (AddTenantMemberCommand)request)
+            .Setup(x => x.Send(It.IsAny<AddDefaultTenantMemberCommand>(), It.IsAny<CancellationToken>()))
+            .Callback<IRequest<AddTenantMemberResponse>, CancellationToken>((request, _) => capturedCommand = (AddDefaultTenantMemberCommand)request)
             .ReturnsAsync(new AddTenantMemberResponse { Success = true, MemberId = Guid.NewGuid() });
         _jwtTokenServiceMock
             .Setup(x => x.GenerateAccessTokenAsync(user.Id, user.Email, It.IsAny<string[]>(), It.IsAny<Guid?>(), It.IsAny<int>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
@@ -607,7 +607,9 @@ public class LocalAuthServiceTests
         result.TenantId.Should().Be(defaultTenant.Id);
         capturedCommand.Should().NotBeNull();
         capturedCommand!.TenantId.Should().Be(defaultTenant.Id);
-        capturedCommand.Role.Should().Be("SystemAdmin");
+        // The command carries no role: the lapsed SystemAdmin keeps its stored role in the
+        // membership handler, not through anything the provisioner sends.
+        capturedCommand.UserId.Should().Be(user.Id);
         capturedTenantId.Should().Be(defaultTenant.Id);
     }
 
@@ -1016,7 +1018,7 @@ public class LocalAuthServiceTests
                 ]
             });
         _senderMock
-            .Setup(x => x.Send(It.IsAny<AddTenantMemberCommand>(), It.IsAny<CancellationToken>()))
+            .Setup(x => x.Send(It.IsAny<AddDefaultTenantMemberCommand>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new AddTenantMemberResponse { Success = true, MemberId = Guid.NewGuid() });
         _jwtTokenServiceMock
             .Setup(x => x.GenerateAccessTokenAsync(It.IsAny<Guid>(), It.IsAny<string>(), It.IsAny<string[]>(), It.IsAny<Guid?>(), It.IsAny<int>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
@@ -1035,8 +1037,8 @@ public class LocalAuthServiceTests
         result.TenantId.Should().Be(defaultTenant.Id);
         _senderMock.Verify(
             x => x.Send(
-                It.Is<AddTenantMemberCommand>(command =>
-                    command.TenantId == defaultTenant.Id && command.UserId == result.UserId && command.Role == "Member"),
+                It.Is<AddDefaultTenantMemberCommand>(command =>
+                    command.TenantId == defaultTenant.Id && command.UserId == result.UserId),
                 It.IsAny<CancellationToken>()),
             Times.Once);
     }
@@ -1326,7 +1328,7 @@ public class LocalAuthServiceTests
             IsRevoked = false,
             CreatedAt = SystemClock.UtcNow.AddMinutes(-5)
         };
-        AddTenantMemberCommand? capturedCommand = null;
+        AddDefaultTenantMemberCommand? capturedCommand = null;
 
         _refreshTokenHasherMock.Setup(x => x.HashToken("valid-token")).Returns("hashed");
         _refreshTokenRepoMock.Setup(x => x.GetByTokenAsync("hashed", default)).ReturnsAsync(storedToken);
@@ -1345,8 +1347,8 @@ public class LocalAuthServiceTests
                 Memberships = [new UserMembershipDto { TenantId = defaultTenant.Id, TenantName = defaultTenant.Name, TenantSlug = defaultTenant.Slug, TenantIsActive = true, Role = "Member", IsActive = true }]
             });
         _senderMock
-            .Setup(x => x.Send(It.IsAny<AddTenantMemberCommand>(), It.IsAny<CancellationToken>()))
-            .Callback<IRequest<AddTenantMemberResponse>, CancellationToken>((request, _) => capturedCommand = (AddTenantMemberCommand)request)
+            .Setup(x => x.Send(It.IsAny<AddDefaultTenantMemberCommand>(), It.IsAny<CancellationToken>()))
+            .Callback<IRequest<AddTenantMemberResponse>, CancellationToken>((request, _) => capturedCommand = (AddDefaultTenantMemberCommand)request)
             .ReturnsAsync(new AddTenantMemberResponse { Success = true, MemberId = Guid.NewGuid() });
         _jwtTokenServiceMock.Setup(x => x.GenerateAccessTokenAsync(user.Id, user.Email, It.IsAny<string[]>(), defaultTenant.Id, It.IsAny<int>(), It.IsAny<DateTimeOffset>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync("new-access-token");
@@ -1358,7 +1360,7 @@ public class LocalAuthServiceTests
 
         result.TenantId.Should().Be(defaultTenant.Id);
         capturedCommand.Should().NotBeNull();
-        capturedCommand!.Role.Should().Be("Member");
+        capturedCommand!.UserId.Should().Be(user.Id);
     }
 
     [Fact]
