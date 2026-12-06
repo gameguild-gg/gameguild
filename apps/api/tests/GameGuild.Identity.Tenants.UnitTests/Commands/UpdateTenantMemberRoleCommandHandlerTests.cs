@@ -12,6 +12,7 @@ public class UpdateTenantMemberRoleCommandHandlerTests
     private readonly Mock<ITenantRepository> _tenantRepositoryMock;
     private readonly Mock<ICacheInvalidationService> _cacheInvalidationServiceMock;
     private readonly Mock<IUserAuthorizationTokenVersionService> _tokenVersionServiceMock;
+    private readonly Mock<ITenantAdministrationGuard> _administrationGuardMock;
     private readonly UpdateTenantMemberRoleCommandHandler _handler;
 
     public UpdateTenantMemberRoleCommandHandlerTests()
@@ -20,6 +21,7 @@ public class UpdateTenantMemberRoleCommandHandlerTests
         _tenantRepositoryMock = new Mock<ITenantRepository>();
         _cacheInvalidationServiceMock = new Mock<ICacheInvalidationService>();
         _tokenVersionServiceMock = new Mock<IUserAuthorizationTokenVersionService>();
+        _administrationGuardMock = new Mock<ITenantAdministrationGuard>();
         _tokenVersionServiceMock
             .Setup(service => service.IncrementManyAsync(It.IsAny<IReadOnlyCollection<Guid>>(), It.IsAny<CancellationToken>()))
             .Returns(Task.CompletedTask);
@@ -27,7 +29,8 @@ public class UpdateTenantMemberRoleCommandHandlerTests
             _memberRepositoryMock.Object,
             _tenantRepositoryMock.Object,
             _cacheInvalidationServiceMock.Object,
-            _tokenVersionServiceMock.Object);
+            _tokenVersionServiceMock.Object,
+            _administrationGuardMock.Object);
     }
 
     [Fact]
@@ -40,6 +43,39 @@ public class UpdateTenantMemberRoleCommandHandlerTests
 
         result.Success.Should().BeFalse();
         result.Message.Should().Contain("not found");
+    }
+
+    [Fact]
+    public async Task Handle_Should_ConsultTheMembersManageGuard()
+    {
+        var member = new TenantMember { TenantId = Guid.NewGuid(), UserId = Guid.NewGuid(), Role = "Member" };
+        _memberRepositoryMock.Setup(r => r.GetByUserAndTenantAsync(member.UserId, member.TenantId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(member);
+        _memberRepositoryMock.Setup(r => r.UpdateAsync(member, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(member);
+
+        await _handler.Handle(new UpdateTenantMemberRoleCommand(member.TenantId, member.UserId, "Admin"), CancellationToken.None);
+
+        _administrationGuardMock.Verify(
+            guard => guard.EnsureCanManageMembersAsync(member.TenantId, "Admin", It.IsAny<CancellationToken>()),
+            Times.Once,
+            "re-roling a member changes the tenant's electorate and must be gated");
+    }
+
+    [Fact]
+    public async Task Handle_WhenTheGuardDenies_ShouldNotTouchTheRepository()
+    {
+        var tenantId = Guid.NewGuid();
+        _administrationGuardMock
+            .Setup(guard => guard.EnsureCanManageMembersAsync(tenantId, It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new AccessDeniedException("denied"));
+
+        var act = () => _handler.Handle(new UpdateTenantMemberRoleCommand(tenantId, Guid.NewGuid(), "Admin"), CancellationToken.None);
+
+        await act.Should().ThrowAsync<AccessDeniedException>();
+        _memberRepositoryMock.Verify(r => r.GetByUserAndTenantAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
+        _memberRepositoryMock.Verify(r => r.UpdateAsync(It.IsAny<TenantMember>(), It.IsAny<CancellationToken>()), Times.Never);
+        _memberRepositoryMock.Verify(r => r.CreateAsync(It.IsAny<TenantMember>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
