@@ -34,17 +34,18 @@ const matcherConsumers = consumersOf("minimatch");
 const matcherRoots = new Set(matcherConsumers.map(consumer => consumer.root));
 test("only the reviewed compatibility patch is applied to the genuine fixed minimatch release", () => {
   const config = readPnpmSecurityConfig(repositoryRoot);
-  assert.equal(config.patchedDependencies?.["minimatch@11.0.1"], "patches/minimatch@11.0.1.patch");
+  assert.equal(config.patchedDependencies?.["minimatch@11.0.10"], "patches/minimatch@11.0.10.patch");
   assert.equal(config.auditConfig, undefined);
   const hash = bytes => createHash("sha256").update(bytes).digest("hex");
-  assert.equal(hash(fs.readFileSync(join(repositoryRoot, "patches/minimatch@11.0.1.patch"))), "067e031a866fcf0476a34defca7836f77c92d7894f9952315ad0691b03aa1a4a");
+  assert.equal(hash(fs.readFileSync(join(repositoryRoot, "patches/minimatch@11.0.10.patch"))), "69bd7f8884846bbf6bc75fff96a7e4be2452ee03a4c3a054abbf39c61267f54f");
   for (const root of matcherRoots) {
-    assert.match(root, /minimatch@11\.0\.1_patch_hash[=_]/);
+    // pnpm names the virtual-store entry with the full patch hash, or abbreviates it on Windows.
+    assert.match(root, /minimatch@11\.0\.10_patch_has(h[=_]|_)/);
     const manifest = JSON.parse(fs.readFileSync(join(root, "package.json"), "utf8"));
-    assert.equal(manifest.version, "11.0.1");
+    assert.equal(manifest.version, "11.0.10");
     for (const hook of ["preinstall", "install", "postinstall"]) assert.equal(manifest.scripts?.[hook], undefined);
-    assert.equal(hash(fs.readFileSync(join(root, "dist/commonjs/index.js"))), "8a6d2d92870c4073f44b5eee2f479103a1dbc70c9e862d9551b4a449ed7b0989");
-    assert.equal(hash(fs.readFileSync(join(root, "dist/esm/index.js"))), "c2ac65e82b196476009b53e1939811c788cb001d910304c6108a1f665fac3c3d");
+    assert.equal(hash(fs.readFileSync(join(root, "dist/commonjs/index.js"))), "e21a395533e89951e9d33c8958943316709fbac65ece67433e07824012d5da7d");
+    assert.equal(hash(fs.readFileSync(join(root, "dist/esm/index.js"))), "10de32724dc2c9971a1d6a4c3f78a992b8f5c8c1d140d7be092e9ca3eb0928d9");
   }
 });
 
@@ -60,7 +61,7 @@ for (const consumer of matcherConsumers) {
     assert.equal(new matcher.Minimatch("*.js").match("a.js"), true);
     assert.equal(matcher.defaults({ dot: true })(".file.js", "*.js"), true);
     assert.deepEqual(matcher.braceExpand("{a,b}.js"), ["a.js", "b.js"]);
-    assert.equal(consumer.require("minimatch/package.json").version, "11.0.1");
+    assert.equal(consumer.require("minimatch/package.json").version, "11.0.10");
   });
 }
 
@@ -137,7 +138,7 @@ for (const root of new Set(globConsumers.map(consumer => consumer.root))) {
     continue;
   }
   test(`${root}: modern glob uses the fixed release and preserves traversal`, async context => {
-    assert.equal(manifest.version, "14.0.2");
+    assert.equal(manifest.version, "14.0.6");
     const cwd = fixture(context);
     const expected = glob.globSync("**/*.js", { cwd }).sort();
     assert.equal(expected.length, 4);
@@ -145,7 +146,7 @@ for (const root of new Set(globConsumers.map(consumer => consumer.root))) {
   });
   for (const mode of ["async", "sync-stream"]) {
     test(`${root}: ${mode} abort stops filesystem traversal`, async context => {
-      assert.equal(manifest.version, "14.0.2");
+      assert.equal(manifest.version, "14.0.6");
       const cwd = fixture(context);
       const controller = new AbortController();
       const reason = new Error("Fixture cancellation");

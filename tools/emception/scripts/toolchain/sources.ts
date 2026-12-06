@@ -3,7 +3,7 @@ import { isUtf8 } from 'node:buffer';
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { extract as extractTar } from 'tar';
+import { extractSync as extractTarSync } from 'tar';
 
 import type { LockedTool, ToolName, ToolchainConfig, ToolchainLock } from './lock.ts';
 import { lockedArchiveHashes } from './lock.ts';
@@ -101,11 +101,12 @@ export function extractArchive(
   stripComponents = 1,
 ): void {
   fs.mkdirSync(destination, { recursive: true });
-  extractTar({
+  // Release 8 of tar answers its asynchronous command with a promise whatever the options say;
+  // the synchronous form is a command of its own, and returns with the work done.
+  extractTarSync({
     file: archive,
     cwd: destination,
     strip: stripComponents,
-    sync: true,
     preservePaths: false,
   });
 }

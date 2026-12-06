@@ -72,7 +72,7 @@
   },
   "packageManager": "pnpm@10.34.6",
   "engines": {
-    "node": ">=20.0.0",
+    "node": ">=22.0.0",
     "pnpm": ">=10.34.6 <11"
   },
   "devDependencies": {
