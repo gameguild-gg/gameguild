@@ -28,12 +28,11 @@ public sealed class PostgreSqlFifoFragmentReservationGatewayTests
         migration.BuildDown(down);
         new ExposedHardenedMigration().BuildUp(hardened);
 
-        up.Operations.OfType<DropIndexOperation>()
-            .Should().Contain(operation => operation.Name == "ux_economy_credit_lots_root_source");
+        var sql = string.Join('\n', up.Operations.OfType<SqlOperation>().Select(operation => operation.Sql));
+        sql.Should().Contain("DROP INDEX IF EXISTS \"ux_economy_credit_lots_root_source\"");
         up.Operations.OfType<CreateIndexOperation>()
             .Should().Contain(operation => operation.Name == "ix_economy_credit_lots_root_source" && !operation.IsUnique);
 
-        var sql = string.Join('\n', up.Operations.OfType<SqlOperation>().Select(operation => operation.Sql));
         sql.Should().Contain("DROP CONSTRAINT IF EXISTS ex_economy_fragment_root_ranges_no_overlap");
         sql.Should().Contain("economy_fragment_reservations");
         sql.Should().Contain("reserve_fifo_fragments_v1");
