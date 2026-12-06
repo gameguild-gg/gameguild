@@ -3,7 +3,8 @@ import { responseFailure } from './testing-lab-browser-quality.mjs';
 const resourceDenial = 'Failed to load resource: the server responded with a status of 403 (Forbidden)';
 // The pending sign-in names the subject it was issued for (#1298 J2 carries userId and
 // email so the e-mail-code challenge can be driven for it). That naming is accepted only
-// when it matches the account that signed in; a credential never travels with it.
+// when it is the account that signed in: the id is the one the verified session then
+// holds and the email is the one submitted; a credential never travels with it.
 const credentialFields = ['accessToken', 'refreshToken', 'sessionId', 'user', 'url'];
 
 /**
@@ -57,11 +58,11 @@ export function createTestingLabMfaQualityMonitor(webBaseUrl) {
           Array.isArray(firstFactor.availableMethods) && firstFactor.availableMethods.includes('TOTP') &&
           firstFactor.availableMethods.every(method => ['TOTP', 'BackupCode'].includes(method)) &&
           credentialFields.every(field => !Object.hasOwn(firstFactor, field)) &&
-          (firstFactor.userId === undefined || typeof firstFactor.userId === 'string') &&
-          (firstFactor.email === undefined || firstFactor.email.trim().toLowerCase() === email.trim().toLowerCase()) &&
           typeof session?.user?.id === 'string' && session.user.id.length > 0 &&
           typeof email === 'string' && email.trim().length > 0 && typeof session.user.email === 'string' &&
-          session.user.email.trim().toLowerCase() === email.trim().toLowerCase();
+          session.user.email.trim().toLowerCase() === email.trim().toLowerCase() &&
+          (firstFactor.userId === undefined || firstFactor.userId === session.user.id) &&
+          (firstFactor.email === undefined || firstFactor.email.trim().toLowerCase() === email.trim().toLowerCase());
       } catch {
         // Malformed request/response evidence cannot qualify a denied request.
       }

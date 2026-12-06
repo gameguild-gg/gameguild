@@ -82,6 +82,7 @@ for (const [name, mutate] of [
   ['missing verified account email', () => ({ verifiedSession: { user: { id: 'verified-user' } } })],
   ['another account session', () => ({ verifiedSession: { user: { id: 'other', email: 'other@example.test' } } })],
   ['first factor naming another account', () => ({ firstFactor: { ...identifiedChallenge, email: 'other@example.test' } })],
+  ['subject id naming another account', () => ({ firstFactor: { ...identifiedChallenge, userId: 'another-user' } })],
   ['subject id of the wrong type', () => ({ firstFactor: { ...identifiedChallenge, userId: 42 } })],
   ['malformed subject email', () => ({ firstFactor: { ...identifiedChallenge, email: 7 } })],
   ...['accessToken', 'refreshToken', 'sessionId', 'user', 'url'].map(field =>
