@@ -41,10 +41,12 @@ flowchart TD
 | update missing tenant | `tenant == null → InvalidOperationException` | **500** (E9 class) | `Commands/UpdateTenant/UpdateTenantCommandHandler.cs:23` |
 | deactivate missing tenant | same | **500** | `Commands/DeactivateTenant/DeactivateTenantCommandHandler.cs:22` |
 | audit-log for missing tenant | `EntityNotFoundException` | **404** (500 at `7ae5a28a65`) | `Queries/GetTenantAuditLog/GetTenantAuditLogQueryHandler.cs:20` |
-| archive an archived tenant | idempotent since issue #1287 — answers "Tenant is already archived" without touching the row (re-stamped `ArchivedAt` at `7ae5a28a65`) | 200 | `Commands/ArchiveTenant/ArchiveTenantCommandHandler.cs:23` |
-| archive without reason | default `reason = ""` | 200 | `:173` |
-| unarchive a non-archived tenant | idempotent since issue #1287 — answers "Tenant is not archived" without reactivating (200, reactivated anyway at `7ae5a28a65`) | 200 | `Commands/RestoreTenant/RestoreTenantCommandHandler.cs:22` |
-| delete a tenant with active members | `ValidateForDeletion()` is consulted since issue #1287 T1a | **422** "Tenant has N active members…" (200, members orphaned at `7ae5a28a65`); 422 as well when the tenant is not archived | `Commands/DeleteTenant/DeleteTenantCommandHandler.cs:30-37` |
+| archive an archived tenant | idempotent since issue #1287 — answers "Tenant is already archived" without touching the row (re-stamped `ArchivedAt` at `7ae5a28a65`) | 204, no body | `Commands/ArchiveTenant/ArchiveTenantCommandHandler.cs:23` |
+| archive without reason | default `reason = ""` | 204, no body | `:173` |
+| undelete a tenant that is not archived (`POST /tenants/{id}:undelete`) | idempotent since issue #1287 — answers "Tenant is not archived" without reactivating (reactivated anyway at `7ae5a28a65`) | 204, no body | `Commands/RecoverTenant/RecoverTenantCommandHandler.cs:22` |
+| DELETE on a tenant (it is the soft delete: the controller sends `ArchiveTenantCommand`) | the management guard and the idempotent archive check since issue #1287 | 204, no body | `Controllers/TenantsController.cs` |
+| purge a tenant that is not archived (`POST /tenants/{id}:purge`) | `ValidateForDeletion()` is consulted since issue #1287 T1a | **422** "Tenant must be archived before deletion." | `Commands/DeleteTenant/DeleteTenantCommandHandler.cs:30-37` |
+| purge a tenant with active members | the same validator counts only memberships already loaded in the context: `GetByIdAsync` loads none and lazy loading is off | **not reliable** since issue #1287 T1a — 422 only for a membership the request already loaded (the actor's own); a system administrator, who skips that lookup, never triggers it (200, members orphaned at `7ae5a28a65`) | `Commands/DeleteTenant/DeleteTenantCommandHandler.cs:21-37`; `Repositories/TenantRepository.cs:10-13`; `Entities/Tenant.cs:263` |
 | bulk delete with HardDelete flag | per-item try/catch | 200 + accounting | `Commands/BulkDeleteTenants/BulkDeleteTenantsCommandHandler.cs:19-30` |
 | lifecycle on another user's tenant | `ITenantAdministrationGuard` in every mutation handler since issue #1287 | **403** (200 at `7ae5a28a65`) | `Abstractions/ITenantAdministrationGuard.cs`; `README.md`, headline finding 1 |
 

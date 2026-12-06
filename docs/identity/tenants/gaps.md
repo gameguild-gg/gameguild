@@ -2,14 +2,14 @@
 
 > `develop` 7ae5a28a65 · NEW gaps unless noted. Paths relative to `apps/api/Source/Modules/GameGuild.Identity.Tenants/` unless stated.
 
-> **Status at `develop` `1180bb904a` (2026-12-06).** Closed: T1, T1a and T9 (issue #1287 — every lifecycle, bulk and metadata handler consults `ITenantAdministrationGuard`, the delete and archive handlers call the entity validators, and `TenantMutationAuthorizationIntegrationTests` pins the 403), T8 for this module (the in-memory raises were removed) and the dead-events row (issue #1184). Partly closed: T2 — `GetTenantAuditLogQueryHandler` now throws `EntityNotFoundException` (404); the two handler sites and `TenantService` remain. The other rows were not re-verified and keep the `7ae5a28a65` evidence.
+> **Status at `develop` `1180bb904a` (2026-12-06).** Closed: T1 and T9 (issue #1287 — every lifecycle, bulk and metadata handler consults `ITenantAdministrationGuard`, and `TenantMutationAuthorizationIntegrationTests` pins the 403), T8 for this module (the in-memory raises were removed) and the dead-events row (issue #1184). Partly closed: T1a — the delete and archive handlers now call the entity validators, but the delete validator's active-member check only sees memberships already loaded in the context; T2 — `GetTenantAuditLogQueryHandler` now throws `EntityNotFoundException` (404), while the two handler sites and `TenantService` remain. The other rows were not re-verified and keep the `7ae5a28a65` evidence.
 
 ## A. Authorization (critical)
 
 | # | Gap | Evidence | Suggested severity |
 |---|-----|----------|--------------------|
 | T1 | **closed (#1287)** — **Unguarded tenant lifecycle verbs** — TenantsController, TenantBulkOperationsController, TenantLifecycleController, TenantMetadataController carry class-level `[Authorize]` only; update/deactivate/archive/delete/purge on any tenant by any authenticated principal; no ownership checks in handlers | `Controllers/TenantsController.cs:14`, `Controllers/TenantBulkOperationsController.cs:14`, `Controllers/TenantLifecycleController.cs:14`, `Controllers/TenantMetadataController.cs:15`; `Commands/UpdateTenant/UpdateTenantCommandHandler.cs:11-19`, `Commands/DeleteTenant/DeleteTenantCommandHandler.cs:11-19` | **critical** |
-| T1a | **closed (#1287 T1a)** — Entity validators not consulted: delete never calls `ValidateForDeletion`, archive never calls `ValidateForArchive` | `Entities/Tenant.cs:278,293` vs `Commands/DeleteTenant/`, `Commands/ArchiveTenant/` | high |
+| T1a | **partly closed (#1287 T1a)** — both handlers now call the validators, but `ValidateForDeletion` counts only memberships already loaded in the context and `GetByIdAsync` loads none, so a purge with persisted active members is not reliably refused — Entity validators not consulted: delete never calls `ValidateForDeletion`, archive never calls `ValidateForArchive` | `Entities/Tenant.cs:278,293` vs `Commands/DeleteTenant/`, `Commands/ArchiveTenant/` | high |
 | T7 | Owner-membership deactivation has no owner-protection guard (tenant can be left ownerless) | `Commands/SetTenantMembershipStatus/` | medium |
 
 ## B. Error semantics (the E9 class)
@@ -44,7 +44,7 @@
 
 ## Suggested issue split
 
-1. `bug(identity): tenant lifecycle verbs require permission policies — any authenticated principal can delete or purge arbitrary tenants` (T1+T1a+T9) — platform-grade severity. Filed as issue #1287 and closed.
+1. `bug(identity): tenant lifecycle verbs require permission policies — any authenticated principal can delete or purge arbitrary tenants` (T1+T1a+T9) — platform-grade severity. Filed as issue #1287 and closed; T1a only partly, see its row.
 2. `bug(identity): tenants not-found signals as 500 — use EntityNotFoundException for 404` (T2+T3).
 3. `bug(platform): AddDomainEvent events are discarded by the save pipeline — 7 tenant events published into the void` (T8+T8a; coordinate with the Authorization/Users packages' identical finding).
 4. `chore(identity): remove dead TenantService and orphan PlanChangeRequest + add validators` (T4+T5+T6).

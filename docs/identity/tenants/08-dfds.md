@@ -8,7 +8,7 @@
 flowchart LR
     USER["Tenant member"]
     ADMIN["Tenant admin - SettingsManage MembersManage"]
-    ANYAUTH["Active Owner or Admin member of the tenant or system admin - lifecycle verbs since issue 1287"]
+    ANYAUTH["Active Owner or Admin member of the tenant or system admin - lifecycle verbs since issue 1287 - purge needs the Owner"]
     NOTIF["Notifications module"]
 
     TEN(["0.0 GameGuild Identity.Tenants module"])
