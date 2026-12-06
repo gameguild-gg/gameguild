@@ -81,7 +81,7 @@ export function SpeedgraderShell({
     router.replace(`${pathname}?${params.toString()}`, { scroll: false });
   };
 
-  const backHref = `/dashboard/learning/courses/${courseSlug}/assessments/${assessmentId}/submissions`;
+  const backHref = `/workspace/learning/courses/${courseSlug}/assessments/${assessmentId}/submissions`;
 
   if (total === 0) {
     return (

@@ -257,7 +257,7 @@ describe("SpeedgraderShell", () => {
     expect(screen.getByTestId("speedgrader-empty")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /back to submissions/i })).toHaveAttribute(
       "href",
-      "/dashboard/learning/courses/prog-1/assessments/assessment-1/submissions",
+      "/workspace/learning/courses/prog-1/assessments/assessment-1/submissions",
     );
     expect(screen.queryByRole("combobox", { name: /submission/i })).not.toBeInTheDocument();
   });
@@ -267,7 +267,7 @@ describe("SpeedgraderShell", () => {
 
     expect(screen.getByRole("link", { name: /back/i })).toHaveAttribute(
       "href",
-      "/dashboard/learning/courses/prog-1/assessments/assessment-1/submissions",
+      "/workspace/learning/courses/prog-1/assessments/assessment-1/submissions",
     );
   });
 
