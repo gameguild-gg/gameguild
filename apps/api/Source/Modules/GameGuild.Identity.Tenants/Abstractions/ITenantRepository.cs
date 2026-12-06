@@ -12,6 +12,11 @@ public interface ITenantRepository
     Task<Tenant?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);
 
     /// <summary>
+    ///     Get tenant by ID with its memberships loaded (the deletion contract counts them)
+    /// </summary>
+    Task<Tenant?> GetByIdWithMembersAsync(Guid id, CancellationToken cancellationToken = default);
+
+    /// <summary>
     ///     Get tenant by slug
     /// </summary>
     Task<Tenant?> GetBySlugAsync(string slug, CancellationToken cancellationToken = default);

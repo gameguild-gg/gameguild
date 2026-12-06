@@ -57,6 +57,7 @@ public class GetDefaultTenantQueryHandlerTests
         }
 
         public Task<Tenant?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default) => throw new NotImplementedException();
+        public Task<Tenant?> GetByIdWithMembersAsync(Guid id, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task<Tenant?> GetBySlugAsync(string slug, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task<bool> IsSlugUniqueAsync(string slug, Guid? excludeId = null, CancellationToken cancellationToken = default) => throw new NotImplementedException();
         public Task<IEnumerable<Tenant>> GetActiveTenantsAsync(CancellationToken cancellationToken = default) => throw new NotImplementedException();

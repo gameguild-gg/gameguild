@@ -169,9 +169,9 @@ public sealed class TenantMutationAuthorizationIntegrationTests : IClassFixture<
             // The Owner passes the ownership gate but still meets the entity's
             // deletion contract (issue #1287 T1a): ValidateForDeletion refuses while
             // the tenant has active members — the Owner's own membership counts.
-            // Notice the guard's membership lookup hydrates the tenant's members via
-            // relationship fixup in the shared scoped context, so the contract sees
-            // real rows here (not the empty collection a bare GetByIdAsync loads).
+            // Since the fix for issue #1468 the handler itself loads the memberships
+            // (GetByIdWithMembersAsync), so the contract sees the persisted rows
+            // instead of relying on relationship fixup in the shared scoped context.
             Func<Task> ownerPurge = () => sender.Send(new DeleteTenantCommand(liveTenantId));
             await ownerPurge.Should().ThrowAsync<BusinessRuleViolationException>()
                 .Where(ex => ex.Message.Contains("active members", StringComparison.OrdinalIgnoreCase));
@@ -201,6 +201,85 @@ public sealed class TenantMutationAuthorizationIntegrationTests : IClassFixture<
             var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             (await context.Set<Tenant>().FirstOrDefaultAsync(t => t.Id == memberlessTenantId)).Should().BeNull(
                 "the platform administrator purge deleted the memberless tenant");
+        }
+    }
+
+    [Fact]
+    public async Task Purge_EnforcesTheDeletionContractAgainstPersistedMemberships()
+    {
+        // Issue #1468: the deletion contract must hold against the DATABASE, not the
+        // unloaded in-memory collection. Before the fix every path below succeeded and
+        // orphaned the active membership; now the contract exception surfaces for the
+        // single purge, and the bulk paths count the refusal as a failed item.
+        var tenantId = await SeedTenantAsync(isArchived: true);
+        await SeedMembershipAsync(tenantId, Guid.NewGuid(), TenantRole.Member.Value);
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var sender = scope.ServiceProvider.GetRequiredService<ISender>();
+            using var actor = BeginUserScope(Guid.NewGuid(), tenantId, roles: ["SystemAdmin"]);
+
+            Func<Task> purge = () => sender.Send(new DeleteTenantCommand(tenantId));
+            await purge.Should().ThrowAsync<BusinessRuleViolationException>()
+                .Where(ex => ex.Message.Contains("active members", StringComparison.OrdinalIgnoreCase));
+        }
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            (await context.Set<Tenant>().FirstOrDefaultAsync(t => t.Id == tenantId)).Should().NotBeNull(
+                "the deletion contract refused the purge while the persisted membership is active");
+        }
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var sender = scope.ServiceProvider.GetRequiredService<ISender>();
+            using var actor = BeginUserScope(Guid.NewGuid(), tenantId, roles: ["SystemAdmin"]);
+
+            var bulkPurge = await sender.Send(new BulkPurgeTenantsCommand([tenantId]));
+            bulkPurge.SuccessfulOperations.Should().Be(0);
+            bulkPurge.FailedOperations.Should().Be(1);
+        }
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var sender = scope.ServiceProvider.GetRequiredService<ISender>();
+            using var actor = BeginUserScope(Guid.NewGuid(), tenantId, roles: ["SystemAdmin"]);
+
+            var bulkDelete = await sender.Send(new BulkDeleteTenantsCommand([tenantId], HardDelete: true));
+            bulkDelete.SuccessfulOperations.Should().Be(0);
+            bulkDelete.FailedOperations.Should().Be(1);
+        }
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            (await context.Set<Tenant>().FirstOrDefaultAsync(t => t.Id == tenantId)).Should().NotBeNull(
+                "the bulk refusals changed nothing");
+        }
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var membership = await context.Set<TenantMember>().SingleAsync(m => m.TenantId == tenantId);
+            membership.IsActive = false;
+            membership.LeftAt = DateTime.UtcNow;
+            await context.SaveChangesAsync();
+        }
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var sender = scope.ServiceProvider.GetRequiredService<ISender>();
+            using var actor = BeginUserScope(Guid.NewGuid(), tenantId, roles: ["SystemAdmin"]);
+
+            await sender.Send(new DeleteTenantCommand(tenantId));
+        }
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            (await context.Set<Tenant>().FirstOrDefaultAsync(t => t.Id == tenantId)).Should().BeNull(
+                "the purge succeeds once no active membership blocks the contract");
         }
     }
 
