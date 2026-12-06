@@ -92,7 +92,7 @@ export function TenantSwitcher({
             render={
               <SidebarMenuButton
                 size="lg"
-                className="group-data-[collapsible=icon]:mx-auto data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+                className="group-data-[collapsible=icon]:mx-auto data-popup-open:bg-sidebar-accent data-popup-open:text-sidebar-accent-foreground"
               />
             }
           >
