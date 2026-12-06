@@ -157,7 +157,7 @@ function NavGroups({ groups, notificationCounts }: { groups: WorkspaceNavGroup[]
                         <CollapsibleTrigger render={<SidebarMenuButton isActive={childActive} tooltip={item.title} className={collapsibleButtonClass} />}>
                           {Icon && <Icon className="size-5" />}
                           <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>
-                          <ChevronRight className="ml-auto size-4 transition-transform group-data-[state=open]/collapsible:rotate-90 group-data-[collapsible=icon]:hidden" />
+                          <ChevronRight className="ml-auto size-4 transition-transform group-data-panel-open/collapsible:rotate-90 group-data-[collapsible=icon]:hidden" />
                         </CollapsibleTrigger>
                         <CollapsibleContent>
                           <SidebarMenuSub>
@@ -199,7 +199,7 @@ function NavGroups({ groups, notificationCounts }: { groups: WorkspaceNavGroup[]
                         <CollapsibleTrigger render={<SidebarMenuButton isActive={childActive} tooltip={item.title} className={collapsibleButtonClass} />}>
                           {Icon && <Icon className="size-5" />}
                           <span className="group-data-[collapsible=icon]:hidden">{item.title}</span>
-                          <ChevronRight className="ml-auto size-4 transition-transform group-data-[state=open]/collapsible:rotate-90 group-data-[collapsible=icon]:hidden" />
+                          <ChevronRight className="ml-auto size-4 transition-transform group-data-panel-open/collapsible:rotate-90 group-data-[collapsible=icon]:hidden" />
                         </CollapsibleTrigger>
                         <CollapsibleContent>
                           <SidebarMenuSub>
