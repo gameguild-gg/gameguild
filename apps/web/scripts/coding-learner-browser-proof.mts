@@ -14,6 +14,8 @@ import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlo
 import { CORE_CODING_PROOF_CASE_IDS, CORE_CODING_TECHNICAL_CASE_IDS, CORE_CODING_SUBMISSION_CASE_IDS, CORE_CODING_WORKER_CASE_IDS, CORE_CODING_TIMEOUT_CASE_IDS, CORE_CODING_CANCELLATION_CASE_IDS, invalidCoreCodingResponses } from './coding-cycle-core-contracts.mts';
 import type { CoreCodingWorkerControl } from './coding-cycle-worker-control.mts';
 import { observeCoreRequestCancellation } from './coding-cycle-cancellation-control.mts';
+import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
+import { inCodingFeedbackThemes, observeCodingTextContrast } from './coding-feedback-browser-support.mts';
 import { assertRenderedEditorSource } from './coding-cycle-editor-support.mjs';
 import { createCoreCodingDefinition, coreCodingSolution as coreSolution } from '../src/lib/grading-scenarios/adapters/code/fixtures.mjs';
 import { openCoreCodingLab } from './coding-lab-browser-support.mjs';
@@ -53,6 +55,7 @@ interface OwnedPage {
 }
 interface HostReport extends LearnerHostEvidence {
   cases: LearnerHostCaseEvidence[];
+  diagnostics: CodingDiagnosticEvidence[];
   protectedDefinitions: { family: Family; ownerStatus: number; learnerStatus: number }[];
   academicMutationsDuringPractice: number;
   authoringMutationsDuringPractice: number;
@@ -338,6 +341,19 @@ async function layouts(owned: OwnedPage, surface: Locator, family: Family, direc
   await owned.page.setViewportSize({ width: 1440, height: 1000 });
 }
 
+async function practiceFeedback(owned: OwnedPage, surface: Locator, family: Family, state: CodingDiagnosticEvidence['state'], directory: string, report: HostReport): Promise<void> {
+  await view(surface, 'Results');
+  const target = state === 'stale' ? surface.locator('.cs-practice-stale') : surface.locator(`.cs-practice-result[data-outcome="${state}"] h3`);
+  await inCodingFeedbackThemes(owned.page, async theme => {
+    const contrastRatio = await observeCodingTextContrast(target);
+    assert.ok(contrastRatio >= 4.5, `${family} ${theme} ${state} diagnostic text is below 4.5:1.`);
+    const screenshot = `${family}-feedback-${state}-${theme}.png`;
+    await owned.page.screenshot({ path: resolve(directory, screenshot), fullPage: true });
+    report.screenshots.push(screenshot);
+    report.diagnostics.push({ family, theme, state, contrastRatio });
+  });
+}
+
 export async function runLearnerHostProof(environment: LearnerHostEnvironment, verify: LearnerHostVerifier): Promise<LearnerHostEvidence> {
   const base = resolve(root, 'apps/web/test-results/coding-surface-refoundation');
   await mkdir(base, { recursive: true });
@@ -350,6 +366,10 @@ export async function runLearnerHostProof(environment: LearnerHostEnvironment, v
     'apps/web/scripts/coding-authoring-browser-contracts.mts',
     'apps/web/scripts/coding-learner-browser-contracts.mts',
     'apps/web/scripts/coding-learner-browser-proof.mts',
+    'apps/web/scripts/coding-feedback-contracts.mts',
+    'apps/web/scripts/coding-feedback-browser-support.mts',
+    'packages/features/coding-surface/src/learner-solving.css',
+    'packages/ui/src/styles/globals.css',
     'packages/features/coding-surface/src/coding-surface.tsx',
     'packages/features/coding-surface/src/practice-runner.ts',
     'packages/features/coding-surface/src/workbench-session.ts',
@@ -376,6 +396,7 @@ export async function runLearnerHostProof(environment: LearnerHostEnvironment, v
     personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
     officialGrading: false,
     cases: [],
+    diagnostics: [],
     academicMutationsDuringPractice: 0,
     authoringMutationsDuringPractice: 0,
     privateLeaks: 0,
@@ -538,14 +559,25 @@ export async function runLearnerHostProof(environment: LearnerHostEnvironment, v
         await expect(surface.getByLabel('value (integer)', { exact: true })).toHaveValue('-');
         await surface.getByLabel('value (integer)', { exact: true }).fill('4');
         await surface.getByLabel('Compare return value', { exact: true }).check();
-        await surface.getByLabel('Expected result (integer)', { exact: true }).fill('999');
+        await surface.getByLabel('Expected result (integer)', { exact: true }).fill('8');
       } else {
         await surface.getByLabel('Compare stdout', { exact: true }).check();
-        await surface.getByLabel('Expected stdout', { exact: true }).fill('999\n');
+        await surface.getByLabel('Expected stdout', { exact: true }).fill('8\n');
       }
+      await runSelected(surface);
+      await expect(surface.getByText('Matches expectation', { exact: true })).toBeVisible();
+      await drained(student);
+      await practiceFeedback(student, surface, lesson.family, 'passed', directory, report);
+      await editSource(student.page, surface, `${solution(lesson.family, true)}\n`);
+      await practiceFeedback(student, surface, lesson.family, 'stale', directory, report);
+      await editSource(student.page, surface, solution(lesson.family, true));
+      await view(surface, 'Cases');
+      await surface.getByLabel(lesson.family === 'function' ? 'Expected result (integer)' : 'Expected stdout', { exact: true })
+        .fill(lesson.family === 'function' ? '999' : '999\n');
       await runSelected(surface);
       await expect(surface.getByText('Does not match expectation', { exact: true })).toBeVisible();
       await drained(student);
+      await practiceFeedback(student, surface, lesson.family, 'failed', directory, report);
       await layouts(student, surface, lesson.family, directory, report);
       await view(surface, 'Cases');
       await surface.getByRole('button', { name: 'Run selected case', exact: true }).click();
@@ -646,6 +678,7 @@ interface CoreHostReport extends CoreCodingEvidence {
   workerNegatives: CoreCodingWorkerNegativeEvidence[];
   timeoutNegatives: CoreCodingTimeoutNegativeEvidence[];
   cancellationNegatives: CoreCodingCancellationNegativeEvidence[];
+  reviewFeedback: CodingReviewFeedbackEvidence[];
   privateLeaks: number;
   activeRuntimeWorkers: number;
   errors: string[];
@@ -945,6 +978,8 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     'apps/web/scripts/coding-cycle-core-browser-e2e.mjs', 'apps/web/scripts/coding-cycle-core-contracts.mts',
     'apps/web/scripts/coding-cycle-worker-control.mts',
     'apps/web/scripts/coding-cycle-cancellation-control.mts',
+    'apps/web/scripts/coding-feedback-contracts.mts',
+    'apps/web/scripts/coding-feedback-browser-support.mts',
     'apps/web/scripts/coding-learner-browser-proof.mts', 'apps/web/src/lib/coding-assignment/submission-intent.ts',
     'apps/web/scripts/coding-lab-browser-support.mjs',
     'apps/web/src/lib/grading-scenarios/adapters/code/contracts.ts',
@@ -956,6 +991,8 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     'apps/web/src/lib/learning/grading-runtime-actions.ts',
     'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/grading-panel.tsx',
     'apps/web/src/components/learning/assessment-grading/assessment-grader.tsx',
+    'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/submission-viewer.tsx',
+    'packages/ui/src/styles/globals.css',
     'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.API.dll',
     'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Assessments.dll',
     'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Assessments.CodeAdapter.dll',
@@ -965,7 +1002,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     kind: 'actual-host-coding-official-cycle', nextHost: true, realApi: true,
     authentication: 'real-browser-credentials-route', officialGrading: true,
     personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
-    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
+    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], reviewFeedback: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
     commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), environment, hashes,
     runtimeWorkerUrls: [], screenshots: [], accountLifecycle: 'sign-up-only-no-account-deletion',
     ownedFixture: { courseId: null, lessonIds: [] }, passed: false,
@@ -1172,6 +1209,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       lesson.revisionId = text(record(state.published).revisionId);
       assert.ok(submitted.filter((flow) => flow.lesson === lesson).every((flow) => flow.revisionId !== lesson.revisionId));
     }
+    const changedReviewFamilies = new Set<Family>();
     for (const flow of submitted) {
       console.log(`[coding-official-host] review ${flow.lesson.family} ${flow.answer}`);
       const expectedScore = flow.answer === 'correct' ? 10_000 : 0;
@@ -1207,6 +1245,24 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       const grader = teacher.page.getByTestId('code-grader-panel');
       await expect(grader.locator('.monaco-editor')).toBeVisible({ timeout: 120_000 });
       await assertRenderedEditorSource(teacher.page, grader.locator('.monaco-editor'), coreCodingSubmissionSource(flow.lesson.family, flow.answer));
+      await grader.locator('.monaco-editor .view-lines').click();
+      await teacher.page.keyboard.insertText('B2_READ_ONLY_PROBE');
+      await assertRenderedEditorSource(teacher.page, grader.locator('.monaco-editor'), coreCodingSubmissionSource(flow.lesson.family, flow.answer));
+      const unchanged = grader.getByTestId('unchanged-starter-code');
+      await expect(grader.getByText(/no student code|assignment template only/i)).toHaveCount(0);
+      if (flow.answer === 'incorrect') {
+        assert.ok(changedReviewFamilies.has(flow.lesson.family), 'Unchanged-starter review requires its independent changed-code control.');
+        await expect(unchanged).toHaveText('No file changes were submitted. The editor shows the frozen starter files used for this attempt.');
+        await inCodingFeedbackThemes(teacher.page, async theme => {
+          assert.ok(await observeCodingTextContrast(unchanged) >= 4.5, 'The frozen starter note must remain readable in both host themes.');
+          await capture(teacher.page, `${flow.lesson.family}-unchanged-starter-${theme}`);
+        });
+        report.reviewFeedback.push({ family: flow.lesson.family, unchangedStarterIdentified: true,
+          changedResponseNoteAbsent: true, frozenSourceReadOnly: true });
+      } else {
+        await expect(unchanged).toHaveCount(0);
+        changedReviewFamilies.add(flow.lesson.family);
+      }
       if (technical) await expect(teacher.page.getByPlaceholder('Item feedback', { exact: true })).toHaveValue(text(autoItem.feedback));
       const feedback = technical ? `Reviewed ${flow.lesson.family}: ${category}`
         : `Reviewed ${flow.lesson.family}: ${flow.answer === 'correct' ? 'sum is correct' : 'sum needs correction'}.`;

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { LEARNER_HOST_CASE_IDS, assertLearnerHostEvidence, resolveLearnerHostEnvironment } from './coding-learner-browser-contracts.mts';
 import { createLearnerHostDefinition, resolveLearnerHostMembership } from './coding-learner-browser-proof.mts';
+import { CODING_DIAGNOSTIC_STATES, CODING_FEEDBACK_THEMES } from './coding-feedback-contracts.mts';
 
 /** @type {import('./coding-learner-browser-contracts.mts').LearnerHostEvidence} */
 const complete = {
@@ -17,6 +18,8 @@ const complete = {
     { family: 'standard-io', ownerStatus: 200, learnerStatus: 403 },
   ],
   cases: LEARNER_HOST_CASE_IDS.map((id) => ({ id, passed: true })),
+  diagnostics: /** @type {const} */ (['function', 'standard-io']).flatMap(family =>
+    CODING_FEEDBACK_THEMES.flatMap(theme => CODING_DIAGNOSTIC_STATES.map(state => ({ family, theme, state, contrastRatio: 7 })))),
   academicMutationsDuringPractice: 0,
   authoringMutationsDuringPractice: 0,
   privateLeaks: 0,
@@ -92,6 +95,12 @@ test('A3 contract: every required named host case passes exactly once', () => {
     assert.throws(() => assertLearnerHostEvidence({ ...complete, cases: [...complete.cases, { id, passed: true }] }), /case/);
     assert.throws(() => assertLearnerHostEvidence({ ...complete, cases: complete.cases.map((entry) => ({ ...entry, passed: entry.id !== id })) }), /case/);
   }
+});
+
+test('A3 retains the eight original cases and independently requires current diagnostic observations', () => {
+  assert.equal(LEARNER_HOST_CASE_IDS.length, 8);
+  assert.throws(() => assertLearnerHostEvidence({ ...complete, diagnostics: [] }), /diagnostic/);
+  assert.throws(() => assertLearnerHostEvidence({ ...complete, diagnostics: complete.diagnostics.map(value => ({ ...value, contrastRatio: 1.9 })) }), /contrast/);
 });
 
 test('A3 contract: successful practice cannot hide a failed protected authoring read or learner exposure', () => {

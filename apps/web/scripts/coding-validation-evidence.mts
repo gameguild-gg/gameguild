@@ -5,6 +5,7 @@ import { CORE_CODING_PROOF_CASE_IDS, CORE_CODING_SUBMISSION_VARIANTS, assertCore
 import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlowEvidence, CoreCodingSubmissionNegativeEvidence, CoreCodingWorkerNegativeEvidence, CoreCodingTimeoutNegativeEvidence, CoreCodingCancellationNegativeEvidence } from './coding-cycle-core-contracts.mts';
 import { CODING_VALIDATION_CASES, assertCodingValidationCatalog } from './coding-validation-catalog.mts';
 import type { CodingProofKind, CodingValidationCandidate } from './coding-validation-contracts.mts';
+import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
 
 const artifactPath = 'apps/web/public/emception/manifest.json';
 const hostPaths = [
@@ -21,6 +22,10 @@ const sourcePaths: Readonly<Record<CodingProofKind, readonly string[]>> = {
     ...hostPaths,
     'apps/web/scripts/coding-learner-browser-contracts.mts',
     'apps/web/scripts/coding-learner-browser-proof.mts', artifactPath,
+    'apps/web/scripts/coding-feedback-contracts.mts',
+    'apps/web/scripts/coding-feedback-browser-support.mts',
+    'packages/features/coding-surface/src/learner-solving.css',
+    'packages/ui/src/styles/globals.css',
   ],
   'actual-host-coding-official-cycle': [
     ...hostPaths,
@@ -31,6 +36,11 @@ const sourcePaths: Readonly<Record<CodingProofKind, readonly string[]>> = {
     'apps/web/scripts/coding-cycle-cancellation-control.mts',
     'apps/web/src/lib/grading-scenarios/adapters/code/contracts.ts',
     'apps/web/scripts/coding-learner-browser-proof.mts',
+    'apps/web/scripts/coding-feedback-contracts.mts',
+    'apps/web/scripts/coding-feedback-browser-support.mts',
+    'apps/web/src/components/learning/assessment-grading/assessment-grader.tsx',
+    'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/submission-viewer.tsx',
+    'packages/ui/src/styles/globals.css',
     'apps/web/src/lib/coding-assignment/submission-intent.ts',
     'packages/features/grading-executor-code/dist/build-receipt.json', artifactPath,
   ],
@@ -121,6 +131,22 @@ function flow(value: unknown): CoreCodingFlowEvidence {
   const entry = object(value);
   if (entry.answer !== 'correct' && entry.answer !== 'incorrect') throw new TypeError('The coding source flow requires its actual answer.');
   return { ...flowFields(entry), answer: entry.answer };
+}
+
+function diagnostic(value: unknown): CodingDiagnosticEvidence {
+  const entry = object(value);
+  if ((entry.family !== 'function' && entry.family !== 'standard-io') || (entry.theme !== 'light' && entry.theme !== 'dark') ||
+      (entry.state !== 'passed' && entry.state !== 'failed' && entry.state !== 'stale') || typeof entry.contrastRatio !== 'number') {
+    throw new TypeError('A diagnostic observation requires its family, theme, state and numeric contrast.');
+  }
+  return { family: entry.family, theme: entry.theme, state: entry.state, contrastRatio: entry.contrastRatio };
+}
+
+function reviewFeedback(value: unknown): CodingReviewFeedbackEvidence {
+  const entry = object(value);
+  if (entry.family !== 'function' && entry.family !== 'standard-io') throw new TypeError('Frozen review feedback requires its actual family.');
+  return { family: entry.family, unchangedStarterIdentified: boolean(entry.unchangedStarterIdentified),
+    changedResponseNoteAbsent: boolean(entry.changedResponseNoteAbsent), frozenSourceReadOnly: boolean(entry.frozenSourceReadOnly) };
 }
 function technicalFlow(value: unknown): CoreCodingTechnicalFlowEvidence {
   const entry = object(value);
@@ -223,6 +249,7 @@ function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKi
     assertLearnerHostEvidence({
       ...shared, kind: sourceKind, authentication: 'real-browser-credentials-route', officialGrading: false,
       protectedDefinitions, cases: sourceCases(source.cases, LEARNER_HOST_CASE_IDS),
+      diagnostics: list(source.diagnostics).map(diagnostic),
       academicMutationsDuringPractice: integer(source.academicMutationsDuringPractice),
       authoringMutationsDuringPractice: integer(source.authoringMutationsDuringPractice),
     });
@@ -237,6 +264,7 @@ function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKi
     workerNegatives: list(source.workerNegatives).map(workerNegative),
     timeoutNegatives: list(source.timeoutNegatives).map(timeoutNegative),
     cancellationNegatives: list(source.cancellationNegatives).map(cancellationNegative),
+    reviewFeedback: list(source.reviewFeedback).map(reviewFeedback),
   });
 }
 
