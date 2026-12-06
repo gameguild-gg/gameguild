@@ -3,6 +3,7 @@
 import { Button } from '@game-guild/ui/components/button';
 import { cn } from '@/lib/utils';
 import { enrollInFreeCourse } from '@/lib/courses/actions/enrollment.actions';
+import { trackVerifiedConversion } from '@/lib/analytics/track-conversion';
 import { getLearnerCourseContentHref } from '@/lib/learner/paths';
 import { Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
@@ -36,6 +37,15 @@ export function CourseSelfEnrollButton({ courseSlug, className, buttonClassName 
             }
 
             setSuccess(result.message);
+            // Verified conversion (#1222): only when the backend returned the
+            // authoritative enrollment id. Consent-gated inside the tracker.
+            if (result.enrollmentId) {
+                trackVerifiedConversion({
+                    milestone: 'course_enrollment',
+                    status: 'completed',
+                    authoritativeId: result.enrollmentId,
+                });
+            }
             router.push(result.learningUrl ?? getLearnerCourseContentHref(courseSlug));
         } catch (error) {
             setError(error instanceof Error ? error.message : 'Could not complete enrollment.');

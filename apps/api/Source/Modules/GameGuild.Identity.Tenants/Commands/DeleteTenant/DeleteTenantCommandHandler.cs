@@ -18,7 +18,7 @@ public sealed class DeleteTenantCommandHandler(
         // active Owner membership (or a system administrator) may purge it.
         await administrationGuard.EnsureCanPurgeAsync(request.TenantId, cancellationToken).ConfigureAwait(false);
 
-        var tenant = await tenantRepository.GetByIdAsync(request.TenantId, cancellationToken).ConfigureAwait(false);
+        var tenant = await tenantRepository.GetByIdWithMembersAsync(request.TenantId, cancellationToken).ConfigureAwait(false);
 
         if (tenant == null)
         {
@@ -27,6 +27,8 @@ public sealed class DeleteTenantCommandHandler(
 
         // Issue #1287 T1a: consult the entity's deletion contract — the delete
         // precondition (archived first, no active members) is enforced, not assumed.
+        // Issue #1468: the memberships are loaded, so the contract counts the
+        // persisted census instead of an always-empty collection.
         var deletion = tenant.ValidateForDeletion();
         if (!deletion.IsSuccess)
         {

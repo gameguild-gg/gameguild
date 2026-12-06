@@ -7,12 +7,17 @@ import { CourseSelfEnrollButton } from "./course-self-enroll-button";
 
 const mocks = vi.hoisted(() => ({
   enrollInFreeCourse: vi.fn(),
+  trackConversion: vi.fn(),
   push: vi.fn(),
   refresh: vi.fn(),
 }));
 
 vi.mock("@/lib/courses/actions/enrollment.actions", () => ({
   enrollInFreeCourse: mocks.enrollInFreeCourse,
+}));
+
+vi.mock("@/lib/analytics/track-conversion", () => ({
+  trackVerifiedConversion: mocks.trackConversion,
 }));
 
 vi.mock("next/navigation", () => ({
@@ -29,6 +34,7 @@ describe("CourseSelfEnrollButton", () => {
     mocks.enrollInFreeCourse.mockResolvedValue({
       success: true,
       message: "Enrollment complete. You can continue in the learning app now.",
+      enrollmentId: "enrollment-1",
       learningUrl: "/learn/courses/ai4games/content",
     });
   });
@@ -46,10 +52,34 @@ describe("CourseSelfEnrollButton", () => {
       );
     });
 
+    // Verified conversion (#1222): exactly one course_enrollment with the
+    // authoritative enrollment id after the confirmed enrollment.
+    expect(mocks.trackConversion).toHaveBeenCalledTimes(1);
+    expect(mocks.trackConversion).toHaveBeenCalledWith({
+      milestone: "course_enrollment",
+      status: "completed",
+      authoritativeId: "enrollment-1",
+    });
+
     expect(mocks.refresh).not.toHaveBeenCalled();
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Enroll now" })).toBeEnabled();
     });
+  });
+
+  it("does not track a conversion when the backend returns no enrollment id", async () => {
+    mocks.enrollInFreeCourse.mockResolvedValue({
+      success: true,
+      message: "Enrollment complete. You can continue in the learning app now.",
+      learningUrl: "/learn/courses/ai4games/content",
+    });
+    const user = userEvent.setup();
+
+    render(<CourseSelfEnrollButton courseSlug="ai4games" />);
+    await user.click(screen.getByRole("button", { name: "Enroll now" }));
+
+    await waitFor(() => expect(mocks.push).toHaveBeenCalled());
+    expect(mocks.trackConversion).not.toHaveBeenCalled();
   });
 
   it("recovers from a failed enrollment without leaving the button pending", async () => {
@@ -67,5 +97,6 @@ describe("CourseSelfEnrollButton", () => {
     ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Enroll now" })).toBeEnabled();
     expect(mocks.push).not.toHaveBeenCalled();
+    expect(mocks.trackConversion).not.toHaveBeenCalled();
   });
 });
