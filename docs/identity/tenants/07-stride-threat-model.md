@@ -21,10 +21,11 @@ TB1 client → API; TB2 any-tenant actor → tenant-scoped data (the module's co
 
 | Threat | Vector | Control | Verdict |
 |---|---|---|---|
-| E — grant oneself a role | membership writes require `MembersManage` policy (`Controllers/UserMembershipsController.cs:35,78`) | covered |
+| E — grant oneself a role | membership writes require `MembersManage` policy (`Controllers/UserMembershipsController.cs:35,78`) | covered; since PR #1465 the same rule also runs in every membership command handler (`Services/TenantAdministrationGuard.cs:66-97`), and only a platform administrator assigns the `SystemAdmin` membership role (`:74-78`) |
+| E — grant a role through the registration seam | `AddDefaultTenantMemberCommand` has no actor gate; it refuses any tenant that is not the platform default one and takes no role from its sender — a new membership gets `Member`, a reactivated one keeps its own | covered (PR #1465) — `Commands/AddDefaultTenantMember/AddDefaultTenantMemberCommandHandler.cs:29-46` |
 | E — ownerless tenant via Owner deactivation | no owner-protection guard on `SetTenantMembershipStatus` | **open (gap T7)** |
 | S — enumerate another user's memberships | reads gated `UsersReadSelf` (same SelfOrPermission contract as Users — ordinary users 403 until granted `users:read:self`; see `docs/identity/users/flows/preferences-and-notifications-flow.md` §2) | covered-for-holders / 403-for-others |
-| T — invite forgery | invite accept is self-scoped on the invitee route; metadata is server-stamped (`Entities/TenantMemberInviteMetadata.cs:36-45`) | covered |
+| T — invite forgery | invite accept is self-scoped on the invitee route; metadata is server-stamped (`Entities/TenantMemberInviteMetadata.cs:36-45`); the handler repeats the self-scope and requires a pending invite (`Commands/UpdateTenantMemberInvite/UpdateTenantMemberInviteCommandHandler.cs:23-53`) | covered |
 | I — invite email content | flows through the Notifications module's durable queue with per-channel prefs | covered |
 
 ## 4. F3 — tenant resolution middleware

@@ -39,15 +39,16 @@ sequenceDiagram
     participant N as Notifications TenantInviteRequestedHandler
 
     A->>AM: POST users id memberships with invitee email
+    AM->>AM: handler gate - ITenantAdministrationGuard since PR 1465 - denial is 403
     AM->>M: create member Pending + IsActive false when RequiresAcceptance
-    AM->>M: AddIntegrationEvent TenantMemberInviteRequestedV1 - handler 125-133
+    AM->>M: AddIntegrationEvent TenantMemberInviteRequestedV1 - core 145-158
     M->>OB: captured transactionally
     OB-->>OD: relay
     OD->>N: invite email via durable queue - NotificationsModule.cs 92
-    Note over AM: AddDomainEvent TenantMemberAddedEvent raised alongside is discarded - see event-flows section 2
+    Note over AM: No TenantMemberAddedEvent is raised any more - removed in issue 1287 T8 - see event-flows section 2
 ```
 
-Verdict: invite email **durable**; the member-added side-signal **lost**.
+Status at `develop` `1180bb904a` (2026-12-06, handler line updated after PR #1465): the add body and the event raise moved to `Services/TenantMemberAdditionCore.cs`. Verdict: invite email **durable**; the member-added domain event is **no longer raised** (issue #1287 T8), so a member addition is visible only through the query side.
 
 ## 3. Tenant deletion vs members and sessions (absent coordination)
 

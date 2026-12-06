@@ -51,12 +51,12 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    subgraph API["B1 B2 - writes behind MembersManage"]
-        M1(["2.1 Add member - direct or invite pending"]) --> M2(["2.2 Update role - unguarded"])
-        M1 --> M3(["2.3 Set status activate deactivate - no owner guard"])
-        M1 --> M4(["2.4 Invite resend cancel accept - 3-action lifecycle"])
+    subgraph API["B1 B2 - writes behind MembersManage and the handler gate of PR 1465"]
+        M1(["2.1 Add member - direct or invite pending - handler gate"]) --> M2(["2.2 Update role - handler gate"])
+        M1 --> M3(["2.3 Set status activate deactivate - handler gate - no owner guard"])
+        M1 --> M4(["2.4 Invite resend cancel accept - 3-action lifecycle - handler gate"])
         M4 --> M5(["2.5 Durable TenantMemberInviteRequestedV1 - the one live event"])
-        M6(["2.6 Remove member - TenantMemberRemovedEvent discarded"])
+        M6(["2.6 Remove member - handler gate - TenantMemberRemovedEvent discarded"])
     end
     subgraph STORES["B3 B4"]
         DM[("TenantMember rows + invite metadata JSON")]
