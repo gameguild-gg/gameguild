@@ -2,7 +2,7 @@ import 'server-only';
 
 import { isDeepStrictEqual } from 'node:util';
 import type { GradingScenarioCheck, GradingScenarioLink, GradingScenarioResetResult, GradingScenarioState, PrepareGradingScenarioInput } from '../../contracts';
-import { CODE_PERSONAS, CODE_SCENARIO_KEY, codeCheckpoint, list, localOrigin, object, requireCodeScenario, selectCodeTargets, text, type CodeManifest, type CodePersonaKey, type CodeTargetResources } from './contracts';
+import { CODE_LEARNERS, CODE_PERSONAS, CODE_PERSONA_LABELS, CODE_SCENARIO_KEY, codeCheckpoint, list, localOrigin, object, requireCodeScenario, selectCodeTargets, text, type CodeManifest, type CodePersonaKey, type CodeTargetResources } from './contracts';
 import { CORE_SOURCE_PATH, coreCodingSolution, createCoreCodingDefinition } from './fixtures.mjs';
 import type { CodeScenarioApi, CodeScenarioDependencies } from './ports';
 import { createCodeManifest } from './storage.server';
@@ -55,7 +55,7 @@ export function codeScenarioState(manifest: CodeManifest | null, checks: Grading
     updatedAt: manifest?.updatedAt ?? null, diagnostic: error ?? (manifest && !confirmed ? 'Refresh the live verification before using this scenario.' : null),
     targets: manifest?.resources.targets.map((target) => ({ key: target.key, title: `Addition ${target.key}`, declaredCheckpoint: manifest.checkpoint, confirmedCheckpoint: confirmed })) ?? [],
     personas: manifest ? CODE_PERSONAS.map((key) => ({ key,
-      label: key === 'learnerA' ? 'Learner A' : key === 'learnerB' ? 'Learner B' : key === 'instructor' ? 'Instructor' : 'Outsider',
+      label: CODE_PERSONA_LABELS[key],
       email: manifest.personas[key].email, username: manifest.personas[key].username, password: manifest.personas[key].password, userId: manifest.personas[key].userId,
     })) : [],
     links, checks,
@@ -94,7 +94,7 @@ export function createCodeScenarioLifecycle(dependencies: CodeScenarioDependenci
         ensure(object(await owner.request('GET', coursePath(manifest))).status === 'Published', 'The course is not published.');
         await checkAssets(manifest.environment.webBaseUrl);
       });
-      for (const key of ['learnerA', 'learnerB'] as const) {
+      for (const key of CODE_LEARNERS) {
         await check(`${key}: active enrollment`, async () => {
           const learner = await connect(manifest, key, false);
           const enrollment = object(await learner.request('GET', `/api/learning/enrollments/${text(manifest.personas[key].enrollmentId)}`));
@@ -250,8 +250,8 @@ export function createCodeScenarioLifecycle(dependencies: CodeScenarioDependenci
             await owner.request('POST', `${coursePath(manifest)}:approve`);
             await owner.request('POST', `${coursePath(manifest)}:publish`);
           }
-          note('Enrolling both learners without starting or submitting their activities.');
-          for (const key of ['learnerA', 'learnerB'] as const) {
+          note('Enrolling learner personas without starting or submitting their activities.');
+          for (const key of CODE_LEARNERS) {
             const persona = manifest.personas[key];
             await owner.request('POST', `${coursePath(manifest)}/users/${text(persona.userId)}`);
             const enrollment = object(await sessions[key].request('POST', '/api/learning/enrollments', { courseId: manifest.resources.courseId, userId: persona.userId, cohortId: null }));

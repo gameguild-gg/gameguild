@@ -8,9 +8,12 @@
     "types": ["node"]
   },
   "include": [
+    "../next-env.d.ts",
     "./coding-validation-*.mts",
     "./coding-validation-*.test.mjs",
-    "../src/lib/coding-assignment/code-contract-parity.test.ts"
+    "../src/lib/coding-assignment/code-contract-parity.test.ts",
+    "../src/lib/grading-scenarios/adapters/code/lifecycle.test.ts",
+    "../src/lib/grading-scenarios/adapters/code/storage.test.ts"
   ],
   "exclude": ["../node_modules", "../test-results"]
 }

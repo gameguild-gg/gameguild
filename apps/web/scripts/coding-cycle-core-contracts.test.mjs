@@ -39,6 +39,12 @@ const complete = {
     noResultBeforeOrAfterFailure: true, attemptCount: 1, roundCount: 0, errorVisible: true, retryVisible: true,
     captureRequests: 3, sameResponseAndKey: true, workerRestored: true, validSubmissionRecovered: true,
   })),
+  timeoutNegatives: /** @type {const} */ (['function', 'standard-io']).map((family) => ({
+    family, observedContext: 'official-submission', timeoutStatus: 409, reportedBudget: 'runtime', timeLimitMs: 5000,
+    captureRequests: 1, sameRejectedResponseAndKey: true, instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true,
+    frozenIdentityUnchanged: true, noResultBeforeOrAfterFailure: true, attemptCount: 1, roundCount: 0,
+    errorVisible: true, retryVisible: true, editorPreserved: true, newIntentAfterReload: true, validSubmissionRecovered: true,
+  })),
   privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
 };
 
@@ -91,6 +97,11 @@ test('technical fixture programs exercise source compilation and a deliberate un
     assert.notEqual(compile, coreCodingSubmissionSource(family, 'incorrect'));
     assert.notEqual(runtime, coreCodingSubmissionSource(family, 'incorrect'));
     assert.notEqual(coreCodingSubmissionSource(family, 'correct'), coreCodingSubmissionSource(family, 'incorrect'));
+    const timeout = coreCodingSubmissionSource(family, 'timeout');
+    assert.ok(timeout.includes('volatile int running = 1; while (running) {}'));
+    assert.ok(timeout.includes(family === 'function' ? 'int add(int, int)' : 'int main()'));
+    assert.notEqual(timeout, compile);
+    assert.notEqual(timeout, runtime);
   }
 });
 
@@ -137,6 +148,22 @@ test('official oracle cannot certify submission rejection without application ob
 test('official oracle cannot certify unavailable workers without application observations', () => {
   for (const workerNegatives of [undefined, [], [{ family: 'function' }]]) {
     assert.throws(() => assertCoreCodingEvidence(Object.assign({}, complete, { workerNegatives })), /worker/i);
+  }
+});
+
+test('official oracle cannot certify program timeouts without application observations', () => {
+  for (const timeoutNegatives of [undefined, [], [{ family: 'function' }]]) {
+    assert.throws(() => assertCoreCodingEvidence(Object.assign({}, complete, { timeoutNegatives })), /timeout/i);
+  }
+});
+
+test('official timeout oracle requires both families, an actual budget failure and every recovery observation', () => {
+  const first = complete.timeoutNegatives[0];
+  assert.ok(first);
+  assert.throws(() => assertCoreCodingEvidence({ ...complete, timeoutNegatives: [first, first] }), /timeout/i);
+  for (const [key, value] of Object.entries(first)) {
+    const invalid = { ...first, [key]: typeof value === 'boolean' ? false : typeof value === 'number' ? -1 : 'not-observed' };
+    assert.throws(() => assertCoreCodingEvidence({ ...complete, timeoutNegatives: [invalid, ...complete.timeoutNegatives.slice(1)] }), /timeout/i, key);
   }
 });
 

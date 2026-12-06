@@ -16,7 +16,8 @@ export function createCodeManifest(targets: readonly string[], apiBaseUrl: strin
   return parseCodeManifest({
     schemaVersion: 1, scenarioKey: CODE_SCENARIO_KEY, runId, marker: `cgs-${runId.replaceAll('-', '').slice(0, 12)}`,
     createdAt: now, updatedAt: now, environment: { apiBaseUrl: localOrigin(apiBaseUrl), webBaseUrl: localOrigin(webBaseUrl), tenantId: null },
-    checkpoint: 'empty', personas: { instructor: persona('instructor'), learnerA: persona('learner-a'), learnerB: persona('learner-b'), outsider: persona('outsider') },
+    checkpoint: 'empty', personas: { instructor: persona('instructor'), learnerA: persona('learner-a'), learnerB: persona('learner-b'),
+      learnerC: persona('learner-c'), learnerD: persona('learner-d'), outsider: persona('outsider') },
     resources: { courseId: null, courseSlug: null, targets: selectCodeTargets(targets).map((key) => ({ key, contentId: null, contentSlug: null, assessmentId: null, revisionId: null, testRunId: null, workerVerified: false })) },
     diagnostic: null,
   });

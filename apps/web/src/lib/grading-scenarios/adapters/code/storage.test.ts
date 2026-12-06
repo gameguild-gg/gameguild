@@ -1,5 +1,6 @@
 // @vitest-environment node
 import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
+import { randomUUID } from 'node:crypto';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -14,6 +15,24 @@ async function storage() {
   return { directory, store: createCodeScenarioStore(directory) };
 }
 describe('Code owned local storage', () => {
+  it('owns all four independent learners in the same current scenario contract', () => {
+    const manifest = createCodeManifest(['function'], 'http://localhost:8080', 'http://localhost:3000');
+    expect(Object.keys(manifest.personas)).toEqual(['instructor', 'learnerA', 'learnerB', 'learnerC', 'learnerD', 'outsider']);
+    expect(new Set(Object.values(manifest.personas).map((person) => person.email)).size).toBe(6);
+    const userId = randomUUID();
+    expect(() => parseCodeManifest({ ...manifest, personas: { ...manifest.personas,
+      learnerC: { ...manifest.personas.learnerC, userId }, learnerD: { ...manifest.personas.learnerD, userId },
+    } })).toThrow('Code personas must be independent.');
+  });
+  it('refuses an incomplete recorded persona set without migrating or deleting its ownership record', async () => {
+    const { directory, store } = await storage();
+    const manifest = createCodeManifest(['function'], 'http://localhost:8080', 'http://localhost:3000');
+    const personas = Object.fromEntries(Object.entries(manifest.personas).filter(([key]) => key !== 'learnerC' && key !== 'learnerD'));
+    const recorded = JSON.stringify({ ...manifest, personas });
+    await writeFile(join(directory, 'manifest.json'), recorded, { mode: 0o600 });
+    await expect(store.read()).rejects.toThrow('Invalid Code manifest fields.');
+    expect(await readFile(join(directory, 'manifest.json'), 'utf8')).toBe(recorded);
+  });
   it('persists exact validated state privately without tokens or private definitions', async () => {
     const { directory, store } = await storage();
     const manifest = createCodeManifest(['function', 'standard-io'], 'http://localhost:8080', 'http://localhost:3000');

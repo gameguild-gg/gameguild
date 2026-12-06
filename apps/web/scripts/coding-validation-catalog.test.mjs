@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import { AUTHORING_HOST_CASE_IDS } from './coding-authoring-browser-contracts.mts';
 import { LEARNER_HOST_CASE_IDS } from './coding-learner-browser-contracts.mts';
-import { CORE_CODING_CASE_IDS, CORE_CODING_TECHNICAL_CASE_IDS, CORE_CODING_SUBMISSION_CASE_IDS, CORE_CODING_WORKER_CASE_IDS } from './coding-cycle-core-contracts.mts';
+import { CORE_CODING_CASE_IDS, CORE_CODING_TECHNICAL_CASE_IDS, CORE_CODING_SUBMISSION_CASE_IDS, CORE_CODING_WORKER_CASE_IDS, CORE_CODING_TIMEOUT_CASE_IDS } from './coding-cycle-core-contracts.mts';
 import { CODING_VALIDATION_STATUSES } from './coding-validation-contracts.mts';
 import { CODING_VALIDATION_CASES, assertCodingValidationCatalog, selectCodingValidationCases } from './coding-validation-catalog.mts';
 
@@ -43,7 +43,7 @@ test('both families have explicit technical, regrade, override and gradebook ora
     assert.ok(entry, id);
     assert.deepEqual(entry.families, [family]);
     assert.equal(entry.scope, 'core');
-    assert.deepEqual(entry.source, [...CORE_CODING_TECHNICAL_CASE_IDS, ...CORE_CODING_SUBMISSION_CASE_IDS, ...CORE_CODING_WORKER_CASE_IDS].some((value) => value === id)
+    assert.deepEqual(entry.source, [...CORE_CODING_TECHNICAL_CASE_IDS, ...CORE_CODING_SUBMISSION_CASE_IDS, ...CORE_CODING_WORKER_CASE_IDS, ...CORE_CODING_TIMEOUT_CASE_IDS].some((value) => value === id)
       ? { kind: 'actual-host-coding-official-cycle', caseId: id } : null,
     'Only named checks in the complete extended oracle can use its source.');
     assert.equal(entry.baseline.status, 'harness-gap');

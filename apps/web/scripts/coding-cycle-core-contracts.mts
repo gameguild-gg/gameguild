@@ -18,7 +18,8 @@ export const CORE_CODING_TECHNICAL_CASE_IDS = [
 ] as const;
 export const CORE_CODING_SUBMISSION_CASE_IDS = ['CG-FUNCTION-SUBMISSION-001', 'CG-STANDARD-IO-SUBMISSION-001'] as const;
 export const CORE_CODING_WORKER_CASE_IDS = ['CG-FUNCTION-WORKER-001', 'CG-STANDARD-IO-WORKER-001'] as const;
-export const CORE_CODING_PROOF_CASE_IDS = [...CORE_CODING_CASE_IDS, ...CORE_CODING_TECHNICAL_CASE_IDS, ...CORE_CODING_SUBMISSION_CASE_IDS, ...CORE_CODING_WORKER_CASE_IDS] as const;
+export const CORE_CODING_TIMEOUT_CASE_IDS = ['CG-FUNCTION-TIMEOUT-001', 'CG-STANDARD-IO-TIMEOUT-001'] as const;
+export const CORE_CODING_PROOF_CASE_IDS = [...CORE_CODING_CASE_IDS, ...CORE_CODING_TECHNICAL_CASE_IDS, ...CORE_CODING_SUBMISSION_CASE_IDS, ...CORE_CODING_WORKER_CASE_IDS, ...CORE_CODING_TIMEOUT_CASE_IDS] as const;
 
 export const CORE_CODING_SUBMISSION_VARIANTS = [
   'missing-files', 'non-object-files', 'unknown-schema', 'foreign-content-type', 'foreign-payload-schema',
@@ -76,10 +77,32 @@ export interface CoreCodingEvidence {
   readonly technicalFlows: readonly CoreCodingTechnicalFlowEvidence[];
   readonly submissionNegatives: readonly CoreCodingSubmissionNegativeEvidence[];
   readonly workerNegatives: readonly CoreCodingWorkerNegativeEvidence[];
+  readonly timeoutNegatives: readonly CoreCodingTimeoutNegativeEvidence[];
   readonly privateLeaks: number;
   readonly activeRuntimeWorkers: number;
   readonly errors: readonly string[];
   readonly cleanupErrors: readonly string[];
+}
+
+export interface CoreCodingTimeoutNegativeEvidence {
+  readonly family: 'function' | 'standard-io';
+  readonly observedContext: string;
+  readonly timeoutStatus: number;
+  readonly reportedBudget: string;
+  readonly timeLimitMs: number;
+  readonly captureRequests: number;
+  readonly sameRejectedResponseAndKey: boolean;
+  readonly instructorSnapshotUnchanged: boolean;
+  readonly learnerSnapshotUnchanged: boolean;
+  readonly frozenIdentityUnchanged: boolean;
+  readonly noResultBeforeOrAfterFailure: boolean;
+  readonly attemptCount: number;
+  readonly roundCount: number;
+  readonly errorVisible: boolean;
+  readonly retryVisible: boolean;
+  readonly editorPreserved: boolean;
+  readonly newIntentAfterReload: boolean;
+  readonly validSubmissionRecovered: boolean;
 }
 
 export interface CoreCodingWorkerNegativeEvidence {
@@ -149,6 +172,23 @@ export function assertCoreCodingEvidence(evidence: CoreCodingEvidence): void {
   const personas = ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'];
   if (evidence.personas.length !== personas.length || personas.some((value, index) => evidence.personas[index] !== value)) {
     throw new TypeError('The official coding proof requires independent Member personas.');
+  }
+  if (!isList(evidence.timeoutNegatives) || evidence.timeoutNegatives.length !== 2) {
+    throw new TypeError('Both coding families require program-timeout application observations.');
+  }
+  for (const family of ['function', 'standard-io'] as const) {
+    const matches = evidence.timeoutNegatives.filter((value) => value.family === family);
+    if (matches.length !== 1) throw new TypeError('A timeout family is missing or duplicated.');
+    const observation = matches[0];
+    if (observation.observedContext !== 'official-submission' || observation.timeoutStatus !== 409 ||
+        observation.reportedBudget !== 'runtime' || observation.timeLimitMs !== 5000 || observation.captureRequests !== 1 ||
+        observation.sameRejectedResponseAndKey !== true || observation.instructorSnapshotUnchanged !== true ||
+        observation.learnerSnapshotUnchanged !== true || observation.frozenIdentityUnchanged !== true ||
+        observation.noResultBeforeOrAfterFailure !== true || observation.attemptCount !== 1 || observation.roundCount !== 0 ||
+        observation.errorVisible !== true || observation.retryVisible !== true || observation.editorPreserved !== true ||
+        observation.newIntentAfterReload !== true || observation.validSubmissionRecovered !== true) {
+      throw new TypeError('A program timeout lost its category, unchanged academic state, visible retry or corrected-code recovery.');
+    }
   }
   if (!isList(evidence.workerNegatives) || evidence.workerNegatives.length !== 2) {
     throw new TypeError('Both coding families require unavailable-worker application observations.');

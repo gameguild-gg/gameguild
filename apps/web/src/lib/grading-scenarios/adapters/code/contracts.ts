@@ -29,12 +29,17 @@ export interface CodeManifest {
   updatedAt: string;
   environment: { apiBaseUrl: string; webBaseUrl: string; tenantId: string | null };
   checkpoint: CodeCheckpoint;
-  personas: { instructor: CodePersona; learnerA: CodePersona; learnerB: CodePersona; outsider: CodePersona };
+  personas: { instructor: CodePersona; learnerA: CodePersona; learnerB: CodePersona; learnerC: CodePersona; learnerD: CodePersona; outsider: CodePersona };
   resources: { courseId: string | null; courseSlug: string | null; targets: CodeTargetResources[] };
   diagnostic: string | null;
 }
 export type CodePersonaKey = keyof CodeManifest['personas'];
-export const CODE_PERSONAS: readonly CodePersonaKey[] = ['instructor', 'learnerA', 'learnerB', 'outsider'];
+export const CODE_LEARNERS = ['learnerA', 'learnerB', 'learnerC', 'learnerD'] as const;
+export const CODE_PERSONAS: readonly CodePersonaKey[] = ['instructor', ...CODE_LEARNERS, 'outsider'];
+export const CODE_PERSONA_LABELS: Readonly<Record<CodePersonaKey, string>> = {
+  instructor: 'Instructor', learnerA: 'Learner A', learnerB: 'Learner B',
+  learnerC: 'Learner C', learnerD: 'Learner D', outsider: 'Outsider',
+};
 
 export function selectCodeTargets(values: readonly string[]): CodeTarget[] {
   if (!values.length || new Set(values).size !== values.length || values.some((key) => !CODE_TARGETS.some((candidate) => candidate === key))) {
@@ -110,7 +115,8 @@ export function parseCodeManifest(value: unknown): CodeManifest {
     return { key, contentId: nullableId(target.contentId), contentSlug: nullableText(target.contentSlug), assessmentId: nullableId(target.assessmentId), revisionId: nullableId(target.revisionId), testRunId: nullableId(target.testRunId), workerVerified: target.workerVerified };
   });
   selectCodeTargets(targets.map((target) => target.key));
-  const personas = { instructor: persona(people.instructor), learnerA: persona(people.learnerA), learnerB: persona(people.learnerB), outsider: persona(people.outsider) };
+  const personas = { instructor: persona(people.instructor), learnerA: persona(people.learnerA), learnerB: persona(people.learnerB),
+    learnerC: persona(people.learnerC), learnerD: persona(people.learnerD), outsider: persona(people.outsider) };
   const users = Object.values(personas).flatMap((person) => person.userId ? [person.userId] : []);
   if (new Set(users).size !== users.length) throw new TypeError('Code personas must be independent.');
   return {
