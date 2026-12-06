@@ -11,8 +11,7 @@ This directory contains the cleaned and consolidated project documentation migra
 ## Product And Economics Papers
 
 - `papers/dual-currency-economy-whitepaper.md` – Product and economic source for the internal hard/soft coin economy
-- `papers/whitepaper.md` – Legacy Game Guild governance whitepaper
-- `papers/tokenomics.md` – Legacy GGG governance token notes; separate from internal hard/soft coins
+- `papers/dao-voting-mechanism-whitepaper.md` – Community voting mechanism: membership and voting power, proposal lifecycle, mechanics, snapshot and timelock, security, and roadmap (#47)
 
 ## Backend Modules
 
