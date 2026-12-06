@@ -108,7 +108,7 @@ export function AssessmentGrader({
     const language = (assignment.Environment.Language || 'cpp') as CodingWorkspaceLanguage;
     return createCodingWorkspaceConfig(language, files);
   }, [assignment, mergedFiles]);
-  const noStudentCode = submittedFiles.length === 0;
+  const unchangedStarter = submittedFiles.length === 0;
 
   const handleRunResult = useCallback(
     (result: CodingPreviewResult) => {
@@ -130,12 +130,13 @@ export function AssessmentGrader({
         </p>
       ) : null}
 
-      {noStudentCode ? (
+      {unchangedStarter ? (
         <div
-          data-testid="no-student-code"
-          className="rounded border border-amber-500 bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200"
+          role="note"
+          data-testid="unchanged-starter-code"
+          className="rounded border bg-muted p-3 text-sm text-foreground"
         >
-          This submission contains no student code. The editor shows the assignment template only.
+          No file changes were submitted. The editor shows the frozen starter files used for this attempt.
         </div>
       ) : null}
 

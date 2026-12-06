@@ -196,6 +196,14 @@ describe("runtime SubmissionViewer", () => {
     expect(await screen.findByTestId("viewer-error")).toHaveTextContent("boom");
   });
 
+  it('shows a runtime read rejection instead of leaving review loading indefinitely', async () => {
+    actions.get.mockRejectedValue(new Error('The frozen submission could not be read.'));
+    render(<SubmissionViewer submissionId="submission-1" />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('The frozen submission could not be read.');
+    expect(screen.queryByTestId('viewer-loading')).not.toBeInTheDocument();
+    expect(codeGrader).not.toHaveBeenCalled();
+  });
+
   it.each([true, false])('restores the Code response using only the private frozen definition (available=%s)', async (available) => {
     const value = runtimeSubmission();
     const privateDefinition = {
@@ -224,6 +232,33 @@ describe("runtime SubmissionViewer", () => {
       }));
     } else {
       expect(await screen.findByRole('alert')).toHaveTextContent('The frozen Code definition is unavailable');
+      expect(codeGrader).not.toHaveBeenCalled();
+    }
+  });
+
+  it.each([
+    { label: 'valid unchanged starter', response: { schemaVersion: 1, contentType: 'coding-assignment', payloadSchema: 'code-files', payload: { files: {} } }, valid: true },
+    { label: 'absent response', response: null, valid: false },
+    { label: 'missing files', response: { schemaVersion: 1, contentType: 'coding-assignment', payloadSchema: 'code-files', payload: {} }, valid: false },
+    { label: 'array files', response: { schemaVersion: 1, contentType: 'coding-assignment', payloadSchema: 'code-files', payload: { files: [] } }, valid: false },
+    { label: 'malformed file', response: { schemaVersion: 1, contentType: 'coding-assignment', payloadSchema: 'code-files', payload: { files: { 'main.cpp': {} } } }, valid: false },
+    { label: 'foreign envelope', response: { schemaVersion: 1, contentType: 'quiz', payloadSchema: 'code-files', payload: { files: {} } }, valid: false },
+  ])('distinguishes $label from unchanged frozen starter code', async ({ response, valid }) => {
+    const value = runtimeSubmission();
+    value.execution.delivery.itemOrder = ['code'];
+    value.execution.delivery.items = { code: { adapterKey: 'code-assessment-type', adapterVersion: '1', learnerPayload: {} } };
+    value.execution.instructorVisibleContent = {
+      Type: 'coding-assignment', Version: 1, ExerciseType: 'standard-io', Environment: { Language: 'cpp' },
+      Data: { Files: {} }, Tests: { Public: [], Private: [] }, Grading: { MaxScore: 100 },
+    };
+    value.execution.submittedResponse = response;
+    actions.get.mockResolvedValue({ success: true, data: value });
+    render(<SubmissionViewer submissionId="submission-1" />);
+    if (valid) {
+      await screen.findByTestId('code-grader');
+      expect(codeGrader).toHaveBeenLastCalledWith(expect.objectContaining({ submittedFiles: [] }));
+    } else {
+      expect(await screen.findByRole('alert')).toHaveTextContent(/Code response/);
       expect(codeGrader).not.toHaveBeenCalled();
     }
   });

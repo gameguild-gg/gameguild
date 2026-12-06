@@ -166,13 +166,13 @@
   border-bottom: 1px solid var(--border, #27272a);
 }
 .cs-practice-result[data-outcome='passed'] h3 {
-  color: #4ade80;
+  color: color-mix(in srgb, var(--foreground, #4ade80) 60%, #4ade80);
 }
 .cs-practice-result[data-outcome='failed'] h3 {
-  color: #fca5a5;
+  color: color-mix(in srgb, var(--foreground, #fca5a5) 60%, #fca5a5);
 }
 .cs-practice-stale {
-  color: #facc15;
+  color: color-mix(in srgb, var(--foreground, #facc15) 60%, #facc15);
 }
 .cs-solver-case-actions {
   display: flex;

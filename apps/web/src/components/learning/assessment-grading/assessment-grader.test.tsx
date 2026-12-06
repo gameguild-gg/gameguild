@@ -68,7 +68,7 @@ describe('assessment grader workspace', () => {
     warn.mockRestore();
   });
 
-  it('shows an empty-submission warning and computes a grade with the default language', () => {
+  it('identifies an unchanged frozen starter without implying absent code or changing a computed grade', () => {
     const onComputedScore = vi.fn();
     render(
       <AssessmentGrader
@@ -80,7 +80,10 @@ describe('assessment grader workspace', () => {
       />,
     );
 
-    expect(screen.getByTestId('no-student-code')).toBeInTheDocument();
+    expect(screen.getByTestId('unchanged-starter-code')).toHaveTextContent(
+      'No file changes were submitted. The editor shows the frozen starter files used for this attempt.',
+    );
+    expect(screen.queryByText(/no student code|assignment template only/i)).not.toBeInTheDocument();
     const props = mocks.editor.mock.calls.at(-1)![0] as Record<string, unknown>;
     expect(mocks.createWorkspace).toHaveBeenCalledWith('cpp', {
       'main.cpp': { encoding: 'text', content: '// template' },
@@ -113,7 +116,7 @@ describe('assessment grader workspace', () => {
       />,
     );
 
-    expect(screen.queryByTestId('no-student-code')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('unchanged-starter-code')).not.toBeInTheDocument();
     expect(mocks.createWorkspace).toHaveBeenCalledWith('rust', {
       'main.cpp': { encoding: 'text', content: '// solution' },
       'notes.txt': { encoding: 'text', content: 'student notes' },
@@ -124,5 +127,14 @@ describe('assessment grader workspace', () => {
       (props.onPreviewRun as (value: unknown) => void)({ report: { passed: 0, failed: 1 }, score: { score: 0 } });
     });
     expect(screen.getByTestId('computed-score')).toHaveTextContent('Computed score: 0 / 50');
+  });
+
+  it('does not label an intentionally empty submitted file as unchanged starter code', () => {
+    render(<AssessmentGrader assignment={assignment()} submittedFiles={[{ path: 'main.cpp', content: '' }]}
+      maxScore={100} manifestUrl="/manifest.json" />);
+    expect(screen.queryByTestId('unchanged-starter-code')).not.toBeInTheDocument();
+    expect(mocks.createWorkspace).toHaveBeenCalledWith('cpp', {
+      'main.cpp': { encoding: 'text', content: '' },
+    });
   });
 });
