@@ -32,6 +32,9 @@ const hashes = Object.fromEntries([
   'apps/web/src/i18n/routing.ts',
   'apps/web/src/components/learning/assessment-grading/assessment-grader.tsx',
   'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/submission-viewer.tsx',
+  'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/speedgrader-shell.tsx',
+  'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/page.tsx',
+  'packages/ui/src/components/select.tsx',
   'packages/features/coding-surface/src/learner-solving.css',
   'packages/ui/src/styles/globals.css',
   'apps/web/src/lib/grading-scenarios/adapters/code/contracts.ts',
@@ -57,6 +60,11 @@ function official() {
     })))),
     reviewerThemes: ['function', 'standard-io'].flatMap(family => ['light', 'dark'].map(theme => ({
       family, theme, persistedAfterReload: true, scoreContrast: 7, feedbackContrast: 7,
+    }))),
+    reviewerSelection: ['function', 'standard-io'].flatMap(family => CODING_NAVIGATION_LOCALES.map(locale => ({
+      family, locale, closedLabelMatchesQueue: true, keyboardSelectionMatchesTarget: true,
+      frozenSourceMatchesTarget: true, gradingScoreMatchesTarget: true, reloadPreservesTarget: true,
+      returnRestoresOriginal: true, academicSnapshotsUnchanged: true,
     }))),
     flows: ['function', 'standard-io'].flatMap((family) => ['correct', 'incorrect'].map((answer) => ({
       family, answer, captureRequests: 2, sameResponseAndKey: true, attemptCount: 1, roundCount: 1,
@@ -126,6 +134,8 @@ test('partial, failed or structurally incomplete official proof cannot promote a
     { cases: official().cases.slice(1) }, { cases: [...official().cases, official().cases[0]] },
     { flows: official().flows.slice(1) },
     { navigation: [] }, { access: [] }, { reviewerThemes: [] },
+    { reviewerSelection: undefined }, { reviewerSelection: [] }, { reviewerSelection: official().reviewerSelection.slice(1) },
+    ...Object.keys(official().reviewerSelection[0]).map(key => ({ reviewerSelection: official().reviewerSelection.map(entry => ({ ...entry, [key]: null })) })),
     { navigation: official().navigation.map(value => ({ ...value, contextPreserved: false })) },
     { access: official().access.map(value => ({ ...value, status: 400 })) },
     { flows: official().flows.map((flow) => ({ ...flow, finalScore: 1 })) },
@@ -164,6 +174,7 @@ test('candidate projection discards secrets, payloads, error text and arbitrary 
     ownedFixture: { key: secret }, runtimeWorkerUrls: [secret],
     hashes: { ...hashes, [`private/${secret}`]: 'c'.repeat(64) } };
   Object.assign(input.technicalFlows[0], { privateDiagnostics: secret, submittedResponse: secret, cookie: secret });
+  Object.assign(input.reviewerSelection[0], { displayName: secret, submissionId: secret, response: secret, cookie: secret });
   Object.assign(input.submissionNegatives[0], { response: secret, authorization: secret });
   Object.assign(input.submissionNegatives[0]?.rejections[0], { problem: secret, cookies: secret });
   Object.assign(input.workerNegatives[0], { workerPath: secret, problem: secret, response: secret, idempotencyKey: secret });

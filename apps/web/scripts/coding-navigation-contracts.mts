@@ -31,6 +31,18 @@ export interface CodingReviewerThemeEvidence {
   readonly feedbackContrast: number;
 }
 
+export interface CodingReviewerSelectionEvidence {
+  readonly family: 'function' | 'standard-io';
+  readonly locale: (typeof CODING_NAVIGATION_LOCALES)[number];
+  readonly closedLabelMatchesQueue: boolean;
+  readonly keyboardSelectionMatchesTarget: boolean;
+  readonly frozenSourceMatchesTarget: boolean;
+  readonly gradingScoreMatchesTarget: boolean;
+  readonly reloadPreservesTarget: boolean;
+  readonly returnRestoresOriginal: boolean;
+  readonly academicSnapshotsUnchanged: boolean;
+}
+
 function isList(value: unknown): value is readonly unknown[] { return Array.isArray(value); }
 
 export function assertCodingNavigationEvidence(evidence: readonly CodingNavigationEvidence[], route: CodingNavigationEvidence['route']): void {
@@ -72,6 +84,21 @@ export function assertCodingReviewerThemes(evidence: readonly CodingReviewerThem
       if (entries.length !== 1 || !entry || entry.persistedAfterReload !== true ||
           [entry.scoreContrast, entry.feedbackContrast].some(value => !Number.isFinite(value) || value < 4.5 || value > 21)) {
         throw new TypeError('Reviewer themes require persisted host actions and readable score and feedback controls.');
+      }
+    }
+  }
+}
+
+export function assertCodingReviewerSelection(evidence: readonly CodingReviewerSelectionEvidence[]): void {
+  if (!isList(evidence) || evidence.length !== 4) throw new TypeError('Both review families require selection in both locales.');
+  for (const family of ['function', 'standard-io'] as const) {
+    for (const locale of CODING_NAVIGATION_LOCALES) {
+      const entries = evidence.filter(value => value.family === family && value.locale === locale);
+      const entry = entries[0];
+      if (entries.length !== 1 || !entry || entry.closedLabelMatchesQueue !== true || entry.keyboardSelectionMatchesTarget !== true ||
+          entry.frozenSourceMatchesTarget !== true || entry.gradingScoreMatchesTarget !== true || entry.reloadPreservesTarget !== true ||
+          entry.returnRestoresOriginal !== true || entry.academicSnapshotsUnchanged !== true) {
+        throw new TypeError('Reviewer selection must identify the learner and retain frozen panel, URL and reload identity without academic mutations.');
       }
     }
   }

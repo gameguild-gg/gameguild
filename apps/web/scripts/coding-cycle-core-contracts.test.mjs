@@ -23,6 +23,11 @@ const complete = {
   reviewerThemes: /** @type {const} */ (['function', 'standard-io']).flatMap(family => /** @type {const} */ (['light', 'dark']).map(theme => ({
     family, theme, persistedAfterReload: true, scoreContrast: 7, feedbackContrast: 7,
   }))),
+  reviewerSelection: /** @type {const} */ (['function', 'standard-io']).flatMap(family => /** @type {const} */ (['en-US', 'pt-BR']).map(locale => ({
+    family, locale, closedLabelMatchesQueue: true, keyboardSelectionMatchesTarget: true,
+    frozenSourceMatchesTarget: true, gradingScoreMatchesTarget: true, reloadPreservesTarget: true,
+    returnRestoresOriginal: true, academicSnapshotsUnchanged: true,
+  }))),
   flows: /** @type {const} */ (['function', 'standard-io']).flatMap((family) =>
     /** @type {const} */ (['correct', 'incorrect']).map((answer) => ({
       family, answer, captureRequests: 2, sameResponseAndKey: true,
@@ -90,6 +95,8 @@ test('B3 official oracle refuses missing natural navigation or authorization obs
   assert.throws(() => assertCoreCodingEvidence({ ...complete, navigation: [] }), /navigation/);
   assert.throws(() => assertCoreCodingEvidence({ ...complete, access: [] }), /access/);
   assert.throws(() => assertCoreCodingEvidence({ ...complete, reviewerThemes: [] }), /themes/);
+  assert.throws(() => assertCoreCodingEvidence({ ...complete, reviewerSelection: [] }), /selection/);
+  assert.throws(() => assertCoreCodingEvidence({ ...complete, reviewerSelection: complete.reviewerSelection.map(value => ({ ...value, reloadPreservesTarget: false })) }), /Reviewer/);
   assert.throws(() => assertCoreCodingEvidence({ ...complete, access: complete.access.map(value => ({ ...value, status: 400 })) }), /Access/);
 });
 
