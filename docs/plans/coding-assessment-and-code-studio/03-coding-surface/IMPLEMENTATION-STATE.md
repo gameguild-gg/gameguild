@@ -1,41 +1,51 @@
 # Coding surface implementation state
 
 Updated: 2026-12-07. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Decisions: CS-ADR-085/086/087/088/089/090. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Decisions: CS-ADR-085/086/087/088/089/090/091. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
 
-**03-B3's bounded both-source inactive-enrollment slice is locally qualified**,
-under CS-ADR-090. The [ledger](../../../testing/coding-grading/inactive-enrollment-evidence.md)
-preserves its independent contract RED and failed `host-official-5ZfXXE` /
-`candidate-fyXiiI`. A retained API session's 401 is not a permission denial;
-the harness now renews the same real Member without changing auth policy.
+**03-B3's bounded reviewer viewport slice is locally qualified**, under
+CS-ADR-091. The [ledger](../../../testing/coding-grading/reviewer-viewport-evidence.md)
+retains independent contract/component REDs, failed `host-official-n43X2V` /
+`candidate-0CGNOs`, the minimal shell/observer repair and its precise limits.
 
-`host-official-J6G9vc` / `candidate-47nOct` passes all 21 cases/eight flows,
-16 new API-403 and 20 explicit UI denials, every prior 28 API/36 UI observation,
-B2/B3 navigation/themes/selection, original-ID recovery and unchanged academic
-state. Normal review/release and fresh-session feedback then complete.
-`host-solving-hv3NOo` / `candidate-uZ46FN` passes all eight practice cases.
-Both retained sessions are rejected before token expiry; fresh same-actor/
-tenant self-enrollment reads return 200. This diagnostic never substitutes
-for the required API-403 observations.
+`host-official-flamV3` / `candidate-lOQR1w` passes all 21 cases/eight flows,
+four wide and four narrow family/locale selection observations, every prior
+access/inactive/theme/feedback observation and the full review/release flow.
+At 390x844, frozen source/score/URL, keyboard switch, reload/return, reachable
+controls/idle output and restored wide context agree without academic mutation.
+`host-solving-3SMHKT` / `candidate-SqEKAB` passes all eight practice cases.
 
-Source stays `1741b0c22c` plus captured worktree. After all final builds/tests,
-audits still match 49/31 hashes (80 scoped comparisons), 108/40 captures, exact
-private candidates and owned cleanup. All 81 controls, 117 affected web tests,
-narrow/full-web strict types, seven-path unsuppressed lint and Quiz/Grading
-contracts pass. Existing Enrollment 58, course-access 14, session-management
-55 and focused AGENTS 157/222/54 selections pass without failure/skip/warning.
-No product, Emception, platform/auth, schema, dependency or dev-script change;
-no new full-solution/native/production-web build or remote CI result.
+Source remains `42f8d88b45` plus captured worktree, never relabeled. After all
+selected regressions, audits still match 51/31 hashes (82 scoped comparisons),
+120/40 captures, exact private candidates and owned cleanup. All 85 controls,
+118 affected web tests, narrow/full-web types, eleven-path unsuppressed lint,
+Quiz/Grading contracts and focused AGENTS 157/222/54 selections pass. No SDK,
+platform/auth, backend/schema, dependency or dev-script change; no new full-
+solution/native/production-web build or remote CI result.
+Shell repair and strict observation controls are separately committed in
+`f86b0908f6` and `0862fa5a8d`; those IDs do not replace the reports' source.
 
-**03-B3 remains open**: other-tenant/remaining access, reviewer narrow/console,
-real failed-editor/public boot and broader core obligations are separate.
-C3 remains nonpassing; four official request-error entries leave shared logging
-privacy blocked. Zero practice entries do not waive it. Regrade/override/
-gradebook, human and final 03/04 gates remain open; no canonical promotion.
+**03-B3 remains open**: other-tenant/remaining access, actual reviewer local
+tests/console, group/concurrent context and real failed-editor/public boot.
+C3 and shared logging privacy remain nonpassing; four official request-error
+entries and zero practice entries do not repair or waive that blocker.
+`CS-HOST-NARROW-FLOATING-CHROME` is a bounded phase-06 UX follow-up, not a waiver
+of a blocked required command. Regrade/override/gradebook, human and final
+03/04 gates stay open; no canonical promotion.
 
 ## Qualified history
+
+- Inactive-enrollment contracts, driver and evidence are committed separately
+  in `bd905c3787`, `977d3d750c` and `42f8d88b45`. Their
+  [ledger](../../../testing/coding-grading/inactive-enrollment-evidence.md)
+  retains the failed stale-session run and complete 21/eight-case replays,
+  `host-official-J6G9vc` / `candidate-47nOct`, `host-solving-hv3NOo` /
+  `candidate-uZ46FN`, 49/31 scoped comparisons and 108/40 captures. Source
+  stays `1741b0c22c` plus captured worktree, not a new commit/oracle identity.
+  Same-Member renewal changes no auth policy; those reports do not qualify
+  the newly mandatory viewport observations.
 
 - The preceding UI slice's observer repair is committed in `0920560eff`; its UI-access,
   privacy/readiness controls and driver are committed in `6653b2a5bc`. Reports
@@ -174,9 +184,10 @@ gradebook, human and final 03/04 gates remain open; no canonical promotion.
   are released; no canonical or human acceptance is inferred.
 ## Next Action
 
-- Continue **03-B3** with another tenant, remaining UI
-  negatives and reviewer narrow/console context. Reuse the qualified navigation/
-  access contracts and actual host
+- Continue **03-B3** with a real other-tenant Member fixture/access proof,
+  then actual reviewer local-test/console and remaining group/concurrent context.
+  A spoofed tenant header is not a real other-tenant session. Reuse the qualified
+  navigation/access contracts and actual host
   drivers; preserve all 21 official cases, eight practice cases and B2 rows.
   Do not silently defer blocking identification or wrong-target behavior to 06.
 - Retain the separate real failed-editor/runtime transport qualification and
@@ -191,7 +202,7 @@ gradebook, human and final 03/04 gates remain open; no canonical promotion.
 | Slice | State | Remaining obligation |
 | --- | --- | --- |
 | 03-A contracts and authoring | contract/component/native-runtime qualified; full host closure still failed | scoped global-owner investigation and unchanged error-free C3; broader HTTP negatives remain E2E-03/04 |
-| 03-B learner/reviewer/host | bounded core, B2 repairs, B3 navigation/same-tenant API/UI denials/reviewer selection and both-source inactive recovery qualified; closure open | real failed-editor/boot, other-tenant and remaining access/reviewer-context/regrade/override/gradebook/human evidence |
+| 03-B learner/reviewer/host | bounded core, B2 repairs, B3 navigation/access/inactive recovery and wide/narrow reviewer identity qualified; closure open | real failed-editor/boot, other-tenant, actual local review tests/console, group/concurrent context, regrade/override/gradebook/human evidence |
 | 03-C acceptance/handoff | open; shared-host privacy closure blocked | request-error log/telemetry redaction, human academic walkthrough, final builds and E2E-00 CI |
 
 These are workflow checkpoints, not canonical capability statuses.

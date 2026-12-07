@@ -180,6 +180,20 @@ candidate privacy and cleanup. Read the
 [inactive ledger](../../../testing/coding-grading/inactive-enrollment-evidence.md)
 for the actual result; this specification alone is not runtime acceptance.
 
+CS-ADR-091 additionally requires four narrow reviewer observations, preserving
+all existing wide picker/reload checks. At 390x844, verify control containment
+and hit tests, reachable frozen source/idle output, keyboard switch/reload/
+return identity, restored wide context and unchanged academic snapshots/queue.
+Do not require whole source lines to fit: actual Monaco may horizontally scroll.
+Keep complete rendered-source comparison and independent Chrome controls that
+reject clipped editor frames and covered source tokens. Component panel stubs
+do not prove real geometry. Retain failed reports, exact private candidates and
+source hashes including the mobile hook/resizable wrapper; run the complete
+official/practice oracles and affected web/Quiz/types/lint gates. This does not
+qualify actual local test execution, other tenants, group/concurrent queues,
+shared logging safety or complete 03/04. See the
+[viewport ledger](../../../testing/coding-grading/reviewer-viewport-evidence.md).
+
 Privacy collection also requires the real-Chrome lifecycle controls:
 
 ```bash

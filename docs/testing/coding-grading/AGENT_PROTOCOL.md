@@ -91,6 +91,22 @@ and explicit Portuguese, without resetting browser identity. Candidate
 projection must discard raw learner labels, IDs, files and arbitrary metadata.
 A component pass cannot replace actual selection/reload proof.
 
+Reviewer viewport evidence additionally requires both families/locales at
+390x844, retaining the preceding wide selection/reload proof. Observe bounded
+and hit-testable header/form/command controls, reachable frozen source and idle
+output, actual keyboard switch/reload/return, restored wide context and unchanged
+academic snapshots/queue. Do not require complete code-line rectangles to fit:
+Monaco may legitimately scroll horizontally. Keep complete source comparison,
+contained editor-frame and source-token hit tests, with isolated Chrome
+counterfactuals for clipped frames and covered source. Component panel stubs
+do not qualify actual geometry or human UX. Require all previous cases and
+the exact candidate projection, including mobile-hook/resizable provenance.
+Preserve failed attempts and identify control failures by static role without
+publishing user/code content. See [viewport evidence](./reviewer-viewport-evidence.md).
+Reachable idle output is not actual local compiler/console qualification;
+other-tenant, group/concurrent context, public failed-boot and complete 03/04
+acceptance remain separate.
+
 Same-tenant UI denials are separately mandatory: 36 family/locale/actor/route
 observations cover known private definitions, submission lists, former grade
 redirects and SpeedGrader for both Members, plus the outsider's activity.

@@ -80,6 +80,12 @@ no auth option changes or accepted 401 permission responses are involved.
 These bounded observations do not replace other-tenant or reviewer
 narrow/console obligations. Real failed-editor/boot transport and
 human/CI requirements remain open; broad access catalog cases stay unobserved.
+The subsequent [viewport qualification](../../../testing/coding-grading/reviewer-viewport-evidence.md)
+retains these whole oracles and adds four 390x844 reviewer contexts alongside
+the existing wide checks. Source/score/URL, keyboard switch/reload/return,
+reachable idle output/controls, restored wide context and unchanged snapshots
+pass in both families/locales. This is not actual local console execution,
+other-tenant/group/concurrent access or a general/human UX approval.
 
 ## Jornadas obrigatorias
 
