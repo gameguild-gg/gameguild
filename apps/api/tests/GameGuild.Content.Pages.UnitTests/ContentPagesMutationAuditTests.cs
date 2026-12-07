@@ -97,7 +97,7 @@ public class ContentPagesMutationAuditTests
             Source = "contact",
             Email = "person@example.com",
             Name = "Ada",
-            Company = "Modu",
+            Company = "Tech Corp",
             Message = "please call me"
         });
 
