@@ -7486,6 +7486,9 @@ export interface CommerceSubscriptionsSubscriptionNotificationDto {
   isSent?: boolean;
   message?: string | null;
   recipientId?: string;
+  resendOfNotificationId?: string | null;
+  resentAtUtc?: string | null;
+  resentByUserId?: string | null;
   sentAt?: string | null;
   subscriptionId?: string | null;
   tenantId?: string | null;
@@ -36803,6 +36806,9 @@ CommerceSubscriptionsSubscriptionNotificationDtoSchema = z.object({
   isSent: z.boolean().optional(),
   message: z.string().nullable().optional(),
   recipientId: z.string().uuid().optional(),
+  resendOfNotificationId: z.string().uuid().nullable().optional(),
+  resentAtUtc: z.string().datetime({ offset: true }).nullable().optional(),
+  resentByUserId: z.string().uuid().nullable().optional(),
   sentAt: z.string().datetime({ offset: true }).nullable().optional(),
   subscriptionId: z.string().uuid().nullable().optional(),
   tenantId: z.string().uuid().nullable().optional(),
