@@ -91,9 +91,11 @@ export async function observeCoreRequestCancellation(
         for (const browser of browsers) {
           const browserTree = [browser, ...await descendants(browser)];
           for (const entry of browserTree) tracked.set(entry.pid, entry);
-          // Chrome can retitle a child into one argv field. Require a whole
-          // renderer flag under the selected browser, not an arbitrary match.
-          if (browserTree.some((entry) => entry.args.some((arg) => /(?:^|\s)--type=renderer(?:\s|$)/.test(arg)))) renderer = true;
+          // Accept a real argv flag or Chrome's single retitled argv[0],
+          // never renderer-looking text embedded in another argument.
+          if (browserTree.some((entry) => entry.args.includes('--type=renderer') ||
+              (entry.args.length === 1 && /^(?:\S*\/)?(?:chrome|chromium|headless_shell)\s/.test(entry.args[0] ?? '') &&
+               /(?:^|\s)--type=renderer(?:\s|$)/.test(entry.args[0] ?? '')))) renderer = true;
         }
         const current = await identity(worker.pid);
         if (renderer && current?.running && current.start === worker.start) { started = true; break; }
