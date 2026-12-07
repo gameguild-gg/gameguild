@@ -1,3 +1,4 @@
+using System.Globalization;
 using FluentAssertions;
 using Xunit;
 
@@ -287,5 +288,31 @@ public class AbacExpressionEvaluatorTests
             "user.clearanceLevel >= resource.requiredClearance AND environment.current-hour <= 20");
 
         errors.Should().BeEmpty();
+    }
+
+    [Theory]
+    [InlineData("pt-BR")]
+    [InlineData("en-US")]
+    public void DecimalOperands_CompareTheSame_UnderDifferentServerCultures(string culture)
+    {
+        var previous = CultureInfo.CurrentCulture;
+        try
+        {
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo(culture);
+            var context = Context(subject: new() { ["user.amount"] = 12.5m });
+
+            AbacExpressionEvaluator.EvaluateAttributeExpression(
+                "{\"user.amount\": {\"$eq\": 12.50, \"$gt\": 12.4}}", context).Should().BeTrue();
+            AbacExpressionEvaluator.EvaluateAttributeExpression(
+                "{\"user.amount\": {\"$lte\": 12.4}}", context).Should().BeFalse();
+            AbacExpressionEvaluator.EvaluateConditionExpression(
+                "user.amount > 12.4", context).Should().BeTrue();
+            AbacExpressionEvaluator.EvaluateConditionExpression(
+                "user.amount == 12.5", context).Should().BeTrue();
+        }
+        finally
+        {
+            CultureInfo.CurrentCulture = previous;
+        }
     }
 }
