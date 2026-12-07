@@ -1,7 +1,34 @@
 // @ts-check
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, assertCodingNavigationEvidence, assertCodingAccessEvidence, assertCodingReviewerThemes, assertCodingReviewerSelection, assertCodingAccessUiEvidence, assertCodingInactiveEnrollment } from './coding-navigation-contracts.mts';
+import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, assertCodingNavigationEvidence, assertCodingAccessEvidence, assertCodingReviewerThemes, assertCodingReviewerSelection, assertCodingReviewerViewport, assertCodingAccessUiEvidence, assertCodingInactiveEnrollment } from './coding-navigation-contracts.mts';
+
+/** @returns {import('./coding-navigation-contracts.mts').CodingReviewerViewportEvidence[]} */
+export function reviewerViewportFixture() {
+  return /** @type {const} */ (['function', 'standard-io']).flatMap(family => CODING_NAVIGATION_LOCALES.map(locale => ({
+    family, locale, width: /** @type {const} */ (390), height: /** @type {const} */ (844),
+    controlsContained: true, controlsHitTested: true, frozenSourceReachable: true, idleOutputReachable: true,
+    keyboardSelectionMatchesTarget: true, reloadPreservesTarget: true, returnRestoresOriginal: true,
+    wideContextRestored: true, academicSnapshotsUnchanged: true,
+  })));
+}
+
+test('B3 reviewer viewport requires both families/locales, exact narrow dimensions and unchanged context', () => {
+  const evidence = reviewerViewportFixture();
+  assert.doesNotThrow(() => assertCodingReviewerViewport(evidence));
+  assert.throws(() => assertCodingReviewerViewport([]), /viewport/);
+  for (const [index, row] of evidence.entries()) {
+    assert.throws(() => assertCodingReviewerViewport(evidence.filter((_, key) => key !== index)), /viewport/);
+    assert.throws(() => assertCodingReviewerViewport([...evidence, row]), /viewport/);
+    assert.throws(() => assertCodingReviewerViewport(evidence.map((entry, key) => key === index ? { ...entry, locale: entry.locale === 'en-US' ? 'pt-BR' : 'en-US' } : entry)), /viewport/);
+    for (const field of /** @type {const} */ (['width', 'height', 'controlsContained', 'controlsHitTested', 'frozenSourceReachable', 'idleOutputReachable', 'keyboardSelectionMatchesTarget', 'reloadPreservesTarget', 'returnRestoresOriginal', 'wideContextRestored', 'academicSnapshotsUnchanged'])) {
+      const missing = structuredClone(evidence);
+      Reflect.deleteProperty(missing[index], field);
+      assert.throws(() => assertCodingReviewerViewport(missing), /viewport/);
+      assert.throws(() => assertCodingReviewerViewport(evidence.map((entry, key) => key === index ? { ...entry, [field]: false } : entry)), /viewport/);
+    }
+  }
+});
 
 /** @param {'learner' | 'reviewer'} route @returns {import('./coding-navigation-contracts.mts').CodingNavigationEvidence[]} */
 export function navigationFixture(route) {

@@ -2,10 +2,34 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { chromium } from 'playwright/test';
-import { codingLocalePath, codingReviewerDestinations, resolveCodingReviewerCourse, reviewerCodingListNavigation, observeCodingUiDenial } from './coding-navigation-browser-support.mts';
+import { codingLocalePath, codingReviewerDestinations, resolveCodingReviewerCourse, reviewerCodingListNavigation, observeCodingUiDenial, assertCodingEditorReachable } from './coding-navigation-browser-support.mts';
 import { readySolver } from './coding-learner-browser-proof.mts';
 
 const origin = 'http://localhost:3000';
+
+test('reviewer editor reachability allows long code but rejects clipped frames and covered source', async () => {
+  const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true });
+  try {
+    const page = await browser.newPage({ viewport: { width: 390, height: 844 } });
+    await page.setContent(`<style>body{margin:0}.monaco-editor{width:340px;height:260px;overflow:auto}.view-line{width:2000px;height:24px}</style>
+      <div class="monaco-editor"><div class="view-line"><span><span>int</span> long source line</span></div></div>`);
+    const editor = page.locator('.monaco-editor');
+    await assertCodingEditorReachable(editor);
+    await editor.evaluate(element => { element.style.width = '800px'; });
+    await assert.rejects(assertCodingEditorReachable(editor), /editor frame/);
+    await editor.evaluate(element => { element.style.width = '340px'; });
+    await page.evaluate(() => {
+      const cover = document.createElement('div');
+      cover.id = 'cover';
+      cover.style.cssText = 'position:fixed;inset:0;z-index:100;background:white';
+      document.body.append(cover);
+    });
+    await assert.rejects(assertCodingEditorReachable(editor), /covered or outside/);
+    await page.locator('#cover').evaluate(element => element.remove());
+    await assertCodingEditorReachable(editor);
+    await page.close();
+  } finally { await browser.close(); }
+});
 
 test('solver preparation waits for a lazy editor, not only the outer workspace, and rejects a closed page', async () => {
   const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true });

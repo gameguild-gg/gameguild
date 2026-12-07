@@ -1,5 +1,5 @@
 import { assertCodingReviewFeedbackEvidence, type CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
-import { assertCodingNavigationEvidence, assertCodingAccessEvidence, assertCodingReviewerThemes, assertCodingReviewerSelection, assertCodingAccessUiEvidence, assertCodingInactiveEnrollment, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence } from './coding-navigation-contracts.mts';
+import { assertCodingNavigationEvidence, assertCodingAccessEvidence, assertCodingReviewerThemes, assertCodingReviewerSelection, assertCodingReviewerViewport, assertCodingAccessUiEvidence, assertCodingInactiveEnrollment, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence } from './coding-navigation-contracts.mts';
 
 export const CORE_CODING_CASE_IDS = [
   'UX05-B-standard-io-capture-retry',
@@ -88,6 +88,7 @@ export interface CoreCodingEvidence {
   readonly access: readonly CodingAccessEvidence[];
   readonly reviewerThemes: readonly CodingReviewerThemeEvidence[];
   readonly reviewerSelection: readonly CodingReviewerSelectionEvidence[];
+  readonly reviewerViewport: readonly CodingReviewerViewportEvidence[];
   readonly accessUi: readonly CodingAccessUiEvidence[];
   readonly inactiveEnrollment: readonly CodingInactiveEnrollmentEvidence[];
   readonly privateLeaks: number;
@@ -301,6 +302,7 @@ export function assertCoreCodingEvidence(evidence: CoreCodingEvidence): void {
   assertCodingReviewFeedbackEvidence(evidence.reviewFeedback);
   assertCodingNavigationEvidence(evidence.navigation, 'reviewer');
   assertCodingReviewerSelection(evidence.reviewerSelection);
+  assertCodingReviewerViewport(evidence.reviewerViewport);
   assertCodingAccessEvidence(evidence.access);
   assertCodingAccessUiEvidence(evidence.accessUi);
   assertCodingInactiveEnrollment(evidence.inactiveEnrollment);
