@@ -40,6 +40,8 @@ const hashes = Object.fromEntries([
   'apps/web/src/components/learning/assessment-grading/assessment-grader.tsx',
   'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/submission-viewer.tsx',
   'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/speedgrader-shell.tsx',
+  'apps/web/src/hooks/use-mobile.ts',
+  'packages/ui/src/components/resizable.tsx',
   'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/page.tsx',
   'packages/ui/src/components/select.tsx',
   'apps/web/src/app/[locale]/learn/courses/[slug]/activities/[activityId]/page.tsx',
@@ -80,6 +82,11 @@ function official() {
       family, locale, closedLabelMatchesQueue: true, keyboardSelectionMatchesTarget: true,
       frozenSourceMatchesTarget: true, gradingScoreMatchesTarget: true, reloadPreservesTarget: true,
       returnRestoresOriginal: true, academicSnapshotsUnchanged: true,
+    }))),
+    reviewerViewport: ['function', 'standard-io'].flatMap(family => CODING_NAVIGATION_LOCALES.map(locale => ({
+      family, locale, width: 390, height: 844, controlsContained: true, controlsHitTested: true,
+      frozenSourceReachable: true, idleOutputReachable: true, keyboardSelectionMatchesTarget: true,
+      reloadPreservesTarget: true, returnRestoresOriginal: true, wideContextRestored: true, academicSnapshotsUnchanged: true,
     }))),
     accessUi: ['function', 'standard-io'].flatMap(family => CODING_NAVIGATION_LOCALES.flatMap(locale =>
       CODING_ACCESS_ACTORS.flatMap(actor => (actor === 'outsider' ? [...CODING_ACCESS_UI_ROUTES, 'activity'] : CODING_ACCESS_UI_ROUTES).map(route => ({
@@ -143,6 +150,13 @@ function official() {
     environment: { webBaseUrl: 'http://localhost:3000', apiBaseUrl: 'http://localhost:8080' },
   };
 }
+
+test('B3 candidate requires complete narrow reviewer evidence without raw metadata', () => {
+  const input = official();
+  for (const reviewerViewport of [undefined, [], input.reviewerViewport.slice(1), [...input.reviewerViewport, input.reviewerViewport[0]],
+    ...Object.keys(input.reviewerViewport[0]).map(key => input.reviewerViewport.map(entry => ({ ...entry, [key]: null }))),
+  ]) assert.equal(createCodingValidationCandidate({ ...input, reviewerViewport }).cases.filter(entry => entry.status === 'pass').length, 0);
+});
 
 test('B3 candidate refuses an otherwise complete source without UI denial observations', () => {
   const input = official();
@@ -226,6 +240,7 @@ test('candidate projection discards secrets, payloads, error text and arbitrary 
     hashes: { ...hashes, [`private/${secret}`]: 'c'.repeat(64) } };
   Object.assign(input.technicalFlows[0], { privateDiagnostics: secret, submittedResponse: secret, cookie: secret });
   Object.assign(input.reviewerSelection[0], { displayName: secret, submissionId: secret, response: secret, cookie: secret });
+  Object.assign(input.reviewerViewport[0], { displayName: secret, submissionId: secret, response: secret, cookie: secret });
   Object.assign(input.accessUi[0], { documentBody: secret, cookies: secret, url: secret, privateFiles: secret });
   Object.assign(input.inactiveEnrollment[0], { enrollmentId: secret, userId: secret, cookies: secret });
   Object.assign(input.inactiveEnrollment[0].api[0], { response: secret, headers: secret });

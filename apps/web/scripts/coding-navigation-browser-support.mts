@@ -33,6 +33,17 @@ export async function assertCodingControlUnobscured(control: Locator): Promise<v
   }), { message: 'The coding control is covered or outside the viewport.' }).toBe(true);
 }
 
+/** Monaco lines may exceed the viewport; its frame and a source token must be reachable. */
+export async function assertCodingEditorReachable(editor: Locator): Promise<void> {
+  await expect(editor).toBeVisible();
+  await editor.scrollIntoViewIfNeeded();
+  await expect.poll(() => editor.evaluate(element => {
+    const bounds = element.getBoundingClientRect();
+    return bounds.width > 0 && bounds.left >= -1 && bounds.right <= innerWidth + 1;
+  }), { message: 'The reviewer editor frame is outside the viewport.' }).toBe(true);
+  await assertCodingControlUnobscured(editor.locator('.view-line span span').first());
+}
+
 async function keyboardLink(page: Page, link: Locator, expected: string | readonly string[]): Promise<void> {
   const destinations = typeof expected === 'string' ? [expected] : expected;
   await assertCodingControlUnobscured(link);

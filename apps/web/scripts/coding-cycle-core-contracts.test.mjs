@@ -29,6 +29,12 @@ const complete = {
     frozenSourceMatchesTarget: true, gradingScoreMatchesTarget: true, reloadPreservesTarget: true,
     returnRestoresOriginal: true, academicSnapshotsUnchanged: true,
   }))),
+  reviewerViewport: /** @type {const} */ (['function', 'standard-io']).flatMap(family => CODING_NAVIGATION_LOCALES.map(locale => ({
+    family, locale, width: /** @type {const} */ (390), height: /** @type {const} */ (844),
+    controlsContained: true, controlsHitTested: true, frozenSourceReachable: true, idleOutputReachable: true,
+    keyboardSelectionMatchesTarget: true, reloadPreservesTarget: true, returnRestoresOriginal: true,
+    wideContextRestored: true, academicSnapshotsUnchanged: true,
+  }))),
   accessUi: /** @type {const} */ (['function', 'standard-io']).flatMap(family => CODING_NAVIGATION_LOCALES.flatMap(locale =>
     CODING_ACCESS_ACTORS.flatMap(actor => (actor === 'outsider' ? [...CODING_ACCESS_UI_ROUTES, /** @type {const} */ ('activity')] : CODING_ACCESS_UI_ROUTES).map(route => ({
       family, locale, actor, route, status: route === 'activity' ? 200 : 403,
@@ -101,6 +107,12 @@ test('official core oracle requires every named case exactly once', () => {
     assert.throws(() => assertCoreCodingEvidence({ ...complete, cases: [...complete.cases, { id, passed: true }] }), /case/);
     assert.throws(() => assertCoreCodingEvidence({ ...complete, cases: complete.cases.map((value) => ({ ...value, passed: value.id !== id })) }), /case/);
   }
+});
+
+test('B3 official oracle requires narrow reviewer viewport observations', () => {
+  const missing = structuredClone(complete);
+  Reflect.deleteProperty(missing, 'reviewerViewport');
+  assert.throws(() => assertCoreCodingEvidence(missing), /viewport/);
 });
 
 test('official core requires independent truthful frozen-review observations', () => {

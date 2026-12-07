@@ -45,6 +45,22 @@ export interface CodingReviewerSelectionEvidence {
   readonly academicSnapshotsUnchanged: boolean;
 }
 
+export interface CodingReviewerViewportEvidence {
+  readonly family: 'function' | 'standard-io';
+  readonly locale: (typeof CODING_NAVIGATION_LOCALES)[number];
+  readonly width: 390;
+  readonly height: 844;
+  readonly controlsContained: boolean;
+  readonly controlsHitTested: boolean;
+  readonly frozenSourceReachable: boolean;
+  readonly idleOutputReachable: boolean;
+  readonly keyboardSelectionMatchesTarget: boolean;
+  readonly reloadPreservesTarget: boolean;
+  readonly returnRestoresOriginal: boolean;
+  readonly wideContextRestored: boolean;
+  readonly academicSnapshotsUnchanged: boolean;
+}
+
 export interface CodingAccessUiEvidence {
   readonly family: 'function' | 'standard-io';
   readonly locale: (typeof CODING_NAVIGATION_LOCALES)[number];
@@ -135,6 +151,22 @@ export function assertCodingReviewerSelection(evidence: readonly CodingReviewerS
           entry.frozenSourceMatchesTarget !== true || entry.gradingScoreMatchesTarget !== true || entry.reloadPreservesTarget !== true ||
           entry.returnRestoresOriginal !== true || entry.academicSnapshotsUnchanged !== true) {
         throw new TypeError('Reviewer selection must identify the learner and retain frozen panel, URL and reload identity without academic mutations.');
+      }
+    }
+  }
+}
+
+export function assertCodingReviewerViewport(evidence: readonly CodingReviewerViewportEvidence[]): void {
+  if (!isList(evidence) || evidence.length !== 4) throw new TypeError('Both reviewer viewport families require both locales.');
+  for (const family of ['function', 'standard-io'] as const) {
+    for (const locale of CODING_NAVIGATION_LOCALES) {
+      const entries = evidence.filter(value => value.family === family && value.locale === locale);
+      const entry = entries[0];
+      if (entries.length !== 1 || !entry || entry.width !== 390 || entry.height !== 844 ||
+          entry.controlsContained !== true || entry.controlsHitTested !== true || entry.frozenSourceReachable !== true ||
+          entry.idleOutputReachable !== true || entry.keyboardSelectionMatchesTarget !== true || entry.reloadPreservesTarget !== true ||
+          entry.returnRestoresOriginal !== true || entry.wideContextRestored !== true || entry.academicSnapshotsUnchanged !== true) {
+        throw new TypeError('Reviewer viewport must preserve reachable controls, frozen identity and unchanged academic state.');
       }
     }
   }

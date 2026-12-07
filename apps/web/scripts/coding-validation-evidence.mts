@@ -6,7 +6,7 @@ import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlo
 import { CODING_VALIDATION_CASES, assertCodingValidationCatalog } from './coding-validation-catalog.mts';
 import type { CodingProofKind, CodingValidationCandidate } from './coding-validation-contracts.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
-import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence } from './coding-navigation-contracts.mts';
+import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence } from './coding-navigation-contracts.mts';
 
 const artifactPath = 'apps/web/public/emception/manifest.json';
 const hostPaths = [
@@ -58,6 +58,8 @@ const sourcePaths: Readonly<Record<CodingProofKind, readonly string[]>> = {
     'apps/web/src/components/learning/assessment-grading/assessment-grader.tsx',
     'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/submission-viewer.tsx',
     'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/speedgrader-shell.tsx',
+    'apps/web/src/hooks/use-mobile.ts',
+    'packages/ui/src/components/resizable.tsx',
     'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/page.tsx',
     'packages/ui/src/components/select.tsx',
     'apps/web/src/app/[locale]/learn/courses/[slug]/activities/[activityId]/page.tsx',
@@ -214,6 +216,19 @@ function reviewerSelection(value: unknown): CodingReviewerSelectionEvidence {
     closedLabelMatchesQueue: boolean(entry.closedLabelMatchesQueue), keyboardSelectionMatchesTarget: boolean(entry.keyboardSelectionMatchesTarget),
     frozenSourceMatchesTarget: boolean(entry.frozenSourceMatchesTarget), gradingScoreMatchesTarget: boolean(entry.gradingScoreMatchesTarget),
     reloadPreservesTarget: boolean(entry.reloadPreservesTarget), returnRestoresOriginal: boolean(entry.returnRestoresOriginal),
+    academicSnapshotsUnchanged: boolean(entry.academicSnapshotsUnchanged) };
+}
+function reviewerViewport(value: unknown): CodingReviewerViewportEvidence {
+  const entry = object(value);
+  if ((entry.family !== 'function' && entry.family !== 'standard-io') ||
+      (entry.locale !== 'en-US' && entry.locale !== 'pt-BR') || entry.width !== 390 || entry.height !== 844) {
+    throw new TypeError('Reviewer viewport requires its known family, locale and narrow dimensions.');
+  }
+  return { family: entry.family, locale: entry.locale, width: entry.width, height: entry.height,
+    controlsContained: boolean(entry.controlsContained), controlsHitTested: boolean(entry.controlsHitTested),
+    frozenSourceReachable: boolean(entry.frozenSourceReachable), idleOutputReachable: boolean(entry.idleOutputReachable),
+    keyboardSelectionMatchesTarget: boolean(entry.keyboardSelectionMatchesTarget), reloadPreservesTarget: boolean(entry.reloadPreservesTarget),
+    returnRestoresOriginal: boolean(entry.returnRestoresOriginal), wideContextRestored: boolean(entry.wideContextRestored),
     academicSnapshotsUnchanged: boolean(entry.academicSnapshotsUnchanged) };
 }
 function accessUi(value: unknown): CodingAccessUiEvidence {
@@ -379,6 +394,7 @@ function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKi
     navigation: list(source.navigation).map(navigation), access: list(source.access).map(access),
     reviewerThemes: list(source.reviewerThemes).map(reviewerTheme),
     reviewerSelection: list(source.reviewerSelection).map(reviewerSelection),
+    reviewerViewport: list(source.reviewerViewport).map(reviewerViewport),
     accessUi: list(source.accessUi).map(accessUi),
     inactiveEnrollment: list(source.inactiveEnrollment).map(inactiveEnrollment),
   });

@@ -16,8 +16,8 @@ import type { CoreCodingWorkerControl } from './coding-cycle-worker-control.mts'
 import { observeCoreRequestCancellation } from './coding-cycle-cancellation-control.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
 import { inCodingFeedbackThemes, observeCodingTextContrast } from './coding-feedback-browser-support.mts';
-import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence } from './coding-navigation-contracts.mts';
-import { learnerCodingNavigation, reviewerCodingNavigation, reviewerCodingListNavigation, codingReviewerDestinations, observeCodingUiDenial, assertCodingControlUnobscured, checkCodingMobileNavigation, selectCodingHostTheme } from './coding-navigation-browser-support.mts';
+import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence } from './coding-navigation-contracts.mts';
+import { learnerCodingNavigation, reviewerCodingNavigation, reviewerCodingListNavigation, codingReviewerDestinations, observeCodingUiDenial, assertCodingControlUnobscured, assertCodingEditorReachable, checkCodingMobileNavigation, selectCodingHostTheme } from './coding-navigation-browser-support.mts';
 import { assertRenderedEditorSource } from './coding-cycle-editor-support.mjs';
 import { observeCodingResponsePrivacy, type CodingResponsePrivacyCollector } from './coding-response-privacy.mts';
 import { createCoreCodingDefinition, coreCodingSolution as coreSolution } from '../src/lib/grading-scenarios/adapters/code/fixtures.mjs';
@@ -705,6 +705,7 @@ interface CoreHostReport extends CoreCodingEvidence {
   access: CodingAccessEvidence[];
   reviewerThemes: CodingReviewerThemeEvidence[];
   reviewerSelection: CodingReviewerSelectionEvidence[];
+  reviewerViewport: CodingReviewerViewportEvidence[];
   accessUi: CodingAccessUiEvidence[];
   inactiveEnrollment: CodingInactiveEnrollmentEvidence[];
   apiSessionObservations: { family: Family; retainedStatus: number; retainedTokenUnexpired: boolean; renewedStatus: number; sameActorAndTenant: boolean }[];
@@ -736,7 +737,7 @@ interface SubmittedCoreFlow {
 async function observeReviewerSelection(
   page: Page, owner: Persona, original: SubmittedCoreFlow, alternate: SubmittedCoreFlow,
   locale: CodingReviewerSelectionEvidence['locale'], capture: (page: Page, name: string) => Promise<void>,
-): Promise<CodingReviewerSelectionEvidence> {
+): Promise<{ selection: CodingReviewerSelectionEvidence; viewport: CodingReviewerViewportEvidence }> {
   assert.equal(original.lesson, alternate.lesson);
   assert.notEqual(original.persona.userId, alternate.persona.userId);
   const queuePath = `/v1/assessments/${original.lesson.assessmentId}/grading-queue`;
@@ -795,14 +796,66 @@ async function observeReviewerSelection(
   await page.reload({ waitUntil: 'load' });
   await assertTarget(original);
   await capture(page, `${original.lesson.family}-reviewer-restored-${locale}`);
+  const wide = page.viewportSize();
+  assert.ok(wide && wide.width >= 1024, 'The reviewer viewport proof must start from its existing wide context.');
+  const headerControls = [
+    { label: 'back', control: page.getByRole('link', { name: 'Back to submissions', exact: true }) },
+    { label: 'previous', control: page.getByRole('button', { name: 'Previous submission', exact: true }) },
+    { label: 'next', control: page.getByRole('button', { name: 'Next submission', exact: true }) },
+    { label: 'picker', control: picker },
+  ];
+  async function contained(control: Locator, label: string): Promise<void> {
+    try { await assertCodingControlUnobscured(control); }
+    catch (error) { throw new Error(`Reviewer viewport ${label}: control is not reachable.`, { cause: error }); }
+    assert.equal(await control.evaluate(element => {
+      const bounds = element.getBoundingClientRect();
+      return bounds.width > 0 && bounds.left >= -1 && bounds.right <= innerWidth + 1;
+    }), true, `Reviewer viewport ${label}: controls must fit, not only expose their center.`);
+  }
+  try {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await capture(page, `${original.lesson.family}-reviewer-narrow-initial-${locale}`);
+    await assertNoHorizontalOverflow(page, 'Narrow reviewer');
+    for (const { control, label } of headerControls) await contained(control, label);
+    await assertTarget(original);
+    const grader = page.getByTestId('code-grader-panel');
+    await assertCodingEditorReachable(grader.locator('.monaco-editor'));
+    const output = grader.getByRole('region', { name: 'Execution and test results', exact: true });
+    await contained(output.getByText('No preview run yet.', { exact: true }), 'idle-output');
+    for (const { control, label } of [
+      { label: 'score', control: page.getByTestId('item-score-code') },
+      { label: 'feedback', control: page.getByLabel('Overall feedback', { exact: true }) },
+      { label: 'review', control: page.getByTestId('resolve-instructor-review') },
+    ]) {
+      await contained(control, label);
+    }
+    await select(alternate);
+    await page.reload({ waitUntil: 'load' });
+    await assertTarget(alternate);
+    for (const { control, label } of headerControls) await contained(control, label);
+    await assertNoHorizontalOverflow(page, 'Selected narrow reviewer');
+    await capture(page, `${original.lesson.family}-reviewer-narrow-selected-${locale}`);
+    await select(original);
+    await page.reload({ waitUntil: 'load' });
+    await assertTarget(original);
+    await assertNoHorizontalOverflow(page, 'Restored narrow reviewer');
+    await capture(page, `${original.lesson.family}-reviewer-narrow-restored-${locale}`);
+  } finally { await page.setViewportSize(wide); }
+  await assertTarget(original);
+  for (const { control, label } of headerControls) await contained(control, label);
   for (const flow of [original, alternate]) {
     assert.ok(isDeepStrictEqual(snapshots.get(flow.submissionId), await request(owner.api, `/v1/assessments/runtime-submissions/${flow.submissionId}`)),
       'Reviewer navigation must not mutate either academic snapshot.');
   }
   assert.ok(isDeepStrictEqual(queueBefore, await request(owner.api, queuePath)), 'Reviewer navigation changed the academic queue.');
-  return { family: original.lesson.family, locale, closedLabelMatchesQueue: true, keyboardSelectionMatchesTarget: true,
-    frozenSourceMatchesTarget: true, gradingScoreMatchesTarget: true, reloadPreservesTarget: true,
-    returnRestoresOriginal: true, academicSnapshotsUnchanged: true };
+  return {
+    selection: { family: original.lesson.family, locale, closedLabelMatchesQueue: true, keyboardSelectionMatchesTarget: true,
+      frozenSourceMatchesTarget: true, gradingScoreMatchesTarget: true, reloadPreservesTarget: true,
+      returnRestoresOriginal: true, academicSnapshotsUnchanged: true },
+    viewport: { family: original.lesson.family, locale, width: 390, height: 844, controlsContained: true, controlsHitTested: true,
+      frozenSourceReachable: true, idleOutputReachable: true, keyboardSelectionMatchesTarget: true, reloadPreservesTarget: true,
+      returnRestoresOriginal: true, wideContextRestored: true, academicSnapshotsUnchanged: true },
+  };
 }
 
 type CoreCodingAnswer = CoreCodingFlowEvidence['answer'] | CoreCodingTechnicalFlowEvidence['outcome'];
@@ -1321,6 +1374,8 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     'apps/web/src/i18n/routing.ts',
     'apps/web/src/lib/learning/course-route.ts',
     'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/speedgrader-shell.tsx',
+    'apps/web/src/hooks/use-mobile.ts',
+    'packages/ui/src/components/resizable.tsx',
     'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/page.tsx',
     'packages/ui/src/components/select.tsx',
     'apps/web/src/app/[locale]/learn/courses/[slug]/activities/[activityId]/page.tsx',
@@ -1359,7 +1414,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     kind: 'actual-host-coding-official-cycle', nextHost: true, realApi: true,
     authentication: 'real-browser-credentials-route', officialGrading: true,
     personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
-    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], reviewFeedback: [], navigation: [], access: [], reviewerThemes: [], reviewerSelection: [], accessUi: [], inactiveEnrollment: [], apiSessionObservations: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
+    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], reviewFeedback: [], navigation: [], access: [], reviewerThemes: [], reviewerSelection: [], reviewerViewport: [], accessUi: [], inactiveEnrollment: [], apiSessionObservations: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
     commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), environment, hashes,
     runtimeWorkerUrls: [], screenshots: [], accountLifecycle: 'sign-up-only-no-account-deletion',
     ownedFixture: { courseId: null, lessonIds: [] }, passed: false,
@@ -1674,7 +1729,9 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
         await capture(teacher.page, `${flow.lesson.family}-reviewer-navigation-${locale}`);
         const alternate = submitted.find(candidate => candidate.lesson === flow.lesson && candidate.answer === (flow.answer === 'correct' ? 'incorrect' : 'correct'));
         assert.ok(alternate, 'Reviewer selection requires another learner with a different frozen response and score.');
-        report.reviewerSelection.push(await observeReviewerSelection(teacher.page, owner, flow, alternate, locale, capture));
+        const selection = await observeReviewerSelection(teacher.page, owner, flow, alternate, locale, capture);
+        report.reviewerSelection.push(selection.selection);
+        report.reviewerViewport.push(selection.viewport);
       } else await teacher.page.goto(graderUrl, { waitUntil: 'load' });
       if (flow.answer === 'correct') {
         for (const theme of ['light', 'dark'] as const) {
