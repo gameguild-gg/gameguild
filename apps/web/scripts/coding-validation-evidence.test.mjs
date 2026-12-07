@@ -10,7 +10,7 @@ import { AUTHORING_HOST_CASE_IDS } from './coding-authoring-browser-contracts.mt
 import { createCodingValidationCandidate } from './coding-validation-evidence.mts';
 import { writeCodingValidationReport } from './coding-validation-report.mts';
 import { CODING_DIAGNOSTIC_STATES, CODING_FEEDBACK_THEMES } from './coding-feedback-contracts.mts';
-import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_NAVIGATION_LOCALES } from './coding-navigation-contracts.mts';
+import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_NAVIGATION_LOCALES, CODING_ACCESS_UI_ROUTES } from './coding-navigation-contracts.mts';
 
 const hashes = Object.fromEntries([
   'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.API.dll',
@@ -20,6 +20,7 @@ const hashes = Object.fromEntries([
   'apps/web/scripts/coding-authoring-browser-proof.mts',
   'apps/web/scripts/coding-learner-browser-contracts.mts',
   'apps/web/scripts/coding-learner-browser-proof.mts',
+  'apps/web/scripts/coding-response-privacy.mts',
   'apps/web/scripts/coding-cycle-core-contracts.mts',
   'apps/web/scripts/coding-cycle-core-browser-e2e.mjs',
   'apps/web/scripts/coding-cycle-worker-control.mts',
@@ -35,6 +36,14 @@ const hashes = Object.fromEntries([
   'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/speedgrader-shell.tsx',
   'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/page.tsx',
   'packages/ui/src/components/select.tsx',
+  'apps/web/src/app/[locale]/learn/courses/[slug]/activities/[activityId]/page.tsx',
+  'apps/web/src/components/learning/course-access-gate.tsx',
+  'apps/web/src/lib/learner/courses.ts',
+  'apps/web/src/lib/learning/queries/course.ts',
+  'apps/web/src/app/[locale]/(dashboards)/workspace/learning/courses/[course]/layout.tsx',
+  'apps/web/src/app/[locale]/(dashboards)/workspace/learning/courses/[course]/assessments/[assessmentSlug]/submissions/page.tsx',
+  'apps/web/src/app/[locale]/(dashboards)/workspace/learning/courses/[course]/assessments/[assessmentSlug]/submissions/[submissionId]/grade/page.tsx',
+  'apps/web/src/components/learning/authoring/coding-authoring-route.ts',
   'packages/features/coding-surface/src/learner-solving.css',
   'packages/ui/src/styles/globals.css',
   'apps/web/src/lib/grading-scenarios/adapters/code/contracts.ts',
@@ -66,6 +75,13 @@ function official() {
       frozenSourceMatchesTarget: true, gradingScoreMatchesTarget: true, reloadPreservesTarget: true,
       returnRestoresOriginal: true, academicSnapshotsUnchanged: true,
     }))),
+    accessUi: ['function', 'standard-io'].flatMap(family => CODING_NAVIGATION_LOCALES.flatMap(locale =>
+      CODING_ACCESS_ACTORS.flatMap(actor => (actor === 'outsider' ? [...CODING_ACCESS_UI_ROUTES, 'activity'] : CODING_ACCESS_UI_ROUTES).map(route => ({
+        family, locale, actor, route, status: route === 'activity' ? 200 : 403,
+        denial: route === 'activity' ? 'enrollment-required' : 'forbidden',
+        destinationRetained: true, denialVisible: true, privateDataAbsent: true, privateControlsAbsent: true,
+        noRuntimeWorkers: true, academicSnapshotsUnchanged: true,
+      }))))),
     flows: ['function', 'standard-io'].flatMap((family) => ['correct', 'incorrect'].map((answer) => ({
       family, answer, captureRequests: 2, sameResponseAndKey: true, attemptCount: 1, roundCount: 1,
       snapshotMatches: true, localDraftIgnored: true, frozenReview: true, withheldBeforeAndAfterReview: true,
@@ -111,6 +127,13 @@ function official() {
     environment: { webBaseUrl: 'http://localhost:3000', apiBaseUrl: 'http://localhost:8080' },
   };
 }
+
+test('B3 candidate refuses an otherwise complete source without UI denial observations', () => {
+  const input = official();
+  for (const accessUi of [undefined, [], input.accessUi.slice(1), ...Object.keys(input.accessUi[0]).map(key => input.accessUi.map(entry => ({ ...entry, [key]: null })))]) {
+    assert.equal(createCodingValidationCandidate({ ...input, accessUi }).cases.filter(entry => entry.status === 'pass').length, 0);
+  }
+});
 
 test('candidate maps the full original official oracle and leaves missing cases unobserved', () => {
   const result = createCodingValidationCandidate(official());
@@ -175,6 +198,7 @@ test('candidate projection discards secrets, payloads, error text and arbitrary 
     hashes: { ...hashes, [`private/${secret}`]: 'c'.repeat(64) } };
   Object.assign(input.technicalFlows[0], { privateDiagnostics: secret, submittedResponse: secret, cookie: secret });
   Object.assign(input.reviewerSelection[0], { displayName: secret, submissionId: secret, response: secret, cookie: secret });
+  Object.assign(input.accessUi[0], { documentBody: secret, cookies: secret, url: secret, privateFiles: secret });
   Object.assign(input.submissionNegatives[0], { response: secret, authorization: secret });
   Object.assign(input.submissionNegatives[0]?.rejections[0], { problem: secret, cookies: secret });
   Object.assign(input.workerNegatives[0], { workerPath: secret, problem: secret, response: secret, idempotencyKey: secret });

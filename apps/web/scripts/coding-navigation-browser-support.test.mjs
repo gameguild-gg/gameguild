@@ -2,9 +2,29 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { chromium } from 'playwright/test';
-import { codingLocalePath, codingReviewerDestinations, resolveCodingReviewerCourse, reviewerCodingListNavigation } from './coding-navigation-browser-support.mts';
+import { codingLocalePath, codingReviewerDestinations, resolveCodingReviewerCourse, reviewerCodingListNavigation, observeCodingUiDenial } from './coding-navigation-browser-support.mts';
+import { readySolver } from './coding-learner-browser-proof.mts';
 
 const origin = 'http://localhost:3000';
+
+test('solver preparation waits for a lazy editor, not only the outer workspace, and rejects a closed page', async () => {
+  const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true });
+  try {
+    const page = await browser.newPage();
+    await page.route('**/*', route => route.fulfill({ contentType: 'text/html', body: `
+      <div data-coding-mode="learner"><section role="region" aria-label="Coding solving workspace">
+        <div id="editor">Loading...</div><button>Run public tests</button>
+      </section></div>
+      <script>setTimeout(() => { document.querySelector('#editor').className = 'monaco-editor'; }, 5500);</script>
+    ` }));
+    await page.goto(`${origin}/lazy-editor`);
+    const surface = await readySolver({ page });
+    assert.equal(await surface.locator('.monaco-editor').count(), 1);
+    await page.close();
+    assert.equal(page.isClosed(), true);
+    await assert.rejects(readySolver({ page }), /expect\(locator\)\.toBeVisible\(\) failed/);
+  } finally { await browser.close(); }
+});
 
 test('B3 consumes existing author-qualified course routes without accepting another course or locale', () => {
   for (const locale of /** @type {const} */ (['en-US', 'pt-BR'])) {
@@ -31,6 +51,44 @@ test('B3 permits only the installed locale-link variants for the exact requested
   const path = '/speedgrader/assessments/assessment-1?course=addition-by-owner&submission=submission-1';
   assert.deepEqual(codingReviewerDestinations(origin, 'en-US', path), [`${origin}${path}`, `${origin}/en-US${path}`]);
   assert.deepEqual(codingReviewerDestinations(origin, 'pt-BR', path), [`${origin}/pt-BR${path}`]);
+});
+
+test('B3 UI denial observer rejects missing boundaries, private controls, leaks and wrong destinations', async () => {
+  const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true });
+  try {
+    const context = await browser.newContext();
+    const page = await context.newPage();
+    page.setDefaultTimeout(250);
+    const target = { origin, locale: /** @type {const} */ ('en-US'), path: '/speedgrader/assessments/known?course=addition&submission=known', enrollment: false, privateMarkers: ['PRIVATE-DENIAL-MARKER'] };
+    let status = 403;
+    let body = '<meta name="robots" content="noindex"><h1>403</h1>';
+    await page.route('**/*', route => route.fulfill({ status, contentType: 'text/html', body }));
+    for (const validStatus of [403, 200]) {
+      status = validStatus;
+      const observed = await observeCodingUiDenial(page, target);
+      assert.equal(observed.status, validStatus);
+      assert.equal(observed.denial, 'forbidden');
+    }
+    for (const invalidStatus of [401, 404, 500]) {
+      status = invalidStatus;
+      await assert.rejects(observeCodingUiDenial(page, target), /HTTP/);
+    }
+    status = 200;
+    for (const invalidBody of [
+      '<meta name="robots" content="noindex"><h1>Classroom unavailable</h1>',
+      '<h1>403</h1>',
+      '<meta name="robots" content="noindex"><h1>403</h1><div class="monaco-editor"></div>',
+      '<meta name="robots" content="noindex"><h1>403</h1><span hidden>PRIVATE-DENIAL-MARKER</span>',
+      '<script>history.replaceState(null, "", "/sign-in")</script><meta name="robots" content="noindex"><h1>403</h1>',
+    ]) {
+      body = invalidBody;
+      await assert.rejects(observeCodingUiDenial(page, target));
+    }
+    body = '<h1>Join this course</h1>';
+    const enrolled = await observeCodingUiDenial(page, { ...target, path: '/learn/courses/addition/activities/assessment-known', enrollment: true });
+    assert.equal(enrolled.denial, 'enrollment-required');
+    await context.close();
+  } finally { await browser.close(); }
 });
 
 test('B3 waits for streamed redirects and explicitly selects English after persisted Portuguese navigation', async () => {

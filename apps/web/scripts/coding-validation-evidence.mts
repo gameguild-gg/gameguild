@@ -6,7 +6,7 @@ import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlo
 import { CODING_VALIDATION_CASES, assertCodingValidationCatalog } from './coding-validation-catalog.mts';
 import type { CodingProofKind, CodingValidationCandidate } from './coding-validation-contracts.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
-import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence } from './coding-navigation-contracts.mts';
+import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingAccessUiEvidence } from './coding-navigation-contracts.mts';
 
 const artifactPath = 'apps/web/public/emception/manifest.json';
 const hostPaths = [
@@ -23,6 +23,7 @@ const sourcePaths: Readonly<Record<CodingProofKind, readonly string[]>> = {
     ...hostPaths,
     'apps/web/scripts/coding-learner-browser-contracts.mts',
     'apps/web/scripts/coding-learner-browser-proof.mts', artifactPath,
+    'apps/web/scripts/coding-response-privacy.mts',
     'apps/web/scripts/coding-feedback-contracts.mts',
     'apps/web/scripts/coding-feedback-browser-support.mts',
     'apps/web/scripts/coding-navigation-contracts.mts',
@@ -41,6 +42,7 @@ const sourcePaths: Readonly<Record<CodingProofKind, readonly string[]>> = {
     'apps/web/scripts/coding-cycle-cancellation-control.mts',
     'apps/web/src/lib/grading-scenarios/adapters/code/contracts.ts',
     'apps/web/scripts/coding-learner-browser-proof.mts',
+    'apps/web/scripts/coding-response-privacy.mts',
     'apps/web/scripts/coding-feedback-contracts.mts',
     'apps/web/scripts/coding-feedback-browser-support.mts',
     'apps/web/scripts/coding-navigation-contracts.mts',
@@ -52,6 +54,14 @@ const sourcePaths: Readonly<Record<CodingProofKind, readonly string[]>> = {
     'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/speedgrader-shell.tsx',
     'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/page.tsx',
     'packages/ui/src/components/select.tsx',
+    'apps/web/src/app/[locale]/learn/courses/[slug]/activities/[activityId]/page.tsx',
+    'apps/web/src/components/learning/course-access-gate.tsx',
+    'apps/web/src/lib/learner/courses.ts',
+    'apps/web/src/lib/learning/queries/course.ts',
+    'apps/web/src/app/[locale]/(dashboards)/workspace/learning/courses/[course]/layout.tsx',
+    'apps/web/src/app/[locale]/(dashboards)/workspace/learning/courses/[course]/assessments/[assessmentSlug]/submissions/page.tsx',
+    'apps/web/src/app/[locale]/(dashboards)/workspace/learning/courses/[course]/assessments/[assessmentSlug]/submissions/[submissionId]/grade/page.tsx',
+    'apps/web/src/components/learning/authoring/coding-authoring-route.ts',
     'packages/ui/src/styles/globals.css',
     'apps/web/src/lib/coding-assignment/submission-intent.ts',
     'packages/features/grading-executor-code/dist/build-receipt.json', artifactPath,
@@ -200,6 +210,20 @@ function reviewerSelection(value: unknown): CodingReviewerSelectionEvidence {
     reloadPreservesTarget: boolean(entry.reloadPreservesTarget), returnRestoresOriginal: boolean(entry.returnRestoresOriginal),
     academicSnapshotsUnchanged: boolean(entry.academicSnapshotsUnchanged) };
 }
+function accessUi(value: unknown): CodingAccessUiEvidence {
+  const entry = object(value);
+  if ((entry.family !== 'function' && entry.family !== 'standard-io') || (entry.locale !== 'en-US' && entry.locale !== 'pt-BR') ||
+      !CODING_ACCESS_ACTORS.some(actor => actor === entry.actor) ||
+      !(entry.route === 'activity' || CODING_ACCESS_UI_ROUTES.some(route => route === entry.route)) ||
+      (entry.denial !== 'forbidden' && entry.denial !== 'enrollment-required')) {
+    throw new TypeError('UI denial requires its known family, locale, actor, route and boundary.');
+  }
+  return { family: entry.family, locale: entry.locale, actor: entry.actor as CodingAccessUiEvidence['actor'],
+    route: entry.route as CodingAccessUiEvidence['route'], status: integer(entry.status), denial: entry.denial,
+    destinationRetained: boolean(entry.destinationRetained), denialVisible: boolean(entry.denialVisible),
+    privateDataAbsent: boolean(entry.privateDataAbsent), privateControlsAbsent: boolean(entry.privateControlsAbsent),
+    noRuntimeWorkers: boolean(entry.noRuntimeWorkers), academicSnapshotsUnchanged: boolean(entry.academicSnapshotsUnchanged) };
+}
 function technicalFlow(value: unknown): CoreCodingTechnicalFlowEvidence {
   const entry = object(value);
   if (entry.outcome !== 'compile-error' && entry.outcome !== 'runtime-error') throw new TypeError('The coding source requires an observed technical category.');
@@ -321,6 +345,7 @@ function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKi
     navigation: list(source.navigation).map(navigation), access: list(source.access).map(access),
     reviewerThemes: list(source.reviewerThemes).map(reviewerTheme),
     reviewerSelection: list(source.reviewerSelection).map(reviewerSelection),
+    accessUi: list(source.accessUi).map(accessUi),
   });
 }
 

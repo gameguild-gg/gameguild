@@ -1,6 +1,7 @@
 export const CODING_NAVIGATION_LOCALES = ['en-US', 'pt-BR'] as const;
 export const CODING_ACCESS_ACTORS = ['outsider', 'independent-learner'] as const;
 export const CODING_ACCESS_OPERATIONS = ['private-definition', 'foreign-runtime', 'foreign-start', 'foreign-submit', 'grading-queue', 'instructor-review', 'release'] as const;
+export const CODING_ACCESS_UI_ROUTES = ['private-definition', 'submission-list', 'grading-redirect', 'speedgrader'] as const;
 
 export interface CodingNavigationEvidence {
   readonly family: 'function' | 'standard-io';
@@ -40,6 +41,21 @@ export interface CodingReviewerSelectionEvidence {
   readonly gradingScoreMatchesTarget: boolean;
   readonly reloadPreservesTarget: boolean;
   readonly returnRestoresOriginal: boolean;
+  readonly academicSnapshotsUnchanged: boolean;
+}
+
+export interface CodingAccessUiEvidence {
+  readonly family: 'function' | 'standard-io';
+  readonly locale: (typeof CODING_NAVIGATION_LOCALES)[number];
+  readonly actor: (typeof CODING_ACCESS_ACTORS)[number];
+  readonly route: (typeof CODING_ACCESS_UI_ROUTES)[number] | 'activity';
+  readonly status: number;
+  readonly denial: 'forbidden' | 'enrollment-required';
+  readonly destinationRetained: boolean;
+  readonly denialVisible: boolean;
+  readonly privateDataAbsent: boolean;
+  readonly privateControlsAbsent: boolean;
+  readonly noRuntimeWorkers: boolean;
   readonly academicSnapshotsUnchanged: boolean;
 }
 
@@ -99,6 +115,28 @@ export function assertCodingReviewerSelection(evidence: readonly CodingReviewerS
           entry.frozenSourceMatchesTarget !== true || entry.gradingScoreMatchesTarget !== true || entry.reloadPreservesTarget !== true ||
           entry.returnRestoresOriginal !== true || entry.academicSnapshotsUnchanged !== true) {
         throw new TypeError('Reviewer selection must identify the learner and retain frozen panel, URL and reload identity without academic mutations.');
+      }
+    }
+  }
+}
+
+export function assertCodingAccessUiEvidence(evidence: readonly CodingAccessUiEvidence[]): void {
+  if (!isList(evidence) || evidence.length !== 36) throw new TypeError('Both families/locales require every same-tenant UI denial.');
+  for (const family of ['function', 'standard-io'] as const) {
+    for (const locale of CODING_NAVIGATION_LOCALES) {
+      for (const actor of CODING_ACCESS_ACTORS) {
+        const routes = actor === 'outsider' ? [...CODING_ACCESS_UI_ROUTES, 'activity'] as const : CODING_ACCESS_UI_ROUTES;
+        for (const route of routes) {
+          const entries = evidence.filter(value => value.family === family && value.locale === locale && value.actor === actor && value.route === route);
+          const entry = entries[0];
+          const enrollment = route === 'activity';
+          if (entries.length !== 1 || !entry || (enrollment ? entry.status !== 200 : entry.status !== 200 && entry.status !== 403) ||
+              entry.denial !== (enrollment ? 'enrollment-required' : 'forbidden') || entry.destinationRetained !== true ||
+              entry.denialVisible !== true || entry.privateDataAbsent !== true || entry.privateControlsAbsent !== true ||
+              entry.noRuntimeWorkers !== true || entry.academicSnapshotsUnchanged !== true) {
+            throw new TypeError('UI access requires the explicit denial without private work, controls, workers or academic mutations.');
+          }
+        }
       }
     }
   }

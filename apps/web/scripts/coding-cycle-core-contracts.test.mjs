@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CORE_CODING_CASE_IDS, CORE_CODING_PROOF_CASE_IDS, CORE_CODING_SUBMISSION_VARIANTS, assertCoreCodingEvidence, invalidCoreCodingResponses } from './coding-cycle-core-contracts.mts';
 import { coreCodingSubmissionSource, createCoreCodingDefinition } from './coding-learner-browser-proof.mts';
+import { CODING_ACCESS_ACTORS, CODING_ACCESS_UI_ROUTES, CODING_NAVIGATION_LOCALES } from './coding-navigation-contracts.mts';
 
 /** @type {import('./coding-cycle-core-contracts.mts').CoreCodingEvidence} */
 const complete = {
@@ -28,6 +29,13 @@ const complete = {
     frozenSourceMatchesTarget: true, gradingScoreMatchesTarget: true, reloadPreservesTarget: true,
     returnRestoresOriginal: true, academicSnapshotsUnchanged: true,
   }))),
+  accessUi: /** @type {const} */ (['function', 'standard-io']).flatMap(family => CODING_NAVIGATION_LOCALES.flatMap(locale =>
+    CODING_ACCESS_ACTORS.flatMap(actor => (actor === 'outsider' ? [...CODING_ACCESS_UI_ROUTES, /** @type {const} */ ('activity')] : CODING_ACCESS_UI_ROUTES).map(route => ({
+      family, locale, actor, route, status: route === 'activity' ? 200 : 403,
+      denial: route === 'activity' ? /** @type {const} */ ('enrollment-required') : /** @type {const} */ ('forbidden'),
+      destinationRetained: true, denialVisible: true, privateDataAbsent: true, privateControlsAbsent: true,
+      noRuntimeWorkers: true, academicSnapshotsUnchanged: true,
+    }))))),
   flows: /** @type {const} */ (['function', 'standard-io']).flatMap((family) =>
     /** @type {const} */ (['correct', 'incorrect']).map((answer) => ({
       family, answer, captureRequests: 2, sameResponseAndKey: true,
@@ -98,6 +106,12 @@ test('B3 official oracle refuses missing natural navigation or authorization obs
   assert.throws(() => assertCoreCodingEvidence({ ...complete, reviewerSelection: [] }), /selection/);
   assert.throws(() => assertCoreCodingEvidence({ ...complete, reviewerSelection: complete.reviewerSelection.map(value => ({ ...value, reloadPreservesTarget: false })) }), /Reviewer/);
   assert.throws(() => assertCoreCodingEvidence({ ...complete, access: complete.access.map(value => ({ ...value, status: 400 })) }), /Access/);
+});
+
+test('B3 official oracle cannot substitute API denials for browser UI denials', () => {
+  assert.throws(() => assertCoreCodingEvidence({ ...complete, accessUi: [] }), /UI denial/);
+  assert.throws(() => assertCoreCodingEvidence({ ...complete, accessUi: complete.accessUi.slice(1) }), /UI denial/);
+  assert.throws(() => assertCoreCodingEvidence({ ...complete, accessUi: complete.accessUi.map(value => ({ ...value, denialVisible: false })) }), /UI access/);
 });
 
 test('official core fixtures are separate addition families with positive, zero and negative cases', () => {

@@ -16,9 +16,10 @@ import type { CoreCodingWorkerControl } from './coding-cycle-worker-control.mts'
 import { observeCoreRequestCancellation } from './coding-cycle-cancellation-control.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
 import { inCodingFeedbackThemes, observeCodingTextContrast } from './coding-feedback-browser-support.mts';
-import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_OPERATIONS, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence } from './coding-navigation-contracts.mts';
-import { learnerCodingNavigation, reviewerCodingNavigation, reviewerCodingListNavigation, codingReviewerDestinations, assertCodingControlUnobscured, checkCodingMobileNavigation, selectCodingHostTheme } from './coding-navigation-browser-support.mts';
+import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingAccessUiEvidence } from './coding-navigation-contracts.mts';
+import { learnerCodingNavigation, reviewerCodingNavigation, reviewerCodingListNavigation, codingReviewerDestinations, observeCodingUiDenial, assertCodingControlUnobscured, checkCodingMobileNavigation, selectCodingHostTheme } from './coding-navigation-browser-support.mts';
 import { assertRenderedEditorSource } from './coding-cycle-editor-support.mjs';
+import { observeCodingResponsePrivacy, type CodingResponsePrivacyCollector } from './coding-response-privacy.mts';
 import { createCoreCodingDefinition, coreCodingSolution as coreSolution } from '../src/lib/grading-scenarios/adapters/code/fixtures.mjs';
 import { openCoreCodingLab } from './coding-lab-browser-support.mjs';
 import { assertNoHorizontalOverflow, assertSharedAuthCookie, classifyAppHttpFailure } from './learning-browser-e2e-support.mjs';
@@ -53,7 +54,8 @@ interface OwnedPage {
   readonly page: Page;
   readonly context: BrowserContext;
   readonly workers: Set<Worker>;
-  readonly pending: Promise<void>[];
+  readonly pending: readonly Promise<void>[];
+  readonly privacy?: CodingResponsePrivacyCollector;
 }
 interface HostReport extends LearnerHostEvidence {
   cases: LearnerHostCaseEvidence[];
@@ -210,6 +212,7 @@ async function drained(owned: OwnedPage): Promise<void> {
   await expect.poll(() => runtimeWorkers(owned).length, { timeout: 30_000 }).toBe(0);
 }
 async function closePage(owned: OwnedPage): Promise<void> {
+  await owned.privacy?.finish();
   await Promise.all(owned.pending);
   await owned.context.close();
   await expect.poll(() => owned.workers.size).toBe(0);
@@ -225,7 +228,8 @@ async function openPage(
 ): Promise<OwnedPage> {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   const page = await context.newPage();
-  const owned: OwnedPage = { page, context, workers: new Set(), pending: [] };
+  const collector = privacy ? observeCodingResponsePrivacy(page, secret, () => { report.privateLeaks++; }, message => report.errors.push(message)) : undefined;
+  const owned: OwnedPage = { page, context, workers: new Set(), pending: collector?.pending ?? [], privacy: collector };
   ownedPages.push(owned);
   page.setDefaultTimeout(60_000);
   page.setDefaultNavigationTimeout(180_000);
@@ -244,21 +248,6 @@ async function openPage(
     });
     if (failure) report.errors.push(failure);
   });
-  if (privacy)
-    page.on('requestfinished', (completed) => {
-      if (!['document', 'fetch', 'xhr'].includes(completed.resourceType())) return;
-      const scan = (async () => {
-        const response = await completed.response();
-        if (!response?.ok() || !/text\/html|text\/x-component|application\/json/.test(response.headers()['content-type'] ?? '')) return;
-        if ((await response.text()).includes(secret)) {
-          report.privateLeaks++;
-          throw new Error('A learner-visible response contains protected fixture data.');
-        }
-      })().catch((error: unknown) => {
-        report.errors.push(error instanceof Error ? error.message : 'Response privacy observation failed.');
-      });
-      owned.pending.push(scan);
-    });
   const csrfResponse = await context.request.get(`${environment.webBaseUrl}/api/auth/csrf`, { timeout: 180_000 });
   assert.ok(csrfResponse.ok(), 'The real browser CSRF route failed.');
   const csrf = record(await csrfResponse.json());
@@ -279,11 +268,16 @@ async function solver(owned: OwnedPage, url: string): Promise<Locator> {
   await owned.page.goto(url, { waitUntil: 'load' });
   return readySolver(owned);
 }
-async function readySolver(owned: OwnedPage): Promise<Locator> {
+export async function readySolver(owned: Pick<OwnedPage, 'page'>): Promise<Locator> {
+  const started = Date.now();
+  const deadline = started + 120_000;
+  const remaining = () => Math.max(1, deadline - Date.now());
   const surface = owned.page.locator('[data-coding-mode="learner"]');
-  await expect(surface.getByRole('region', { name: 'Coding solving workspace' })).toBeVisible({ timeout: 120_000 });
-  await expect(surface.locator('.monaco-editor')).toBeAttached();
-  await expect(surface.getByRole('button', { name: 'Run public tests', exact: true })).toBeEnabled();
+  // The lazy editor shares the existing workspace preparation budget.
+  await expect(surface.getByRole('region', { name: 'Coding solving workspace' })).toBeVisible({ timeout: remaining() });
+  await expect(surface.locator('.monaco-editor')).toBeAttached({ timeout: remaining() });
+  await expect(surface.getByRole('button', { name: 'Run public tests', exact: true })).toBeEnabled({ timeout: remaining() });
+  console.log(`[coding-host] editor-ready ${Date.now() - started}ms`);
   return surface;
 }
 async function view(surface: Locator, name: 'Problem' | 'Code' | 'Cases' | 'Results'): Promise<void> {
@@ -379,6 +373,7 @@ export async function runLearnerHostProof(environment: LearnerHostEnvironment, v
     'apps/web/scripts/coding-feedback-browser-support.mts',
     'apps/web/scripts/coding-navigation-contracts.mts',
     'apps/web/scripts/coding-navigation-browser-support.mts',
+    'apps/web/scripts/coding-response-privacy.mts',
     'apps/web/src/components/learning/course-learner-nav.tsx',
     'apps/web/src/components/learning/my-courses-list.tsx',
     'apps/web/src/i18n/routing.ts',
@@ -647,6 +642,10 @@ export async function runLearnerHostProof(environment: LearnerHostEnvironment, v
       }
     }
   } finally {
+    for (const owned of pages) {
+      try { await owned.privacy?.finish(); }
+      catch { report.cleanupErrors.push('The solving privacy observation did not drain before teardown.'); }
+    }
     await Promise.all(pages.flatMap((owned) => owned.pending));
     report.ownedFixture = { courseId: courseId ?? null, lessonIds: lessons.map((lesson) => lesson.id) };
     try {
@@ -706,6 +705,7 @@ interface CoreHostReport extends CoreCodingEvidence {
   access: CodingAccessEvidence[];
   reviewerThemes: CodingReviewerThemeEvidence[];
   reviewerSelection: CodingReviewerSelectionEvidence[];
+  accessUi: CodingAccessUiEvidence[];
   privateLeaks: number;
   activeRuntimeWorkers: number;
   errors: string[];
@@ -1132,12 +1132,21 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     'apps/web/scripts/coding-feedback-browser-support.mts',
     'apps/web/scripts/coding-navigation-contracts.mts',
     'apps/web/scripts/coding-navigation-browser-support.mts',
+    'apps/web/scripts/coding-response-privacy.mts',
     'apps/web/src/components/ui/theme-toggle.tsx',
     'apps/web/src/i18n/routing.ts',
     'apps/web/src/lib/learning/course-route.ts',
     'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/speedgrader-shell.tsx',
     'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/page.tsx',
     'packages/ui/src/components/select.tsx',
+    'apps/web/src/app/[locale]/learn/courses/[slug]/activities/[activityId]/page.tsx',
+    'apps/web/src/components/learning/course-access-gate.tsx',
+    'apps/web/src/lib/learner/courses.ts',
+    'apps/web/src/lib/learning/queries/course.ts',
+    'apps/web/src/app/[locale]/(dashboards)/workspace/learning/courses/[course]/layout.tsx',
+    'apps/web/src/app/[locale]/(dashboards)/workspace/learning/courses/[course]/assessments/[assessmentSlug]/submissions/page.tsx',
+    'apps/web/src/app/[locale]/(dashboards)/workspace/learning/courses/[course]/assessments/[assessmentSlug]/submissions/[submissionId]/grade/page.tsx',
+    'apps/web/src/components/learning/authoring/coding-authoring-route.ts',
     'apps/web/scripts/coding-learner-browser-proof.mts', 'apps/web/src/lib/coding-assignment/submission-intent.ts',
     'apps/web/scripts/coding-lab-browser-support.mjs',
     'apps/web/src/lib/grading-scenarios/adapters/code/contracts.ts',
@@ -1160,7 +1169,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     kind: 'actual-host-coding-official-cycle', nextHost: true, realApi: true,
     authentication: 'real-browser-credentials-route', officialGrading: true,
     personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
-    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], reviewFeedback: [], navigation: [], access: [], reviewerThemes: [], reviewerSelection: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
+    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], reviewFeedback: [], navigation: [], access: [], reviewerThemes: [], reviewerSelection: [], accessUi: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
     commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), environment, hashes,
     runtimeWorkerUrls: [], screenshots: [], accountLifecycle: 'sign-up-only-no-account-deletion',
     ownedFixture: { courseId: null, lessonIds: [] }, passed: false,
@@ -1373,6 +1382,50 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
         { actor: 'independent-learner', persona: await renewMember(environment, independent.persona) },
       ], courseId, text(memberships.get(target.persona.userId)), lesson, target.submissionId, secret));
       await persist();
+      const snapshotOwner = await renewMember(environment, owner);
+      const snapshotLearner = await renewMember(environment, target.persona);
+      const runtimePath = `/v1/assessments/runtime-submissions/${target.submissionId}`;
+      const queuePath = `/v1/assessments/${lesson.assessmentId}/grading-queue`;
+      const ownerBefore = await request(snapshotOwner.api, runtimePath);
+      const learnerBefore = await request(snapshotLearner.api, runtimePath);
+      const queueBefore = await request(snapshotOwner.api, queuePath);
+      const course = `/workspace/learning/courses/${slug}/assessments/${lesson.assessmentId}`;
+      const paths: Readonly<Record<CodingAccessUiEvidence['route'], string>> = {
+        activity: `/learn/courses/${slug}/activities/assessment-${lesson.assessmentId}`,
+        'private-definition': `${course}/coding-definition`,
+        'submission-list': `${course}/submissions`,
+        'grading-redirect': `${course}/submissions/${target.submissionId}/grade`,
+        speedgrader: `/speedgrader/assessments/${lesson.assessmentId}?course=${encodeURIComponent(slug)}&submission=${target.submissionId}`,
+      };
+      for (const { actor, persona } of [
+        { actor: 'outsider', persona: outsider },
+        { actor: 'independent-learner', persona: independent.persona },
+      ] as const) {
+        const active = await renewMember(environment, persona);
+        assert.equal(active.api.tenantId, snapshotOwner.api.tenantId);
+        assert.notEqual(active.userId, target.persona.userId);
+        const routes = actor === 'outsider' ? ['activity', ...CODING_ACCESS_UI_ROUTES] as const : CODING_ACCESS_UI_ROUTES;
+        for (const locale of CODING_NAVIGATION_LOCALES) {
+          for (const route of routes) {
+            console.log(`[coding-official-host] ui-denial ${lesson.family} ${actor} ${locale} ${route}`);
+            const denied = await openPage(browser, environment, active, secret, report, true, pages);
+            const workerCount = report.runtimeWorkerUrls.length;
+            const observed = await observeCodingUiDenial(denied.page, { origin: environment.webBaseUrl, locale,
+              path: paths[route], enrollment: route === 'activity', privateMarkers: [secret, 'teacher-notes.txt'] });
+            await drained(denied);
+            assert.equal(denied.workers.size, 0, 'Denied UI must not start a runtime worker.');
+            assert.equal(report.runtimeWorkerUrls.length, workerCount, 'Denied UI started a runtime worker.');
+            assert.deepEqual(await request(snapshotOwner.api, runtimePath), ownerBefore, 'Denied UI mutated the instructor snapshot.');
+            assert.deepEqual(await request(snapshotLearner.api, runtimePath), learnerBefore, 'Denied UI mutated the learner snapshot.');
+            assert.deepEqual(await request(snapshotOwner.api, queuePath), queueBefore, 'Denied UI mutated the grading queue.');
+            report.accessUi.push({ family: lesson.family, locale, actor, route, ...observed,
+              noRuntimeWorkers: true, academicSnapshotsUnchanged: true });
+            await capture(denied.page, `${lesson.family}-${actor}-${locale}-${route}-denied`);
+            await persist();
+            await closePage(denied);
+          }
+        }
+      }
     }
     owner = await renewMember(environment, owner);
     for (const lesson of lessons) {
@@ -1573,6 +1626,10 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       catch { report.errors.push('The official failure capture failed.'); }
     }
   } finally {
+    for (const owned of pages) {
+      try { await owned.privacy?.finish(); }
+      catch { report.cleanupErrors.push('The official privacy observation did not drain before teardown.'); }
+    }
     await Promise.all(pages.flatMap((owned) => owned.pending));
     if (lab && preparedThroughLab) {
       try { await lab.reset(); }
