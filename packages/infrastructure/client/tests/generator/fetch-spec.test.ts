@@ -10,7 +10,7 @@ describe('OpenAPI spec fetcher', () => {
   let fetchMock: ReturnType<typeof vi.fn>;
 
   beforeEach(() => {
-    tempDir = mkdtempSync(join(tmpdir(), 'modu-client-spec-'));
+    tempDir = mkdtempSync(join(tmpdir(), 'gg-client-spec-'));
     fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
   });

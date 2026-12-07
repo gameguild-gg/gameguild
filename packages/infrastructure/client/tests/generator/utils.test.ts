@@ -110,7 +110,7 @@ describe('generator utility helpers', () => {
   });
 
   it('accepts absolute temporary file paths for formatting lookups', async () => {
-    const dir = mkdtempSync(join(tmpdir(), 'modu-client-format-'));
+    const dir = mkdtempSync(join(tmpdir(), 'gg-client-format-'));
     const filepath = join(dir, 'generated.ts');
     prettier.resolveConfig.mockResolvedValue(null);
     prettier.format.mockResolvedValue('export const ok = true;\n');
