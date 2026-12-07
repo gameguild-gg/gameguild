@@ -1,4 +1,5 @@
 using GameGuild.CQRS;
+using GameGuild.Identity.Context.Actors;
 using GameGuild.Notifications;
 using GameGuild.Notifications.Services;
 using Microsoft.EntityFrameworkCore;
@@ -15,7 +16,10 @@ public sealed record SubscriptionNotificationDto(
     string Message,
     bool IsSent,
     DateTime? SentAt,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    Guid? ResendOfNotificationId = null,
+    Guid? ResentByUserId = null,
+    DateTime? ResentAtUtc = null);
 
 public sealed record GetSubscriptionNotificationsQuery(
     Guid? TenantId = null,
@@ -82,7 +86,8 @@ public sealed class GetSubscriptionNotificationsQueryHandler(IApplicationDbConte
 
 public sealed class ResendSubscriptionNotificationCommandHandler(
     IApplicationDbContext context,
-    INotificationService notificationService)
+    INotificationService notificationService,
+    IActorContextAccessor actors)
     : ICommandHandler<ResendSubscriptionNotificationCommand, SubscriptionNotificationDto>
 {
     public async Task<SubscriptionNotificationDto> Handle(ResendSubscriptionNotificationCommand request, CancellationToken cancellationToken)
@@ -101,6 +106,9 @@ public sealed class ResendSubscriptionNotificationCommandHandler(
             throw new EntityNotFoundException("SubscriptionNotification", request.NotificationId);
         }
 
+        var requestedBy = actors.ActorContext.SubjectIdAsGuid
+            ?? throw new AccessDeniedException("An authenticated requester is required.");
+        var metadata = SubscriptionNotificationResendMetadata.Create(source, requestedBy, SystemClock.UtcNow);
         var result = await notificationService.SendAsync(
                 source.RecipientId!.Value,
                 NotificationType.Billing,
@@ -112,7 +120,7 @@ public sealed class ResendSubscriptionNotificationCommandHandler(
                 source.Priority,
                 source.ReferenceEntityId,
                 source.ReferenceEntityType,
-                source.Metadata,
+                metadata,
                 null,
                 cancellationToken)
             .ConfigureAwait(false);
@@ -134,7 +142,9 @@ internal static class SubscriptionNotificationReferenceTypes
 file static class SubscriptionNotificationMapper
 {
     public static SubscriptionNotificationDto ToDto(Notification notification)
-        => new(
+    {
+        var trace = SubscriptionNotificationResendMetadata.ReadTrace(notification);
+        return new(
             notification.Id,
             notification.RecipientId!.Value,
             notification.TenantId,
@@ -144,5 +154,9 @@ file static class SubscriptionNotificationMapper
             notification.Message,
             notification.IsSent,
             notification.SentAt,
-            notification.CreatedAt);
+            notification.CreatedAt,
+            trace?.NotificationId,
+            trace?.RequestedByUserId,
+            trace?.RequestedAtUtc);
+    }
 }
