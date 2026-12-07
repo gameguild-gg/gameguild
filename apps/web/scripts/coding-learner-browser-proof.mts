@@ -16,7 +16,7 @@ import type { CoreCodingWorkerControl } from './coding-cycle-worker-control.mts'
 import { observeCoreRequestCancellation } from './coding-cycle-cancellation-control.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
 import { inCodingFeedbackThemes, observeCodingTextContrast } from './coding-feedback-browser-support.mts';
-import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingAccessUiEvidence } from './coding-navigation-contracts.mts';
+import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence } from './coding-navigation-contracts.mts';
 import { learnerCodingNavigation, reviewerCodingNavigation, reviewerCodingListNavigation, codingReviewerDestinations, observeCodingUiDenial, assertCodingControlUnobscured, checkCodingMobileNavigation, selectCodingHostTheme } from './coding-navigation-browser-support.mts';
 import { assertRenderedEditorSource } from './coding-cycle-editor-support.mjs';
 import { observeCodingResponsePrivacy, type CodingResponsePrivacyCollector } from './coding-response-privacy.mts';
@@ -706,6 +706,8 @@ interface CoreHostReport extends CoreCodingEvidence {
   reviewerThemes: CodingReviewerThemeEvidence[];
   reviewerSelection: CodingReviewerSelectionEvidence[];
   accessUi: CodingAccessUiEvidence[];
+  inactiveEnrollment: CodingInactiveEnrollmentEvidence[];
+  apiSessionObservations: { family: Family; retainedStatus: number; retainedTokenUnexpired: boolean; renewedStatus: number; sameActorAndTenant: boolean }[];
   privateLeaks: number;
   activeRuntimeWorkers: number;
   errors: string[];
@@ -1118,6 +1120,188 @@ async function observeCoreAccess(
   return evidence;
 }
 
+async function observeInactiveEnrollment(
+  browser: Browser, environment: LearnerHostEnvironment, owner: Persona, learner: Persona,
+  courseId: string, slug: string, enrollmentId: string, membershipId: string,
+  flows: readonly SubmittedCoreFlow[], secret: string, report: CoreHostReport, pages: OwnedPage[],
+  capture: (page: Page, name: string) => Promise<void>,
+): Promise<CodingInactiveEnrollmentEvidence[]> {
+  assert.equal(owner.api.tenantId, learner.api.tenantId);
+  assert.notEqual(owner.userId, learner.userId);
+  const enrollmentPath = `/api/learning/enrollments/${enrollmentId}`;
+  const coursePath = `/v1/courses/${courseId}`;
+  const membershipPath = `${coursePath}/users/${learner.userId}`;
+  const capabilitiesPath = `${coursePath}/access/capabilities`;
+  const ownerApi = async () => (await renewMember(environment, owner)).api;
+  const learnerApi = async () => (await renewMember(environment, learner)).api;
+  const assertEnrollment = async (status: 'Active' | 'Paused') => {
+    const enrollment = record(await request(await learnerApi(), enrollmentPath));
+    assert.equal(enrollment.id, enrollmentId);
+    assert.equal(enrollment.courseId, courseId);
+    assert.equal(enrollment.userId, learner.userId);
+    assert.equal(enrollment.status, status);
+  };
+  const assertCapabilities = async (active: boolean) => {
+    const capabilities = record(await request(await learnerApi(), capabilitiesPath));
+    assert.equal(capabilities.courseId, courseId);
+    assert.equal(capabilities.courseExists, true);
+    assert.equal(capabilities.isTenantMember, true);
+    assert.equal(capabilities.hasActiveEnrollment, active);
+    assert.equal(capabilities.canLearn, active);
+    for (const field of ['isOwner', 'canEdit', 'canPublish', 'canReviewAsStaff', 'canAccessWorkspace']) assert.equal(capabilities[field], false);
+  };
+  await assertEnrollment('Active');
+  await assertCapabilities(true);
+  assert.equal(resolveLearnerHostMembership(await request(await learnerApi(), `${coursePath}/me/progress`), { courseId, userId: learner.userId }), membershipId);
+  const targets = [];
+  for (const family of ['function', 'standard-io'] as const) {
+    const flow = flows.find(flow => flow.persona.userId === learner.userId && flow.lesson.family === family);
+    assert.ok(flow, 'Inactive probes require both known submissions from the recorded learner.');
+    const runtimePath = `/v1/assessments/runtime-submissions/${flow.submissionId}`;
+    const queuePath = `/v1/assessments/${flow.lesson.assessmentId}/grading-queue`;
+    const ownerBefore = await request(await ownerApi(), runtimePath);
+    const learnerBefore = await request(await learnerApi(), runtimePath);
+    const queueBefore = await request(await ownerApi(), queuePath);
+    targets.push({ flow, runtimePath, queuePath, ownerBefore, learnerBefore, queueBefore });
+  }
+  const evidence: CodingInactiveEnrollmentEvidence[] = [];
+  try {
+    // These two existing public contracts are independent sources of Learn.
+    await request(await learnerApi(), `${enrollmentPath}/status/Paused`, 'POST');
+    await request(await ownerApi(), membershipPath, 'DELETE');
+    await assertEnrollment('Paused');
+    await assertCapabilities(false);
+    const progressApi = await learnerApi();
+    const progress = await fetch(`${progressApi.baseUrl}${coursePath}/me/progress`, {
+      redirect: 'error', signal: AbortSignal.timeout(30_000),
+      headers: { Authorization: `Bearer ${text(progressApi.token)}`, 'X-Tenant-Id': text(progressApi.tenantId) },
+    });
+    await progress.text();
+    assert.equal(progress.status, 404, 'The removed course membership must not return active course progress.');
+    for (const { flow, runtimePath, queuePath, ownerBefore } of targets) {
+      const { lesson, submissionId } = flow;
+      const execution = record(record(ownerBefore).execution);
+      const queueDuring = await request(await ownerApi(), queuePath);
+      const unchanged = async () => {
+        const api = await ownerApi();
+        assert.deepEqual(await request(api, runtimePath), ownerBefore, 'Inactive access changed the frozen academic snapshot.');
+        assert.deepEqual(await request(api, queuePath), queueDuring, 'Inactive access changed the grading queue.');
+      };
+      await unchanged();
+      const operations: Readonly<Record<(typeof CODING_INACTIVE_ACCESS_OPERATIONS)[number], { readonly method: 'GET' | 'POST'; readonly path: string; readonly body?: unknown }>> = {
+        'learner-definition': { method: 'GET', path: `${coursePath}/content/${lesson.id}/coding-assignment` },
+        'private-definition': { method: 'GET', path: `${coursePath}/content/${lesson.id}/coding-assignment/full` },
+        'own-runtime': { method: 'GET', path: runtimePath },
+        'own-start': { method: 'POST', path: `/v1/assessments/${lesson.assessmentId}/runtime-submissions/individual`, body: { enrollmentId: membershipId, idempotencyKey: randomUUID() } },
+        'own-submit': { method: 'POST', path: `${runtimePath}/submit`, body: { response: execution.submittedResponse, idempotencyKey: randomUUID() } },
+        'grading-queue': { method: 'GET', path: queuePath },
+        'instructor-review': { method: 'POST', path: `${runtimePath}/instructor-review`, body: { resolution: {
+          schemaVersion: 1, items: [{ itemId: 'code', score: 0, feedback: 'Inactive enrollment probe.' }],
+        }, idempotencyKey: randomUUID() } },
+        release: { method: 'POST', path: `${runtimePath}/release`, body: { expectedRoundId: execution.activeRoundId,
+          expectedSubmissionVersion: record(ownerBefore).version, idempotencyKey: randomUUID(), reason: 'Inactive enrollment probe.' } },
+      };
+      const api: CodingInactiveEnrollmentEvidence['api'][number][] = [];
+      for (const operation of CODING_INACTIVE_ACCESS_OPERATIONS) {
+        const probe = operations[operation];
+        const apiSession = await learnerApi();
+        const denied = await fetch(`${apiSession.baseUrl}${probe.path}`, {
+          method: probe.method, redirect: 'error', signal: AbortSignal.timeout(30_000),
+          headers: { Authorization: `Bearer ${text(apiSession.token)}`, 'X-Tenant-Id': text(apiSession.tenantId),
+            ...(probe.body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+          ...(probe.body === undefined ? {} : { body: JSON.stringify(probe.body) }),
+        });
+        const body = await denied.text();
+        assert.equal(denied.status, 403, `${lesson.family} inactive ${operation} must fail authorization.`);
+        const problem = body.trim() ? record(JSON.parse(body)) : {};
+        assert.ok(!body.includes(secret) && !body.includes('teacher-notes.txt') &&
+          !['execution', 'submittedResponse', 'instructorVisibleContent', 'instructorVisibleResult', 'learnerVisibleResult', 'accessToken', 'files'].some(key => key in problem),
+        'Inactive access disclosed protected material.');
+        await unchanged();
+        api.push({ operation, status: denied.status, redactedDenial: true, academicSnapshotsUnchanged: true });
+      }
+      const staff = `/workspace/learning/courses/${slug}/assessments/${lesson.assessmentId}`;
+      const paths = {
+        activity: `/learn/courses/${slug}/activities/assessment-${lesson.assessmentId}`,
+        'private-definition': `${staff}/coding-definition`, 'submission-list': `${staff}/submissions`,
+        'grading-redirect': `${staff}/submissions/${submissionId}/grade`,
+        speedgrader: `/speedgrader/assessments/${lesson.assessmentId}?course=${encodeURIComponent(slug)}&submission=${submissionId}`,
+      };
+      const ui: CodingInactiveEnrollmentEvidence['ui'][number][] = [];
+      const retained = await learnerApi();
+      const retainedClaims = record(JSON.parse(Buffer.from(text(text(retained.token).split('.')[1]), 'base64url').toString('utf8')));
+      assert.equal(typeof retainedClaims.exp, 'number');
+      assert.equal(record(await request(retained, enrollmentPath)).status, 'Paused');
+      for (const locale of CODING_NAVIGATION_LOCALES) {
+        for (const route of ['activity', ...CODING_ACCESS_UI_ROUTES] as const) {
+          console.log(`[coding-official-host] inactive-denial ${lesson.family} ${locale} ${route}`);
+          const fresh = await renewMember(environment, learner);
+          assert.equal(fresh.userId, learner.userId);
+          assert.equal(fresh.api.tenantId, learner.api.tenantId);
+          const denied = await openPage(browser, environment, fresh, secret, report, true, pages);
+          try {
+            const workerCount = report.runtimeWorkerUrls.length;
+            const observed = await observeCodingUiDenial(denied.page, { origin: environment.webBaseUrl, locale,
+              path: paths[route], enrollment: route === 'activity', privateMarkers: [secret, 'teacher-notes.txt'] });
+            await drained(denied);
+            assert.equal(denied.workers.size, 0);
+            assert.equal(report.runtimeWorkerUrls.length, workerCount, 'Inactive UI started a runtime worker.');
+            await unchanged();
+            ui.push({ locale, route, ...observed, noRuntimeWorkers: true, academicSnapshotsUnchanged: true });
+            await capture(denied.page, `${lesson.family}-inactive-${locale}-${route}-denied`);
+          } finally { await closePage(denied); }
+        }
+      }
+      // Browser logins can evict an older API session under the normal session
+      // limit. This diagnostic is not one of the required permission denials.
+      const retainedResponse = await fetch(`${retained.baseUrl}${enrollmentPath}`, {
+        redirect: 'error', signal: AbortSignal.timeout(30_000),
+        headers: { Authorization: `Bearer ${text(retained.token)}`, 'X-Tenant-Id': text(retained.tenantId) },
+      });
+      await retainedResponse.text();
+      assert.ok(retainedResponse.status === 200 || retainedResponse.status === 401);
+      const renewed = await learnerApi();
+      const renewedResponse = await fetch(`${renewed.baseUrl}${enrollmentPath}`, {
+        redirect: 'error', signal: AbortSignal.timeout(30_000),
+        headers: { Authorization: `Bearer ${text(renewed.token)}`, 'X-Tenant-Id': text(renewed.tenantId) },
+      });
+      assert.equal(renewedResponse.status, 200);
+      const renewedEnrollment = record(await renewedResponse.json());
+      assert.equal(renewedEnrollment.id, enrollmentId);
+      assert.equal(renewedEnrollment.userId, learner.userId);
+      assert.equal(renewedEnrollment.courseId, courseId);
+      assert.equal(renewedEnrollment.status, 'Paused');
+      report.apiSessionObservations.push({ family: lesson.family, retainedStatus: retainedResponse.status,
+        retainedTokenUnexpired: Number(retainedClaims.exp) * 1000 > Date.now(), renewedStatus: renewedResponse.status, sameActorAndTenant: true });
+      evidence.push({ family: lesson.family, sameActorAndTenant: true, activeBefore: true, canonicalPaused: true,
+        courseMembershipRemoved: true, learningCapabilityDenied: true, restoredActive: false,
+        membershipIdentityPreserved: false, academicSnapshotsUnchanged: true, api, ui });
+    }
+  } catch (error) {
+    report.errors.push(`Inactive enrollment proof: ${error instanceof Error ? error.message : 'Unknown failure.'}`);
+    throw error;
+  } finally {
+    const errors: unknown[] = [];
+    for (const restore of [
+      async () => request((await renewMember(environment, owner)).api, membershipPath, 'POST'),
+      async () => request((await renewMember(environment, learner)).api, `${enrollmentPath}/status/Active`, 'POST'),
+    ]) {
+      try { await restore(); }
+      catch (error) { errors.push(error); report.cleanupErrors.push(`Inactive enrollment restoration: ${error instanceof Error ? error.message : 'Unknown failure.'}`); }
+    }
+    if (errors.length) throw new AggregateError(errors, 'Owned inactive enrollment restoration failed.');
+    await assertEnrollment('Active');
+    await assertCapabilities(true);
+    assert.equal(resolveLearnerHostMembership(await request(await learnerApi(), `${coursePath}/me/progress`), { courseId, userId: learner.userId }), membershipId);
+    for (const target of targets) {
+      assert.deepEqual(await request(await ownerApi(), target.runtimePath), target.ownerBefore, 'Recovery changed the instructor academic snapshot.');
+      assert.deepEqual(await request(await learnerApi(), target.runtimePath), target.learnerBefore, 'Recovery changed the learner academic snapshot.');
+      assert.deepEqual(await request(await ownerApi(), target.queuePath), target.queueBefore, 'Recovery changed the grading queue.');
+    }
+  }
+  return evidence.map(entry => ({ ...entry, restoredActive: true, membershipIdentityPreserved: true }));
+}
+
 /** Same real-host fixture/auth/Monaco owner as A3; official effects have a separate oracle. */
 export async function runCoreCodingProof(environment: LearnerHostEnvironment, verify: (evidence: CoreCodingEvidence) => void, worker: CoreCodingWorkerControl): Promise<CoreCodingEvidence> {
   const base = resolve(root, 'apps/web/test-results/coding-surface-refoundation');
@@ -1162,6 +1346,12 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     'packages/ui/src/styles/globals.css',
     'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.API.dll',
     'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Assessments.dll',
+    'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Courses.dll',
+    'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Enrollments.dll',
+    'apps/api/Source/Modules/GameGuild.Learning.Enrollments/EnrollmentModuleApi.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Enrollments/CourseEnrollmentAccessReader.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Courses/Authorization/CourseAccess.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Courses/Services/ProgramWriteService.cs',
     'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Assessments.CodeAdapter.dll',
     'packages/features/grading-executor-code/dist/build-receipt.json', 'apps/web/public/emception/manifest.json',
   ]) hashes[path] = createHash('sha256').update(await readFile(resolve(root, path))).digest('hex');
@@ -1169,7 +1359,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     kind: 'actual-host-coding-official-cycle', nextHost: true, realApi: true,
     authentication: 'real-browser-credentials-route', officialGrading: true,
     personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
-    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], reviewFeedback: [], navigation: [], access: [], reviewerThemes: [], reviewerSelection: [], accessUi: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
+    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], reviewFeedback: [], navigation: [], access: [], reviewerThemes: [], reviewerSelection: [], accessUi: [], inactiveEnrollment: [], apiSessionObservations: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
     commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), environment, hashes,
     runtimeWorkerUrls: [], screenshots: [], accountLifecycle: 'sign-up-only-no-account-deletion',
     ownedFixture: { courseId: null, lessonIds: [] }, passed: false,
@@ -1427,6 +1617,10 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
         }
       }
     }
+    const inactive = await persona('learnerD');
+    report.inactiveEnrollment.push(...await observeInactiveEnrollment(browser, environment, await renewMember(environment, owner), inactive,
+      courseId, slug, text(record(people.learnerD).enrollmentId), text(memberships.get(inactive.userId)), submitted, secret, report, pages, capture));
+    await persist();
     owner = await renewMember(environment, owner);
     for (const lesson of lessons) {
       const path = `/v1/courses/${courseId}/content/${lesson.id}/authoring`;
