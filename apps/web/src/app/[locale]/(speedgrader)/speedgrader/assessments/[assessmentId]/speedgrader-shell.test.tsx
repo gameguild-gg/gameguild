@@ -14,6 +14,9 @@ const routerMocks = vi.hoisted(() => ({
   prefetch: vi.fn(),
 }));
 const queryMock = vi.hoisted(() => ({ value: "course=prog-1" }));
+const mobileMock = vi.hoisted(() => ({ value: false }));
+
+vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => mobileMock.value }));
 
 Object.defineProperties(HTMLElement.prototype, {
   hasPointerCapture: { value: vi.fn(() => false) },
@@ -51,8 +54,8 @@ vi.mock("next/navigation", () => ({
 // event, breaking Radix Select interaction. The shell test targets navigation,
 // not resizing.
 vi.mock("@game-guild/ui/components/resizable", () => ({
-  ResizablePanelGroup: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="resizable-stub">{children}</div>
+  ResizablePanelGroup: ({ children, orientation }: { children: React.ReactNode; orientation: "horizontal" | "vertical" }) => (
+    <div data-testid="resizable-stub" data-orientation={orientation}>{children}</div>
   ),
   ResizablePanel: ({ children }: { children?: React.ReactNode }) => (
     <div>{children}</div>
@@ -139,6 +142,37 @@ describe("SpeedgraderShell", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     queryMock.value = "course=prog-1";
+    mobileMock.value = false;
+  });
+
+  it("stacks narrow review panels without remounting drafts or changing the selected learner", async () => {
+    const user = userEvent.setup();
+    const props = {
+      assessmentTitle: "Final Project", assessmentId: "assessment-1", courseSlug: "prog-1",
+      items: individualItems, needsGrading: 2, initialIndex: 1,
+      renderViewer: (item: LearningAssessmentsGradingQueueItem) => <div data-testid="frozen-submission">{item.submissionId}</div>,
+      renderGrading: () => <input aria-label="Unsaved feedback fixture" defaultValue="Not saved" />,
+    };
+    const view = render(<SpeedgraderShell {...props} />);
+    const feedback = screen.getByRole("textbox", { name: "Unsaved feedback fixture" });
+    await user.type(feedback, " draft");
+    expect(screen.getByTestId("resizable-stub")).toHaveAttribute("data-orientation", "horizontal");
+
+    mobileMock.value = true;
+    view.rerender(<SpeedgraderShell {...props} />);
+    expect(screen.getByTestId("resizable-stub")).toHaveAttribute("data-orientation", "vertical");
+    expect(screen.getByRole("textbox", { name: "Unsaved feedback fixture" })).toBe(feedback);
+    expect(feedback).toHaveValue("Not saved draft");
+    expect(screen.getByTestId("frozen-submission")).toHaveTextContent("sub-2");
+    expect(screen.getByRole("combobox", { name: "Select submission" })).toHaveTextContent("Grace Hopper");
+
+    mobileMock.value = false;
+    view.rerender(<SpeedgraderShell {...props} />);
+    expect(screen.getByTestId("resizable-stub")).toHaveAttribute("data-orientation", "horizontal");
+    expect(screen.getByRole("textbox", { name: "Unsaved feedback fixture" })).toBe(feedback);
+    expect(feedback).toHaveValue("Not saved draft");
+    expect(screen.getByTestId("frozen-submission")).toHaveTextContent("sub-2");
+    expect(routerMocks.replace).not.toHaveBeenCalled();
   });
 
   it("identifies the learner in the closed picker before opening it", () => {
