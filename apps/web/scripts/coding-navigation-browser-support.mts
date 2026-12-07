@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { expect, type Locator, type Page } from 'playwright/test';
-import type { CodingNavigationEvidence } from './coding-navigation-contracts.mts';
+import { expect, type Locator, type Page, type Request } from 'playwright/test';
+import type { CodingNavigationEvidence, CodingAccessUiEvidence } from './coding-navigation-contracts.mts';
 
 // Native require(ESM) loads the existing TS helper without changing the web package's module type.
 const { buildDashboardCoursePath, getCourseLookupSlug } = createRequire(import.meta.url)('../src/lib/learning/course-route.ts') as typeof import('../src/lib/learning/course-route');
@@ -67,6 +67,54 @@ export async function learnerCodingNavigation(page: Page, target: Target): Promi
 /** next-intl explicitly prefixes locale-prop links, including the default locale. */
 export function codingReviewerDestinations(origin: string, locale: Locale, path: string): readonly string[] {
   return locale === 'en-US' ? [`${origin}${path}`, `${origin}/en-US${path}`] : [`${origin}/pt-BR${path}`];
+}
+
+/** A streamed 200 is not a denial unless the actual forbidden boundary renders. */
+export async function observeCodingUiDenial(page: Page, target: {
+  readonly origin: string;
+  readonly locale: Locale;
+  readonly path: string;
+  readonly enrollment: boolean;
+  readonly privateMarkers: readonly string[];
+}): Promise<Pick<CodingAccessUiEvidence, 'status' | 'denial' | 'destinationRetained' | 'denialVisible' | 'privateDataAbsent' | 'privateControlsAbsent'>> {
+  const destinations = codingReviewerDestinations(target.origin, target.locale, target.path);
+  const bodies: Promise<void>[] = [];
+  let observedBody = false;
+  let leaked = false;
+  let unreadable = false;
+  const scan = (request: Request) => {
+    if (!['document', 'fetch', 'xhr'].includes(request.resourceType()) || new URL(request.url()).origin !== target.origin) return;
+    bodies.push((async () => {
+      const response = await request.response();
+      if (!response || !/text\/html|text\/x-component|application\/json/.test(response.headers()['content-type'] ?? '')) return;
+      const body = await response.text();
+      observedBody = true;
+      if (target.privateMarkers.some(marker => body.includes(marker))) leaked = true;
+    })().catch(() => { unreadable = true; }));
+  };
+  page.on('requestfinished', scan);
+  try {
+    const response = await page.goto(`${target.origin}/${target.locale}${target.path}`, { waitUntil: 'load' });
+    assert.ok(response, 'A known UI denial requires an actual document response.');
+    const status = response.status();
+    assert.ok(target.enrollment ? status === 200 : status === 200 || status === 403,
+      `A known UI denial returned HTTP ${status}, not its enrollment/forbidden boundary.`);
+    await expect(page).toHaveURL(url => destinations.includes(url.href));
+    if (target.enrollment) {
+      await expect(page.getByRole('heading', { name: 'Join this course', exact: true })).toBeVisible();
+    } else {
+      await expect(page.getByRole('heading', { name: /^(Access denied|403)$/ }).first()).toBeVisible();
+      await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
+    }
+    await expect(page.locator('.monaco-editor, [data-coding-mode], [data-testid="code-grader-panel"], [data-testid="item-score-code"], [data-testid="release-result"], [data-testid="resolve-instructor-review"], [data-testid^="submission-row-"]')).toHaveCount(0);
+    assert.ok(!target.privateMarkers.some(marker => (page.url()).includes(marker)), 'A denial URL disclosed protected material.');
+    await expect.poll(() => observedBody, { message: 'The denial document was not observed.' }).toBe(true);
+    await Promise.all(bodies);
+    assert.equal(unreadable, false, 'A UI denial body could not be inspected.');
+    assert.equal(leaked, false, 'A UI denial disclosed protected work or definition material.');
+    return { status, denial: target.enrollment ? 'enrollment-required' : 'forbidden', destinationRetained: true,
+      denialVisible: true, privateDataAbsent: true, privateControlsAbsent: true };
+  } finally { page.off('requestfinished', scan); }
 }
 
 export function resolveCodingReviewerCourse(href: string, expected: Pick<Target, 'origin' | 'locale' | 'courseSlug'>): string {
