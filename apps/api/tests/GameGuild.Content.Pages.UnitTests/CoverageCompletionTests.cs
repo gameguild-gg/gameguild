@@ -44,7 +44,7 @@ public class MarketingLeadCoverageCompletionTests
             Status = MarketingLeadStatuses.Reviewed,
             Name = "Ada",
             Email = "ada@example.com",
-            Company = "Modu",
+            Company = "Tech Corp",
             Topic = MarketingLeadTopics.Sales,
             Plan = "pro",
             Message = "I want to talk with sales.",
@@ -58,7 +58,7 @@ public class MarketingLeadCoverageCompletionTests
         lead.Status.Should().Be(MarketingLeadStatuses.Reviewed);
         lead.Name.Should().Be("Ada");
         lead.Email.Should().Be("ada@example.com");
-        lead.Company.Should().Be("Modu");
+        lead.Company.Should().Be("Tech Corp");
         lead.Topic.Should().Be(MarketingLeadTopics.Sales);
         lead.Plan.Should().Be("pro");
         lead.Message.Should().Contain("sales");
@@ -80,7 +80,7 @@ public class MarketingLeadCoverageCompletionTests
                 Status = MarketingLeadStatuses.New,
                 Name = "Ada",
                 Email = "ada@example.com",
-                Company = "Modu",
+                Company = "Tech Corp",
                 Topic = MarketingLeadTopics.Support,
                 Plan = "pro",
                 Message = "Need support with billing.",
@@ -388,7 +388,7 @@ public class MarketingLeadServiceCompletionTests
             Source = " CONTACT ",
             Name = " Ada ",
             Email = " ADA@EXAMPLE.COM ",
-            Company = " Modu ",
+            Company = " Tech Corp ",
             Topic = " SALES ",
             Plan = " Pro ",
             Message = " Need a sales conversation. ",
@@ -401,7 +401,7 @@ public class MarketingLeadServiceCompletionTests
         lead.Source.Should().Be(MarketingLeadSources.Contact);
         lead.Email.Should().Be("ada@example.com");
         lead.Name.Should().Be("Ada");
-        lead.Company.Should().Be("Modu");
+        lead.Company.Should().Be("Tech Corp");
         lead.Topic.Should().Be("SALES");
         lead.Plan.Should().Be("Pro");
         lead.Message.Should().Be("Need a sales conversation.");
