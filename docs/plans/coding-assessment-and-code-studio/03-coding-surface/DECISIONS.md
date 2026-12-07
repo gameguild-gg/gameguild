@@ -2763,6 +2763,38 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   sixteen required permission denials. Existing session-management controls
   and all complete official/practice oracles pass with the repaired harness.
 
+## `CS-ADR-091`. Observe narrow reviewer context before changing layout
+
+- Date: 2026-12-07. Status: accepted; bounded local qualification passes.
+- Scope: 03-B3 with E2E-04, using the existing official course, real owner and
+  selected submissions. No new lifecycle, authorization or grading policy.
+- Retain wide selection and add four family/locale observations at 390x844:
+  contained/hit-testable controls, reachable frozen source and idle output,
+  keyboard selection, reload/return identity and restored wide context. Assert
+  both frozen academic snapshots and queue stay unchanged. A visible or
+  full-page screenshot alone is not geometry or identity acceptance.
+- Strict contracts/tests precede driver edits. Keep an actual failed browser
+  assertion before a minimal owned shell/containment repair. Do not relax
+  assertions, suppress diagnostics, hide controls or duplicate mounted grading
+  forms merely to change orientation. No SDK/IDE/backend/auth/dependency change.
+- Current candidates require complete narrow evidence, discard arbitrary raw
+  fields and retain all prior observations/cases. Historical reports remain
+  tied to their original source/oracle; no retroactive relabeling.
+- Gates: focused RED/GREEN and strict types, unsuppressed lint, affected web/
+  Quiz regressions, complete official/practice proof and independent source,
+  candidate, capture and cleanup audit. Group/concurrent context, actual local
+  test execution, other-tenant, failed-editor/boot, C3, privacy and final 03/04
+  gates remain separate. No human UX or canonical promotion is inferred.
+- The [execution ledger](../../../testing/coding-grading/reviewer-viewport-evidence.md)
+  retains the first failed application and both independent REDs. The minimal
+  shell/observer repair passes all 21 official/eight practice cases, four wide/
+  four narrow contexts, 85 controls, 118 affected web tests, strict types/lint,
+  Quiz neighbors and focused AGENTS selections. Final audits retain 51/31
+  matching source/built hashes. The first obscured locator is not retrospectively
+  attributed; long source lines remain legal. Floating lower-edge host chrome
+  and closed-label truncation remain limited UX observations, not broad approval
+  or a waiver of blocked commands/privacy/C3/remaining 03/04 obligations.
+
 ## Modelo para novas decisoes
 
 ```text

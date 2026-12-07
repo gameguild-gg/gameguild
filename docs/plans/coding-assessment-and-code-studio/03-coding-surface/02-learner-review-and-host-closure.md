@@ -63,7 +63,9 @@ theme/state contrasts. It preserves the standalone dark fallback. The
 retains those complete oracles, four navigation rows per host, 28 same-tenant
 API denials and four supported-theme rows. It repairs the reviewer back links
 and qualifies actual English/Portuguese return/reopen paths. **03-B3 remains
-open** for full UI/inactive/other-tenant access and reviewer narrow/console context.
+open**; at that recorded source, UI/inactive/other-tenant and narrow/console
+qualifications were still outstanding. Later bounded qualifications below do
+not retroactively change that report's scope.
 The subsequent [selection qualification](../../../testing/coding-grading/reviewer-selection-evidence.md)
 repairs closed labels and stale submission queries, preserving selected actor,
 frozen source/score and reload/return identity in both families/locales. Real failed-editor/boot transport
@@ -172,6 +174,31 @@ automatic preparation is unqualified; no new checkpoint is required to let a
 human complete the flow.
 
 ## Acceptance and limits
+
+### 03-B3 reviewer narrow-viewport execution contract
+
+CS-ADR-091 qualifies a bounded reviewer viewport slice, not a broad UX redesign.
+Its [execution ledger](../../../testing/coding-grading/reviewer-viewport-evidence.md)
+now qualifies this slice locally, retaining the first failure and all final
+official/practice/regression evidence. Whole B3/03/04 remains open.
+Keep both families/locales' existing wide selection/reload proof. In the same
+authorized Member context, resize to 390 by 844 CSS pixels and require the
+header, picker, previous/next, frozen source, score, feedback and review command
+to fit and be hit-testable after scrolling. The idle test/output region must
+remain reachable without starting compilation or official grading. Select the
+independent learner by keyboard, reload, return to the original and restore
+the wide viewport; frozen source, score, URL, runtime snapshots and queue must
+stay aligned. Do not type grades or call review/release in this observation.
+
+Specify strict four-row evidence and missing/false/duplicate counterfactuals
+before driver edits. A real application failure precedes any product repair;
+only the owned reviewer shell/viewport containment may change. Preserve Quiz,
+all 21 official/eight practice cases, prior access/inactive observations and
+candidate privacy. Narrow shell/component tests cannot certify application
+geometry. Inspect actual captures, audit source/artifact hashes and cleanup,
+and run affected web/types/lint/neighbor gates. Other-tenant, group/concurrent
+queue, actual console execution, failed-editor/boot, C3, shared privacy and
+human/final acceptance remain separate; no canonical status is promoted.
 
 ### 03-B3 inactive-enrollment execution contract
 

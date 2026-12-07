@@ -149,8 +149,14 @@ visible. The [inactive-enrollment qualification](../../testing/coding-grading/in
 adds both families' 16 actual API-403 and 20 UI denials, then restores original
 IDs/academic state before full review/release and fresh-session feedback.
 Its stale-session harness repair uses the same real Member, without changing
-auth policy or accepting 401 as a permission denial. Other-tenant access,
-remaining UI cases and reviewer narrow/console stay in 03-B3. Full 03-A3,
+auth policy or accepting 401 as a permission denial. The
+[reviewer viewport qualification](../../testing/coding-grading/reviewer-viewport-evidence.md)
+retains all complete oracles and adds four narrow family/locale contexts,
+frozen identity/reload/return, reachable idle output/controls and restored wide
+layout without academic mutations. Its 51/31 scoped hashes, 120/40 captures
+and exact private candidates are independently audited after all regressions.
+Other-tenant access, actual local review tests/console and group/concurrent
+context stay in 03-B3. Full 03-A3,
 failed-editor/boot, regrade/override/gradebook and human/CI gates stay open.
 The shared-host request-error privacy
 finding is an explicit final safety blocker, not a waived C3 error.
