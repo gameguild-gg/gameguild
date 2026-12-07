@@ -63,6 +63,7 @@ jobs:
           # 900000 (real 1M context of the backend).
           CONFIG__MAX_MODEL_TOKENS: "50000"
           PR_REVIEWER__ENABLE_LARGE_PR_CHUNKING: "true"
+          PR_REVIEWER__ENABLE_REVIEW_LABELS_EFFORT: "false"
           PR_REVIEWER__MAX_NUMBER_OF_CALLS: "100"
           PR_CODE_SUGGESTIONS__MAX_NUMBER_OF_CALLS: "100"
           # CF free plan kills non-streaming LLM calls at ~120s (524, zone
