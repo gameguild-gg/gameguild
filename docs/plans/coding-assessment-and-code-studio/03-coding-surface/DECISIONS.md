@@ -2673,6 +2673,56 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   dependency or dev-script change. Broader access, narrow/console, shared
   logging privacy, C3 and final human/CI gates remain separate.
 
+## `CS-ADR-089`. Same-tenant UI denial is independent of API denial
+
+- Date: 2026-12-06. Status: accepted; bounded 03-B3 actual-host qualification
+  passes locally. Full 03-B3/03/04, human and CI acceptance remain open.
+- Reuse the lab outsider and independent enrolled Member, both known exercise
+  families, both locales and the existing official driver. Add no accounts,
+  enrollment mutations, lifecycle, authorization rules or SDK changes.
+- Open known private-definition, submission-list, grading-redirect and
+  SpeedGrader URLs for both actors, plus the outsider's known learner activity.
+  The enrolled Member's own activity remains allowed, not a negative fixture.
+- Require the explicit enrollment gate or forbidden UI, no editor/private
+  content/review controls, no runtime workers and unchanged authorized queue
+  and academic snapshots. Scan actual document/RSC bodies without publishing
+  them. Retain all 21 official cases and earlier B2/B3 observations.
+- The installed Next forbidden contract permits HTTP 200 after streaming,
+  but it requires the visible forbidden boundary and noindex. A hard 403 is
+  also valid. A 404, 500, login redirect or generic unavailable state cannot
+  qualify this UI observation. API authorization still requires actual 403.
+- Strict contracts, counterfactuals and candidate redaction precede driver
+  changes. Preserve failed reports; no canonical promotion. Inactive/other-
+  tenant access, reviewer layouts/console, C3, shared log privacy and final
+  human/CI gates remain separate.
+- The actual reused-page run fails closed on an unreadable old-document body.
+  A real-lab A/B diagnostic shows both early/late reads fail for previous-page
+  fetches/RSC, while fresh contexts keep every observed body readable. Own one
+  authenticated context per denied destination; preserve both collectors and
+  the failed report. Do not ignore Chrome body errors or filter out responses
+  merely to pass. Full application replay remains mandatory.
+- The subsequent full run observes all 36 denials but the existing global
+  collector still reads one late response while its context closes. Preserve
+  the original successful-completed HTML/RSC/JSON observation scope: end its
+  `requestfinished` subscription, drain every already registered body read,
+  then close. A response still being read cannot be discarded or relabeled.
+- The initial all-started-request barrier is superseded: practice exposes a
+  fetch with no headers/response/terminal event, and isolated Chrome confirms
+  worker termination can produce that transport state. Such a request is not
+  an inspected body, not privacy acceptance and not a reason to fabricate one.
+  Its exact application initiator remains unproved. Real-Chrome controls retain
+  private-marker failures, unreadable-completed-body errors and an actual
+  terminated worker without a response. The typed finite read barrier remains
+  idempotent/bounded; no URL filter, ignored read exception, student deadline
+  increase or product/SDK change is authorized by this harness correction.
+- A later full replay exposes a separate editor-readiness clock mismatch:
+  workspace preparation permits 120 seconds but Monaco inherits a five-second
+  assertion. A delayed-editor Chrome RED precedes sharing the existing single
+  preparation deadline across workspace, lazy editor and command readiness.
+  Do not reset that budget per check or change any program/executor deadline.
+  A real application must still render its actual editor and complete all
+  original host oracles; the isolated loader fixture is not application acceptance.
+
 ## Modelo para novas decisoes
 
 ```text
