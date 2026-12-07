@@ -42,6 +42,95 @@ public sealed class ValueSnapshotRetentionServiceTests : ValueSnapshotServiceTes
         await Assert.ThrowsAsync<UnauthorizedAccessException>(() => Service().GetPolicyAsync(CancellationToken.None));
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ExpiredSnapshotsAreNotArchivedOrCompacted(bool dryRun)
+    {
+        var content = JsonSerializer.Serialize(new { Payload = new string('x', 512) });
+        var snapshot = SeedSnapshot("Record", "expired", "Added", null, content, DateTimeOffset.UtcNow.AddDays(-90));
+        await ConfigureAsync(retentionDays: 30, archiveAfterDays: 7);
+        Context.ChangeTracker.Clear();
+
+        var result = await Service().EnforceAsync(new EnforceValueSnapshotRetentionRequest { DryRun = dryRun }, CancellationToken.None);
+
+        Assert.Equal(1, result.DeletedCount);
+        Assert.Equal(0, result.ArchivedCount);
+        Assert.Equal(0, result.CompactedCount);
+        Context.ChangeTracker.Clear();
+        Assert.Empty(await Context.Set<MutationValueSnapshotArchive>().ToListAsync());
+        Assert.Empty(await Context.Set<MutationValuePayloadChunk>().ToListAsync());
+        var persisted = await Context.Set<MutationValueSnapshot>().SingleOrDefaultAsync(row => row.Id == snapshot.Id);
+        if (dryRun)
+        {
+            Assert.Equal(content, Assert.IsType<MutationValueSnapshot>(persisted).AfterPayload);
+        }
+        else
+        {
+            Assert.Null(persisted);
+        }
+    }
+
+    [Theory]
+    [InlineData(30)]
+    [InlineData(3650)]
+    public async Task BothPayloadSidesReleaseTheirOwnChunkReference(int retentionDays)
+    {
+        const string content = """{"Value":"unchanged"}""";
+        var snapshot = SeedSnapshot("Record", "two-sides", "Modified", content, content, DateTimeOffset.UtcNow.AddDays(-90));
+        var chunk = new MutationValuePayloadChunk
+        {
+            Id = Guid.NewGuid(),
+            TenantId = snapshot.TenantId,
+            ContentSha256 = snapshot.AfterStoredSha256!,
+            Content = content,
+            LengthBytes = content.Length,
+            RefCount = 2
+        };
+        Context.Set<MutationValuePayloadChunk>().Add(chunk);
+        snapshot.BeforePayload = null;
+        snapshot.AfterPayload = null;
+        snapshot.BeforeChunkId = chunk.Id;
+        snapshot.AfterChunkId = chunk.Id;
+        await Context.SaveChangesAsync();
+        await ConfigureAsync(retentionDays, archiveAfterDays: 7);
+        Context.ChangeTracker.Clear();
+
+        await Service().EnforceAsync(new EnforceValueSnapshotRetentionRequest { IncludeCompaction = false }, CancellationToken.None);
+
+        Context.ChangeTracker.Clear();
+        Assert.Empty(await Context.Set<MutationValuePayloadChunk>().ToListAsync());
+        if (retentionDays == 3650)
+        {
+            var archived = await Context.Set<MutationValueSnapshotArchive>().SingleAsync(row => row.SnapshotId == snapshot.Id);
+            Assert.Equal(content, archived.BeforePayload);
+            Assert.Equal(content, archived.AfterPayload);
+        }
+    }
+
+    [Fact]
+    public async Task RetentionExpiryDeletesTheArchiveCopyOnlyAfterLegalHoldEnds()
+    {
+        var snapshot = SeedSnapshot("Record", "expired-archive", "Added", null, """{"Value":1}""", DateTimeOffset.UtcNow.AddDays(-90));
+        await ConfigureAsync(retentionDays: 3650, archiveAfterDays: 7);
+        await Service().EnforceAsync(new EnforceValueSnapshotRetentionRequest(), CancellationToken.None);
+        Context.ChangeTracker.Clear();
+        Assert.True(await Context.Set<MutationValueSnapshotArchive>().AnyAsync(row => row.SnapshotId == snapshot.Id));
+
+        await ConfigureAsync(retentionDays: 30, archiveAfterDays: 7, legalHoldUntilUtc: DateTime.UtcNow.AddDays(1));
+        var held = await Service().EnforceAsync(new EnforceValueSnapshotRetentionRequest(), CancellationToken.None);
+        Assert.Equal(0, held.DeletedCount);
+        Assert.True(await Context.Set<MutationValueSnapshotArchive>().AnyAsync(row => row.SnapshotId == snapshot.Id));
+
+        await ConfigureAsync(retentionDays: 30, archiveAfterDays: 7);
+        var expired = await Service().EnforceAsync(new EnforceValueSnapshotRetentionRequest(), CancellationToken.None);
+
+        Assert.Equal(1, expired.DeletedCount);
+        Context.ChangeTracker.Clear();
+        Assert.False(await Context.Set<MutationValueSnapshot>().AnyAsync(row => row.Id == snapshot.Id));
+        Assert.False(await Context.Set<MutationValueSnapshotArchive>().AnyAsync(row => row.SnapshotId == snapshot.Id));
+    }
+
     private async Task<ValueSnapshotRetentionService> ConfigureAsync(int retentionDays, int archiveAfterDays, DateTime? legalHoldUntilUtc = null)
     {
         var service = Service();
