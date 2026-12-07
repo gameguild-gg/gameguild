@@ -103,10 +103,11 @@ fail the build or the test suite.
   public intake queue, and the standard `good first issue` and `help wanted`
   labels for contributor queues. Reserve `security` for non-sensitive
   public work and use the private reporting channel for sensitive reports.
-- Use the most relevant existing area label when it helps route work. The
-  target set is `area/web`, `area/api`, `area/identity`, and `area/ci`.
-  Record status, priority, size, and dates in Project fields. Keep bot labels
-  tied to their configured automation.
+- Use `area/backend` for APIs, services, and data storage, `area/frontend`
+  for the web app and user-facing components, and `area/devops` for CI/CD,
+  deployments, and infrastructure. Apply each area that owns part of the
+  work. Record status, priority, size, and dates in Project fields. Keep bot
+  labels tied to their configured automation.
 - Add a label only for a recurring queue, a triage decision, or an automation
   with a named consumer. Give it a short description and examples of when
   to apply it. Before removing an in-use label, check issue forms, bots,
