@@ -71,7 +71,13 @@ pass in both families/locales without replacing prior cases. The
 adds 36 denied views with real Member sessions and unchanged academic snapshots.
 Fresh contexts and an explicit response-drain barrier preserve both privacy
 checks; a strict argv repair retains actual cancellation startup/cleanup.
-These bounded observations do not replace inactive/other-tenant or reviewer
+The [inactive-enrollment qualification](../../../testing/coding-grading/inactive-enrollment-evidence.md)
+now separately disables both current enrollment sources through existing
+authorized APIs, requires 16 actual API-403 and 20 explicit UI denials, then
+restores original IDs and academic snapshots before the full review/release
+flows. API queries renew the same real Member after browser-session eviction;
+no auth option changes or accepted 401 permission responses are involved.
+These bounded observations do not replace other-tenant or reviewer
 narrow/console obligations. Real failed-editor/boot transport and
 human/CI requirements remain open; broad access catalog cases stay unobserved.
 

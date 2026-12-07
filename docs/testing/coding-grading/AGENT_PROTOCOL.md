@@ -120,6 +120,20 @@ unreadable-body controls must pass; markers retain both leak/error reporting.
 Collector hashes are required for both official and practice candidates. This
 finite test lifecycle does not repair shared instrumentation logging privacy.
 
+Inactive enrollment has a separate strict observation: recorded learner D
+starts active, pauses their canonical Learning enrollment and the authorized
+course owner removes Courses membership, using only their existing APIs.
+Both enrollment sources must be disabled; one paused row alone is not proof.
+Retain the row/IDs, explicit denied capabilities and known own-submission IDs.
+Each family requires eight actual API-403 denials and ten locale/UI denials,
+with no private work, runtime workers or unauthorized academic mutation.
+In finally restore both sources and verify original IDs, active capabilities,
+authorized reads and original runtime/queue snapshots. Keep the existing
+21-case oracle and every preceding observation. Missing/partial inactive
+evidence prevents a current passing candidate; no raw new identity/body fields
+may be projected. See [inactive enrollment evidence](./inactive-enrollment-evidence.md).
+This does not qualify other-tenant access or promote a whole access catalog case.
+
 Readiness is a preparation observation: workspace, lazy Monaco and the enabled
 command share one existing 120-second deadline. Do not let the inner editor
 check accidentally inherit a five-second default, reset the budget per check

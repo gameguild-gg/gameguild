@@ -2723,6 +2723,46 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   A real application must still render its actual editor and complete all
   original host oracles; the isolated loader fixture is not application acceptance.
 
+## `CS-ADR-090`. Inactive access needs both enrollment sources and reversible setup
+
+- Date: 2026-12-07. Status: accepted; bounded local qualification passes.
+  Scope: 03-B3 paired with E2E-04, not a policy/schema change.
+- Reuse recorded lab learner D and both submitted families. The canonical
+  Learning enrollment and the Courses membership can independently grant
+  Learn. Pause the learner-owned enrollment and remove the course membership
+  through their existing authorized APIs; never mutate a database or claim
+  inactivity merely from changing one source.
+- Require the same actual actor/tenant, active-before and explicit denied
+  capabilities, retained Paused enrollment and missing course progress. Own
+  runtime read/start/submit must fail authorization, alongside both definition
+  projections, queue, review and release. Keep actual HTTP 403 and unmodified
+  academic snapshots; missing resources/binding errors cannot qualify.
+- Reuse the known enrollment/forbidden UI observer in both locales, with one
+  fresh Member context per destination, private-body inspection and no runtime
+  workers. Require 16 API and 20 UI observations in addition to all previous
+  official cases and access/feedback/navigation/selection observations.
+- Restore both sources in finally, attempt both restorations on failure and
+  verify original IDs, active capability, authorized reads and original frozen
+  academic/queue state. The intentional membership change may affect a queue;
+  unauthorized probes compare the inactive baseline, and final recovery must
+  match the original active baseline. Do not reset code, grades or attempts.
+- Strict contract/candidate counterfactuals precede driver implementation.
+  Missing/partial inactive evidence invalidates the current whole oracle;
+  candidate projection discards all new raw identity/body fields. Preserve
+  reports' original source hashes and independent failed evidence.
+- Other-tenant access, reviewer context, real failed-module/public boot, C3,
+  shared logging privacy, human/CI and final 03/04 acceptance stay separate.
+  No canonical promotion. See the
+  [execution ledger](../../../testing/coding-grading/inactive-enrollment-evidence.md).
+- The first real replay exposes retained API sessions invalidated while fresh
+  browser sessions are opened. Keep its 401/nonpassing candidate, not a fake
+  permission pass. Renew via the existing Member login/actor/tenant checks
+  for API probes, snapshots and recovery, without changing platform policy.
+  Independent self-row controls observe 401 before JWT expiry and actual 200
+  after renewal in both families. Those diagnostics never substitute for the
+  sixteen required permission denials. Existing session-management controls
+  and all complete official/practice oracles pass with the repaired harness.
+
 ## Modelo para novas decisoes
 
 ```text
