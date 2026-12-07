@@ -1,37 +1,53 @@
 # Coding surface implementation state
 
 Updated: 2026-12-06. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Decisions: CS-ADR-085/086/087/088. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Decisions: CS-ADR-085/086/087/088/089. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
 
-**03-B3's bounded reviewer selection passes the actual official host**, under
-CS-ADR-088. The [evidence](../../../testing/coding-grading/reviewer-selection-evidence.md)
-records source `32082a37dd` plus captured worktree, five independent REDs and
-the minimal shell repair: queue labels replace raw indices, and navigation
-keeps an existing submission query aligned with the selected item. Server
-identity priority and authorization remain unchanged.
+**03-B3's bounded same-tenant UI-denial slice is locally qualified**, under
+CS-ADR-089. The [ledger](../../../testing/coding-grading/ui-access-evidence.md)
+preserves independent REDs, failed reports and superseded designs. The final
+collector drains registered completed-body reads before closing, never ignores
+read errors and does not count unanswered requests as inspected. The strict
+cancellation observer and shared lazy-editor preparation clock are separately
+qualified; program/compiler/executor budgets remain unchanged.
 
-`host-official-gnUab3` / `candidate-VXQNar` passes all 21 cases/eight flows,
-four selection rows, four navigation rows, 28 same-tenant API denials and
-four supported-theme rows. Both families/locales preserve keyboard selection,
-frozen source/score, reload/return identity and both academic snapshots.
-The Auditor matches 34 source/built hashes, 52 captures, exact private
-candidate and owned reset/cleanup. Five request-error entries keep shared
-logging privacy blocked; no Emception/shared Select/backend source changes.
+`host-official-S9nYHu` / `candidate-YC3Bua` passes all 21 cases/eight flows,
+36 UI denials, 28 API-403 denials and prior B2/B3 observations.
+`host-solving-EtOp15` / `candidate-e1bTAy` passes all eight practice cases.
+Source stays `6d98245435` plus captured worktree. After both stacks and .NET
+checks, audits match 43/31 hashes (74 scoped comparisons), 88/40 captures,
+exact private candidates and owned cleanup. No canonical promotion.
 
-`host-solving-t9QKZR` / `candidate-r4KMm2` passes all eight unchanged practice
-cases, four navigation rows and twelve diagnostic rows, with 30 matched hashes,
-40 captures and owned cleanup. The repeated official audit still matches all
-34 hashes: 64 combined scoped comparisons. All 69 control tests, 84 affected
-web tests/nine files, final full/narrow types and exact ten-path unsuppressed
-lint pass. No canonical promotion or human approval is inferred.
+All 78 controls, 117 affected web tests/13 files, narrow/full-web strict types
+and 13-path unsuppressed lint pass. Focused AGENTS selections pass 157
+Authorization, 222 Authentication and 54 API security/architecture tests,
+without failures/skips/warnings. No new full-solution/native/production-web
+build result is claimed. Shared Quiz/Grading `grading:validation:contracts`
+also passes; its exact layer counts remain in the ledger. No product,
+Emception, auth/schema or dev-script
+change in this slice. Four official request-error entries retain the separate
+shared logging blocker; zero practice entries do not waive it.
 
-**03-B3 remains open** for full UI negatives, inactive enrollment, another
-tenant and reviewer narrow/console context. Failed editor/public boot, C3,
-regrade/override/gradebook, human and final 03/04 gates remain separate.
+**03-B3 remains open**. Inactive/other-tenant access, reviewer narrow/console,
+failed editor/public boot, C3, shared logging privacy, regrade/override/
+gradebook, human and final 03/04 gates remain separate.
 
 ## Qualified history
+
+- This slice's observer repair is committed in `0920560eff`; its UI-access,
+  privacy/readiness controls and driver are committed in `6653b2a5bc`. Reports
+  retain actual source `6d98245435` plus captured worktree, not rewritten HEADs.
+
+- Reviewer selection is committed in `13ef147ff7`, `5d9590af10` and
+  `6d98245435`. Its [evidence](../../../testing/coding-grading/reviewer-selection-evidence.md)
+  retains five independent REDs, `host-official-gnUab3` / `candidate-VXQNar`
+  and `host-solving-t9QKZR` / `candidate-r4KMm2`, 21 official/eight practice
+  cases, 34/30 scoped hash comparisons, 52/40 captures and 69/84 local tests.
+  Source stays `32082a37dd` plus its captured worktree; those passing reports
+  do not qualify newly required UI-denial observations. Five official request-
+  error entries retain the separate shared privacy blocker.
 
 - Previous B3 navigation/access evidence is committed in `90ba7a8884`,
   `e3d5210dde` and `32082a37dd`. Its [ledger](../../../testing/coding-grading/navigation-access-evidence.md)
@@ -134,7 +150,7 @@ regrade/override/gradebook, human and final 03/04 gates remain separate.
   comparisons. Full-web strict types, narrow proof types and scoped lint pass.
   Four request-error log entries leave the shared safety blocker open; raw
   credentials are not published. Duration precision is recorded for 06.
-- Current worker extension: both WORKER cases pass in the complete
+- Earlier worker extension: both WORKER cases pass in the complete
   `host-official-yhJAJq` / `candidate-iZJPrS`, source `e27a768045` plus the
   captured harness worktree. Both families show actual form error/retry,
   HTTP 409 and unchanged academic state during a missing deployment dependency;
@@ -153,8 +169,8 @@ regrade/override/gradebook, human and final 03/04 gates remain separate.
   are released; no canonical or human acceptance is inferred.
 ## Next Action
 
-- Continue **03-B3** with full UI negatives, inactive enrollment, another
-  tenant and reviewer narrow/console context. Reuse the qualified navigation/
+- Continue **03-B3** with inactive enrollment, another tenant, remaining UI
+  negatives and reviewer narrow/console context. Reuse the qualified navigation/
   access contracts and actual host
   drivers; preserve all 21 official cases, eight practice cases and B2 rows.
   Do not silently defer blocking identification or wrong-target behavior to 06.
@@ -170,7 +186,7 @@ regrade/override/gradebook, human and final 03/04 gates remain separate.
 | Slice | State | Remaining obligation |
 | --- | --- | --- |
 | 03-A contracts and authoring | contract/component/native-runtime qualified; full host closure still failed | scoped global-owner investigation and unchanged error-free C3; broader HTTP negatives remain E2E-03/04 |
-| 03-B learner/reviewer/host | bounded core, B2 repairs and B3 navigation/same-tenant denials/reviewer selection qualified; closure open | real failed-editor/boot, remaining access/reviewer-context/regrade/override/gradebook and human evidence |
+| 03-B learner/reviewer/host | bounded core, B2 repairs and B3 navigation/same-tenant API/UI denials/reviewer selection qualified; closure open | real failed-editor/boot, inactive/other-tenant and remaining access/reviewer-context/regrade/override/gradebook/human evidence |
 | 03-C acceptance/handoff | open; shared-host privacy closure blocked | request-error log/telemetry redaction, human academic walkthrough, final builds and E2E-00 CI |
 
 These are workflow checkpoints, not canonical capability statuses.
@@ -209,8 +225,10 @@ before reuse; report replay is not a fresh runtime test.
 - `CS-HOST-GRADER-DARK-CAPTURE`: not reproduced in the bounded supported-theme
   B3 path; measured enabled score/feedback foregrounds and inspected history
   are legible. No general cause/fix, full-host theme or human approval.
-- `CS-HOST-REVIEW-PICKER-LABEL`: actual closed selection shows queue indices;
-  identification/keyboard/open-state triage remains in B3, not automatically 06.
+- `CS-HOST-REVIEW-PICKER-LABEL` / `CS-HOST-REVIEW-SELECTION-RELOAD`:
+  bounded repairs and actual selection/reload evidence are committed in
+  `13ef147ff7`, `5d9590af10` and `6d98245435`. Group/concurrent-queue/narrow
+  behavior and human UX are not approved by that qualification.
 - Remaining named negatives, regrade/override, gradebook, human review and
   root orchestration/CI are unqualified. Check code before calling them missing.
 - Additional environments/canvas -> 05; broader UX -> 06; languages -> 07.

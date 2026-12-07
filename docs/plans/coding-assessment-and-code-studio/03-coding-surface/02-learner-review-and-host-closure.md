@@ -173,6 +173,25 @@ human complete the flow.
 
 ## Acceptance and limits
 
+### 03-B3 same-tenant UI denial qualification
+
+CS-ADR-089 extends the existing official oracle with 36 mandatory UI denials,
+not another lifecycle. Both families/locales and the outsider/independent
+learner must reach explicit forbidden boundaries for known definition,
+submission-list, grading-redirect and SpeedGrader URLs. Only the outsider's
+activity is an enrollment negative; the enrolled Member's own activity stays
+allowed. Keep the 28 actual API denials and every preceding observation.
+
+Inspect actual document/RSC bodies, absence of private controls/runtime
+workers and unchanged owner/subject runtime snapshots and queue. An installed
+Next streamed-200 forbidden boundary needs visible denial and noindex; a
+generic unavailable state, 404/500 or login redirect cannot qualify. This
+does not change the API's strict HTTP-403 requirement. Pure counterfactuals,
+candidate privacy and isolated Chrome controls precede the full application
+gate. See the [execution ledger](../../../testing/coding-grading/ui-access-evidence.md).
+Inactive enrollment, another tenant, reviewer context and complete catalog
+acceptance remain separate, with no canonical promotion.
+
 ### 03-B3 reviewer selection qualification
 
 Continue the picker-label finding in the current shell, not the shared UI

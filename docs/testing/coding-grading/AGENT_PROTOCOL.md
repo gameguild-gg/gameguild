@@ -77,7 +77,7 @@ learner to return actual HTTP 403, without disclosure or authorized snapshot
 changes. A 400 binding error, 404 missing resource or 500 is not authorization
 acceptance. Retain all 21 official/eight practice cases and B2 observations.
 This bounded subset does not promote the broader access catalog cases:
-inactive-enrollment, other-tenant and full UI negative obligations still need
+inactive-enrollment, other-tenant and remaining UI negative obligations still need
 their named proofs. The canonical status remains human-controlled.
 
 Reviewer selection additionally requires four family/locale observations:
@@ -90,6 +90,42 @@ Use only the exact installed English locale variants for the same assessment,
 and explicit Portuguese, without resetting browser identity. Candidate
 projection must discard raw learner labels, IDs, files and arbitrary metadata.
 A component pass cannot replace actual selection/reload proof.
+
+Same-tenant UI denials are separately mandatory: 36 family/locale/actor/route
+observations cover known private definitions, submission lists, former grade
+redirects and SpeedGrader for both Members, plus the outsider's activity.
+The independent enrolled Member's own activity is allowed, not a negative.
+Observe explicit forbidden/enrollment UI, exact destination, document/RSC
+privacy, absent private controls/runtime workers and unchanged authorized
+runtime snapshots/queue. Installed Next permits a streamed HTTP 200 only
+with the actual forbidden boundary and noindex; 404/500, login redirects and
+generic unavailable screens are not passes. Keep strict real API-403 probes,
+all preceding cases/observations, candidate privacy and separate inactive/
+other-tenant obligations. An isolated Chrome denial fixture validates the
+observer, never product authorization. Use one fresh authenticated Member
+context per denied destination: real-lab diagnostics prove previous-page
+fetch/RSC bodies can disappear during hard navigation, even with earlier
+response listeners. Keep both privacy collectors and fail on unreadable
+bodies; do not suppress or filter them to pass. See [UI access evidence](./ui-access-evidence.md).
+
+The shared learner-response privacy collector preserves its original scope:
+successful completed HTML/RSC/JSON responses observed during the active test.
+At teardown end the `requestfinished` subscription, drain every registered
+body read, then close the context. Merely snapshotting promises while leaving
+the subscription active races context destruction. Conversely, a request with
+no response is not an inspected body: Chrome can omit terminal events when a
+worker is terminated. Do not claim it was read, filter URLs or ignore a real
+completed-body read failure. Real-Chrome delayed-read, terminated-worker and
+unreadable-body controls must pass; markers retain both leak/error reporting.
+Collector hashes are required for both official and practice candidates. This
+finite test lifecycle does not repair shared instrumentation logging privacy.
+
+Readiness is a preparation observation: workspace, lazy Monaco and the enabled
+command share one existing 120-second deadline. Do not let the inner editor
+check accidentally inherit a five-second default, reset the budget per check
+or alter student/compiler/executor limits to accommodate a cold editor.
+The isolated delayed-editor control is not actual application acceptance;
+the full hosts must still render the real editor and preserve all assertions.
 
 The existing full official core entry remains:
 

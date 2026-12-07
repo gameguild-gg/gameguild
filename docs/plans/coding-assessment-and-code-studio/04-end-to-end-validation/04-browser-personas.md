@@ -66,7 +66,13 @@ inactive enrollment, another tenant and reviewer narrow/console context remain
 in B3. Its subsequent [reviewer-selection qualification](../../../testing/coding-grading/reviewer-selection-evidence.md)
 repairs closed labels and stale direct-submission queries; keyboard changes,
 frozen source/score, reload/return identity and unchanged academic snapshots
-pass in both families/locales without replacing prior cases. Real failed-editor/boot transport and
+pass in both families/locales without replacing prior cases. The
+[same-tenant UI qualification](../../../testing/coding-grading/ui-access-evidence.md)
+adds 36 denied views with real Member sessions and unchanged academic snapshots.
+Fresh contexts and an explicit response-drain barrier preserve both privacy
+checks; a strict argv repair retains actual cancellation startup/cleanup.
+These bounded observations do not replace inactive/other-tenant or reviewer
+narrow/console obligations. Real failed-editor/boot transport and
 human/CI requirements remain open; broad access catalog cases stay unobserved.
 
 ## Jornadas obrigatorias

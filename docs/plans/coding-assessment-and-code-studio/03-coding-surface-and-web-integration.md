@@ -144,7 +144,11 @@ three failed harness attempts and qualifies their route-helper/locale controls.
 The subsequent [reviewer-selection qualification](../../testing/coding-grading/reviewer-selection-evidence.md)
 repairs closed queue labels and stale submission queries, preserving keyboard,
 frozen source/score and reload/return identity in both families/locales.
-Full UI negatives, inactive enrollment, another tenant and reviewer narrow/
+The [same-tenant UI qualification](../../testing/coding-grading/ui-access-evidence.md)
+adds 36 actual denied destinations to the extended 21-case oracle, separately
+from the 28 API-403 observations. It preserves failed attempts and repairs only
+test context/response lifetime and the cancellation observer's argv matching.
+Inactive enrollment, another tenant, remaining UI cases and reviewer narrow/
 console context remain in 03-B3. Actual
 failed-editor/boot transport, regrade/override/gradebook and human/CI obligations
 stay open; bounded measured controls do not approve full-host dark UX.

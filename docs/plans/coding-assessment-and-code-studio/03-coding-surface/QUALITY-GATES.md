@@ -159,6 +159,35 @@ hashes are required provenance; raw learner labels and IDs never enter the
 sanitized candidate. Inspect the new selection/return captures separately
 from the prior theme/navigation captures.
 
+CS-ADR-089 extends the 21-case official oracle with 36 strict same-tenant
+UI-denial observations. Require explicit forbidden/enrollment UI on the exact known
+routes/locales, no private work/controls/workers and unchanged authorized
+snapshots/queue. Next's streamed 200 alone is not a denial; 404/500/login or
+generic unavailable UI cannot pass. Preserve actual API-403 observations,
+all previous cases, failed reports and private candidate projection. The
+[UI access ledger](../../../testing/coding-grading/ui-access-evidence.md)
+records separate harness/application qualifications and broader open gates.
+
+Privacy collection also requires the real-Chrome lifecycle controls:
+
+```bash
+node --test --test-concurrency=1 apps/web/scripts/coding-response-privacy.test.mjs
+```
+
+End completed-response observation before awaiting its registered body reads
+and closing the context; leaving listeners active races destruction. A delayed
+completed-body read must still finish, and markers/read errors must still fail
+the source oracle. Do not mistake an unanswered terminated-worker fetch for
+an inspected body or suppress real read failures. Keep the collector hash in
+both host candidates. This does not repair shared instrumentation logging.
+
+Lazy Monaco preparation must share the workspace's existing 120-second
+deadline instead of inheriting Playwright's five-second assertion default.
+The browser-support control delays editor attachment past five seconds and
+also requires a closed page to fail. This is a bounded host synchronization
+control, not an increased program/compiler/executor budget or a substitute
+for real editor/reload observations in both complete host proofs.
+
 ## G-CORE-LAB: shared lifecycle regressions
 
 ```bash
