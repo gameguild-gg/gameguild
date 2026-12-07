@@ -7,6 +7,7 @@ using GameGuild.Identity.Tenants;
 using GameGuild.Notifications;
 using GameGuild.Notifications.Configuration;
 using GameGuild.Notifications.Services;
+using GameGuild.Notifications.Services.Email;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Moq;
@@ -233,37 +234,23 @@ public sealed class BillingSubscriptionsAndNotificationsControllerTests
         db.Set<Notification>().Add(noTenant);
         await db.SaveChangesAsync();
         var notificationService = new Mock<INotificationService>();
-        var resent = Notification.Create(
-            source.RecipientId,
-            NotificationType.Billing,
-            NotificationChannel.InApp,
-            source.Title,
-            source.Message,
-            tenantId,
-            priority: source.Priority,
-            referenceEntityId: subscriptionId,
-            referenceEntityType: "subscription",
-            metadata: source.Metadata);
         notificationService.Setup(service => service.SendAsync(
-                source.RecipientId!.Value,
-                NotificationType.Billing,
-                source.Title,
-                source.Message,
-                NotificationChannel.InApp,
-                tenantId,
-                source.ActionUrl,
-                source.Priority,
-                subscriptionId,
-                "subscription",
-                source.Metadata,
-                It.IsAny<string?>(),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync(Result.Success(resent));
+                It.IsAny<Guid>(), It.IsAny<NotificationType>(), It.IsAny<string>(), It.IsAny<string>(),
+                It.IsAny<NotificationChannel>(), It.IsAny<Guid?>(), It.IsAny<string?>(), It.IsAny<NotificationPriority>(),
+                It.IsAny<Guid?>(), It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Guid recipient, NotificationType type, string title, string message, NotificationChannel channel,
+                Guid? workspace, string? action, NotificationPriority priority, Guid? reference, string? referenceType,
+                string? metadata, string? recipientEmail, CancellationToken cancellationToken) =>
+                Result.Success(Notification.Create(recipient, type, channel, title, message, workspace, actionUrl: action,
+                    priority: priority, referenceEntityId: reference, referenceEntityType: referenceType, metadata: metadata,
+                    recipientEmail: recipientEmail)));
 
+        var requesterId = Guid.NewGuid();
+        var actors = StaticActorAccessor.ForUser(requesterId, tenantId);
         var page = await new GetSubscriptionNotificationsQueryHandler(db).Handle(
             new GetSubscriptionNotificationsQuery(tenantId, subscriptionId, NotificationChannel.Email, true, Page: 0, PageSize: 500),
             CancellationToken.None);
-        var resend = await new ResendSubscriptionNotificationCommandHandler(db, notificationService.Object).Handle(
+        var resend = await new ResendSubscriptionNotificationCommandHandler(db, notificationService.Object, actors).Handle(
             new ResendSubscriptionNotificationCommand(source.Id, NotificationChannel.InApp),
             CancellationToken.None);
         var allNotifications = await new GetSubscriptionNotificationsQueryHandler(db).Handle(
@@ -274,7 +261,16 @@ public sealed class BillingSubscriptionsAndNotificationsControllerTests
         page.PageSize.Should().Be(100);
         page.Items.Single().TenantId.Should().Be(tenantId);
         page.Items.Single().Channel.Should().Be(NotificationChannel.Email.ToString());
+        page.Items.Single().ResendOfNotificationId.Should().BeNull();
         allNotifications.Items.Should().Contain(item => item.TenantId == null);
+        var sentMetadata = (string?)notificationService.Invocations.Single().Arguments[10];
+        using var provenance = System.Text.Json.JsonDocument.Parse(sentMetadata!);
+        provenance.RootElement.GetProperty("invoice").GetString().Should().Be("1");
+        provenance.RootElement.GetProperty("resend").GetProperty("notificationId").GetGuid().Should().Be(source.Id);
+        provenance.RootElement.GetProperty("resend").GetProperty("requestedByUserId").GetGuid().Should().Be(requesterId);
+        resend.ResendOfNotificationId.Should().Be(source.Id);
+        resend.ResentByUserId.Should().Be(requesterId);
+        resend.ResentAtUtc.Should().NotBeNull();
         resend.Channel.Should().Be(NotificationChannel.InApp.ToString());
     }
 
@@ -308,7 +304,7 @@ public sealed class BillingSubscriptionsAndNotificationsControllerTests
                 It.IsAny<string?>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync(Result.Failure<Notification>(Error.Problem("notifications.failed", "delivery failed")));
-        var handler = new ResendSubscriptionNotificationCommandHandler(db, notificationService.Object);
+        var handler = new ResendSubscriptionNotificationCommandHandler(db, notificationService.Object, StaticActorAccessor.ForUser(Guid.NewGuid()));
 
         await FluentActions.Awaiting(() => handler.Handle(new ResendSubscriptionNotificationCommand(Guid.NewGuid()), CancellationToken.None))
             .Should().ThrowAsync<EntityNotFoundException>()
@@ -316,6 +312,89 @@ public sealed class BillingSubscriptionsAndNotificationsControllerTests
         await FluentActions.Awaiting(() => handler.Handle(new ResendSubscriptionNotificationCommand(source.Id), CancellationToken.None))
             .Should().ThrowAsync<BusinessRuleViolationException>()
             .WithMessage("delivery failed");
+        await FluentActions.Awaiting(() => new ResendSubscriptionNotificationCommandHandler(db, notificationService.Object, StaticActorAccessor.Anonymous)
+                .Handle(new ResendSubscriptionNotificationCommand(source.Id), CancellationToken.None))
+            .Should().ThrowAsync<AccessDeniedException>()
+            .WithMessage("*authenticated requester is required*");
+    }
+
+    [Fact]
+    public async Task SubscriptionResendStampsProvenanceWithoutRewritingTheOriginalDelivery()
+    {
+        await using var db = CreateDbContext();
+        var actorId = Guid.NewGuid();
+        var tenant = Guid.NewGuid();
+        var staleResendSourceId = Guid.NewGuid();
+        var source = Notification.Create(
+            actorId,
+            NotificationType.Billing,
+            NotificationChannel.Email,
+            "Renewal",
+            "Review your subscription.",
+            tenant,
+            referenceEntityId: Guid.NewGuid(),
+            referenceEntityType: "subscription",
+            metadata: System.Text.Json.JsonSerializer.Serialize(new
+            {
+                invoice = "owned-synthetic-invoice",
+                resend = new { notificationId = staleResendSourceId, requestedByUserId = Guid.NewGuid(), requestedAtUtc = DateTime.UtcNow.AddYears(-1) }
+            }));
+        db.Set<Notification>().Add(source);
+        await db.SaveChangesAsync();
+        var originalMetadata = source.Metadata;
+        var notificationService = new Mock<INotificationService>();
+        notificationService.Setup(service => service.SendAsync(
+                It.IsAny<Guid>(), It.IsAny<NotificationType>(), It.IsAny<string>(), It.IsAny<string>(),
+                It.IsAny<NotificationChannel>(), It.IsAny<Guid?>(), It.IsAny<string?>(), It.IsAny<NotificationPriority>(),
+                It.IsAny<Guid?>(), It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<string?>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Guid recipient, NotificationType type, string title, string message, NotificationChannel channel,
+                Guid? workspace, string? action, NotificationPriority priority, Guid? reference, string? referenceType,
+                string? metadata, string? recipientEmail, CancellationToken cancellationToken) =>
+            {
+                // The real notification service persists the delivery; the mock has to do it itself.
+                var copy = Notification.Create(recipient, type, channel, title, message, workspace, actionUrl: action,
+                    priority: priority, referenceEntityId: reference, referenceEntityType: referenceType, metadata: metadata,
+                    recipientEmail: recipientEmail);
+                db.Set<Notification>().Add(copy);
+                return Result.Success(copy);
+            });
+        var actors = StaticActorAccessor.ForUser(actorId, tenant);
+        var before = DateTime.UtcNow;
+        var result = await new ResendSubscriptionNotificationCommandHandler(db, notificationService.Object, actors)
+            .Handle(new ResendSubscriptionNotificationCommand(source.Id), default);
+        await db.SaveChangesAsync();
+
+        result.ResendOfNotificationId.Should().Be(source.Id);
+        result.ResentByUserId.Should().Be(actorId);
+        result.ResentAtUtc.Should().BeOnOrAfter(before);
+        source.Metadata.Should().Be(originalMetadata, "resending never rewrites the original delivery");
+        var copy = await db.Set<Notification>().SingleAsync(row => row.Id == result.Id);
+        using var content = System.Text.Json.JsonDocument.Parse(copy.Metadata!);
+        content.RootElement.GetProperty("invoice").GetString().Should().Be("owned-synthetic-invoice");
+        content.RootElement.GetProperty("resend").GetProperty("notificationId").GetGuid().Should().Be(source.Id);
+        content.RootElement.GetProperty("resend").GetProperty("requestedByUserId").GetGuid().Should().Be(actorId);
+        var page = await new GetSubscriptionNotificationsQueryHandler(db)
+            .Handle(new GetSubscriptionNotificationsQuery(SubscriptionId: source.ReferenceEntityId), default);
+        page.Items.Single(row => row.Id == copy.Id).ResendOfNotificationId.Should().Be(source.Id);
+        page.Items.Single(row => row.Id == source.Id).ResendOfNotificationId.Should().Be(staleResendSourceId);
+        page.Items.Should().Contain(row => row.ResentByUserId == actorId);
+
+        // An unreadable (for example protected) payload is never copied verbatim onto a new row.
+        var sealedSource = Notification.Create(
+            actorId,
+            NotificationType.Billing,
+            NotificationChannel.Email,
+            "Sealed",
+            "Protected payload.",
+            tenant,
+            referenceEntityId: source.ReferenceEntityId,
+            referenceEntityType: "subscription",
+            metadata: NotificationMetadataProtector.ProtectedPrefix + "not-valid-json");
+        db.Set<Notification>().Add(sealedSource);
+        await db.SaveChangesAsync();
+        await FluentActions.Awaiting(() => new ResendSubscriptionNotificationCommandHandler(db, notificationService.Object, actors)
+                .Handle(new ResendSubscriptionNotificationCommand(sealedSource.Id), default))
+            .Should().ThrowAsync<System.Text.Json.JsonException>();
     }
 
     [Fact]
@@ -509,6 +588,22 @@ public sealed class BillingSubscriptionsAndNotificationsControllerTests
             AuthScheme = "Test",
             IsAuthenticated = true
         };
+
+    private sealed class StaticActorAccessor(ActorContext context) : IActorContextAccessor
+    {
+        public static StaticActorAccessor ForUser(Guid userId, Guid? tenantId = null) => new(
+            ActorContextBuilder.ForUser(userId).WithTenantId(tenantId).Build());
+
+        public static StaticActorAccessor Anonymous { get; } = new(ActorContext.Anonymous);
+
+        public ActorContext ActorContext { get; } = context;
+
+        public void SetActorContext(ActorContext context) => throw new NotSupportedException();
+
+        public void ClearActorContext() => throw new NotSupportedException();
+
+        public IActorContextScope BeginActorContextScope(ActorContext context) => throw new NotSupportedException();
+    }
 
     private static SubscriptionsNotificationTestDbContext CreateDbContext()
     {

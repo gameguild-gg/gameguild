@@ -132,6 +132,7 @@ public class DefaultIncidentTicketProviderTests
 
 #region ResourceUsageTypeRegistry Tests
 
+[Collection("ResourceUsageTypeRegistry")]
 public class ResourceUsageTypeRegistryAdditionalTests
 {
     [Fact]

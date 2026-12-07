@@ -31,6 +31,30 @@ public sealed class RouteSmokeGuardTests(RouteSmokeHostFixture host)
 {
     private static readonly TimeSpan RequestTimeout = TimeSpan.FromSeconds(30);
 
+    [Theory]
+    [InlineData("/api/achievements/00000000-0000-0000-0000-000000000000", false)]
+    [InlineData("/api/achievements/00000000-0000-0000-0000-000000000000", true)]
+    [InlineData("/api/learning/enrollments/courses/00000000-0000-0000-0000-000000000000", false)]
+    [InlineData("/api/learning/enrollments/courses/00000000-0000-0000-0000-000000000000", true)]
+    public async Task EmptyResourceReadsAnswerWithoutServerFailure(string path, bool authenticated)
+    {
+        using var client = host.CreateClient();
+        client.Timeout = RequestTimeout;
+        using var request = new HttpRequestMessage(HttpMethod.Get, path);
+        if (authenticated)
+        {
+            request.Headers.Add("Authorization", "Bearer route-smoke");
+            request.Headers.Add(SyntheticPrincipalAuthenticationHandler.UserIdHeader, Guid.NewGuid().ToString());
+            request.Headers.Add(SyntheticPrincipalAuthenticationHandler.TenantIdHeader, Guid.NewGuid().ToString());
+        }
+
+        using var response = await client.SendAsync(request);
+        var body = await response.Content.ReadAsStringAsync();
+        ((int)response.StatusCode).Should().BeLessThan(500,
+            "an empty resource read must answer through the actual host; status {0}, body {1}",
+            (int)response.StatusCode, body);
+    }
+
     [Fact]
     public async Task EveryHandlerBoundRoute_AnswersWithout5xx_AnonymousAndSyntheticPrincipal()
     {
@@ -57,6 +81,7 @@ public sealed class RouteSmokeGuardTests(RouteSmokeHostFixture host)
         client.Timeout = RequestTimeout;
 
         var violations = new List<string>();
+        var failureDetails = new List<string>();
         foreach (var (method, path) in routes)
         {
             foreach (var principalPass in new[] { "anon", "authed" })
@@ -81,6 +106,12 @@ public sealed class RouteSmokeGuardTests(RouteSmokeHostFixture host)
                 {
                     using var response = await client.SendAsync(request);
                     statusCode = response.StatusCode;
+                    if ((int)statusCode >= 500)
+                    {
+                        var body = await response.Content.ReadAsStringAsync();
+                        failureDetails.Add($"{method} {path}|{principalPass}: HTTP {(int)statusCode}; " +
+                            body[..Math.Min(body.Length, 1024)]);
+                    }
                 }
                 catch (Exception exception) when (
                     exception is HttpRequestException or TaskCanceledException or OperationCanceledException)
@@ -88,7 +119,7 @@ public sealed class RouteSmokeGuardTests(RouteSmokeHostFixture host)
                     // Transport failures and timeouts count as wiring failures: a route that
                     // cannot answer at all is at least as broken as one that answers 5xx.
                     statusCode = null;
-                    _ = exception;
+                    failureDetails.Add($"{method} {path}|{principalPass}: {exception.GetType().Name}: {exception.Message}");
                 }
 
                 var failed = statusCode is null || (int)statusCode >= 500;
@@ -106,7 +137,8 @@ public sealed class RouteSmokeGuardTests(RouteSmokeHostFixture host)
             WiringGapBaseline.GuardIds.RouteSmoke,
             "every handler-bound route enumerated from EndpointDataSource must answer the smoke request without a " +
             "5xx (or timeout/transport failure), both anonymous and with a synthetic principal — 401/403/400/422 are " +
-            "acceptable per route class. A 5xx here means dead or mis-wired handler machinery (the 15x500 class of #1203)",
+            "acceptable per route class. A 5xx here means dead or mis-wired handler machinery (the 15x500 class of #1203). " +
+            "Observed failures: " + string.Join("\n", failureDetails),
             violations);
         WiringGapBaseline.AssertNoStaleEntries(
             WiringGapBaseline.GuardIds.RouteSmoke, violations);

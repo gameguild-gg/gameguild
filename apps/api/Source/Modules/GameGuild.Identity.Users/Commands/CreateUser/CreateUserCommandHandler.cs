@@ -8,6 +8,7 @@ namespace GameGuild.Identity.Users;
 /// </summary>
 public sealed class CreateUserCommandHandler(
     IUserRepository userRepository,
+    IUseCaseOperationContextAccessor? operationContextAccessor = null,
     IActorContextAccessor? actorContextAccessor = null) : ICommandHandler<CreateUserCommand, UserDto>
 {
     public async Task<UserDto> Handle(CreateUserCommand request, CancellationToken cancellationToken)
@@ -23,7 +24,8 @@ public sealed class CreateUserCommandHandler(
             ActorId = actor.SubjectIdAsGuid ?? DurableIntegrationEventActors.System,
             AggregateType = nameof(User),
             AggregateId = user.Id.ToString(),
-            CorrelationId = Guid.NewGuid(),
+            CorrelationId = operationContextAccessor?.Current?.CorrelationId ?? Guid.NewGuid(),
+            CausationId = operationContextAccessor?.Current?.CausationId,
             OccurredAt = DateTime.UtcNow
         });
 
