@@ -81,7 +81,11 @@ async function resourceProbe(context, packageRoot, entry) {
       if (error) rejectProbe(error);
       else resolveProbe();
     }
-    worker.once("error", finish);
+    worker.once("error", error => {
+      // Patched minimatch can stop at its preprocessing limit before returning a match.
+      const reachedLimit = error instanceof RangeError && error.message.startsWith("optimizationLevel 2: too many patterns from ");
+      finish(reachedLimit ? undefined : error);
+    });
     worker.once("exit", code => finish(new Error(`Probe exited without success (${code})`)));
     worker.once("message", result => finish(result === entry ? undefined : new Error("Unexpected probe result")));
   });
