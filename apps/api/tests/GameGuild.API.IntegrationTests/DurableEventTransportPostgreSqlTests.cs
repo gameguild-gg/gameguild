@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.EntityFrameworkCore.Storage;
 using System.Data.Common;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 using GameGuild.API.Database;
 using GameGuild.API.Database.Migrations;
 using GameGuild.API.Core.Integration;
@@ -163,7 +164,13 @@ public sealed class DurableEventTransportPostgreSqlTests : IAsyncLifetime
         var now = new DateTimeOffset(2026, 8, 26, 12, 0, 0, TimeSpan.Zero);
         var handler = new RetryableHandler();
         await using var provider = BuildProvider(new MutableTimeProvider(now), services =>
-            services.AddSingleton<IIntegrationEventHandler<PostgresEvent>>(handler));
+        {
+            services.AddSingleton<IIntegrationEventHandler<PostgresEvent>>(handler);
+            // The failure report may append captured diagnostics; the assertions below verify the
+            // summary never carries exception messages or event payloads.
+            services.AddSingleton<ConsumerFailureDiagnostics>();
+            services.AddSingleton<ILoggerProvider>(diagnostics => diagnostics.GetRequiredService<ConsumerFailureDiagnostics>());
+        });
         var message = NewMessage("failed-delivery", now);
         await InsertAsync(provider, message);
 

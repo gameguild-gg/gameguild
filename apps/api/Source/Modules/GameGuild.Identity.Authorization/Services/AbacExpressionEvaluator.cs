@@ -342,18 +342,19 @@ public static class AbacExpressionEvaluator
 
     private static bool LooseEquals(object actual, JsonElement expected)
     {
+        var actualText = InvariantText(actual);
         switch (expected.ValueKind)
         {
             case JsonValueKind.String:
-                return string.Equals(actual.ToString(), expected.GetString(), StringComparison.OrdinalIgnoreCase);
+                return string.Equals(actualText, expected.GetString(), StringComparison.OrdinalIgnoreCase);
             case JsonValueKind.Number:
                 if (expected.TryGetInt64(out var expectedLong)
-                    && long.TryParse(actual.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var actualLong))
+                    && long.TryParse(actualText, NumberStyles.Integer, CultureInfo.InvariantCulture, out var actualLong))
                 {
                     return actualLong == expectedLong;
                 }
 
-                return decimal.TryParse(actual.ToString(), NumberStyles.Number, CultureInfo.InvariantCulture, out var actualDecimal)
+                return decimal.TryParse(actualText, NumberStyles.Number, CultureInfo.InvariantCulture, out var actualDecimal)
                        && expected.TryGetDecimal(out var expectedDecimal)
                        && actualDecimal == expectedDecimal;
             case JsonValueKind.True:
@@ -374,7 +375,7 @@ public static class AbacExpressionEvaluator
 
         if (expected.ValueKind == JsonValueKind.String)
         {
-            var actualString = actual.ToString();
+            var actualString = InvariantText(actual);
             var expectedString = expected.GetString();
             return actualString is null || expectedString is null
                 ? int.MinValue
@@ -382,13 +383,13 @@ public static class AbacExpressionEvaluator
         }
 
         if (expected.TryGetInt64(out var expectedLong)
-            && long.TryParse(actual.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var actualLong))
+            && long.TryParse(InvariantText(actual), NumberStyles.Integer, CultureInfo.InvariantCulture, out var actualLong))
         {
             return actualLong.CompareTo(expectedLong);
         }
 
         if (expected.TryGetDecimal(out var expectedDecimal)
-            && decimal.TryParse(actual.ToString(), NumberStyles.Number, CultureInfo.InvariantCulture, out var actualDecimal))
+            && decimal.TryParse(InvariantText(actual), NumberStyles.Number, CultureInfo.InvariantCulture, out var actualDecimal))
         {
             return actualDecimal.CompareTo(expectedDecimal);
         }
@@ -401,6 +402,14 @@ public static class AbacExpressionEvaluator
 
         return int.MinValue;
     }
+
+    /// <summary>
+    ///     Text of an operand value, formatted with the invariant culture when the value carries a
+    ///     format, so a comparison does not depend on the culture of the current request.
+    /// </summary>
+    internal static string? InvariantText(object value) => value is IFormattable formattable
+        ? formattable.ToString(null, CultureInfo.InvariantCulture)
+        : value.ToString();
 }
 
 /// <summary>
@@ -731,7 +740,7 @@ internal sealed class AbacExpressionParser
                 return !LooseEqualsOperands(leftValue, rightValue);
             case AbacExpressionCompareOperator.In:
                 return rightValue is IEnumerable<string> candidates
-                    && leftValue.ToString() is { Length: > 0 } leftText
+                    && AbacExpressionEvaluator.InvariantText(leftValue) is { Length: > 0 } leftText
                     && candidates.Contains(leftText, StringComparer.OrdinalIgnoreCase);
             default:
                 var comparison = CompareOperands(leftValue, rightValue);
@@ -752,12 +761,12 @@ internal sealed class AbacExpressionParser
     }
 
     private static bool LooseEqualsOperands(object left, object right) =>
-        string.Equals(left.ToString(), right.ToString(), StringComparison.OrdinalIgnoreCase);
+        string.Equals(AbacExpressionEvaluator.InvariantText(left), AbacExpressionEvaluator.InvariantText(right), StringComparison.OrdinalIgnoreCase);
 
     private static int CompareOperands(object left, object right)
     {
-        var leftText = left.ToString();
-        var rightText = right.ToString();
+        var leftText = AbacExpressionEvaluator.InvariantText(left);
+        var rightText = AbacExpressionEvaluator.InvariantText(right);
 
         if (long.TryParse(leftText, NumberStyles.Integer, CultureInfo.InvariantCulture, out var leftLong)
             && long.TryParse(rightText, NumberStyles.Integer, CultureInfo.InvariantCulture, out var rightLong))
