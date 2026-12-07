@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CORE_CODING_CASE_IDS, CORE_CODING_PROOF_CASE_IDS, CORE_CODING_SUBMISSION_VARIANTS, assertCoreCodingEvidence, invalidCoreCodingResponses } from './coding-cycle-core-contracts.mts';
 import { coreCodingSubmissionSource, createCoreCodingDefinition } from './coding-learner-browser-proof.mts';
-import { CODING_ACCESS_ACTORS, CODING_ACCESS_UI_ROUTES, CODING_NAVIGATION_LOCALES } from './coding-navigation-contracts.mts';
+import { CODING_ACCESS_ACTORS, CODING_ACCESS_UI_ROUTES, CODING_NAVIGATION_LOCALES, CODING_INACTIVE_ACCESS_OPERATIONS } from './coding-navigation-contracts.mts';
 
 /** @type {import('./coding-cycle-core-contracts.mts').CoreCodingEvidence} */
 const complete = {
@@ -36,6 +36,17 @@ const complete = {
       destinationRetained: true, denialVisible: true, privateDataAbsent: true, privateControlsAbsent: true,
       noRuntimeWorkers: true, academicSnapshotsUnchanged: true,
     }))))),
+  inactiveEnrollment: /** @type {const} */ (['function', 'standard-io']).map(family => ({
+    family, sameActorAndTenant: true, activeBefore: true, canonicalPaused: true, courseMembershipRemoved: true,
+    learningCapabilityDenied: true, restoredActive: true, membershipIdentityPreserved: true, academicSnapshotsUnchanged: true,
+    api: CODING_INACTIVE_ACCESS_OPERATIONS.map(operation => ({ operation, status: 403, redactedDenial: true, academicSnapshotsUnchanged: true })),
+    ui: CODING_NAVIGATION_LOCALES.flatMap(locale => [/** @type {const} */ ('activity'), ...CODING_ACCESS_UI_ROUTES].map(route => ({
+      locale, route, status: route === 'activity' ? 200 : 403,
+      denial: route === 'activity' ? /** @type {const} */ ('enrollment-required') : /** @type {const} */ ('forbidden'),
+      destinationRetained: true, denialVisible: true, privateDataAbsent: true, privateControlsAbsent: true,
+      noRuntimeWorkers: true, academicSnapshotsUnchanged: true,
+    }))),
+  })),
   flows: /** @type {const} */ (['function', 'standard-io']).flatMap((family) =>
     /** @type {const} */ (['correct', 'incorrect']).map((answer) => ({
       family, answer, captureRequests: 2, sameResponseAndKey: true,
@@ -112,6 +123,19 @@ test('B3 official oracle cannot substitute API denials for browser UI denials', 
   assert.throws(() => assertCoreCodingEvidence({ ...complete, accessUi: [] }), /UI denial/);
   assert.throws(() => assertCoreCodingEvidence({ ...complete, accessUi: complete.accessUi.slice(1) }), /UI denial/);
   assert.throws(() => assertCoreCodingEvidence({ ...complete, accessUi: complete.accessUi.map(value => ({ ...value, denialVisible: false })) }), /UI access/);
+});
+
+test('B3 official oracle requires an inactive fixture and complete API/UI recovery evidence', () => {
+  const missing = structuredClone(complete);
+  Reflect.deleteProperty(missing, 'inactiveEnrollment');
+  assert.throws(() => assertCoreCodingEvidence(missing), /inactive/i);
+  assert.throws(() => assertCoreCodingEvidence({ ...complete, inactiveEnrollment: [] }), /inactive/i);
+  for (const entry of complete.inactiveEnrollment) {
+    assert.throws(() => assertCoreCodingEvidence({ ...complete, inactiveEnrollment: [entry] }), /inactive/i);
+    for (const field of /** @type {const} */ (['canonicalPaused', 'courseMembershipRemoved', 'learningCapabilityDenied', 'restoredActive', 'membershipIdentityPreserved', 'academicSnapshotsUnchanged'])) {
+      assert.throws(() => assertCoreCodingEvidence({ ...complete, inactiveEnrollment: complete.inactiveEnrollment.map(value => ({ ...value, [field]: false })) }), /inactive/i);
+    }
+  }
 });
 
 test('official core fixtures are separate addition families with positive, zero and negative cases', () => {

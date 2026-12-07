@@ -1,7 +1,7 @@
 // @ts-check
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, assertCodingNavigationEvidence, assertCodingAccessEvidence, assertCodingReviewerThemes, assertCodingReviewerSelection, assertCodingAccessUiEvidence } from './coding-navigation-contracts.mts';
+import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, assertCodingNavigationEvidence, assertCodingAccessEvidence, assertCodingReviewerThemes, assertCodingReviewerSelection, assertCodingAccessUiEvidence, assertCodingInactiveEnrollment } from './coding-navigation-contracts.mts';
 
 /** @param {'learner' | 'reviewer'} route @returns {import('./coding-navigation-contracts.mts').CodingNavigationEvidence[]} */
 export function navigationFixture(route) {
@@ -107,6 +107,38 @@ test('B3 reviewer selection requires each locale, matching panels, reload identi
     for (const field of /** @type {const} */ (['closedLabelMatchesQueue', 'keyboardSelectionMatchesTarget', 'frozenSourceMatchesTarget', 'gradingScoreMatchesTarget', 'reloadPreservesTarget', 'returnRestoresOriginal', 'academicSnapshotsUnchanged'])) {
       assert.throws(() => assertCodingReviewerSelection(evidence.map((value, key) => key === index ? { ...value, [field]: false } : value)), /Reviewer/);
       assert.throws(() => assertCodingReviewerSelection(evidence.map((value, key) => key === index ? { ...value, [field]: undefined } : value)), /Reviewer/);
+    }
+  }
+});
+
+test('B3 inactive enrollment requires both enrollment sources, exact denials and same-identity recovery', () => {
+  const evidence = /** @type {const} */ (['function', 'standard-io']).map(family => ({
+    family, sameActorAndTenant: true, activeBefore: true, canonicalPaused: true, courseMembershipRemoved: true,
+    learningCapabilityDenied: true, restoredActive: true, membershipIdentityPreserved: true, academicSnapshotsUnchanged: true,
+    api: CODING_INACTIVE_ACCESS_OPERATIONS.map(operation => ({ operation, status: 403, redactedDenial: true, academicSnapshotsUnchanged: true })),
+    ui: accessUiFixture().filter(row => row.actor === 'outsider' && row.family === family),
+  }));
+  assert.doesNotThrow(() => assertCodingInactiveEnrollment(evidence));
+  assert.throws(() => assertCodingInactiveEnrollment([]), /inactive/i);
+  for (const [index, row] of evidence.entries()) {
+    const replace = (/** @type {Partial<typeof row>} */ patch) => evidence.map((entry, key) => key === index ? { ...entry, ...patch } : entry);
+    assert.throws(() => assertCodingInactiveEnrollment(evidence.slice(index, index + 1)), /inactive/i);
+    assert.throws(() => assertCodingInactiveEnrollment(replace({ family: index === 0 ? 'standard-io' : 'function' })), /inactive/i);
+    for (const field of /** @type {const} */ (['sameActorAndTenant', 'activeBefore', 'canonicalPaused', 'courseMembershipRemoved', 'learningCapabilityDenied', 'restoredActive', 'membershipIdentityPreserved', 'academicSnapshotsUnchanged'])) {
+      for (const invalid of [false, undefined]) assert.throws(() => assertCodingInactiveEnrollment(replace({ [field]: invalid })), /inactive/i);
+    }
+    for (const [apiIndex, denial] of row.api.entries()) {
+      assert.throws(() => assertCodingInactiveEnrollment(replace({ api: row.api.filter((_, key) => key !== apiIndex) })), /inactive/i);
+      assert.throws(() => assertCodingInactiveEnrollment(replace({ api: row.api.map((value, key) => key === (apiIndex + 1) % row.api.length ? denial : value) })), /inactive/i);
+      for (const status of [200, 400, 401, 404, 409, 500, NaN, Infinity]) assert.throws(() => assertCodingInactiveEnrollment(replace({ api: row.api.map((value, key) => key === apiIndex ? { ...value, status } : value) })), /inactive/i);
+      for (const field of /** @type {const} */ (['redactedDenial', 'academicSnapshotsUnchanged'])) assert.throws(() => assertCodingInactiveEnrollment(replace({ api: row.api.map((value, key) => key === apiIndex ? { ...value, [field]: false } : value) })), /inactive/i);
+    }
+    for (const [uiIndex, denial] of row.ui.entries()) {
+      assert.throws(() => assertCodingInactiveEnrollment(replace({ ui: row.ui.filter((_, key) => key !== uiIndex) })), /inactive/i);
+      assert.throws(() => assertCodingInactiveEnrollment(replace({ ui: row.ui.map((value, key) => key === (uiIndex + 1) % row.ui.length ? denial : value) })), /inactive/i);
+      for (const status of [302, 400, 401, 404, 500, NaN]) assert.throws(() => assertCodingInactiveEnrollment(replace({ ui: row.ui.map((value, key) => key === uiIndex ? { ...value, status } : value) })), /inactive/i);
+      for (const field of /** @type {const} */ (['destinationRetained', 'denialVisible', 'privateDataAbsent', 'privateControlsAbsent', 'noRuntimeWorkers', 'academicSnapshotsUnchanged'])) assert.throws(() => assertCodingInactiveEnrollment(replace({ ui: row.ui.map((value, key) => key === uiIndex ? { ...value, [field]: false } : value) })), /inactive/i);
+      assert.throws(() => assertCodingInactiveEnrollment(replace({ ui: row.ui.map((value, key) => key === uiIndex ? { ...value, denial: /** @type {const} */ ('forbidden') === denial.denial ? /** @type {const} */ ('enrollment-required') : /** @type {const} */ ('forbidden') } : value) })), /inactive/i);
     }
   }
 });

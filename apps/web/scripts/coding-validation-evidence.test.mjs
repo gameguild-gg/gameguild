@@ -10,12 +10,18 @@ import { AUTHORING_HOST_CASE_IDS } from './coding-authoring-browser-contracts.mt
 import { createCodingValidationCandidate } from './coding-validation-evidence.mts';
 import { writeCodingValidationReport } from './coding-validation-report.mts';
 import { CODING_DIAGNOSTIC_STATES, CODING_FEEDBACK_THEMES } from './coding-feedback-contracts.mts';
-import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_NAVIGATION_LOCALES, CODING_ACCESS_UI_ROUTES } from './coding-navigation-contracts.mts';
+import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_NAVIGATION_LOCALES, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS } from './coding-navigation-contracts.mts';
 
 const hashes = Object.fromEntries([
   'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.API.dll',
   'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Assessments.CodeAdapter.dll',
   'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Assessments.dll',
+  'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Courses.dll',
+  'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Enrollments.dll',
+  'apps/api/Source/Modules/GameGuild.Learning.Enrollments/EnrollmentModuleApi.cs',
+  'apps/api/Source/Modules/GameGuild.Learning.Enrollments/CourseEnrollmentAccessReader.cs',
+  'apps/api/Source/Modules/GameGuild.Learning.Courses/Authorization/CourseAccess.cs',
+  'apps/api/Source/Modules/GameGuild.Learning.Courses/Services/ProgramWriteService.cs',
   'apps/web/scripts/coding-authoring-browser-contracts.mts',
   'apps/web/scripts/coding-authoring-browser-proof.mts',
   'apps/web/scripts/coding-learner-browser-contracts.mts',
@@ -82,6 +88,16 @@ function official() {
         destinationRetained: true, denialVisible: true, privateDataAbsent: true, privateControlsAbsent: true,
         noRuntimeWorkers: true, academicSnapshotsUnchanged: true,
       }))))),
+    inactiveEnrollment: ['function', 'standard-io'].map(family => ({
+      family, sameActorAndTenant: true, activeBefore: true, canonicalPaused: true, courseMembershipRemoved: true,
+      learningCapabilityDenied: true, restoredActive: true, membershipIdentityPreserved: true, academicSnapshotsUnchanged: true,
+      api: CODING_INACTIVE_ACCESS_OPERATIONS.map(operation => ({ operation, status: 403, redactedDenial: true, academicSnapshotsUnchanged: true })),
+      ui: CODING_NAVIGATION_LOCALES.flatMap(locale => ['activity', ...CODING_ACCESS_UI_ROUTES].map(route => ({
+        locale, route, status: route === 'activity' ? 200 : 403, denial: route === 'activity' ? 'enrollment-required' : 'forbidden',
+        destinationRetained: true, denialVisible: true, privateDataAbsent: true, privateControlsAbsent: true,
+        noRuntimeWorkers: true, academicSnapshotsUnchanged: true,
+      }))),
+    })),
     flows: ['function', 'standard-io'].flatMap((family) => ['correct', 'incorrect'].map((answer) => ({
       family, answer, captureRequests: 2, sameResponseAndKey: true, attemptCount: 1, roundCount: 1,
       snapshotMatches: true, localDraftIgnored: true, frozenReview: true, withheldBeforeAndAfterReview: true,
@@ -133,6 +149,17 @@ test('B3 candidate refuses an otherwise complete source without UI denial observ
   for (const accessUi of [undefined, [], input.accessUi.slice(1), ...Object.keys(input.accessUi[0]).map(key => input.accessUi.map(entry => ({ ...entry, [key]: null })))]) {
     assert.equal(createCodingValidationCandidate({ ...input, accessUi }).cases.filter(entry => entry.status === 'pass').length, 0);
   }
+});
+
+test('B3 candidate refuses missing, incomplete or unverified inactive-enrollment evidence', () => {
+  const input = official();
+  for (const inactiveEnrollment of [undefined, [], input.inactiveEnrollment.slice(1),
+    ...Object.keys(input.inactiveEnrollment[0]).map(key => input.inactiveEnrollment.map(entry => ({ ...entry, [key]: null }))),
+    input.inactiveEnrollment.map(entry => ({ ...entry, api: entry.api.slice(1) })),
+    input.inactiveEnrollment.map(entry => ({ ...entry, ui: entry.ui.slice(1) })),
+    input.inactiveEnrollment.map(entry => ({ ...entry, api: entry.api.map(denial => ({ ...denial, status: 404 })) })),
+    input.inactiveEnrollment.map(entry => ({ ...entry, ui: entry.ui.map(denial => ({ ...denial, noRuntimeWorkers: false })) })),
+  ]) assert.equal(createCodingValidationCandidate({ ...input, inactiveEnrollment }).cases.filter(entry => entry.status === 'pass').length, 0);
 });
 
 test('candidate maps the full original official oracle and leaves missing cases unobserved', () => {
@@ -195,10 +222,14 @@ test('candidate projection discards secrets, payloads, error text and arbitrary 
   const input = { ...official(), token: secret, cookies: secret, password: secret,
     instructorVisibleContent: secret, submittedResponse: secret, screenshots: [secret],
     ownedFixture: { key: secret }, runtimeWorkerUrls: [secret],
+    apiSessionObservations: [{ token: secret, cookie: secret, enrollmentId: secret }],
     hashes: { ...hashes, [`private/${secret}`]: 'c'.repeat(64) } };
   Object.assign(input.technicalFlows[0], { privateDiagnostics: secret, submittedResponse: secret, cookie: secret });
   Object.assign(input.reviewerSelection[0], { displayName: secret, submissionId: secret, response: secret, cookie: secret });
   Object.assign(input.accessUi[0], { documentBody: secret, cookies: secret, url: secret, privateFiles: secret });
+  Object.assign(input.inactiveEnrollment[0], { enrollmentId: secret, userId: secret, cookies: secret });
+  Object.assign(input.inactiveEnrollment[0].api[0], { response: secret, headers: secret });
+  Object.assign(input.inactiveEnrollment[0].ui[0], { documentBody: secret, url: secret });
   Object.assign(input.submissionNegatives[0], { response: secret, authorization: secret });
   Object.assign(input.submissionNegatives[0]?.rejections[0], { problem: secret, cookies: secret });
   Object.assign(input.workerNegatives[0], { workerPath: secret, problem: secret, response: secret, idempotencyKey: secret });
@@ -219,6 +250,8 @@ test('source commit, required hashes, runtime artifact and loopback origin are m
   for (const defect of [
     { kind: 'mock' }, { commit: '' }, { commit: 'not-a-commit' }, { hashes: {} },
     { hashes: { ...hashes, 'apps/web/public/emception/manifest.json': 'wrong' } },
+    { hashes: { ...hashes, 'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Courses.dll': undefined } },
+    { hashes: { ...hashes, 'apps/api/Source/Modules/GameGuild.Learning.Enrollments/EnrollmentModuleApi.cs': undefined } },
     { hashes: { ...hashes, 'apps/web/src/lib/grading-scenarios/adapters/code/contracts.ts': undefined } },
     { environment: { webBaseUrl: 'https://example.com', apiBaseUrl: 'http://localhost:8080' } },
     { environment: { webBaseUrl: 'http://user:secret@localhost:3000', apiBaseUrl: 'http://localhost:8080' } },

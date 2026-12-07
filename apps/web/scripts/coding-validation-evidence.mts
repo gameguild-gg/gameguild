@@ -6,7 +6,7 @@ import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlo
 import { CODING_VALIDATION_CASES, assertCodingValidationCatalog } from './coding-validation-catalog.mts';
 import type { CodingProofKind, CodingValidationCandidate } from './coding-validation-contracts.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
-import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingAccessUiEvidence } from './coding-navigation-contracts.mts';
+import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence } from './coding-navigation-contracts.mts';
 
 const artifactPath = 'apps/web/public/emception/manifest.json';
 const hostPaths = [
@@ -36,6 +36,12 @@ const sourcePaths: Readonly<Record<CodingProofKind, readonly string[]>> = {
   'actual-host-coding-official-cycle': [
     ...hostPaths,
     'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Assessments.dll',
+    'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Courses.dll',
+    'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Enrollments.dll',
+    'apps/api/Source/Modules/GameGuild.Learning.Enrollments/EnrollmentModuleApi.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Enrollments/CourseEnrollmentAccessReader.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Courses/Authorization/CourseAccess.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Courses/Services/ProgramWriteService.cs',
     'apps/web/scripts/coding-cycle-core-contracts.mts',
     'apps/web/scripts/coding-cycle-core-browser-e2e.mjs',
     'apps/web/scripts/coding-cycle-worker-control.mts',
@@ -224,6 +230,34 @@ function accessUi(value: unknown): CodingAccessUiEvidence {
     privateDataAbsent: boolean(entry.privateDataAbsent), privateControlsAbsent: boolean(entry.privateControlsAbsent),
     noRuntimeWorkers: boolean(entry.noRuntimeWorkers), academicSnapshotsUnchanged: boolean(entry.academicSnapshotsUnchanged) };
 }
+function inactiveEnrollment(value: unknown): CodingInactiveEnrollmentEvidence {
+  const entry = object(value);
+  if (entry.family !== 'function' && entry.family !== 'standard-io') throw new TypeError('Inactive enrollment requires its known family.');
+  return {
+    family: entry.family, sameActorAndTenant: boolean(entry.sameActorAndTenant), activeBefore: boolean(entry.activeBefore),
+    canonicalPaused: boolean(entry.canonicalPaused), courseMembershipRemoved: boolean(entry.courseMembershipRemoved),
+    learningCapabilityDenied: boolean(entry.learningCapabilityDenied), restoredActive: boolean(entry.restoredActive),
+    membershipIdentityPreserved: boolean(entry.membershipIdentityPreserved), academicSnapshotsUnchanged: boolean(entry.academicSnapshotsUnchanged),
+    api: list(entry.api).map(value => {
+      const denial = object(value);
+      const operation = CODING_INACTIVE_ACCESS_OPERATIONS.find(operation => operation === denial.operation);
+      if (!operation) throw new TypeError('Inactive enrollment requires a known API operation.');
+      return { operation, status: integer(denial.status), redactedDenial: boolean(denial.redactedDenial),
+        academicSnapshotsUnchanged: boolean(denial.academicSnapshotsUnchanged) };
+    }),
+    ui: list(entry.ui).map(value => {
+      const denial = object(value);
+      const route = ['activity', ...CODING_ACCESS_UI_ROUTES] as const;
+      const selected = route.find(route => route === denial.route);
+      if (!selected || (denial.locale !== 'en-US' && denial.locale !== 'pt-BR') ||
+          (denial.denial !== 'forbidden' && denial.denial !== 'enrollment-required')) throw new TypeError('Inactive enrollment requires its known UI destination.');
+      return { locale: denial.locale, route: selected, status: integer(denial.status), denial: denial.denial,
+        destinationRetained: boolean(denial.destinationRetained), denialVisible: boolean(denial.denialVisible),
+        privateDataAbsent: boolean(denial.privateDataAbsent), privateControlsAbsent: boolean(denial.privateControlsAbsent),
+        noRuntimeWorkers: boolean(denial.noRuntimeWorkers), academicSnapshotsUnchanged: boolean(denial.academicSnapshotsUnchanged) };
+    }),
+  };
+}
 function technicalFlow(value: unknown): CoreCodingTechnicalFlowEvidence {
   const entry = object(value);
   if (entry.outcome !== 'compile-error' && entry.outcome !== 'runtime-error') throw new TypeError('The coding source requires an observed technical category.');
@@ -346,6 +380,7 @@ function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKi
     reviewerThemes: list(source.reviewerThemes).map(reviewerTheme),
     reviewerSelection: list(source.reviewerSelection).map(reviewerSelection),
     accessUi: list(source.accessUi).map(accessUi),
+    inactiveEnrollment: list(source.inactiveEnrollment).map(inactiveEnrollment),
   });
 }
 

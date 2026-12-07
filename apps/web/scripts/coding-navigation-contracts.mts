@@ -2,6 +2,7 @@ export const CODING_NAVIGATION_LOCALES = ['en-US', 'pt-BR'] as const;
 export const CODING_ACCESS_ACTORS = ['outsider', 'independent-learner'] as const;
 export const CODING_ACCESS_OPERATIONS = ['private-definition', 'foreign-runtime', 'foreign-start', 'foreign-submit', 'grading-queue', 'instructor-review', 'release'] as const;
 export const CODING_ACCESS_UI_ROUTES = ['private-definition', 'submission-list', 'grading-redirect', 'speedgrader'] as const;
+export const CODING_INACTIVE_ACCESS_OPERATIONS = ['learner-definition', 'private-definition', 'own-runtime', 'own-start', 'own-submit', 'grading-queue', 'instructor-review', 'release'] as const;
 
 export interface CodingNavigationEvidence {
   readonly family: 'function' | 'standard-io';
@@ -57,6 +58,25 @@ export interface CodingAccessUiEvidence {
   readonly privateControlsAbsent: boolean;
   readonly noRuntimeWorkers: boolean;
   readonly academicSnapshotsUnchanged: boolean;
+}
+
+export interface CodingInactiveEnrollmentEvidence {
+  readonly family: 'function' | 'standard-io';
+  readonly sameActorAndTenant: boolean;
+  readonly activeBefore: boolean;
+  readonly canonicalPaused: boolean;
+  readonly courseMembershipRemoved: boolean;
+  readonly learningCapabilityDenied: boolean;
+  readonly restoredActive: boolean;
+  readonly membershipIdentityPreserved: boolean;
+  readonly academicSnapshotsUnchanged: boolean;
+  readonly api: readonly {
+    readonly operation: (typeof CODING_INACTIVE_ACCESS_OPERATIONS)[number];
+    readonly status: number;
+    readonly redactedDenial: boolean;
+    readonly academicSnapshotsUnchanged: boolean;
+  }[];
+  readonly ui: readonly Omit<CodingAccessUiEvidence, 'actor' | 'family'>[];
 }
 
 function isList(value: unknown): value is readonly unknown[] { return Array.isArray(value); }
@@ -136,6 +156,40 @@ export function assertCodingAccessUiEvidence(evidence: readonly CodingAccessUiEv
               entry.noRuntimeWorkers !== true || entry.academicSnapshotsUnchanged !== true) {
             throw new TypeError('UI access requires the explicit denial without private work, controls, workers or academic mutations.');
           }
+        }
+      }
+    }
+  }
+}
+
+export function assertCodingInactiveEnrollment(evidence: readonly CodingInactiveEnrollmentEvidence[]): void {
+  if (!isList(evidence) || evidence.length !== 2) throw new TypeError('Both families require inactive-enrollment evidence.');
+  for (const family of ['function', 'standard-io'] as const) {
+    const entries = evidence.filter(value => value.family === family);
+    const entry = entries[0];
+    if (entries.length !== 1 || !entry || entry.sameActorAndTenant !== true || entry.activeBefore !== true ||
+        entry.canonicalPaused !== true || entry.courseMembershipRemoved !== true || entry.learningCapabilityDenied !== true ||
+        entry.restoredActive !== true || entry.membershipIdentityPreserved !== true || entry.academicSnapshotsUnchanged !== true ||
+        !isList(entry.api) || entry.api.length !== CODING_INACTIVE_ACCESS_OPERATIONS.length || !isList(entry.ui) || entry.ui.length !== 10) {
+      throw new TypeError('Inactive enrollment requires observed deactivation and same-identity recovery without academic mutations.');
+    }
+    for (const operation of CODING_INACTIVE_ACCESS_OPERATIONS) {
+      const denials = entry.api.filter(value => value.operation === operation);
+      const denial = denials[0];
+      if (denials.length !== 1 || !denial || denial.status !== 403 || denial.redactedDenial !== true || denial.academicSnapshotsUnchanged !== true) {
+        throw new TypeError('Inactive enrollment requires every actual API-403 denial and unchanged academic state.');
+      }
+    }
+    for (const locale of CODING_NAVIGATION_LOCALES) {
+      for (const route of ['activity', ...CODING_ACCESS_UI_ROUTES] as const) {
+        const denials = entry.ui.filter(value => value.locale === locale && value.route === route);
+        const denial = denials[0];
+        const enrollment = route === 'activity';
+        if (denials.length !== 1 || !denial || (enrollment ? denial.status !== 200 : denial.status !== 200 && denial.status !== 403) ||
+            denial.denial !== (enrollment ? 'enrollment-required' : 'forbidden') || denial.destinationRetained !== true ||
+            denial.denialVisible !== true || denial.privateDataAbsent !== true || denial.privateControlsAbsent !== true ||
+            denial.noRuntimeWorkers !== true || denial.academicSnapshotsUnchanged !== true) {
+          throw new TypeError('Inactive enrollment requires every explicit UI denial without private data, work or mutations.');
         }
       }
     }
