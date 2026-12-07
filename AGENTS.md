@@ -80,6 +80,40 @@ fail the build or the test suite.
   (section "Platform Authorization Hardening") — update it when changing any invariant
   described there.
 
+## GitHub issue and Project workflow
+
+- Track approved repository work in an issue and use the native issue type
+  `Bug`, `Feature`, or `Task`. Search existing issues before opening another.
+  Use the applicable issue form for public reports.
+- Use [GameGuild Project #6](https://github.com/orgs/gameguild-gg/projects/6)
+  for planning. The Auto-add workflow matches `is:issue is:open` for this
+  repository and new issue cards start in `To Triage`. Check that the issue
+  is on the board before changing its project fields.
+- During triage, confirm the type, impact, and next action. Set priority in
+  the Project. Move an issue to `Ready` when the outcome and acceptance
+  criteria are clear. Set the assignee when the work is picked up. Use
+  `In Progress`, `In Review`, and `Done` to reflect actual progress. Use
+  GitHub's close reasons for duplicates and work that is not planned.
+- Link implementation pull requests to their issues. For pull requests
+  targeting `develop`, use the issue's Development section to link the PR.
+  Closing keywords in the PR description apply when the target is the
+  default branch (`main`).
+- Keep the repository label set near 14–16. Use `documentation`,
+  `accessibility`, and `security` for public themes, `triage` for the
+  public intake queue, and the standard `good first issue` and `help wanted`
+  labels for contributor queues. Reserve `security` for non-sensitive
+  public work and use the private reporting channel for sensitive reports.
+- Use `area/backend` for APIs, services, and data storage, `area/frontend`
+  for the web app and user-facing components, and `area/devops` for CI/CD,
+  deployments, and infrastructure. Apply each area that owns part of the
+  work. Record status, priority, size, and dates in Project fields. Keep bot
+  labels tied to their configured automation.
+- Add a label only for a recurring queue, a triage decision, or an automation
+  with a named consumer. Give it a short description and examples of when
+  to apply it. Before removing an in-use label, check issue forms, bots,
+  Project filters and workflows, and preserve any associations needed for
+  historical lookup.
+
 <!-- BEGIN:turborepo-agent-rules -->
 
 # This is NOT the Turborepo you know
