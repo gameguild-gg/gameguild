@@ -1,44 +1,49 @@
 # Coding surface implementation state
 
-Updated: 2026-12-06. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Decisions: CS-ADR-085/086/087/088/089. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Updated: 2026-12-07. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
+Decisions: CS-ADR-085/086/087/088/089/090. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
 
-**03-B3's bounded same-tenant UI-denial slice is locally qualified**, under
-CS-ADR-089. The [ledger](../../../testing/coding-grading/ui-access-evidence.md)
-preserves independent REDs, failed reports and superseded designs. The final
-collector drains registered completed-body reads before closing, never ignores
-read errors and does not count unanswered requests as inspected. The strict
-cancellation observer and shared lazy-editor preparation clock are separately
-qualified; program/compiler/executor budgets remain unchanged.
+**03-B3's bounded both-source inactive-enrollment slice is locally qualified**,
+under CS-ADR-090. The [ledger](../../../testing/coding-grading/inactive-enrollment-evidence.md)
+preserves its independent contract RED and failed `host-official-5ZfXXE` /
+`candidate-fyXiiI`. A retained API session's 401 is not a permission denial;
+the harness now renews the same real Member without changing auth policy.
 
-`host-official-S9nYHu` / `candidate-YC3Bua` passes all 21 cases/eight flows,
-36 UI denials, 28 API-403 denials and prior B2/B3 observations.
-`host-solving-EtOp15` / `candidate-e1bTAy` passes all eight practice cases.
-Source stays `6d98245435` plus captured worktree. After both stacks and .NET
-checks, audits match 43/31 hashes (74 scoped comparisons), 88/40 captures,
-exact private candidates and owned cleanup. No canonical promotion.
+`host-official-J6G9vc` / `candidate-47nOct` passes all 21 cases/eight flows,
+16 new API-403 and 20 explicit UI denials, every prior 28 API/36 UI observation,
+B2/B3 navigation/themes/selection, original-ID recovery and unchanged academic
+state. Normal review/release and fresh-session feedback then complete.
+`host-solving-hv3NOo` / `candidate-uZ46FN` passes all eight practice cases.
+Both retained sessions are rejected before token expiry; fresh same-actor/
+tenant self-enrollment reads return 200. This diagnostic never substitutes
+for the required API-403 observations.
 
-All 78 controls, 117 affected web tests/13 files, narrow/full-web strict types
-and 13-path unsuppressed lint pass. Focused AGENTS selections pass 157
-Authorization, 222 Authentication and 54 API security/architecture tests,
-without failures/skips/warnings. No new full-solution/native/production-web
-build result is claimed. Shared Quiz/Grading `grading:validation:contracts`
-also passes; its exact layer counts remain in the ledger. No product,
-Emception, auth/schema or dev-script
-change in this slice. Four official request-error entries retain the separate
-shared logging blocker; zero practice entries do not waive it.
+Source stays `1741b0c22c` plus captured worktree. After all final builds/tests,
+audits still match 49/31 hashes (80 scoped comparisons), 108/40 captures, exact
+private candidates and owned cleanup. All 81 controls, 117 affected web tests,
+narrow/full-web strict types, seven-path unsuppressed lint and Quiz/Grading
+contracts pass. Existing Enrollment 58, course-access 14, session-management
+55 and focused AGENTS 157/222/54 selections pass without failure/skip/warning.
+No product, Emception, platform/auth, schema, dependency or dev-script change;
+no new full-solution/native/production-web build or remote CI result.
 
-**03-B3 remains open**. Inactive/other-tenant access, reviewer narrow/console,
-failed editor/public boot, C3, shared logging privacy, regrade/override/
-gradebook, human and final 03/04 gates remain separate.
+**03-B3 remains open**: other-tenant/remaining access, reviewer narrow/console,
+real failed-editor/public boot and broader core obligations are separate.
+C3 remains nonpassing; four official request-error entries leave shared logging
+privacy blocked. Zero practice entries do not waive it. Regrade/override/
+gradebook, human and final 03/04 gates remain open; no canonical promotion.
 
 ## Qualified history
 
-- This slice's observer repair is committed in `0920560eff`; its UI-access,
+- The preceding UI slice's observer repair is committed in `0920560eff`; its UI-access,
   privacy/readiness controls and driver are committed in `6653b2a5bc`. Reports
   retain actual source `6d98245435` plus captured worktree, not rewritten HEADs.
+  Its [ledger](../../../testing/coding-grading/ui-access-evidence.md) retains
+  `host-official-S9nYHu` / `candidate-YC3Bua`, `host-solving-EtOp15` /
+  `candidate-e1bTAy`, 43/31 scoped comparisons and 88/40 captures. Those
+  reports qualify their original UI oracle, not the new inactive observations.
 
 - Reviewer selection is committed in `13ef147ff7`, `5d9590af10` and
   `6d98245435`. Its [evidence](../../../testing/coding-grading/reviewer-selection-evidence.md)
@@ -169,7 +174,7 @@ gradebook, human and final 03/04 gates remain separate.
   are released; no canonical or human acceptance is inferred.
 ## Next Action
 
-- Continue **03-B3** with inactive enrollment, another tenant, remaining UI
+- Continue **03-B3** with another tenant, remaining UI
   negatives and reviewer narrow/console context. Reuse the qualified navigation/
   access contracts and actual host
   drivers; preserve all 21 official cases, eight practice cases and B2 rows.
@@ -186,7 +191,7 @@ gradebook, human and final 03/04 gates remain separate.
 | Slice | State | Remaining obligation |
 | --- | --- | --- |
 | 03-A contracts and authoring | contract/component/native-runtime qualified; full host closure still failed | scoped global-owner investigation and unchanged error-free C3; broader HTTP negatives remain E2E-03/04 |
-| 03-B learner/reviewer/host | bounded core, B2 repairs and B3 navigation/same-tenant API/UI denials/reviewer selection qualified; closure open | real failed-editor/boot, inactive/other-tenant and remaining access/reviewer-context/regrade/override/gradebook/human evidence |
+| 03-B learner/reviewer/host | bounded core, B2 repairs, B3 navigation/same-tenant API/UI denials/reviewer selection and both-source inactive recovery qualified; closure open | real failed-editor/boot, other-tenant and remaining access/reviewer-context/regrade/override/gradebook/human evidence |
 | 03-C acceptance/handoff | open; shared-host privacy closure blocked | request-error log/telemetry redaction, human academic walkthrough, final builds and E2E-00 CI |
 
 These are workflow checkpoints, not canonical capability statuses.
@@ -236,13 +241,13 @@ before reuse; report replay is not a fresh runtime test.
 
 ## Latest gate result
 
-The [navigation/access evidence](../../../testing/coding-grading/navigation-access-evidence.md)
-records all 21 official/eight practice cases plus the new strict B3 rows and
-retained B2 observations. All 63 combined scoped comparisons match after
-teardown at `a815c80e70` plus captured worktree; 44/40 captures and exact
-private candidates exist. API builds are warning-clean; local/static gates
-and their exact results are recorded there. Owned stacks/manifests/fault
-directories are removed; unrelated Docker/services remain untouched.
+The [inactive-enrollment evidence](../../../testing/coding-grading/inactive-enrollment-evidence.md)
+records all 21 official/eight practice cases, 16 additional API-403 and 20 UI
+denials, original-ID recovery and retained B2/B3 observations. The final audit
+still matches 80 scoped comparisons after all local builds/tests, 108/40
+captures and exact private candidates at `1741b0c22c` plus captured worktree.
+Owned stacks/manifests/fault directories are removed; unrelated Docker/services
+remain untouched. Actual commands, private logs and layer counts stay in the ledger.
 
 Remaining B3, real failed-editor/boot, regrade/override/gradebook, human and
 CI gates stay open. Four official request-error entries do not repair shared

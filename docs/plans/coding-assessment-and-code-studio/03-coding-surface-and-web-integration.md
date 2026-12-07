@@ -148,8 +148,13 @@ The [same-tenant UI qualification](../../testing/coding-grading/ui-access-eviden
 adds 36 actual denied destinations to the extended 21-case oracle, separately
 from the 28 API-403 observations. It preserves failed attempts and repairs only
 test context/response lifetime and the cancellation observer's argv matching.
-Inactive enrollment, another tenant, remaining UI cases and reviewer narrow/
-console context remain in 03-B3. Actual
+The [inactive-enrollment qualification](../../testing/coding-grading/inactive-enrollment-evidence.md)
+adds 16 actual API-403 and 20 explicit UI denials while preserving both
+complete oracles. It restores original enrollment/membership IDs and academic
+state through existing APIs. A stale-session harness fault is qualified with
+same-Member renewal, not an auth-policy change or acceptance of HTTP 401.
+Another tenant, remaining UI cases and reviewer narrow/console context remain
+in 03-B3. Actual
 failed-editor/boot transport, regrade/override/gradebook and human/CI obligations
 stay open; bounded measured controls do not approve full-host dark UX.
 Preserve the C3 exception;

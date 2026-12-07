@@ -168,6 +168,18 @@ all previous cases, failed reports and private candidate projection. The
 [UI access ledger](../../../testing/coding-grading/ui-access-evidence.md)
 records separate harness/application qualifications and broader open gates.
 
+CS-ADR-090 additionally requires both families' inactive-enrollment observations:
+same recorded Member/tenant, both active sources disabled through existing APIs,
+16 actual API-403 denials, 20 explicit UI denials, no private runtime work and
+finally restoration of original IDs/capabilities without academic changes.
+Keep all preceding cases/observations and both inactive families mandatory in
+the strict oracle and candidate parser. Run navigation/core/candidate units,
+narrow/full-web types, scoped lint and complete official/practice gates, then
+audit source/built hashes (including the enrollment/access owners), captures,
+candidate privacy and cleanup. Read the
+[inactive ledger](../../../testing/coding-grading/inactive-enrollment-evidence.md)
+for the actual result; this specification alone is not runtime acceptance.
+
 Privacy collection also requires the real-Chrome lifecycle controls:
 
 ```bash

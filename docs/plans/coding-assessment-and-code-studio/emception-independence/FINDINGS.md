@@ -1,6 +1,6 @@
 # Emception findings register
 
-Updated: 2026-12-06. CS-ADR-062 removes the scheduled part-05 polishing dependency;
+Updated: 2026-12-07. CS-ADR-062 removes the scheduled part-05 polishing dependency;
 CS-ADR-084 now scopes 03/04 to the functional official core and assigns later
 capabilities, UI/UX and languages to 05/06/07. The old polishing proposal stays
 archived; no finding ID or technical result changes through this assignment.
@@ -40,6 +40,34 @@ passes 19 official cases and eight unchanged practice cases. Its two
 request-error log entries leave `CS-HOST-REQUEST-ERROR-PRIVACY` open; zero
 practice entries are not a repair. Historical 13/15/17-case observations below
 retain their earlier source scope and do not certify the new timeout contract.
+
+## `CS-HARNESS-INACTIVE-SESSION-RETENTION`
+
+- Owner: 03-B3's existing coding browser proof, not platform authentication or
+  Emception. Status: bounded harness repair locally qualified, not a policy change.
+- `host-official-5ZfXXE` / `candidate-fyXiiI` preserves the failed first inactive
+  proof. The next family receives API 401 rather than required 403, and the
+  recovery check also reuses that old session. No candidate case is promoted;
+  ordinary lab reset removes only its owned course/resources.
+- The repository's default session policy allows five active sessions; browser contexts use
+  independent actual sign-ins. Retaining an older API session across those
+  logins is not safe. Initial expiry attribution was premature: record the
+  retained token's expiry flag and actual old/fresh self-enrollment responses
+  separately before identifying session eviction. Those diagnostic 200/401
+  observations are never permission-denial acceptance.
+- Use the existing real Member renewal with actor/tenant/role checks for API
+  probes, authorized snapshots and recovery checks. Keep all sixteen inactive
+  permission probes strictly HTTP 403. Do not change auth policy, expiry,
+  session limits, identity context, schema or product code. The failed report,
+  actual source and final qualification remain in the
+  [inactive-enrollment ledger](../../../testing/coding-grading/inactive-enrollment-evidence.md).
+- The complete `host-official-J6G9vc` / `host-solving-hv3NOo` replays and final
+  local gates pass. Both real controls observe a retained 401 before token
+  expiry and fresh same-Member 200, corroborating session eviction rather than
+  natural expiry or enrollment policy failure. All sixteen permission probes
+  remain actual 403. The existing 55 session-management tests also pass;
+  source/limits/expiry settings and product code remain unchanged. Other
+  access scopes and shared instrumentation privacy remain separate.
 
 ## Independence checkpoint scheduling
 

@@ -145,8 +145,12 @@ locales' frozen source/score, keyboard and reload/return identity. The
 [same-tenant UI qualification](../../testing/coding-grading/ui-access-evidence.md)
 adds 36 actual denial views, retaining all previous official requirements and
 API-403 observations. Failed/incomplete runs and minimal harness repairs remain
-visible. Inactive/other-tenant access, remaining UI cases and reviewer narrow/
-console stay in 03-B3. Full 03-A3,
+visible. The [inactive-enrollment qualification](../../testing/coding-grading/inactive-enrollment-evidence.md)
+adds both families' 16 actual API-403 and 20 UI denials, then restores original
+IDs/academic state before full review/release and fresh-session feedback.
+Its stale-session harness repair uses the same real Member, without changing
+auth policy or accepting 401 as a permission denial. Other-tenant access,
+remaining UI cases and reviewer narrow/console stay in 03-B3. Full 03-A3,
 failed-editor/boot, regrade/override/gradebook and human/CI gates stay open.
 The shared-host request-error privacy
 finding is an explicit final safety blocker, not a waived C3 error.

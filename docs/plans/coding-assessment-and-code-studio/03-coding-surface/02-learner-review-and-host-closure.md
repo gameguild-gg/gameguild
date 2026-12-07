@@ -173,6 +173,52 @@ human complete the flow.
 
 ## Acceptance and limits
 
+### 03-B3 inactive-enrollment execution contract
+
+Local qualification now passes under CS-ADR-090; the
+[ledger](../../../testing/coding-grading/inactive-enrollment-evidence.md)
+retains the failed stale-session run, complete official/practice replays,
+actual normal-session eviction controls and final regressions. This qualifies
+only the fully inactive two-source fixture below, not a single-source Pause
+action's business semantics, another tenant or complete B3/catalog acceptance.
+
+Continue the existing official proof with the lab's recorded learner D, after
+all eight submitted flows and before staff review/release. Do not create an
+untracked persona or a second lifecycle. This is a bounded inactive-enrollment
+proof, not another-tenant or whole access-catalog acceptance.
+
+- Observe the same authenticated Member, tenant, active canonical enrollment,
+  host membership and known submissions before changing the owned fixture.
+- Learning.Enrollments and Courses.ProgramEnrollment can independently grant
+  Learn. Pause the learner's own canonical enrollment through its status API
+  and remove the owned course membership through the instructor's authorized
+  Courses API. Require the original enrollment row to remain Paused, missing
+  course progress and explicit denied Learn/workspace capabilities. Changing
+  only one record is not an inactive fixture and cannot qualify a denial.
+- Both families require eight actual API-403 denials: learner/private
+  definitions, own runtime read/start/submit, queue, staff review and release.
+  Use known IDs and structurally valid requests; no 404/400/500 substitution.
+  Compare the authorized runtime and queue after every probe, without reading
+  the denied learner's runtime as if it were still authorized.
+- Require each family's five known UI destinations in both locales, through
+  separate real Member contexts: activity enrollment gate plus four staff
+  forbidden routes. Reuse document/RSC inspection and zero-worker assertions.
+  Login, unavailable and missing-resource screens are not passing denials.
+- In finally, restore both owned enrollment sources with their existing APIs,
+  even when an assertion fails. Verify the original membership and enrollment
+  IDs, active Learn capability, unchanged frozen runtime/queue and resumed
+  authorized access. Do not reset grades, responses or attempt counters.
+- Contract/candidate counterfactuals precede driver changes. The existing 21
+  official cases/eight flows, 28 same-tenant API and 36 UI denials, B2/B3
+  observations and eight practice cases stay mandatory. Missing or partial
+  inactive rows invalidate the current official candidate. Raw identity,
+  enrollment, code and credential details never enter the sanitized candidate.
+- Gates: focused strict contracts and candidate privacy, narrow/full-web types,
+  unsuppressed scoped lint, complete official and unchanged practice oracles,
+  inspected denial captures, exact source/artifact/cleanup audit and applicable
+  authorization/Quiz neighbors. Preserve failed reports; do not relax product
+  policy or an oracle to obtain a pass.
+
 ### 03-B3 same-tenant UI denial qualification
 
 CS-ADR-089 extends the existing official oracle with 36 mandatory UI denials,
