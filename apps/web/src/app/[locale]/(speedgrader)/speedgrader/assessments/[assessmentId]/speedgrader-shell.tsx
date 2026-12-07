@@ -5,6 +5,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useSearchParams } from 'next/navigation';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
 import { useState, type ReactNode } from 'react';
+import { useIsMobile } from '@/hooks/use-mobile';
 import type { LearningAssessmentsGradingQueueItem } from '@game-guild/client';
 import { Badge } from '@game-guild/ui/components/badge';
 import { Button, buttonVariants } from '@game-guild/ui/components/button';
@@ -65,6 +66,7 @@ export function SpeedgraderShell({
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+  const isMobile = useIsMobile();
   const total = items.length;
   const maxIndex = Math.max(total - 1, 0);
   const [rawIndex, setRawIndex] = useState(initialIndex);
@@ -110,7 +112,7 @@ export function SpeedgraderShell({
   const current = items[index];
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col">
+    <div className="flex min-h-0 min-w-0 flex-1 flex-col">
       <header
         data-testid="speedgrader-header"
         className="flex flex-wrap items-center gap-2 border-b px-3 py-2"
@@ -123,26 +125,28 @@ export function SpeedgraderShell({
           <ChevronLeft className="size-4" />
           Back
         </Link>
-        <h1 className="min-w-0 truncate text-sm font-semibold">{assessmentTitle}</h1>
+        <h1 className="min-w-0 flex-1 truncate text-sm font-semibold">{assessmentTitle}</h1>
         <Badge data-testid="needs-grading-badge" variant="secondary">
           {needsGrading} to grade
         </Badge>
-        <div className="ml-auto flex items-center gap-2">
+        <div className="flex w-full min-w-0 items-center gap-2 sm:ml-auto sm:w-auto">
           <Button
             variant="outline"
             size="icon"
             aria-label="Previous submission"
+            className="shrink-0"
             onClick={() => goTo((index - 1 + total) % total)}
           >
             <ChevronLeft className="size-4" />
           </Button>
-          <span data-testid="item-counter" className="text-sm tabular-nums">
+          <span data-testid="item-counter" className="shrink-0 whitespace-nowrap text-sm tabular-nums">
             {index + 1} of {total}
           </span>
           <Button
             variant="outline"
             size="icon"
             aria-label="Next submission"
+            className="shrink-0"
             onClick={() => goTo((index + 1) % total)}
           >
             <ChevronRight className="size-4" />
@@ -153,8 +157,8 @@ export function SpeedgraderShell({
             value={String(index)}
             onValueChange={(value) => goTo(Number.parseInt(value ?? String(index), 10))}
           >
-            <SelectTrigger className="w-64" aria-label="Select submission">
-              <SelectValue placeholder="Select submission" />
+            <SelectTrigger className="min-w-0 flex-1 sm:w-64 sm:flex-none" aria-label="Select submission">
+              <SelectValue className="min-w-0 truncate" placeholder="Select submission" />
             </SelectTrigger>
             <SelectContent>
               {items.map((item, i) => (
@@ -167,15 +171,17 @@ export function SpeedgraderShell({
         </div>
       </header>
 
-      <ResizablePanelGroup orientation="horizontal" className="min-h-0 flex-1">
+      <ResizablePanelGroup orientation={isMobile ? 'vertical' : 'horizontal'} className="min-h-0 min-w-0 flex-1">
         <ResizablePanel defaultSize="60" minSize="20">
-          {renderViewer ? (
-            renderViewer(current)
-          ) : (
-            <div data-testid="viewer-slot" className="h-full overflow-auto p-4 text-sm">
-              {itemLabel(current)}
-            </div>
-          )}
+          <div className="h-full min-w-0 overflow-auto">
+            {renderViewer ? (
+              renderViewer(current)
+            ) : (
+              <div data-testid="viewer-slot" className="h-full overflow-auto p-4 text-sm">
+                {itemLabel(current)}
+              </div>
+            )}
+          </div>
         </ResizablePanel>
         <ResizableHandle />
         <ResizablePanel defaultSize="40" minSize="20">
