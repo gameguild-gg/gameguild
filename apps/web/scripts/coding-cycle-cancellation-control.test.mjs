@@ -9,7 +9,7 @@ import { test } from 'node:test';
 import { observeCoreRequestCancellation } from './coding-cycle-cancellation-control.mts';
 
 /** Synthetic process topology qualifies the observer, not real Code execution.
- * @param {'normal' | 'no-browser' | 'linger-browser' | 'retitled-browser' | 'unrelated-marker'} mode
+ * @param {'normal' | 'no-browser' | 'linger-browser' | 'retitled-browser' | 'unrelated-marker' | 'eval-marker'} mode
  * @param {(fixture: {script: string, start: (signal?: AbortSignal) => Promise<never>}) => Promise<void>} check
  */
 async function fixture(mode, check) {
@@ -18,12 +18,14 @@ async function fixture(mode, check) {
   const chrome = join(directory, 'chrome');
   await symlink(process.execPath, chrome);
   const rendererCode = "process.title='chrome --type=renderer --owned-fixture';setInterval(()=>{},1000);";
-  const browserCode = mode === 'retitled-browser'
+  const browserCode = mode === 'eval-marker'
+    ? "const diagnostic='chrome --type=renderer --owned-fixture';setInterval(()=>{},1000);"
+    : mode === 'retitled-browser'
     ? `const {spawn}=require('node:child_process');const renderer=spawn(process.execPath,['--eval',${JSON.stringify(rendererCode)}],{stdio:'ignore'});process.once('SIGTERM',()=>{renderer.once('exit',()=>process.exit(0));renderer.kill('SIGTERM');});setInterval(()=>{},1000);`
     : 'setInterval(()=>{},1000)';
   await writeFile(script, `import {spawn} from 'node:child_process';
 const mode=${JSON.stringify(mode)};
-const child=mode==='no-browser'?undefined:spawn(${JSON.stringify(chrome)},['--eval',${JSON.stringify(browserCode)},...(mode==='retitled-browser'?[]:['--',mode==='unrelated-marker'?'--not-renderer=--type=renderer':'--type=renderer'])],{stdio:'ignore'});
+const child=mode==='no-browser'?undefined:spawn(${JSON.stringify(chrome)},['--eval',${JSON.stringify(browserCode)},...(['retitled-browser','eval-marker'].includes(mode)?[]:['--',mode==='unrelated-marker'?'--not-renderer=--type=renderer':'--type=renderer'])],{stdio:'ignore'});
 if(child) process.stdout.write(String(child.pid)+'\\n');
 process.once('SIGTERM',()=>{if(child && mode!=='linger-browser'){child.once('exit',()=>process.exit(0));child.kill('SIGTERM');}else process.exit(0);});
 setInterval(()=>{},1000);
@@ -89,6 +91,10 @@ test('a worker without an owned browser cannot certify cancellation', () => fixt
 }));
 
 test('a substring in an unrelated argument cannot substitute for a renderer flag', () => fixture('unrelated-marker', async ({ script, start }) => {
+  await assert.rejects(observeCoreRequestCancellation(script, start, { startupMs: 1000, cleanupMs: 1000 }), /did not start/);
+}));
+
+test('renderer text embedded in an eval source cannot substitute for an actual renderer process', () => fixture('eval-marker', async ({ script, start }) => {
   await assert.rejects(observeCoreRequestCancellation(script, start, { startupMs: 1000, cleanupMs: 1000 }), /did not start/);
 }));
 
