@@ -158,8 +158,14 @@ adds four actual 390x844 family/locale observations while retaining the prior
 wide selection proof, all 21 official/eight practice cases and every access/
 inactive observation. The owned shell stacks its same panels; frozen source,
 score, keyboard/reload/return identity and academic snapshots remain aligned.
-Another tenant, actual local reviewer tests/console and group/concurrent
-context remain in 03-B3. Actual
+The [bounded other-tenant API qualification](../../testing/coding-grading/other-tenant-evidence.md)
+adds fourteen actual denials with the same originally authorized learner,
+real second-tenant Member/JWT/browser controls and verified owned archive.
+Both complete hosts and the previous observations remain mandatory.
+The inspected `/learn` aggregate still lists original-tenant course/progress;
+its request-context/aggregate finding prevents whole tenant-UI acceptance.
+Tenant UI/remaining access, actual local reviewer tests/console and group/
+concurrent context remain in 03-B3. Actual
 failed-editor/boot transport, regrade/override/gradebook and human/CI obligations
 stay open; bounded measured controls do not approve full-host dark UX.
 Preserve the C3 exception;

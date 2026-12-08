@@ -155,7 +155,12 @@ retains all complete oracles and adds four narrow family/locale contexts,
 frozen identity/reload/return, reachable idle output/controls and restored wide
 layout without academic mutations. Its 51/31 scoped hashes, 120/40 captures
 and exact private candidates are independently audited after all regressions.
-Other-tenant access, actual local review tests/console and group/concurrent
+The [other-tenant API qualification](../../testing/coding-grading/other-tenant-evidence.md)
+adds fourteen strict API denials with real original/foreign-tenant identity
+contrasts, preserving both complete hosts and verified archive cleanup. It
+also retains the observed `/learn` course/progress scope discrepancy; this is
+not whole tenant-UI acceptance or a phase-06 cosmetic waiver. Tenant UI and
+remaining access, actual local review tests/console and group/concurrent
 context stay in 03-B3. Full 03-A3,
 failed-editor/boot, regrade/override/gradebook and human/CI gates stay open.
 The shared-host request-error privacy

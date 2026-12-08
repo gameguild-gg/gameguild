@@ -194,6 +194,18 @@ qualify actual local test execution, other tenants, group/concurrent queues,
 shared logging safety or complete 03/04. See the
 [viewport ledger](../../../testing/coding-grading/reviewer-viewport-evidence.md).
 
+CS-ADR-092 adds a bounded other-tenant API gate through the same protected lab:
+exact recorded owner/Member and separate tenant, actual original-runtime HTTP
+200 for that same learner, positive own-membership read, matching real
+JWT/browser sessions and fourteen actual API-403 observations.
+Each probe retains authorized owner/learner/queue snapshots. Require independently
+tested create/membership receipt recovery and ownership-checked archive cleanup;
+the tenant record is archived/inactive, not physically purged. The current whole
+oracle/candidate refuses partial observations or missing archive confirmation.
+Run strict contracts/types, affected lab/reviewer/Quiz/security regressions and
+complete official/practice hosts, then audit source/artifact/candidate/captures
+and owned cleanup. Other-tenant UI and remaining catalog operations stay open.
+
 Privacy collection also requires the real-Chrome lifecycle controls:
 
 ```bash

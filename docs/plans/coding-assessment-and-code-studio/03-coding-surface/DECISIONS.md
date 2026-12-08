@@ -2795,6 +2795,49 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   and closed-label truncation remain limited UX observations, not broad approval
   or a waiver of blocked commands/privacy/C3/remaining 03/04 obligations.
 
+## `CS-ADR-092`. Other-tenant evidence requires an owned real membership
+
+- Date: 2026-12-07. Status: accepted; bounded local API qualification passes.
+- Extend the existing protected Code lab, not the test driver's seeder. Record
+  a uniquely marked access tenant and recorded learner A's Member membership.
+  The instructor creates/owns that tenant only for preparation, authenticates
+  explicitly into it to manage membership and continues academic work as the
+  original tenant's Member. The learner authenticates as Member in the second
+  tenant; neither administrative roles nor a forged header qualify the probes.
+- Require actual HTTP 200 for the same learner's known runtime in the original
+  tenant, then successful own-membership/API and real browser-session controls,
+  matching actor/JWT/request tenant and a different target-course tenant. Each
+  family's seven existing protected operations on the known original submission
+  must return actual HTTP 403 in the second tenant,
+  disclose no work/results and leave owner/learner/queue snapshots unchanged.
+  Preserve all prior 21 cases/eight flows and every preceding observation.
+- Reset checks remote marker, non-default tenant and recorded owner membership
+  before mutation. Use the existing archive contract, verify inactive/archived
+  state and report it explicitly; do not claim physical deletion. Recover a
+  lost create receipt by exact marker/ownership or retain the manifest on failure.
+  Existing accounts remain retained under the current account lifecycle.
+- Contracts, independent counterfactuals and fixture tests precede implementation.
+  Current candidates require complete bounded observations and verified archive
+  cleanup, without projecting tenant/user/token/private-body metadata. Preserve
+  old report identities. Other-tenant UI, remaining access operations and whole
+  catalog acceptance remain separate; no canonical status promotion.
+- The first real attempt exposes a harness dependency on an operator read of
+  another user's memberships that the current API denies (actual HTTP 403).
+  Discover memberships through the
+  member's own original-tenant session; keep the target tenant Owner's role
+  confined to the membership command. Do not broaden platform read policies.
+  Preparation failures also need owned teardown, without taking ownership of
+  a retained human scenario. An isolated browser control qualifies that guard;
+  it does not qualify platform authentication.
+- No platform/authentication policy, SDK/IDE, schema/dependency or root/dev
+  script change. Use existing Member APIs and the shared human/automated lab.
+- The [ledger](../../../testing/coding-grading/other-tenant-evidence.md) records
+  all 21 official/eight practice cases, 89 controls, 172 web regressions and
+  focused 157/222/54/47 security selections, with final 56/31 source/built
+  comparisons. The inspected foreign-session `/learn` still lists original
+  course/progress; its request-context/aggregate finding remains in 03-B3.
+  Do not interpret the fourteen API denials as full tenant-UI/catalog approval.
+
 ## Modelo para novas decisoes
 
 ```text

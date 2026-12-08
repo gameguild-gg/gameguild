@@ -1,41 +1,54 @@
 # Coding surface implementation state
 
 Updated: 2026-12-07. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Decisions: CS-ADR-085/086/087/088/089/090/091. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Decisions: CS-ADR-085/086/087/088/089/090/091/092. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
 
-**03-B3's bounded reviewer viewport slice is locally qualified**, under
-CS-ADR-091. The [ledger](../../../testing/coding-grading/reviewer-viewport-evidence.md)
-retains independent contract/component REDs, failed `host-official-n43X2V` /
-`candidate-0CGNOs`, the minimal shell/observer repair and its precise limits.
+**03-B3's bounded other-tenant API slice is locally qualified**, under
+CS-ADR-092. The [ledger](../../../testing/coding-grading/other-tenant-evidence.md)
+preserves the first failed preparation, its explicit web reset, minimal
+self-read/owned-teardown repair and precise remaining acceptance.
 
-`host-official-flamV3` / `candidate-lOQR1w` passes all 21 cases/eight flows,
-four wide and four narrow family/locale selection observations, every prior
-access/inactive/theme/feedback observation and the full review/release flow.
-At 390x844, frozen source/score/URL, keyboard switch, reload/return, reachable
-controls/idle output and restored wide context agree without academic mutation.
-`host-solving-3SMHKT` / `candidate-SqEKAB` passes all eight practice cases.
+`host-official-MfuGef` / `candidate-ejXORm` passes all 21 cases/eight flows,
+every preceding wide/narrow/feedback/access/inactive observation and fourteen
+new API-403 denials. The same learner has actual original-runtime HTTP 200,
+then matching real Member/JWT/browser identity in the second tenant, positive
+own-membership HTTP 200 and unchanged authorized snapshots/queue after each
+denial. Review/release and fresh learner feedback still complete. Owned reset
+verifies inactive/archived tenant state, not physical deletion.
+`host-solving-wR57pE` / `candidate-fjvyJK` passes all eight practice cases.
 
-Source remains `42f8d88b45` plus captured worktree, never relabeled. After all
-selected regressions, audits still match 51/31 hashes (82 scoped comparisons),
-120/40 captures, exact private candidates and owned cleanup. All 85 controls,
-118 affected web tests, narrow/full-web types, eleven-path unsuppressed lint,
-Quiz/Grading contracts and focused AGENTS 157/222/54 selections pass. No SDK,
-platform/auth, backend/schema, dependency or dev-script change; no new full-
-solution/native/production-web build or remote CI result.
-Shell repair and strict observation controls are separately committed in
-`f86b0908f6` and `0862fa5a8d`; those IDs do not replace the reports' source.
+Source stays `10b2ddbb1a` plus captured worktree. After all regressions, audits
+match 56/31 hashes (87 scoped comparisons), 122/40 captures, exact private
+candidates and owned cleanup. All 89 controls, 172 affected web tests, strict
+narrow/full-web types, eighteen-path unsuppressed lint, Quiz/Grading contracts
+and focused AGENTS/Tenants 157/222/54/47 selections pass, with no selected
+failure/skip/warning. No platform/auth policy, backend/schema, dependency,
+SDK/IDE or dev-script change; no new full-solution/native/production-web build,
+remote CI result or canonical promotion.
 
-**03-B3 remains open**: other-tenant/remaining access, actual reviewer local
+**Tenant UI remains unqualified**: inspected second-tenant `/learn` captures
+still list the original course/progress. `CS-HOST-TENANT-LEARNER-AGGREGATE`
+requires request-context/aggregate investigation, not a phase-06 cosmetic
+deferral. The exact SSR hop/causal owner and released-score disclosure are
+unproved; the fourteen protected API denials do not certify this UI.
+
+**03-B3 remains open**: tenant UI/remaining access, actual local reviewer
 tests/console, group/concurrent context and real failed-editor/public boot.
-C3 and shared logging privacy remain nonpassing; four official request-error
-entries and zero practice entries do not repair or waive that blocker.
-`CS-HOST-NARROW-FLOATING-CHROME` is a bounded phase-06 UX follow-up, not a waiver
-of a blocked required command. Regrade/override/gradebook, human and final
-03/04 gates stay open; no canonical promotion.
+C3 and shared logging privacy stay nonpassing; four official request-error
+entries and zero practice entries do not waive that blocker. Regrade/override/
+gradebook, human and final 03/04 acceptance stay open.
 
 ## Qualified history
+
+- Reviewer viewport is committed in `f86b0908f6`, `0862fa5a8d` and
+  `10b2ddbb1a`. Its [ledger](../../../testing/coding-grading/reviewer-viewport-evidence.md)
+  retains the first failed application, independent REDs and complete
+  `host-official-flamV3` / `candidate-lOQR1w`, `host-solving-3SMHKT` /
+  `candidate-SqEKAB` qualification with 51/31 hashes and 120/40 captures.
+  Source stays `42f8d88b45` plus captured worktree; those reports do not qualify
+  the newly mandatory other-tenant observations.
 
 - Inactive-enrollment contracts, driver and evidence are committed separately
   in `bd905c3787`, `977d3d750c` and `42f8d88b45`. Their
@@ -184,12 +197,13 @@ of a blocked required command. Regrade/override/gradebook, human and final
   are released; no canonical or human acceptance is inferred.
 ## Next Action
 
-- Continue **03-B3** with a real other-tenant Member fixture/access proof,
-  then actual reviewer local-test/console and remaining group/concurrent context.
-  A spoofed tenant header is not a real other-tenant session. Reuse the qualified
-  navigation/access contracts and actual host
-  drivers; preserve all 21 official cases, eight practice cases and B2 rows.
-  Do not silently defer blocking identification or wrong-target behavior to 06.
+- Continue **03-B3** with `CS-HOST-TENANT-LEARNER-AGGREGATE`: trace actual
+  direct API versus SSR tenant propagation and the learner dashboard/workspace
+  projection before changing its owner. Qualify protected tenant UI/natural
+  course navigation, not just the fourteen passing runtime/authoring API denials.
+  Then finish actual reviewer local-test/console and group/concurrent context.
+  Reuse the existing real fixture and complete oracles; do not infer a global
+  personal-read exception, broaden auth policy or move permission failures to 06.
 - Retain the separate real failed-editor/runtime transport qualification and
   public failed-boot obligation; existing component/successful-browser checks
   do not prove them. Use [QUALITY-GATES.md](./QUALITY-GATES.md); do not repeat
@@ -202,7 +216,7 @@ of a blocked required command. Regrade/override/gradebook, human and final
 | Slice | State | Remaining obligation |
 | --- | --- | --- |
 | 03-A contracts and authoring | contract/component/native-runtime qualified; full host closure still failed | scoped global-owner investigation and unchanged error-free C3; broader HTTP negatives remain E2E-03/04 |
-| 03-B learner/reviewer/host | bounded core, B2 repairs, B3 navigation/access/inactive recovery and wide/narrow reviewer identity qualified; closure open | real failed-editor/boot, other-tenant, actual local review tests/console, group/concurrent context, regrade/override/gradebook/human evidence |
+| 03-B learner/reviewer/host | bounded core, B2/B3 access/inactive/wide/narrow identity and real other-tenant API contrast qualified; closure open | tenant aggregate/context and protected UI, remaining access, failed-editor/boot, local review tests/console, group/concurrent, regrade/override/gradebook/human evidence |
 | 03-C acceptance/handoff | open; shared-host privacy closure blocked | request-error log/telemetry redaction, human academic walkthrough, final builds and E2E-00 CI |
 
 These are workflow checkpoints, not canonical capability statuses.
