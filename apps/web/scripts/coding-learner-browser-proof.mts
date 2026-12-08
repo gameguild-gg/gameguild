@@ -13,6 +13,7 @@ import type { CodeSubmissionEnvelope } from '@game-guild/grading-adapter-code';
 import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlowEvidence, CoreCodingSubmissionNegativeEvidence, CoreCodingWorkerNegativeEvidence, CoreCodingTimeoutNegativeEvidence, CoreCodingCancellationNegativeEvidence } from './coding-cycle-core-contracts.mjs';
 import { CORE_CODING_PROOF_CASE_IDS, CORE_CODING_TECHNICAL_CASE_IDS, CORE_CODING_SUBMISSION_CASE_IDS, CORE_CODING_WORKER_CASE_IDS, CORE_CODING_TIMEOUT_CASE_IDS, CORE_CODING_CANCELLATION_CASE_IDS, invalidCoreCodingResponses } from './coding-cycle-core-contracts.mts';
 import type { CoreCodingWorkerControl } from './coding-cycle-worker-control.mts';
+import type { CodingReviewerStaleEvidence } from './coding-navigation-contracts.mts';
 import { observeCoreRequestCancellation } from './coding-cycle-cancellation-control.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
 import { inCodingFeedbackThemes, observeCodingTextContrast } from './coding-feedback-browser-support.mts';
@@ -707,6 +708,7 @@ interface CoreHostReport extends CoreCodingEvidence {
   reviewerSelection: CodingReviewerSelectionEvidence[];
   reviewerViewport: CodingReviewerViewportEvidence[];
   reviewerLocal: CodingReviewerLocalEvidence[];
+  reviewerStale: CodingReviewerStaleEvidence[];
   accessUi: CodingAccessUiEvidence[];
   inactiveEnrollment: CodingInactiveEnrollmentEvidence[];
   otherTenant: CodingOtherTenantEvidence[];
@@ -735,6 +737,81 @@ interface SubmittedCoreFlow {
   readonly dispatches: { response: CodeSubmissionEnvelope; key: string }[];
   readonly localDraftIgnored: boolean;
   readonly snapshotMatches: boolean;
+}
+
+async function observeStaleReviewer(
+  stale: OwnedPage, environment: LearnerHostEnvironment, owner: Persona, learner: Persona,
+  flow: SubmittedCoreFlow, alternate: SubmittedCoreFlow, reviewed: Record<string, unknown>,
+  feedback: string, capture: (page: Page, name: string) => Promise<void>,
+): Promise<Omit<CodingReviewerStaleEvidence, 'releasedAfterRecovery'>> {
+  assert.ok(flow.answer === 'correct' || flow.answer === 'incorrect');
+  const locale = flow.answer === 'correct' ? 'en-US' : 'pt-BR';
+  const path = `/v1/assessments/runtime-submissions/${flow.submissionId}`;
+  const otherPath = `/v1/assessments/runtime-submissions/${alternate.submissionId}`;
+  const queuePath = `/v1/assessments/${flow.lesson.assessmentId}/grading-queue`;
+  const beforeLearner = await request(learner.api, path);
+  const beforeOther = await request(owner.api, otherPath);
+  const beforeQueue = await request(owner.api, queuePath);
+  const execution = record(reviewed.execution);
+  assert.equal(execution.requiresInstructorReview, false);
+  assert.equal(record(execution.instructorVisibleResult).feedback, feedback);
+  assert.equal(objects(execution.history).length, 1);
+  assert.equal(objects(execution.history)[0]?.status, 'Finalized');
+  assert.equal(record(record(beforeLearner).execution).learnerVisibleResult, null);
+  const conflictFeedback = `Conflicting second-session review of ${flow.lesson.family}.`;
+  assert.notEqual(feedback, conflictFeedback);
+  const score = flow.answer === 'correct' ? 10_000 : 0;
+  const panel = stale.page.getByTestId('grading-panel');
+  await expect(panel.getByTestId('item-score-code')).toHaveValue(String(score / 100));
+  await expect(panel.getByTestId('resolve-instructor-review')).toBeEnabled();
+  const itemFeedback = await panel.getByPlaceholder('Item feedback', { exact: true }).inputValue();
+  await panel.getByLabel('Overall feedback', { exact: true }).fill(conflictFeedback);
+  await panel.getByTestId('resolve-instructor-review').click();
+  await expect(panel.getByRole('alert')).toHaveText('Evidence key was already used with a different payload.');
+  await expect(panel.getByLabel('Overall feedback', { exact: true })).toHaveValue(conflictFeedback);
+  await expect(panel.getByTestId('resolve-instructor-review')).toBeEnabled();
+  await expect(panel.getByTestId('release-result')).toHaveCount(0);
+  async function assertUnchanged(): Promise<void> {
+    assert.deepEqual(await request(owner.api, path), reviewed, 'A rejected stale review changed the canonical result.');
+    assert.deepEqual(await request(learner.api, path), beforeLearner, 'A rejected stale review changed learner visibility.');
+    assert.deepEqual(await request(owner.api, otherPath), beforeOther, 'A rejected stale review changed another learner.');
+    assert.deepEqual(await request(owner.api, queuePath), beforeQueue, 'A rejected stale review changed the queue.');
+  }
+  await assertUnchanged();
+  await capture(stale.page, `${flow.lesson.family}-stale-review-conflict-${locale}`);
+  const rejected = await fetch(`${environment.apiBaseUrl}${path}/instructor-review`, {
+    method: 'POST', redirect: 'error', signal: AbortSignal.timeout(30_000),
+    headers: { Authorization: `Bearer ${text(owner.api.token)}`, 'X-Tenant-Id': text(owner.api.tenantId), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ idempotencyKey: randomUUID(), resolution: { schemaVersion: 1,
+      items: [{ itemId: 'code', score, feedback: itemFeedback.trim() || null }],
+      feedback: conflictFeedback, overrideReason: null } }),
+  });
+  assert.equal(rejected.status, 409, 'A valid conflicting review must fail at the existing completed-stage guard.');
+  const problem = record(await rejected.json());
+  assert.equal(problem.status, 409);
+  assert.equal(problem.detail, 'Evidence key was already used with a different payload.');
+  await assertUnchanged();
+  await stale.page.reload({ waitUntil: 'load' });
+  await expect(panel.getByTestId('result-release-status')).toContainText('Ready to release');
+  await expect(panel.getByTestId('resolve-instructor-review')).toHaveCount(0);
+  await expect(panel.getByRole('alert')).toHaveCount(0);
+  await expect(panel.getByLabel('Overall feedback', { exact: true })).toHaveValue(feedback);
+  await expect(panel.getByLabel('Overall feedback', { exact: true })).toBeDisabled();
+  await expect(panel.getByTestId('item-score-code')).toHaveValue(String(score / 100));
+  await expect(panel.getByTestId('item-score-code')).toBeDisabled();
+  await expect(stale.page).toHaveURL(url => url.searchParams.get('submission') === flow.submissionId &&
+    codingReviewerDestinations(environment.webBaseUrl, locale, `/speedgrader/assessments/${flow.lesson.assessmentId}`)
+      .includes(`${url.origin}${url.pathname}`));
+  const editor = stale.page.getByTestId('code-grader-panel').locator('.monaco-editor');
+  await expect(editor).toBeVisible({ timeout: 120_000 });
+  await assertRenderedEditorSource(stale.page, editor, coreCodingSubmissionSource(flow.lesson.family, flow.answer));
+  await drained(stale);
+  await assertUnchanged();
+  await capture(stale.page, `${flow.lesson.family}-stale-review-recovered-${locale}`);
+  return { family: flow.lesson.family, locale, schedule: 'overlapping-sessions-ordered-writes', contexts: 2,
+    sameActorAndTenant: true, sameFrozenSubmissionAndRound: true, differentFeedback: true, firstReviewFinalized: true,
+    staleErrorVisible: true, staleDraftRetained: true, staleApiStatus: rejected.status, rejectedMutationUnchanged: true,
+    independentSubmissionUnchanged: true, singleRoundRetained: true, resultWithheld: true, reloadCanonical: true };
 }
 
 async function observeReviewerLocal(
@@ -1661,6 +1738,13 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     'apps/web/src/components/learning/coding-activity-client.tsx', 'packages/features/coding-surface/src/coding-workbench.tsx',
     'apps/web/src/lib/learning/grading-runtime-actions.ts',
     'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/grading-panel.tsx',
+    'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/speedgrader-workspace.tsx',
+    'apps/api/Source/Modules/GameGuild.Learning.Assessments/Controllers/AssessmentsController.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/AssessmentGradingRuntimeService.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/GradingExecutionOrchestrator.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/GradingRuntimeDatabaseLock.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/InstructorReviewStageHandler.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/OfficialGradingFinalizationSink.cs',
     'apps/web/src/components/learning/assessment-grading/assessment-grader.tsx',
     'apps/web/src/lib/coding-assignment/coding-surface-bridge.ts',
     'packages/features/coding-surface/src/coding-surface.tsx',
@@ -1688,7 +1772,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     kind: 'actual-host-coding-official-cycle', nextHost: true, realApi: true,
     authentication: 'real-browser-credentials-route', officialGrading: true,
     personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
-    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], reviewFeedback: [], navigation: [], access: [], reviewerThemes: [], reviewerSelection: [], reviewerViewport: [], reviewerLocal: [], accessUi: [], inactiveEnrollment: [], otherTenant: [], otherTenantArchived: false, apiSessionObservations: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
+    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], reviewFeedback: [], navigation: [], access: [], reviewerThemes: [], reviewerSelection: [], reviewerViewport: [], reviewerLocal: [], reviewerStale: [], accessUi: [], inactiveEnrollment: [], otherTenant: [], otherTenantArchived: false, apiSessionObservations: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
     commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), environment, hashes,
     runtimeWorkerUrls: [], screenshots: [], accountLifecycle: 'sign-up-only-no-account-deletion',
     ownedFixture: { courseId: null, lessonIds: [] }, passed: false,
@@ -2129,6 +2213,21 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       if (technical) await expect(teacher.page.getByPlaceholder('Item feedback', { exact: true })).toHaveValue(text(autoItem.feedback));
       const feedback = technical ? `Reviewed ${flow.lesson.family}: ${category}`
         : `Reviewed ${flow.lesson.family}: ${flow.answer === 'correct' ? 'sum is correct' : 'sum needs correction'}.`;
+      let stale: OwnedPage | undefined;
+      let alternate: SubmittedCoreFlow | undefined;
+      if (!technical) {
+        alternate = submitted.find(candidate => candidate.lesson === flow.lesson && candidate.answer === (flow.answer === 'correct' ? 'incorrect' : 'correct'));
+        assert.ok(alternate && alternate.persona.userId !== flow.persona.userId);
+        stale = await openPage(browser, environment, owner, secret, report, false, pages);
+        assert.notEqual(stale.context, teacher.context);
+        await stale.page.goto(teacher.page.url(), { waitUntil: 'load' });
+        await expect(stale.page.getByTestId('resolve-instructor-review')).toBeEnabled();
+        const editor = stale.page.getByTestId('code-grader-panel').locator('.monaco-editor');
+        await expect(editor).toBeVisible({ timeout: 120_000 });
+        await assertRenderedEditorSource(stale.page, editor, coreCodingSubmissionSource(flow.lesson.family, flow.answer));
+        assert.deepEqual(await request(owner.api, runtimePath), beforeReview, 'The second session did not load the original unreviewed snapshot.');
+        await expect(stale.page.getByTestId('item-score-code')).toHaveValue(String(expectedScore / 100));
+      }
       await teacher.page.getByTestId('item-score-code').fill(String(expectedScore / 100));
       await teacher.page.getByLabel('Overall feedback', { exact: true }).fill(feedback);
       await teacher.page.getByTestId('resolve-instructor-review').click();
@@ -2137,6 +2236,12 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       const reviewedExecution = record(reviewed.execution);
       assert.equal(coreScore(record(reviewedExecution.instructorVisibleResult).score), expectedScore);
       const activeLearner = await renewMember(environment, flow.persona);
+      let staleEvidence: Omit<CodingReviewerStaleEvidence, 'releasedAfterRecovery'> | undefined;
+      if (stale && alternate) {
+        console.log(`[coding-official-host] stale review ${flow.lesson.family} ${flow.answer}`);
+        try { staleEvidence = await observeStaleReviewer(stale, environment, owner, activeLearner, flow, alternate, reviewed, feedback, capture); }
+        finally { await closePage(stale); }
+      }
       const hidden = record(await request(activeLearner.api, runtimePath));
       assert.equal(record(hidden.execution).learnerVisibleResult, null);
       assert.equal(record(hidden.execution).instructorVisibleResult, null);
@@ -2189,6 +2294,8 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
           sameSubmissionRevisionRound: true });
       } else {
         report.flows.push({ ...observed, answer: flow.answer });
+        assert.ok(staleEvidence, 'The ordinary review must include its independently loaded stale-session contrast.');
+        report.reviewerStale.push({ ...staleEvidence, releasedAfterRecovery: true });
         if (flow.answer === 'correct') {
           const negative = rejectedByFamily.get(flow.lesson.family);
           assert.ok(negative, 'The accepted submission has no preceding rejection observations.');

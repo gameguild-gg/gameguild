@@ -38,6 +38,15 @@ const hashes = Object.fromEntries([
   'apps/web/src/lib/learning/course-route.ts',
   'apps/web/src/i18n/routing.ts',
   'apps/web/src/components/learning/assessment-grading/assessment-grader.tsx',
+  'apps/web/src/lib/learning/grading-runtime-actions.ts',
+  'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/grading-panel.tsx',
+  'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/speedgrader-workspace.tsx',
+  'apps/api/Source/Modules/GameGuild.Learning.Assessments/Controllers/AssessmentsController.cs',
+  'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/AssessmentGradingRuntimeService.cs',
+  'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/GradingExecutionOrchestrator.cs',
+  'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/GradingRuntimeDatabaseLock.cs',
+  'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/InstructorReviewStageHandler.cs',
+  'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/OfficialGradingFinalizationSink.cs',
   'apps/web/src/lib/coding-assignment/coding-surface-bridge.ts',
   'packages/features/coding-surface/src/coding-surface.tsx',
   'packages/features/coding-surface/src/coding-workbench.tsx',
@@ -209,11 +218,35 @@ function official() {
       attemptCount: 1, roundCount: 0, retryVisible: true, editorPreserved: true,
       sameResponseAndKey: true, validSubmissionRecovered: true,
     })),
+    reviewerStale: ['function', 'standard-io'].flatMap(family => CODING_NAVIGATION_LOCALES.map(locale => ({
+      family, locale, schedule: 'overlapping-sessions-ordered-writes', contexts: 2,
+      sameActorAndTenant: true, sameFrozenSubmissionAndRound: true, differentFeedback: true, firstReviewFinalized: true,
+      staleErrorVisible: true, staleDraftRetained: true, staleApiStatus: 409, rejectedMutationUnchanged: true,
+      independentSubmissionUnchanged: true, singleRoundRetained: true, resultWithheld: true, reloadCanonical: true, releasedAfterRecovery: true,
+    }))),
     privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [], passed: true,
     commit: 'b'.repeat(40), hashes,
     environment: { webBaseUrl: 'http://localhost:3000', apiBaseUrl: 'http://localhost:8080' },
   };
 }
+
+test('B3 candidate refuses missing stale-session review evidence', () => {
+  const input = official();
+  Reflect.deleteProperty(input, 'reviewerStale');
+  assert.equal(createCodingValidationCandidate(input).cases.filter(entry => entry.status === 'pass').length, 0);
+});
+
+test('B3 candidate rejects incomplete, duplicate or false stale-session review observations', () => {
+  const input = official();
+  assert.equal(createCodingValidationCandidate(input).cases.filter(entry => entry.status === 'pass').length, 21);
+  for (const reviewerStale of [[], input.reviewerStale.slice(1), [...input.reviewerStale, input.reviewerStale[0]],
+    input.reviewerStale.map(() => input.reviewerStale[0]),
+    ...Object.keys(input.reviewerStale[0]).map(key => input.reviewerStale.map(entry => ({ ...entry, [key]: null }))),
+    ...Object.entries(input.reviewerStale[0]).filter(([, value]) => value === true)
+      .map(([key]) => input.reviewerStale.map(entry => ({ ...entry, [key]: false }))),
+    ...[200, 400, 401, 403, 404, 500].map(staleApiStatus => input.reviewerStale.map(entry => ({ ...entry, staleApiStatus }))),
+  ]) assert.equal(createCodingValidationCandidate({ ...input, reviewerStale }).cases.filter(entry => entry.status === 'pass').length, 0);
+});
 
 test('B3 candidate requires complete local reviewer execution and console evidence', () => {
   const input = official();
@@ -351,6 +384,7 @@ test('candidate projection discards secrets, payloads, error text and arbitrary 
   Object.assign(input.reviewerSelection[0], { displayName: secret, submissionId: secret, response: secret, cookie: secret });
   Object.assign(input.reviewerViewport[0], { displayName: secret, submissionId: secret, response: secret, cookie: secret });
   Object.assign(input.reviewerLocal[0], { displayName: secret, submissionId: secret, source: secret, cookie: secret });
+  Object.assign(input.reviewerStale[0], { displayName: secret, submissionId: secret, feedback: secret, request: secret, cookie: secret });
   Object.assign(input.reviewerLocal[4].console, { stdin: secret, stdout: secret, stderr: secret, workerUrl: secret });
   Object.assign(input.accessUi[0], { documentBody: secret, cookies: secret, url: secret, privateFiles: secret });
   Object.assign(input.inactiveEnrollment[0], { enrollmentId: secret, userId: secret, cookies: secret });

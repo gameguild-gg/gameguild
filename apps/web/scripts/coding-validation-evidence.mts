@@ -6,6 +6,7 @@ import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlo
 import { CODING_VALIDATION_CASES, assertCodingValidationCatalog } from './coding-validation-catalog.mts';
 import type { CodingProofKind, CodingValidationCandidate } from './coding-validation-contracts.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
+import type { CodingReviewerStaleEvidence } from './coding-navigation-contracts.mts';
 import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, CODING_LEARNER_AGGREGATES, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingReviewerLocalEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence, type CodingOtherTenantEvidence, type CodingOtherTenantAccessEvidence } from './coding-navigation-contracts.mts';
 
 const artifactPath = 'apps/web/public/emception/manifest.json';
@@ -75,6 +76,15 @@ const sourcePaths: Readonly<Record<CodingProofKind, readonly string[]>> = {
     'apps/web/src/lib/learning/course-route.ts',
     'apps/web/src/i18n/routing.ts',
     'apps/web/src/components/learning/assessment-grading/assessment-grader.tsx',
+    'apps/web/src/lib/learning/grading-runtime-actions.ts',
+    'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/grading-panel.tsx',
+    'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/speedgrader-workspace.tsx',
+    'apps/api/Source/Modules/GameGuild.Learning.Assessments/Controllers/AssessmentsController.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/AssessmentGradingRuntimeService.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/GradingExecutionOrchestrator.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/GradingRuntimeDatabaseLock.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/InstructorReviewStageHandler.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/OfficialGradingFinalizationSink.cs',
     'apps/web/src/lib/coding-assignment/coding-surface-bridge.ts',
     'packages/features/coding-surface/src/coding-surface.tsx',
     'packages/features/coding-surface/src/coding-workbench.tsx',
@@ -305,6 +315,23 @@ function reviewerViewport(value: unknown): CodingReviewerViewportEvidence {
     returnRestoresOriginal: boolean(entry.returnRestoresOriginal), wideContextRestored: boolean(entry.wideContextRestored),
     academicSnapshotsUnchanged: boolean(entry.academicSnapshotsUnchanged) };
 }
+function reviewerStale(value: unknown): CodingReviewerStaleEvidence {
+  const entry = object(value);
+  if ((entry.family !== 'function' && entry.family !== 'standard-io') || (entry.locale !== 'en-US' && entry.locale !== 'pt-BR') ||
+      entry.schedule !== 'overlapping-sessions-ordered-writes' || entry.contexts !== 2) {
+    throw new TypeError('Reviewer stale-session evidence requires its known family, locale and ordered two-session schedule.');
+  }
+  return { family: entry.family, locale: entry.locale, schedule: entry.schedule, contexts: entry.contexts,
+    sameActorAndTenant: boolean(entry.sameActorAndTenant), sameFrozenSubmissionAndRound: boolean(entry.sameFrozenSubmissionAndRound),
+    differentFeedback: boolean(entry.differentFeedback), firstReviewFinalized: boolean(entry.firstReviewFinalized),
+    staleErrorVisible: boolean(entry.staleErrorVisible), staleDraftRetained: boolean(entry.staleDraftRetained),
+    staleApiStatus: integer(entry.staleApiStatus), rejectedMutationUnchanged: boolean(entry.rejectedMutationUnchanged),
+    independentSubmissionUnchanged: boolean(entry.independentSubmissionUnchanged), singleRoundRetained: boolean(entry.singleRoundRetained),
+    resultWithheld: boolean(entry.resultWithheld), reloadCanonical: boolean(entry.reloadCanonical),
+    releasedAfterRecovery: boolean(entry.releasedAfterRecovery),
+  };
+}
+
 function reviewerLocal(value: unknown): CodingReviewerLocalEvidence {
   const entry = object(value);
   if ((entry.family !== 'function' && entry.family !== 'standard-io') ||
@@ -493,6 +520,7 @@ function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKi
     reviewerSelection: list(source.reviewerSelection).map(reviewerSelection),
     reviewerViewport: list(source.reviewerViewport).map(reviewerViewport),
     reviewerLocal: list(source.reviewerLocal).map(reviewerLocal),
+    reviewerStale: list(source.reviewerStale).map(reviewerStale),
     accessUi: list(source.accessUi).map(accessUi),
     inactiveEnrollment: list(source.inactiveEnrollment).map(inactiveEnrollment),
     otherTenant: list(source.otherTenant).map(otherTenant), otherTenantArchived: boolean(source.otherTenantArchived),

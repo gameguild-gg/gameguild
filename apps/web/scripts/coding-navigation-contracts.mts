@@ -61,6 +61,41 @@ export interface CodingReviewerViewportEvidence {
   readonly academicSnapshotsUnchanged: boolean;
 }
 
+export interface CodingReviewerStaleEvidence {
+  readonly family: 'function' | 'standard-io';
+  readonly locale: (typeof CODING_NAVIGATION_LOCALES)[number];
+  readonly schedule: 'overlapping-sessions-ordered-writes';
+  readonly contexts: 2;
+  readonly sameActorAndTenant: boolean;
+  readonly sameFrozenSubmissionAndRound: boolean;
+  readonly differentFeedback: boolean;
+  readonly firstReviewFinalized: boolean;
+  readonly staleErrorVisible: boolean;
+  readonly staleDraftRetained: boolean;
+  readonly staleApiStatus: number;
+  readonly rejectedMutationUnchanged: boolean;
+  readonly independentSubmissionUnchanged: boolean;
+  readonly singleRoundRetained: boolean;
+  readonly resultWithheld: boolean;
+  readonly reloadCanonical: boolean;
+  readonly releasedAfterRecovery: boolean;
+}
+
+export function assertCodingReviewerStale(evidence: readonly CodingReviewerStaleEvidence[]): void {
+  if (!isList(evidence) || evidence.length !== 4) throw new TypeError('Reviewer stale-session evidence requires all four family/locale observations.');
+  for (const family of ['function', 'standard-io'] as const) for (const locale of CODING_NAVIGATION_LOCALES) {
+    const rows = evidence.filter(value => value.family === family && value.locale === locale);
+    const row = rows[0];
+    if (rows.length !== 1 || !row || row.schedule !== 'overlapping-sessions-ordered-writes' || row.contexts !== 2 || row.staleApiStatus !== 409 ||
+        row.sameActorAndTenant !== true || row.sameFrozenSubmissionAndRound !== true || row.differentFeedback !== true ||
+        row.firstReviewFinalized !== true || row.staleErrorVisible !== true || row.staleDraftRetained !== true ||
+        row.rejectedMutationUnchanged !== true || row.independentSubmissionUnchanged !== true || row.singleRoundRetained !== true ||
+        row.resultWithheld !== true || row.reloadCanonical !== true || row.releasedAfterRecovery !== true) {
+      throw new TypeError('Reviewer stale-session evidence requires an explicit rejected conflicting review, unchanged canonical state and release recovery.');
+    }
+  }
+}
+
 export interface CodingReviewerLocalEvidence {
   readonly family: 'function' | 'standard-io';
   readonly locale: (typeof CODING_NAVIGATION_LOCALES)[number];

@@ -1,7 +1,45 @@
 // @ts-check
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { assertCodingReviewerStale } from './coding-navigation-contracts.mts';
 import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, assertCodingNavigationEvidence, assertCodingAccessEvidence, assertCodingReviewerThemes, assertCodingReviewerSelection, assertCodingReviewerViewport, assertCodingReviewerLocal, assertCodingReviewerWrongAnswerDiagnostic, assertCodingAccessUiEvidence, assertCodingInactiveEnrollment, assertCodingOtherTenant } from './coding-navigation-contracts.mts';
+
+test('B3 stale-session evidence cannot claim simultaneous writes or omit conflict, isolation and recovery', () => {
+  const evidence = /** @type {const} */ (['function', 'standard-io']).flatMap(family => CODING_NAVIGATION_LOCALES.map(locale => ({
+    family, locale, schedule: /** @type {const} */ ('overlapping-sessions-ordered-writes'), contexts: /** @type {const} */ (2),
+    sameActorAndTenant: true, sameFrozenSubmissionAndRound: true, differentFeedback: true, firstReviewFinalized: true,
+    staleErrorVisible: true, staleDraftRetained: true, staleApiStatus: 409, rejectedMutationUnchanged: true,
+    independentSubmissionUnchanged: true, singleRoundRetained: true, resultWithheld: true, reloadCanonical: true, releasedAfterRecovery: true,
+  })));
+  assert.doesNotThrow(() => assertCodingReviewerStale(evidence));
+  assert.throws(() => assertCodingReviewerStale([]), /reviewer stale/i);
+  for (const [index, row] of evidence.entries()) {
+    const replace = (/** @type {Partial<typeof row>} */ patch) => evidence.map((value, key) => key === index ? { ...value, ...patch } : value);
+    assert.throws(() => assertCodingReviewerStale(evidence.filter((_, key) => key !== index)), /reviewer stale/i);
+    assert.throws(() => assertCodingReviewerStale([...evidence, row]), /reviewer stale/i);
+    assert.throws(() => assertCodingReviewerStale(evidence.map((value, key) => key === (index + 1) % evidence.length ? row : value)), /reviewer stale/i);
+    for (const key of Object.keys(row)) {
+      const missing = structuredClone(evidence); Reflect.deleteProperty(missing[index], key);
+      assert.throws(() => assertCodingReviewerStale(missing), /reviewer stale/i);
+    }
+    for (const key of /** @type {const} */ (['sameActorAndTenant', 'sameFrozenSubmissionAndRound', 'differentFeedback', 'firstReviewFinalized',
+      'staleErrorVisible', 'staleDraftRetained', 'rejectedMutationUnchanged', 'independentSubmissionUnchanged', 'singleRoundRetained',
+      'resultWithheld', 'reloadCanonical', 'releasedAfterRecovery'])) {
+      assert.throws(() => assertCodingReviewerStale(replace({ [key]: false })), /reviewer stale/i);
+    }
+    for (const status of [200, 400, 401, 403, 404, 500, NaN, Infinity]) {
+      assert.throws(() => assertCodingReviewerStale(replace({ staleApiStatus: status })), /reviewer stale/i);
+    }
+    for (const schedule of ['simultaneous-writes', 'single-session', '', null]) {
+      const changed = structuredClone(evidence); Reflect.set(changed[index], 'schedule', schedule);
+      assert.throws(() => assertCodingReviewerStale(changed), /reviewer stale/i);
+    }
+    for (const contexts of [0, 1, 3, null, NaN]) {
+      const changed = structuredClone(evidence); Reflect.set(changed[index], 'contexts', contexts);
+      assert.throws(() => assertCodingReviewerStale(changed), /reviewer stale/i);
+    }
+  }
+});
 
 /** @returns {import('./coding-navigation-contracts.mts').CodingReviewerLocalEvidence[]} */
 export function reviewerLocalFixture() {
