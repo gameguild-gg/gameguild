@@ -15,6 +15,43 @@ function setup() {
 function response(value: unknown, status = 200) { return new Response(JSON.stringify(value), { status, headers: { 'Content-Type': 'application/json' } }); }
 
 describe('Code scenario real-auth transport boundary', () => {
+  it('authenticates the recorded learner into the real access tenant, without overwriting course scope or signing up', async () => {
+    const { manifest, identity, fetch } = setup();
+    manifest.environment.tenantId = randomUUID();
+    manifest.resources.accessTenantId = identity.tenantId;
+    manifest.personas.learnerA.userId = identity.userId;
+    const courseTenant = manifest.environment.tenantId;
+    identity.accessToken = `h.${Buffer.from(JSON.stringify({ role: 'Member', tenant_id: identity.tenantId })).toString('base64url')}.s`;
+    fetch.mockResolvedValueOnce(response(identity)).mockResolvedValueOnce(response({ memberships: [] }));
+    const api = await connectCodePersona(manifest, 'learnerA', false, 'access-tenant');
+    await api.request('GET', `/v1/users/${identity.userId}/memberships`);
+    expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toMatchObject({ tenantId: identity.tenantId });
+    expect(fetch.mock.calls[1]?.[1]).toMatchObject({ headers: { 'X-Tenant-Id': identity.tenantId, Authorization: `Bearer ${identity.accessToken}` } });
+    expect(manifest.environment.tenantId).toBe(courseTenant);
+    expect(fetch.mock.calls.every(([url]) => !String(url).includes('sign-up'))).toBe(true);
+    expect(JSON.stringify(manifest)).not.toContain(identity.accessToken);
+  });
+  it('fails closed on unprepared, same-tenant, unrecorded, elevated or mismatched access identities', async () => {
+    for (const change of ['missing', 'same', 'unrecorded', 'admin', 'owner-learner', 'jwt-tenant', 'response-tenant', 'actor'] as const) {
+      const { manifest, identity, fetch } = setup();
+      manifest.environment.tenantId = randomUUID();
+      manifest.resources.accessTenantId = identity.tenantId;
+      manifest.personas.learnerA.userId = identity.userId;
+      let role = 'Member'; let jwtTenant = identity.tenantId;
+      if (change === 'missing') manifest.resources.accessTenantId = null;
+      if (change === 'same') manifest.resources.accessTenantId = manifest.environment.tenantId;
+      if (change === 'unrecorded') manifest.personas.learnerA.userId = null;
+      if (change === 'admin') role = 'SystemAdmin';
+      if (change === 'owner-learner') role = 'Owner';
+      if (change === 'jwt-tenant') jwtTenant = randomUUID();
+      if (change === 'response-tenant') identity.tenantId = randomUUID();
+      if (change === 'actor') identity.userId = randomUUID();
+      identity.accessToken = `h.${Buffer.from(JSON.stringify({ role, tenant_id: jwtTenant })).toString('base64url')}.s`;
+      fetch.mockResolvedValue(response(identity));
+      await expect(connectCodePersona(manifest, 'learnerA', false, 'access-tenant')).rejects.toThrow();
+      expect(fetch.mock.calls.every(([url]) => !String(url).includes('sign-up'))).toBe(true);
+    }
+  });
   it('authenticates a Member and carries token and tenant only in server memory', async () => {
     const { manifest, identity, fetch } = setup();
     fetch.mockResolvedValueOnce(response(identity)).mockResolvedValueOnce(response({ id: 'resource' }));
@@ -23,6 +60,21 @@ describe('Code scenario real-auth transport boundary', () => {
     expect(fetch.mock.calls[1]?.[1]).toMatchObject({ redirect: 'error', cache: 'no-store', headers: { Authorization: `Bearer ${identity.accessToken}`, 'X-Tenant-Id': identity.tenantId } });
     expect(JSON.stringify(manifest)).not.toContain(identity.accessToken);
     expect(manifest.personas.instructor.userId).toBe(identity.userId);
+  });
+  it('allows only the recorded instructor Owner to prepare the access tenant, without changing academic identity', async () => {
+    const { manifest, identity, fetch } = setup();
+    manifest.environment.tenantId = randomUUID();
+    manifest.resources.accessTenantId = identity.tenantId;
+    manifest.personas.instructor.userId = identity.userId;
+    const courseTenant = manifest.environment.tenantId;
+    identity.accessToken = `h.${Buffer.from(JSON.stringify({ role: 'Owner', tenant_id: identity.tenantId })).toString('base64url')}.s`;
+    fetch.mockResolvedValue(response(identity));
+    await expect(connectCodePersona(manifest, 'instructor', false, 'access-tenant')).resolves.toHaveProperty('request');
+    expect(manifest.environment.tenantId).toBe(courseTenant);
+    fetch.mockClear();
+    await expect(connectCodePersona(manifest, 'outsider', false, 'access-tenant')).rejects.toThrow(/recorded independent/);
+    await expect(connectCodePersona(manifest, 'instructor', true, 'access-tenant')).rejects.toThrow(/recorded independent/);
+    expect(fetch).not.toHaveBeenCalled();
   });
   it('only signs up new owned personas after explicit 401, never after infrastructure/authorization failure', async () => {
     for (const status of [403, 429, 500]) {

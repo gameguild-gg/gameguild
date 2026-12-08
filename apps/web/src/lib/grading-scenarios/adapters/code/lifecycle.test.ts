@@ -15,12 +15,39 @@ function fixture() {
   const runs = new Map<string, Record<string, unknown>>();
   const members = new Map<CodePersonaKey, string>();
   const tenantId = randomUUID();
+  const accessTenant = { id: randomUUID(), name: '', slug: '', adminEmail: '', isDefault: false, isActive: true, isArchived: false };
+  const accessMembershipId = randomUUID();
+  let accessMemberCreated = false;
   const identities = Object.fromEntries(CODE_PERSONAS.map((key) => [key, randomUUID()]));
   const calls: { key: CodePersonaKey; method: string; path: string }[] = [];
-  const faults = { worker: false, cleanup: false };
+  const faults = { worker: false, cleanup: false, archive: false, lostTenantReceipt: false, memberRole: false, lostMembershipReceipt: false, missingOwner: false };
   const request = (key: CodePersonaKey): CodeScenarioApi['request'] => async (method, path, body) => {
     calls.push({ key, method, path });
     const value = body === undefined ? {} : object(body);
+    if (path === '/v1/tenants' && method === 'POST') {
+      Object.assign(accessTenant, value);
+      if (faults.lostTenantReceipt) throw new Error('lost tenant receipt');
+      return accessTenant;
+    }
+    if (path.startsWith('/v1/tenants?')) return { items: accessTenant.slug ? [accessTenant] : [] };
+    if (path === `/v1/tenants/${accessTenant.id}`) {
+      if (method === 'DELETE') {
+        if (faults.archive) throw new Error('archive unavailable');
+        accessTenant.isArchived = true; accessTenant.isActive = false;
+      }
+      return accessTenant;
+    }
+    if (path === `/v1/users/${identities.instructor}/memberships`) return { memberships: accessTenant.slug && !faults.missingOwner ? [{ tenantId: accessTenant.id, membershipId: randomUUID(), role: 'Owner', isActive: true, tenantIsActive: accessTenant.isActive }] : [] };
+    if (path === `/v1/users/${identities.learnerA}/memberships`) {
+      if (method === 'POST') {
+        expect(key).toBe('instructor');
+        expect(value).toEqual({ tenantId: accessTenant.id, role: 'Member', requiresAcceptance: false }); accessMemberCreated = true;
+        if (faults.lostMembershipReceipt) throw new Error('lost membership receipt');
+        return { success: true, memberId: accessMembershipId };
+      }
+      expect(key).toBe('learnerA');
+      return { memberships: accessMemberCreated ? [{ tenantId: accessTenant.id, membershipId: accessMembershipId, role: faults.memberRole ? 'Admin' : 'Member', isActive: true, tenantIsActive: accessTenant.isActive }] : [] };
+    }
     if (path === '/v1/courses' || path.startsWith('/v1/courses?q=')) {
       if (method === 'POST') { course = { ...value, id: randomUUID(), creatorId: identities.instructor, status: 'Draft' }; return course; }
       return course ? [course] : [];
@@ -90,12 +117,77 @@ function fixture() {
     value.personas[key].userId = identities[key]!;
     return { request: request(key) };
   });
-  const lifecycle = createCodeScenarioLifecycle({ store, connect, checkAssets: vi.fn(async () => undefined) });
+  const connectAccessTenant = vi.fn(async (_value: CodeManifest, key: 'instructor' | 'learnerA') => ({ request: request(key) }));
+  const lifecycle = createCodeScenarioLifecycle({ store, connect, connectAccessTenant, checkAssets: vi.fn(async () => undefined) });
   const input = { scenarioKey: 'basic-coding', targetKeys: ['function', 'standard-io'], checkpoint: 'learner-ready', fresh: false, apiBaseUrl: 'http://localhost:8080', webBaseUrl: 'http://localhost:3000' };
-  return { lifecycle, input, calls, connect, faults, store, contents, get manifest() { return manifest!; }, get course() { return course!; } };
+  return { lifecycle, input, calls, connect, connectAccessTenant, faults, store, contents, accessTenant, get manifest() { return manifest!; }, get course() { return course!; } };
 }
 
 describe('Code lab lifecycle boundaries', () => {
+  it('prepares and verifies the recorded other-tenant Member through the same lab, without enrollment', async () => {
+    const f = fixture();
+    const result = await f.lifecycle.prepare(f.input);
+    expect(result.state.checks).toContainEqual({ name: 'Other-tenant Member', ok: true, detail: null });
+    expect(f.manifest.resources.accessTenantId).toBe(f.accessTenant.id);
+    expect(f.manifest.resources.accessMembershipId).not.toBeNull();
+    expect(f.accessTenant.slug).toBe(`${f.manifest.marker}-access`);
+    expect(f.calls.filter(call => call.path === '/v1/tenants' && call.method === 'POST')).toHaveLength(1);
+    expect(f.calls.filter(call => call.path === '/api/learning/enrollments').some(call => call.key === 'outsider')).toBe(false);
+    const count = f.calls.filter(call => call.method !== 'GET').length;
+    await f.lifecycle.prepare(f.input);
+    expect(f.calls.filter(call => call.method !== 'GET')).toHaveLength(count);
+    f.faults.memberRole = true;
+    expect((await f.lifecycle.verify('basic-coding')).state.health).toBe('unhealthy');
+  });
+  it('archives only the owned access tenant, verifies its state and retains ownership on failed cleanup', async () => {
+    const f = fixture(); await f.lifecycle.prepare(f.input);
+    f.faults.archive = true;
+    expect((await f.lifecycle.reset('basic-coding')).failures).toEqual([expect.stringMatching(/archive unavailable/)]);
+    expect(f.store.remove).not.toHaveBeenCalled();
+    f.faults.archive = false;
+    const reset = await f.lifecycle.reset('basic-coding');
+    expect(reset.failures).toEqual([]);
+    expect(reset.removed).toContain('archived owned access tenant (record retained)');
+    expect(f.accessTenant).toMatchObject({ isArchived: true, isActive: false });
+    expect(f.store.remove).toHaveBeenCalledOnce();
+  });
+  it('recovers a lost tenant create receipt by exact marker/owner rather than creating a second tenant', async () => {
+    const f = fixture(); f.faults.lostTenantReceipt = true;
+    await expect(f.lifecycle.prepare(f.input)).rejects.toThrow('lost tenant receipt');
+    expect(f.manifest.resources.accessTenantId).toBeNull();
+    f.faults.lostTenantReceipt = false;
+    await f.lifecycle.prepare(f.input);
+    expect(f.manifest.resources.accessTenantId).toBe(f.accessTenant.id);
+    expect(f.calls.filter(call => call.method === 'POST' && call.path === '/v1/tenants')).toHaveLength(1);
+  });
+  it('recovers a lost membership receipt without creating a duplicate or changing roles', async () => {
+    const f = fixture(); f.faults.lostMembershipReceipt = true;
+    await expect(f.lifecycle.prepare(f.input)).rejects.toThrow('lost membership receipt');
+    expect(f.manifest.resources.accessMembershipId).toBeNull();
+    f.faults.lostMembershipReceipt = false;
+    await f.lifecycle.prepare(f.input);
+    expect(f.manifest.resources.accessMembershipId).not.toBeNull();
+    expect(f.calls.filter(call => call.method === 'POST' && call.path.endsWith('/memberships'))).toHaveLength(1);
+  });
+  it('refuses reset without the recorded active owner before any destructive command', async () => {
+    const f = fixture(); await f.lifecycle.prepare(f.input); f.faults.missingOwner = true; f.calls.length = 0;
+    const reset = await f.lifecycle.reset('basic-coding');
+    expect(reset.failures).toEqual([expect.stringMatching(/does not own/)]);
+    expect(f.calls.every(call => call.method === 'GET')).toBe(true);
+    expect(f.store.remove).not.toHaveBeenCalled();
+  });
+  it('refuses a foreign or default access tenant before destructive course or tenant commands', async () => {
+    for (const change of ['name', 'slug', 'adminEmail', 'isDefault'] as const) {
+      const f = fixture(); await f.lifecycle.prepare(f.input);
+      if (change === 'isDefault') f.accessTenant.isDefault = true;
+      else f.accessTenant[change] = 'not owned';
+      f.calls.length = 0;
+      const result = await f.lifecycle.reset('basic-coding');
+      expect(result.failures).toHaveLength(1);
+      expect(f.calls.every(call => call.method === 'GET')).toBe(true);
+      expect(f.store.remove).not.toHaveBeenCalled();
+    }
+  });
   it('publishes one course with individually selected exercises and enrolls without learner answers', async () => {
     const f = fixture();
     const result = await f.lifecycle.prepare(f.input);

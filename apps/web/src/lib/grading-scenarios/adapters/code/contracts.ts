@@ -30,7 +30,7 @@ export interface CodeManifest {
   environment: { apiBaseUrl: string; webBaseUrl: string; tenantId: string | null };
   checkpoint: CodeCheckpoint;
   personas: { instructor: CodePersona; learnerA: CodePersona; learnerB: CodePersona; learnerC: CodePersona; learnerD: CodePersona; outsider: CodePersona };
-  resources: { courseId: string | null; courseSlug: string | null; targets: CodeTargetResources[] };
+  resources: { courseId: string | null; courseSlug: string | null; accessTenantId: string | null; accessMembershipId: string | null; targets: CodeTargetResources[] };
   diagnostic: string | null;
 }
 export type CodePersonaKey = keyof CodeManifest['personas'];
@@ -106,7 +106,12 @@ export function parseCodeManifest(value: unknown): CodeManifest {
   if (record.marker !== marker) throw new TypeError('Code ownership marker does not match its run.');
   const environment = strict(record.environment, ['apiBaseUrl', 'webBaseUrl', 'tenantId']);
   const people = strict(record.personas, CODE_PERSONAS);
-  const resources = strict(record.resources, ['courseId', 'courseSlug', 'targets']);
+  const resources = strict(record.resources, ['courseId', 'courseSlug', 'accessTenantId', 'accessMembershipId', 'targets']);
+  const accessTenantId = nullableId(resources.accessTenantId);
+  const accessMembershipId = nullableId(resources.accessMembershipId);
+  if ((accessTenantId !== null && accessTenantId === environment.tenantId) || (accessMembershipId !== null && accessTenantId === null)) {
+    throw new TypeError('The access fixture requires a separate recorded tenant.');
+  }
   if (!Array.isArray(resources.targets)) throw new TypeError('Code targets must be an array.');
   const targets = resources.targets.map((raw): CodeTargetResources => {
     const target = strict(raw, ['key', 'contentId', 'contentSlug', 'assessmentId', 'revisionId', 'testRunId', 'workerVerified']);
@@ -117,6 +122,10 @@ export function parseCodeManifest(value: unknown): CodeManifest {
   selectCodeTargets(targets.map((target) => target.key));
   const personas = { instructor: persona(people.instructor), learnerA: persona(people.learnerA), learnerB: persona(people.learnerB),
     learnerC: persona(people.learnerC), learnerD: persona(people.learnerD), outsider: persona(people.outsider) };
+  if (accessTenantId !== null && (!environment.tenantId || !personas.instructor.userId) ||
+      accessMembershipId !== null && !personas.learnerA.userId) {
+    throw new TypeError('The access fixture requires its recorded owner and Member identities.');
+  }
   const users = Object.values(personas).flatMap((person) => person.userId ? [person.userId] : []);
   if (new Set(users).size !== users.length) throw new TypeError('Code personas must be independent.');
   return {
@@ -124,6 +133,6 @@ export function parseCodeManifest(value: unknown): CodeManifest {
     createdAt: timestamp(record.createdAt), updatedAt: timestamp(record.updatedAt),
     environment: { apiBaseUrl: localOrigin(text(environment.apiBaseUrl)), webBaseUrl: localOrigin(text(environment.webBaseUrl)), tenantId: nullableId(environment.tenantId) },
     checkpoint: codeCheckpoint(record.checkpoint), personas,
-    resources: { courseId: nullableId(resources.courseId), courseSlug: nullableText(resources.courseSlug), targets }, diagnostic: nullableText(record.diagnostic),
+    resources: { courseId: nullableId(resources.courseId), courseSlug: nullableText(resources.courseSlug), accessTenantId, accessMembershipId, targets }, diagnostic: nullableText(record.diagnostic),
   };
 }

@@ -27,10 +27,16 @@ function api(base: string, token?: string, tenantId?: string): CodeScenarioApi {
   };
 }
 
-export async function connectCodePersona(manifest: CodeManifest, key: CodePersonaKey, create: boolean): Promise<CodeScenarioApi> {
+export async function connectCodePersona(manifest: CodeManifest, key: CodePersonaKey, create: boolean, scope: 'course' | 'access-tenant' = 'course'): Promise<CodeScenarioApi> {
   const persona = manifest.personas[key];
+  const access = scope === 'access-tenant';
+  const expectedTenant = access ? manifest.resources.accessTenantId : manifest.environment.tenantId;
+  if (access && (create || !persona.userId || (key !== 'instructor' && key !== 'learnerA') ||
+      !expectedTenant || !manifest.environment.tenantId || expectedTenant === manifest.environment.tenantId)) {
+    throw new Error('A recorded independent access-tenant identity is required.');
+  }
   const anonymous = api(manifest.environment.apiBaseUrl);
-  const credentials = { email: persona.email, password: persona.password, ...(manifest.environment.tenantId ? { tenantId: manifest.environment.tenantId } : {}) };
+  const credentials = { email: persona.email, password: persona.password, ...(expectedTenant ? { tenantId: expectedTenant } : {}) };
   let identity: Record<string, unknown>;
   try { identity = object(await anonymous.request('POST', '/v1/auth/sign-in', credentials)); }
   catch (error) {
@@ -48,13 +54,16 @@ export async function connectCodePersona(manifest: CodeManifest, key: CodePerson
   const claims = object(JSON.parse(Buffer.from(text(token.split('.')[1]), 'base64url').toString('utf8')));
   const rawRoles = claims.role ?? claims.roles ?? claims['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'];
   const roles: unknown[] = Array.isArray(rawRoles) ? rawRoles : [rawRoles];
-  if (!roles.includes('Member') || roles.some((role) => typeof role === 'string' && /admin/i.test(role))) throw new Error('Code scenario personas must be non-administrative Members.');
+  const expectedRole = access && key === 'instructor' ? 'Owner' : 'Member';
+  if (!roles.includes(expectedRole) || roles.some((role) => typeof role === 'string' && (/admin/i.test(role) ||
+      (expectedRole === 'Member' && role === 'Owner')))) throw new Error('Code scenario identity has an unexpected administrative or membership role.');
   const tenantId = text(identity.tenantId);
   const userId = text(identity.userId);
-  if ((manifest.environment.tenantId && manifest.environment.tenantId !== tenantId) || (persona.userId && persona.userId !== userId)) {
+  if ((expectedTenant && expectedTenant !== tenantId) || (persona.userId && persona.userId !== userId) ||
+      (access && claims.tenant_id !== tenantId)) {
     throw new Error('Code persona actor/tenant does not match the persisted ownership manifest.');
   }
-  manifest.environment.tenantId = tenantId;
+  if (!access) manifest.environment.tenantId = tenantId;
   persona.userId = userId;
   return api(manifest.environment.apiBaseUrl, token, tenantId);
 }
