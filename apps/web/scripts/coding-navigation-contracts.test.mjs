@@ -1,7 +1,94 @@
 // @ts-check
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, assertCodingNavigationEvidence, assertCodingAccessEvidence, assertCodingReviewerThemes, assertCodingReviewerSelection, assertCodingReviewerViewport, assertCodingAccessUiEvidence, assertCodingInactiveEnrollment, assertCodingOtherTenant } from './coding-navigation-contracts.mts';
+import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, assertCodingNavigationEvidence, assertCodingAccessEvidence, assertCodingReviewerThemes, assertCodingReviewerSelection, assertCodingReviewerViewport, assertCodingReviewerLocal, assertCodingReviewerWrongAnswerDiagnostic, assertCodingAccessUiEvidence, assertCodingInactiveEnrollment, assertCodingOtherTenant } from './coding-navigation-contracts.mts';
+
+/** @returns {import('./coding-navigation-contracts.mts').CodingReviewerLocalEvidence[]} */
+export function reviewerLocalFixture() {
+  return /** @type {const} */ (['function', 'standard-io']).flatMap(family => CODING_NAVIGATION_LOCALES.flatMap(locale =>
+    /** @type {const} */ (['correct', 'incorrect']).map(answer => ({
+      family, locale, answer, publicCases: 2, privateCases: 1,
+      passedCases: answer === 'correct' ? 3 : 0, failedCases: answer === 'correct' ? 0 : 3, localEstimate: answer === 'correct' ? 100 : 0,
+      nonofficialLabelVisible: true, diagnosticsChecked: true, runtimeStartedAndReleased: true, frozenSourceReadOnly: true,
+      diagnosticFormat: answer === 'correct' ? /** @type {const} */ ('none') : family === 'function' ? /** @type {const} */ ('test-summary') : /** @type {const} */ ('expected-actual'),
+      frozenRevisionRetained: true, reviewFormUnchanged: true, academicSnapshotsUnchanged: true, mutatingRequests: 0,
+      selectionClearedLocalOutput: true, reloadHasNoLocalResult: true,
+      console: family === 'function' ? { kind: /** @type {const} */ ('function-harness') }
+        : { kind: /** @type {const} */ ('standard-io'), emptyInputExitCode: 1, configuredInputExitCode: 0,
+          inputApplied: true, stdoutMatches: true, stderrEmpty: true, channelsReachable: true },
+    }))));
+}
+
+test('B3 reviewer local execution requires all frozen results, clean selection and nonacademic console observations', () => {
+  const evidence = reviewerLocalFixture();
+  assert.doesNotThrow(() => assertCodingReviewerLocal(evidence));
+  assert.throws(() => assertCodingReviewerLocal([]), /reviewer local/i);
+  for (const [index, row] of evidence.entries()) {
+    const replace = (/** @type {Partial<typeof row>} */ patch) => evidence.map((value, key) => key === index ? { ...value, ...patch } : value);
+    assert.throws(() => assertCodingReviewerLocal(evidence.filter((_, key) => key !== index)), /reviewer local/i);
+    assert.throws(() => assertCodingReviewerLocal([...evidence, row]), /reviewer local/i);
+    assert.throws(() => assertCodingReviewerLocal(evidence.map((value, key) => key === (index + 1) % evidence.length ? row : value)), /reviewer local/i);
+    for (const key of Object.keys(row)) {
+      const missing = structuredClone(evidence); Reflect.deleteProperty(missing[index], key);
+      assert.throws(() => assertCodingReviewerLocal(missing), /reviewer local/i);
+    }
+    for (const key of /** @type {const} */ (['nonofficialLabelVisible', 'diagnosticsChecked', 'runtimeStartedAndReleased',
+      'frozenSourceReadOnly', 'frozenRevisionRetained', 'reviewFormUnchanged', 'academicSnapshotsUnchanged', 'selectionClearedLocalOutput', 'reloadHasNoLocalResult'])) {
+      assert.throws(() => assertCodingReviewerLocal(replace({ [key]: false })), /reviewer local/i);
+    }
+    for (const key of /** @type {const} */ (['publicCases', 'privateCases', 'passedCases', 'failedCases', 'localEstimate', 'mutatingRequests'])) {
+      for (const invalid of [-1, 99, NaN, Infinity]) assert.throws(() => assertCodingReviewerLocal(replace({ [key]: invalid })), /reviewer local/i);
+    }
+    const wrongConsole = structuredClone(evidence);
+    Reflect.set(wrongConsole[index], 'console', { kind: row.family === 'function' ? 'standard-io' : 'function-harness' });
+    assert.throws(() => assertCodingReviewerLocal(wrongConsole), /reviewer local/i);
+    if (row.console.kind === 'standard-io') {
+      const observed = row.console;
+      for (const key of Object.keys(observed)) {
+        const console = { ...observed }; Reflect.deleteProperty(console, key);
+        assert.throws(() => assertCodingReviewerLocal(replace({ console })), /reviewer local/i);
+      }
+      for (const key of /** @type {const} */ (['inputApplied', 'stdoutMatches', 'stderrEmpty', 'channelsReachable'])) {
+        assert.throws(() => assertCodingReviewerLocal(replace({ console: { ...observed, [key]: false } })), /reviewer local/i);
+      }
+      assert.throws(() => assertCodingReviewerLocal(replace({ console: { ...observed, emptyInputExitCode: 0 } })), /reviewer local/i);
+      assert.throws(() => assertCodingReviewerLocal(replace({ console: { ...observed, configuredInputExitCode: 1 } })), /reviewer local/i);
+    }
+  }
+});
+
+test('B3 reviewer evidence must identify the actual diagnostic format without inventing expanded values', () => {
+  const evidence = reviewerLocalFixture();
+  assert.doesNotThrow(() => assertCodingReviewerLocal(evidence));
+  for (const [index, row] of evidence.entries()) {
+    const missing = structuredClone(evidence); Reflect.deleteProperty(missing[index], 'diagnosticFormat');
+    assert.throws(() => assertCodingReviewerLocal(missing), /reviewer local/i);
+    for (const invalid of ['none', 'test-summary', 'expected-actual', '', null].filter(value => value !== row.diagnosticFormat)) {
+      const changed = structuredClone(evidence); Reflect.set(changed[index], 'diagnosticFormat', invalid);
+      assert.throws(() => assertCodingReviewerLocal(changed), /reviewer local/i);
+    }
+  }
+});
+
+test('B3 diagnostic observer rejects generic, successful, technical and incorrect-value output', () => {
+  const summary = 'doctest: 1/1 test cases failed, 1/1 assertions failed.';
+  const values = [
+    'stdout mismatch:\n  expected: "5\\n"\n  actual:   "999\\n"',
+    'stdout mismatch:\n  expected: "0\\n"\n  actual:   "999\\n"',
+    'stdout mismatch:\n  expected: "-5\\n"\n  actual:   "999\\n"',
+  ];
+  for (const [index, diagnostic] of values.entries()) {
+    assert.equal(assertCodingReviewerWrongAnswerDiagnostic('function', index, summary), 'test-summary');
+    assert.equal(assertCodingReviewerWrongAnswerDiagnostic('standard-io', index, diagnostic), 'expected-actual');
+    for (const family of /** @type {const} */ (['function', 'standard-io'])) {
+      for (const wrong of ['', 'Tests failed.', '999', 'Solution compilation failed (exit 1).', 'Program runtime failed.', 'Timed out.',
+        'doctest: 0/1 test cases failed, 0/1 assertions failed.', diagnostic.replace('999', '5'),
+        ...(family === 'function' ? [diagnostic] : [summary, values[(index + 1) % values.length]]),
+      ]) assert.throws(() => assertCodingReviewerWrongAnswerDiagnostic(family, index, wrong), /reviewer local/i);
+      for (const invalid of [-1, 3, NaN, Infinity]) assert.throws(() => assertCodingReviewerWrongAnswerDiagnostic(family, invalid, diagnostic), /reviewer local/i);
+    }
+  }
+});
 
 function tenantAccessFixture() {
   return {

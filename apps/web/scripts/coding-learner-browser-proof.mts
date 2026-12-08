@@ -16,7 +16,7 @@ import type { CoreCodingWorkerControl } from './coding-cycle-worker-control.mts'
 import { observeCoreRequestCancellation } from './coding-cycle-cancellation-control.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
 import { inCodingFeedbackThemes, observeCodingTextContrast } from './coding-feedback-browser-support.mts';
-import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, CODING_LEARNER_AGGREGATES, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence, type CodingOtherTenantEvidence, type CodingOtherTenantAccessEvidence } from './coding-navigation-contracts.mts';
+import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, CODING_LEARNER_AGGREGATES, assertCodingReviewerWrongAnswerDiagnostic, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingReviewerLocalEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence, type CodingOtherTenantEvidence, type CodingOtherTenantAccessEvidence } from './coding-navigation-contracts.mts';
 import { learnerCodingNavigation, reviewerCodingNavigation, reviewerCodingListNavigation, codingReviewerDestinations, observeCodingUiDenial, assertCodingControlUnobscured, assertCodingEditorReachable, checkCodingMobileNavigation, selectCodingHostTheme } from './coding-navigation-browser-support.mts';
 import { assertRenderedEditorSource } from './coding-cycle-editor-support.mjs';
 import { observeCodingResponsePrivacy, type CodingResponsePrivacyCollector } from './coding-response-privacy.mts';
@@ -706,6 +706,7 @@ interface CoreHostReport extends CoreCodingEvidence {
   reviewerThemes: CodingReviewerThemeEvidence[];
   reviewerSelection: CodingReviewerSelectionEvidence[];
   reviewerViewport: CodingReviewerViewportEvidence[];
+  reviewerLocal: CodingReviewerLocalEvidence[];
   accessUi: CodingAccessUiEvidence[];
   inactiveEnrollment: CodingInactiveEnrollmentEvidence[];
   otherTenant: CodingOtherTenantEvidence[];
@@ -736,10 +737,141 @@ interface SubmittedCoreFlow {
   readonly snapshotMatches: boolean;
 }
 
+async function observeReviewerLocal(
+  owned: OwnedPage, environment: LearnerHostEnvironment, owner: Persona, flow: SubmittedCoreFlow,
+  locale: CodingReviewerLocalEvidence['locale'], capture: (page: Page, name: string) => Promise<void>,
+): Promise<Omit<CodingReviewerLocalEvidence, 'selectionClearedLocalOutput' | 'reloadHasNoLocalResult'>> {
+  assert.ok(flow.answer === 'correct' || flow.answer === 'incorrect');
+  const { page } = owned;
+  const grader = page.getByTestId('code-grader-panel');
+  const surface = grader.locator('[data-coding-mode="grader"]');
+  const runtimePath = `/v1/assessments/runtime-submissions/${flow.submissionId}`;
+  const queuePath = `/v1/assessments/${flow.lesson.assessmentId}/grading-queue`;
+  const beforeOwner = record(await request(owner.api, runtimePath));
+  const learner = await renewMember(environment, flow.persona);
+  const beforeLearner = await request(learner.api, runtimePath);
+  const queueBefore = await request(owner.api, queuePath);
+  assert.equal(beforeOwner.definitionRevisionId, flow.revisionId);
+  const frozen = record(record(beforeOwner.execution).instructorVisibleContent);
+  const tests = record(frozen.Tests);
+  const publicTests = objects(tests.Public);
+  const privateTests = objects(tests.Private);
+  assert.equal(publicTests.length, 2);
+  assert.equal(privateTests.length, 1);
+  const editor = grader.locator('.monaco-editor');
+  const source = coreCodingSubmissionSource(flow.lesson.family, flow.answer);
+  await assertRenderedEditorSource(page, editor, source);
+  await editor.locator('.view-lines').click();
+  await page.keyboard.insertText('B3_LOCAL_READ_ONLY_PROBE');
+  await assertRenderedEditorSource(page, editor, source);
+  const score = page.getByTestId('item-score-code');
+  const itemFeedback = page.getByPlaceholder('Item feedback', { exact: true });
+  const overallFeedback = page.getByLabel('Overall feedback', { exact: true });
+  const formBefore = [await score.inputValue(), await itemFeedback.inputValue(), await overallFeedback.inputValue()];
+  let mutatingRequests = 0;
+  let startedWorkers = 0;
+  const origins = [new URL(environment.webBaseUrl).origin, new URL(environment.apiBaseUrl).origin];
+  const observeRequest = (request: import('playwright/test').Request) => {
+    if (origins.includes(new URL(request.url()).origin) && !['GET', 'HEAD', 'OPTIONS'].includes(request.method())) mutatingRequests++;
+  };
+  const observeWorker = (worker: Worker) => { if (/worker-entry|emception.*worker/i.test(worker.url())) startedWorkers++; };
+  page.on('request', observeRequest);
+  page.on('worker', observeWorker);
+  try {
+    console.log(`[coding-official-host] reviewer-local ${flow.lesson.family} ${locale} ${flow.answer}`);
+    const run = surface.getByRole('button', { name: 'Run full tests', exact: true });
+    await expect(run).toBeEnabled({ timeout: 120_000 });
+    await assertCodingControlUnobscured(run);
+    await run.click();
+    const result = grader.getByTestId('test-results-panel');
+    await expect(result).toBeVisible({ timeout: 120_000 });
+    const passedCases = flow.answer === 'correct' ? 3 : 0;
+    const failedCases = flow.answer === 'correct' ? 0 : 3;
+    const localEstimate = flow.answer === 'correct' ? 100 : 0;
+    await expect(result.getByText(`${passedCases} passed`, { exact: true })).toBeVisible();
+    await expect(result.getByText(`${failedCases} failed`, { exact: true })).toBeVisible();
+    await expect(result.getByText('3 total', { exact: true })).toBeVisible();
+    await expect(result.getByText(`Estimate: ${localEstimate} / 100`, { exact: true })).toBeVisible();
+    await expect(result.getByText('This preview is not an official grade.', { exact: true })).toBeVisible();
+    await expect(run).toBeEnabled();
+    await drained(owned);
+    assert.ok(startedWorkers > 0, 'Local review must start a real runtime, not only render a result.');
+    let diagnosticFormat: CodingReviewerLocalEvidence['diagnosticFormat'] = 'none';
+    for (const [index, test] of [...publicTests, ...privateTests].entries()) {
+      const row = result.getByTestId(`test-case-${index}`);
+      await expect(row).toContainText(text(test.Name));
+      if (flow.answer === 'incorrect') {
+        await assertCodingControlUnobscured(row);
+        await row.click();
+        const diagnostic = result.getByTestId(`test-case-diagnostic-${index}`);
+        await expect(diagnostic).toBeVisible();
+        diagnosticFormat = assertCodingReviewerWrongAnswerDiagnostic(flow.lesson.family, index, text(await diagnostic.textContent()));
+        await expect(row).toHaveAttribute('aria-expanded', 'true');
+        if (index === 0) await capture(page, `${flow.lesson.family}-reviewer-diagnostic-${locale}-${flow.answer}`);
+        await row.click();
+        await expect(diagnostic).toHaveCount(0);
+      } else await expect(row).not.toHaveAttribute('aria-expanded');
+    }
+    await capture(page, `${flow.lesson.family}-reviewer-local-${locale}-${flow.answer}`);
+    let consoleEvidence: CodingReviewerLocalEvidence['console'] = { kind: 'function-harness' };
+    if (flow.lesson.family === 'standard-io') {
+      const program = surface.getByRole('button', { name: 'Run program', exact: true });
+      await expect(program).toBeEnabled();
+      await assertCodingControlUnobscured(program);
+      const beforeEmptyInput = startedWorkers;
+      await program.click();
+      const consoleRegion = grader.getByRole('region', { name: 'Program execution', exact: true });
+      await expect(consoleRegion.getByRole('status')).toHaveText('Program: completed (exit 1)', { timeout: 120_000 });
+      await expect(program).toBeEnabled();
+      await drained(owned);
+      assert.ok(startedWorkers > beforeEmptyInput, 'The empty-input console command must start its own real runtime.');
+      const input = grader.getByRole('textbox', { name: 'Program stdin', exact: true });
+      await assertCodingControlUnobscured(input);
+      await input.fill('2 3\n');
+      await expect(input).toHaveValue('2 3\n');
+      const beforeConfiguredInput = startedWorkers;
+      await program.click();
+      await expect(consoleRegion.getByRole('status')).toHaveText('Program: completed (exit 0)', { timeout: 120_000 });
+      await expect(program).toBeEnabled();
+      await drained(owned);
+      assert.ok(startedWorkers > beforeConfiguredInput, 'The configured-input console command must start its own real runtime.');
+      const stdoutTab = consoleRegion.getByRole('tab', { name: 'Standard output', exact: true });
+      await assertCodingControlUnobscured(stdoutTab);
+      await stdoutTab.click();
+      const stdout = consoleRegion.getByTestId('program-stdout');
+      await expect.poll(async () => (await stdout.locator('.xterm-accessibility-tree').textContent())?.trim()).toBe(flow.answer === 'correct' ? '5' : '999');
+      const stderrTab = consoleRegion.getByRole('tab', { name: 'Standard error', exact: true });
+      await assertCodingControlUnobscured(stderrTab);
+      await stderrTab.click();
+      await expect.poll(async () => (await consoleRegion.getByTestId('program-stderr').locator('.xterm-accessibility-tree').textContent())?.trim()).toBe('');
+      await stdoutTab.click();
+      await expect.poll(async () => (await stdout.locator('.xterm-accessibility-tree').textContent())?.trim()).toBe(flow.answer === 'correct' ? '5' : '999');
+      await capture(page, `${flow.lesson.family}-reviewer-console-${locale}-${flow.answer}`);
+      consoleEvidence = { kind: 'standard-io', emptyInputExitCode: 1, configuredInputExitCode: 0,
+        inputApplied: true, stdoutMatches: true, stderrEmpty: true, channelsReachable: true };
+    }
+    assert.deepEqual([await score.inputValue(), await itemFeedback.inputValue(), await overallFeedback.inputValue()], formBefore,
+      'Local execution must not modify the official review form.');
+    await assertRenderedEditorSource(page, editor, source);
+    assert.deepEqual(await request(owner.api, runtimePath), beforeOwner, 'Local review changed the official runtime.');
+    assert.deepEqual(await request(learner.api, runtimePath), beforeLearner, 'Local review changed learner-visible academic state.');
+    assert.deepEqual(await request(owner.api, queuePath), queueBefore, 'Local review changed the grading queue.');
+    assert.equal(mutatingRequests, 0, 'Local execution must not send mutating HTTP requests.');
+    return { family: flow.lesson.family, locale, answer: flow.answer, publicCases: publicTests.length, privateCases: privateTests.length,
+      passedCases, failedCases, localEstimate, nonofficialLabelVisible: true, diagnosticsChecked: true, diagnosticFormat,
+      runtimeStartedAndReleased: true, frozenSourceReadOnly: true, frozenRevisionRetained: true,
+      reviewFormUnchanged: true, academicSnapshotsUnchanged: true, mutatingRequests, console: consoleEvidence };
+  } finally {
+    page.off('request', observeRequest);
+    page.off('worker', observeWorker);
+  }
+}
+
 async function observeReviewerSelection(
-  page: Page, owner: Persona, original: SubmittedCoreFlow, alternate: SubmittedCoreFlow,
+  owned: OwnedPage, environment: LearnerHostEnvironment, owner: Persona, original: SubmittedCoreFlow, alternate: SubmittedCoreFlow,
   locale: CodingReviewerSelectionEvidence['locale'], capture: (page: Page, name: string) => Promise<void>,
-): Promise<{ selection: CodingReviewerSelectionEvidence; viewport: CodingReviewerViewportEvidence }> {
+): Promise<{ selection: CodingReviewerSelectionEvidence; viewport: CodingReviewerViewportEvidence; local: CodingReviewerLocalEvidence[] }> {
+  const { page } = owned;
   assert.equal(original.lesson, alternate.lesson);
   assert.notEqual(original.persona.userId, alternate.persona.userId);
   const queuePath = `/v1/assessments/${original.lesson.assessmentId}/grading-queue`;
@@ -789,14 +921,31 @@ async function observeReviewerSelection(
     await assertTarget(flow);
     await expect(page).toHaveURL(url => url.searchParams.get('nav') === String(expected.index));
   }
+  async function assertLocalEmpty(): Promise<void> {
+    const grader = page.getByTestId('code-grader-panel');
+    await expect(grader.getByText('No preview run yet.', { exact: true })).toBeVisible();
+    await expect(grader.getByTestId('computed-score')).toHaveCount(0);
+    await expect(grader.getByTestId('test-results-panel')).toHaveCount(0);
+    await expect(grader.getByRole('region', { name: 'Program execution', exact: true })).toHaveCount(0);
+    await drained(owned);
+  }
   await assertTarget(original);
+  await assertLocalEmpty();
+  const originalLocal = await observeReviewerLocal(owned, environment, owner, original, locale, capture);
+  await select(alternate);
+  await assertLocalEmpty();
+  const alternateLocal = await observeReviewerLocal(owned, environment, owner, alternate, locale, capture);
+  await select(original);
+  await assertLocalEmpty();
   await select(alternate);
   await page.reload({ waitUntil: 'load' });
   await assertTarget(alternate);
+  await assertLocalEmpty();
   await capture(page, `${original.lesson.family}-reviewer-selection-${locale}`);
   await select(original);
   await page.reload({ waitUntil: 'load' });
   await assertTarget(original);
+  await assertLocalEmpty();
   await capture(page, `${original.lesson.family}-reviewer-restored-${locale}`);
   const wide = page.viewportSize();
   assert.ok(wide && wide.width >= 1024, 'The reviewer viewport proof must start from its existing wide context.');
@@ -851,6 +1000,7 @@ async function observeReviewerSelection(
   }
   assert.ok(isDeepStrictEqual(queueBefore, await request(owner.api, queuePath)), 'Reviewer navigation changed the academic queue.');
   return {
+    local: [originalLocal, alternateLocal].map(value => ({ ...value, selectionClearedLocalOutput: true, reloadHasNoLocalResult: true })),
     selection: { family: original.lesson.family, locale, closedLabelMatchesQueue: true, keyboardSelectionMatchesTarget: true,
       frozenSourceMatchesTarget: true, gradingScoreMatchesTarget: true, reloadPreservesTarget: true,
       returnRestoresOriginal: true, academicSnapshotsUnchanged: true },
@@ -1512,6 +1662,15 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     'apps/web/src/lib/learning/grading-runtime-actions.ts',
     'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/grading-panel.tsx',
     'apps/web/src/components/learning/assessment-grading/assessment-grader.tsx',
+    'apps/web/src/lib/coding-assignment/coding-surface-bridge.ts',
+    'packages/features/coding-surface/src/coding-surface.tsx',
+    'packages/features/coding-surface/src/workbench-session.ts',
+    'packages/features/coding-surface/src/preview-runner.ts',
+    'packages/features/coding-surface/src/local-execution.ts',
+    'packages/features/coding-surface/src/execution-plan.ts',
+    'packages/features/coding-surface/src/program-session.ts',
+    'packages/features/coding-surface/src/program-output.tsx',
+    'packages/features/coding-surface/src/test-results-panel.tsx',
     'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/submission-viewer.tsx',
     'packages/ui/src/styles/globals.css',
     'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.API.dll',
@@ -1529,7 +1688,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     kind: 'actual-host-coding-official-cycle', nextHost: true, realApi: true,
     authentication: 'real-browser-credentials-route', officialGrading: true,
     personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
-    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], reviewFeedback: [], navigation: [], access: [], reviewerThemes: [], reviewerSelection: [], reviewerViewport: [], accessUi: [], inactiveEnrollment: [], otherTenant: [], otherTenantArchived: false, apiSessionObservations: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
+    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], reviewFeedback: [], navigation: [], access: [], reviewerThemes: [], reviewerSelection: [], reviewerViewport: [], reviewerLocal: [], accessUi: [], inactiveEnrollment: [], otherTenant: [], otherTenantArchived: false, apiSessionObservations: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
     commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), environment, hashes,
     runtimeWorkerUrls: [], screenshots: [], accountLifecycle: 'sign-up-only-no-account-deletion',
     ownedFixture: { courseId: null, lessonIds: [] }, passed: false,
@@ -1892,7 +2051,6 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       const technical = flow.answer === 'compile-error' || flow.answer === 'runtime-error';
       const category = flow.answer === 'compile-error' ? 'Compilation error in the submitted code.' : 'Runtime error in the submitted program.';
       owner = await renewMember(environment, owner);
-      const activeLearner = await renewMember(environment, flow.persona);
       const runtimePath = `/v1/assessments/runtime-submissions/${flow.submissionId}`;
       const beforeReview = record(await request(owner.api, runtimePath));
       assert.equal(beforeReview.definitionRevisionId, flow.revisionId);
@@ -1925,9 +2083,10 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
         await capture(teacher.page, `${flow.lesson.family}-reviewer-navigation-${locale}`);
         const alternate = submitted.find(candidate => candidate.lesson === flow.lesson && candidate.answer === (flow.answer === 'correct' ? 'incorrect' : 'correct'));
         assert.ok(alternate, 'Reviewer selection requires another learner with a different frozen response and score.');
-        const selection = await observeReviewerSelection(teacher.page, owner, flow, alternate, locale, capture);
+        const selection = await observeReviewerSelection(teacher, environment, owner, flow, alternate, locale, capture);
         report.reviewerSelection.push(selection.selection);
         report.reviewerViewport.push(selection.viewport);
+        report.reviewerLocal.push(...selection.local);
       } else await teacher.page.goto(graderUrl, { waitUntil: 'load' });
       if (flow.answer === 'correct') {
         for (const theme of ['light', 'dark'] as const) {
@@ -1977,6 +2136,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       const reviewed = record(await request(owner.api, runtimePath));
       const reviewedExecution = record(reviewed.execution);
       assert.equal(coreScore(record(reviewedExecution.instructorVisibleResult).score), expectedScore);
+      const activeLearner = await renewMember(environment, flow.persona);
       const hidden = record(await request(activeLearner.api, runtimePath));
       assert.equal(record(hidden.execution).learnerVisibleResult, null);
       assert.equal(record(hidden.execution).instructorVisibleResult, null);

@@ -38,6 +38,16 @@ const hashes = Object.fromEntries([
   'apps/web/src/lib/learning/course-route.ts',
   'apps/web/src/i18n/routing.ts',
   'apps/web/src/components/learning/assessment-grading/assessment-grader.tsx',
+  'apps/web/src/lib/coding-assignment/coding-surface-bridge.ts',
+  'packages/features/coding-surface/src/coding-surface.tsx',
+  'packages/features/coding-surface/src/coding-workbench.tsx',
+  'packages/features/coding-surface/src/workbench-session.ts',
+  'packages/features/coding-surface/src/preview-runner.ts',
+  'packages/features/coding-surface/src/local-execution.ts',
+  'packages/features/coding-surface/src/execution-plan.ts',
+  'packages/features/coding-surface/src/program-session.ts',
+  'packages/features/coding-surface/src/program-output.tsx',
+  'packages/features/coding-surface/src/test-results-panel.tsx',
   'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/submission-viewer.tsx',
   'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/speedgrader-shell.tsx',
   'apps/web/src/hooks/use-mobile.ts',
@@ -131,6 +141,17 @@ function official() {
       frozenSourceReachable: true, idleOutputReachable: true, keyboardSelectionMatchesTarget: true,
       reloadPreservesTarget: true, returnRestoresOriginal: true, wideContextRestored: true, academicSnapshotsUnchanged: true,
     }))),
+    reviewerLocal: ['function', 'standard-io'].flatMap(family => CODING_NAVIGATION_LOCALES.flatMap(locale => ['correct', 'incorrect'].map(answer => ({
+      family, locale, answer, publicCases: 2, privateCases: 1,
+      passedCases: answer === 'correct' ? 3 : 0, failedCases: answer === 'correct' ? 0 : 3, localEstimate: answer === 'correct' ? 100 : 0,
+      nonofficialLabelVisible: true, diagnosticsChecked: true, runtimeStartedAndReleased: true, frozenSourceReadOnly: true,
+      diagnosticFormat: answer === 'correct' ? 'none' : family === 'function' ? 'test-summary' : 'expected-actual',
+      frozenRevisionRetained: true, reviewFormUnchanged: true, academicSnapshotsUnchanged: true, mutatingRequests: 0,
+      selectionClearedLocalOutput: true, reloadHasNoLocalResult: true,
+      console: family === 'function' ? { kind: 'function-harness' }
+        : { kind: 'standard-io', emptyInputExitCode: 1, configuredInputExitCode: 0,
+          inputApplied: true, stdoutMatches: true, stderrEmpty: true, channelsReachable: true },
+    })))),
     accessUi: ['function', 'standard-io'].flatMap(family => CODING_NAVIGATION_LOCALES.flatMap(locale =>
       CODING_ACCESS_ACTORS.flatMap(actor => (actor === 'outsider' ? [...CODING_ACCESS_UI_ROUTES, 'activity'] : CODING_ACCESS_UI_ROUTES).map(route => ({
         family, locale, actor, route, status: route === 'activity' ? 200 : 403,
@@ -193,6 +214,14 @@ function official() {
     environment: { webBaseUrl: 'http://localhost:3000', apiBaseUrl: 'http://localhost:8080' },
   };
 }
+
+test('B3 candidate requires complete local reviewer execution and console evidence', () => {
+  const input = official();
+  for (const reviewerLocal of [undefined, [], input.reviewerLocal.slice(1), [...input.reviewerLocal, input.reviewerLocal[0]],
+    ...Object.keys(input.reviewerLocal[0]).map(key => input.reviewerLocal.map(entry => ({ ...entry, [key]: null }))),
+    ...Object.keys(input.reviewerLocal[4].console).map(key => input.reviewerLocal.map(entry => ({ ...entry, console: { ...entry.console, [key]: null } }))),
+  ]) assert.equal(createCodingValidationCandidate({ ...input, reviewerLocal }).cases.filter(entry => entry.status === 'pass').length, 0);
+});
 
 test('B3 candidate requires complete narrow reviewer evidence without raw metadata', () => {
   const input = official();
@@ -321,6 +350,8 @@ test('candidate projection discards secrets, payloads, error text and arbitrary 
   Object.assign(input.technicalFlows[0], { privateDiagnostics: secret, submittedResponse: secret, cookie: secret });
   Object.assign(input.reviewerSelection[0], { displayName: secret, submissionId: secret, response: secret, cookie: secret });
   Object.assign(input.reviewerViewport[0], { displayName: secret, submissionId: secret, response: secret, cookie: secret });
+  Object.assign(input.reviewerLocal[0], { displayName: secret, submissionId: secret, source: secret, cookie: secret });
+  Object.assign(input.reviewerLocal[4].console, { stdin: secret, stdout: secret, stderr: secret, workerUrl: secret });
   Object.assign(input.accessUi[0], { documentBody: secret, cookies: secret, url: secret, privateFiles: secret });
   Object.assign(input.inactiveEnrollment[0], { enrollmentId: secret, userId: secret, cookies: secret });
   Object.assign(input.inactiveEnrollment[0].api[0], { response: secret, headers: secret });
@@ -355,6 +386,7 @@ test('source commit, required hashes, runtime artifact and loopback origin are m
     { hashes: { ...hashes, 'apps/web/public/emception/manifest.json': 'wrong' } },
     { hashes: { ...hashes, 'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Courses.dll': undefined } },
     { hashes: { ...hashes, 'apps/api/Source/Modules/GameGuild.Learning.Courses/Controllers/ProgramContentController.cs': undefined } },
+    { hashes: { ...hashes, 'packages/features/coding-surface/src/workbench-session.ts': undefined } },
     { hashes: { ...hashes, 'apps/api/Source/Modules/GameGuild.Learning.Enrollments/EnrollmentModuleApi.cs': undefined } },
     { hashes: { ...hashes, 'apps/web/src/lib/grading-scenarios/adapters/code/contracts.ts': undefined } },
     { environment: { webBaseUrl: 'https://example.com', apiBaseUrl: 'http://localhost:8080' } },

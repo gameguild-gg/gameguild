@@ -50,6 +50,18 @@ const complete = {
     keyboardSelectionMatchesTarget: true, reloadPreservesTarget: true, returnRestoresOriginal: true,
     wideContextRestored: true, academicSnapshotsUnchanged: true,
   }))),
+  reviewerLocal: /** @type {const} */ (['function', 'standard-io']).flatMap(family => CODING_NAVIGATION_LOCALES.flatMap(locale =>
+    /** @type {const} */ (['correct', 'incorrect']).map(answer => ({
+      family, locale, answer, publicCases: 2, privateCases: 1,
+      passedCases: answer === 'correct' ? 3 : 0, failedCases: answer === 'correct' ? 0 : 3, localEstimate: answer === 'correct' ? 100 : 0,
+      nonofficialLabelVisible: true, diagnosticsChecked: true, runtimeStartedAndReleased: true, frozenSourceReadOnly: true,
+      diagnosticFormat: answer === 'correct' ? /** @type {const} */ ('none') : family === 'function' ? /** @type {const} */ ('test-summary') : /** @type {const} */ ('expected-actual'),
+      frozenRevisionRetained: true, reviewFormUnchanged: true, academicSnapshotsUnchanged: true, mutatingRequests: 0,
+      selectionClearedLocalOutput: true, reloadHasNoLocalResult: true,
+      console: family === 'function' ? { kind: /** @type {const} */ ('function-harness') }
+        : { kind: /** @type {const} */ ('standard-io'), emptyInputExitCode: 1, configuredInputExitCode: 0,
+          inputApplied: true, stdoutMatches: true, stderrEmpty: true, channelsReachable: true },
+    })))),
   accessUi: /** @type {const} */ (['function', 'standard-io']).flatMap(family => CODING_NAVIGATION_LOCALES.flatMap(locale =>
     CODING_ACCESS_ACTORS.flatMap(actor => (actor === 'outsider' ? [...CODING_ACCESS_UI_ROUTES, /** @type {const} */ ('activity')] : CODING_ACCESS_UI_ROUTES).map(route => ({
       family, locale, actor, route, status: route === 'activity' ? 200 : 403,
@@ -140,6 +152,12 @@ test('B3 official oracle requires narrow reviewer viewport observations', () => 
   const missing = structuredClone(complete);
   Reflect.deleteProperty(missing, 'reviewerViewport');
   assert.throws(() => assertCoreCodingEvidence(missing), /viewport/);
+});
+
+test('B3 official oracle cannot certify reviewer execution from idle output alone', () => {
+  const missing = structuredClone(complete);
+  Reflect.deleteProperty(missing, 'reviewerLocal');
+  assert.throws(() => assertCoreCodingEvidence(missing), /reviewer local/i);
 });
 
 test('B3 official oracle requires other-tenant identity, complete API denials and verified archive cleanup', () => {
