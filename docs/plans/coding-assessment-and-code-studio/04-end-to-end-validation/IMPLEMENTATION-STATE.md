@@ -1,12 +1,25 @@
 # Part-04 implementation state
 
-Updated: 2026-12-08. Current authority: D-04-11/12/13/14/15/16/17/18/19 and CS-ADR-085/086/087/088/089/090/091/092/093/094/095/096/097/098/099.
+Updated: 2026-12-08. Current authority: D-04-11/12/13/14/15/16/17/18/19 and CS-ADR-085/086/087/088/089/090/091/092/093/094/095/096/097/098/099/100.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
 
-**CS-ADR-099: original PNG pixels falsify the dark-paint suspicion.**
+**CS-ADR-100: distinct staff fixture prepare/access/reset is locally qualified.**
+The [staff-fixture ledger](../../../testing/coding-grading/staff-review-fixture-evidence.md)
+records the seventh ordinary Member with only the exact course Review grant,
+current-SystemAdmin preparation, persisted intent and verified revoke-before-
+delete cleanup. Four actual bounded rows pass: capabilities, both families'
+queue-200/authoring-403/unchanged-state observations and protected web Verify.
+No learner submission or staff academic write occurs. Preserve the incorrect
+authoring expectation and external OS-runtime-update failures; the final
+restart matches four qualified DLLs and claims no new SDK build. Actual staff
+frozen review/release, groups and unchanged complete host oracles remain next.
+Implementation commit: `308c2557ac`; retain the diagnostic's actual source
+`d17ed36819` plus captured worktree rather than rewriting report metadata.
+
+**CS-ADR-099 remains an evidence correction, not a product repair.**
 The [ledger](../../../testing/coding-grading/reviewer-capture-pixel-evidence.md)
 retains the failed absent-pixel hypothesis, exact original identities and
 equal 225,036 RGBA bytes in recovered dark/reference light code regions.
@@ -234,7 +247,9 @@ No canonical, whole-phase or final safety acceptance is inferred.
   cannot inherit, the deferred C3 global-preference exception.
 ## Next Action
 
-- Continue **03-B3** with actual groups/distinct staff and remaining access,
+- Continue **03-B3** with actual distinct-staff frozen review/release/revoke
+  observations, then real groups and remaining access, using CS-ADR-100's
+  already implemented web-lab fixture rather than another lifecycle;
   preserving CS-ADR-098's four competing-action rows and
   CS-ADR-096's four ordered stale-review observations and CS-ADR-095's
   eight reviewer execution/console/clean-selection observations, CS-ADR-094's
@@ -260,7 +275,7 @@ No canonical, whole-phase or final safety acceptance is inferred.
 | `CODE-E2E-01` | catalog/report implementation locally qualified | named-source integration and final evidence review; no canonical promotion |
 | `CODE-E2E-02` | shared basic two-family lifecycle and owned access-tenant fixture/archive | later checkpoints, actual interrupted-receipt/environment recovery and concurrent ownership proof |
 | `CODE-E2E-03` | contracts/transport/technical cases, access/inactive/tenant controls and bounded shared request-error hook redaction | broader authoring/gradebook access, regrade/override/gradebook and integrated safety evidence |
-| `CODE-E2E-04` | qualified bounded host/local-review scope; four competing/four stale-review rows and complete official/practice audits pass; dark-paint suspicion falsified by original pixels | startup, failed C3, editor/boot transport, broader access, groups/distinct staff, human and integrated evidence |
+| `CODE-E2E-04` | prior complete bounded hosts/local review preserved; distinct review-only staff fixture prepare/access/reset diagnostic passes | actual distinct-staff academic workflow, groups, startup, failed C3, editor/boot transport, broader access, human and integrated evidence |
 | `CODE-E2E-05` | protected Code lab and real shared prepare/reset replay | later checkpoint/diagnostic/recovery UI and full human academic acceptance |
 | `CODE-E2E-06` / `CODE-E2E-07` | requirements and source mappings recorded | root command/driver contracts, reviewed full reports, human/CI gates and integrated PR readiness |
 

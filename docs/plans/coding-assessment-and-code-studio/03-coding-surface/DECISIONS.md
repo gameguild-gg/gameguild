@@ -3138,6 +3138,50 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   groups/distinct staff/access, preserving current complete oracles and the
   separate startup, C3, failed editor/boot, gradebook and human/CI obligations.
 
+## `CS-ADR-100`. Prepare a distinct least-privilege staff Member in the web lab
+
+- Date: 2026-12-08. Status: accepted; fixture preparation/access/reset is
+  locally qualified in `308c2557ac`. Actual staff review and group qualification
+  remain pending until their own complete host evidence.
+- Invariants: preserve the existing course, four learner personas, outsider,
+  two families and all official/practice oracles. Add a distinct `staffReviewer`
+  Member without enrollment, ownership, Edit or Publish. Grant only the exact
+  `Program.{recordedCourseId}.Review` through the existing guarded Authorization
+  API. SystemAdmin prepares/revokes the fixture, never solves or reviews work.
+- Dependency direction: protected local web lab -> Code lifecycle/typed grant
+  intent -> server-only current administrator session -> existing Authorization
+  endpoints. Code Member verification uses existing course capabilities.
+  No platform/authentication policy, schema, SDK/IDE or generic grading change.
+- Atomic sequence: specify the least-privilege and cleanup contract -> validate
+  strict manifest/port types -> execute independent failure tests -> implement
+  preparation, live capability verification and revoke-before-delete -> run
+  strict types, unsuppressed lint and shared web-lab regressions. Then extend
+  actual staff UI/API observations separately, followed by real group coverage.
+- Persist the exact owned grant intent before sending a mutation. Recover a
+  lost grant receipt using the recorded identity and live capabilities; refuse
+  an unrecorded preexisting grant. Reset verifies course ownership, revokes
+  that exact permission and verifies denial before deleting owned resources.
+  Failed verification/revoke retains the manifest and reports failure.
+- The live `coding-assignment/full` definition is an Edit-only authoring
+  surface, not the review contract. Keep its staff denial; the grader reads
+  the immutable submission runtime and frozen definition instead. A diagnostic
+  expecting Review to bypass the authoring gate is a harness error, not grounds
+  to widen permissions or change the Courses controller.
+- Negative constraints: no admin substitute for a reviewer, wildcard grants,
+  learner enrollment for the staff persona, client-provided operator identity,
+  plaintext token storage, permission-row deletion, direct database writes,
+  legacy fixture migration, relaxed prior oracles or canonical promotion.
+  An older fixture is rejected without deleting its ownership record.
+- Gates qualify preparation/cleanup only, not actual review/release, stale
+  staff sessions, groups or whole 03/04 acceptance. Preserve source identities
+  and every historical failed/canceled gate.
+- The [fixture ledger](../../../testing/coding-grading/staff-review-fixture-evidence.md)
+  records 66 shared lab tests, the independent failure controls, strict types/
+  lint and final four-row actual prepare/access/reset diagnostic with ten exact
+  source/built hashes and no cleanup errors. Preserve both preceding failures
+  and the source identity `d17ed36819` plus its captured worktree; the later
+  implementation commit does not relabel any original report.
+
 ## Modelo para novas decisoes
 
 ```text

@@ -53,6 +53,13 @@ instructor-owned test runs, and actively enrolls Learners A, B, C and D. It does
 **not** start an academic attempt or answer/submit on behalf of any learner.
 The outsider has no enrollment or course grant.
 
+The additional **Staff reviewer** is a separate ordinary Member with only the
+exact course Review permission, without enrollment, ownership, Edit or Publish.
+The current SystemAdmin web-lab session prepares this grant through the existing
+Authorization API. Use the same **SpeedGrader** links with that persona to
+inspect the staff workflow; this is not a new platform role. Automatic staff
+review/release and group-flow qualification remain separate from preparation.
+
 The lab also records a separate, uniquely marked access-test tenant. Learner A
 has an ordinary active Member membership there; the instructor owns that tenant
 only for fixture preparation. This separate membership must not transfer the
@@ -99,10 +106,15 @@ Local practice output is never accepted as an academic verdict.
   It does not answer for learners, silently discard failed resources or
   overwrite an already-ready exercise definition.
 - **Reset** removes only the recorded course/content/assessment resources
-  after checking remote ownership, and archives the owned access-test tenant
+  after checking remote ownership, revokes the recorded staff Review permission
+  and verifies denial before deletion, and archives the owned access-test tenant
   through its normal API. The inactive archive record and accounts remain;
   this is not physical tenant deletion, account or database cleanup. Failed
   cleanup preserves the manifest and diagnostic.
+- The current fixture includes the staff persona and explicit grant intent.
+  An older manifest is rejected without migration or deletion. Reset it using
+  the checkout that created it before upgrading; do not erase its ownership
+  record to force a new preparation.
 - If the application was killed while an operation held `operation.lock`,
   the adapter refuses concurrent work. Confirm its process has stopped before
   removing that lock. Automatic stale-lock/environment-recreation recovery is
