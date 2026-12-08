@@ -57,6 +57,7 @@ export * from './modules/learning-experience-social-discussions.gen';
 export * from './modules/learning-experience-social-likes.gen';
 export * from './modules/learning-experience-social-reviews.gen';
 export * from './modules/learning-experience-social-replies.gen';
+export * from './modules/social-events.gen';
 export * from './modules/social-feed-social-feed.gen';
 export * from './modules/social-feed.gen';
 export * from './modules/learning-experience-social-feed.gen';

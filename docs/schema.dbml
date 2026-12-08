@@ -5998,6 +5998,42 @@ Table "social_blog_slug_history" {
   }
 }
 
+Table "social_event_series" {
+  "Id" uuid [not null]
+  "TenantId" uuid
+  "HostUserId" uuid [not null]
+  "Slug" "character varying(160)" [not null]
+  "Title" "character varying(160)" [not null]
+  "Description" "character varying(2000)"
+  "TimeZoneId" "character varying(100)" [not null]
+  "IntervalWeeks" integer [not null]
+  "DaysOfWeek" "character varying(60)" [not null]
+  "StartsAtLocalTime" time [not null]
+  "DurationMinutes" integer [not null]
+  "FirstStartsAtUtc" timestamp [not null]
+  "HorizonWeeks" integer [not null]
+  "LastOccurrenceNo" integer [not null]
+  "GeneratedUntilUtc" timestamp
+  "ProposalWindowDays" integer [not null]
+  "VoteWindowDays" integer [not null]
+  "MinProposals" integer [not null]
+  "MaxProposalsPerMember" integer [not null]
+  "Status" "character varying(40)" [not null]
+  "PublishedAt" timestamp
+  "ConcludedAt" timestamp
+  "Version" integer [not null]
+  "CreatedAt" timestamp [not null]
+  "UpdatedAt" timestamp [not null]
+  "DeletedAt" timestamp
+
+  Indexes {
+    Id [pk, name: "PK_social_event_series"]
+    (Status, GeneratedUntilUtc) [name: "IX_social_event_series_Status_GeneratedUntilUtc"]
+    (TenantId, Slug) [unique, name: "IX_social_event_series_TenantId_Slug"]
+    (TenantId, Status) [name: "IX_social_event_series_TenantId_Status"]
+  }
+}
+
 Table "social_feed_items" {
   "Id" uuid [not null]
   "UserId" uuid [not null]
@@ -8571,6 +8607,35 @@ Table "AuditExportHistories" {
   }
 }
 
+Table "social_event_occurrences" {
+  "Id" uuid [not null]
+  "TenantId" uuid
+  "SeriesId" uuid [not null]
+  "OccurrenceNo" integer [not null]
+  "StartsAtUtc" timestamp [not null]
+  "EndsAtUtc" timestamp [not null]
+  "LocalStartDate" date [not null]
+  "DstAdjusted" boolean [not null]
+  "Status" "character varying(40)" [not null]
+  "Title" "character varying(160)"
+  "Description" "character varying(2000)"
+  "AdoptedProposalId" uuid
+  "CancellationReason" "character varying(500)"
+  "CancelledAt" timestamp
+  "CompletedAt" timestamp
+  "Version" integer [not null]
+  "CreatedAt" timestamp [not null]
+  "UpdatedAt" timestamp [not null]
+  "DeletedAt" timestamp
+
+  Indexes {
+    Id [pk, name: "PK_social_event_occurrences"]
+    (SeriesId, OccurrenceNo) [unique, name: "IX_social_event_occurrences_SeriesId_OccurrenceNo"]
+    (SeriesId, StartsAtUtc) [name: "IX_social_event_occurrences_SeriesId_StartsAtUtc"]
+    (StartsAtUtc, Status) [name: "IX_social_event_occurrences_StartsAtUtc_Status"]
+  }
+}
+
 Table "social_group_members" {
   "Id" uuid [not null]
   "GroupId" uuid [not null]
@@ -10288,6 +10353,32 @@ Table "program_content_drafts" {
   }
 }
 
+Table "social_event_choice_cycles" {
+  "Id" uuid [not null]
+  "TenantId" uuid
+  "SeriesId" uuid [not null]
+  "OccurrenceId" uuid [not null]
+  "Status" "character varying(40)" [not null]
+  "ProposalsOpenAt" timestamp [not null]
+  "VotingOpensAt" timestamp [not null]
+  "VotingClosesAt" timestamp [not null]
+  "WinningProposalId" uuid
+  "ResolvedAt" timestamp
+  "ResolutionNote" "character varying(500)"
+  "Version" integer [not null]
+  "CreatedAt" timestamp [not null]
+  "UpdatedAt" timestamp [not null]
+  "DeletedAt" timestamp
+
+  Indexes {
+    Id [pk, name: "PK_social_event_choice_cycles"]
+    OccurrenceId [unique, name: "IX_social_event_choice_cycles_OccurrenceId"]
+    SeriesId [name: "IX_social_event_choice_cycles_SeriesId"]
+    (Status, VotingClosesAt) [name: "IX_social_event_choice_cycles_Status_VotingClosesAt"]
+    WinningProposalId [name: "IX_social_event_choice_cycles_WinningProposalId"]
+  }
+}
+
 Table "social_mentorship_sessions" {
   "Id" uuid [not null]
   "MentorProfileId" uuid [not null]
@@ -11327,6 +11418,29 @@ Table "economy_events" {
   }
 }
 
+Table "social_event_proposals" {
+  "Id" uuid [not null]
+  "TenantId" uuid
+  "CycleId" uuid [not null]
+  "AuthorUserId" uuid [not null]
+  "Title" "character varying(160)" [not null]
+  "Description" "character varying(2000)"
+  "Format" "character varying(40)"
+  "EstimatedMinutes" integer
+  "Status" "character varying(40)" [not null]
+  "SubmittedAt" timestamp [not null]
+  "Version" integer [not null]
+  "CreatedAt" timestamp [not null]
+  "UpdatedAt" timestamp [not null]
+  "DeletedAt" timestamp
+
+  Indexes {
+    Id [pk, name: "PK_social_event_proposals"]
+    AuthorUserId [name: "IX_social_event_proposals_AuthorUserId"]
+    (CycleId, Status) [name: "IX_social_event_proposals_CycleId_Status"]
+  }
+}
+
 Table "product_pricing_versions" {
   "Id" uuid [not null]
   "ProductPricingId" uuid [not null]
@@ -11734,6 +11848,24 @@ Table "economy_provider_fact_allocations" {
     JournalLineId [name: "IX_economy_provider_fact_allocations_JournalLineId"]
     SourceStampId [name: "IX_economy_provider_fact_allocations_SourceStampId"]
     (Provider, Environment, ConnectedAccount, ProviderObject, ProviderMonetaryLeg) [unique, name: "ux_economy_provider_fact_allocations_provider_leg"]
+  }
+}
+
+Table "social_event_proposal_votes" {
+  "Id" uuid [not null]
+  "TenantId" uuid
+  "CycleId" uuid [not null]
+  "UserId" uuid [not null]
+  "ProposalId" uuid [not null]
+  "Version" integer [not null]
+  "CreatedAt" timestamp [not null]
+  "UpdatedAt" timestamp [not null]
+  "DeletedAt" timestamp
+
+  Indexes {
+    Id [pk, name: "PK_social_event_proposal_votes"]
+    (CycleId, UserId) [unique, name: "IX_social_event_proposal_votes_CycleId_UserId"]
+    ProposalId [name: "IX_social_event_proposal_votes_ProposalId"]
   }
 }
 
@@ -12720,6 +12852,8 @@ Ref "FK_service_level_indicators_service_level_objectives_ServiceLe~":"gameguild
 
 Ref "FK_slo_violations_service_level_objectives_ServiceLevelObjecti~":"gameguild.sla"."service_level_objectives"."Id" <? "gameguild.sla"."slo_violations"."ServiceLevelObjectiveId" [delete: cascade]
 
+Ref "FK_social_event_occurrences_social_event_series_SeriesId":"social_event_series"."Id" <? "social_event_occurrences"."SeriesId" [delete: cascade]
+
 Ref "FK_social_group_members_social_groups_GroupId":"social_groups"."Id" <? "social_group_members"."GroupId" [delete: cascade]
 
 Ref "FK_social_mentor_availability_slots_social_mentor_profiles_Men~":"social_mentor_profiles"."Id" <? "social_mentor_availability_slots"."MentorProfileId" [delete: cascade]
@@ -12940,6 +13074,10 @@ Ref "FK_learning_cohort_schedule_items_program_contents_ProgramCont~":"program_c
 
 Ref "FK_program_content_drafts_program_contents_ContentId":"program_contents"."Id" <? "program_content_drafts"."ContentId" [delete: cascade]
 
+Ref "FK_social_event_choice_cycles_social_event_occurrences_Occurre~":"social_event_occurrences"."Id" <? "social_event_choice_cycles"."OccurrenceId" [delete: cascade]
+
+Ref "FK_social_event_choice_cycles_social_event_series_SeriesId":"social_event_series"."Id" <? "social_event_choice_cycles"."SeriesId" [delete: cascade]
+
 Ref "FK_social_mentorship_sessions_social_mentor_availability_slots~":"social_mentor_availability_slots"."Id" ?<? "social_mentorship_sessions"."SlotId" [delete: set null]
 
 Ref "FK_tax_rules_tax_jurisdictions_TaxJurisdictionId":"tax_jurisdictions"."Id" <? "tax_rules"."TaxJurisdictionId" [delete: cascade]
@@ -13110,6 +13248,8 @@ Ref "FK_economy_events_economy_wallet_debts_DebtWalletId":"economy_wallet_debts"
 
 Ref "FK_economy_events_economy_wallets_ProjectionWalletId":"economy_wallets"."Id" ?<? "economy_events"."ProjectionWalletId" [delete: restrict]
 
+Ref "FK_social_event_proposals_social_event_choice_cycles_CycleId":"social_event_choice_cycles"."Id" <? "social_event_proposals"."CycleId" [delete: cascade]
+
 Ref "FK_product_pricing_versions_product_pricing_ProductPricingId":"product_pricing"."Id" <? "product_pricing_versions"."ProductPricingId" [delete: cascade]
 
 Ref "FK_promo_code_uses_Users_UserId":"Users"."Id" <? "promo_code_uses"."UserId" [delete: cascade]
@@ -13181,6 +13321,10 @@ Ref "FK_economy_entry_allocations_economy_journal_lines_JournalLine~":"economy_j
 Ref "FK_economy_provider_fact_allocations_economy_journal_lines_Jou~":"economy_journal_lines"."Id" <? "economy_provider_fact_allocations"."JournalLineId" [delete: restrict]
 
 Ref "FK_economy_provider_fact_allocations_economy_source_stamps_Sou~":"economy_source_stamps"."Id" <? "economy_provider_fact_allocations"."SourceStampId" [delete: restrict]
+
+Ref "FK_social_event_proposal_votes_social_event_choice_cycles_Cycl~":"social_event_choice_cycles"."Id" <? "social_event_proposal_votes"."CycleId" [delete: cascade]
+
+Ref "FK_social_event_proposal_votes_social_event_proposals_Proposal~":"social_event_proposals"."Id" <? "social_event_proposal_votes"."ProposalId" [delete: cascade]
 
 Ref "FK_launch_plans_launch_pad_applications_LaunchPadApplicationId":"launch_pad_applications"."Id" ?<? "launch_plans"."LaunchPadApplicationId" [delete: restrict]
 
