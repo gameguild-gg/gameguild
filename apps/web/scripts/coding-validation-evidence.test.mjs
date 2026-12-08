@@ -13,6 +13,8 @@ import { CODING_DIAGNOSTIC_STATES, CODING_FEEDBACK_THEMES } from './coding-feedb
 import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_NAVIGATION_LOCALES, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS } from './coding-navigation-contracts.mts';
 
 const hashes = Object.fromEntries([
+  'apps/web/src/instrumentation.ts',
+  'apps/web/src/lib/server/request-error-report.ts',
   'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.API.dll',
   'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Assessments.CodeAdapter.dll',
   'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Assessments.dll',
@@ -414,6 +416,15 @@ test('candidate projection discards secrets, payloads, error text and arbitrary 
   assert.ok(!failed.includes(secret));
 });
 
+test('current official evidence requires both shared request-error owner hashes', () => {
+  for (const path of ['apps/web/src/instrumentation.ts', 'apps/web/src/lib/server/request-error-report.ts']) {
+    const source = official();
+    const incomplete = { ...source.hashes };
+    Reflect.deleteProperty(incomplete, path);
+    assert.throws(() => createCodingValidationCandidate({ ...source, hashes: incomplete }), /hash/i);
+  }
+});
+
 test('source commit, required hashes, runtime artifact and loopback origin are mandatory', () => {
   for (const defect of [
     { kind: 'mock' }, { commit: '' }, { commit: 'not-a-commit' }, { hashes: {} },
@@ -452,6 +463,11 @@ test('authoring and solving keep their own gates and cannot certify academic cas
   }
   for (const navigation of [undefined, [], solving.navigation.slice(1), solving.navigation.map(value => ({ ...value, contextPreserved: false }))]) {
     assert.equal(createCodingValidationCandidate({ ...solving, navigation }).cases.filter(entry => entry.status === 'pass').length, 0);
+  }
+  for (const path of ['apps/web/src/instrumentation.ts', 'apps/web/src/lib/server/request-error-report.ts']) {
+    const incomplete = { ...solving.hashes };
+    Reflect.deleteProperty(incomplete, path);
+    assert.throws(() => createCodingValidationCandidate({ ...solving, hashes: incomplete }), /hash/i);
   }
   const privateDiagnostics = solving.diagnostics.map(value => ({ ...value, rawSource: 'PRIVATE-B2-DIAGNOSTIC' }));
   assert.ok(!JSON.stringify(createCodingValidationCandidate({ ...solving, diagnostics: privateDiagnostics })).includes('PRIVATE-B2-DIAGNOSTIC'));

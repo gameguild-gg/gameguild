@@ -1,30 +1,21 @@
 import { type Instrumentation } from 'next';
+import { createRequestErrorReport } from './lib/server/request-error-report';
 
 export const register = () => {};
 
 export const onRequestError: Instrumentation.onRequestError = async (error, request, context): Promise<void> => {
   const telemetryEndpoint = process.env.TELEMETRY_ENDPOINT;
-  const normalizedError = error instanceof Error ? error : new Error(String(error));
-  const digest = typeof error === 'object' && error !== null && 'digest' in error ? String(error.digest) : undefined;
-
-  if (!telemetryEndpoint) {
-    console.error('Request Error:', { error: normalizedError, request, context });
-    return;
+  const body = JSON.stringify(await createRequestErrorReport(error, request, context));
+  if (telemetryEndpoint) {
+    try {
+      const response = await fetch(telemetryEndpoint, {
+        method: 'POST', headers: { 'Content-Type': 'application/json' }, body,
+        signal: AbortSignal.timeout(5000),
+      });
+      if (response.ok) return;
+    } catch {
+      // A failed delivery must use the same sanitized console fallback.
+    }
   }
-
-  await fetch(telemetryEndpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      source: 'next.request',
-      message: normalizedError.message,
-      stack: normalizedError.stack,
-      digest,
-      request,
-      context,
-      timestamp: new Date().toISOString(),
-    }),
-  }).catch(() => {
-    console.error('Request Error:', { error: normalizedError, request, context });
-  });
+  console.error('Request Error:', body);
 };
