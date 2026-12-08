@@ -168,9 +168,14 @@ is whole tenant-UI acceptance or a phase-06 cosmetic waiver. CS-ADR-094's
 passes 32 protected API/40 UI denials before review/after actual release, with
 both complete original hosts and normal identity controls. The failed first
 source and minimal stored-course helper repair remain visible; its bounded
-outcome stays explicit in the paired state. Broader authoring
-access, actual local review tests/console and group/concurrent
-context stay in 03-B3. Full 03-A3,
+outcome stays explicit in the paired state. CS-ADR-095's
+[reviewer execution qualification](../../testing/coding-grading/reviewer-local-execution-evidence.md)
+adds eight actual family/route/response observations, full frozen tests,
+real console input/output, clean selection and unchanged academic state.
+Both complete original hosts and exact audits pass; the failed observer and
+bounded presentation/capability limitations remain explicit. No product/SDK
+repair is claimed. Broader authoring access and group/concurrent context
+stay in 03-B3. Full 03-A3,
 failed-editor/boot, regrade/override/gradebook and human/CI gates stay open.
 The shared-host request-error privacy
 finding is an explicit final safety blocker, not a waived C3 error.

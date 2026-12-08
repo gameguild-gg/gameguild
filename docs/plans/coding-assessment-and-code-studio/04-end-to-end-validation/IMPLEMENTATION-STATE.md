@@ -1,49 +1,60 @@
 # Part-04 implementation state
 
-Updated: 2026-12-08. Current authority: D-04-11/12/13/14/15/16/17/18/19 and CS-ADR-085/086/087/088/089/090/091/092/093/094.
+Updated: 2026-12-08. Current authority: D-04-11/12/13/14/15/16/17/18/19 and CS-ADR-085/086/087/088/089/090/091/092/093/094/095.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
 
-**03-B3's bounded protected tenant UI/API and released-result qualification
-passes**, CS-ADR-094. The [ledger](../../../testing/coding-grading/other-tenant-release-evidence.md)
-retains the failed real HTTP-200 attempt, independent REDs, confirmed owning
-Courses helper repair, complete official/practice replays and exact audits.
+**03-B3 reviewer tests/console: bounded complete qualification passes**,
+CS-ADR-095. The
+[ledger](../../../testing/coding-grading/reviewer-local-execution-evidence.md)
+preserves the failed observer, independent diagnostic-format REDs and exact
+actual summaries/values. No expanded function values or SDK repair is invented.
 
-The controller previously passed an ID-only course to the existing policy,
-losing its stored tenant/creator. It now loads the real course, denies missing
-resources and propagates read failures. Fourteen focused tests include the
-real policy/evaluator, legitimate/global courses and all three helper callers.
-No authorization rule, platform/SDK/IDE, endpoint/DTO, schema or migration changes.
+`host-official-YcW604` / `candidate-mDlhyH` passes all 21 original cases/eight
+complete flows and every preceding obligation. Eight reviewer tests retain
+the frozen correct/incorrect responses, all three public/private cases,
+local estimate/nonofficial test label and unchanged form/runtime/queue.
+Four standard-io console observations prove actual input, stdout/stderr,
+runtime cleanup and no mutating browser requests. Selection/reload/return
+clears local output; actual tenant denials before/after release are retained.
+Official audit: 75 hashes, 180 captures, exact private candidate and owned
+archive/reset. Source stays `b03bd9af3f` plus the captured worktree.
 
-`host-official-iZT1Sf` / `candidate-ji19yu` passes all 21 original cases/eight
-complete flows and every preceding observation. Both families now require
-original-runtime HTTP 200 and actual released-result positives versus the same
-foreign Member's verified identity: 32 API-403 denials and 40 fresh locale/UI
-denials before review/after release, without protected work/feedback, runtime
-startup or authorized snapshot/queue changes. Scoped home/content reads remain.
-`host-solving-khGFkM` / `candidate-qaJJkM` passes all eight practice cases.
+All 98 controls, 465 surface/358 web tests, strict narrow/full/surface types,
+seven-path unsuppressed lint and Quiz/Grading contracts pass.
+`host-solving-cTDtdb` / `candidate-PpEs5h` passes all eight original practice
+cases, 31 hashes/40 captures and no academic/authoring mutation. Official
+re-audit after practice still matches its 75 hashes/180 captures and exact
+candidate: 106 scoped comparisons, not distinct files. Five new views are
+visually inspected, not human UX approval. Source changes
+are tests/docs only; no production, SDK/IDE, backend/schema/migration,
+platform/auth, dependency or dev-command change.
 
-Final audits match 66/31 hashes (97 scoped comparisons), 164/40 captures,
-exact private candidates and owned reset/verified archive cleanup. Source stays
-`51e4e6ade3` plus captured worktrees, not a later commit. The full solution
-build passes with zero warnings/errors; all 1,257 Courses tests, 480 selected
-security/architecture tests, 93 controls, 358 web tests, strict narrow/full
-types, six-path unsuppressed lint and Quiz/Grading neighbors pass. Four new
-security views are inspected; generic Join/Enroll/default 403 is not new
-tenant-switch or broad human UX approval.
-
-**03-B3 remains open**: actual reviewer local tests/console, group/concurrent
-context, broader authoring mutations and real failed-editor/public boot.
-Part-04 regrade/override/weighted gradebook and its remaining access negatives,
-human/CI and final 03/04 stay open. C3 and shared logging privacy remain
-nonpassing; two official request-error entries and zero practice entries do
-not repair or waive that safety blocker. No canonical promotion, native or
-production-web build, dependency, root/dev or platform/authentication change
-is claimed.
+**03-B3/03/04 remain open**: group/concurrent context, broader authoring and
+gradebook access, failed-editor/boot, regrade/override/weighted gradebook,
+human/CI and final acceptance. Phase 06 retains limited presentation findings,
+not a core failure waiver. Three official request-error entries do not repair
+shared logging privacy; C3 remains nonpassing. No canonical promotion,
+native/production-web build or final safety acceptance is claimed.
 
 ## Qualified history
+
+- Current reviewer contracts, strict diagnostic observer and whole-host driver
+  are committed in `20740cc7d1`. Reports retain actual source `b03bd9af3f`
+  plus their captured worktrees; committing the same tested bytes does not
+  relabel either report or promote final human/CI/03/04 acceptance.
+
+- The stored-course helper, tenant proof and evidence are committed in
+  `7fa3811a6b`, `ffddc79aaa` and `b03bd9af3f`. Their
+  [ledger](../../../testing/coding-grading/other-tenant-release-evidence.md)
+  preserves the failed HTTP-200 observation, real-policy/three-caller REDs,
+  1,257 Courses tests, complete warning-clean solution, 480 security selections
+  and complete `host-official-iZT1Sf` / `candidate-ji19yu`,
+  `host-solving-khGFkM` / `candidate-qaJJkM` passes. Original 66/31 hashes,
+  164/40 captures and source `51e4e6ade3` plus its worktrees stay unchanged;
+  that historical qualification does not certify the new local-execution oracle.
 
 - The learner projection repair and strict five-read/home/content proof are
   committed separately in `2ecf11d9b2` and `cb3d9d0b28`. Their
@@ -208,8 +219,9 @@ is claimed.
   cannot inherit, the deferred C3 global-preference exception.
 ## Next Action
 
-- Continue **03-B3** with actual reviewer local console/tests, then group/
-  concurrent context. Retain CS-ADR-094's two tenant phases, scoped home/content
+- Continue **03-B3** with actual group/concurrent context. Retain CS-ADR-095's
+  eight reviewer execution/console/clean-selection observations, CS-ADR-094's
+  two tenant phases, scoped home/content
   controls and every prior complete-oracle observation. Broader authoring
   mutations and part-04 gradebook/result access stay explicit obligations.
   No account-global exception or phase-06 access deferral is authorized;
@@ -228,7 +240,7 @@ is claimed.
 | `CODE-E2E-01` | catalog/report implementation locally qualified | named-source integration and final evidence review; no canonical promotion |
 | `CODE-E2E-02` | shared basic two-family lifecycle and owned access-tenant fixture/archive | later checkpoints, actual interrupted-receipt/environment recovery and concurrent ownership proof |
 | `CODE-E2E-03` | contracts/transport/technical cases, 28 API/36 UI same-tenant denials, inactive recovery, scoped learner reads and 32 tenant API/40 UI denials before/after release | broader authoring/gradebook access, shared log redaction, regrade/override/gradebook |
-| `CODE-E2E-04` | authoring/native scope, complete eight-case solving/21-case official oracle, B2/B3 viewport/identity, scoped home/content reads and tenant UI/released-result contrast | failed C3, editor/boot transport, broader authoring access, actual reviewer console/tests, group/concurrent, human and integrated evidence |
+| `CODE-E2E-04` | authoring/native scope, complete eight-case solving/21-case official oracle, B2/B3 viewport/identity, tenant release contrast and eight actual reviewer test/console observations | failed C3, editor/boot transport, broader authoring access, group/concurrent, human and integrated evidence |
 | `CODE-E2E-05` | protected Code lab and real shared prepare/reset replay | later checkpoint/diagnostic/recovery UI and full human academic acceptance |
 | `CODE-E2E-06` / `CODE-E2E-07` | requirements and source mappings recorded | root command/driver contracts, reviewed full reports, human/CI gates and integrated PR readiness |
 
@@ -261,13 +273,14 @@ conversion is not a new runtime run, and declared `expectedBinding` is not
 newly observed API binding. Canonical inventory remains 30 partial, 26
 harness-gap, one scoped not-applicable and zero passes until human review.
 
-Latest qualification: [tenant release evidence](../../../testing/coding-grading/other-tenant-release-evidence.md)
-retains the failed first attempt and final complete 21/eight-case replays,
-32 tenant API/40 UI denials, original released-result positives and unchanged
-academic snapshots. Final audits match 66/31 hashes and 164/40 captures,
-exact private candidates and owned archive/reset at `51e4e6ade3` plus its
-captured worktrees. Source/build/security/type/lint/web gates pass in the
-recorded scope. Shared privacy, C3, remaining B3, gradebook/regrade/override,
+Latest qualification: [reviewer execution evidence](../../../testing/coding-grading/reviewer-local-execution-evidence.md)
+retains the failed first observer and final complete 21/eight-case replays,
+eight actual reviewer tests, four console observations and all preceding
+tenant/API/UI/release controls. Final audits match 75/31 hashes and 180/40
+captures, exact private candidates and owned archive/reset at `b03bd9af3f`
+plus its captured worktrees. Strict type/lint/surface/web/neighbor gates pass;
+prior domain/build/security results retain their own recorded scope.
+Shared privacy, C3, remaining B3, gradebook/regrade/override,
 human and CI remain open; no canonical or whole-phase approval is inferred.
 
 ## Open failures and unqualified work
@@ -293,6 +306,10 @@ human and CI remain open; no canonical or whole-phase approval is inferred.
   behavior and human UX are not approved by that qualification.
 - Technical/access/regrade/override/gradebook cases need named evidence; inspect
   existing code before classifying a product feature as missing.
+- CS-ADR-095 retains actual summary-only function diagnostics and limited
+  console presentation work for phase 06. The enabled function direct-program
+  command is unqualified in phase 05; a successful test harness is not proof
+  of that separate optional execution shape. No current core defect is waived.
 - Only `authoring-ready` and unanswered enrolled `learner-ready` are currently
   offered by the Code lab. Automatic `review-ready`/`released` preparation and
   interruption/environment-recreation recovery remain pending, not aliases.

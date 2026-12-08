@@ -101,6 +101,20 @@ content URL gate per family. Its current application result remains explicit
 in the paired state. Whole protected tenant UI/access remains open. Do not promote the whole access case
 or defer a context/permission defect as phase-06 presentation work.
 
+CS-ADR-095's [local reviewer ledger](../../../testing/coding-grading/reviewer-local-execution-evidence.md)
+qualifies eight actual frozen-response tests across both families/routes and
+correct/incorrect work. Each observes all three public/private cases, truthful
+local results and unchanged form/runtime/queue; standard-io also proves real
+stdin, stdout/stderr, exit codes and cleanup without a mutating HTTP request.
+Selection/reload/return clears local output while retaining academic identity.
+The complete 21-case official/eight-case practice oracles and exact audits pass.
+Keep the first failed diagnostic observer and distinguish actual function
+summaries from input/output values. Five inspected captures are not full UI
+translation or human UX approval; limited presentation work stays in phase 06
+and the optional function direct-program capability remains unqualified in 05.
+Group/concurrent, broader access, failed boot, C3, logging and whole 03/04 gates
+remain separate. No SDK/product or generic grading-policy change is implied.
+
 CS-ADR-094's [release-contrast ledger](../../../testing/coding-grading/other-tenant-release-evidence.md)
 owns the now-passing bounded qualification: eight protected API-403 denials and ten
 fresh known UI destinations per family before review and after that correct

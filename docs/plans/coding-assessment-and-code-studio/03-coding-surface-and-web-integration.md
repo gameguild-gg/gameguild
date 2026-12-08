@@ -173,8 +173,13 @@ passes the same learner's 32 protected API/40 UI denials before review/after
 actual release, preserving both complete original hosts. The first failed
 HTTP-200 report and confirmed stored-course controller repair remain visible.
 Its scope belongs in the paired state, not a new authentication exception.
-Broader authoring access, actual
-local reviewer tests/console and group/concurrent context remain in 03-B3. Actual
+CS-ADR-095's [reviewer execution qualification](../../testing/coding-grading/reviewer-local-execution-evidence.md)
+passes eight actual family/route/response observations, full frozen tests,
+real input/output console, clean selection and unchanged academic state.
+Both complete original hosts and exact audits pass; the first failed observer
+and limited diagnostic/console presentation findings remain visible. No product
+or SDK change is inferred from this test-only slice.
+Broader authoring access and group/concurrent context remain in 03-B3. Actual
 failed-editor/boot transport, regrade/override/gradebook and human/CI obligations
 stay open; bounded measured controls do not approve full-host dark UX.
 Preserve the C3 exception;

@@ -103,9 +103,25 @@ do not qualify actual geometry or human UX. Require all previous cases and
 the exact candidate projection, including mobile-hook/resizable provenance.
 Preserve failed attempts and identify control failures by static role without
 publishing user/code content. See [viewport evidence](./reviewer-viewport-evidence.md).
-Reachable idle output is not actual local compiler/console qualification;
-other-tenant, group/concurrent context, public failed-boot and complete 03/04
-acceptance remain separate.
+Reachable idle output is not actual local compiler/console qualification.
+CS-ADR-095 requires eight actual reviewer observations across both families,
+locales and correct/incorrect frozen responses: all three frozen cases,
+truthful estimates and nonofficial label, wrong-answer diagnostics, actual
+worker startup/cleanup, unchanged form/runtime/queue and zero mutating browser
+requests. Standard-io additionally proves empty/configured batch input, exact
+stdout, empty stderr and both console tabs. Function uses its test harness,
+not a fabricated standalone main. Record actual diagnostic presentation:
+none for successful work, the existing exact harness summary for wrong
+functions, expected/actual stdout for wrong input/output. Reject generic or
+technical failures; do not require or invent function expanded values the
+SDK did not expose. Preserve the first failed observer and the limited
+phase-06 diagnostic-detail finding. Switching/reload/return clears local output
+without mixing the frozen source or academic identity. Strict independent
+counterfactuals and candidate privacy precede driver edits; require existing
+execution-owner source hashes, all prior 21/eight cases and complete actual
+host/audit/cleanup gates. See [local execution evidence](./reviewer-local-execution-evidence.md).
+Group/concurrent context, public failed-boot and complete 03/04 acceptance
+remain separate.
 
 Same-tenant UI denials are separately mandatory: 36 family/locale/actor/route
 observations cover known private definitions, submission lists, former grade
