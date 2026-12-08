@@ -3072,6 +3072,49 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   static context without raw request or error values. This qualifies this hook,
   not every logger or the unproved cause of the underlying stream failure.
 
+## `CS-ADR-098`. Qualify competing browser review actions without assuming a winner
+
+- Date: 2026-12-08. Status: accepted; bounded complete official/practice
+  qualification, audits and final checks pass.
+- Continue 03-B3 using the existing four ordinary flows and two independently
+  authenticated contexts of the same Member owner. Installed Next queues
+  actions per client, not across clients. Hold each context's actual review
+  POST until both arrive, then forward both without rewriting bodies, headers
+  or responses. This observes concurrent client requests, not simultaneous
+  instructions or an instrumented database lock schedule.
+- Match the current structured action arguments against the exact submission,
+  feedback, code-item score and nonempty idempotency key. Background actions
+  must fall through existing interceptors, never count toward the barrier.
+  A real-Chrome counterexample exposes that false positive; retain the
+  interrupted prequalification and owned web-reset evidence, not a pass.
+- Distinct valid feedback competes for the same frozen submission/round and
+  score. Require exactly one finalized form and one explicit conflict with
+  retained draft. Select the winner from persisted authorized state, never
+  force a particular browser to win. Preserve the independent submission,
+  one round, withheld learner result and every prior source/oracle assertion.
+- Then retain CS-ADR-096's ordered stale UI/API-409 rejection, reload recovery
+  and actual release/fresh learner feedback. Race observations supplement,
+  not replace, those four observations or the 21 official/eight practice IDs.
+- Dependency direction: browser proof -> browser scheduling helper and typed
+  evidence -> pure oracle; candidate mapper -> evidence allowlist/oracle.
+  Product, generic grading policy, SDK/IDE, backend/schema, authentication,
+  dependency and dev commands are unchanged unless a separately proved defect
+  establishes its actual owner. Group review and distinct staff remain separate.
+- Cycle/gates: independent missing-evidence RED -> typed contract and strict
+  counterfactuals -> real-Chrome scheduling/cleanup control -> driver -> narrow/
+  full types, unsuppressed lint, affected web/Quiz contracts, complete original
+  official/practice hosts, inspected captures and exact evidence/cleanup audit.
+  Preserve failed runs, startup/C3 findings and human/CI gates. No canonical
+  promotion or whole-phase completion follows from a bounded race proof.
+- The [ledger](../../../testing/coding-grading/reviewer-concurrent-session-evidence.md)
+  retains the background-action observer RED and interrupted run/owned reset,
+  then 111 controls, 380 web tests and complete `host-official-WEZbyv` /
+  `candidate-YOGAT7` (21 cases/eight flows, four competing/four ordered stale
+  rows, 84 hashes/196 captures), `host-solving-kSlpKc` / `candidate-zPTWwl`
+  (eight cases, 33 hashes/40 captures). Exact audits/re-audit and cleanup pass.
+  Inspected partial dark-source glyph captures remain unattributed under
+  `CS-HOST-REVIEWER-DARK-PAINT`; this does not approve all visual behavior.
+
 ## Modelo para novas decisoes
 
 ```text
