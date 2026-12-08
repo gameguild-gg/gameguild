@@ -29,17 +29,24 @@ export interface CodeManifest {
   updatedAt: string;
   environment: { apiBaseUrl: string; webBaseUrl: string; tenantId: string | null };
   checkpoint: CodeCheckpoint;
-  personas: { instructor: CodePersona; learnerA: CodePersona; learnerB: CodePersona; learnerC: CodePersona; learnerD: CodePersona; outsider: CodePersona };
-  resources: { courseId: string | null; courseSlug: string | null; accessTenantId: string | null; accessMembershipId: string | null; targets: CodeTargetResources[] };
+  personas: { instructor: CodePersona; learnerA: CodePersona; learnerB: CodePersona; learnerC: CodePersona; learnerD: CodePersona; outsider: CodePersona; staffReviewer: CodePersona };
+  resources: { courseId: string | null; courseSlug: string | null; accessTenantId: string | null; accessMembershipId: string | null; staffReviewGrant: boolean; targets: CodeTargetResources[] };
   diagnostic: string | null;
 }
 export type CodePersonaKey = keyof CodeManifest['personas'];
 export const CODE_LEARNERS = ['learnerA', 'learnerB', 'learnerC', 'learnerD'] as const;
-export const CODE_PERSONAS: readonly CodePersonaKey[] = ['instructor', ...CODE_LEARNERS, 'outsider'];
+export const CODE_PERSONAS: readonly CodePersonaKey[] = ['instructor', ...CODE_LEARNERS, 'outsider', 'staffReviewer'];
 export const CODE_PERSONA_LABELS: Readonly<Record<CodePersonaKey, string>> = {
   instructor: 'Instructor', learnerA: 'Learner A', learnerB: 'Learner B',
-  learnerC: 'Learner C', learnerD: 'Learner D', outsider: 'Outsider',
+  learnerC: 'Learner C', learnerD: 'Learner D', outsider: 'Outsider', staffReviewer: 'Staff reviewer',
 };
+
+export interface CodeStaffReviewScope {
+  courseId: string;
+  tenantId: string;
+  userId: string;
+  permission: string;
+}
 
 export function selectCodeTargets(values: readonly string[]): CodeTarget[] {
   if (!values.length || new Set(values).size !== values.length || values.some((key) => !CODE_TARGETS.some((candidate) => candidate === key))) {
@@ -86,6 +93,18 @@ function uuid(value: unknown): string {
   return result;
 }
 function nullableId(value: unknown): string | null { return value === null ? null : uuid(value); }
+export function codeStaffReviewScope(manifest: CodeManifest): CodeStaffReviewScope {
+  const courseId = uuid(manifest.resources.courseId);
+  const tenantId = uuid(manifest.environment.tenantId);
+  const userId = uuid(manifest.personas.staffReviewer.userId);
+  const ownerId = uuid(manifest.personas.instructor.userId);
+  if ([courseId, tenantId, userId, ownerId].some(value => value === '00000000-0000-0000-0000-000000000000') ||
+      !manifest.resources.staffReviewGrant || userId.toLowerCase() === ownerId.toLowerCase() ||
+      manifest.personas.staffReviewer.enrollmentId !== null) {
+    throw new TypeError('The staff grant requires its distinct recorded unenrolled Member and owned intent.');
+  }
+  return { courseId, tenantId, userId, permission: `Program.${courseId}.Review` };
+}
 function timestamp(value: unknown): string {
   const result = text(value);
   if (new Date(result).toISOString() !== result) throw new TypeError('Invalid Code manifest timestamp.');
@@ -106,7 +125,8 @@ export function parseCodeManifest(value: unknown): CodeManifest {
   if (record.marker !== marker) throw new TypeError('Code ownership marker does not match its run.');
   const environment = strict(record.environment, ['apiBaseUrl', 'webBaseUrl', 'tenantId']);
   const people = strict(record.personas, CODE_PERSONAS);
-  const resources = strict(record.resources, ['courseId', 'courseSlug', 'accessTenantId', 'accessMembershipId', 'targets']);
+  const resources = strict(record.resources, ['courseId', 'courseSlug', 'accessTenantId', 'accessMembershipId', 'staffReviewGrant', 'targets']);
+  if (typeof resources.staffReviewGrant !== 'boolean') throw new TypeError('Invalid staff grant intent.');
   const accessTenantId = nullableId(resources.accessTenantId);
   const accessMembershipId = nullableId(resources.accessMembershipId);
   if ((accessTenantId !== null && accessTenantId === environment.tenantId) || (accessMembershipId !== null && accessTenantId === null)) {
@@ -121,18 +141,21 @@ export function parseCodeManifest(value: unknown): CodeManifest {
   });
   selectCodeTargets(targets.map((target) => target.key));
   const personas = { instructor: persona(people.instructor), learnerA: persona(people.learnerA), learnerB: persona(people.learnerB),
-    learnerC: persona(people.learnerC), learnerD: persona(people.learnerD), outsider: persona(people.outsider) };
+    learnerC: persona(people.learnerC), learnerD: persona(people.learnerD), outsider: persona(people.outsider), staffReviewer: persona(people.staffReviewer) };
+  if (personas.staffReviewer.enrollmentId !== null) throw new TypeError('The staff reviewer must remain unenrolled.');
   if (accessTenantId !== null && (!environment.tenantId || !personas.instructor.userId) ||
       accessMembershipId !== null && !personas.learnerA.userId) {
     throw new TypeError('The access fixture requires its recorded owner and Member identities.');
   }
   const users = Object.values(personas).flatMap((person) => person.userId ? [person.userId] : []);
   if (new Set(users).size !== users.length) throw new TypeError('Code personas must be independent.');
-  return {
+  const manifest: CodeManifest = {
     schemaVersion: 1, scenarioKey: CODE_SCENARIO_KEY, runId, marker,
     createdAt: timestamp(record.createdAt), updatedAt: timestamp(record.updatedAt),
     environment: { apiBaseUrl: localOrigin(text(environment.apiBaseUrl)), webBaseUrl: localOrigin(text(environment.webBaseUrl)), tenantId: nullableId(environment.tenantId) },
     checkpoint: codeCheckpoint(record.checkpoint), personas,
-    resources: { courseId: nullableId(resources.courseId), courseSlug: nullableText(resources.courseSlug), accessTenantId, accessMembershipId, targets }, diagnostic: nullableText(record.diagnostic),
+    resources: { courseId: nullableId(resources.courseId), courseSlug: nullableText(resources.courseSlug), accessTenantId, accessMembershipId, staffReviewGrant: resources.staffReviewGrant, targets }, diagnostic: nullableText(record.diagnostic),
   };
+  if (manifest.resources.staffReviewGrant) codeStaffReviewScope(manifest);
+  return manifest;
 }

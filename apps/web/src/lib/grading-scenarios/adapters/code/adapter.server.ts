@@ -5,6 +5,7 @@ import { CODE_CHECKPOINTS, CODE_SCENARIO_KEY, CODE_TARGETS, requireCodeScenario 
 import { checkCodeBrowserAssets, connectCodePersona } from './api.server';
 import { codeScenarioState, createCodeScenarioLifecycle } from './lifecycle.server';
 import { createCodeScenarioStore } from './storage.server';
+import { setCodeStaffReview } from './staff-review.server';
 
 export function codeScenarioSummary(): GradingScenarioAdapterSummary {
   return {
@@ -19,7 +20,7 @@ export function codeScenarioSummary(): GradingScenarioAdapterSummary {
 }
 
 const lifecycle = createCodeScenarioLifecycle({ store: createCodeScenarioStore(), connect: connectCodePersona,
-  connectAccessTenant: (manifest, key) => connectCodePersona(manifest, key, false, 'access-tenant'), checkAssets: checkCodeBrowserAssets });
+  connectAccessTenant: (manifest, key) => connectCodePersona(manifest, key, false, 'access-tenant'), setStaffReview: setCodeStaffReview, checkAssets: checkCodeBrowserAssets });
 
 export const codeGradingScenarioAdapter: GradingScenarioAdapter = {
   summary: codeScenarioSummary,

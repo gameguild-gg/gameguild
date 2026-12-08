@@ -42,7 +42,7 @@ export function codeScenarioState(manifest: CodeManifest | null, checks: Grading
       if (target.contentSlug) links.push({ key: `${target.key}:content`, label: 'Content editor', audience: 'Instructor', targetKey: target.key, href: `${base}/workspace/learning/courses/${slug}/content/${encodeURIComponent(target.contentSlug)}` });
       if (target.revisionId && target.assessmentId) {
         links.push({ key: `${target.key}:activity`, label: 'Learner activity', audience: 'Learners', targetKey: target.key, href: `${base}/learn/courses/${slug}/activities/assessment-${target.assessmentId}` });
-        links.push({ key: `${target.key}:grader`, label: 'SpeedGrader', audience: 'Instructor', targetKey: target.key, href: `${base}/speedgrader/assessments/${target.assessmentId}?course=${slug}` });
+        links.push({ key: `${target.key}:grader`, label: 'SpeedGrader', audience: 'Instructor and staff reviewer', targetKey: target.key, href: `${base}/speedgrader/assessments/${target.assessmentId}?course=${slug}` });
       }
     }
   }
@@ -63,8 +63,38 @@ export function codeScenarioState(manifest: CodeManifest | null, checks: Grading
 }
 
 export function createCodeScenarioLifecycle(dependencies: CodeScenarioDependencies) {
-  const { store, connect, connectAccessTenant, checkAssets } = dependencies;
+  const { store, connect, connectAccessTenant, setStaffReview, checkAssets } = dependencies;
   const persist = async (manifest: CodeManifest) => { manifest.updatedAt = new Date().toISOString(); await store.write(manifest); };
+
+  async function staffCapabilities(manifest: CodeManifest) {
+    const reviewer = await connect(manifest, 'staffReviewer', false);
+    const capabilities = object(await reviewer.request('GET', `${coursePath(manifest)}/access/capabilities`));
+    ensure(capabilities.courseId === manifest.resources.courseId && capabilities.courseExists === true && capabilities.isTenantMember === true &&
+      capabilities.isOwner === false && capabilities.hasActiveEnrollment === false && capabilities.canLearn === false &&
+      capabilities.canEdit === false && capabilities.canPublish === false && typeof capabilities.canReviewAsStaff === 'boolean',
+    'The staff reviewer is not the recorded review-only unenrolled Member.');
+    return capabilities.canReviewAsStaff;
+  }
+
+  async function prepareStaffReviewer(manifest: CodeManifest) {
+    const allowed = await staffCapabilities(manifest);
+    ensure(manifest.resources.staffReviewGrant || !allowed, 'An unrecorded staff review grant is outside scenario ownership.');
+    if (!manifest.resources.staffReviewGrant) {
+      manifest.resources.staffReviewGrant = true;
+      await persist(manifest);
+    }
+    if (!allowed) await setStaffReview(manifest, true);
+    ensure(await staffCapabilities(manifest), 'The staff review grant did not become effective.');
+  }
+
+  async function revokeStaffReviewer(manifest: CodeManifest, result: GradingScenarioResetResult) {
+    if (!manifest.resources.staffReviewGrant) return;
+    if (await staffCapabilities(manifest)) await setStaffReview(manifest, false);
+    ensure(!await staffCapabilities(manifest), 'The staff review permission remains effective after revoke.');
+    manifest.resources.staffReviewGrant = false;
+    await persist(manifest);
+    result.removed.push('revoked owned staff review permission');
+  }
 
   async function ownsAccessTenant(manifest: CodeManifest, owner: CodeScenarioApi, tenant: Record<string, unknown>) {
     const marker = `${manifest.marker}-access`;
@@ -168,6 +198,9 @@ export function createCodeScenarioLifecycle(dependencies: CodeScenarioDependenci
       }
     }
     if (manifest.checkpoint === 'learner-ready') {
+      await check('Staff reviewer: scoped review only', async () => {
+        ensure(manifest.resources.staffReviewGrant && await staffCapabilities(manifest), 'The recorded staff review grant is not effective.');
+      });
       await check('Other-tenant Member', async () => {
         const tenant = await recoverAccessTenant(manifest, owner);
         ensure(tenant?.isActive === true && tenant.isArchived === false, 'The owned access tenant is not active.');
@@ -237,6 +270,7 @@ export function createCodeScenarioLifecycle(dependencies: CodeScenarioDependenci
         ensure(matches.length <= 1 && (!target.assessmentId || matches.some((assessment) => assessment.id === target.assessmentId)), 'Reset refused: assessment ownership does not match its content.');
         if (!target.assessmentId && matches.length) { target.assessmentId = text(matches[0].id); await persist(manifest); }
       }
+      await revokeStaffReviewer(manifest, result);
       await archiveAccessTenant(manifest, owner, result);
       for (const target of [...manifest.resources.targets].reverse()) {
         if (!target.contentId || !contents.some((content) => content.id === target.contentId)) continue;
@@ -349,6 +383,8 @@ export function createCodeScenarioLifecycle(dependencies: CodeScenarioDependenci
           }
           note('Preparing the recorded other-tenant Member access fixture.');
           await prepareAccessTenant(manifest, owner);
+          note('Preparing the distinct review-only staff Member.');
+          await prepareStaffReviewer(manifest);
           manifest.checkpoint = 'learner-ready'; await persist(manifest);
         }
         manifest.diagnostic = null;

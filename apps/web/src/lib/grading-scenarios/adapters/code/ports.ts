@@ -13,5 +13,6 @@ export interface CodeScenarioDependencies {
   store: CodeScenarioStore;
   connect: (manifest: CodeManifest, key: CodePersonaKey, create: boolean) => Promise<CodeScenarioApi>;
   connectAccessTenant: (manifest: CodeManifest, key: 'instructor' | 'learnerA') => Promise<CodeScenarioApi>;
+  setStaffReview: (manifest: CodeManifest, enabled: boolean) => Promise<void>;
   checkAssets: (webBaseUrl: string) => Promise<void>;
 }

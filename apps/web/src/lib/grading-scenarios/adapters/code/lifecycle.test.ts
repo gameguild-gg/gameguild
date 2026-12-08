@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import { describe, expect, it, vi } from 'vitest';
 import { createCodeScenarioLifecycle } from './lifecycle.server';
 import { createCodeManifest } from './storage.server';
-import { CODE_PERSONAS, object, type CodeManifest, type CodePersonaKey } from './contracts';
+import { CODE_PERSONAS, codeStaffReviewScope, object, type CodeManifest, type CodePersonaKey } from './contracts';
 import type { CodeScenarioApi } from './ports';
 
 function fixture() {
@@ -20,10 +20,16 @@ function fixture() {
   let accessMemberCreated = false;
   const identities = Object.fromEntries(CODE_PERSONAS.map((key) => [key, randomUUID()]));
   const calls: { key: CodePersonaKey; method: string; path: string }[] = [];
-  const faults = { worker: false, cleanup: false, archive: false, lostTenantReceipt: false, memberRole: false, lostMembershipReceipt: false, missingOwner: false };
+  const staff = { granted: false, canEdit: false, canPublish: false, canLearn: false, isOwner: false, hasActiveEnrollment: false };
+  const faults = { worker: false, cleanup: false, archive: false, lostTenantReceipt: false, memberRole: false, lostMembershipReceipt: false, missingOwner: false,
+    grant: false, revoke: false, lostGrantReceipt: false, lostRevokeReceipt: false, stickyRevoke: false };
   const request = (key: CodePersonaKey): CodeScenarioApi['request'] => async (method, path, body) => {
     calls.push({ key, method, path });
     const value = body === undefined ? {} : object(body);
+    if (path === `/v1/courses/${course?.id}/access/capabilities`) {
+      expect(key).toBe('staffReviewer');
+      return { courseId: course?.id, courseExists: true, isTenantMember: true, ...staff, canReviewAsStaff: staff.granted };
+    }
     if (path === '/v1/tenants' && method === 'POST') {
       Object.assign(accessTenant, value);
       if (faults.lostTenantReceipt) throw new Error('lost tenant receipt');
@@ -118,12 +124,87 @@ function fixture() {
     return { request: request(key) };
   });
   const connectAccessTenant = vi.fn(async (_value: CodeManifest, key: 'instructor' | 'learnerA') => ({ request: request(key) }));
-  const lifecycle = createCodeScenarioLifecycle({ store, connect, connectAccessTenant, checkAssets: vi.fn(async () => undefined) });
+  const setStaffReview = vi.fn(async (value: CodeManifest, enabled: boolean) => {
+    const scope = codeStaffReviewScope(value);
+    expect(manifest?.resources.staffReviewGrant).toBe(true);
+    expect(scope).toEqual({ courseId: course?.id, tenantId, userId: identities.staffReviewer, permission: `Program.${course?.id}.Review` });
+    if (enabled ? faults.grant : faults.revoke) throw new Error('staff permission mutation unavailable');
+    if (enabled || !faults.stickyRevoke) staff.granted = enabled;
+    if (enabled ? faults.lostGrantReceipt : faults.lostRevokeReceipt) throw new Error('lost staff permission receipt');
+  });
+  const lifecycle = createCodeScenarioLifecycle({ store, connect, connectAccessTenant, setStaffReview, checkAssets: vi.fn(async () => undefined) });
   const input = { scenarioKey: 'basic-coding', targetKeys: ['function', 'standard-io'], checkpoint: 'learner-ready', fresh: false, apiBaseUrl: 'http://localhost:8080', webBaseUrl: 'http://localhost:3000' };
-  return { lifecycle, input, calls, connect, connectAccessTenant, faults, store, contents, accessTenant, get manifest() { return manifest!; }, get course() { return course!; } };
+  return { lifecycle, input, calls, connect, connectAccessTenant, setStaffReview, staff, faults, store, contents, accessTenant, get manifest() { return manifest!; }, get course() { return course!; } };
 }
 
 describe('Code lab lifecycle boundaries', () => {
+  it('prepares only a distinct review-only Member, verifies capabilities and never enrolls staff', async () => {
+    const f = fixture();
+    const result = await f.lifecycle.prepare(f.input);
+    expect(f.manifest.resources.staffReviewGrant).toBe(true);
+    expect(f.manifest.personas.staffReviewer.enrollmentId).toBeNull();
+    expect(f.setStaffReview).toHaveBeenCalledExactlyOnceWith(expect.anything(), true);
+    expect(result.state.checks).toContainEqual({ name: 'Staff reviewer: scoped review only', ok: true, detail: null });
+    expect(result.state.personas).toContainEqual(expect.objectContaining({ key: 'staffReviewer', label: 'Staff reviewer' }));
+    expect(f.calls.filter(call => call.key === 'staffReviewer' && call.method !== 'GET')).toEqual([]);
+    await f.lifecycle.prepare(f.input);
+    expect(f.setStaffReview).toHaveBeenCalledTimes(1);
+    f.staff.canPublish = true;
+    expect((await f.lifecycle.verify('basic-coding')).state.health).toBe('unhealthy');
+    expect(f.manifest.resources.staffReviewGrant).toBe(true);
+  });
+  it('records intent before grant and recovers a lost receipt without issuing another grant', async () => {
+    const f = fixture(); f.faults.lostGrantReceipt = true;
+    await expect(f.lifecycle.prepare(f.input)).rejects.toThrow('lost staff permission receipt');
+    expect(f.manifest.resources.staffReviewGrant).toBe(true);
+    expect(f.manifest.checkpoint).toBe('authoring-ready');
+    f.faults.lostGrantReceipt = false;
+    await expect(f.lifecycle.prepare(f.input)).resolves.toMatchObject({ state: { confirmedCheckpoint: 'learner-ready' } });
+    expect(f.setStaffReview).toHaveBeenCalledTimes(1);
+  });
+  it('refuses an unrecorded grant or unintended staff privileges before a permission mutation', async () => {
+    for (const key of ['granted', 'canEdit', 'canPublish', 'canLearn', 'isOwner', 'hasActiveEnrollment'] as const) {
+      const f = fixture(); f.staff[key] = true;
+      await expect(f.lifecycle.prepare(f.input)).rejects.toThrow(/staff|Staff/);
+      expect(f.setStaffReview).not.toHaveBeenCalled();
+      expect(f.manifest.resources.staffReviewGrant).toBe(false);
+    }
+  });
+  it('retains the grant intent on rejected mutation and lets reset revoke before deleting anything', async () => {
+    const f = fixture(); f.faults.grant = true;
+    await expect(f.lifecycle.prepare(f.input)).rejects.toThrow('staff permission mutation unavailable');
+    expect(f.manifest.resources.staffReviewGrant).toBe(true);
+    f.faults.grant = false;
+    await f.lifecycle.prepare(f.input);
+    f.faults.revoke = true; f.calls.length = 0;
+    expect((await f.lifecycle.reset('basic-coding')).failures).toEqual(['staff permission mutation unavailable']);
+    expect(f.calls.every(call => call.method === 'GET')).toBe(true);
+    expect(f.manifest.resources.staffReviewGrant).toBe(true);
+    expect(f.store.remove).not.toHaveBeenCalled();
+    f.faults.revoke = false;
+    const result = await f.lifecycle.reset('basic-coding');
+    expect(result.failures).toEqual([]);
+    expect(result.removed).toContain('revoked owned staff review permission');
+    expect(f.staff.granted).toBe(false);
+    expect(f.store.remove).toHaveBeenCalledOnce();
+  });
+  it('does not trust a successful revoke response without live denial', async () => {
+    const f = fixture(); await f.lifecycle.prepare(f.input);
+    f.faults.stickyRevoke = true; f.calls.length = 0;
+    expect((await f.lifecycle.reset('basic-coding')).failures).toEqual([expect.stringMatching(/staff|Staff/)]);
+    expect(f.calls.every(call => call.method === 'GET')).toBe(true);
+    expect(f.manifest.resources.staffReviewGrant).toBe(true);
+    expect(f.store.remove).not.toHaveBeenCalled();
+  });
+  it('recovers a lost revoke receipt by live denial while retaining failed cleanup evidence', async () => {
+    const f = fixture(); await f.lifecycle.prepare(f.input); f.faults.lostRevokeReceipt = true;
+    expect((await f.lifecycle.reset('basic-coding')).failures).toEqual(['lost staff permission receipt']);
+    expect(f.manifest.resources.staffReviewGrant).toBe(true);
+    expect(f.staff.granted).toBe(false);
+    f.faults.lostRevokeReceipt = false;
+    expect((await f.lifecycle.reset('basic-coding')).failures).toEqual([]);
+    expect(f.setStaffReview.mock.calls.map(([, enabled]) => enabled)).toEqual([true, false]);
+  });
   it('prepares and verifies the recorded other-tenant Member through the same lab, without enrollment', async () => {
     const f = fixture();
     const result = await f.lifecycle.prepare(f.input);
@@ -193,7 +274,7 @@ describe('Code lab lifecycle boundaries', () => {
     const result = await f.lifecycle.prepare(f.input);
     expect(result.state.confirmedCheckpoint).toBe('learner-ready');
     expect(result.state.targets.map((target) => target.key)).toEqual(['function', 'standard-io']);
-    expect(result.state.personas).toHaveLength(6);
+    expect(result.state.personas).toHaveLength(7);
     expect(f.contents).toHaveLength(2);
     expect(f.calls.filter((call) => call.method === 'POST' && call.path === '/v1/courses')).toHaveLength(1);
     expect(f.calls.filter((call) => call.path === '/api/learning/enrollments').map((call) => call.key))
@@ -213,6 +294,8 @@ describe('Code lab lifecycle boundaries', () => {
     const result = await f.lifecycle.prepare({ ...f.input, checkpoint: 'authoring-ready', targetKeys: ['function'] });
     expect(result.state.confirmedCheckpoint).toBe('authoring-ready');
     expect(f.calls.some((call) => /publish|test-runs|enrollments|users\//.test(call.path))).toBe(false);
+    expect(f.manifest.resources.staffReviewGrant).toBe(false);
+    expect(f.setStaffReview).not.toHaveBeenCalled();
   });
   it('does not trust a declared checkpoint or bypass failed worker preparation', async () => {
     const f = fixture(); f.faults.worker = true;

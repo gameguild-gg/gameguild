@@ -17,8 +17,8 @@ async function storage() {
 describe('Code owned local storage', () => {
   it('owns all four independent learners in the same current scenario contract', () => {
     const manifest = createCodeManifest(['function'], 'http://localhost:8080', 'http://localhost:3000');
-    expect(Object.keys(manifest.personas)).toEqual(['instructor', 'learnerA', 'learnerB', 'learnerC', 'learnerD', 'outsider']);
-    expect(new Set(Object.values(manifest.personas).map((person) => person.email)).size).toBe(6);
+    expect(Object.keys(manifest.personas)).toEqual(['instructor', 'learnerA', 'learnerB', 'learnerC', 'learnerD', 'outsider', 'staffReviewer']);
+    expect(new Set(Object.values(manifest.personas).map((person) => person.email)).size).toBe(7);
     const userId = randomUUID();
     expect(() => parseCodeManifest({ ...manifest, personas: { ...manifest.personas,
       learnerC: { ...manifest.personas.learnerC, userId }, learnerD: { ...manifest.personas.learnerD, userId },
@@ -29,6 +29,17 @@ describe('Code owned local storage', () => {
     const manifest = createCodeManifest(['function'], 'http://localhost:8080', 'http://localhost:3000');
     const personas = Object.fromEntries(Object.entries(manifest.personas).filter(([key]) => key !== 'learnerC' && key !== 'learnerD'));
     const recorded = JSON.stringify({ ...manifest, personas });
+    await writeFile(join(directory, 'manifest.json'), recorded, { mode: 0o600 });
+    await expect(store.read()).rejects.toThrow('Invalid Code manifest fields.');
+    expect(await readFile(join(directory, 'manifest.json'), 'utf8')).toBe(recorded);
+  });
+  it('preserves an older fixture instead of silently adding staff or discarding ownership', async () => {
+    const { directory, store } = await storage();
+    const manifest = createCodeManifest(['function'], 'http://localhost:8080', 'http://localhost:3000');
+    const previous = structuredClone(manifest);
+    Reflect.deleteProperty(previous.personas, 'staffReviewer');
+    Reflect.deleteProperty(previous.resources, 'staffReviewGrant');
+    const recorded = JSON.stringify(previous);
     await writeFile(join(directory, 'manifest.json'), recorded, { mode: 0o600 });
     await expect(store.read()).rejects.toThrow('Invalid Code manifest fields.');
     expect(await readFile(join(directory, 'manifest.json'), 'utf8')).toBe(recorded);
