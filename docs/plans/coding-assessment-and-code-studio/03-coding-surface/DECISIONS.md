@@ -2937,6 +2937,62 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   qualifies the selected access paths, not broader authoring/gradebook cases,
   human/CI, C3, logging privacy or whole 03/04 acceptance.
 
+## `CS-ADR-095`. Reviewer execution is local evidence, not academic mutation
+
+- Date: 2026-12-08. Status: accepted; bounded complete application qualification passes.
+- Continue 03-B3 in the existing two-family official host. Before changing the
+  driver, extend its typed oracle and candidate projection with eight actual
+  reviewer observations: both families, locales and correct/incorrect frozen
+  responses. Each runs all three frozen cases (two public, one private),
+  observes the expected pass/fail counts and local estimate, and identifies
+  the preview as nonofficial. A reference solution or current teacher draft
+  cannot replace the submitted response.
+- Verify exact frozen read-only source, revision, unchanged review form,
+  owner/learner snapshots and queue. Observe first-party browser requests:
+  local tests/program commands must issue no mutating HTTP request. Require
+  real runtime startup and termination, not mocked execution or idle output.
+- For standard-io, also observe the real console: an empty batch exits 1;
+  entering `2 3` and rerunning exits 0 with `5` or `999` according to the
+  selected frozen response, and an empty stderr channel. Function exercises
+  use the test harness and wrong-answer diagnostics, not an invented standalone
+  `main()` or a newly required terminal program.
+- The first real replay stops because the observer incorrectly requires `999`
+  in function diagnostics. Public SDK inspection confirms the compact harness
+  emits a CHECK expression while the doctest parser recognizes the standard
+  location/expansion format, leaving the engine's exact failure-count summary.
+  Preserve that failed report. Record diagnostic presentation explicitly:
+  none for successful work, the actual harness summary for wrong functions,
+  expected/actual output for wrong standard-io. Independent strict text/family/
+  case counterfactuals must reject compiler/runtime failures and false summaries
+  before correcting this observer. Do not manufacture expanded values or alter
+  SDK output to satisfy an unjustified harness expectation. Rich function
+  diagnostic details remain an explicit phase-06 finding, not a proved feature.
+- Switching learners must clear local results/console, keep the correct
+  frozen source and score, and reload/return must retain the selected academic
+  identity without restoring another learner's local output. Keep all preceding
+  wide/narrow, API/UI/tenant, 21 official and eight practice obligations.
+- Allowed owners: existing navigation/core/evidence contracts and tests,
+  learner browser proof and plan records. Expand source provenance to the
+  existing surface/workbench/preview/program/console implementations actually
+  exercised. A demonstrated defect requires its own RED and owning repair;
+  no speculative product/SDK/IDE, schema, auth or dev changes are planned.
+- Gates: independent missing/false/duplicate/count/console counterfactuals and
+  candidate privacy, strict narrow/full web types, unsuppressed changed-path
+  lint, affected web/surface and Quiz/Grading regressions, complete official
+  and practice replays, inspected captures and exact evidence/cleanup audit.
+  Group/concurrent review, failed boot, C3, shared logging safety, human/CI
+  and complete 03/04 acceptance remain open.
+- The [ledger](../../../testing/coding-grading/reviewer-local-execution-evidence.md)
+  retains the first failed `host-official-DpbvB3` / `candidate-Ecll3f`, strict
+  format REDs and 98-control qualification. Complete `host-official-YcW604` /
+  `candidate-mDlhyH` passes all 21 cases/eight flows and eight reviewer rows;
+  `host-solving-cTDtdb` / `candidate-PpEs5h` passes all eight practice cases.
+  Final audits match 75/31 hashes, 180/40 captures and exact private candidates,
+  including re-audit after practice. Five inspected new views expose bounded
+  diagnostic/console UX follow-up and an unqualified optional function-program
+  control, not broad UX/capability acceptance. No production, SDK/IDE, auth,
+  schema, runtime-budget or dev change is implied by this test-only slice.
+
 ## Modelo para novas decisoes
 
 ```text

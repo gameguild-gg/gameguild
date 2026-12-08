@@ -221,6 +221,21 @@ archive/reset. The [phase ledger](../../../testing/coding-grading/other-tenant-r
 retains the actual outcome; broader authoring mutations and remaining
 reviewer/group/boot/human/CI/C3/privacy/03/04 gates are not inferred.
 
+CS-ADR-095 additionally requires actual reviewer local execution, not idle
+console visibility: eight family/locale/response observations retain all three
+frozen cases, expected pass/fail counts and local estimate, nonofficial label,
+wrong-answer diagnostics, real worker startup/cleanup and read-only source.
+Standard-io proves empty/configured batch input and actual stdout/stderr tabs;
+function uses the existing test harness. Require unchanged form/runtime/queue,
+zero mutating browser requests, and clean selection/reload/return output.
+Strict counterfactual/candidate controls precede browser changes; retain all
+prior cases/observations, scoped execution-owner provenance, strict types,
+unsuppressed lint, affected surface/web/Quiz regressions, full official/practice
+replays and inspected captures/exact audits. The
+[ledger](../../../testing/coding-grading/reviewer-local-execution-evidence.md)
+records the actual result; group/concurrent, boot, C3, logging, human/CI and
+whole-phase acceptance cannot be inferred.
+
 CS-ADR-093 additionally requires isolated dashboard/search/task collections,
 not-found workspace/own-progress reads and inspected empty home plus a fresh
 known-content enrollment gate for each real foreign Member. Use the existing

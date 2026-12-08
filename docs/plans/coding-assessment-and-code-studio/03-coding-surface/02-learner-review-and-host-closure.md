@@ -175,6 +175,24 @@ human complete the flow.
 
 ## Acceptance and limits
 
+### 03-B3 actual reviewer local execution
+
+CS-ADR-095 requires eight family/locale/response observations using the same
+frozen submissions and existing full-test/console commands. Run all three
+frozen cases, distinguish correct and incorrect local results, inspect
+wrong-answer diagnostics, and retain the explicit nonofficial preview label.
+Record the observed diagnostic format rather than implying expanded function
+values: current function summaries and standard-io expected/actual output have
+separate strict controls; richer function details remain a phase-06 finding.
+Observe actual worker startup/cleanup, unchanged review form, runtime snapshots
+and queue, and zero mutating first-party browser requests. Standard-io also
+proves empty-input exit 1 then configured-input exit 0, actual stdout/stderr;
+function execution uses its test harness, not standalone `main()`.
+Selection/reload/return must clear local results without mixing academic
+identity. Add strict contracts/counterfactuals before driver edits and require
+the entire preceding official/practice oracle, exact source/candidate audit
+and inspected captures. Idle output or component stubs cannot close this row.
+
 ### 03-B3 protected tenant UI and released-result contrast
 
 CS-ADR-094 extends the same two-family fixture after the bounded aggregate
