@@ -158,8 +158,12 @@ and exact private candidates are independently audited after all regressions.
 The [other-tenant API qualification](../../testing/coding-grading/other-tenant-evidence.md)
 adds fourteen strict API denials with real original/foreign-tenant identity
 contrasts, preserving both complete hosts and verified archive cleanup. It
-also retains the observed `/learn` course/progress scope discrepancy; this is
-not whole tenant-UI acceptance or a phase-06 cosmetic waiver. Tenant UI and
+also retains the observed `/learn` course/progress discrepancy at its recorded
+source. CS-ADR-093's [follow-up ledger](../../testing/coding-grading/learner-aggregate-tenant-evidence.md)
+traces direct API versus SSR and the separate own-progress/content path,
+requires the existing Learn decision and extends those same complete hosts.
+Its current qualification stays explicit in the paired state; neither slice
+is whole tenant-UI acceptance or a phase-06 cosmetic waiver. Tenant UI and
 remaining access, actual local review tests/console and group/concurrent
 context stay in 03-B3. Full 03-A3,
 failed-editor/boot, regrade/override/gradebook and human/CI gates stay open.

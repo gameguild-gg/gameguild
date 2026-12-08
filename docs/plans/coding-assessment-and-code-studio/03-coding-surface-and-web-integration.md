@@ -162,8 +162,12 @@ The [bounded other-tenant API qualification](../../testing/coding-grading/other-
 adds fourteen actual denials with the same originally authorized learner,
 real second-tenant Member/JWT/browser controls and verified owned archive.
 Both complete hosts and the previous observations remain mandatory.
-The inspected `/learn` aggregate still lists original-tenant course/progress;
-its request-context/aggregate finding prevents whole tenant-UI acceptance.
+At that recorded source the inspected `/learn` aggregate still lists original
+course/progress. CS-ADR-093's [follow-up](../../testing/coding-grading/learner-aggregate-tenant-evidence.md)
+isolates owning-domain API projections and the separate own-progress read,
+reuses contextual Learn and requires scoped home/known-content observations
+in the unchanged full hosts. Its current qualification is tracked in the
+paired state, not inferred from the earlier fourteen denials.
 Tenant UI/remaining access, actual local reviewer tests/console and group/
 concurrent context remain in 03-B3. Actual
 failed-editor/boot transport, regrade/override/gradebook and human/CI obligations

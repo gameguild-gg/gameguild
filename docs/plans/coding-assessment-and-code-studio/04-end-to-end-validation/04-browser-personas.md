@@ -92,9 +92,13 @@ uses learner A's actual original-runtime HTTP 200, second-tenant Member JWT/
 browser and own-membership controls, then fourteen actual API-403 denials.
 Original academic snapshots/queue and every prior observation remain required;
 the owned tenant is verified archived/inactive on reset, not physically purged.
-All 21 official/eight practice cases pass. The inspected `/learn` aggregate
-still lists original-tenant course/progress, so whole protected tenant UI and
-request-context propagation remain open. Do not promote the whole access case
+All 21 official/eight practice cases pass at that source, whose `/learn`
+aggregate still lists original course/progress. CS-ADR-093's
+[follow-up](../../../testing/coding-grading/learner-aggregate-tenant-evidence.md)
+isolates the owning API projections and independent own-progress read, reuses
+Learn and requires five scoped reads, inspected empty home and a fresh known
+content URL gate per family. Its current application result remains explicit
+in the paired state. Whole protected tenant UI/access remains open. Do not promote the whole access case
 or defer a context/permission defect as phase-06 presentation work.
 
 ## Jornadas obrigatorias

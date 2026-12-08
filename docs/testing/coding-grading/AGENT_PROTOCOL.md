@@ -164,6 +164,19 @@ owners and their built tenant/authentication modules need provenance. This
 bounded subset does not promote `CG-ACCESS-TENANT-001` or qualify its UI and
 remaining read/write paths. No platform/auth policy or SDK change is authorized.
 
+Current other-tenant evidence also requires five scoped learner reads per
+family: dashboard/search/tasks keep their collection contracts; inaccessible
+workspace and own-progress retain not-found responses. Inspect actual home
+HTML/RSC for the original course identity and open the known content URL in a
+fresh verified Member context, requiring its enrollment gate and no academic
+outline. Public published-course enrollment metadata is distinct from private
+progress. Do not merely remove a link. The existing contextual Learn evaluator
+owns these decisions; a new tenant/auth policy is not authorized. Require
+complete observations, exact projection-owner/built-module hashes, affected
+domain/security/type/lint gates and both complete existing hosts. These reads do
+not replace any of the fourteen protected API-403 denials or approve all tenant
+UI/access. See [the causal ledger](./learner-aggregate-tenant-evidence.md).
+
 Readiness is a preparation observation: workspace, lazy Monaco and the enabled
 command share one existing 120-second deadline. Do not let the inner editor
 check accidentally inherit a five-second default, reset the budget per check

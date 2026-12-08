@@ -175,6 +175,25 @@ human complete the flow.
 
 ## Acceptance and limits
 
+### 03-B3 learner aggregate request-context repair
+
+CS-ADR-093 continues `CS-HOST-TENANT-LEARNER-AGGREGATE`. Establish actual
+same-actor/tenant API-versus-SSR contrasts before attributing the defect.
+Independent regressions use the existing contextual Learn evaluator, deny
+foreign/missing tenant, non-member and inactive enrollment before academic
+projection, and retain allowed courses before applying search limits. Repair
+only confirmed owning-domain projections; keep platform/authentication and
+Emception intact. A collection's legitimate empty response is not a substitute
+for any of the fourteen protected API-403 observations. Preserve all preceding
+oracles and qualify current aggregates/home output separately, with normal
+owned web reset, full affected gates and unchanged candidate privacy. This
+does not close the remaining tenant UI, C3, logging, human or 03/04 obligations.
+The [causal ledger](../../../testing/coding-grading/learner-aggregate-tenant-evidence.md)
+now qualifies this bounded repair locally, with the full original case sets,
+five scoped reads, empty home and fresh known-content gate per family. The
+own-progress consumer uses the same Learn port and retains 401/404; the
+published public enrollment metadata remains distinct from academic progress.
+
 ### 03-B3 bounded other-tenant API execution contract
 
 CS-ADR-092 extends the existing protected web lab with a marked access tenant
