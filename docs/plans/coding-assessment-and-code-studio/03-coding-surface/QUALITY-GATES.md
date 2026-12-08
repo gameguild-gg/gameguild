@@ -206,6 +206,19 @@ Run strict contracts/types, affected lab/reviewer/Quiz/security regressions and
 complete official/practice hosts, then audit source/artifact/candidate/captures
 and owned cleanup. Other-tenant UI and remaining catalog operations stay open.
 
+CS-ADR-093 additionally requires isolated dashboard/search/task collections,
+not-found workspace/own-progress reads and inspected empty home plus a fresh
+known-content enrollment gate for each real foreign Member. Use the existing
+Learn port in confirmed domain owners, never a replacement tenant policy or
+hidden UI filter. Preserve public published-course metadata and every existing
+actual API-403/case/flow observation. Require the independent denied/mixed/global
+course and progress-controller REDs, complete affected domain suites, mandatory
+security selections, strict types/unsuppressed lint, both full hosts and exact
+provenance/candidate/capture/cleanup audit. Its
+[ledger](../../../testing/coding-grading/learner-aggregate-tenant-evidence.md)
+retains failures and current qualification. Other protected tenant UI, human/CI,
+logging privacy, C3 and final 03/04 acceptance stay separate.
+
 Privacy collection also requires the real-Chrome lifecycle controls:
 
 ```bash

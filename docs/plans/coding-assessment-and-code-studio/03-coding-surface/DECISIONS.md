@@ -2838,6 +2838,55 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   course/progress; its request-context/aggregate finding remains in 03-B3.
   Do not interpret the fourteen API denials as full tenant-UI/catalog approval.
 
+## `CS-ADR-093`. Learner projections must honor the existing contextual Learn decision
+
+- Date: 2026-12-07/08. Status: accepted; bounded local application qualification passes.
+- Continue `CS-HOST-TENANT-LEARNER-AGGREGATE` in 03-B3, not the later cosmetic
+  redesign. Compare the same real Member's original/foreign-tenant dashboard,
+  workspace and search API reads, with and without the explicit tenant header,
+  against its verified browser session and natural Continue learning link.
+  Preserve unsuccessful probes; an invalid diagnostic URL is not an access proof.
+- The existing `ICourseAccessEvaluator` owns Learn membership/tenant/enrollment
+  policy. A stored enrollment alone is not a replacement authorization decision.
+  If the aggregate owner is confirmed, consume that existing port before reading
+  dependent progress, content, gradebook and search results. Do not introduce
+  a new role, a second tenant policy or client-side hiding of leaked API data.
+  Keep authorization attributes, actor resolution and endpoint/DTO contracts.
+- The natural course-content route separately calls `GetMyProgress`, not the
+  Workspaces aggregate. Its existing controller must also require the same
+  Learn decision before reading progress, retaining its existing 401/404
+  contracts. Qualify a fresh foreign Member context opening that known content
+  URL: public published-course enrollment metadata may remain visible, but its
+  progress/content outline must not. Removing only the homepage link is not
+  adequate. Keep this separate from the original fourteen API-403 operations.
+- Use the real evaluator in independent query regressions: foreign/missing
+  tenant, non-member and inactive enrollment deny data before gradebook reads;
+  a mixed authorized/denied list retains legitimate results and applies search
+  limits only after access filtering. Qualify learner do/review task projections
+  separately if the same discrepancy is confirmed there; preserve staff task
+  semantics. Contract/test RED precedes the minimal owning-domain repair.
+- Extend only the existing full official oracle with allowlisted aggregate/home
+  observations; preserve the fourteen strict API-403 denials, all preceding
+  21 cases/eight flows, practice eight cases and owned archive/reset. Collection
+  reads may return their existing HTTP-200 empty lists and inaccessible
+  workspace/progress their existing not-found contracts; these never substitute for the
+  seven protected operations' actual HTTP 403.
+- Gates: strict contracts/candidate privacy, affected complete domain suites,
+  mandatory architecture/security selections, strict types/unsuppressed lint,
+  whole official/practice replays and exact source/artifact/cleanup audit.
+  No platform/authentication/SDK/IDE, dependency, persistence/schema or dev-script
+  change. No canonical promotion or waiver of C3, logging privacy, other tenant
+  UI operations, human/CI or final 03/04 acceptance.
+- The [ledger](../../../testing/coding-grading/learner-aggregate-tenant-evidence.md)
+  records complete `host-official-BRCvNF` / `candidate-mqbeen` and
+  `host-solving-iT58Bo` / `candidate-Er1HIz` passes, final 65/31 matching hashes,
+  124/40 validated captures, four inspected new tenant views and preserved
+  failed diagnostics/REDs.
+  Ten scoped reads, two isolated homes and two known-content gates supplement,
+  not replace, the original cases and fourteen API-403 denials. Existing
+  Join/Enroll wording is not new context-switch recovery or broad human UX
+  approval. Shared logging safety and other final gates remain open.
+
 ## Modelo para novas decisoes
 
 ```text
