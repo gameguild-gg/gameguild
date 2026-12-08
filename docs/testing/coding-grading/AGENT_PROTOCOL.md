@@ -153,6 +153,16 @@ See [the competing-action ledger](./reviewer-concurrent-session-evidence.md).
 Client overlap is not an instrumented database schedule, distinct-staff/group
 review, a release/regrade race, canonical promotion or final 03/04 acceptance.
 
+CS-ADR-099 separates stored PNG pixels from a visual inspection's impression.
+For a reported blank/incomplete editor capture, preserve the original file/
+report hashes, decode its actual code rectangle and compare against the
+original reference before attributing a product or SDK defect. Complete DOM
+text is not pixel proof; an apparent blank image in a viewing path is not proof
+that its PNG lacks glyphs. The [pixel investigation](./reviewer-capture-pixel-evidence.md)
+falsifies `CS-HOST-REVIEWER-DARK-PAINT` with exact original RGBA equality.
+Retire only that false-positive claim, not unrelated theme/readiness or human
+acceptance obligations; never manufacture a product RED/GREEN for it.
+
 Same-tenant UI denials are separately mandatory: 36 family/locale/actor/route
 observations cover known private definitions, submission lists, former grade
 redirects and SpeedGrader for both Members, plus the outsider's activity.

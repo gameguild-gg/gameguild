@@ -3112,8 +3112,31 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   `candidate-YOGAT7` (21 cases/eight flows, four competing/four ordered stale
   rows, 84 hashes/196 captures), `host-solving-kSlpKc` / `candidate-zPTWwl`
   (eight cases, 33 hashes/40 captures). Exact audits/re-audit and cleanup pass.
-  Inspected partial dark-source glyph captures remain unattributed under
-  `CS-HOST-REVIEWER-DARK-PAINT`; this does not approve all visual behavior.
+  The initial dark-source viewing suspicion was retained under
+  `CS-HOST-REVIEWER-DARK-PAINT`. CS-ADR-099 subsequently falsifies that claim
+  using the original pixels; neither decision approves all visual behavior.
+
+## `CS-ADR-099`. Measure original capture pixels before changing an editor
+
+- Date: 2026-12-08. Status: accepted; the reported missing-glyph suspicion is
+  falsified by the original artifacts, not repaired in product code.
+- Scope: `CS-HOST-REVIEWER-DARK-PAINT`. Original recovered dark and light
+  reference regions have exactly equal 225,036 RGBA bytes, including all
+  seven visible code lines. Two browser decoding API paths agree. Retain
+  original report/capture hashes and the failed absent-pixel hypothesis.
+- Dependency direction stays audit -> artifacts/browser APIs; no product,
+  backend/grading/schema, SDK/IDE, dependency, authentication or dev-command
+  change. Do not replace an original with an easier new screenshot, rely on
+  DOM text as pixel proof or blame a compositor/SDK without causal evidence.
+- Contract/gates: unchanged original identities, exact-region comparison,
+  native decoding-path agreement, bounded component contrasts, complete-source
+  controls, documentation link/scope checks and owned diagnostic cleanup.
+  The [ledger](../../../testing/coding-grading/reviewer-capture-pixel-evidence.md)
+  records actual results and limits. No new official/practice, canonical,
+  universal-theme or human acceptance is inferred.
+- Retire only the false-positive visual blocker. Continue 03-B3's actual
+  groups/distinct staff/access, preserving current complete oracles and the
+  separate startup, C3, failed editor/boot, gradebook and human/CI obligations.
 
 ## Modelo para novas decisoes
 

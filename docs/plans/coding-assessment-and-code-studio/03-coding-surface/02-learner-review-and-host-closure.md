@@ -196,9 +196,11 @@ cleanup gates. Different staff/group review remain unqualified.
 The [bounded ledger](../../../testing/coding-grading/reviewer-concurrent-session-evidence.md)
 now records all four actual competing/ordered observations, complete original
 official/practice passes and exact audits, preserving the observer RED and
-interrupted first run. Inspected partial dark-source painting remains an
-unattributed core-readability observation before final 03-C/human acceptance,
-not approval of all visual behavior or an optional phase-06 dismissal.
+interrupted first run. The initial dark-source inspection suspicion is
+falsified by CS-ADR-099's [original-pixel audit](../../../testing/coding-grading/reviewer-capture-pixel-evidence.md):
+recovered dark and reference light code regions are byte-identical. This
+retires only that false-positive blocker, not actual human readability,
+general theme acceptance or the separate earlier dark-capture finding.
 
 CS-ADR-096 starts the concurrent-context obligation with two real browser
 sessions of the same authorized Member owner, loaded before the first review.

@@ -1,35 +1,39 @@
 # Coding surface implementation state
 
 Updated: 2026-12-08. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Decisions: CS-ADR-085/086/087/088/089/090/091/092/093/094/095/096/097/098. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Decisions: CS-ADR-085/086/087/088/089/090/091/092/093/094/095/096/097/098/099. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
 
-**CS-ADR-098: bounded competing-action qualification and final checks pass.**
-The [ledger](../../../testing/coding-grading/reviewer-concurrent-session-evidence.md)
-records independent missing-observation/candidate REDs and an auditor's
-background-action counterexample. Exact structured action matching now passes
-111 controls, 380 web tests, strict types, unsuppressed lint and Quiz contracts.
-The interrupted initial run and successful owned web reset remain explicit.
-The existing four ordinary flows now submit two real contexts' distinct
-feedback through a barrier, identify the persisted winner and retain the
-ordered stale UI/API rejection, recovery and release assertions. No product,
-SDK/IDE, backend/policy/schema, dependency or dev-command change is made.
-Complete official `host-official-WEZbyv` / `candidate-YOGAT7` passes all 21
-cases/eight flows, four competing and four ordered stale observations. Exact
-audit matches 84 hashes/196 captures. Complete practice `host-solving-kSlpKc`
-/ `candidate-zPTWwl` passes eight cases, 33 hashes/40 captures and zero academic
-mutations/errors. Official re-audit still matches after practice. Source is
-`4b5feb0820` plus captured worktree; final types/lint/scope/link/port checks pass.
-Implementation is committed in `f9c1e6fd7b`; report identities are unchanged.
+**CS-ADR-099: the original-pixel audit falsifies the dark-paint suspicion.**
+The [ledger](../../../testing/coding-grading/reviewer-capture-pixel-evidence.md)
+records the actual absent-pixel hypothesis failure and original PNG identities.
+The recovered dark and light reference regions have exactly equal 225,036
+RGBA bytes; all seven lines contain foreground pixels and two browser
+decoding paths agree. Twenty-four bounded component contrasts do not reproduce
+the issue, and eight unchanged complete-source controls pass. No product or
+SDK repair is warranted by that false-positive inspection. Historical
+official/practice/candidate qualifications retain their original scope.
+The supplementary host diagnostic is canceled at its own API build after
+the pixel finding is settled: zero lab rows/resources, exit 1 and owned cleanup,
+not a completed new build/host gate. Its cancellation remains in the ledger.
 
 **03-B3/03/04 remain open.** The known hook exposure has bounded qualification,
-not general log-safety or stream-cause acceptance. Preserve the new unattributed
-dark-source paint observation, initial readiness, C3's separate
+not general log-safety or stream-cause acceptance. Preserve initial readiness, C3's separate
 nonpassing disposition, groups/distinct staff and release races, broader access, failed
 editor/boot, regrade/override/gradebook and human/CI. No canonical promotion.
 
 ## Qualified history
+
+- CS-ADR-098 is committed in `f9c1e6fd7b` / `e18943d364`. Its
+  [ledger](../../../testing/coding-grading/reviewer-concurrent-session-evidence.md)
+  retains three independent REDs, the interrupted first run/owned reset,
+  111 controls/380 web tests and complete official `host-official-WEZbyv` /
+  `candidate-YOGAT7` (21 cases/eight flows, four competing/four ordered stale
+  observations, 84 hashes/196 captures), practice `host-solving-kSlpKc` /
+  `candidate-zPTWwl` (eight cases, 33 hashes/40 captures). Exact audits,
+  final gates and cleanup pass at `4b5feb0820` plus captured worktree. Its
+  initial visual suspicion is falsified by CS-ADR-099, not a product repair.
 
 - CS-ADR-097 is committed in `cd72d5a335` / `4b5feb0820`. Its
   [ledger](../../../testing/coding-grading/request-error-privacy-evidence.md)
@@ -245,11 +249,6 @@ editor/boot, regrade/override/gradebook and human/CI. No canonical promotion.
   are released; no canonical or human acceptance is inferred.
 ## Next Action
 
-- Reproduce `CS-HOST-REVIEWER-DARK-PAINT` before final human source-readability
-  acceptance. Dark standard-io Portuguese conflict/reload captures omit some
-  glyphs while DOM/source/academic checks pass and the light parallel view is
-  complete. Establish product versus capture/compositor ownership; do not
-  assert an SDK cause or dismiss it as phase-06 polish.
 - Continue **03-B3** with actual groups/distinct staff and remaining access,
   preserving CS-ADR-098's four competing browser-action observations and
   CS-ADR-096's four ordered stale-review observations and CS-ADR-095's
@@ -275,7 +274,7 @@ editor/boot, regrade/override/gradebook and human/CI. No canonical promotion.
 | Slice | State | Remaining obligation |
 | --- | --- | --- |
 | 03-A contracts and authoring | contract/component/native-runtime qualified; full host closure still failed | scoped global-owner investigation and unchanged error-free C3; broader HTTP negatives remain E2E-03/04 |
-| 03-B learner/reviewer/host | bounded core, access/tenant/local-review qualified; four competing/four stale-session rows and complete official/practice audits pass | dark-source paint attribution, startup, broader authoring/gradebook access, failed-editor/boot, groups/distinct staff, regrade/override/gradebook/human evidence |
+| 03-B learner/reviewer/host | bounded core, access/tenant/local-review qualified; four competing/four stale-session rows and complete official/practice audits pass; dark-paint suspicion falsified by original pixels | startup, broader authoring/gradebook access, failed-editor/boot, groups/distinct staff, regrade/override/gradebook/human evidence |
 | 03-C acceptance/handoff | open; shared request-error hook repair and closing gates qualified | integrated core/human academic walkthrough, final builds and E2E-00 CI; no general logger-audit inference |
 
 These are workflow checkpoints, not canonical capability statuses.
@@ -319,12 +318,11 @@ before reuse; report replay is not a fresh runtime test.
 - `CS-HOST-GRADER-DARK-CAPTURE`: not reproduced in the bounded supported-theme
   B3 path; measured enabled score/feedback foregrounds and inspected history
   are legible. No general cause/fix, full-host theme or human approval.
-- `CS-HOST-REVIEWER-DARK-PAINT`: CS-ADR-098's inspected standard-io Portuguese
-  dark conflict/reload captures omit source glyphs; the light parallel ready
-  capture is complete. Full DOM-line, frozen-byte and academic checks pass,
-  not pixel painting. Product versus capture/compositor ownership and relation
-  to the earlier dark-capture finding are unproved. Preserve the originals and
-  reproduce before 03-C/human source readability; no silent phase-06 deferral.
+- `CS-HOST-REVIEWER-DARK-PAINT`: false-positive inspection, retired by
+  CS-ADR-099's [original-pixel audit](../../../testing/coding-grading/reviewer-capture-pixel-evidence.md).
+  The supposedly incomplete recovered dark region is byte-identical to the
+  complete light reference. Preserve originals and chronology; no product/SDK
+  cause, repair, universal visual acceptance or closure of other findings.
 - `CS-HOST-REVIEW-PICKER-LABEL` / `CS-HOST-REVIEW-SELECTION-RELOAD`:
   bounded repairs and actual selection/reload evidence are committed in
   `13ef147ff7`, `5d9590af10` and `6d98245435`. Group/concurrent-queue/narrow
@@ -344,12 +342,12 @@ before reuse; report replay is not a fresh runtime test.
 
 ## Latest gate result
 
-The [competing-action ledger](../../../testing/coding-grading/reviewer-concurrent-session-evidence.md)
-records three independent REDs, the interrupted first run and owned recovery,
-111 controls/380 web tests, unchanged complete 21/eight-case replays and exact
-audit/re-audit: 84/33 hashes, 196/40 captures, private candidates and cleanup.
-Final checks pass. The inspected dark-paint observation, startup, C3,
-remaining B3/gradebook and human/CI stay open; no whole-phase promotion.
+The [pixel ledger](../../../testing/coding-grading/reviewer-capture-pixel-evidence.md)
+records original-artifact byte equality, decoding-path agreement, 24 bounded
+component observations and eight unchanged source controls. This disproves
+the reported missing-glyph claim, not a new whole-host or human qualification.
+CS-ADR-098's complete host/audit results retain their original identities.
+Startup, C3, remaining B3/gradebook and human/CI stay open; no whole-phase promotion.
 
 ## Checkpoint discipline
 
