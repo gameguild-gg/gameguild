@@ -236,6 +236,21 @@ replays and inspected captures/exact audits. The
 records the actual result; group/concurrent, boot, C3, logging, human/CI and
 whole-phase acceptance cannot be inferred.
 
+CS-ADR-096 additionally requires four family/locale stale-review observations:
+two real same-Member owner contexts load the pending frozen review before the
+first UI confirmation. Different feedback from the second context must show a
+conflict, retain its unsaved draft and have a separate valid API-409 contrast.
+After each rejection compare owner/learner runtime, queue and the independent
+submission; keep one round, first result and withholding. Reload must recover
+the canonical finalized form before ordinary release/fresh learner feedback.
+Use strict missing/false/duplicate/status/schedule and private-candidate
+controls before driver edits, then affected types/lint/web/surface/Quiz gates,
+complete original hosts and exact source/artifact/capture/cleanup audit. The
+[ledger](../../../testing/coding-grading/reviewer-stale-session-evidence.md)
+records actual qualification, not this specification. The ordered schedule
+does not qualify simultaneous requests, separate staff, group review, regrade,
+release races, C3, logging safety or complete human/CI/03/04 acceptance.
+
 CS-ADR-093 additionally requires isolated dashboard/search/task collections,
 not-found workspace/own-progress reads and inspected empty home plus a fresh
 known-content enrollment gate for each real foreign Member. Use the existing

@@ -1,49 +1,59 @@
 # Coding surface implementation state
 
 Updated: 2026-12-08. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Decisions: CS-ADR-085/086/087/088/089/090/091/092/093/094/095. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Decisions: CS-ADR-085/086/087/088/089/090/091/092/093/094/095/096. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
 
-**03-B3 reviewer tests/console: bounded complete qualification passes**,
-CS-ADR-095. The
-[ledger](../../../testing/coding-grading/reviewer-local-execution-evidence.md)
-preserves the first failed observer, independent format REDs and exact actual
-diagnostic formats. No expanded function values or speculative SDK fix is claimed.
+**CS-ADR-096: bounded full official/practice qualification and final audits
+pass.** The [ledger](../../../testing/coding-grading/reviewer-stale-session-evidence.md)
+retains two independent contract REDs, the failed first application, bounded
+diagnostics and the complete unchanged passing replay. No startup repair is
+invented from a successful retry.
+The contracts/driver are committed in `1d4b31ac1a`; report source remains the
+original `b3439b7610` plus its captured worktree, not the later commit identity.
 
-`host-official-YcW604` / `candidate-mDlhyH` passes all 21 original cases/eight
-complete flows and every preceding observation. Eight actual reviewer tests
-cover both families/routes/responses, all three frozen cases, local estimates,
-read-only source and unchanged review form/runtime/queue. Four standard-io
-console observations prove actual empty/configured input, exact stdout/stderr,
-real runtime cleanup and zero mutating browser requests. Selection/reload/return
-clears local output without mixing academic identity. All original permission,
-inactive, scoped read and tenant pre/post-release contrasts remain mandatory.
+`host-official-vRlSAF` / `candidate-RsWwkh` passes all 21 original cases/eight
+complete flows and every preceding observation. Four new family/locale rows
+prove two same-Member owner sessions, visible rejection of conflicting feedback,
+retained draft, valid API 409 and unchanged canonical/learner/independent/queue
+snapshots. Reload recovers the first finalized form; original-context explicit
+release and fresh learner feedback still pass. These are overlapping sessions
+with ordered writes, not simultaneous requests, different staff or groups.
 
-The official audit matches 75 source/built hashes, 180 captures, exact private
-candidate and owned archive/reset cleanup. `host-solving-cTDtdb` /
-`candidate-PpEs5h` passes all eight original practice cases, 31 hashes and 40
-captures, with no academic/authoring mutations. Official re-audit after practice
-still matches: 106 scoped comparisons, not distinct files. Source remains
-`b03bd9af3f` plus its captured worktrees. All 98 controls, 465 surface and 358
-web tests, strict narrow/full/surface types, seven-path unsuppressed lint and
-Quiz/Grading contracts pass. Five new captures are visually inspected, not
-human UX approval. This slice changes tests/docs only, not production, SDK/IDE, backend/
-schema/migrations, dependencies, platform/auth or dev commands.
+The audit matches 82 source/built hashes, 188 captures, exact private candidate
+and owned archive/reset. All eight reviewer-local/four console observations,
+prior access/inactive/tenant release contrasts and scoped learner reads remain
+mandatory and pass. Source is `b3439b7610` plus its captured worktree. All 102
+controls, 465 surface/358 web tests, strict types, seven-path unsuppressed lint
+and Quiz/Grading contracts pass. Eight new captures are inspected, not human
+UX approval. Only test/proof and documentation files change; no production,
+SDK/IDE, application/database schema, policy, dependency or dev command changes.
+The unchanged whole practice `host-solving-inE5eN` / `candidate-KXZuyp`
+passes all eight cases, 31 hashes/40 captures, without academic mutations or
+browser/worker/cleanup errors. Official re-audit after practice still matches
+82 hashes/188 captures: 113 scoped hash comparisons, not distinct files.
+Final strict types/lint/source-link gates and released-port probes pass.
 
-**03-B3/03/04 remain open**: group/concurrent context, broader authoring and
-gradebook access, failed-editor/boot, regrade/override/weighted gradebook,
-human/CI and final acceptance. Phase 06 retains limited diagnostic and console
-presentation findings, not core-result/permission deferrals. Three official
-request-error entries leave shared logging privacy blocked; C3 also remains
-nonpassing. No canonical promotion or native/production-web build is claimed.
+**03-B3/03/04 remain open**: groups/simultaneous review, broader authoring/
+gradebook access, editor/boot, regrade/override/weighted gradebook and human/CI.
+`CS-HOST-INITIAL-SOLVING-READINESS` preserves the first 120-second startup failure
+with unverified cause; two diagnostics and the full replay do not reproduce it.
+Keep correlated startup qualification in current core, not phase-05/06 polishing.
+Phase 06 retains the limited conflict-recovery wording/action finding, not an
+overwrite or permission waiver. One request-error entry leaves logging privacy
+blocked; C3 remains nonpassing. No canonical or whole-phase promotion.
 
 ## Qualified history
 
-- Current reviewer contracts, strict diagnostic observer and whole-host driver
-  are committed in `20740cc7d1`. Reports retain actual source `b03bd9af3f`
-  plus their captured worktrees; committing the same tested bytes does not
-  relabel either report or promote final human/CI/03/04 acceptance.
+- CS-ADR-095 is committed in `20740cc7d1` / `b3439b7610`. Its
+  [ledger](../../../testing/coding-grading/reviewer-local-execution-evidence.md)
+  retains `host-official-YcW604` / `candidate-mDlhyH` (21 cases/eight flows,
+  eight actual reviewer observations, 75 hashes/180 captures) and
+  `host-solving-cTDtdb` / `candidate-PpEs5h` (eight cases, 31 hashes/40 captures),
+  98 controls and the failed diagnostic observer. Actual source stays
+  `b03bd9af3f` plus captured worktrees. Those historical qualifications do not
+  certify CS-ADR-096's newly mandatory stale-session observations.
 
 - The stored-course helper, tenant proof and evidence are committed in
   `7fa3811a6b`, `ffddc79aaa` and `b03bd9af3f`. Their
@@ -231,7 +241,8 @@ nonpassing. No canonical promotion or native/production-web build is claimed.
   are released; no canonical or human acceptance is inferred.
 ## Next Action
 
-- Continue **03-B3** with actual group/concurrent context. Preserve CS-ADR-095's
+- Continue **03-B3** with actual groups/simultaneous contexts, preserving
+  CS-ADR-096's four ordered stale-review observations and CS-ADR-095's
   eight reviewer executions/console/clean-selection observations and CS-ADR-094's
   two tenant phases, scoped reads/
   home/content controls and every prior complete-oracle observation. Reuse
@@ -239,7 +250,10 @@ nonpassing. No canonical promotion or native/production-web build is claimed.
   and part-04 gradebook/result access remain explicit obligations, not
   phase-06 deferrals. Generic enrollment/403 wording is not newly approved
   tenant-switch/recovery UX.
-- Retain the separate real failed-editor/runtime transport qualification and
+- Correlate `CS-HOST-INITIAL-SOLVING-READINESS` with original-sequence/cold-start
+  evidence before final acceptance; its cause is not proved or fixed by a warm
+  diagnostic/full pass. Keep it distinct from C3 and earlier Suspense/COEP work.
+  Retain the separate real failed-editor/runtime transport qualification and
   public failed-boot obligation; existing component/successful-browser checks
   do not prove them. Use [QUALITY-GATES.md](./QUALITY-GATES.md); do not repeat
   native work without changed source or rerun/weaken C3 merely to obtain green.
@@ -251,7 +265,7 @@ nonpassing. No canonical promotion or native/production-web build is claimed.
 | Slice | State | Remaining obligation |
 | --- | --- | --- |
 | 03-A contracts and authoring | contract/component/native-runtime qualified; full host closure still failed | scoped global-owner investigation and unchanged error-free C3; broader HTTP negatives remain E2E-03/04 |
-| 03-B learner/reviewer/host | bounded core, B2/B3 access/inactive/viewport/identity, scoped learner reads, tenant release contrasts and actual reviewer tests/console qualified; closure open | broader authoring/gradebook access, failed-editor/boot, group/concurrent, regrade/override/gradebook/human evidence |
+| 03-B learner/reviewer/host | bounded core, access/tenant/local-review qualified; four stale-session rows and complete official/practice audits pass | startup attribution, broader authoring/gradebook access, failed-editor/boot, groups/simultaneous review, regrade/override/gradebook/human evidence |
 | 03-C acceptance/handoff | open; shared-host privacy closure blocked | request-error log/telemetry redaction, human academic walkthrough, final builds and E2E-00 CI |
 
 These are workflow checkpoints, not canonical capability statuses.
@@ -276,6 +290,10 @@ before reuse; report replay is not a fresh runtime test.
 
 ## Open defects and limitations
 
+- `CS-HOST-INITIAL-SOLVING-READINESS`: the first complete replay fails before
+  workspace appearance; bounded diagnostics and the unchanged full replay do
+  not reproduce it. Preserve the failed report and current-core attribution
+  obligation; no inferred SDK/COEP/Suspense cause, durable fix or C3 deferral.
 - `CS-HOST-REQUEST-ERROR-PRIVACY`: confirmed shared-web request logging exposes
   credential-bearing headers. Exact stream-abort cause is unproved. This blocks
   final safety acceptance and is not included in CS-ADR-050's unrelated deferral.
@@ -302,16 +320,21 @@ before reuse; report replay is not a fresh runtime test.
   the actual harness/console and tested layouts are qualified, not broad UX.
 - Additional environments/canvas -> 05; broader UX -> 06; languages -> 07.
   Preserve affected SDK/IDE regression gates and the shared findings register.
+- `CS-HOST-STALE-REVIEW-RECOVERY-UX`: phase 06 retains understandable conflict
+  context and an explicit recovery path without losing the unsaved draft or
+  submitting into another round. Existing rejection and reload safety pass;
+  this does not defer an overwrite, missing error or inaccessible recovery.
 
 ## Latest gate result
 
-The [reviewer execution ledger](../../../testing/coding-grading/reviewer-local-execution-evidence.md)
-records the failed first observer and final complete 21/eight-case replays,
-eight actual reviewer tests, four console observations and all retained
-tenant/API/UI controls. Exact candidates and 106 scoped hash comparisons
-match after all gates; owned archive/reset and process cleanup pass.
-Shared logging privacy, failed C3, remaining B3/gradebook and human/CI gates
-stay open; no canonical or whole 03/04 acceptance is inferred.
+The [stale-session ledger](../../../testing/coding-grading/reviewer-stale-session-evidence.md)
+records the failed first application, bounded diagnostics and unchanged
+complete official pass: 21 cases/eight flows, four new conflicting-review
+observations and every prior reviewer/access/tenant control. The exact audit
+matches 82 hashes/188 captures and owned archive/reset. Complete practice also
+passes eight cases, 31 hashes/40 captures; official re-audit after practice and
+final strict/source-link/port gates pass. Initial startup attribution, logging privacy, C3,
+remaining B3/gradebook and human/CI remain open; no whole-phase promotion.
 
 ## Checkpoint discipline
 

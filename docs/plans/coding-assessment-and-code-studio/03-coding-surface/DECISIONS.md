@@ -2993,6 +2993,53 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   control, not broad UX/capability acceptance. No production, SDK/IDE, auth,
   schema, runtime-budget or dev change is implied by this test-only slice.
 
+## `CS-ADR-096`. Reject a conflicting review from an already-open session
+
+- Date: 2026-12-08. Status: accepted; bounded full official/practice
+  qualification and final audits pass.
+- Continue 03-B3 with the existing four correct/incorrect flows, not a new
+  scenario. Two independently authenticated browser contexts of the same real
+  Member owner load the same frozen submission and active round before either
+  writes. The first confirms the ordinary review through the UI. The second
+  submits different overall feedback with the same valid score. Existing
+  completed-stage evidence immutability must reject that conflicting payload.
+- Require an explicit UI conflict, retained unsaved feedback and a separate
+  structurally valid authenticated API request returning HTTP 409. Compare
+  owner/learner runtime, queue and the independent learner's submission after
+  each rejection. Keep one original round, immutable files/revision, the first
+  result and withholding. Reload must recover the canonical finalized form;
+  ordinary explicit release and fresh learner feedback must still work.
+- Record exactly four family/locale observations in the strict current oracle
+  and sanitized candidate parser. Describe the schedule accurately as
+  overlapping sessions with ordered writes: it does not prove simultaneous
+  requests, different staff actors, group membership, regrade or release races.
+  No academic values are changed merely to provoke the conflict.
+- Allowed files: existing navigation/core/evidence contracts and tests, learner
+  browser proof and plan/evidence records. Hash the actual review action/panel,
+  workspace and backend controller/runtime/orchestrator/lock/stage/finalization
+  owners as well as their existing built modules. No product, SDK/IDE, policy,
+  schema/migration, dependency or dev-command change is presumed.
+- Cycle: independent missing-observation RED -> typed contract and
+  missing/false/duplicate/status counterfactuals -> strict types -> driver ->
+  scoped unsuppressed lint, web/surface/Quiz regressions, complete existing
+  official/practice hosts, inspected captures and exact evidence/cleanup audit.
+  Preserve every preceding 21/eight-case and reviewer/access obligation. A
+  demonstrated failure stays nonpassing with its actual owner; no canonical
+  promotion, C3/logging waiver or whole-03/04 acceptance is implied.
+- `host-official-DmcYAB` / `candidate-hk8GYk` preserves an initial learner
+  readiness failure before the new observer. Chrome and default-browser
+  diagnostics show the workspace but do not attribute that failure. The
+  complete unchanged `host-official-vRlSAF` / `candidate-RsWwkh` then passes
+  all 21 cases/eight flows and four new observations; exact audit matches
+  82 hashes/188 captures and owned cleanup. Do not infer a durable startup
+  repair. The [ledger](../../../testing/coding-grading/reviewer-stale-session-evidence.md)
+  records the failed application/diagnostic contrasts, local gates, eight
+  inspected new captures and complete practice `host-solving-inE5eN` /
+  `candidate-KXZuyp` (eight cases, 31 hashes/40 captures). Official re-audit
+  after practice still matches 82 hashes/188 captures and exact cleanup;
+  strict final types/lint/source-link gates and released-port probes pass.
+  No product or SDK change is made; startup attribution remains open.
+
 ## Modelo para novas decisoes
 
 ```text
