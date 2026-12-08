@@ -81,6 +81,12 @@ const hashes = Object.fromEntries([
   'apps/web/src/lib/grading-scenarios/adapters/code/lifecycle.server.ts',
   'apps/web/src/lib/grading-scenarios/adapters/code/storage.server.ts',
   'apps/web/src/lib/grading-scenarios/adapters/code/ports.ts',
+  'apps/web/src/lib/grading-scenarios/adapters/code/staff-review.server.ts',
+  'apps/web/src/lib/grading-scenarios/access.server.ts',
+  'apps/api/Source/Modules/GameGuild.Identity.Authorization/Controllers/TenantPermissionsController.cs',
+  'apps/api/Source/Modules/GameGuild.Identity.Authorization/Commands/TenantPermissionCommands.cs',
+  'apps/api/Source/Modules/GameGuild.Identity.Authorization/Services/FocusedPermissionServices.cs',
+  'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Identity.Authorization.dll',
   'apps/web/scripts/coding-lab-browser-support.mjs',
   'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Identity.Tenants.dll',
   'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Identity.Authentication.dll',
@@ -446,6 +452,22 @@ test('current official candidate rejects missing competing review observations',
 
 test('current official evidence requires both shared request-error owner hashes', () => {
   for (const path of ['apps/web/src/instrumentation.ts', 'apps/web/src/lib/server/request-error-report.ts']) {
+    const source = official();
+    const incomplete = { ...source.hashes };
+    Reflect.deleteProperty(incomplete, path);
+    assert.throws(() => createCodingValidationCandidate({ ...source, hashes: incomplete }), /hash/i);
+  }
+});
+
+test('current official evidence requires exact staff-fixture grant and authorization owner provenance', () => {
+  for (const path of [
+    'apps/web/src/lib/grading-scenarios/adapters/code/staff-review.server.ts',
+    'apps/web/src/lib/grading-scenarios/access.server.ts',
+    'apps/api/Source/Modules/GameGuild.Identity.Authorization/Controllers/TenantPermissionsController.cs',
+    'apps/api/Source/Modules/GameGuild.Identity.Authorization/Commands/TenantPermissionCommands.cs',
+    'apps/api/Source/Modules/GameGuild.Identity.Authorization/Services/FocusedPermissionServices.cs',
+    'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Identity.Authorization.dll',
+  ]) {
     const source = official();
     const incomplete = { ...source.hashes };
     Reflect.deleteProperty(incomplete, path);

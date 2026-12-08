@@ -17,8 +17,8 @@ export function createCodeManifest(targets: readonly string[], apiBaseUrl: strin
     schemaVersion: 1, scenarioKey: CODE_SCENARIO_KEY, runId, marker: `cgs-${runId.replaceAll('-', '').slice(0, 12)}`,
     createdAt: now, updatedAt: now, environment: { apiBaseUrl: localOrigin(apiBaseUrl), webBaseUrl: localOrigin(webBaseUrl), tenantId: null },
     checkpoint: 'empty', personas: { instructor: persona('instructor'), learnerA: persona('learner-a'), learnerB: persona('learner-b'),
-      learnerC: persona('learner-c'), learnerD: persona('learner-d'), outsider: persona('outsider') },
-    resources: { courseId: null, courseSlug: null, accessTenantId: null, accessMembershipId: null, targets: selectCodeTargets(targets).map((key) => ({ key, contentId: null, contentSlug: null, assessmentId: null, revisionId: null, testRunId: null, workerVerified: false })) },
+      learnerC: persona('learner-c'), learnerD: persona('learner-d'), outsider: persona('outsider'), staffReviewer: persona('reviewer') },
+    resources: { courseId: null, courseSlug: null, accessTenantId: null, accessMembershipId: null, staffReviewGrant: false, targets: selectCodeTargets(targets).map((key) => ({ key, contentId: null, contentSlug: null, assessmentId: null, revisionId: null, testRunId: null, workerVerified: false })) },
     diagnostic: null,
   });
 }

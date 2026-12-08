@@ -5,6 +5,32 @@ import { createCodeManifest } from './storage.server';
 import { CODE_CHECKPOINTS, codeCheckpoint, parseCodeManifest, localOrigin, requireCodeScenario, selectCodeTargets, type CodeManifest } from './contracts';
 
 describe('Code lab contracts', () => {
+  it('requires a distinct unenrolled staff persona and a fully scoped owned grant intent', () => {
+    const manifest = createCodeManifest(['function'], 'http://localhost:8080', 'http://localhost:3000');
+    expect(manifest.resources.staffReviewGrant).toBe(false);
+    expect(manifest.personas.staffReviewer.enrollmentId).toBeNull();
+    const owned = { ...manifest, environment: { ...manifest.environment, tenantId: randomUUID() },
+      personas: { ...manifest.personas, instructor: { ...manifest.personas.instructor, userId: randomUUID() },
+        staffReviewer: { ...manifest.personas.staffReviewer, userId: randomUUID() } },
+      resources: { ...manifest.resources, courseId: randomUUID(), staffReviewGrant: true } };
+    expect(parseCodeManifest(owned)).toEqual(owned);
+    for (const key of ['courseId', 'staffReviewGrant'] as const) {
+      const missing = structuredClone(owned); Reflect.deleteProperty(missing.resources, key);
+      expect(() => parseCodeManifest(missing)).toThrow();
+    }
+    for (const changed of [
+      { ...owned, environment: { ...owned.environment, tenantId: null } },
+      { ...owned, environment: { ...owned.environment, tenantId: '00000000-0000-0000-0000-000000000000' } },
+      { ...owned, resources: { ...owned.resources, courseId: null } },
+      { ...owned, resources: { ...owned.resources, courseId: '00000000-0000-0000-0000-000000000000' } },
+      { ...owned, resources: { ...owned.resources, staffReviewGrant: 'true' } },
+      { ...owned, personas: { ...owned.personas, instructor: { ...owned.personas.instructor, userId: null } } },
+      { ...owned, personas: { ...owned.personas, staffReviewer: { ...owned.personas.staffReviewer, userId: null } } },
+      { ...owned, personas: { ...owned.personas, staffReviewer: { ...owned.personas.staffReviewer, userId: '00000000-0000-0000-0000-000000000000' } } },
+      { ...owned, personas: { ...owned.personas, staffReviewer: { ...owned.personas.staffReviewer, enrollmentId: randomUUID() } } },
+      { ...owned, personas: { ...owned.personas, staffReviewer: { ...owned.personas.staffReviewer, userId: owned.personas.instructor.userId } } },
+    ]) expect(() => parseCodeManifest(changed)).toThrow();
+  });
   it('records only a separate access tenant and its known membership, without fixture migration', () => {
     const manifest = createCodeManifest(['function'], 'http://localhost:8080', 'http://localhost:3000');
     const tenantId = randomUUID();
