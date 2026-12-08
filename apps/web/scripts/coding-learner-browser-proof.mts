@@ -16,7 +16,7 @@ import type { CoreCodingWorkerControl } from './coding-cycle-worker-control.mts'
 import { observeCoreRequestCancellation } from './coding-cycle-cancellation-control.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
 import { inCodingFeedbackThemes, observeCodingTextContrast } from './coding-feedback-browser-support.mts';
-import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence, type CodingOtherTenantEvidence } from './coding-navigation-contracts.mts';
+import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, CODING_LEARNER_AGGREGATES, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence, type CodingOtherTenantEvidence } from './coding-navigation-contracts.mts';
 import { learnerCodingNavigation, reviewerCodingNavigation, reviewerCodingListNavigation, codingReviewerDestinations, observeCodingUiDenial, assertCodingControlUnobscured, assertCodingEditorReachable, checkCodingMobileNavigation, selectCodingHostTheme } from './coding-navigation-browser-support.mts';
 import { assertRenderedEditorSource } from './coding-cycle-editor-support.mjs';
 import { observeCodingResponsePrivacy, type CodingResponsePrivacyCollector } from './coding-response-privacy.mts';
@@ -1405,6 +1405,15 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     'packages/infrastructure/client/src/runtime/auth/providers/credentials.ts',
     'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Identity.Tenants.dll',
     'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Identity.Authentication.dll',
+    'apps/api/Source/Modules/GameGuild.Learning.Workspaces/Queries/GetLearnerDashboardQuery.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Workspaces/Queries/GetLearnerCourseWorkspaceQuery.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Workspaces/Queries/SearchLearnerWorkspaceQuery.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Workspaces/Controllers/LearnerWorkspaceController.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Assessments/Services/TasksService.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Courses/Controllers/ProgramCrudController.cs',
+    'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Workspaces.dll',
+    'apps/web/src/lib/learning/queries/tasks.ts',
+    'apps/web/src/app/[locale]/learn/page.tsx',
     'apps/web/src/components/learning/coding-activity-client.tsx', 'packages/features/coding-surface/src/coding-workbench.tsx',
     'apps/web/src/lib/learning/grading-runtime-actions.ts',
     'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/grading-panel.tsx',
@@ -1699,7 +1708,8 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
         headers: { Authorization: `Bearer ${text(original.api.token)}`, 'X-Tenant-Id': text(original.api.tenantId) },
       });
       assert.equal(originalRuntime.status, 200, 'The same learner must have legitimate runtime access in the original tenant.');
-      assert.equal(record(await originalRuntime.json()).submissionId, target.submissionId);
+      const originalRuntimeBody = record(await originalRuntime.json());
+      assert.equal(originalRuntimeBody.submissionId, target.submissionId);
       const identity = record(await request({ baseUrl: environment.apiBaseUrl }, '/v1/auth/sign-in', 'POST', {
         email: original.email, password: original.password, tenantId: accessTenantId,
       }));
@@ -1724,17 +1734,69 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       assert.equal(membership[0]?.role, 'Member');
       assert.equal(membership[0]?.isActive, true);
       assert.equal(membership[0]?.tenantIsActive, true);
+      owner = await renewMember(environment, owner);
+      const runtimePath = `/v1/assessments/runtime-submissions/${target.submissionId}`;
+      const queuePath = `/v1/assessments/${lesson.assessmentId}/grading-queue`;
+      const ownerBeforeAggregates = await request(owner.api, runtimePath);
+      const queueBeforeAggregates = await request(owner.api, queuePath);
+      const aggregatePaths: Readonly<Record<(typeof CODING_LEARNER_AGGREGATES)[number], string>> = {
+        dashboard: '/v1/learning/me/dashboard', workspace: `/v1/learning/courses/${courseId}/workspace`,
+        'course-progress': `/v1/courses/${courseId}/me/progress`,
+        search: `/v1/learning/me/search?q=${encodeURIComponent(text(manifest.marker))}`, tasks: '/v1/me/tasks',
+      };
+      const aggregates: CodingOtherTenantEvidence['aggregates'][number][] = [];
+      for (const operation of CODING_LEARNER_AGGREGATES) {
+        const response: Response = await fetch(`${foreign.api.baseUrl}${aggregatePaths[operation]}`, {
+          redirect: 'error', signal: AbortSignal.timeout(30_000),
+          headers: { Authorization: `Bearer ${text(foreign.api.token)}`, 'X-Tenant-Id': text(foreign.api.tenantId) },
+        });
+        assert.equal(response.status, operation === 'workspace' || operation === 'course-progress' ? 404 : 200, 'The learner aggregate has an unexpected response contract.');
+        const body: unknown = await response.json();
+        if (operation === 'dashboard') {
+          for (const key of ['courses', 'upcoming', 'deadlines', 'grades', 'certificates', 'announcements']) assert.deepEqual(record(body)[key], []);
+        } else if (operation === 'search') assert.deepEqual(body, []);
+        else if (operation === 'tasks') assert.deepEqual(record(body).items, []);
+        else assert.ok(['course', 'content', 'submissions', 'enrollmentId', 'contentProgress', 'completionPercentage'].every(key => !(key in record(body))), 'An inaccessible learner projection returned academic context.');
+        assert.ok(!JSON.stringify(body).includes(text(manifest.marker)) && !JSON.stringify(body).includes(secret), 'A learner aggregate disclosed foreign course data.');
+        assert.deepEqual(await request(owner.api, runtimePath), ownerBeforeAggregates);
+        assert.deepEqual(await request(original.api, runtimePath), originalRuntimeBody);
+        assert.deepEqual(await request(owner.api, queuePath), queueBeforeAggregates);
+        aggregates.push({ operation, status: response.status, scoped: true });
+      }
       const foreignBrowser = await openPage(browser, environment, foreign, secret, report, true, pages);
-      await foreignBrowser.page.goto(`${environment.webBaseUrl}/learn`, { waitUntil: 'load' });
-      await expect(foreignBrowser.page.getByRole('heading', { name: /Welcome back/ })).toBeVisible();
-      await drained(foreignBrowser);
-      await capture(foreignBrowser.page, `${lesson.family}-other-tenant-positive-control`);
-      await closePage(foreignBrowser);
+      // The allowed access tenant's name shares the fixture marker; inspect the original course identity.
+      const homePrivacy = observeCodingResponsePrivacy(foreignBrowser.page, courseId,
+        () => report.privateLeaks++, error => report.errors.push(error));
+      const beforeHomeErrors = report.errors.length;
+      try {
+        await foreignBrowser.page.goto(`${environment.webBaseUrl}/learn`, { waitUntil: 'load' });
+        await expect(foreignBrowser.page.getByRole('heading', { name: /Welcome back/ })).toBeVisible();
+        await expect(foreignBrowser.page.getByRole('heading', { name: 'Your learning space is ready', exact: true })).toBeVisible();
+        await expect(foreignBrowser.page.locator(`a[href*="/learn/courses/${slug}"]`)).toHaveCount(0);
+        assert.ok(!(await foreignBrowser.page.locator('body').innerText()).includes(`[${text(manifest.marker)}] Basic coding`));
+        await drained(foreignBrowser);
+        await homePrivacy.finish();
+        assert.ok(homePrivacy.scannedResponses > 0, 'Foreign home HTML/RSC inspection did not complete.');
+        assert.equal(report.errors.length, beforeHomeErrors, 'Foreign home output disclosed original course data or could not be inspected.');
+        await capture(foreignBrowser.page, `${lesson.family}-other-tenant-positive-control`);
+      } finally { await homePrivacy.finish(); await closePage(foreignBrowser); }
+      const contentBrowser = await openPage(browser, environment, foreign, secret, report, true, pages);
+      try {
+        await contentBrowser.page.goto(`${environment.webBaseUrl}/learn/courses/${slug}/content`, { waitUntil: 'load' });
+        await expect(contentBrowser.page.getByRole('heading', { name: 'Join this course', exact: true })).toBeVisible();
+        await expect(contentBrowser.page.getByRole('heading', { name: 'Course content', exact: true })).toHaveCount(0);
+        await drained(contentBrowser);
+        await capture(contentBrowser.page, `${lesson.family}-other-tenant-course-content`);
+      } finally { await closePage(contentBrowser); }
+      assert.deepEqual(await request(owner.api, runtimePath), ownerBeforeAggregates);
+      assert.deepEqual(await request(original.api, runtimePath), originalRuntimeBody);
+      assert.deepEqual(await request(owner.api, queuePath), queueBeforeAggregates);
       const denials = await observeCoreAccess(await renewMember(environment, owner), await renewMember(environment, target.persona),
         [{ actor: 'other-tenant', persona: foreign }], courseId, text(memberships.get(target.persona.userId)), lesson, target.submissionId, secret);
       report.otherTenant.push({ family: lesson.family, role: 'Member', tenantDiffers: true, tokenTenantMatches: true,
         browserSessionMatches: true, membershipIdentityMatches: true, positiveApiStatus: positive.status,
         originalRuntimeStatus: originalRuntime.status, academicSnapshotsUnchanged: true,
+        aggregates, homeEmptyStateVisible: true, homeDocumentRedacted: true, courseContentGated: true,
         api: denials.map(({ operation, status, redactedDenial, instructorSnapshotUnchanged, learnerSnapshotUnchanged, queueSnapshotUnchanged }) =>
           ({ operation, status, redactedDenial, instructorSnapshotUnchanged, learnerSnapshotUnchanged, queueSnapshotUnchanged })),
       });

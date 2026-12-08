@@ -95,6 +95,8 @@ export interface CodingInactiveEnrollmentEvidence {
   readonly ui: readonly Omit<CodingAccessUiEvidence, 'actor' | 'family'>[];
 }
 
+export const CODING_LEARNER_AGGREGATES = ['dashboard', 'workspace', 'course-progress', 'search', 'tasks'] as const;
+
 export interface CodingOtherTenantEvidence {
   readonly family: 'function' | 'standard-io';
   readonly role: 'Member';
@@ -105,6 +107,14 @@ export interface CodingOtherTenantEvidence {
   readonly positiveApiStatus: number;
   readonly originalRuntimeStatus: number;
   readonly academicSnapshotsUnchanged: boolean;
+  readonly aggregates: readonly {
+    readonly operation: (typeof CODING_LEARNER_AGGREGATES)[number];
+    readonly status: number;
+    readonly scoped: boolean;
+  }[];
+  readonly homeEmptyStateVisible: boolean;
+  readonly homeDocumentRedacted: boolean;
+  readonly courseContentGated: boolean;
   readonly api: readonly {
     readonly operation: (typeof CODING_ACCESS_OPERATIONS)[number];
     readonly status: number;
@@ -133,6 +143,17 @@ export function assertCodingOtherTenant(evidence: readonly CodingOtherTenantEvid
       if (denials.length !== 1 || !denial || denial.status !== 403 || denial.redactedDenial !== true ||
           denial.instructorSnapshotUnchanged !== true || denial.learnerSnapshotUnchanged !== true || denial.queueSnapshotUnchanged !== true) {
         throw new TypeError('Other-tenant access requires every actual API-403 denial and unchanged authorized academic state.');
+      }
+    }
+    if (!isList(entry.aggregates) || entry.aggregates.length !== CODING_LEARNER_AGGREGATES.length ||
+        entry.homeEmptyStateVisible !== true || entry.homeDocumentRedacted !== true || entry.courseContentGated !== true) {
+      throw new TypeError('Other-tenant aggregates and inspected empty home output are required.');
+    }
+    for (const operation of CODING_LEARNER_AGGREGATES) {
+      const reads = entry.aggregates.filter(value => value.operation === operation);
+      const read = reads[0];
+      if (reads.length !== 1 || !read || read.status !== (operation === 'workspace' || operation === 'course-progress' ? 404 : 200) || read.scoped !== true) {
+        throw new TypeError('Every other-tenant learner aggregate must retain its scoped collection/not-found contract.');
       }
     }
   }
