@@ -3,6 +3,70 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, assertCodingNavigationEvidence, assertCodingAccessEvidence, assertCodingReviewerThemes, assertCodingReviewerSelection, assertCodingReviewerViewport, assertCodingAccessUiEvidence, assertCodingInactiveEnrollment, assertCodingOtherTenant } from './coding-navigation-contracts.mts';
 
+function tenantAccessFixture() {
+  return {
+    role: /** @type {const} */ ('Member'), tenantDiffers: true, tokenTenantMatches: true, browserSessionMatches: true,
+    membershipIdentityMatches: true, positiveApiStatus: 200, originalRuntimeStatus: 200, academicSnapshotsUnchanged: true,
+    learnerDefinition: { status: 403, redactedDenial: true, academicSnapshotsUnchanged: true },
+    api: CODING_ACCESS_OPERATIONS.map(operation => ({ operation, status: 403, redactedDenial: true,
+      instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, queueSnapshotUnchanged: true })),
+    ui: CODING_NAVIGATION_LOCALES.flatMap(locale => [/** @type {const} */ ('activity'), ...CODING_ACCESS_UI_ROUTES].map(route => ({
+      locale, route, status: route === 'activity' ? 200 : 403,
+      denial: route === 'activity' ? /** @type {const} */ ('enrollment-required') : /** @type {const} */ ('forbidden'),
+      destinationRetained: true, denialVisible: true, privateDataAbsent: true, privateControlsAbsent: true,
+      noRuntimeWorkers: true, academicSnapshotsUnchanged: true,
+    }))),
+  };
+}
+
+test('B3 other-tenant proof cannot omit protected UI, learner definitions or the post-release contrast', () => {
+  const phase = tenantAccessFixture();
+  const evidence = /** @type {const} */ (['function', 'standard-io']).map(family => ({
+    ...structuredClone(phase), family,
+    aggregates: /** @type {const} */ (['dashboard', 'workspace', 'course-progress', 'search', 'tasks']).map(operation => ({ operation, status: operation === 'workspace' || operation === 'course-progress' ? 404 : 200, scoped: true })),
+    homeEmptyStateVisible: true, homeDocumentRedacted: true, courseContentGated: true,
+    postRelease: [{ ...structuredClone(phase), originalResultReleased: true }],
+  }));
+  assert.doesNotThrow(() => assertCodingOtherTenant(evidence));
+  for (const [index, row] of evidence.entries()) {
+    const replace = (/** @type {Partial<typeof row>} */ patch) => evidence.map((entry, key) => key === index ? { ...entry, ...patch } : entry);
+    for (const field of /** @type {const} */ (['ui', 'learnerDefinition', 'postRelease'])) {
+      const missing = structuredClone(evidence); Reflect.deleteProperty(missing[index], field);
+      assert.throws(() => assertCodingOtherTenant(missing), /other-tenant/i);
+    }
+    for (const postRelease of [[], [...row.postRelease, row.postRelease[0]]]) {
+      assert.throws(() => assertCodingOtherTenant(replace({ postRelease })), /other-tenant/i);
+    }
+    for (const afterRelease of [false, true]) {
+      const current = afterRelease ? row.postRelease[0] : row;
+      const patched = (/** @type {Partial<typeof current>} */ patch) => afterRelease
+        ? replace({ postRelease: [{ ...row.postRelease[0], ...patch }] }) : replace(patch);
+      for (const field of /** @type {const} */ (['tenantDiffers', 'tokenTenantMatches', 'browserSessionMatches', 'membershipIdentityMatches', 'academicSnapshotsUnchanged'])) {
+        assert.throws(() => assertCodingOtherTenant(patched({ [field]: false })), /other-tenant/i);
+      }
+      for (const status of [200, 400, 401, 404, 409, 500, NaN, Infinity]) {
+        assert.throws(() => assertCodingOtherTenant(patched({ learnerDefinition: { ...current.learnerDefinition, status } })), /other-tenant/i);
+        assert.throws(() => assertCodingOtherTenant(patched({ api: current.api.map(value => ({ ...value, status })) })), /other-tenant/i);
+      }
+      for (const field of /** @type {const} */ (['redactedDenial', 'academicSnapshotsUnchanged'])) {
+        assert.throws(() => assertCodingOtherTenant(patched({ learnerDefinition: { ...current.learnerDefinition, [field]: false } })), /other-tenant/i);
+      }
+      assert.throws(() => assertCodingOtherTenant(patched({ api: current.api.slice(1) })), /other-tenant/i);
+      for (const [uiIndex, denial] of current.ui.entries()) {
+        assert.throws(() => assertCodingOtherTenant(patched({ ui: current.ui.filter((_, key) => key !== uiIndex) })), /other-tenant/i);
+        assert.throws(() => assertCodingOtherTenant(patched({ ui: current.ui.map((value, key) => key === (uiIndex + 1) % current.ui.length ? denial : value) })), /other-tenant/i);
+        for (const status of [400, 401, 404, 500]) {
+          assert.throws(() => assertCodingOtherTenant(patched({ ui: current.ui.map((value, key) => key === uiIndex ? { ...value, status } : value) })), /other-tenant/i);
+        }
+        for (const field of /** @type {const} */ (['destinationRetained', 'denialVisible', 'privateDataAbsent', 'privateControlsAbsent', 'noRuntimeWorkers', 'academicSnapshotsUnchanged'])) {
+          assert.throws(() => assertCodingOtherTenant(patched({ ui: current.ui.map((value, key) => key === uiIndex ? { ...value, [field]: false } : value) })), /other-tenant/i);
+        }
+      }
+    }
+    assert.throws(() => assertCodingOtherTenant(replace({ postRelease: [{ ...row.postRelease[0], originalResultReleased: false }] })), /other-tenant/i);
+  }
+});
+
 test('B3 other-tenant observations require isolated learner aggregates and inspected empty home output', () => {
   const evidence = /** @type {const} */ (['function', 'standard-io']).map(family => ({
     family, role: /** @type {const} */ ('Member'), tenantDiffers: true, tokenTenantMatches: true, browserSessionMatches: true,
@@ -11,6 +75,8 @@ test('B3 other-tenant observations require isolated learner aggregates and inspe
       instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, queueSnapshotUnchanged: true })),
     aggregates: /** @type {const} */ (['dashboard', 'workspace', 'course-progress', 'search', 'tasks']).map(operation => ({ operation, status: operation === 'workspace' || operation === 'course-progress' ? 404 : 200, scoped: true })),
     homeEmptyStateVisible: true, homeDocumentRedacted: true, courseContentGated: true,
+    learnerDefinition: tenantAccessFixture().learnerDefinition, ui: tenantAccessFixture().ui,
+    postRelease: [{ ...tenantAccessFixture(), originalResultReleased: true }],
   }));
   assert.doesNotThrow(() => assertCodingOtherTenant(evidence));
   for (const [index, row] of evidence.entries()) {
@@ -37,6 +103,8 @@ test('B3 other-tenant evidence requires independent real identity and every actu
     membershipIdentityMatches: true, positiveApiStatus: 200, originalRuntimeStatus: 200, academicSnapshotsUnchanged: true,
     aggregates: /** @type {const} */ (['dashboard', 'workspace', 'course-progress', 'search', 'tasks']).map(operation => ({ operation, status: operation === 'workspace' || operation === 'course-progress' ? 404 : 200, scoped: true })),
     homeEmptyStateVisible: true, homeDocumentRedacted: true, courseContentGated: true,
+    learnerDefinition: tenantAccessFixture().learnerDefinition, ui: tenantAccessFixture().ui,
+    postRelease: [{ ...tenantAccessFixture(), originalResultReleased: true }],
     api: CODING_ACCESS_OPERATIONS.map(operation => ({ operation, status: 403, redactedDenial: true,
       instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, queueSnapshotUnchanged: true })),
   }));

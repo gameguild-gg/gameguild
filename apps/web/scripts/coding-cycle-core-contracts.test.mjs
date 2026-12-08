@@ -3,7 +3,22 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CORE_CODING_CASE_IDS, CORE_CODING_PROOF_CASE_IDS, CORE_CODING_SUBMISSION_VARIANTS, assertCoreCodingEvidence, invalidCoreCodingResponses } from './coding-cycle-core-contracts.mts';
 import { coreCodingSubmissionSource, createCoreCodingDefinition } from './coding-learner-browser-proof.mts';
-import { CODING_ACCESS_ACTORS, CODING_ACCESS_UI_ROUTES, CODING_NAVIGATION_LOCALES, CODING_INACTIVE_ACCESS_OPERATIONS } from './coding-navigation-contracts.mts';
+import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_NAVIGATION_LOCALES, CODING_INACTIVE_ACCESS_OPERATIONS } from './coding-navigation-contracts.mts';
+
+function tenantAccessFixture() {
+  return {
+    role: /** @type {const} */ ('Member'), tenantDiffers: true, tokenTenantMatches: true,
+    browserSessionMatches: true, membershipIdentityMatches: true, positiveApiStatus: 200, originalRuntimeStatus: 200, academicSnapshotsUnchanged: true,
+    learnerDefinition: { status: 403, redactedDenial: true, academicSnapshotsUnchanged: true },
+    api: CODING_ACCESS_OPERATIONS.map(operation => ({ operation, status: 403, redactedDenial: true, instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, queueSnapshotUnchanged: true })),
+    ui: CODING_NAVIGATION_LOCALES.flatMap(locale => [/** @type {const} */ ('activity'), ...CODING_ACCESS_UI_ROUTES].map(route => ({
+      locale, route, status: route === 'activity' ? 200 : 403,
+      denial: route === 'activity' ? /** @type {const} */ ('enrollment-required') : /** @type {const} */ ('forbidden'),
+      destinationRetained: true, denialVisible: true, privateDataAbsent: true, privateControlsAbsent: true,
+      noRuntimeWorkers: true, academicSnapshotsUnchanged: true,
+    }))),
+  };
+}
 
 /** @type {import('./coding-cycle-core-contracts.mts').CoreCodingEvidence} */
 const complete = {
@@ -58,6 +73,8 @@ const complete = {
     browserSessionMatches: true, membershipIdentityMatches: true, positiveApiStatus: 200, originalRuntimeStatus: 200, academicSnapshotsUnchanged: true,
     aggregates: /** @type {const} */ (['dashboard', 'workspace', 'course-progress', 'search', 'tasks']).map(operation => ({ operation, status: operation === 'workspace' || operation === 'course-progress' ? 404 : 200, scoped: true })),
     homeEmptyStateVisible: true, homeDocumentRedacted: true, courseContentGated: true,
+    learnerDefinition: tenantAccessFixture().learnerDefinition, ui: tenantAccessFixture().ui,
+    postRelease: [{ ...tenantAccessFixture(), originalResultReleased: true }],
     api: /** @type {const} */ (['private-definition', 'foreign-runtime', 'foreign-start', 'foreign-submit', 'grading-queue', 'instructor-review', 'release']).map(operation => ({
       operation, status: 403, redactedDenial: true, instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, queueSnapshotUnchanged: true,
     })),
@@ -137,6 +154,11 @@ test('B3 official oracle requires other-tenant identity, complete API denials an
       assert.throws(() => assertCoreCodingEvidence({ ...complete, otherTenant: complete.otherTenant.map(value => ({ ...value, [field]: false })) }), /other-tenant/i);
     }
     assert.throws(() => assertCoreCodingEvidence({ ...complete, otherTenant: complete.otherTenant.map(value => ({ ...value, api: value.api.slice(1) })) }), /other-tenant/i);
+    for (const patch of [{ ui: [] }, { postRelease: [] }, { learnerDefinition: { status: 404, redactedDenial: true, academicSnapshotsUnchanged: true } },
+      { postRelease: row.postRelease.map(phase => ({ ...phase, originalResultReleased: false })) },
+      { postRelease: row.postRelease.map(phase => ({ ...phase, ui: phase.ui.slice(1) })) },
+      { postRelease: row.postRelease.map(phase => ({ ...phase, api: phase.api.slice(1) })) },
+    ]) assert.throws(() => assertCoreCodingEvidence({ ...complete, otherTenant: complete.otherTenant.map(value => ({ ...value, ...patch })) }), /other-tenant/i);
   }
 });
 

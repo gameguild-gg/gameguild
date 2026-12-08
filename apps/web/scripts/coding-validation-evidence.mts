@@ -6,7 +6,7 @@ import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlo
 import { CODING_VALIDATION_CASES, assertCodingValidationCatalog } from './coding-validation-catalog.mts';
 import type { CodingProofKind, CodingValidationCandidate } from './coding-validation-contracts.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
-import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, CODING_LEARNER_AGGREGATES, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence, type CodingOtherTenantEvidence } from './coding-navigation-contracts.mts';
+import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, CODING_LEARNER_AGGREGATES, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence, type CodingOtherTenantEvidence, type CodingOtherTenantAccessEvidence } from './coding-navigation-contracts.mts';
 
 const artifactPath = 'apps/web/public/emception/manifest.json';
 const hostPaths = [
@@ -61,6 +61,7 @@ const sourcePaths: Readonly<Record<CodingProofKind, readonly string[]>> = {
     'apps/api/Source/Modules/GameGuild.Learning.Workspaces/Controllers/LearnerWorkspaceController.cs',
     'apps/api/Source/Modules/GameGuild.Learning.Assessments/Services/TasksService.cs',
     'apps/api/Source/Modules/GameGuild.Learning.Courses/Controllers/ProgramCrudController.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Courses/Controllers/ProgramContentController.cs',
     'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Workspaces.dll',
     'apps/web/src/lib/learning/queries/tasks.ts',
     'apps/web/src/app/[locale]/learn/page.tsx',
@@ -181,19 +182,23 @@ function flow(value: unknown): CoreCodingFlowEvidence {
   return { ...flowFields(entry), answer: entry.answer };
 }
 
-function otherTenant(value: unknown): CodingOtherTenantEvidence {
+function otherTenantAccess(value: unknown): CodingOtherTenantAccessEvidence {
   const entry = object(value);
-  if ((entry.family !== 'function' && entry.family !== 'standard-io') || entry.role !== 'Member') throw new TypeError('Other-tenant evidence requires the actual Member and family.');
-  return { family: entry.family, role: entry.role, tenantDiffers: boolean(entry.tenantDiffers), tokenTenantMatches: boolean(entry.tokenTenantMatches),
+  if (entry.role !== 'Member') throw new TypeError('Other-tenant evidence requires the actual Member.');
+  const definition = object(entry.learnerDefinition);
+  return { role: entry.role, tenantDiffers: boolean(entry.tenantDiffers), tokenTenantMatches: boolean(entry.tokenTenantMatches),
     browserSessionMatches: boolean(entry.browserSessionMatches), membershipIdentityMatches: boolean(entry.membershipIdentityMatches),
     positiveApiStatus: integer(entry.positiveApiStatus), originalRuntimeStatus: integer(entry.originalRuntimeStatus), academicSnapshotsUnchanged: boolean(entry.academicSnapshotsUnchanged),
-    homeEmptyStateVisible: boolean(entry.homeEmptyStateVisible), homeDocumentRedacted: boolean(entry.homeDocumentRedacted),
-    courseContentGated: boolean(entry.courseContentGated),
-    aggregates: list(entry.aggregates).map(raw => {
-      const read = object(raw);
-      const operation = CODING_LEARNER_AGGREGATES.find(value => value === read.operation);
-      if (!operation) throw new TypeError('Unknown learner aggregate operation.');
-      return { operation, status: integer(read.status), scoped: boolean(read.scoped) };
+    learnerDefinition: { status: integer(definition.status), redactedDenial: boolean(definition.redactedDenial), academicSnapshotsUnchanged: boolean(definition.academicSnapshotsUnchanged) },
+    ui: list(entry.ui).map(raw => {
+      const denial = object(raw);
+      const route = (['activity', ...CODING_ACCESS_UI_ROUTES] as const).find(route => route === denial.route);
+      if (!route || (denial.locale !== 'en-US' && denial.locale !== 'pt-BR') ||
+          (denial.denial !== 'forbidden' && denial.denial !== 'enrollment-required')) throw new TypeError('Other-tenant evidence requires its known UI destination.');
+      return { locale: denial.locale, route, status: integer(denial.status), denial: denial.denial,
+        destinationRetained: boolean(denial.destinationRetained), denialVisible: boolean(denial.denialVisible), privateDataAbsent: boolean(denial.privateDataAbsent),
+        privateControlsAbsent: boolean(denial.privateControlsAbsent), noRuntimeWorkers: boolean(denial.noRuntimeWorkers),
+        academicSnapshotsUnchanged: boolean(denial.academicSnapshotsUnchanged) };
     }),
     api: list(entry.api).map(raw => {
       const denial = object(raw);
@@ -203,6 +208,22 @@ function otherTenant(value: unknown): CodingOtherTenantEvidence {
         instructorSnapshotUnchanged: boolean(denial.instructorSnapshotUnchanged), learnerSnapshotUnchanged: boolean(denial.learnerSnapshotUnchanged),
         queueSnapshotUnchanged: boolean(denial.queueSnapshotUnchanged) };
     }),
+  };
+}
+
+function otherTenant(value: unknown): CodingOtherTenantEvidence {
+  const entry = object(value);
+  if (entry.family !== 'function' && entry.family !== 'standard-io') throw new TypeError('Other-tenant evidence requires the actual family.');
+  return { ...otherTenantAccess(entry), family: entry.family,
+    homeEmptyStateVisible: boolean(entry.homeEmptyStateVisible), homeDocumentRedacted: boolean(entry.homeDocumentRedacted),
+    courseContentGated: boolean(entry.courseContentGated),
+    aggregates: list(entry.aggregates).map(raw => {
+      const read = object(raw);
+      const operation = CODING_LEARNER_AGGREGATES.find(value => value === read.operation);
+      if (!operation) throw new TypeError('Unknown learner aggregate operation.');
+      return { operation, status: integer(read.status), scoped: boolean(read.scoped) };
+    }),
+    postRelease: list(entry.postRelease).map(raw => ({ ...otherTenantAccess(raw), originalResultReleased: boolean(object(raw).originalResultReleased) })),
   };
 }
 
