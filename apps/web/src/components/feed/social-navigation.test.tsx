@@ -34,11 +34,15 @@ describe("social navigation", () => {
       "Home",
       "Explore",
       "Blog",
+      "Events",
       "Projects",
       "Testing Lab",
       "Launch Pad",
       "Saved",
     ]);
+    expect(socialNavItems.find((item) => item.title === "Events")?.url).toBe(
+      "/community/events",
+    );
     expect(socialNavItems.find((item) => item.title === "Testing Lab")?.url).toBe(
       "/testing-lab",
     );

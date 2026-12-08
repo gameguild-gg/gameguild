@@ -1281,5 +1281,125 @@
       "projects": "Projetos",
       "posts": "Publicações"
     }
+  },
+  "communityEvents": {
+    "page": {
+      "title": "Eventos da Comunidade",
+      "subtitle": "Encontros semanais definidos pelas propostas e votos da comunidade no Choice Cast."
+    },
+    "empty": {
+      "title": "Nenhuma série de eventos ainda",
+      "description": "Quando um administrador iniciar uma série semanal, as propostas e votações aparecerão aqui."
+    },
+    "series": {
+      "switcherLabel": "Séries de eventos",
+      "scheduleSummary": "{days} · {duration} min · {zone}",
+      "publish": "Publicar série",
+      "pause": "Pausar série",
+      "resume": "Retomar série",
+      "conclude": "Encerrar série",
+      "toastPublished": "Série publicada e próximas semanas agendadas.",
+      "toastPaused": "Série pausada.",
+      "toastResumed": "Série retomada.",
+      "toastConcluded": "Série encerrada."
+    },
+    "seriesStatus": {
+      "Draft": "Rascunho",
+      "Published": "Publicada",
+      "Paused": "Pausada",
+      "Concluded": "Encerrada"
+    },
+    "castStatus": {
+      "Open": "Recebendo propostas",
+      "Voting": "Votação aberta",
+      "Adopted": "Adotado",
+      "Void": "Anulado",
+      "Cancelled": "Cancelado"
+    },
+    "weekStatus": {
+      "Scheduled": "Agendada",
+      "Completed": "Concluída",
+      "Cancelled": "Cancelada"
+    },
+    "weekdays": {
+      "Sunday": "Domingo",
+      "Monday": "Segunda-feira",
+      "Tuesday": "Terça-feira",
+      "Wednesday": "Quarta-feira",
+      "Thursday": "Quinta-feira",
+      "Friday": "Sexta-feira",
+      "Saturday": "Sábado"
+    },
+    "cast": {
+      "title": "Choice Cast",
+      "forWeek": "Para o encontro de {date}",
+      "proposalsOpenLabel": "Abertura de propostas",
+      "votingOpensLabel": "Início da votação",
+      "votingClosesLabel": "Fim da votação",
+      "proposalsHeading": "Propostas",
+      "totalVotes": "{count, plural, =0 {Nenhum voto ainda} one {1 voto} other {# votos}}",
+      "noProposals": "Nenhuma proposta foi enviada para esta semana ainda.",
+      "winnerBadge": "Escolhida",
+      "yourProposalBadge": "Sua",
+      "minutes": "{count} min",
+      "votes": "{count, plural, one {1 voto} other {# votos}}",
+      "vote": "Votar",
+      "changeVote": "Trocar voto",
+      "voted": "Votado",
+      "proposalLimitReached": "Você atingiu o limite de {count} proposta(s) ativa(s) nesta semana.",
+      "submitHeading": "Propor conteúdo para esta semana",
+      "proposalTitleLabel": "Título",
+      "proposalTitlePlaceholder": "ex.: Sessão ao vivo de revisão de shaders",
+      "proposalDescriptionLabel": "Descrição (opcional)",
+      "proposalDescriptionPlaceholder": "Conte o que os participantes podem esperar ou trazer.",
+      "proposalFormatLabel": "Formato (opcional)",
+      "proposalFormatPlaceholder": "ex.: Oficina, Playtest, Perguntas e respostas",
+      "proposalMinutesLabel": "Duração estimada em minutos (opcional)",
+      "submitButton": "Enviar proposta",
+      "proposalSubmitted": "Proposta enviada.",
+      "voteRecorded": "Voto registrado.",
+      "resolveNow": "Apurar agora",
+      "resolved": "Choice Cast apurado.",
+      "voidAction": "Anular votação",
+      "voidReasonLabel": "Motivo da anulação",
+      "voidReasonPlaceholder": "Explique por que a votação desta semana foi anulada",
+      "confirmVoid": "Confirmar anulação",
+      "voided": "Choice Cast anulado.",
+      "draftNotice": "Publique esta série para agendar as próximas semanas e abrir o primeiro Choice Cast.",
+      "noneActive": "Não há nenhum Choice Cast ativo para esta série no momento."
+    },
+    "weeks": {
+      "heading": "Agenda e encontros anteriores",
+      "empty": "Nenhuma semana agendada na janela atual.",
+      "dstAdjusted": "Ajustado ao horário de verão",
+      "cancelledReason": "Cancelada: {reason}",
+      "cancelAction": "Cancelar semana",
+      "cancelReasonLabel": "Motivo do cancelamento",
+      "cancelReasonPlaceholder": "Explique por que esta semana foi cancelada",
+      "confirmCancel": "Confirmar cancelamento",
+      "cancelledToast": "Semana cancelada."
+    },
+    "newSeries": {
+      "openButton": "Iniciar série semanal",
+      "title": "Iniciar série semanal",
+      "description": "Cria uma série em rascunho. Publique quando estiver pronto para agendar o horizonte.",
+      "titleLabel": "Título da série",
+      "titlePlaceholder": "ex.: Sexta Choice Cast",
+      "descriptionLabel": "Descrição (opcional)",
+      "descriptionPlaceholder": "Sobre o que é este encontro recorrente da comunidade.",
+      "weekdayLabel": "Dia da semana",
+      "localTimeLabel": "Horário",
+      "firstDateLabel": "A partir de",
+      "durationLabel": "Duração (minutos)",
+      "timeZoneLabel": "Fuso horário",
+      "createButton": "Criar série em rascunho",
+      "cancelButton": "Cancelar",
+      "createdToast": "Série em rascunho criada."
+    },
+    "errors": {
+      "signedOut": "Entre novamente para concluir esta ação.",
+      "missingFields": "Preencha os campos obrigatórios antes de continuar.",
+      "invalidSchedule": "Escolha um fuso horário e horário local válidos (evite horários pulados no horário de verão)."
+    }
   }
 }

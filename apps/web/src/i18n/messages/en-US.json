@@ -1281,5 +1281,125 @@
       "projects": "Projects",
       "posts": "Posts"
     }
+  },
+  "communityEvents": {
+    "page": {
+      "title": "Community Events",
+      "subtitle": "Weekly events shaped by member proposals and votes through Choice Cast."
+    },
+    "empty": {
+      "title": "No community event series yet",
+      "description": "Once an administrator starts a weekly series, proposals and voting will appear here."
+    },
+    "series": {
+      "switcherLabel": "Event series",
+      "scheduleSummary": "{days} · {duration} min · {zone}",
+      "publish": "Publish series",
+      "pause": "Pause series",
+      "resume": "Resume series",
+      "conclude": "Conclude series",
+      "toastPublished": "Series published and upcoming weeks scheduled.",
+      "toastPaused": "Series paused.",
+      "toastResumed": "Series resumed.",
+      "toastConcluded": "Series concluded."
+    },
+    "seriesStatus": {
+      "Draft": "Draft",
+      "Published": "Published",
+      "Paused": "Paused",
+      "Concluded": "Concluded"
+    },
+    "castStatus": {
+      "Open": "Accepting proposals",
+      "Voting": "Voting open",
+      "Adopted": "Adopted",
+      "Void": "Void",
+      "Cancelled": "Cancelled"
+    },
+    "weekStatus": {
+      "Scheduled": "Scheduled",
+      "Completed": "Completed",
+      "Cancelled": "Cancelled"
+    },
+    "weekdays": {
+      "Sunday": "Sunday",
+      "Monday": "Monday",
+      "Tuesday": "Tuesday",
+      "Wednesday": "Wednesday",
+      "Thursday": "Thursday",
+      "Friday": "Friday",
+      "Saturday": "Saturday"
+    },
+    "cast": {
+      "title": "Choice Cast",
+      "forWeek": "For the session on {date}",
+      "proposalsOpenLabel": "Proposals open",
+      "votingOpensLabel": "Voting opens",
+      "votingClosesLabel": "Voting closes",
+      "proposalsHeading": "Proposals",
+      "totalVotes": "{count, plural, =0 {No votes yet} one {1 vote} other {# votes}}",
+      "noProposals": "No proposals have been submitted for this week yet.",
+      "winnerBadge": "Chosen",
+      "yourProposalBadge": "Yours",
+      "minutes": "{count} min",
+      "votes": "{count, plural, one {1 vote} other {# votes}}",
+      "vote": "Vote",
+      "changeVote": "Switch vote",
+      "voted": "Voted",
+      "proposalLimitReached": "You have reached the limit of {count} active proposal(s) for this week.",
+      "submitHeading": "Propose content for this week",
+      "proposalTitleLabel": "Title",
+      "proposalTitlePlaceholder": "e.g. Live shader critique session",
+      "proposalDescriptionLabel": "Description (optional)",
+      "proposalDescriptionPlaceholder": "Share what participants should expect or bring.",
+      "proposalFormatLabel": "Format (optional)",
+      "proposalFormatPlaceholder": "e.g. Workshop, Playtest, Q&A",
+      "proposalMinutesLabel": "Estimated minutes (optional)",
+      "submitButton": "Submit proposal",
+      "proposalSubmitted": "Proposal submitted.",
+      "voteRecorded": "Vote recorded.",
+      "resolveNow": "Resolve now",
+      "resolved": "Choice Cast resolved.",
+      "voidAction": "Void cast",
+      "voidReasonLabel": "Reason to void",
+      "voidReasonPlaceholder": "Explain why this week's cast is voided",
+      "confirmVoid": "Confirm void",
+      "voided": "Choice Cast voided.",
+      "draftNotice": "Publish this series to schedule upcoming weeks and open the first Choice Cast.",
+      "noneActive": "There is no active Choice Cast for this series right now."
+    },
+    "weeks": {
+      "heading": "Schedule & past sessions",
+      "empty": "No weeks scheduled in the current window.",
+      "dstAdjusted": "DST adjusted",
+      "cancelledReason": "Cancelled: {reason}",
+      "cancelAction": "Cancel week",
+      "cancelReasonLabel": "Cancellation reason",
+      "cancelReasonPlaceholder": "Explain why this week is cancelled",
+      "confirmCancel": "Confirm cancel",
+      "cancelledToast": "Week cancelled."
+    },
+    "newSeries": {
+      "openButton": "Start a weekly series",
+      "title": "Start a weekly series",
+      "description": "Creates a draft series. Publish it when you are ready to schedule the rolling horizon.",
+      "titleLabel": "Series title",
+      "titlePlaceholder": "e.g. Friday Community Cast",
+      "descriptionLabel": "Description (optional)",
+      "descriptionPlaceholder": "What this recurring community session is about.",
+      "weekdayLabel": "Day of the week",
+      "localTimeLabel": "Start time",
+      "firstDateLabel": "Starting from",
+      "durationLabel": "Duration (minutes)",
+      "timeZoneLabel": "Time zone",
+      "createButton": "Create draft series",
+      "cancelButton": "Cancel",
+      "createdToast": "Draft series created."
+    },
+    "errors": {
+      "signedOut": "Sign in again to perform this action.",
+      "missingFields": "Fill in the required fields before continuing.",
+      "invalidSchedule": "Choose a valid time zone and local time (avoid skipped DST clock times)."
+    }
   }
 }
