@@ -3,11 +3,145 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createServer } from 'node:http';
 import { chromium } from 'playwright/test';
-import { codingLocalePath, codingReviewerDestinations, resolveCodingReviewerCourse, reviewerCodingListNavigation, observeCodingUiDenial, assertCodingEditorReachable } from './coding-navigation-browser-support.mts';
+import { codingLocalePath, codingReviewerDestinations, resolveCodingReviewerCourse, reviewerCodingListNavigation, observeCodingUiDenial, assertCodingEditorReachable, submitCodingReviewerActionsTogether, codingReviewActionMatches } from './coding-navigation-browser-support.mts';
 import { readySolver } from './coding-learner-browser-proof.mts';
 import { openCoreCodingLab } from './coding-lab-browser-support.mjs';
 
 const origin = 'http://localhost:3000';
+
+test('a review action must bind exact structured submission, feedback, score and idempotency arguments', () => {
+  const target = { submissionId: 'fixture-submission', feedback: 'draft-0', score: 10_000 };
+  const resolution = { schemaVersion: 1, items: [{ itemId: 'code', score: 10_000, feedback: null }], feedback: 'draft-0', overrideReason: null };
+  const args = ['fixture-submission', resolution, 'fixture-key'];
+  const request = { method: () => 'POST', headers: () => ({ 'next-action': 'opaque-fixture-action' }), postDataJSON: () => args };
+  assert.equal(codingReviewActionMatches(request, target), true);
+  for (const body of [null, {}, ['preferences'], [...args, 'extra'], ['foreign', resolution, 'key'],
+    [args[0], resolution, ''], [args[0], resolution, 123],
+    ...[{ schemaVersion: 2 }, { feedback: 'different' }, { items: [] }, { items: [{ itemId: 'quiz', score: 10_000 }] },
+      { items: [{ itemId: 'code', score: 0 }] }].map(patch => [args[0], { ...resolution, ...patch }, args[2]]),
+  ]) assert.equal(codingReviewActionMatches({ ...request, postDataJSON: () => body }, target), false);
+  assert.equal(codingReviewActionMatches({ ...request, method: () => 'GET' }, target), false);
+  assert.equal(codingReviewActionMatches({ ...request, headers: () => ({}) }, target), false);
+  assert.equal(codingReviewActionMatches({ ...request, postDataJSON: () => { throw new SyntaxError('synthetic multipart body'); } }, target), false);
+});
+
+test('competing actions forward both untouched browser requests and accept either server-selected winner', { timeout: 30_000 }, async () => {
+  const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true });
+  try {
+    for (const winner of [0, 1]) {
+      /** @type {{request: import('node:http').IncomingMessage, response: import('node:http').ServerResponse, body: string}[]} */
+      const arrivals = [];
+      const server = createServer(async (request, response) => {
+        if (request.headers['next-action'] === 'synthetic-follow-up') { request.resume(); response.end('{}'); return; }
+        if (request.headers['next-action'] === 'synthetic-background') { request.resume(); response.end('{}'); return; }
+        if (request.method === 'POST') {
+          let body = '';
+          for await (const chunk of request) body += chunk;
+          arrivals.push({ request, response, body });
+          if (arrivals.length === 2) for (const arrival of arrivals) {
+            arrival.response.setHeader('Content-Type', 'application/json');
+            arrival.response.end(JSON.stringify({ accepted: arrival.request.headers.cookie === `fixture-client=${winner}` }));
+          }
+          return;
+        }
+        response.setHeader('Content-Type', 'text/html');
+        const client = request.headers.cookie === 'fixture-client=0' ? 0 : 1;
+        response.end(`<textarea aria-label="Overall feedback">draft-${client}</textarea>
+          <button data-testid="resolve-instructor-review" onclick="submitReview()">Review</button><div role="status"></div>
+          <script>async function submitReview(){await fetch(location.href,{method:'POST',headers:{'Next-Action':'synthetic-background'},body:'["preferences"]'});
+          const response=await fetch(location.href,{method:'POST',
+          headers:{'Next-Action':'synthetic-action','Content-Type':'application/json'},
+          body:JSON.stringify(['fixture-submission',{schemaVersion:1,items:[{itemId:'code',score:10000,feedback:null}],
+          feedback:document.querySelector('textarea').value,overrideReason:null},'fixture-key-${client}'])});
+          const result=await response.json();document.querySelector('[role=status]').textContent=result.accepted?'finalized':'conflict';}</script>`);
+      });
+      await new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(undefined)));
+      const address = server.address();
+      assert.ok(address && typeof address !== 'string');
+      const url = `http://127.0.0.1:${address.port}/review`;
+      const contexts = [await browser.newContext(), await browser.newContext()];
+      try {
+        const pages = /** @type {const} */ ([await contexts[0].newPage(), await contexts[1].newPage()]);
+        const backgroundFallbacks = [0, 0];
+        for (const [index, context] of contexts.entries()) {
+          await context.addCookies([{ name: 'fixture-client', value: String(index), url }]);
+          await pages[index].goto(url);
+          await pages[index].route(url, async route => {
+            if (route.request().headers()['next-action'] === 'synthetic-background') backgroundFallbacks[index]++;
+            await route.continue();
+          });
+        }
+        const observation = await submitCodingReviewerActionsTogether(pages, [
+          { submissionId: 'fixture-submission', feedback: 'draft-0', score: 10_000 },
+          { submissionId: 'fixture-submission', feedback: 'draft-1', score: 10_000 },
+        ]);
+        assert.deepEqual(observation, { requestsHeldBeforeForwarding: 2, requestsForwarded: 2, clientRequestsOverlapped: true });
+        for (const [index, page] of pages.entries()) {
+          await page.getByRole('status').filter({ hasText: index === winner ? 'finalized' : 'conflict' }).waitFor();
+          assert.equal(await page.getByLabel('Overall feedback').inputValue(), `draft-${index}`);
+        }
+        assert.equal(arrivals.length, 2);
+        assert.deepEqual(backgroundFallbacks, [1, 1], 'Background actions must reach their existing interceptors instead of counting as review requests.');
+        for (const [index, context] of contexts.entries()) {
+          const arrival = arrivals.find(value => value.request.headers.cookie === `fixture-client=${index}`);
+          assert.ok(arrival);
+          assert.equal(arrival.body, JSON.stringify(['fixture-submission', { schemaVersion: 1,
+            items: [{ itemId: 'code', score: 10_000, feedback: null }], feedback: `draft-${index}`, overrideReason: null }, `fixture-key-${index}`]));
+          assert.equal(arrival.request.headers['next-action'], 'synthetic-action');
+          assert.equal(arrival.request.headers.cookie, `fixture-client=${index}`);
+          assert.equal((await context.cookies(url))[0].value, String(index));
+        }
+        // Its exact interceptors must be gone after success.
+        await pages[0].evaluate(() => fetch(location.href, { method: 'POST', headers: { 'Next-Action': 'synthetic-follow-up' } }));
+      } finally {
+        for (const context of contexts) await context.close();
+        server.closeAllConnections();
+        await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve(undefined)));
+      }
+    }
+  } finally { await browser.close(); }
+});
+
+test('a missing second action forwards no first review and removes only its owned interceptors', { timeout: 15_000 }, async () => {
+  const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true });
+  let posts = 0;
+  const server = createServer((request, response) => {
+    request.resume();
+    if (request.method === 'POST') { posts++; response.end('{}'); return; }
+    response.setHeader('Content-Type', 'text/html');
+    response.end(`<button data-testid="resolve-instructor-review" onclick="submitReview()">Review</button>
+      <script>function submitReview(){if(document.cookie==='fixture-client=0')fetch(location.href,
+      {method:'POST',headers:{'Next-Action':'synthetic-action','Content-Type':'application/json'},
+      body:JSON.stringify(['fixture-submission',{schemaVersion:1,items:[{itemId:'code',score:10000}],feedback:'draft-0'},'fixture-key'])}).catch(()=>{});}</script>`);
+  });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(undefined)));
+  const address = server.address();
+  assert.ok(address && typeof address !== 'string');
+  const url = `http://127.0.0.1:${address.port}/review`;
+  try {
+    const contexts = [await browser.newContext(), await browser.newContext()];
+    try {
+      const pages = /** @type {const} */ ([await contexts[0].newPage(), await contexts[1].newPage()]);
+      for (const [index, context] of contexts.entries()) {
+        await context.addCookies([{ name: 'fixture-client', value: String(index), url }]);
+        await pages[index].goto(url);
+      }
+      const targets = /** @type {const} */ ([
+        { submissionId: 'fixture-submission', feedback: 'draft-0', score: 10_000 },
+        { submissionId: 'fixture-submission', feedback: 'draft-1', score: 10_000 },
+      ]);
+      await assert.rejects(submitCodingReviewerActionsTogether([pages[0], await contexts[0].newPage()], targets, 1000), /two separate browser contexts/);
+      await assert.rejects(submitCodingReviewerActionsTogether(pages, targets, 1000), /Both review actions must reach the barrier/);
+      assert.equal(posts, 0, 'A failed barrier must not commit a lone review.');
+      await pages[0].evaluate(() => fetch(location.href, { method: 'POST', headers: { 'Next-Action': 'synthetic-follow-up' } }));
+      assert.equal(posts, 1, 'The failed barrier left an interceptor installed.');
+    } finally { for (const context of contexts) await context.close(); }
+  } finally {
+    server.closeAllConnections();
+    await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve(undefined)));
+    await browser.close();
+  }
+});
 
 test('lab cleanup ownership distinguishes a failed owned prepare from a retained human scenario', async () => {
   const previous = { email: process.env.E2E_SYSTEM_ADMIN_EMAIL, password: process.env.E2E_SYSTEM_ADMIN_PASSWORD };

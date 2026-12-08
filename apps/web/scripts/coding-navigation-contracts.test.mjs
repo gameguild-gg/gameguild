@@ -1,8 +1,34 @@
 // @ts-check
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { assertCodingReviewerStale } from './coding-navigation-contracts.mts';
+import { assertCodingReviewerStale, assertCodingReviewerConcurrent } from './coding-navigation-contracts.mts';
 import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, assertCodingNavigationEvidence, assertCodingAccessEvidence, assertCodingReviewerThemes, assertCodingReviewerSelection, assertCodingReviewerViewport, assertCodingReviewerLocal, assertCodingReviewerWrongAnswerDiagnostic, assertCodingAccessUiEvidence, assertCodingInactiveEnrollment, assertCodingOtherTenant } from './coding-navigation-contracts.mts';
+
+test('B3 concurrent evidence requires both actual client requests and one isolated winning review', () => {
+  const evidence = /** @type {const} */ (['function', 'standard-io']).flatMap(family => CODING_NAVIGATION_LOCALES.map(locale => ({
+    family, locale, schedule: /** @type {const} */ ('barrier-released-browser-actions'), contexts: /** @type {const} */ (2),
+    requestsHeldBeforeForwarding: 2, requestsForwarded: 2, clientRequestsOverlapped: true,
+    sameActorAndTenant: true, sameFrozenSubmissionAndRound: true, differentFeedback: true,
+    finalizedForms: 1, conflictingForms: 1, rejectedDraftRetained: true, canonicalMatchesWinner: true,
+    independentSubmissionUnchanged: true, singleRoundRetained: true, resultWithheld: true,
+    loserReloadCanonical: true, releasedAfterRecovery: true,
+  })));
+  assert.doesNotThrow(() => assertCodingReviewerConcurrent(evidence));
+  assert.throws(() => assertCodingReviewerConcurrent([]), /reviewer concurrent/i);
+  for (const [index, row] of evidence.entries()) {
+    assert.throws(() => assertCodingReviewerConcurrent(evidence.filter((_, key) => key !== index)), /reviewer concurrent/i);
+    assert.throws(() => assertCodingReviewerConcurrent([...evidence, row]), /reviewer concurrent/i);
+    assert.throws(() => assertCodingReviewerConcurrent(evidence.map((value, key) => key === (index + 1) % evidence.length ? row : value)), /reviewer concurrent/i);
+    for (const [key, value] of Object.entries(row)) {
+      const missing = structuredClone(evidence); Reflect.deleteProperty(missing[index], key);
+      assert.throws(() => assertCodingReviewerConcurrent(missing), /reviewer concurrent/i);
+      for (const invalid of [null, '', NaN, Infinity, typeof value === 'boolean' ? false : typeof value === 'number' ? value + 1 : 'ordered-writes']) {
+        const changed = structuredClone(evidence); Reflect.set(changed[index], key, invalid);
+        assert.throws(() => assertCodingReviewerConcurrent(changed), /reviewer concurrent/i);
+      }
+    }
+  }
+});
 
 test('B3 stale-session evidence cannot claim simultaneous writes or omit conflict, isolation and recovery', () => {
   const evidence = /** @type {const} */ (['function', 'standard-io']).flatMap(family => CODING_NAVIGATION_LOCALES.map(locale => ({

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { createRequire } from 'node:module';
-import { expect, type Locator, type Page, type Request } from 'playwright/test';
+import { expect, type Locator, type Page, type Request, type Route } from 'playwright/test';
 import type { CodingNavigationEvidence, CodingAccessUiEvidence } from './coding-navigation-contracts.mts';
 
 // Native require(ESM) loads the existing TS helper without changing the web package's module type.
@@ -13,6 +13,63 @@ interface Target {
   readonly assessmentId: string;
   readonly family: CodingNavigationEvidence['family'];
   readonly locale: Locale;
+}
+
+export interface CodingReviewActionTarget {
+  readonly submissionId: string;
+  readonly feedback: string;
+  readonly score: number;
+}
+
+export function codingReviewActionMatches(
+  request: Pick<Request, 'method' | 'headers' | 'postDataJSON'>, target: CodingReviewActionTarget,
+): boolean {
+  if (request.method() !== 'POST' || !request.headers()['next-action']) return false;
+  try {
+    const args: unknown = request.postDataJSON();
+    if (!Array.isArray(args) || args.length !== 3 || args[0] !== target.submissionId || typeof args[2] !== 'string' || !args[2]) return false;
+    const resolution: unknown = args[1];
+    if (resolution === null || typeof resolution !== 'object' || !('schemaVersion' in resolution) || resolution.schemaVersion !== 1 ||
+        !('feedback' in resolution) || resolution.feedback !== target.feedback || !('items' in resolution) ||
+        !Array.isArray(resolution.items) || resolution.items.length !== 1) return false;
+    const item: unknown = resolution.items[0];
+    return item !== null && typeof item === 'object' && 'itemId' in item && item.itemId === 'code' && 'score' in item && item.score === target.score;
+  } catch {
+    return false;
+  }
+}
+
+export async function submitCodingReviewerActionsTogether(
+  pages: readonly [Page, Page], targets: readonly [CodingReviewActionTarget, CodingReviewActionTarget], timeoutMs = 30_000,
+): Promise<{ requestsHeldBeforeForwarding: number; requestsForwarded: number; clientRequestsOverlapped: boolean }> {
+  assert.notEqual(pages[0].context(), pages[1].context(), 'Competing review actions require two separate browser contexts.');
+  assert.equal(pages[0].url(), pages[1].url(), 'Competing review actions must target the same frozen review URL.');
+  assert.equal(targets[0].submissionId, targets[1].submissionId, 'Competing actions must review the same submission.');
+  assert.equal(targets[0].score, targets[1].score, 'Competing actions must retain the same valid score.');
+  assert.notEqual(targets[0].feedback, targets[1].feedback, 'Competing actions require distinct feedback.');
+  const target = pages[0].url();
+  const held = new Map<number, Route>();
+  const forwarded = new Set<Route>();
+  let duplicate = false;
+  const handlers = pages.map((_, index) => async (route: Route): Promise<void> => {
+    if (!codingReviewActionMatches(route.request(), targets[index])) { await route.fallback(); return; }
+    if (held.has(index)) { duplicate = true; await route.abort('failed'); return; }
+    held.set(index, route);
+  });
+  try {
+    for (const [index, page] of pages.entries()) await page.route(target, handlers[index]);
+    await Promise.all(pages.map(page => page.getByTestId('resolve-instructor-review').click({ timeout: timeoutMs })));
+    await expect.poll(() => held.size, { timeout: timeoutMs, message: 'Both review actions must reach the barrier before forwarding.' }).toBe(2);
+    assert.equal(duplicate, false, 'A reviewer dispatched an unexpected duplicate action.');
+    const requestsHeldBeforeForwarding = held.size;
+    const clientRequestsOverlapped = [...held.values()].every(route => route.request().timing().responseStart === -1);
+    assert.equal(clientRequestsOverlapped, true, 'A competing request completed before the other action reached the barrier.');
+    await Promise.all([...held.values()].map(async route => { forwarded.add(route); await route.continue(); }));
+    return { requestsHeldBeforeForwarding, requestsForwarded: forwarded.size, clientRequestsOverlapped };
+  } finally {
+    for (const route of held.values()) if (!forwarded.has(route)) await route.abort('aborted');
+    for (const [index, page] of pages.entries()) await page.unroute(target, handlers[index]);
+  }
 }
 
 export function codingLocalePath(locale: Locale, path: string): string {

@@ -226,11 +226,32 @@ function official() {
       staleErrorVisible: true, staleDraftRetained: true, staleApiStatus: 409, rejectedMutationUnchanged: true,
       independentSubmissionUnchanged: true, singleRoundRetained: true, resultWithheld: true, reloadCanonical: true, releasedAfterRecovery: true,
     }))),
+    reviewerConcurrent: ['function', 'standard-io'].flatMap(family => CODING_NAVIGATION_LOCALES.map(locale => ({
+      family, locale, schedule: 'barrier-released-browser-actions', contexts: 2,
+      requestsHeldBeforeForwarding: 2, requestsForwarded: 2, clientRequestsOverlapped: true,
+      sameActorAndTenant: true, sameFrozenSubmissionAndRound: true, differentFeedback: true,
+      finalizedForms: 1, conflictingForms: 1, rejectedDraftRetained: true, canonicalMatchesWinner: true,
+      independentSubmissionUnchanged: true, singleRoundRetained: true, resultWithheld: true,
+      loserReloadCanonical: true, releasedAfterRecovery: true,
+    }))),
     privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [], passed: true,
     commit: 'b'.repeat(40), hashes,
     environment: { webBaseUrl: 'http://localhost:3000', apiBaseUrl: 'http://localhost:8080' },
   };
 }
+
+test('B3 candidate rejects incomplete competing actions instead of projecting row flags as passes', () => {
+  const input = official();
+  assert.equal(createCodingValidationCandidate(input).cases.filter(entry => entry.status === 'pass').length, 21);
+  for (const reviewerConcurrent of [[], input.reviewerConcurrent.slice(1), [...input.reviewerConcurrent, input.reviewerConcurrent[0]],
+    input.reviewerConcurrent.map(() => input.reviewerConcurrent[0]),
+    ...Object.keys(input.reviewerConcurrent[0]).map(key => input.reviewerConcurrent.map(entry => ({ ...entry, [key]: null }))),
+    ...Object.entries(input.reviewerConcurrent[0]).filter(([, value]) => value === true)
+      .map(([key]) => input.reviewerConcurrent.map(entry => ({ ...entry, [key]: false }))),
+    ...['requestsHeldBeforeForwarding', 'requestsForwarded', 'finalizedForms', 'conflictingForms'].flatMap(key =>
+      [0, 3, NaN, Infinity].map(value => input.reviewerConcurrent.map(entry => ({ ...entry, [key]: value })))),
+  ]) assert.equal(createCodingValidationCandidate({ ...input, reviewerConcurrent }).cases.filter(entry => entry.status === 'pass').length, 0);
+});
 
 test('B3 candidate refuses missing stale-session review evidence', () => {
   const input = official();
@@ -387,6 +408,7 @@ test('candidate projection discards secrets, payloads, error text and arbitrary 
   Object.assign(input.reviewerViewport[0], { displayName: secret, submissionId: secret, response: secret, cookie: secret });
   Object.assign(input.reviewerLocal[0], { displayName: secret, submissionId: secret, source: secret, cookie: secret });
   Object.assign(input.reviewerStale[0], { displayName: secret, submissionId: secret, feedback: secret, request: secret, cookie: secret });
+  Object.assign(input.reviewerConcurrent[0], { displayName: secret, submissionId: secret, feedback: secret, request: secret, cookie: secret });
   Object.assign(input.reviewerLocal[4].console, { stdin: secret, stdout: secret, stderr: secret, workerUrl: secret });
   Object.assign(input.accessUi[0], { documentBody: secret, cookies: secret, url: secret, privateFiles: secret });
   Object.assign(input.inactiveEnrollment[0], { enrollmentId: secret, userId: secret, cookies: secret });
@@ -414,6 +436,12 @@ test('candidate projection discards secrets, payloads, error text and arbitrary 
   assert.doesNotMatch(serialized, /instructorVisibleContent|submittedResponse|password|token|cookies/);
   const failed = JSON.stringify(createCodingValidationCandidate({ ...input, errors: [secret] }));
   assert.ok(!failed.includes(secret));
+});
+
+test('current official candidate rejects missing competing review observations', () => {
+  const input = official();
+  Reflect.deleteProperty(input, 'reviewerConcurrent');
+  assert.equal(createCodingValidationCandidate(input).cases.filter(entry => entry.status === 'pass').length, 0);
 });
 
 test('current official evidence requires both shared request-error owner hashes', () => {
