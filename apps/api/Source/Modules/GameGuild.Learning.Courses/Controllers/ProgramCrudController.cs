@@ -466,6 +466,11 @@ public class ProgramCrudController(
             return Unauthorized();
         }
 
+    if (!(await courseAccessEvaluator.GetCapabilitiesAsync(id).ConfigureAwait(false)).CanLearn)
+    {
+      return NotFound();
+    }
+
         var progress = await programService.GetUserProgressDtoAsync(id, currentUserId.Value).ConfigureAwait(false);
 
     if (progress == null)

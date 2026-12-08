@@ -23,7 +23,7 @@ public sealed class LearnerWorkspaceEdgeCaseTests
     {
         await using var context = CreateContext();
 
-        var result = await new GetLearnerDashboardQueryHandler(context, new TestGradebookProjectionService())
+        var result = await new GetLearnerDashboardQueryHandler(context, new TestGradebookProjectionService(), new TestCourseAccessEvaluator())
             .Handle(new GetLearnerDashboardQuery(Guid.NewGuid()), CancellationToken.None);
 
         result.Should().Be(new LearnerDashboardDto([], [], [], [], [], []));
@@ -34,7 +34,7 @@ public sealed class LearnerWorkspaceEdgeCaseTests
     {
         await using var context = CreateContext();
 
-        var action = () => new GetLearnerDashboardQueryHandler(context, new TestGradebookProjectionService())
+        var action = () => new GetLearnerDashboardQueryHandler(context, new TestGradebookProjectionService(), new TestCourseAccessEvaluator())
             .Handle(new GetLearnerDashboardQuery(Guid.Empty), CancellationToken.None);
 
         await action.Should().ThrowAsync<ArgumentException>();
@@ -98,7 +98,7 @@ public sealed class LearnerWorkspaceEdgeCaseTests
             ungraded);
         await context.SaveChangesAsync();
 
-        var result = await new GetLearnerDashboardQueryHandler(context, new TestGradebookProjectionService())
+        var result = await new GetLearnerDashboardQueryHandler(context, new TestGradebookProjectionService(), new TestCourseAccessEvaluator())
             .Handle(new GetLearnerDashboardQuery(userId), CancellationToken.None);
 
         result.Courses.Should().ContainSingle(item =>
@@ -126,7 +126,7 @@ public sealed class LearnerWorkspaceEdgeCaseTests
             ? new GetLearnerCourseWorkspaceQuery(Guid.Empty, Guid.NewGuid())
             : new GetLearnerCourseWorkspaceQuery(Guid.NewGuid(), Guid.Empty);
 
-        var result = await new GetLearnerCourseWorkspaceQueryHandler(context, new TestGradebookProjectionService())
+        var result = await new GetLearnerCourseWorkspaceQueryHandler(context, new TestGradebookProjectionService(), new TestCourseAccessEvaluator())
             .Handle(query, CancellationToken.None);
 
         result.Should().BeNull();
@@ -141,7 +141,7 @@ public sealed class LearnerWorkspaceEdgeCaseTests
         context.Add(CreateEnrollment(userId, courseId));
         await context.SaveChangesAsync();
 
-        var result = await new GetLearnerCourseWorkspaceQueryHandler(context, new TestGradebookProjectionService())
+        var result = await new GetLearnerCourseWorkspaceQueryHandler(context, new TestGradebookProjectionService(), new TestCourseAccessEvaluator())
             .Handle(new GetLearnerCourseWorkspaceQuery(userId, courseId), CancellationToken.None);
 
         result.Should().BeNull();
@@ -156,7 +156,7 @@ public sealed class LearnerWorkspaceEdgeCaseTests
         context.AddRange(course, CreateEnrollment(userId, course.Id));
         await context.SaveChangesAsync();
 
-        var result = await new GetLearnerCourseWorkspaceQueryHandler(context, new TestGradebookProjectionService())
+        var result = await new GetLearnerCourseWorkspaceQueryHandler(context, new TestGradebookProjectionService(), new TestCourseAccessEvaluator())
             .Handle(new GetLearnerCourseWorkspaceQuery(userId, course.Id), CancellationToken.None);
 
         result.Should().NotBeNull();
@@ -217,7 +217,7 @@ public sealed class LearnerWorkspaceEdgeCaseTests
             schedule);
         await context.SaveChangesAsync();
 
-        var result = await new GetLearnerCourseWorkspaceQueryHandler(context, new TestGradebookProjectionService())
+        var result = await new GetLearnerCourseWorkspaceQueryHandler(context, new TestGradebookProjectionService(), new TestCourseAccessEvaluator())
             .Handle(new GetLearnerCourseWorkspaceQuery(userId, course.Id), CancellationToken.None);
 
         result.Should().NotBeNull();

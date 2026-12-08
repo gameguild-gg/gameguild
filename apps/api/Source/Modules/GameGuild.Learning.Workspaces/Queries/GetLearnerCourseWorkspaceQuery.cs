@@ -18,7 +18,8 @@ public sealed record GetLearnerCourseWorkspaceQuery(Guid UserId, Guid CourseId)
 
 public sealed class GetLearnerCourseWorkspaceQueryHandler(
     IApplicationDbContext context,
-    IAssessmentGradebookProjectionService gradebookProjection)
+    IAssessmentGradebookProjectionService gradebookProjection,
+    ICourseAccessEvaluator courseAccess)
     : IQueryHandler<GetLearnerCourseWorkspaceQuery, LearnerCourseWorkspaceDto?>
 {
     public async Task<LearnerCourseWorkspaceDto?> Handle(
@@ -49,7 +50,7 @@ public sealed class GetLearnerCourseWorkspaceQueryHandler(
             .AsNoTracking()
             .FirstOrDefaultAsync(item => item.Id == request.CourseId && item.DeletedAt == null, cancellationToken)
             .ConfigureAwait(false);
-        if (course is null)
+        if (course is null || !(await courseAccess.GetCapabilitiesAsync(course, cancellationToken).ConfigureAwait(false)).CanLearn)
         {
             return null;
         }

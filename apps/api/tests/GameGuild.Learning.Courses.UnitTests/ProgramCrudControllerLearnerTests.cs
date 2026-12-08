@@ -13,6 +13,75 @@ namespace GameGuild.Learning.Courses.UnitTests;
 public sealed class ProgramCrudControllerLearnerTests
 {
   [Fact]
+  public async Task GetMyProgress_DeniedCourse_DoesNotReadProgress()
+  {
+    var userId = Guid.NewGuid();
+    var courseId = Guid.NewGuid();
+    var service = new Mock<IProgramCrudService>();
+    service.Setup(value => value.GetUserProgressDtoAsync(courseId, userId))
+      .ReturnsAsync(new UserProgressDto(Guid.NewGuid(), courseId, userId, Percent("50"), null, null, null, []));
+    var access = new Mock<ICourseAccessEvaluator>();
+    access.Setup(value => value.GetCapabilitiesAsync(courseId, It.IsAny<CancellationToken>()))
+      .ReturnsAsync(CourseAccessCapabilities.Denied(courseId));
+    var controller = CreateController(service.Object, userId, courseAccess: access.Object);
+
+    var result = await controller.GetMyProgress(courseId);
+
+    result.Result.Should().BeOfType<NotFoundResult>();
+    service.Verify(value => value.GetUserProgressDtoAsync(It.IsAny<Guid>(), It.IsAny<Guid>()), Times.Never);
+  }
+
+  [Fact]
+  public async Task GetMyProgress_AllowedCourse_UsesOnlyTheAuthenticatedActor()
+  {
+    var userId = Guid.NewGuid();
+    var courseId = Guid.NewGuid();
+    var progress = new UserProgressDto(Guid.NewGuid(), courseId, userId, Percent("50"), null, null, null, []);
+    var service = new Mock<IProgramCrudService>(MockBehavior.Strict);
+    service.Setup(value => value.GetUserProgressDtoAsync(courseId, userId)).ReturnsAsync(progress);
+    var access = new Mock<ICourseAccessEvaluator>(MockBehavior.Strict);
+    access.Setup(value => value.GetCapabilitiesAsync(courseId, It.IsAny<CancellationToken>()))
+      .ReturnsAsync(new CourseAccessCapabilities(courseId, true, true, false, true, true, false, false, false));
+    var controller = CreateController(service.Object, userId, courseAccess: access.Object);
+
+    var result = await controller.GetMyProgress(courseId);
+
+    result.Result.Should().BeOfType<OkObjectResult>().Which.Value.Should().Be(progress);
+    access.Verify(value => value.GetCapabilitiesAsync(courseId, It.IsAny<CancellationToken>()), Times.Once);
+    service.Verify(value => value.GetUserProgressDtoAsync(courseId, userId), Times.Once);
+  }
+
+  [Fact]
+  public async Task GetMyProgress_AccessFailure_IsNotReplacedWithProgressOrAnEmptyResult()
+  {
+    var userId = Guid.NewGuid();
+    var courseId = Guid.NewGuid();
+    var service = new Mock<IProgramCrudService>();
+    var access = new Mock<ICourseAccessEvaluator>();
+    access.Setup(value => value.GetCapabilitiesAsync(courseId, It.IsAny<CancellationToken>()))
+      .ThrowsAsync(new InvalidOperationException("access unavailable"));
+    var controller = CreateController(service.Object, userId, courseAccess: access.Object);
+
+    await FluentActions.Awaiting(() => controller.GetMyProgress(courseId))
+      .Should().ThrowAsync<InvalidOperationException>().WithMessage("access unavailable");
+    service.VerifyNoOtherCalls();
+  }
+
+  [Fact]
+  public async Task GetMyProgress_Anonymous_DoesNotResolveAccessOrProgress()
+  {
+    var service = new Mock<IProgramCrudService>(MockBehavior.Strict);
+    var access = new Mock<ICourseAccessEvaluator>(MockBehavior.Strict);
+    var controller = CreateController(service.Object, null, courseAccess: access.Object);
+
+    var result = await controller.GetMyProgress(Guid.NewGuid());
+
+    result.Result.Should().BeOfType<UnauthorizedResult>();
+    service.VerifyNoOtherCalls();
+    access.VerifyNoOtherCalls();
+  }
+
+  [Fact]
   public async Task GetMyPrograms_ReturnsCurrentUsersPrograms()
   {
     var userId = Guid.NewGuid();
@@ -107,7 +176,8 @@ public sealed class ProgramCrudControllerLearnerTests
     IProgramCrudService service,
     Guid? userId,
     ISender? sender = null,
-    string claimType = ClaimTypes.NameIdentifier)
+    string claimType = ClaimTypes.NameIdentifier,
+    ICourseAccessEvaluator? courseAccess = null)
   {
     var claims = userId.HasValue
       ? new[] { new Claim(claimType, userId.Value.ToString()) }
@@ -125,7 +195,7 @@ public sealed class ProgramCrudControllerLearnerTests
       service,
       actorAccessor.Object,
       new Mock<GameGuild.Identity.Authorization.IPermissionQueryService>().Object,
-      Mock.Of<ICourseAccessEvaluator>(),
+      courseAccess ?? Mock.Of<ICourseAccessEvaluator>(),
       sender ?? Mock.Of<ISender>())
     {
       ControllerContext = new ControllerContext
