@@ -82,3 +82,8 @@ export interface CommunityEventsViewer {
 
 /** Route of the community events page; every action of the feature revalidates it. */
 export const COMMUNITY_EVENTS_PATH = '/community/events';
+
+/** Failure sentinels the components translate themselves; any other failure carries the server's reason. */
+export const COMMUNITY_EVENTS_SIGNED_OUT = 'community-events:signed-out';
+export const COMMUNITY_EVENTS_MISSING_FIELDS = 'community-events:missing-fields';
+export const COMMUNITY_EVENTS_INVALID_SCHEDULE = 'community-events:invalid-schedule';

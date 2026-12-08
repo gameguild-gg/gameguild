@@ -5,17 +5,17 @@ import { revalidatePath } from 'next/cache';
 import { getCommunityEventsModule } from './api-client';
 import { readApiError } from './mappers';
 import { firstOccurrenceDate, isWallClockTime, isWeekdayName, toUtcInstant } from './schedule';
-import { COMMUNITY_EVENTS_PATH } from './types';
+import {
+  COMMUNITY_EVENTS_INVALID_SCHEDULE,
+  COMMUNITY_EVENTS_MISSING_FIELDS,
+  COMMUNITY_EVENTS_PATH,
+  COMMUNITY_EVENTS_SIGNED_OUT,
+} from './types';
 import type { CommunityEventSeriesStatus } from './types';
 
 export type CommunityEventsActionResult<T = undefined> =
   | { success: true; data: T }
   | { success: false; error: string };
-
-/** Failure the components translate themselves; any other failure carries the server's reason. */
-export const COMMUNITY_EVENTS_SIGNED_OUT = 'community-events:signed-out';
-export const COMMUNITY_EVENTS_MISSING_FIELDS = 'community-events:missing-fields';
-export const COMMUNITY_EVENTS_INVALID_SCHEDULE = 'community-events:invalid-schedule';
 
 export interface ProposalInput {
   cycleId: string;

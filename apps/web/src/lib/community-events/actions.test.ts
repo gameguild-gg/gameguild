@@ -22,16 +22,18 @@ vi.mock('next/cache', () => ({
 import {
   cancelCommunityEventWeek,
   castProposalVote,
-  COMMUNITY_EVENTS_INVALID_SCHEDULE,
-  COMMUNITY_EVENTS_MISSING_FIELDS,
-  COMMUNITY_EVENTS_SIGNED_OUT,
   createCommunityEventSeries,
   resolveChoiceCast,
   setCommunityEventSeriesStatus,
   submitEventProposal,
   voidChoiceCast,
 } from './actions';
-import { COMMUNITY_EVENTS_PATH } from './types';
+import {
+  COMMUNITY_EVENTS_INVALID_SCHEDULE,
+  COMMUNITY_EVENTS_MISSING_FIELDS,
+  COMMUNITY_EVENTS_PATH,
+  COMMUNITY_EVENTS_SIGNED_OUT,
+} from './types';
 
 describe('community events server actions', () => {
   beforeEach(() => {
