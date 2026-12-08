@@ -495,7 +495,12 @@ public class ProgramContentController(
 
   private async Task<bool> AuthorizeCourseContentAsync(Guid programId, string policy)
   {
-    var program = new Program { Id = programId };
+    var program = await programService.GetProgramByIdAsync(programId).ConfigureAwait(false);
+    if (program is null)
+    {
+      return false;
+    }
+
     var result = await authorizationService.AuthorizeAsync(User, program, policy).ConfigureAwait(false);
     return result.Succeeded;
   }
