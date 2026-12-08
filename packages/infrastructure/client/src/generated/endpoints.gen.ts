@@ -5184,6 +5184,205 @@ export const postApiSocialDiscussionsUnpinEndpoint = {
   requiresAuth: true,
 } as const;
 
+/**
+ * Gets one cast with its live tally.
+ */
+export interface GetApiSocialEventsCyclesInput {
+  cycleId: string;
+}
+export type GetApiSocialEventsCyclesOutput = Types.SocialEventsContractsChoiceCycleDto;
+export const getApiSocialEventsCyclesEndpoint = {
+  operationId: 'getApiSocialEventsCycles' as const,
+  method: 'GET' as const,
+  path: '/api/social/events/cycles/{cycleId}' as const,
+  tags: ['SocialEvents'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Proposes an option for the week while proposals are open. A member keeps at most one
+ * active proposal per week by default.
+ */
+export interface PostApiSocialEventsCyclesProposalsInput {
+  cycleId: string;
+  body: Types.SocialEventsControllersSubmitEventProposalInput;
+}
+export type PostApiSocialEventsCyclesProposalsOutput = Types.SocialEventsContractsEventProposalDto;
+export const postApiSocialEventsCyclesProposalsEndpoint = {
+  operationId: 'postApiSocialEventsCyclesProposals' as const,
+  method: 'POST' as const,
+  path: '/api/social/events/cycles/{cycleId}/proposals' as const,
+  tags: ['SocialEvents'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Closes the voting now and adopts the most voted option onto the week. Needs the host of
+ * the series or a tenant administrator; a cast that is already decided answers its
+ * decision again.
+ */
+export interface PostApiSocialEventsCyclesResolveInput {
+  cycleId: string;
+}
+export type PostApiSocialEventsCyclesResolveOutput = Types.SocialEventsContractsChoiceCycleDto;
+export const postApiSocialEventsCyclesResolveEndpoint = {
+  operationId: 'postApiSocialEventsCyclesResolve' as const,
+  method: 'POST' as const,
+  path: '/api/social/events/cycles/{cycleId}/resolve' as const,
+  tags: ['SocialEvents'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Ends the cast without a winner; the week keeps the series title. Needs the host of the
+ * series or a tenant administrator.
+ */
+export interface PostApiSocialEventsCyclesVoidInput {
+  cycleId: string;
+  body: Types.SocialEventsControllersVoidChoiceCycleInput;
+}
+export type PostApiSocialEventsCyclesVoidOutput = Types.SocialEventsContractsChoiceCycleDto;
+export const postApiSocialEventsCyclesVoidEndpoint = {
+  operationId: 'postApiSocialEventsCyclesVoid' as const,
+  method: 'POST' as const,
+  path: '/api/social/events/cycles/{cycleId}/void' as const,
+  tags: ['SocialEvents'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Casts the vote of the member, or changes it while the voting is open.
+ */
+export interface PutApiSocialEventsCyclesVotesInput {
+  cycleId: string;
+  body: Types.SocialEventsControllersCastProposalVoteInput;
+}
+export type PutApiSocialEventsCyclesVotesOutput = Types.SocialEventsContractsProposalVoteDto;
+export const putApiSocialEventsCyclesVotesEndpoint = {
+  operationId: 'putApiSocialEventsCyclesVotes' as const,
+  method: 'PUT' as const,
+  path: '/api/social/events/cycles/{cycleId}/votes' as const,
+  tags: ['SocialEvents'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Cancels one week and ends its cast. Needs the host of the series or a tenant administrator.
+ */
+export interface PostApiSocialEventsOccurrencesCancelInput {
+  occurrenceId: string;
+  body: Types.SocialEventsControllersCancelEventOccurrenceInput;
+}
+export type PostApiSocialEventsOccurrencesCancelOutput = Types.SocialEventsContractsEventOccurrenceDto;
+export const postApiSocialEventsOccurrencesCancelEndpoint = {
+  operationId: 'postApiSocialEventsOccurrencesCancel' as const,
+  method: 'POST' as const,
+  path: '/api/social/events/occurrences/{occurrenceId}/cancel' as const,
+  tags: ['SocialEvents'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Lists the series of the tenant; drafts are listed only by a tenant administrator.
+ */
+export interface GetApiSocialEventsSeriesForGetApiSocialEventsSeriesInput {
+  query?: {
+    includeDrafts?: boolean;
+  };
+}
+export type GetApiSocialEventsSeriesForGetApiSocialEventsSeriesOutput = Types.SocialEventsContractsEventSeriesDto[];
+export const getApiSocialEventsSeriesForGetApiSocialEventsSeriesEndpoint = {
+  operationId: 'getApiSocialEventsSeriesForGetApiSocialEventsSeries' as const,
+  method: 'GET' as const,
+  path: '/api/social/events/series' as const,
+  tags: ['SocialEvents'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Creates a draft series. Creating one needs a tenant administrator, decided on the
+ * validated actor (as the tenant administration endpoints do) rather than on a policy row.
+ */
+export interface PostApiSocialEventsSeriesInput {
+  body: Types.SocialEventsControllersCreateEventSeriesInput;
+}
+export type PostApiSocialEventsSeriesOutput = Types.SocialEventsContractsEventSeriesDto;
+export const postApiSocialEventsSeriesEndpoint = {
+  operationId: 'postApiSocialEventsSeries' as const,
+  method: 'POST' as const,
+  path: '/api/social/events/series' as const,
+  tags: ['SocialEvents'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Gets one series of the tenant.
+ */
+export interface GetApiSocialEventsSeriesForGetApiSocialEventsSeriesBySeriesIdInput {
+  seriesId: string;
+}
+export type GetApiSocialEventsSeriesForGetApiSocialEventsSeriesBySeriesIdOutput = Types.SocialEventsContractsEventSeriesDto;
+export const getApiSocialEventsSeriesForGetApiSocialEventsSeriesBySeriesIdEndpoint = {
+  operationId: 'getApiSocialEventsSeriesForGetApiSocialEventsSeriesBySeriesId' as const,
+  method: 'GET' as const,
+  path: '/api/social/events/series/{seriesId}' as const,
+  tags: ['SocialEvents'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Gets the cast to act on: the first one still open among the next weeks, or the nearest
+ * week when every one of them is already decided.
+ */
+export interface GetApiSocialEventsSeriesCycleCurrentInput {
+  seriesId: string;
+}
+export type GetApiSocialEventsSeriesCycleCurrentOutput = Types.SocialEventsContractsChoiceCycleDto;
+export const getApiSocialEventsSeriesCycleCurrentEndpoint = {
+  operationId: 'getApiSocialEventsSeriesCycleCurrent' as const,
+  method: 'GET' as const,
+  path: '/api/social/events/series/{seriesId}/cycle/current' as const,
+  tags: ['SocialEvents'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Lists the weeks of a series inside a window; without a window, from eight weeks back to
+ * sixteen weeks ahead. Each week carries the identifier and status of its cast.
+ */
+export interface GetApiSocialEventsSeriesOccurrencesInput {
+  seriesId: string;
+  query?: {
+    fromUtc?: string;
+    toUtc?: string;
+  };
+}
+export type GetApiSocialEventsSeriesOccurrencesOutput = Types.SocialEventsContractsEventOccurrenceDto[];
+export const getApiSocialEventsSeriesOccurrencesEndpoint = {
+  operationId: 'getApiSocialEventsSeriesOccurrences' as const,
+  method: 'GET' as const,
+  path: '/api/social/events/series/{seriesId}/occurrences' as const,
+  tags: ['SocialEvents'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Publishes a draft (also resumes a paused series), pauses or concludes a series. Needs the
+ * host of the series or a tenant administrator.
+ */
+export interface PostApiSocialEventsSeriesStatusInput {
+  seriesId: string;
+  body: Types.SocialEventsControllersSetEventSeriesStatusInput;
+}
+export type PostApiSocialEventsSeriesStatusOutput = Types.SocialEventsContractsEventSeriesDto;
+export const postApiSocialEventsSeriesStatusEndpoint = {
+  operationId: 'postApiSocialEventsSeriesStatus' as const,
+  method: 'POST' as const,
+  path: '/api/social/events/series/{seriesId}/status' as const,
+  tags: ['SocialEvents'] as const,
+  requiresAuth: true,
+} as const;
+
 export interface GetApiSocialFeedInput {
   query?: {
     scope?: string;
@@ -35314,6 +35513,18 @@ export const endpoints = {
   postApiSocialDiscussionsPin: postApiSocialDiscussionsPinEndpoint,
   postApiSocialDiscussionsResolve: postApiSocialDiscussionsResolveEndpoint,
   postApiSocialDiscussionsUnpin: postApiSocialDiscussionsUnpinEndpoint,
+  getApiSocialEventsCycles: getApiSocialEventsCyclesEndpoint,
+  postApiSocialEventsCyclesProposals: postApiSocialEventsCyclesProposalsEndpoint,
+  postApiSocialEventsCyclesResolve: postApiSocialEventsCyclesResolveEndpoint,
+  postApiSocialEventsCyclesVoid: postApiSocialEventsCyclesVoidEndpoint,
+  putApiSocialEventsCyclesVotes: putApiSocialEventsCyclesVotesEndpoint,
+  postApiSocialEventsOccurrencesCancel: postApiSocialEventsOccurrencesCancelEndpoint,
+  getApiSocialEventsSeriesForGetApiSocialEventsSeries: getApiSocialEventsSeriesForGetApiSocialEventsSeriesEndpoint,
+  postApiSocialEventsSeries: postApiSocialEventsSeriesEndpoint,
+  getApiSocialEventsSeriesForGetApiSocialEventsSeriesBySeriesId: getApiSocialEventsSeriesForGetApiSocialEventsSeriesBySeriesIdEndpoint,
+  getApiSocialEventsSeriesCycleCurrent: getApiSocialEventsSeriesCycleCurrentEndpoint,
+  getApiSocialEventsSeriesOccurrences: getApiSocialEventsSeriesOccurrencesEndpoint,
+  postApiSocialEventsSeriesStatus: postApiSocialEventsSeriesStatusEndpoint,
   getApiSocialFeed: getApiSocialFeedEndpoint,
   postApiSocialFeed: postApiSocialFeedEndpoint,
   postApiSocialFeedDismiss: postApiSocialFeedDismissEndpoint,
