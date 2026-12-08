@@ -105,6 +105,22 @@ public sealed class EventSeriesServiceTests
     }
 
     [Fact]
+    public async Task Create_AMaxLengthDerivedSlugCollisionTruncatesBeforeAppendingTheSuffix()
+    {
+        using var clock = FrozenClock.At(TestSeries.Now);
+        var (service, _, _) = CreateServices();
+        var tenantId = Guid.NewGuid();
+        var longTitle = new string('a', EventSeries.MaxTitleLength);
+
+        var first = await service.CreateAsync(Command(title: longTitle, tenantId: tenantId));
+        var second = await service.CreateAsync(Command(title: longTitle, tenantId: tenantId));
+
+        first.Slug.Length.Should().Be(EventSeries.MaxSlugLength);
+        second.Slug.Length.Should().BeLessThanOrEqualTo(EventSeries.MaxSlugLength);
+        second.Slug.Should().NotBe(first.Slug);
+    }
+
+    [Fact]
     public async Task Create_AnExplicitSlugThatIsTakenIsAConflict()
     {
         using var clock = FrozenClock.At(TestSeries.Now);

@@ -75,7 +75,7 @@ public sealed class EventSeriesService(
         {
             await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
-        catch (DbUpdateException exception)
+        catch (DbUpdateException exception) when (CommunityEventsAccess.IsUniqueViolation(exception))
         {
             throw new CommunityEventsConflictException(
                 "Another series of this tenant took the same slug at the same time.",
@@ -240,10 +240,15 @@ public sealed class EventSeriesService(
     private async Task<string> EnsureUniqueSlugAsync(Guid tenantId, string requestedSlug, bool slugIsDerived, CancellationToken cancellationToken)
     {
         var candidate = requestedSlug.Trim().ToLowerInvariant();
+        var suffixPrefixLength = Math.Min(candidate.Length, EventSeries.MaxSlugLength - 9);
+        var suffixPrefix = candidate[..suffixPrefixLength].TrimEnd('-');
 
         for (var attempt = 1; attempt <= MaxSlugAttempts; attempt++)
         {
-            var slug = attempt == 1 ? candidate : $"{candidate}-{Guid.NewGuid().ToString("N")[..8]}";
+            var suffix = Guid.NewGuid().ToString("N")[..8];
+            var slug = attempt == 1
+                ? candidate
+                : string.IsNullOrEmpty(suffixPrefix) ? suffix : $"{suffixPrefix}-{suffix}";
             var isTaken = await dbContext.Set<EventSeries>()
                 .AnyAsync(series => series.TenantId == tenantId && series.Slug == slug, cancellationToken)
                 .ConfigureAwait(false);

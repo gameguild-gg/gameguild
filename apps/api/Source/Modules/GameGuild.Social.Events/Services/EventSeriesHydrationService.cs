@@ -38,6 +38,8 @@ public sealed class EventSeriesHydrationService(
         var horizonUtc = nowUtc.AddDays(series.HorizonWeeks * 7);
         var lastOccurrenceNo = series.LastOccurrenceNo;
         var created = 0;
+        var addedOccurrences = new List<EventOccurrence>();
+        var addedCycles = new List<ChoiceCycle>();
 
         try
         {
@@ -58,8 +60,11 @@ public sealed class EventSeriesHydrationService(
                 }
 
                 var occurrence = EventOccurrence.Create(series.Id, series.TenantId!.Value, slot);
+                var cycle = ChoiceCycle.Open(series, occurrence);
                 dbContext.Set<EventOccurrence>().Add(occurrence);
-                dbContext.Set<ChoiceCycle>().Add(ChoiceCycle.Open(series, occurrence));
+                dbContext.Set<ChoiceCycle>().Add(cycle);
+                addedOccurrences.Add(occurrence);
+                addedCycles.Add(cycle);
                 created++;
             }
 
@@ -67,12 +72,12 @@ public sealed class EventSeriesHydrationService(
             await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
             return created;
         }
-        catch (DbUpdateException exception)
+        catch (DbUpdateException exception) when (CommunityEventsAccess.IsConcurrencyOrUniqueConflict(exception))
         {
             // Another host hydrated this series first: the unique (series, occurrence) index
             // turned this save into a no-op, so the week is not generated twice.
             logger.LogInformation(exception, "Series {SeriesId} was hydrated by another host at the same time.", series.Id);
-            ResetTracker();
+            RevertHydrationChanges(series, addedOccurrences, addedCycles);
             return 0;
         }
     }
@@ -119,11 +124,31 @@ public sealed class EventSeriesHydrationService(
         return pastOccurrences.Count;
     }
 
-    private void ResetTracker()
+    private void RevertHydrationChanges(
+        EventSeries series,
+        IReadOnlyList<EventOccurrence> addedOccurrences,
+        IReadOnlyList<ChoiceCycle> addedCycles)
     {
-        if (dbContext is DbContext context)
+        if (dbContext is not DbContext context)
         {
-            context.ChangeTracker.Clear();
+            return;
+        }
+
+        foreach (var occurrence in addedOccurrences)
+        {
+            context.Entry(occurrence).State = EntityState.Detached;
+        }
+
+        foreach (var cycle in addedCycles)
+        {
+            context.Entry(cycle).State = EntityState.Detached;
+        }
+
+        var seriesEntry = context.Entry(series);
+        if (seriesEntry.State == EntityState.Modified)
+        {
+            seriesEntry.CurrentValues.SetValues(seriesEntry.OriginalValues);
+            seriesEntry.State = EntityState.Unchanged;
         }
     }
 }
