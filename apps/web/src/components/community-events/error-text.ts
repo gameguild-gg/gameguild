@@ -2,7 +2,7 @@ import {
   COMMUNITY_EVENTS_INVALID_SCHEDULE,
   COMMUNITY_EVENTS_MISSING_FIELDS,
   COMMUNITY_EVENTS_SIGNED_OUT,
-} from '@/lib/community-events/actions';
+} from '@/lib/community-events/types';
 
 type Translate = (key: string) => string;
 
