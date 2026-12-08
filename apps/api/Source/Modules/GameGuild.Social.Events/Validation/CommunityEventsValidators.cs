@@ -28,7 +28,7 @@ public sealed partial class CreateEventSeriesCommandValidator : AbstractValidato
             .MaximumLength(100).WithMessage("Time zone cannot exceed 100 characters.")
             .Must(BeKnownTimeZone).WithMessage("Unknown time zone identifier; use an IANA id such as America/Sao_Paulo.");
         RuleFor(command => command.FirstStartsAtUtc).NotEmpty().WithMessage("The first start is required.")
-            .GreaterThan(SystemClock.UtcNow).WithMessage("The first occurrence must start in the future.")
+            .GreaterThan(_ => SystemClock.UtcNow).WithMessage("The first occurrence must start in the future.")
             .Must(FallOnASeriesDay).WithMessage("The first occurrence must fall on one of the series weekdays in its time zone.");
         RuleFor(command => command.DaysOfWeek).NotEmpty().WithMessage("At least one weekday is required.")
             .Must(days => days is not null && days.All(day => Enum.IsDefined(day)))

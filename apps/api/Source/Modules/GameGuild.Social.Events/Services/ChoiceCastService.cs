@@ -158,7 +158,7 @@ public sealed class ChoiceCastService(
             {
                 await ResolveNowAsync(cycle, series, HostClosedPrefix, nowUtc, cancellationToken).ConfigureAwait(false);
             }
-            catch (DbUpdateException exception)
+            catch (DbUpdateException exception) when (CommunityEventsAccess.IsConcurrencyOrUniqueConflict(exception))
             {
                 throw new CommunityEventsConflictException(
                     "The week changed while it was being resolved. Reload the week and try again.",
@@ -182,7 +182,7 @@ public sealed class ChoiceCastService(
         {
             await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
-        catch (DbUpdateException exception)
+        catch (DbUpdateException exception) when (CommunityEventsAccess.IsConcurrencyOrUniqueConflict(exception))
         {
             throw new CommunityEventsConflictException(
                 "The week changed while it was being voided. Reload the week and try again.",
@@ -267,7 +267,7 @@ public sealed class ChoiceCastService(
                     advanced++;
                 }
             }
-            catch (DbUpdateException exception)
+            catch (DbUpdateException exception) when (CommunityEventsAccess.IsConcurrencyOrUniqueConflict(exception))
             {
                 // A vote, a proposal or the host's own decision reached this week first. Its rows
                 // are consistent; the next pass takes the cast from where that write left it.
@@ -371,7 +371,7 @@ public sealed class ChoiceCastService(
         {
             await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
-        catch (DbUpdateException)
+        catch (DbUpdateException exception) when (CommunityEventsAccess.IsConcurrencyOrUniqueConflict(exception))
         {
             // Another host or the worker moved this cast first; nothing is left to save.
             ResetTracker();
@@ -467,7 +467,7 @@ public sealed class ChoiceCastService(
         {
             await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
         }
-        catch (DbUpdateException exception)
+        catch (DbUpdateException exception) when (CommunityEventsAccess.IsConcurrencyOrUniqueConflict(exception))
         {
             throw new CommunityEventsConflictException(message, exception);
         }

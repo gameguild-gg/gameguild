@@ -450,6 +450,34 @@ public sealed class CommunityEventsValidatorsTests
     }
 
     [Fact]
+    public void TheSeriesValidatorEvaluatesTheClockAtValidationTime()
+    {
+        using var clock = FrozenClock.At(TestSeries.Now);
+        var validator = new CreateEventSeriesCommandValidator();
+        var command = SeriesCommand();
+
+        validator.Validate(command).IsValid.Should().BeTrue();
+
+        clock.Advance(TimeSpan.FromDays(30));
+
+        validator.Validate(command).Errors.Should().Contain(error => error.PropertyName == "FirstStartsAtUtc");
+    }
+
+    [Fact]
+    public void ConflictClassifierRecognizesConcurrencyAndUniqueViolationsOnly()
+    {
+        CommunityEventsAccess.IsConcurrencyOrUniqueConflict(new DbUpdateConcurrencyException("stale")).Should().BeTrue();
+        CommunityEventsAccess.IsUniqueViolation(new DbUpdateException("unique", new FakeDbException("23505"))).Should().BeTrue();
+        CommunityEventsAccess.IsConcurrencyOrUniqueConflict(new DbUpdateException("timeout", new FakeDbException("57014"))).Should().BeFalse();
+        CommunityEventsAccess.IsConcurrencyOrUniqueConflict(new DbUpdateException("generic", new InvalidOperationException())).Should().BeFalse();
+    }
+
+    private sealed class FakeDbException(string sqlState) : System.Data.Common.DbException
+    {
+        public override string? SqlState => sqlState;
+    }
+
+    [Fact]
     public void AProposalWithAnEstimateOutOfRangeIsRejected()
     {
         var command = new SubmitEventProposalCommand(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), "Intro", null, null, 4);

@@ -81,4 +81,32 @@ internal static class CommunityEventsAccess
             DateTimeKind.Local => value.ToUniversalTime(),
             _ => DateTime.SpecifyKind(value, DateTimeKind.Utc)
         };
+
+    /// <summary>
+    ///     Returns true when a persistence failure is an optimistic-concurrency conflict or a
+    ///     unique-index violation (PostgreSQL SQLSTATE 23505 or SQLite unique/PK constraint).
+    ///     Other database errors (outages, timeouts, foreign-key errors) propagate untouched.
+    /// </summary>
+    public static bool IsConcurrencyOrUniqueConflict(DbUpdateException exception) =>
+        exception is DbUpdateConcurrencyException || IsUniqueViolation(exception);
+
+    public static bool IsUniqueViolation(DbUpdateException exception)
+    {
+        for (var current = exception.InnerException; current is not null; current = current.InnerException)
+        {
+            if (current is System.Data.Common.DbException { SqlState: "23505" })
+            {
+                return true;
+            }
+
+            if (current.GetType().Name == "SqliteException"
+                && current.GetType().GetProperty("SqliteExtendedErrorCode")?.GetValue(current) is int extendedCode
+                && (extendedCode == 2067 || extendedCode == 1555))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
 }
