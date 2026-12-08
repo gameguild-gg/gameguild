@@ -1,36 +1,39 @@
 # Part-04 implementation state
 
-Updated: 2026-12-08. Current authority: D-04-11/12/13/14/15/16/17/18/19 and CS-ADR-085/086/087/088/089/090/091/092/093/094/095/096/097/098.
+Updated: 2026-12-08. Current authority: D-04-11/12/13/14/15/16/17/18/19 and CS-ADR-085/086/087/088/089/090/091/092/093/094/095/096/097/098/099.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
 
-**CS-ADR-098: bounded competing-action qualification and final checks pass.**
-The [ledger](../../../testing/coding-grading/reviewer-concurrent-session-evidence.md)
-records independent missing-observation/candidate REDs and the background-action
-counterexample, interrupted first run and owned web reset. Exact argument
-matching passes 111 controls, 380 web tests, strict types, lint and neighbors.
-The four existing ordinary
-flows now hold both authenticated contexts' actual review POSTs before
-forwarding unchanged requests, require one persisted winner and an explicit
-retained conflict, then keep the original ordered rejection/recovery/release
-checks. This is client overlap, not a database scheduling claim. No product,
-SDK/IDE, backend/policy/schema, dependency or dev-command change is made.
-Complete official `host-official-WEZbyv` / `candidate-YOGAT7` passes 21 cases/
-eight flows, four competing/four ordered stale observations and exact audit
-(84 hashes/196 captures). Complete practice `host-solving-kSlpKc` /
-`candidate-zPTWwl` passes eight cases, 33 hashes/40 captures and no mutations/
-errors. Official re-audit still matches after practice. Source is `4b5feb0820`
-plus captured worktree; final types/lint/scope/link/port checks pass.
-Implementation is committed in `f9c1e6fd7b`; report identities are unchanged.
+**CS-ADR-099: original PNG pixels falsify the dark-paint suspicion.**
+The [ledger](../../../testing/coding-grading/reviewer-capture-pixel-evidence.md)
+retains the failed absent-pixel hypothesis, exact original identities and
+equal 225,036 RGBA bytes in recovered dark/reference light code regions.
+All seven lines contain foreground pixels and two browser decoding paths
+agree. Twenty-four bounded component observations do not reproduce the
+issue; eight unchanged source controls pass. Retire only that false-positive
+inspection. No product/SDK change, new host qualification or canonical promotion.
+The supplementary host diagnostic is canceled before lab preparation at its
+owned API build, exit 1/zero rows/cleanup errors; preserve that nonpassing
+disposition instead of claiming a new full build or host result.
 
-**03-B3/03/04 remain open.** Unattributed dark-source painting, initial
-readiness, failed C3, groups/distinct staff and release races, broader access, failed editor/
+**03-B3/03/04 remain open.** Initial readiness, failed C3, groups/distinct staff
+and release races, broader access, failed editor/
 boot, regrade/override/gradebook and human/CI remain explicit obligations.
 No canonical, whole-phase or final safety acceptance is inferred.
 
 ## Qualified history
+
+- CS-ADR-098 is committed in `f9c1e6fd7b` / `e18943d364`. Its
+  [ledger](../../../testing/coding-grading/reviewer-concurrent-session-evidence.md)
+  retains three independent REDs, interrupted execution/owned reset, 111
+  controls/380 web tests and complete `host-official-WEZbyv` /
+  `candidate-YOGAT7` (21 cases/eight flows, four competing/four ordered stale
+  observations, 84 hashes/196 captures), `host-solving-kSlpKc` /
+  `candidate-zPTWwl` (eight cases, 33 hashes/40 captures). Exact audits/final
+  checks/cleanup pass at `4b5feb0820` plus captured worktree. The later pixel
+  audit falsifies only its initial unverified visual suspicion.
 
 - CS-ADR-097 is committed in `cd72d5a335` / `4b5feb0820`. Its
   [ledger](../../../testing/coding-grading/request-error-privacy-evidence.md)
@@ -231,10 +234,6 @@ No canonical, whole-phase or final safety acceptance is inferred.
   cannot inherit, the deferred C3 global-preference exception.
 ## Next Action
 
-- Reproduce `CS-HOST-REVIEWER-DARK-PAINT` before final human source-readability
-  acceptance. Attribute the partial dark-session glyph captures separately
-  from complete DOM/source data and the parallel light view; do not infer an
-  SDK defect or silently defer a core readability failure to phase 06.
 - Continue **03-B3** with actual groups/distinct staff and remaining access,
   preserving CS-ADR-098's four competing-action rows and
   CS-ADR-096's four ordered stale-review observations and CS-ADR-095's
@@ -261,7 +260,7 @@ No canonical, whole-phase or final safety acceptance is inferred.
 | `CODE-E2E-01` | catalog/report implementation locally qualified | named-source integration and final evidence review; no canonical promotion |
 | `CODE-E2E-02` | shared basic two-family lifecycle and owned access-tenant fixture/archive | later checkpoints, actual interrupted-receipt/environment recovery and concurrent ownership proof |
 | `CODE-E2E-03` | contracts/transport/technical cases, access/inactive/tenant controls and bounded shared request-error hook redaction | broader authoring/gradebook access, regrade/override/gradebook and integrated safety evidence |
-| `CODE-E2E-04` | qualified bounded host/local-review scope; four competing/four stale-review rows and complete official/practice audits pass | dark-source paint attribution, startup, failed C3, editor/boot transport, broader access, groups/distinct staff, human and integrated evidence |
+| `CODE-E2E-04` | qualified bounded host/local-review scope; four competing/four stale-review rows and complete official/practice audits pass; dark-paint suspicion falsified by original pixels | startup, failed C3, editor/boot transport, broader access, groups/distinct staff, human and integrated evidence |
 | `CODE-E2E-05` | protected Code lab and real shared prepare/reset replay | later checkpoint/diagnostic/recovery UI and full human academic acceptance |
 | `CODE-E2E-06` / `CODE-E2E-07` | requirements and source mappings recorded | root command/driver contracts, reviewed full reports, human/CI gates and integrated PR readiness |
 
@@ -324,12 +323,11 @@ no general logger audit or whole-phase promotion is inferred.
 - `CS-HOST-GRADER-DARK-CAPTURE`: not reproduced in B3's supported scoped path;
   measured enabled score/feedback foregrounds and inspected history are legible.
   No general cause/fix, full-host theme or human approval.
-- `CS-HOST-REVIEWER-DARK-PAINT`: CS-ADR-098's dark standard-io Portuguese
-  conflict/reload captures omit some source glyphs despite complete DOM/frozen
-  data and passing academic assertions; the light parallel view is complete.
-  Preserve private originals. Reproduce and distinguish web/Monaco product
-  rendering from capture/compositor behavior before final 03-C/human source
-  readability, without asserting an SDK cause or a phase-06 waiver.
+- `CS-HOST-REVIEWER-DARK-PAINT`: false-positive inspection retired by
+  CS-ADR-099's [original-pixel audit](../../../testing/coding-grading/reviewer-capture-pixel-evidence.md).
+  Recovered dark/reference light code regions are byte-identical. Preserve
+  original identities/chronology; no product/SDK repair, general visual
+  acceptance or closure of the separate earlier dark-capture finding follows.
 - `CS-HOST-REVIEW-PICKER-LABEL` / `CS-HOST-REVIEW-SELECTION-RELOAD`:
   bounded repairs and actual selection/reload evidence are committed in
   `13ef147ff7`, `5d9590af10` and `6d98245435`. Group/concurrent-queue/narrow

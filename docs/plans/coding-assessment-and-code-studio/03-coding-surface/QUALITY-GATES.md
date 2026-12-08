@@ -22,6 +22,12 @@ Old specialized proof recipes are retained in the archive, not the default queue
   source-report replay verifies conversion only. No local success claims CI.
 - Reports are candidates. Human review alone promotes canonical capability
   status, and automated checks never sign off the human walkthrough.
+- CS-ADR-099: when an inspected capture appears blank or incomplete, decode
+  and measure the original PNG before changing a component. Retain exact file
+  identities and distinguish DOM text, stored pixels and the viewing path.
+  Byte-equal original code regions can falsify a visual suspicion without a
+  product repair; do not replace the evidence or infer universal readability.
+  See the [pixel investigation](../../../testing/coding-grading/reviewer-capture-pixel-evidence.md).
 
 ## G-DOC: plan integrity
 

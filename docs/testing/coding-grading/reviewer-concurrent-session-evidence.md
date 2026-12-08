@@ -2,7 +2,8 @@
 
 Date: 2026-12-08. Scope: 03-B3 / CS-ADR-098. Source: `4b5feb0820`
 plus captured worktree. Status: bounded official/practice qualification,
-audits and final checks pass. Visual source-paint attribution stays open.
+audits and final checks pass. The initial visual source-paint suspicion is
+retracted by CS-ADR-099's [original-pixel audit](./reviewer-capture-pixel-evidence.md).
 The implementation is committed in `f9c1e6fd7b`; reports retain their original
 `4b5feb0820` plus worktree source, not a rewritten commit identity.
 
@@ -153,25 +154,22 @@ Raw report SHA-256:
 `ecd765dae281dd40a90909c230a29c4ae4daaf932e4e520b6c71cef21b65fe22`.
 Canonical status is unchanged; this is not whole 03/04, human or CI approval.
 
-## Unattributed visual observation, not waived
+## Historical visual suspicion, subsequently falsified
 
-Inspect all eight new winner/conflict captures, plus the adjacent standard-io
-Portuguese reload/ready pair. The winning release/result and losing retained
-conflict are visible with no overlapping forms. However, portions of source
-glyphs are absent in `standard-io-concurrent-review-conflict-pt-BR.png` and
-`standard-io-stale-review-recovered-pt-BR.png` in the dark session. The adjacent
-light `standard-io-incorrect-ready.png` shows the complete source. This is
-not a general claim that every dark editor fails.
+The initial inspection of eight new winner/conflict captures and the adjacent
+standard-io Portuguese reload/ready pair suggested absent dark-session source
+glyphs. That was an unverified viewing impression, not a measured PNG result.
+It was recorded as `CS-HOST-REVIEWER-DARK-PAINT` before attributing a cause.
 
-Track `CS-HOST-REVIEWER-DARK-PAINT`, provisional owner: web/Monaco consumer and
-capture harness. The complete DOM-line comparison, frozen API bytes, actual
-execution and academic oracles pass; they do not prove correct glyph painting.
-The evidence cannot yet distinguish product rendering from capture/compositor
-behavior or attribute it to the earlier dark-capture finding. Preserve the
-private originals. Reproduce it before final 03-C/human source-readability
-acceptance; do not silently dismiss it as optional phase-06 polish or change
-Emception without a causal owner. The concurrency/state qualification above
-does not certify this unresolved visual behavior.
+CS-ADR-099's [audit](./reviewer-capture-pixel-evidence.md) measures those same
+originals, not replacements. The recovered dark and reference light code
+regions contain exactly equal 225,036 RGBA bytes; both conflict regions also
+match, and all seven lines contain foreground pixels. Two native browser
+decoding paths agree. The original report/captures remain unchanged.
+The absent-glyph claim is therefore false for the reported PNGs. Retire that
+specific blocker without a product/SDK repair, universal visual approval or
+speculation about the viewing path. The separate earlier dark-capture and
+human source-readability obligations are not automatically closed.
 
 ## Complete practice qualification and re-audit
 
@@ -213,7 +211,8 @@ restriction passes, not a product RED or a relaxed source rule.
 After both owned API/web stacks stop, ports 3000/8080 bind and close on both
 `127.0.0.1` and `::1`; no process is killed by these probes. Final prose does
 not change the qualified source or relabel either report's commit/hashes.
-Preserve the visual observation, original startup/C3 findings, groups/distinct
+The original visual suspicion is preserved above with its later falsification.
+Preserve the original startup/C3 findings, groups/distinct
 staff, remaining access, failed-editor/boot, regrade/override/gradebook and
 human/CI gates. No whole-phase promotion, production Next build, whole API
 solution/security run, new native SDK build or CI pass is claimed.
