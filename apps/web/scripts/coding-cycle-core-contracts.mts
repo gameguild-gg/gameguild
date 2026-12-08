@@ -1,5 +1,5 @@
 import { assertCodingReviewFeedbackEvidence, type CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
-import { assertCodingNavigationEvidence, assertCodingAccessEvidence, assertCodingReviewerThemes, assertCodingReviewerSelection, assertCodingReviewerViewport, assertCodingAccessUiEvidence, assertCodingInactiveEnrollment, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence } from './coding-navigation-contracts.mts';
+import { assertCodingNavigationEvidence, assertCodingAccessEvidence, assertCodingReviewerThemes, assertCodingReviewerSelection, assertCodingReviewerViewport, assertCodingAccessUiEvidence, assertCodingInactiveEnrollment, assertCodingOtherTenant, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence, type CodingOtherTenantEvidence } from './coding-navigation-contracts.mts';
 
 export const CORE_CODING_CASE_IDS = [
   'UX05-B-standard-io-capture-retry',
@@ -91,6 +91,8 @@ export interface CoreCodingEvidence {
   readonly reviewerViewport: readonly CodingReviewerViewportEvidence[];
   readonly accessUi: readonly CodingAccessUiEvidence[];
   readonly inactiveEnrollment: readonly CodingInactiveEnrollmentEvidence[];
+  readonly otherTenant: readonly CodingOtherTenantEvidence[];
+  readonly otherTenantArchived: boolean;
   readonly privateLeaks: number;
   readonly activeRuntimeWorkers: number;
   readonly errors: readonly string[];
@@ -306,6 +308,8 @@ export function assertCoreCodingEvidence(evidence: CoreCodingEvidence): void {
   assertCodingAccessEvidence(evidence.access);
   assertCodingAccessUiEvidence(evidence.accessUi);
   assertCodingInactiveEnrollment(evidence.inactiveEnrollment);
+  assertCodingOtherTenant(evidence.otherTenant);
+  if (evidence.otherTenantArchived !== true) throw new TypeError('Other-tenant cleanup must verify the owned tenant archive.');
   assertCodingReviewerThemes(evidence.reviewerThemes);
   if (evidence.privateLeaks !== 0 || evidence.activeRuntimeWorkers !== 0 || evidence.errors.length || evidence.cleanupErrors.length) {
     throw new TypeError('The official coding proof has a leak, surviving worker, error or failed cleanup.');

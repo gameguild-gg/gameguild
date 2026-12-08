@@ -95,7 +95,48 @@ export interface CodingInactiveEnrollmentEvidence {
   readonly ui: readonly Omit<CodingAccessUiEvidence, 'actor' | 'family'>[];
 }
 
+export interface CodingOtherTenantEvidence {
+  readonly family: 'function' | 'standard-io';
+  readonly role: 'Member';
+  readonly tenantDiffers: boolean;
+  readonly tokenTenantMatches: boolean;
+  readonly browserSessionMatches: boolean;
+  readonly membershipIdentityMatches: boolean;
+  readonly positiveApiStatus: number;
+  readonly originalRuntimeStatus: number;
+  readonly academicSnapshotsUnchanged: boolean;
+  readonly api: readonly {
+    readonly operation: (typeof CODING_ACCESS_OPERATIONS)[number];
+    readonly status: number;
+    readonly redactedDenial: boolean;
+    readonly instructorSnapshotUnchanged: boolean;
+    readonly learnerSnapshotUnchanged: boolean;
+    readonly queueSnapshotUnchanged: boolean;
+  }[];
+}
+
 function isList(value: unknown): value is readonly unknown[] { return Array.isArray(value); }
+
+export function assertCodingOtherTenant(evidence: readonly CodingOtherTenantEvidence[]): void {
+  if (!isList(evidence) || evidence.length !== 2) throw new TypeError('Both families require real other-tenant evidence.');
+  for (const family of ['function', 'standard-io'] as const) {
+    const entries = evidence.filter(value => value.family === family);
+    const entry = entries[0];
+    if (entries.length !== 1 || !entry || entry.role !== 'Member' || entry.tenantDiffers !== true || entry.tokenTenantMatches !== true ||
+        entry.browserSessionMatches !== true || entry.membershipIdentityMatches !== true || entry.positiveApiStatus !== 200 || entry.originalRuntimeStatus !== 200 ||
+        entry.academicSnapshotsUnchanged !== true || !isList(entry.api) || entry.api.length !== CODING_ACCESS_OPERATIONS.length) {
+      throw new TypeError('Other-tenant access requires a real independent Member with positive API/browser identity controls.');
+    }
+    for (const operation of CODING_ACCESS_OPERATIONS) {
+      const denials = entry.api.filter(value => value.operation === operation);
+      const denial = denials[0];
+      if (denials.length !== 1 || !denial || denial.status !== 403 || denial.redactedDenial !== true ||
+          denial.instructorSnapshotUnchanged !== true || denial.learnerSnapshotUnchanged !== true || denial.queueSnapshotUnchanged !== true) {
+        throw new TypeError('Other-tenant access requires every actual API-403 denial and unchanged authorized academic state.');
+      }
+    }
+  }
+}
 
 export function assertCodingNavigationEvidence(evidence: readonly CodingNavigationEvidence[], route: CodingNavigationEvidence['route']): void {
   if (!isList(evidence) || evidence.length !== 4) throw new TypeError('Both navigation families require both actual locales.');

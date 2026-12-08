@@ -53,6 +53,14 @@ const complete = {
       noRuntimeWorkers: true, academicSnapshotsUnchanged: true,
     }))),
   })),
+  otherTenant: /** @type {const} */ (['function', 'standard-io']).map(family => ({
+    family, role: /** @type {const} */ ('Member'), tenantDiffers: true, tokenTenantMatches: true,
+    browserSessionMatches: true, membershipIdentityMatches: true, positiveApiStatus: 200, originalRuntimeStatus: 200, academicSnapshotsUnchanged: true,
+    api: /** @type {const} */ (['private-definition', 'foreign-runtime', 'foreign-start', 'foreign-submit', 'grading-queue', 'instructor-review', 'release']).map(operation => ({
+      operation, status: 403, redactedDenial: true, instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, queueSnapshotUnchanged: true,
+    })),
+  })),
+  otherTenantArchived: true,
   flows: /** @type {const} */ (['function', 'standard-io']).flatMap((family) =>
     /** @type {const} */ (['correct', 'incorrect']).map((answer) => ({
       family, answer, captureRequests: 2, sameResponseAndKey: true,
@@ -113,6 +121,21 @@ test('B3 official oracle requires narrow reviewer viewport observations', () => 
   const missing = structuredClone(complete);
   Reflect.deleteProperty(missing, 'reviewerViewport');
   assert.throws(() => assertCoreCodingEvidence(missing), /viewport/);
+});
+
+test('B3 official oracle requires other-tenant identity, complete API denials and verified archive cleanup', () => {
+  const missing = structuredClone(complete);
+  Reflect.deleteProperty(missing, 'otherTenant');
+  assert.throws(() => assertCoreCodingEvidence(missing), /other-tenant/i);
+  assert.throws(() => assertCoreCodingEvidence({ ...complete, otherTenant: [] }), /other-tenant/i);
+  assert.throws(() => assertCoreCodingEvidence({ ...complete, otherTenantArchived: false }), /other-tenant/i);
+  for (const row of complete.otherTenant) {
+    assert.throws(() => assertCoreCodingEvidence({ ...complete, otherTenant: [row] }), /other-tenant/i);
+    for (const field of /** @type {const} */ (['tenantDiffers', 'tokenTenantMatches', 'browserSessionMatches', 'membershipIdentityMatches', 'academicSnapshotsUnchanged'])) {
+      assert.throws(() => assertCoreCodingEvidence({ ...complete, otherTenant: complete.otherTenant.map(value => ({ ...value, [field]: false })) }), /other-tenant/i);
+    }
+    assert.throws(() => assertCoreCodingEvidence({ ...complete, otherTenant: complete.otherTenant.map(value => ({ ...value, api: value.api.slice(1) })) }), /other-tenant/i);
+  }
 });
 
 test('official core requires independent truthful frozen-review observations', () => {

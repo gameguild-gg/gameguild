@@ -61,6 +61,7 @@ async function settle(page, success) {
  */
 export async function openCoreCodingLab(browser, origin, onError) {
   const context = await browser.newContext();
+  let ownsPreparation = false;
   const page = await context.newPage();
   page.on('pageerror', (error) => onError(`Code lab browser ${error.name}: ${error.message}`));
   page.setDefaultTimeout(60_000);
@@ -74,12 +75,14 @@ export async function openCoreCodingLab(browser, origin, onError) {
   try { await open(); }
   catch (error) { await context.close(); throw error; }
   return {
+    get ownsPreparation() { return ownsPreparation; },
     async prepare() {
       await page.getByLabel('Checkpoint', { exact: true }).selectOption('learner-ready');
       const fresh = page.getByRole('switch', { name: 'Recreate owned scenario' });
       // Never delete a human's retained scenario implicitly to run automation.
       if (await page.getByTestId('grading-scenario-reset-trigger').isEnabled()) throw new Error('The Code lab already owns a scenario. Reset it explicitly before the isolated core proof.');
       if (await fresh.isChecked()) await fresh.click();
+      ownsPreparation = true;
       await page.getByRole('button', { name: 'Prepare', exact: true }).click();
       await settle(page, /Scenario prepared through learner-ready\./);
     },
@@ -90,6 +93,7 @@ export async function openCoreCodingLab(browser, origin, onError) {
       await button.click();
       await page.getByTestId('grading-scenario-reset-confirm').click();
       await settle(page, /Removed \d+ owned resources|No owned resources required removal/);
+      ownsPreparation = false;
     },
     close: () => context.close(),
   };
