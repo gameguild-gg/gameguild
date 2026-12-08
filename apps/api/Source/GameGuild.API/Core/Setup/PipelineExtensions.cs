@@ -3,6 +3,7 @@ using Asp.Versioning.ApiExplorer;
 using GameGuild.Configuration.PresentationLayer.GraphQL;
 using GameGuild.Identity.Authorization;
 using GameGuild.Identity.Provisioning;
+using GameGuild.Social.Events;
 using GameGuild.Identity.Authentication;
 using GameGuild.Identity.Context.Middleware;
 using GameGuild.Identity.Tenants;
@@ -42,6 +43,10 @@ public static class PipelineExtensions
 
         // 01a. SCIM feature gate: /scim routes answer 404 unless Scim:Enabled is true.
         app.UseScimProvisioningFeatureGate();
+
+        // 01b. Community events feature gate: /api/social/events routes answer 404 unless
+        // CommunityEvents:Enabled is true.
+        app.UseCommunityEventsFeatureGate();
 
         // 02. Forwarded Headers (proxy/load balancer support, must be early)
         app.UseForwardedHeaders();

@@ -25256,6 +25256,146 @@ export interface SocialBlogServicesGhostImportReport {
   skippedNonPost?: number;
 }
 
+/** State of one week's choice cast. The cycle opens for proposals, moves to voting, and ends
+either with the winning proposal adopted as the occurrence's content or void. */
+export type SocialEventsChoiceCycleStatus = 'Open' | 'Voting' | 'Adopted' | 'Void' | 'Cancelled';
+
+/** One cycle with its live tally, ordered by votes and then by submission time. */
+export interface SocialEventsContractsChoiceCycleDto {
+  id?: string;
+  occurrenceId?: string;
+  occurrenceStartsAtUtc?: string;
+  proposals?: SocialEventsContractsEventProposalDto[] | null;
+  proposalsOpenAt?: string;
+  resolutionNote?: string | null;
+  seriesId?: string;
+  status?: SocialEventsChoiceCycleStatus;
+  viewerVoteProposalId?: string | null;
+  voteCount?: number;
+  votingClosesAt?: string;
+  votingOpensAt?: string;
+  winningProposalId?: string | null;
+}
+
+/** One week of a series. GameGuild.Social.Events.Contracts.EventOccurrenceDto.Title stays null until a cast adopts an option onto
+the week. */
+export interface SocialEventsContractsEventOccurrenceDto {
+  id?: string;
+  adoptedProposalId?: string | null;
+  cancellationReason?: string | null;
+  choiceCycleId?: string | null;
+  choiceCycleStatus?: SocialEventsChoiceCycleStatus | null;
+  description?: string | null;
+  dstAdjusted?: boolean;
+  endsAtUtc?: string;
+  localStartDate?: string;
+  occurrenceNo?: number;
+  seriesId?: string;
+  startsAtUtc?: string;
+  status?: SocialEventsEventOccurrenceStatus;
+  title?: string | null;
+}
+
+/** An option proposed for one week, with the votes it has so far. */
+export interface SocialEventsContractsEventProposalDto {
+  id?: string;
+  authorUserId?: string;
+  cycleId?: string;
+  description?: string | null;
+  estimatedMinutes?: number | null;
+  format?: string | null;
+  isMine?: boolean;
+  status?: SocialEventsEventProposalStatus;
+  title?: string | null;
+  voteCount?: number;
+}
+
+/** A recurring community event series with the settings of its cast. */
+export interface SocialEventsContractsEventSeriesDto {
+  id?: string;
+  createdAt?: string;
+  daysOfWeek?: string[] | null;
+  description?: string | null;
+  durationMinutes?: number;
+  firstStartsAtUtc?: string;
+  horizonWeeks?: number;
+  hostUserId?: string;
+  intervalWeeks?: number;
+  maxProposalsPerMember?: number;
+  minProposals?: number;
+  proposalWindowDays?: number;
+  slug?: string | null;
+  status?: SocialEventsEventSeriesStatus;
+  tenantId?: string | null;
+  timeZoneId?: string | null;
+  title?: string | null;
+  updatedAt?: string;
+  voteWindowDays?: number;
+}
+
+/** The vote of one member on one cast. */
+export interface SocialEventsContractsProposalVoteDto {
+  id?: string;
+  cycleId?: string;
+  proposalId?: string;
+}
+
+/** Cancels one week; the reason is kept on the week. */
+export interface SocialEventsControllersCancelEventOccurrenceInput {
+  reason?: string | null;
+}
+
+/** Casts the member's vote, or changes it while the voting is open. */
+export interface SocialEventsControllersCastProposalVoteInput {
+  proposalId?: string;
+}
+
+/** Creates a draft series. The first occurrence anchors the rule and must fall on one of the
+weekdays, at the local time of the series. */
+export interface SocialEventsControllersCreateEventSeriesInput {
+  daysOfWeek?: SystemDayOfWeek[] | null;
+  description?: string | null;
+  durationMinutes?: number;
+  firstStartsAtUtc?: string;
+  horizonWeeks?: number;
+  hostUserId?: string | null;
+  intervalWeeks?: number;
+  maxProposalsPerMember?: number;
+  minProposals?: number;
+  proposalWindowDays?: number;
+  slug?: string | null;
+  timeZoneId?: string | null;
+  title?: string | null;
+  voteWindowDays?: number;
+}
+
+/** Publish (also resumes a paused series), pause or conclude. */
+export interface SocialEventsControllersSetEventSeriesStatusInput {
+  status?: SocialEventsEventSeriesStatus;
+}
+
+/** Proposes an option for the week. */
+export interface SocialEventsControllersSubmitEventProposalInput {
+  description?: string | null;
+  estimatedMinutes?: number | null;
+  format?: string | null;
+  title?: string | null;
+}
+
+/** Ends the cast without a winner; the reason is kept on the cast. */
+export interface SocialEventsControllersVoidChoiceCycleInput {
+  reason?: string | null;
+}
+
+/** Lifecycle of one materialized occurrence of a series. */
+export type SocialEventsEventOccurrenceStatus = 'Scheduled' | 'Completed' | 'Cancelled';
+
+/** Outcome of a proposal once its cycle has been resolved. */
+export type SocialEventsEventProposalStatus = 'Active' | 'Won' | 'Lost';
+
+/** Lifecycle of a recurring community event series. */
+export type SocialEventsEventSeriesStatus = 'Draft' | 'Published' | 'Paused' | 'Concluded';
+
 /** Data model for Social Feed Add Feed Item Request. */
 export interface SocialFeedAddFeedItemInput {
   contentCreatedAt?: string | null;
@@ -30200,6 +30340,21 @@ export let SocialBlogQueriesBlogRouteResolutionDtoSchema: z.ZodType<SocialBlogQu
 export let SocialBlogServicesGhostImportPostOutcomeSchema: z.ZodType<SocialBlogServicesGhostImportPostOutcome>;
 export let SocialBlogServicesGhostImportPostResultSchema: z.ZodType<SocialBlogServicesGhostImportPostResult>;
 export let SocialBlogServicesGhostImportReportSchema: z.ZodType<SocialBlogServicesGhostImportReport>;
+export let SocialEventsChoiceCycleStatusSchema: z.ZodType<SocialEventsChoiceCycleStatus>;
+export let SocialEventsContractsChoiceCycleDtoSchema: z.ZodType<SocialEventsContractsChoiceCycleDto>;
+export let SocialEventsContractsEventOccurrenceDtoSchema: z.ZodType<SocialEventsContractsEventOccurrenceDto>;
+export let SocialEventsContractsEventProposalDtoSchema: z.ZodType<SocialEventsContractsEventProposalDto>;
+export let SocialEventsContractsEventSeriesDtoSchema: z.ZodType<SocialEventsContractsEventSeriesDto>;
+export let SocialEventsContractsProposalVoteDtoSchema: z.ZodType<SocialEventsContractsProposalVoteDto>;
+export let SocialEventsControllersCancelEventOccurrenceInputSchema: z.ZodType<SocialEventsControllersCancelEventOccurrenceInput>;
+export let SocialEventsControllersCastProposalVoteInputSchema: z.ZodType<SocialEventsControllersCastProposalVoteInput>;
+export let SocialEventsControllersCreateEventSeriesInputSchema: z.ZodType<SocialEventsControllersCreateEventSeriesInput>;
+export let SocialEventsControllersSetEventSeriesStatusInputSchema: z.ZodType<SocialEventsControllersSetEventSeriesStatusInput>;
+export let SocialEventsControllersSubmitEventProposalInputSchema: z.ZodType<SocialEventsControllersSubmitEventProposalInput>;
+export let SocialEventsControllersVoidChoiceCycleInputSchema: z.ZodType<SocialEventsControllersVoidChoiceCycleInput>;
+export let SocialEventsEventOccurrenceStatusSchema: z.ZodType<SocialEventsEventOccurrenceStatus>;
+export let SocialEventsEventProposalStatusSchema: z.ZodType<SocialEventsEventProposalStatus>;
+export let SocialEventsEventSeriesStatusSchema: z.ZodType<SocialEventsEventSeriesStatus>;
 export let SocialFeedAddFeedItemInputSchema: z.ZodType<SocialFeedAddFeedItemInput>;
 export let SocialFeedCreateStoryInputSchema: z.ZodType<SocialFeedCreateStoryInput>;
 export let SocialFeedFeedAuthorDtoSchema: z.ZodType<SocialFeedFeedAuthorDto>;
@@ -53729,6 +53884,155 @@ SocialBlogServicesGhostImportReportSchema = z.object({
   skippedNonPost: z.number().int().optional(),
 });
 
+/** Zod schema for SocialEventsChoiceCycleStatus. State of one week's choice cast. The cycle opens for proposals, moves to voting, and ends
+either with the winning proposal adopted as the occurrence's content or void. */
+SocialEventsChoiceCycleStatusSchema = z.enum(['Open', 'Voting', 'Adopted', 'Void', 'Cancelled']);
+
+/** Zod schema for SocialEventsContractsChoiceCycleDto. One cycle with its live tally, ordered by votes and then by submission time. */
+SocialEventsContractsChoiceCycleDtoSchema = z.object({
+  id: z.string().uuid().optional(),
+  occurrenceId: z.string().uuid().optional(),
+  occurrenceStartsAtUtc: z.string().datetime({ offset: true }).optional(),
+  proposals: z
+    .array(z.lazy(() => SocialEventsContractsEventProposalDtoSchema))
+    .nullable()
+    .optional(),
+  proposalsOpenAt: z.string().datetime({ offset: true }).optional(),
+  resolutionNote: z.string().nullable().optional(),
+  seriesId: z.string().uuid().optional(),
+  status: z.lazy(() => SocialEventsChoiceCycleStatusSchema).optional(),
+  viewerVoteProposalId: z.string().uuid().nullable().optional(),
+  voteCount: z.number().int().optional(),
+  votingClosesAt: z.string().datetime({ offset: true }).optional(),
+  votingOpensAt: z.string().datetime({ offset: true }).optional(),
+  winningProposalId: z.string().uuid().nullable().optional(),
+});
+
+/** Zod schema for SocialEventsContractsEventOccurrenceDto. One week of a series. GameGuild.Social.Events.Contracts.EventOccurrenceDto.Title stays null until a cast adopts an option onto
+the week. */
+SocialEventsContractsEventOccurrenceDtoSchema = z.object({
+  id: z.string().uuid().optional(),
+  adoptedProposalId: z.string().uuid().nullable().optional(),
+  cancellationReason: z.string().nullable().optional(),
+  choiceCycleId: z.string().uuid().nullable().optional(),
+  choiceCycleStatus: z
+    .lazy(() => SocialEventsChoiceCycleStatusSchema)
+    .nullable()
+    .optional(),
+  description: z.string().nullable().optional(),
+  dstAdjusted: z.boolean().optional(),
+  endsAtUtc: z.string().datetime({ offset: true }).optional(),
+  localStartDate: z.string().date().optional(),
+  occurrenceNo: z.number().int().optional(),
+  seriesId: z.string().uuid().optional(),
+  startsAtUtc: z.string().datetime({ offset: true }).optional(),
+  status: z.lazy(() => SocialEventsEventOccurrenceStatusSchema).optional(),
+  title: z.string().nullable().optional(),
+});
+
+/** Zod schema for SocialEventsContractsEventProposalDto. An option proposed for one week, with the votes it has so far. */
+SocialEventsContractsEventProposalDtoSchema = z.object({
+  id: z.string().uuid().optional(),
+  authorUserId: z.string().uuid().optional(),
+  cycleId: z.string().uuid().optional(),
+  description: z.string().nullable().optional(),
+  estimatedMinutes: z.number().int().nullable().optional(),
+  format: z.string().nullable().optional(),
+  isMine: z.boolean().optional(),
+  status: z.lazy(() => SocialEventsEventProposalStatusSchema).optional(),
+  title: z.string().nullable().optional(),
+  voteCount: z.number().int().optional(),
+});
+
+/** Zod schema for SocialEventsContractsEventSeriesDto. A recurring community event series with the settings of its cast. */
+SocialEventsContractsEventSeriesDtoSchema = z.object({
+  id: z.string().uuid().optional(),
+  createdAt: z.string().datetime({ offset: true }).optional(),
+  daysOfWeek: z.array(z.string()).nullable().optional(),
+  description: z.string().nullable().optional(),
+  durationMinutes: z.number().int().optional(),
+  firstStartsAtUtc: z.string().datetime({ offset: true }).optional(),
+  horizonWeeks: z.number().int().optional(),
+  hostUserId: z.string().uuid().optional(),
+  intervalWeeks: z.number().int().optional(),
+  maxProposalsPerMember: z.number().int().optional(),
+  minProposals: z.number().int().optional(),
+  proposalWindowDays: z.number().int().optional(),
+  slug: z.string().nullable().optional(),
+  status: z.lazy(() => SocialEventsEventSeriesStatusSchema).optional(),
+  tenantId: z.string().uuid().nullable().optional(),
+  timeZoneId: z.string().nullable().optional(),
+  title: z.string().nullable().optional(),
+  updatedAt: z.string().datetime({ offset: true }).optional(),
+  voteWindowDays: z.number().int().optional(),
+});
+
+/** Zod schema for SocialEventsContractsProposalVoteDto. The vote of one member on one cast. */
+SocialEventsContractsProposalVoteDtoSchema = z.object({
+  id: z.string().uuid().optional(),
+  cycleId: z.string().uuid().optional(),
+  proposalId: z.string().uuid().optional(),
+});
+
+/** Zod schema for SocialEventsControllersCancelEventOccurrenceInput. Cancels one week; the reason is kept on the week. */
+SocialEventsControllersCancelEventOccurrenceInputSchema = z.object({
+  reason: z.string().nullable().optional(),
+});
+
+/** Zod schema for SocialEventsControllersCastProposalVoteInput. Casts the member's vote, or changes it while the voting is open. */
+SocialEventsControllersCastProposalVoteInputSchema = z.object({
+  proposalId: z.string().uuid().optional(),
+});
+
+/** Zod schema for SocialEventsControllersCreateEventSeriesInput. Creates a draft series. The first occurrence anchors the rule and must fall on one of the
+weekdays, at the local time of the series. */
+SocialEventsControllersCreateEventSeriesInputSchema = z.object({
+  daysOfWeek: z
+    .array(z.lazy(() => SystemDayOfWeekSchema))
+    .nullable()
+    .optional(),
+  description: z.string().nullable().optional(),
+  durationMinutes: z.number().int().optional(),
+  firstStartsAtUtc: z.string().datetime({ offset: true }).optional(),
+  horizonWeeks: z.number().int().optional(),
+  hostUserId: z.string().uuid().nullable().optional(),
+  intervalWeeks: z.number().int().optional(),
+  maxProposalsPerMember: z.number().int().optional(),
+  minProposals: z.number().int().optional(),
+  proposalWindowDays: z.number().int().optional(),
+  slug: z.string().nullable().optional(),
+  timeZoneId: z.string().nullable().optional(),
+  title: z.string().nullable().optional(),
+  voteWindowDays: z.number().int().optional(),
+});
+
+/** Zod schema for SocialEventsControllersSetEventSeriesStatusInput. Publish (also resumes a paused series), pause or conclude. */
+SocialEventsControllersSetEventSeriesStatusInputSchema = z.object({
+  status: z.lazy(() => SocialEventsEventSeriesStatusSchema).optional(),
+});
+
+/** Zod schema for SocialEventsControllersSubmitEventProposalInput. Proposes an option for the week. */
+SocialEventsControllersSubmitEventProposalInputSchema = z.object({
+  description: z.string().nullable().optional(),
+  estimatedMinutes: z.number().int().nullable().optional(),
+  format: z.string().nullable().optional(),
+  title: z.string().nullable().optional(),
+});
+
+/** Zod schema for SocialEventsControllersVoidChoiceCycleInput. Ends the cast without a winner; the reason is kept on the cast. */
+SocialEventsControllersVoidChoiceCycleInputSchema = z.object({
+  reason: z.string().nullable().optional(),
+});
+
+/** Zod schema for SocialEventsEventOccurrenceStatus. Lifecycle of one materialized occurrence of a series. */
+SocialEventsEventOccurrenceStatusSchema = z.enum(['Scheduled', 'Completed', 'Cancelled']);
+
+/** Zod schema for SocialEventsEventProposalStatus. Outcome of a proposal once its cycle has been resolved. */
+SocialEventsEventProposalStatusSchema = z.enum(['Active', 'Won', 'Lost']);
+
+/** Zod schema for SocialEventsEventSeriesStatus. Lifecycle of a recurring community event series. */
+SocialEventsEventSeriesStatusSchema = z.enum(['Draft', 'Published', 'Paused', 'Concluded']);
+
 /** Zod schema for SocialFeedAddFeedItemInput. Data model for Social Feed Add Feed Item Request. */
 SocialFeedAddFeedItemInputSchema = z.object({
   contentCreatedAt: z.string().datetime({ offset: true }).nullable().optional(),
@@ -57104,6 +57408,16 @@ export interface SocialBlogQueriesBlogPostSummary extends SocialBlogQueriesBlogP
 export { SocialBlogQueriesBlogPostSummaryDtoSchema as SocialBlogQueriesBlogPostSummarySchema };
 export interface SocialBlogQueriesBlogRouteResolution extends SocialBlogQueriesBlogRouteResolutionDto {}
 export { SocialBlogQueriesBlogRouteResolutionDtoSchema as SocialBlogQueriesBlogRouteResolutionSchema };
+export interface SocialEventsContractsChoiceCycle extends SocialEventsContractsChoiceCycleDto {}
+export { SocialEventsContractsChoiceCycleDtoSchema as SocialEventsContractsChoiceCycleSchema };
+export interface SocialEventsContractsEventOccurrence extends SocialEventsContractsEventOccurrenceDto {}
+export { SocialEventsContractsEventOccurrenceDtoSchema as SocialEventsContractsEventOccurrenceSchema };
+export interface SocialEventsContractsEventProposal extends SocialEventsContractsEventProposalDto {}
+export { SocialEventsContractsEventProposalDtoSchema as SocialEventsContractsEventProposalSchema };
+export interface SocialEventsContractsEventSeries extends SocialEventsContractsEventSeriesDto {}
+export { SocialEventsContractsEventSeriesDtoSchema as SocialEventsContractsEventSeriesSchema };
+export interface SocialEventsContractsProposalVote extends SocialEventsContractsProposalVoteDto {}
+export { SocialEventsContractsProposalVoteDtoSchema as SocialEventsContractsProposalVoteSchema };
 export interface SocialFeedFeedAuthor extends SocialFeedFeedAuthorDto {}
 export { SocialFeedFeedAuthorDtoSchema as SocialFeedFeedAuthorSchema };
 export interface SocialFeedFeedEngagement extends SocialFeedFeedEngagementDto {}
