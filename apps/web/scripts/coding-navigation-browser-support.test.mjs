@@ -1,11 +1,83 @@
 // @ts-check
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { createServer } from 'node:http';
 import { chromium } from 'playwright/test';
 import { codingLocalePath, codingReviewerDestinations, resolveCodingReviewerCourse, reviewerCodingListNavigation, observeCodingUiDenial, assertCodingEditorReachable } from './coding-navigation-browser-support.mts';
 import { readySolver } from './coding-learner-browser-proof.mts';
+import { openCoreCodingLab } from './coding-lab-browser-support.mjs';
 
 const origin = 'http://localhost:3000';
+
+test('lab cleanup ownership distinguishes a failed owned prepare from a retained human scenario', async () => {
+  const previous = { email: process.env.E2E_SYSTEM_ADMIN_EMAIL, password: process.env.E2E_SYSTEM_ADMIN_PASSWORD };
+  process.env.E2E_SYSTEM_ADMIN_EMAIL = 'synthetic-lab@example.test';
+  process.env.E2E_SYSTEM_ADMIN_PASSWORD = 'synthetic-lab-fixture';
+  const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true });
+  try {
+    for (const retained of [true, false]) {
+      let exists = retained;
+      let created = 0;
+      let reset = 0;
+      /** @type {string[]} */ const errors = [];
+      const server = createServer((request, response) => {
+        request.resume();
+        response.setHeader('Content-Type', 'application/json');
+        if (request.url === '/api/auth/csrf') { response.end(JSON.stringify({ csrfToken: 'synthetic-csrf' })); return; }
+        if (request.url === '/api/auth/signin/credentials') {
+          response.setHeader('Set-Cookie', 'gameguild.session-token=synthetic-lab-cookie; Path=/; HttpOnly; SameSite=Lax');
+          response.end(JSON.stringify({ success: true })); return;
+        }
+        if (request.url === '/fixture') {
+          if (request.method === 'POST') { exists = true; created++; }
+          else if (request.method === 'DELETE') { exists = false; reset++; }
+          response.end('{}'); return;
+        }
+        response.setHeader('Content-Type', 'text/html');
+        response.end(`<div data-testid="grading-scenario-lab" data-hydrated="true">
+          <select aria-label="Grading adapter"><option value="code">Code</option></select>
+          <select aria-label="Scenario"><option value="basic-coding">Basic</option></select>
+          <select aria-label="Checkpoint"><option value="learner-ready">Ready</option></select>
+          <button role="switch" aria-label="Recreate owned scenario" aria-checked="false"></button>
+          <button onclick="prepareFixture()">Prepare</button>
+          <button data-testid="grading-scenario-reset-trigger" ${exists ? '' : 'disabled'}>Reset</button>
+          <button data-testid="grading-scenario-reset-confirm" onclick="resetFixture()">Confirm</button>
+          <div role="alert"></div></div><script>
+          async function prepareFixture(){await fetch('/fixture',{method:'POST'});document.querySelector('[role=alert]').textContent='Operation failed: synthetic prepare failure';}
+          async function resetFixture(){await fetch('/fixture',{method:'DELETE'});document.querySelector('[role=alert]').textContent='Removed 1 owned resources';}
+          </script>`);
+      });
+      await new Promise(resolve => server.listen(0, '127.0.0.1', () => resolve(undefined)));
+      const address = server.address();
+      assert.ok(address && typeof address !== 'string');
+      let lab;
+      try {
+        lab = await openCoreCodingLab(browser, `http://127.0.0.1:${address.port}`, error => errors.push(error));
+        assert.equal(lab.ownsPreparation, false);
+        await assert.rejects(lab.prepare(), retained ? /already owns a scenario/ : /synthetic prepare failure/);
+        assert.equal(lab.ownsPreparation, !retained);
+        assert.equal(created, retained ? 0 : 1);
+        assert.equal(exists, true);
+        if (!retained) {
+          await lab.reset();
+          assert.equal(lab.ownsPreparation, false);
+          assert.equal(exists, false);
+          assert.equal(reset, 1);
+        } else assert.equal(reset, 0);
+        assert.deepEqual(errors, []);
+      } finally {
+        await lab?.close();
+        server.closeAllConnections();
+        await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve(undefined)));
+      }
+    }
+  } finally {
+    await browser.close();
+    for (const [key, value] of Object.entries({ E2E_SYSTEM_ADMIN_EMAIL: previous.email, E2E_SYSTEM_ADMIN_PASSWORD: previous.password })) {
+      if (value === undefined) delete process.env[key]; else process.env[key] = value;
+    }
+  }
+});
 
 test('reviewer editor reachability allows long code but rejects clipped frames and covered source', async () => {
   const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true });

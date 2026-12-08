@@ -1,7 +1,36 @@
 // @ts-check
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, assertCodingNavigationEvidence, assertCodingAccessEvidence, assertCodingReviewerThemes, assertCodingReviewerSelection, assertCodingReviewerViewport, assertCodingAccessUiEvidence, assertCodingInactiveEnrollment } from './coding-navigation-contracts.mts';
+import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, assertCodingNavigationEvidence, assertCodingAccessEvidence, assertCodingReviewerThemes, assertCodingReviewerSelection, assertCodingReviewerViewport, assertCodingAccessUiEvidence, assertCodingInactiveEnrollment, assertCodingOtherTenant } from './coding-navigation-contracts.mts';
+
+test('B3 other-tenant evidence requires independent real identity and every actual authorization denial', () => {
+  const evidence = /** @type {const} */ (['function', 'standard-io']).map(family => ({
+    family, role: /** @type {const} */ ('Member'), tenantDiffers: true, tokenTenantMatches: true, browserSessionMatches: true,
+    membershipIdentityMatches: true, positiveApiStatus: 200, originalRuntimeStatus: 200, academicSnapshotsUnchanged: true,
+    api: CODING_ACCESS_OPERATIONS.map(operation => ({ operation, status: 403, redactedDenial: true,
+      instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, queueSnapshotUnchanged: true })),
+  }));
+  assert.doesNotThrow(() => assertCodingOtherTenant(evidence));
+  assert.throws(() => assertCodingOtherTenant([]), /other-tenant/i);
+  for (const [index, row] of evidence.entries()) {
+    const replace = (/** @type {Partial<typeof row>} */ patch) => evidence.map((entry, key) => key === index ? { ...entry, ...patch } : entry);
+    assert.throws(() => assertCodingOtherTenant([row]), /other-tenant/i);
+    assert.throws(() => assertCodingOtherTenant([row, row]), /other-tenant/i);
+    for (const field of /** @type {const} */ (['role', 'tenantDiffers', 'tokenTenantMatches', 'browserSessionMatches', 'membershipIdentityMatches', 'positiveApiStatus', 'originalRuntimeStatus', 'academicSnapshotsUnchanged'])) {
+      const missing = structuredClone(evidence); Reflect.deleteProperty(missing[index], field);
+      assert.throws(() => assertCodingOtherTenant(missing), /other-tenant/i);
+      assert.throws(() => assertCodingOtherTenant(replace({ [field]: false })), /other-tenant/i);
+    }
+    for (const [apiIndex, denial] of row.api.entries()) {
+      assert.throws(() => assertCodingOtherTenant(replace({ api: row.api.filter((_, key) => key !== apiIndex) })), /other-tenant/i);
+      assert.throws(() => assertCodingOtherTenant(replace({ api: row.api.map((value, key) => key === (apiIndex + 1) % row.api.length ? denial : value) })), /other-tenant/i);
+      for (const status of [200, 400, 401, 404, 409, 500, NaN, Infinity]) assert.throws(() => assertCodingOtherTenant(replace({ api: row.api.map((value, key) => key === apiIndex ? { ...value, status } : value) })), /other-tenant/i);
+      for (const field of /** @type {const} */ (['redactedDenial', 'instructorSnapshotUnchanged', 'learnerSnapshotUnchanged', 'queueSnapshotUnchanged'])) {
+        for (const invalid of [false, undefined]) assert.throws(() => assertCodingOtherTenant(replace({ api: row.api.map((value, key) => key === apiIndex ? { ...value, [field]: invalid } : value) })), /other-tenant/i);
+      }
+    }
+  }
+});
 
 /** @returns {import('./coding-navigation-contracts.mts').CodingReviewerViewportEvidence[]} */
 export function reviewerViewportFixture() {

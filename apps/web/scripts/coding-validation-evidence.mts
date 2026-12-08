@@ -6,7 +6,7 @@ import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlo
 import { CODING_VALIDATION_CASES, assertCodingValidationCatalog } from './coding-validation-catalog.mts';
 import type { CodingProofKind, CodingValidationCandidate } from './coding-validation-contracts.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
-import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence } from './coding-navigation-contracts.mts';
+import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence, type CodingOtherTenantEvidence } from './coding-navigation-contracts.mts';
 
 const artifactPath = 'apps/web/public/emception/manifest.json';
 const hostPaths = [
@@ -47,6 +47,15 @@ const sourcePaths: Readonly<Record<CodingProofKind, readonly string[]>> = {
     'apps/web/scripts/coding-cycle-worker-control.mts',
     'apps/web/scripts/coding-cycle-cancellation-control.mts',
     'apps/web/src/lib/grading-scenarios/adapters/code/contracts.ts',
+    'apps/web/src/lib/grading-scenarios/adapters/code/api.server.ts',
+    'apps/web/src/lib/grading-scenarios/adapters/code/adapter.server.ts',
+    'apps/web/src/lib/grading-scenarios/adapters/code/lifecycle.server.ts',
+    'apps/web/src/lib/grading-scenarios/adapters/code/storage.server.ts',
+    'apps/web/src/lib/grading-scenarios/adapters/code/ports.ts',
+    'apps/web/scripts/coding-lab-browser-support.mjs',
+    'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Identity.Tenants.dll',
+    'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Identity.Authentication.dll',
+    'packages/infrastructure/client/src/runtime/auth/providers/credentials.ts',
     'apps/web/scripts/coding-learner-browser-proof.mts',
     'apps/web/scripts/coding-response-privacy.mts',
     'apps/web/scripts/coding-feedback-contracts.mts',
@@ -161,6 +170,23 @@ function flow(value: unknown): CoreCodingFlowEvidence {
   const entry = object(value);
   if (entry.answer !== 'correct' && entry.answer !== 'incorrect') throw new TypeError('The coding source flow requires its actual answer.');
   return { ...flowFields(entry), answer: entry.answer };
+}
+
+function otherTenant(value: unknown): CodingOtherTenantEvidence {
+  const entry = object(value);
+  if ((entry.family !== 'function' && entry.family !== 'standard-io') || entry.role !== 'Member') throw new TypeError('Other-tenant evidence requires the actual Member and family.');
+  return { family: entry.family, role: entry.role, tenantDiffers: boolean(entry.tenantDiffers), tokenTenantMatches: boolean(entry.tokenTenantMatches),
+    browserSessionMatches: boolean(entry.browserSessionMatches), membershipIdentityMatches: boolean(entry.membershipIdentityMatches),
+    positiveApiStatus: integer(entry.positiveApiStatus), originalRuntimeStatus: integer(entry.originalRuntimeStatus), academicSnapshotsUnchanged: boolean(entry.academicSnapshotsUnchanged),
+    api: list(entry.api).map(raw => {
+      const denial = object(raw);
+      const operation = CODING_ACCESS_OPERATIONS.find(value => value === denial.operation);
+      if (!operation) throw new TypeError('Unknown other-tenant API operation.');
+      return { operation, status: integer(denial.status), redactedDenial: boolean(denial.redactedDenial),
+        instructorSnapshotUnchanged: boolean(denial.instructorSnapshotUnchanged), learnerSnapshotUnchanged: boolean(denial.learnerSnapshotUnchanged),
+        queueSnapshotUnchanged: boolean(denial.queueSnapshotUnchanged) };
+    }),
+  };
 }
 
 function diagnostic(value: unknown): CodingDiagnosticEvidence {
@@ -397,6 +423,7 @@ function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKi
     reviewerViewport: list(source.reviewerViewport).map(reviewerViewport),
     accessUi: list(source.accessUi).map(accessUi),
     inactiveEnrollment: list(source.inactiveEnrollment).map(inactiveEnrollment),
+    otherTenant: list(source.otherTenant).map(otherTenant), otherTenantArchived: boolean(source.otherTenantArchived),
   });
 }
 

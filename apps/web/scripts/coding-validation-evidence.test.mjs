@@ -55,6 +55,15 @@ const hashes = Object.fromEntries([
   'packages/features/coding-surface/src/learner-solving.css',
   'packages/ui/src/styles/globals.css',
   'apps/web/src/lib/grading-scenarios/adapters/code/contracts.ts',
+  'apps/web/src/lib/grading-scenarios/adapters/code/api.server.ts',
+  'apps/web/src/lib/grading-scenarios/adapters/code/adapter.server.ts',
+  'apps/web/src/lib/grading-scenarios/adapters/code/lifecycle.server.ts',
+  'apps/web/src/lib/grading-scenarios/adapters/code/storage.server.ts',
+  'apps/web/src/lib/grading-scenarios/adapters/code/ports.ts',
+  'apps/web/scripts/coding-lab-browser-support.mjs',
+  'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Identity.Tenants.dll',
+  'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Identity.Authentication.dll',
+  'packages/infrastructure/client/src/runtime/auth/providers/credentials.ts',
   'apps/web/src/lib/coding-assignment/submission-intent.ts',
   'packages/features/grading-executor-code/dist/build-receipt.json',
   'apps/web/public/emception/manifest.json',
@@ -66,6 +75,11 @@ function official() {
     authentication: 'real-browser-credentials-route', officialGrading: true,
     personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
     cases: CORE_CODING_PROOF_CASE_IDS.map((id) => ({ id, passed: true })),
+    otherTenant: ['function', 'standard-io'].map(family => ({ family, role: 'Member', tenantDiffers: true,
+      tokenTenantMatches: true, browserSessionMatches: true, membershipIdentityMatches: true, positiveApiStatus: 200, originalRuntimeStatus: 200, academicSnapshotsUnchanged: true,
+      api: CODING_ACCESS_OPERATIONS.map(operation => ({ operation, status: 403, redactedDenial: true, instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, queueSnapshotUnchanged: true })),
+    })),
+    otherTenantArchived: true,
     reviewFeedback: ['function', 'standard-io'].map(family => ({ family,
       unchangedStarterIdentified: true, changedResponseNoteAbsent: true, frozenSourceReadOnly: true })),
     navigation: ['function', 'standard-io'].flatMap(family => CODING_NAVIGATION_LOCALES.map(locale => ({
@@ -165,6 +179,16 @@ test('B3 candidate refuses an otherwise complete source without UI denial observ
   }
 });
 
+test('B3 candidate refuses incomplete other-tenant identity, denials or archive cleanup', () => {
+  const input = official();
+  for (const otherTenant of [undefined, [], input.otherTenant.slice(1), [input.otherTenant[0], input.otherTenant[0]],
+    ...Object.keys(input.otherTenant[0]).map(key => input.otherTenant.map(entry => ({ ...entry, [key]: null }))),
+    input.otherTenant.map(entry => ({ ...entry, api: entry.api.slice(1) })),
+    input.otherTenant.map(entry => ({ ...entry, api: entry.api.map(denial => ({ ...denial, status: 404 })) })),
+  ]) assert.equal(createCodingValidationCandidate({ ...input, otherTenant }).cases.filter(entry => entry.status === 'pass').length, 0);
+  for (const otherTenantArchived of [undefined, false, null]) assert.equal(createCodingValidationCandidate({ ...input, otherTenantArchived }).cases.filter(entry => entry.status === 'pass').length, 0);
+});
+
 test('B3 candidate refuses missing, incomplete or unverified inactive-enrollment evidence', () => {
   const input = official();
   for (const inactiveEnrollment of [undefined, [], input.inactiveEnrollment.slice(1),
@@ -245,6 +269,8 @@ test('candidate projection discards secrets, payloads, error text and arbitrary 
   Object.assign(input.inactiveEnrollment[0], { enrollmentId: secret, userId: secret, cookies: secret });
   Object.assign(input.inactiveEnrollment[0].api[0], { response: secret, headers: secret });
   Object.assign(input.inactiveEnrollment[0].ui[0], { documentBody: secret, url: secret });
+  Object.assign(input.otherTenant[0], { tenantId: secret, userId: secret, token: secret, memberships: secret });
+  Object.assign(input.otherTenant[0].api[0], { response: secret, cookie: secret });
   Object.assign(input.submissionNegatives[0], { response: secret, authorization: secret });
   Object.assign(input.submissionNegatives[0]?.rejections[0], { problem: secret, cookies: secret });
   Object.assign(input.workerNegatives[0], { workerPath: secret, problem: secret, response: secret, idempotencyKey: secret });
