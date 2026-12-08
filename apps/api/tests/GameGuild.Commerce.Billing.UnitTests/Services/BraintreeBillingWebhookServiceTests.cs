@@ -214,7 +214,10 @@ public class BraintreeBillingWebhookServiceTests
     [InlineData("{\"kind\":\"subscription_charged_successfully\",\"timestampUtc\":\"not-an-instant\"}")]
     public void ParseMinimizedPayload_Should_Leave_A_Missing_Or_Malformed_Timestamp_Null(string payload)
     {
-        BraintreeBillingWebhookService.ParseMinimizedPayload(payload)!.TimestampUtc.Should().BeNull();
+        var restored = BraintreeBillingWebhookService.ParseMinimizedPayload(payload);
+
+        restored.Should().NotBeNull();
+        restored!.TimestampUtc.Should().BeNull();
     }
 
     [Fact]
