@@ -16,7 +16,7 @@ import type { CoreCodingWorkerControl } from './coding-cycle-worker-control.mts'
 import { observeCoreRequestCancellation } from './coding-cycle-cancellation-control.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
 import { inCodingFeedbackThemes, observeCodingTextContrast } from './coding-feedback-browser-support.mts';
-import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, CODING_LEARNER_AGGREGATES, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence, type CodingOtherTenantEvidence } from './coding-navigation-contracts.mts';
+import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, CODING_LEARNER_AGGREGATES, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence, type CodingOtherTenantEvidence, type CodingOtherTenantAccessEvidence } from './coding-navigation-contracts.mts';
 import { learnerCodingNavigation, reviewerCodingNavigation, reviewerCodingListNavigation, codingReviewerDestinations, observeCodingUiDenial, assertCodingControlUnobscured, assertCodingEditorReachable, checkCodingMobileNavigation, selectCodingHostTheme } from './coding-navigation-browser-support.mts';
 import { assertRenderedEditorSource } from './coding-cycle-editor-support.mjs';
 import { observeCodingResponsePrivacy, type CodingResponsePrivacyCollector } from './coding-response-privacy.mts';
@@ -1180,6 +1180,99 @@ async function observeCoreAccess<T extends CodingAccessEvidence['actor'] | 'othe
   return evidence;
 }
 
+async function otherTenantIdentity(environment: LearnerHostEnvironment, original: Persona, tenantId: string, membershipId: string): Promise<{
+  readonly foreign: Persona; readonly positiveApiStatus: number;
+}> {
+  const identity = record(await request({ baseUrl: environment.apiBaseUrl }, '/v1/auth/sign-in', 'POST', {
+    email: original.email, password: original.password, tenantId,
+  }));
+  const foreign = memberIdentity(environment, identity, original.email, original.password);
+  assert.equal(foreign.userId, original.userId);
+  assert.equal(foreign.api.tenantId, tenantId);
+  assert.notEqual(foreign.api.tenantId, original.api.tenantId);
+  const claims = record(JSON.parse(Buffer.from(text(text(foreign.api.token).split('.')[1]), 'base64url').toString('utf8')));
+  assert.equal(claims.tenant_id, tenantId, 'The actual JWT must name the independent tenant.');
+  const rawRoles = claims.role ?? claims.roles ?? claims['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'];
+  const roles: readonly unknown[] = Array.isArray(rawRoles) ? rawRoles : [rawRoles];
+  assert.ok(!roles.includes('Owner'), 'A tenant Owner cannot substitute for the other-tenant Member.');
+  const positive = await fetch(`${foreign.api.baseUrl}/v1/users/${foreign.userId}/memberships`, {
+    redirect: 'error', signal: AbortSignal.timeout(30_000),
+    headers: { Authorization: `Bearer ${text(foreign.api.token)}`, 'X-Tenant-Id': text(foreign.api.tenantId) },
+  });
+  assert.equal(positive.status, 200, 'The foreign session must have actual successful own-membership access.');
+  const membership = objects(record(await positive.json()).memberships).filter(value => value.tenantId === tenantId);
+  assert.equal(membership.length, 1);
+  assert.equal(membership[0]?.membershipId, membershipId);
+  assert.equal(membership[0]?.role, 'Member');
+  assert.equal(membership[0]?.isActive, true);
+  assert.equal(membership[0]?.tenantIsActive, true);
+  return { foreign, positiveApiStatus: positive.status };
+}
+
+async function observeOtherTenantProtectedAccess(
+  browser: Browser, environment: LearnerHostEnvironment, owner: Persona, original: Persona, foreign: Persona,
+  courseId: string, slug: string, enrollmentId: string, lesson: Lesson, submissionId: string, secret: string,
+  report: CoreHostReport, pages: OwnedPage[], capture: (page: Page, name: string) => Promise<void>,
+  phase: 'before-release' | 'after-release', feedback?: string,
+): Promise<Pick<CodingOtherTenantAccessEvidence, 'learnerDefinition' | 'api' | 'ui'>> {
+  const runtimePath = `/v1/assessments/runtime-submissions/${submissionId}`;
+  const queuePath = `/v1/assessments/${lesson.assessmentId}/grading-queue`;
+  const beforeOwner = await request(owner.api, runtimePath);
+  const beforeLearner = await request(original.api, runtimePath);
+  const beforeQueue = await request(owner.api, queuePath);
+  const unchanged = async () => {
+    const activeOwner = await renewMember(environment, owner);
+    const activeLearner = await renewMember(environment, original);
+    assert.deepEqual(await request(activeOwner.api, runtimePath), beforeOwner, 'Other-tenant access changed the instructor snapshot.');
+    assert.deepEqual(await request(activeLearner.api, runtimePath), beforeLearner, 'Other-tenant access changed the learner snapshot.');
+    assert.deepEqual(await request(activeOwner.api, queuePath), beforeQueue, 'Other-tenant access changed the grading queue.');
+  };
+  const definitionApi = (await renewMember(environment, foreign)).api;
+  const definition = await fetch(`${definitionApi.baseUrl}/v1/courses/${courseId}/content/${lesson.id}/coding-assignment`, {
+    redirect: 'error', signal: AbortSignal.timeout(30_000),
+    headers: { Authorization: `Bearer ${text(definitionApi.token)}`, 'X-Tenant-Id': text(definitionApi.tenantId) },
+  });
+  const body = await definition.text();
+  assert.equal(definition.status, 403, 'Other-tenant learner definition must fail authorization.');
+  const problem = body.trim() ? record(JSON.parse(body)) : {};
+  assert.ok(!body.includes(secret) && !body.includes('teacher-notes.txt') && (!feedback || !body.includes(feedback)) &&
+    !['execution', 'submittedResponse', 'learnerVisibleContent', 'instructorVisibleContent', 'instructorVisibleResult', 'learnerVisibleResult', 'files', 'accessToken'].some(key => key in problem),
+  'Other-tenant learner definition disclosed protected work or results.');
+  await unchanged();
+  const denials = await observeCoreAccess(await renewMember(environment, owner), await renewMember(environment, original),
+    [{ actor: 'other-tenant', persona: await renewMember(environment, foreign) }], courseId, enrollmentId, lesson, submissionId, secret);
+  const staff = `/workspace/learning/courses/${slug}/assessments/${lesson.assessmentId}`;
+  const paths = {
+    activity: `/learn/courses/${slug}/activities/assessment-${lesson.assessmentId}`,
+    'private-definition': `${staff}/coding-definition`, 'submission-list': `${staff}/submissions`,
+    'grading-redirect': `${staff}/submissions/${submissionId}/grade`,
+    speedgrader: `/speedgrader/assessments/${lesson.assessmentId}?course=${encodeURIComponent(slug)}&submission=${submissionId}`,
+  };
+  const ui: CodingOtherTenantAccessEvidence['ui'][number][] = [];
+  for (const locale of CODING_NAVIGATION_LOCALES) {
+    for (const route of ['activity', ...CODING_ACCESS_UI_ROUTES] as const) {
+      console.log(`[coding-official-host] other-tenant ${phase} ${lesson.family} ${locale} ${route}`);
+      const active = await renewMember(environment, foreign);
+      const denied = await openPage(browser, environment, active, secret, report, true, pages);
+      try {
+        const workerCount = report.runtimeWorkerUrls.length;
+        const observed = await observeCodingUiDenial(denied.page, { origin: environment.webBaseUrl, locale,
+          path: paths[route], enrollment: route === 'activity', privateMarkers: [secret, 'teacher-notes.txt', ...(feedback ? [feedback] : [])] });
+        await drained(denied);
+        assert.equal(denied.workers.size, 0);
+        assert.equal(report.runtimeWorkerUrls.length, workerCount, 'Other-tenant UI started a runtime worker.');
+        await unchanged();
+        ui.push({ locale, route, ...observed, noRuntimeWorkers: true, academicSnapshotsUnchanged: true });
+        await capture(denied.page, `${lesson.family}-other-tenant-${phase}-${locale}-${route}-denied`);
+      } finally { await closePage(denied); }
+    }
+  }
+  return { learnerDefinition: { status: definition.status, redactedDenial: true, academicSnapshotsUnchanged: true }, ui,
+    api: denials.map(({ operation, status, redactedDenial, instructorSnapshotUnchanged, learnerSnapshotUnchanged, queueSnapshotUnchanged }) =>
+      ({ operation, status, redactedDenial, instructorSnapshotUnchanged, learnerSnapshotUnchanged, queueSnapshotUnchanged })),
+  };
+}
+
 async function observeInactiveEnrollment(
   browser: Browser, environment: LearnerHostEnvironment, owner: Persona, learner: Persona,
   courseId: string, slug: string, enrollmentId: string, membershipId: string,
@@ -1411,6 +1504,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     'apps/api/Source/Modules/GameGuild.Learning.Workspaces/Controllers/LearnerWorkspaceController.cs',
     'apps/api/Source/Modules/GameGuild.Learning.Assessments/Services/TasksService.cs',
     'apps/api/Source/Modules/GameGuild.Learning.Courses/Controllers/ProgramCrudController.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Courses/Controllers/ProgramContentController.cs',
     'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Workspaces.dll',
     'apps/web/src/lib/learning/queries/tasks.ts',
     'apps/web/src/app/[locale]/learn/page.tsx',
@@ -1710,30 +1804,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       assert.equal(originalRuntime.status, 200, 'The same learner must have legitimate runtime access in the original tenant.');
       const originalRuntimeBody = record(await originalRuntime.json());
       assert.equal(originalRuntimeBody.submissionId, target.submissionId);
-      const identity = record(await request({ baseUrl: environment.apiBaseUrl }, '/v1/auth/sign-in', 'POST', {
-        email: original.email, password: original.password, tenantId: accessTenantId,
-      }));
-      const foreign = memberIdentity(environment, identity, original.email, original.password);
-      assert.equal(foreign.userId, original.userId);
-      assert.equal(foreign.api.tenantId, accessTenantId);
-      assert.notEqual(foreign.api.tenantId, owner.api.tenantId);
-      const claims = record(JSON.parse(Buffer.from(text(text(foreign.api.token).split('.')[1]), 'base64url').toString('utf8')));
-      assert.equal(claims.tenant_id, accessTenantId, 'The actual JWT must name the independent tenant.');
-      const rawRoles = claims.role ?? claims.roles ?? claims['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'];
-      const roles: readonly unknown[] = Array.isArray(rawRoles) ? rawRoles : [rawRoles];
-      assert.ok(!roles.includes('Owner'), 'A tenant Owner cannot substitute for the other-tenant Member.');
-      const positive = await fetch(`${foreign.api.baseUrl}/v1/users/${foreign.userId}/memberships`, {
-        redirect: 'error', signal: AbortSignal.timeout(30_000),
-        headers: { Authorization: `Bearer ${text(foreign.api.token)}`, 'X-Tenant-Id': text(foreign.api.tenantId) },
-      });
-      assert.equal(positive.status, 200, 'The foreign session must have actual successful own-membership access.');
-      const membership = objects(record(await positive.json()).memberships)
-        .filter(value => value.tenantId === accessTenantId);
-      assert.equal(membership.length, 1);
-      assert.equal(membership[0]?.membershipId, resources.accessMembershipId);
-      assert.equal(membership[0]?.role, 'Member');
-      assert.equal(membership[0]?.isActive, true);
-      assert.equal(membership[0]?.tenantIsActive, true);
+      const { foreign, positiveApiStatus } = await otherTenantIdentity(environment, original, text(accessTenantId), text(resources.accessMembershipId));
       owner = await renewMember(environment, owner);
       const runtimePath = `/v1/assessments/runtime-submissions/${target.submissionId}`;
       const queuePath = `/v1/assessments/${lesson.assessmentId}/grading-queue`;
@@ -1791,14 +1862,13 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       assert.deepEqual(await request(owner.api, runtimePath), ownerBeforeAggregates);
       assert.deepEqual(await request(original.api, runtimePath), originalRuntimeBody);
       assert.deepEqual(await request(owner.api, queuePath), queueBeforeAggregates);
-      const denials = await observeCoreAccess(await renewMember(environment, owner), await renewMember(environment, target.persona),
-        [{ actor: 'other-tenant', persona: foreign }], courseId, text(memberships.get(target.persona.userId)), lesson, target.submissionId, secret);
+      const protectedAccess = await observeOtherTenantProtectedAccess(browser, environment, await renewMember(environment, owner), await renewMember(environment, target.persona),
+        foreign, courseId, slug, text(memberships.get(target.persona.userId)), lesson, target.submissionId, secret, report, pages, capture, 'before-release');
       report.otherTenant.push({ family: lesson.family, role: 'Member', tenantDiffers: true, tokenTenantMatches: true,
-        browserSessionMatches: true, membershipIdentityMatches: true, positiveApiStatus: positive.status,
+        browserSessionMatches: true, membershipIdentityMatches: true, positiveApiStatus,
         originalRuntimeStatus: originalRuntime.status, academicSnapshotsUnchanged: true,
         aggregates, homeEmptyStateVisible: true, homeDocumentRedacted: true, courseContentGated: true,
-        api: denials.map(({ operation, status, redactedDenial, instructorSnapshotUnchanged, learnerSnapshotUnchanged, queueSnapshotUnchanged }) =>
-          ({ operation, status, redactedDenial, instructorSnapshotUnchanged, learnerSnapshotUnchanged, queueSnapshotUnchanged })),
+        ...protectedAccess, postRelease: [],
       });
       await persist();
     }
@@ -1975,6 +2045,27 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
         }
       }
       await closePage(fresh);
+      if (flow.answer === 'correct') {
+        console.log(`[coding-official-host] other-tenant released ${flow.lesson.family}`);
+        const original = await renewMember(environment, flow.persona);
+        const positive = await fetch(`${original.api.baseUrl}${runtimePath}`, {
+          redirect: 'error', signal: AbortSignal.timeout(30_000),
+          headers: { Authorization: `Bearer ${text(original.api.token)}`, 'X-Tenant-Id': text(original.api.tenantId) },
+        });
+        assert.equal(positive.status, 200, 'The released runtime must remain available to its original learner.');
+        const runtime = record(await positive.json());
+        assert.equal(runtime.submissionId, flow.submissionId);
+        assert.deepEqual(record(runtime.execution).learnerVisibleResult, releasedExecution.learnerVisibleResult);
+        assert.ok(record(runtime.execution).learnerVisibleResult, 'The post-release contrast requires an actual released learner result.');
+        const { foreign, positiveApiStatus } = await otherTenantIdentity(environment, original, text(accessTenantId), text(resources.accessMembershipId));
+        const protectedAccess = await observeOtherTenantProtectedAccess(browser, environment, await renewMember(environment, owner), original,
+          foreign, courseId, slug, text(memberships.get(original.userId)), flow.lesson, flow.submissionId, secret, report, pages, capture, 'after-release', feedback);
+        const before = report.otherTenant.find(row => row.family === flow.lesson.family);
+        assert.ok(before && before.postRelease.length === 0, 'The released tenant proof must extend exactly its original withheld observation.');
+        report.otherTenant = report.otherTenant.map(row => row === before ? { ...row, postRelease: [{ role: 'Member', tenantDiffers: true,
+          tokenTenantMatches: true, browserSessionMatches: true, membershipIdentityMatches: true, positiveApiStatus,
+          originalRuntimeStatus: positive.status, originalResultReleased: true, academicSnapshotsUnchanged: true, ...protectedAccess }] } : row);
+      }
       await persist();
     }
     for (const family of ['standard-io', 'function'] as const) {

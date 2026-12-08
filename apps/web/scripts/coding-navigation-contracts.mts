@@ -97,8 +97,7 @@ export interface CodingInactiveEnrollmentEvidence {
 
 export const CODING_LEARNER_AGGREGATES = ['dashboard', 'workspace', 'course-progress', 'search', 'tasks'] as const;
 
-export interface CodingOtherTenantEvidence {
-  readonly family: 'function' | 'standard-io';
+export interface CodingOtherTenantAccessEvidence {
   readonly role: 'Member';
   readonly tenantDiffers: boolean;
   readonly tokenTenantMatches: boolean;
@@ -107,14 +106,12 @@ export interface CodingOtherTenantEvidence {
   readonly positiveApiStatus: number;
   readonly originalRuntimeStatus: number;
   readonly academicSnapshotsUnchanged: boolean;
-  readonly aggregates: readonly {
-    readonly operation: (typeof CODING_LEARNER_AGGREGATES)[number];
+  readonly learnerDefinition: {
     readonly status: number;
-    readonly scoped: boolean;
-  }[];
-  readonly homeEmptyStateVisible: boolean;
-  readonly homeDocumentRedacted: boolean;
-  readonly courseContentGated: boolean;
+    readonly redactedDenial: boolean;
+    readonly academicSnapshotsUnchanged: boolean;
+  };
+  readonly ui: readonly Omit<CodingAccessUiEvidence, 'actor' | 'family'>[];
   readonly api: readonly {
     readonly operation: (typeof CODING_ACCESS_OPERATIONS)[number];
     readonly status: number;
@@ -125,26 +122,65 @@ export interface CodingOtherTenantEvidence {
   }[];
 }
 
+export interface CodingOtherTenantEvidence extends CodingOtherTenantAccessEvidence {
+  readonly family: 'function' | 'standard-io';
+  readonly aggregates: readonly {
+    readonly operation: (typeof CODING_LEARNER_AGGREGATES)[number];
+    readonly status: number;
+    readonly scoped: boolean;
+  }[];
+  readonly homeEmptyStateVisible: boolean;
+  readonly homeDocumentRedacted: boolean;
+  readonly courseContentGated: boolean;
+  readonly postRelease: readonly (CodingOtherTenantAccessEvidence & { readonly originalResultReleased: boolean })[];
+}
+
 function isList(value: unknown): value is readonly unknown[] { return Array.isArray(value); }
+
+function assertOtherTenantAccess(entry: CodingOtherTenantAccessEvidence): void {
+  if (!entry || entry.role !== 'Member' || entry.tenantDiffers !== true || entry.tokenTenantMatches !== true ||
+      entry.browserSessionMatches !== true || entry.membershipIdentityMatches !== true || entry.positiveApiStatus !== 200 || entry.originalRuntimeStatus !== 200 ||
+      entry.academicSnapshotsUnchanged !== true || !isList(entry.api) || entry.api.length !== CODING_ACCESS_OPERATIONS.length) {
+    throw new TypeError('Other-tenant access requires a real independent Member with positive API/browser identity controls.');
+  }
+  for (const operation of CODING_ACCESS_OPERATIONS) {
+    const denials = entry.api.filter(value => value.operation === operation);
+    const denial = denials[0];
+    if (denials.length !== 1 || !denial || denial.status !== 403 || denial.redactedDenial !== true ||
+        denial.instructorSnapshotUnchanged !== true || denial.learnerSnapshotUnchanged !== true || denial.queueSnapshotUnchanged !== true) {
+      throw new TypeError('Other-tenant access requires every actual API-403 denial and unchanged authorized academic state.');
+    }
+  }
+  if (!entry.learnerDefinition || entry.learnerDefinition.status !== 403 || entry.learnerDefinition.redactedDenial !== true ||
+      entry.learnerDefinition.academicSnapshotsUnchanged !== true || !isList(entry.ui) || entry.ui.length !== 10) {
+    throw new TypeError('Other-tenant access requires the learner definition denial and every protected UI route.');
+  }
+  for (const locale of CODING_NAVIGATION_LOCALES) {
+    for (const route of ['activity', ...CODING_ACCESS_UI_ROUTES] as const) {
+      const denials = entry.ui.filter(value => value.locale === locale && value.route === route);
+      const denial = denials[0];
+      const enrollment = route === 'activity';
+      if (denials.length !== 1 || !denial || (enrollment ? denial.status !== 200 : denial.status !== 200 && denial.status !== 403) ||
+          denial.denial !== (enrollment ? 'enrollment-required' : 'forbidden') || denial.destinationRetained !== true ||
+          denial.denialVisible !== true || denial.privateDataAbsent !== true || denial.privateControlsAbsent !== true ||
+          denial.noRuntimeWorkers !== true || denial.academicSnapshotsUnchanged !== true) {
+        throw new TypeError('Other-tenant UI requires explicit denials without protected work, results, controls or mutations.');
+      }
+    }
+  }
+}
 
 export function assertCodingOtherTenant(evidence: readonly CodingOtherTenantEvidence[]): void {
   if (!isList(evidence) || evidence.length !== 2) throw new TypeError('Both families require real other-tenant evidence.');
   for (const family of ['function', 'standard-io'] as const) {
     const entries = evidence.filter(value => value.family === family);
     const entry = entries[0];
-    if (entries.length !== 1 || !entry || entry.role !== 'Member' || entry.tenantDiffers !== true || entry.tokenTenantMatches !== true ||
-        entry.browserSessionMatches !== true || entry.membershipIdentityMatches !== true || entry.positiveApiStatus !== 200 || entry.originalRuntimeStatus !== 200 ||
-        entry.academicSnapshotsUnchanged !== true || !isList(entry.api) || entry.api.length !== CODING_ACCESS_OPERATIONS.length) {
-      throw new TypeError('Other-tenant access requires a real independent Member with positive API/browser identity controls.');
+    if (entries.length !== 1 || !entry) throw new TypeError('Other-tenant evidence requires both distinct families.');
+    assertOtherTenantAccess(entry);
+    if (!isList(entry.postRelease) || entry.postRelease.length !== 1 || entry.postRelease[0]?.originalResultReleased !== true) {
+      throw new TypeError('Other-tenant evidence requires the original released result and its independent denied contrast.');
     }
-    for (const operation of CODING_ACCESS_OPERATIONS) {
-      const denials = entry.api.filter(value => value.operation === operation);
-      const denial = denials[0];
-      if (denials.length !== 1 || !denial || denial.status !== 403 || denial.redactedDenial !== true ||
-          denial.instructorSnapshotUnchanged !== true || denial.learnerSnapshotUnchanged !== true || denial.queueSnapshotUnchanged !== true) {
-        throw new TypeError('Other-tenant access requires every actual API-403 denial and unchanged authorized academic state.');
-      }
-    }
+    assertOtherTenantAccess(entry.postRelease[0]);
     if (!isList(entry.aggregates) || entry.aggregates.length !== CODING_LEARNER_AGGREGATES.length ||
         entry.homeEmptyStateVisible !== true || entry.homeDocumentRedacted !== true || entry.courseContentGated !== true) {
       throw new TypeError('Other-tenant aggregates and inspected empty home output are required.');

@@ -69,6 +69,7 @@ const hashes = Object.fromEntries([
   'apps/api/Source/Modules/GameGuild.Learning.Workspaces/Controllers/LearnerWorkspaceController.cs',
   'apps/api/Source/Modules/GameGuild.Learning.Assessments/Services/TasksService.cs',
   'apps/api/Source/Modules/GameGuild.Learning.Courses/Controllers/ProgramCrudController.cs',
+  'apps/api/Source/Modules/GameGuild.Learning.Courses/Controllers/ProgramContentController.cs',
   'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Workspaces.dll',
   'apps/web/src/lib/learning/queries/tasks.ts',
   'apps/web/src/app/[locale]/learn/page.tsx',
@@ -77,6 +78,21 @@ const hashes = Object.fromEntries([
   'packages/features/grading-executor-code/dist/build-receipt.json',
   'apps/web/public/emception/manifest.json',
 ].map((path) => [path, 'a'.repeat(64)]));
+
+function tenantAccessFixture() {
+  return {
+    role: 'Member', tenantDiffers: true, tokenTenantMatches: true, browserSessionMatches: true,
+    membershipIdentityMatches: true, positiveApiStatus: 200, originalRuntimeStatus: 200, academicSnapshotsUnchanged: true,
+    learnerDefinition: { status: 403, redactedDenial: true, academicSnapshotsUnchanged: true },
+    api: CODING_ACCESS_OPERATIONS.map(operation => ({ operation, status: 403, redactedDenial: true, instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, queueSnapshotUnchanged: true })),
+    ui: CODING_NAVIGATION_LOCALES.flatMap(locale => ['activity', ...CODING_ACCESS_UI_ROUTES].map(route => ({
+      locale, route, status: route === 'activity' ? 200 : 403,
+      denial: route === 'activity' ? 'enrollment-required' : 'forbidden',
+      destinationRetained: true, denialVisible: true, privateDataAbsent: true, privateControlsAbsent: true,
+      noRuntimeWorkers: true, academicSnapshotsUnchanged: true,
+    }))),
+  };
+}
 
 function official() {
   return {
@@ -88,6 +104,8 @@ function official() {
       tokenTenantMatches: true, browserSessionMatches: true, membershipIdentityMatches: true, positiveApiStatus: 200, originalRuntimeStatus: 200, academicSnapshotsUnchanged: true,
       aggregates: ['dashboard', 'workspace', 'course-progress', 'search', 'tasks'].map(operation => ({ operation, status: operation === 'workspace' || operation === 'course-progress' ? 404 : 200, scoped: true })),
       homeEmptyStateVisible: true, homeDocumentRedacted: true, courseContentGated: true,
+      learnerDefinition: tenantAccessFixture().learnerDefinition, ui: tenantAccessFixture().ui,
+      postRelease: [{ ...tenantAccessFixture(), originalResultReleased: true }],
       api: CODING_ACCESS_OPERATIONS.map(operation => ({ operation, status: 403, redactedDenial: true, instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, queueSnapshotUnchanged: true })),
     })),
     otherTenantArchived: true,
@@ -211,6 +229,22 @@ test('B3 candidate refuses incomplete learner aggregate or home isolation observ
   ]) assert.equal(createCodingValidationCandidate({ ...input, otherTenant: input.otherTenant.map(row => ({ ...row, ...patch })) }).cases.filter(entry => entry.status === 'pass').length, 0);
 });
 
+test('B3 candidate requires every other-tenant denial before and after real result release', () => {
+  const input = official();
+  const row = input.otherTenant[0];
+  const after = row.postRelease[0];
+  for (const patch of [
+    { ui: [] }, { ui: row.ui.slice(1) }, { learnerDefinition: { ...row.learnerDefinition, status: 404 } },
+    { postRelease: [] }, { postRelease: [after, after] },
+    ...Object.keys(after).map(key => ({ postRelease: [{ ...after, [key]: null }] })),
+    { postRelease: [{ ...after, originalResultReleased: false }] },
+    { postRelease: [{ ...after, api: after.api.slice(1) }] },
+    { postRelease: [{ ...after, api: after.api.map(denial => ({ ...denial, status: 401 })) }] },
+    { postRelease: [{ ...after, ui: after.ui.slice(1) }] },
+    { postRelease: [{ ...after, ui: after.ui.map(denial => ({ ...denial, privateDataAbsent: false })) }] },
+  ]) assert.equal(createCodingValidationCandidate({ ...input, otherTenant: input.otherTenant.map(value => ({ ...value, ...patch })) }).cases.filter(entry => entry.status === 'pass').length, 0);
+});
+
 test('B3 candidate refuses missing, incomplete or unverified inactive-enrollment evidence', () => {
   const input = official();
   for (const inactiveEnrollment of [undefined, [], input.inactiveEnrollment.slice(1),
@@ -294,6 +328,11 @@ test('candidate projection discards secrets, payloads, error text and arbitrary 
   Object.assign(input.otherTenant[0], { tenantId: secret, userId: secret, token: secret, memberships: secret });
   Object.assign(input.otherTenant[0].api[0], { response: secret, cookie: secret });
   Object.assign(input.otherTenant[0].aggregates[0], { response: secret, token: secret });
+  Object.assign(input.otherTenant[0].ui[0], { response: secret, cookie: secret });
+  Object.assign(input.otherTenant[0].learnerDefinition, { response: secret, token: secret });
+  Object.assign(input.otherTenant[0].postRelease[0], { response: secret, feedback: secret, token: secret, tenantId: secret });
+  Object.assign(input.otherTenant[0].postRelease[0].api[0], { response: secret, token: secret });
+  Object.assign(input.otherTenant[0].postRelease[0].ui[0], { response: secret, token: secret });
   Object.assign(input.submissionNegatives[0], { response: secret, authorization: secret });
   Object.assign(input.submissionNegatives[0]?.rejections[0], { problem: secret, cookies: secret });
   Object.assign(input.workerNegatives[0], { workerPath: secret, problem: secret, response: secret, idempotencyKey: secret });
@@ -315,6 +354,7 @@ test('source commit, required hashes, runtime artifact and loopback origin are m
     { kind: 'mock' }, { commit: '' }, { commit: 'not-a-commit' }, { hashes: {} },
     { hashes: { ...hashes, 'apps/web/public/emception/manifest.json': 'wrong' } },
     { hashes: { ...hashes, 'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Courses.dll': undefined } },
+    { hashes: { ...hashes, 'apps/api/Source/Modules/GameGuild.Learning.Courses/Controllers/ProgramContentController.cs': undefined } },
     { hashes: { ...hashes, 'apps/api/Source/Modules/GameGuild.Learning.Enrollments/EnrollmentModuleApi.cs': undefined } },
     { hashes: { ...hashes, 'apps/web/src/lib/grading-scenarios/adapters/code/contracts.ts': undefined } },
     { environment: { webBaseUrl: 'https://example.com', apiBaseUrl: 'http://localhost:8080' } },
