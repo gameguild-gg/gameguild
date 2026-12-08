@@ -6,7 +6,7 @@ import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlo
 import { CODING_VALIDATION_CASES, assertCodingValidationCatalog } from './coding-validation-catalog.mts';
 import type { CodingProofKind, CodingValidationCandidate } from './coding-validation-contracts.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
-import type { CodingReviewerStaleEvidence } from './coding-navigation-contracts.mts';
+import type { CodingReviewerStaleEvidence, CodingReviewerConcurrentEvidence } from './coding-navigation-contracts.mts';
 import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, CODING_LEARNER_AGGREGATES, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingReviewerLocalEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence, type CodingOtherTenantEvidence, type CodingOtherTenantAccessEvidence } from './coding-navigation-contracts.mts';
 
 const artifactPath = 'apps/web/public/emception/manifest.json';
@@ -336,6 +336,24 @@ function reviewerStale(value: unknown): CodingReviewerStaleEvidence {
   };
 }
 
+function reviewerConcurrent(value: unknown): CodingReviewerConcurrentEvidence {
+  const entry = object(value);
+  if ((entry.family !== 'function' && entry.family !== 'standard-io') || (entry.locale !== 'en-US' && entry.locale !== 'pt-BR') ||
+      entry.schedule !== 'barrier-released-browser-actions' || entry.contexts !== 2) {
+    throw new TypeError('Reviewer concurrent evidence requires its known family, locale and two-client schedule.');
+  }
+  return { family: entry.family, locale: entry.locale, schedule: entry.schedule, contexts: entry.contexts,
+    requestsHeldBeforeForwarding: integer(entry.requestsHeldBeforeForwarding), requestsForwarded: integer(entry.requestsForwarded),
+    clientRequestsOverlapped: boolean(entry.clientRequestsOverlapped), sameActorAndTenant: boolean(entry.sameActorAndTenant),
+    sameFrozenSubmissionAndRound: boolean(entry.sameFrozenSubmissionAndRound), differentFeedback: boolean(entry.differentFeedback),
+    finalizedForms: integer(entry.finalizedForms), conflictingForms: integer(entry.conflictingForms),
+    rejectedDraftRetained: boolean(entry.rejectedDraftRetained), canonicalMatchesWinner: boolean(entry.canonicalMatchesWinner),
+    independentSubmissionUnchanged: boolean(entry.independentSubmissionUnchanged), singleRoundRetained: boolean(entry.singleRoundRetained),
+    resultWithheld: boolean(entry.resultWithheld), loserReloadCanonical: boolean(entry.loserReloadCanonical),
+    releasedAfterRecovery: boolean(entry.releasedAfterRecovery),
+  };
+}
+
 function reviewerLocal(value: unknown): CodingReviewerLocalEvidence {
   const entry = object(value);
   if ((entry.family !== 'function' && entry.family !== 'standard-io') ||
@@ -525,6 +543,7 @@ function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKi
     reviewerViewport: list(source.reviewerViewport).map(reviewerViewport),
     reviewerLocal: list(source.reviewerLocal).map(reviewerLocal),
     reviewerStale: list(source.reviewerStale).map(reviewerStale),
+    reviewerConcurrent: list(source.reviewerConcurrent).map(reviewerConcurrent),
     accessUi: list(source.accessUi).map(accessUi),
     inactiveEnrollment: list(source.inactiveEnrollment).map(inactiveEnrollment),
     otherTenant: list(source.otherTenant).map(otherTenant), otherTenantArchived: boolean(source.otherTenantArchived),

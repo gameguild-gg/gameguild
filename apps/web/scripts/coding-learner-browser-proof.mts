@@ -13,12 +13,12 @@ import type { CodeSubmissionEnvelope } from '@game-guild/grading-adapter-code';
 import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlowEvidence, CoreCodingSubmissionNegativeEvidence, CoreCodingWorkerNegativeEvidence, CoreCodingTimeoutNegativeEvidence, CoreCodingCancellationNegativeEvidence } from './coding-cycle-core-contracts.mjs';
 import { CORE_CODING_PROOF_CASE_IDS, CORE_CODING_TECHNICAL_CASE_IDS, CORE_CODING_SUBMISSION_CASE_IDS, CORE_CODING_WORKER_CASE_IDS, CORE_CODING_TIMEOUT_CASE_IDS, CORE_CODING_CANCELLATION_CASE_IDS, invalidCoreCodingResponses } from './coding-cycle-core-contracts.mts';
 import type { CoreCodingWorkerControl } from './coding-cycle-worker-control.mts';
-import type { CodingReviewerStaleEvidence } from './coding-navigation-contracts.mts';
+import type { CodingReviewerStaleEvidence, CodingReviewerConcurrentEvidence } from './coding-navigation-contracts.mts';
 import { observeCoreRequestCancellation } from './coding-cycle-cancellation-control.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
 import { inCodingFeedbackThemes, observeCodingTextContrast } from './coding-feedback-browser-support.mts';
 import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, CODING_LEARNER_AGGREGATES, assertCodingReviewerWrongAnswerDiagnostic, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingReviewerLocalEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence, type CodingOtherTenantEvidence, type CodingOtherTenantAccessEvidence } from './coding-navigation-contracts.mts';
-import { learnerCodingNavigation, reviewerCodingNavigation, reviewerCodingListNavigation, codingReviewerDestinations, observeCodingUiDenial, assertCodingControlUnobscured, assertCodingEditorReachable, checkCodingMobileNavigation, selectCodingHostTheme } from './coding-navigation-browser-support.mts';
+import { learnerCodingNavigation, reviewerCodingNavigation, reviewerCodingListNavigation, codingReviewerDestinations, observeCodingUiDenial, assertCodingControlUnobscured, assertCodingEditorReachable, checkCodingMobileNavigation, selectCodingHostTheme, submitCodingReviewerActionsTogether } from './coding-navigation-browser-support.mts';
 import { assertRenderedEditorSource } from './coding-cycle-editor-support.mjs';
 import { observeCodingResponsePrivacy, type CodingResponsePrivacyCollector } from './coding-response-privacy.mts';
 import { createCoreCodingDefinition, coreCodingSolution as coreSolution } from '../src/lib/grading-scenarios/adapters/code/fixtures.mjs';
@@ -711,6 +711,7 @@ interface CoreHostReport extends CoreCodingEvidence {
   reviewerViewport: CodingReviewerViewportEvidence[];
   reviewerLocal: CodingReviewerLocalEvidence[];
   reviewerStale: CodingReviewerStaleEvidence[];
+  reviewerConcurrent: CodingReviewerConcurrentEvidence[];
   accessUi: CodingAccessUiEvidence[];
   inactiveEnrollment: CodingInactiveEnrollmentEvidence[];
   otherTenant: CodingOtherTenantEvidence[];
@@ -739,6 +740,72 @@ interface SubmittedCoreFlow {
   readonly dispatches: { response: CodeSubmissionEnvelope; key: string }[];
   readonly localDraftIgnored: boolean;
   readonly snapshotMatches: boolean;
+}
+
+async function observeConcurrentReviewers(
+  first: OwnedPage, second: OwnedPage, owner: Persona, learner: Persona,
+  flow: SubmittedCoreFlow, alternate: SubmittedCoreFlow, beforeReview: Record<string, unknown>,
+  feedback: string, capture: (page: Page, name: string) => Promise<void>,
+): Promise<{ winner: OwnedPage; loser: OwnedPage; feedback: string;
+  evidence: Omit<CodingReviewerConcurrentEvidence, 'loserReloadCanonical' | 'releasedAfterRecovery'> }> {
+  assert.ok(flow.answer === 'correct' || flow.answer === 'incorrect');
+  const locale = flow.answer === 'correct' ? 'en-US' : 'pt-BR';
+  const path = `/v1/assessments/runtime-submissions/${flow.submissionId}`;
+  const otherPath = `/v1/assessments/runtime-submissions/${alternate.submissionId}`;
+  const beforeOther = await request(owner.api, otherPath);
+  const originalExecution = record(beforeReview.execution);
+  const score = flow.answer === 'correct' ? 10_000 : 0;
+  const feedbacks = [feedback, `${feedback} Reviewed in the second session.`] as const;
+  const contexts = [first, second] as const;
+  for (const [index, context] of contexts.entries()) {
+    await context.page.getByTestId('item-score-code').fill(String(score / 100));
+    await context.page.getByLabel('Overall feedback', { exact: true }).fill(feedbacks[index]);
+  }
+  assert.deepEqual(await request(owner.api, path), beforeReview, 'Preparing competing forms changed the pending submission.');
+  const transport = await submitCodingReviewerActionsTogether([first.page, second.page], [
+    { submissionId: flow.submissionId, score, feedback: feedbacks[0] },
+    { submissionId: flow.submissionId, score, feedback: feedbacks[1] },
+  ]);
+  await expect.poll(async () => record(record(await request(owner.api, path)).execution).requiresInstructorReview,
+    { timeout: 60_000, message: 'One competing review must finalize the original round.' }).toBe(false);
+  const canonical = record(await request(owner.api, path));
+  const execution = record(canonical.execution);
+  const result = record(execution.instructorVisibleResult);
+  const winnerIndex = feedbacks.findIndex(value => value === result.feedback);
+  assert.ok(winnerIndex === 0 || winnerIndex === 1, 'The official result must match exactly one competing draft.');
+  const winner = winnerIndex === 0 ? first : second;
+  const loser = winnerIndex === 0 ? second : first;
+  const winningFeedback = feedbacks[winnerIndex];
+  const losingFeedback = feedbacks[winnerIndex === 0 ? 1 : 0];
+  await expect(winner.page.getByTestId('result-release-status')).toContainText('Ready to release');
+  await expect(winner.page.getByTestId('resolve-instructor-review')).toHaveCount(0);
+  await expect(loser.page.getByTestId('grading-panel').getByRole('alert')).toHaveText('Evidence key was already used with a different payload.');
+  await expect(loser.page.getByLabel('Overall feedback', { exact: true })).toHaveValue(losingFeedback);
+  await expect(loser.page.getByTestId('item-score-code')).toHaveValue(String(score / 100));
+  await expect(loser.page.getByTestId('resolve-instructor-review')).toBeEnabled();
+  await expect(loser.page.getByTestId('release-result')).toHaveCount(0);
+  const finalizedForms = await first.page.getByTestId('release-result').count() + await second.page.getByTestId('release-result').count();
+  const conflictingForms = await first.page.getByTestId('grading-panel').getByRole('alert').count() + await second.page.getByTestId('grading-panel').getByRole('alert').count();
+  assert.equal(finalizedForms, 1);
+  assert.equal(conflictingForms, 1);
+  assert.equal(coreScore(result.score), score);
+  assert.equal(canonical.submissionId, flow.submissionId);
+  assert.equal(canonical.definitionRevisionId, flow.revisionId);
+  assert.equal(execution.activeRoundId, originalExecution.activeRoundId);
+  assert.deepEqual(execution.submittedResponse, originalExecution.submittedResponse);
+  assert.equal(objects(execution.history).length, 1);
+  assert.equal(objects(execution.history)[0]?.status, 'Finalized');
+  assert.deepEqual(await request(owner.api, otherPath), beforeOther, 'Competing reviews changed an independent submission.');
+  const hidden = record(record(await request(learner.api, path)).execution);
+  assert.equal(hidden.learnerVisibleResult, null);
+  assert.equal(hidden.instructorVisibleResult, null);
+  await capture(winner.page, `${flow.lesson.family}-concurrent-review-winner-${locale}`);
+  await capture(loser.page, `${flow.lesson.family}-concurrent-review-conflict-${locale}`);
+  return { winner, loser, feedback: winningFeedback, evidence: { family: flow.lesson.family, locale,
+    schedule: 'barrier-released-browser-actions', contexts: 2, ...transport,
+    sameActorAndTenant: true, sameFrozenSubmissionAndRound: true, differentFeedback: true,
+    finalizedForms, conflictingForms, rejectedDraftRetained: true, canonicalMatchesWinner: true,
+    independentSubmissionUnchanged: true, singleRoundRetained: true, resultWithheld: true } };
 }
 
 async function observeStaleReviewer(
@@ -1776,7 +1843,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     kind: 'actual-host-coding-official-cycle', nextHost: true, realApi: true,
     authentication: 'real-browser-credentials-route', officialGrading: true,
     personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
-    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], reviewFeedback: [], navigation: [], access: [], reviewerThemes: [], reviewerSelection: [], reviewerViewport: [], reviewerLocal: [], reviewerStale: [], accessUi: [], inactiveEnrollment: [], otherTenant: [], otherTenantArchived: false, apiSessionObservations: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
+    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], reviewFeedback: [], navigation: [], access: [], reviewerThemes: [], reviewerSelection: [], reviewerViewport: [], reviewerLocal: [], reviewerStale: [], reviewerConcurrent: [], accessUi: [], inactiveEnrollment: [], otherTenant: [], otherTenantArchived: false, apiSessionObservations: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
     commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), environment, hashes,
     runtimeWorkerUrls: [], screenshots: [], accountLifecycle: 'sign-up-only-no-account-deletion',
     ownedFixture: { courseId: null, lessonIds: [] }, passed: false,
@@ -2162,7 +2229,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       }
       const frozen = record(execution.instructorVisibleContent);
       assert.equal(record(frozen.Problem).Statement, definitions.get(flow.lesson.family)?.Problem?.Statement);
-      const teacher = await openPage(browser, environment, owner, secret, report, false, pages);
+      let teacher = await openPage(browser, environment, owner, secret, report, false, pages);
       const graderUrl = `${environment.webBaseUrl}/speedgrader/assessments/${flow.lesson.assessmentId}?course=${slug}&submission=${flow.submissionId}`;
       if (!technical) {
         const locale = flow.answer === 'correct' ? 'en-US' : 'pt-BR';
@@ -2215,7 +2282,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
         changedReviewFamilies.add(flow.lesson.family);
       }
       if (technical) await expect(teacher.page.getByPlaceholder('Item feedback', { exact: true })).toHaveValue(text(autoItem.feedback));
-      const feedback = technical ? `Reviewed ${flow.lesson.family}: ${category}`
+      let feedback = technical ? `Reviewed ${flow.lesson.family}: ${category}`
         : `Reviewed ${flow.lesson.family}: ${flow.answer === 'correct' ? 'sum is correct' : 'sum needs correction'}.`;
       let stale: OwnedPage | undefined;
       let alternate: SubmittedCoreFlow | undefined;
@@ -2232,14 +2299,24 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
         assert.deepEqual(await request(owner.api, runtimePath), beforeReview, 'The second session did not load the original unreviewed snapshot.');
         await expect(stale.page.getByTestId('item-score-code')).toHaveValue(String(expectedScore / 100));
       }
-      await teacher.page.getByTestId('item-score-code').fill(String(expectedScore / 100));
-      await teacher.page.getByLabel('Overall feedback', { exact: true }).fill(feedback);
-      await teacher.page.getByTestId('resolve-instructor-review').click();
-      await expect(teacher.page.getByTestId('result-release-status')).toContainText('Ready to release', { timeout: 60_000 });
+      const activeLearner = await renewMember(environment, flow.persona);
+      let concurrentEvidence: Omit<CodingReviewerConcurrentEvidence, 'loserReloadCanonical' | 'releasedAfterRecovery'> | undefined;
+      if (stale && alternate) {
+        console.log(`[coding-official-host] competing review ${flow.lesson.family} ${flow.answer}`);
+        const competing = await observeConcurrentReviewers(teacher, stale, owner, activeLearner, flow, alternate, beforeReview, feedback, capture);
+        teacher = competing.winner;
+        stale = competing.loser;
+        feedback = competing.feedback;
+        concurrentEvidence = competing.evidence;
+      } else {
+        await teacher.page.getByTestId('item-score-code').fill(String(expectedScore / 100));
+        await teacher.page.getByLabel('Overall feedback', { exact: true }).fill(feedback);
+        await teacher.page.getByTestId('resolve-instructor-review').click();
+        await expect(teacher.page.getByTestId('result-release-status')).toContainText('Ready to release', { timeout: 60_000 });
+      }
       const reviewed = record(await request(owner.api, runtimePath));
       const reviewedExecution = record(reviewed.execution);
       assert.equal(coreScore(record(reviewedExecution.instructorVisibleResult).score), expectedScore);
-      const activeLearner = await renewMember(environment, flow.persona);
       let staleEvidence: Omit<CodingReviewerStaleEvidence, 'releasedAfterRecovery'> | undefined;
       if (stale && alternate) {
         console.log(`[coding-official-host] stale review ${flow.lesson.family} ${flow.answer}`);
@@ -2300,6 +2377,8 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
         report.flows.push({ ...observed, answer: flow.answer });
         assert.ok(staleEvidence, 'The ordinary review must include its independently loaded stale-session contrast.');
         report.reviewerStale.push({ ...staleEvidence, releasedAfterRecovery: true });
+        assert.ok(concurrentEvidence, 'The ordinary review must include both competing browser actions.');
+        report.reviewerConcurrent.push({ ...concurrentEvidence, loserReloadCanonical: staleEvidence.reloadCanonical, releasedAfterRecovery: true });
         if (flow.answer === 'correct') {
           const negative = rejectedByFamily.get(flow.lesson.family);
           assert.ok(negative, 'The accepted submission has no preceding rejection observations.');

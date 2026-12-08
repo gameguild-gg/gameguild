@@ -81,6 +81,44 @@ export interface CodingReviewerStaleEvidence {
   readonly releasedAfterRecovery: boolean;
 }
 
+export interface CodingReviewerConcurrentEvidence {
+  readonly family: 'function' | 'standard-io';
+  readonly locale: (typeof CODING_NAVIGATION_LOCALES)[number];
+  readonly schedule: 'barrier-released-browser-actions';
+  readonly contexts: 2;
+  readonly requestsHeldBeforeForwarding: number;
+  readonly requestsForwarded: number;
+  readonly clientRequestsOverlapped: boolean;
+  readonly sameActorAndTenant: boolean;
+  readonly sameFrozenSubmissionAndRound: boolean;
+  readonly differentFeedback: boolean;
+  readonly finalizedForms: number;
+  readonly conflictingForms: number;
+  readonly rejectedDraftRetained: boolean;
+  readonly canonicalMatchesWinner: boolean;
+  readonly independentSubmissionUnchanged: boolean;
+  readonly singleRoundRetained: boolean;
+  readonly resultWithheld: boolean;
+  readonly loserReloadCanonical: boolean;
+  readonly releasedAfterRecovery: boolean;
+}
+
+export function assertCodingReviewerConcurrent(evidence: readonly CodingReviewerConcurrentEvidence[]): void {
+  if (!isList(evidence) || evidence.length !== 4) throw new TypeError('Reviewer concurrent evidence requires four family/locale observations.');
+  for (const family of ['function', 'standard-io'] as const) for (const locale of CODING_NAVIGATION_LOCALES) {
+    const rows = evidence.filter(value => value.family === family && value.locale === locale);
+    const row = rows[0];
+    if (rows.length !== 1 || !row || row.schedule !== 'barrier-released-browser-actions' || row.contexts !== 2 ||
+        row.requestsHeldBeforeForwarding !== 2 || row.requestsForwarded !== 2 || row.clientRequestsOverlapped !== true ||
+        row.sameActorAndTenant !== true || row.sameFrozenSubmissionAndRound !== true || row.differentFeedback !== true ||
+        row.finalizedForms !== 1 || row.conflictingForms !== 1 || row.rejectedDraftRetained !== true ||
+        row.canonicalMatchesWinner !== true || row.independentSubmissionUnchanged !== true || row.singleRoundRetained !== true ||
+        row.resultWithheld !== true || row.loserReloadCanonical !== true || row.releasedAfterRecovery !== true) {
+      throw new TypeError('Reviewer concurrent evidence requires overlapping requests, one winner, explicit conflict and isolated release recovery.');
+    }
+  }
+}
+
 export function assertCodingReviewerStale(evidence: readonly CodingReviewerStaleEvidence[]): void {
   if (!isList(evidence) || evidence.length !== 4) throw new TypeError('Reviewer stale-session evidence requires all four family/locale observations.');
   for (const family of ['function', 'standard-io'] as const) for (const locale of CODING_NAVIGATION_LOCALES) {

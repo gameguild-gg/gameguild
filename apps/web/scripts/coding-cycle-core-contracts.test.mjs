@@ -68,6 +68,14 @@ const complete = {
     staleErrorVisible: true, staleDraftRetained: true, staleApiStatus: 409, rejectedMutationUnchanged: true,
     independentSubmissionUnchanged: true, singleRoundRetained: true, resultWithheld: true, reloadCanonical: true, releasedAfterRecovery: true,
   }))),
+  reviewerConcurrent: /** @type {const} */ (['function', 'standard-io']).flatMap(family => CODING_NAVIGATION_LOCALES.map(locale => ({
+    family, locale, schedule: /** @type {const} */ ('barrier-released-browser-actions'), contexts: /** @type {const} */ (2),
+    requestsHeldBeforeForwarding: 2, requestsForwarded: 2, clientRequestsOverlapped: true,
+    sameActorAndTenant: true, sameFrozenSubmissionAndRound: true, differentFeedback: true,
+    finalizedForms: 1, conflictingForms: 1, rejectedDraftRetained: true, canonicalMatchesWinner: true,
+    independentSubmissionUnchanged: true, singleRoundRetained: true, resultWithheld: true,
+    loserReloadCanonical: true, releasedAfterRecovery: true,
+  }))),
   accessUi: /** @type {const} */ (['function', 'standard-io']).flatMap(family => CODING_NAVIGATION_LOCALES.flatMap(locale =>
     CODING_ACCESS_ACTORS.flatMap(actor => (actor === 'outsider' ? [...CODING_ACCESS_UI_ROUTES, /** @type {const} */ ('activity')] : CODING_ACCESS_UI_ROUTES).map(route => ({
       family, locale, actor, route, status: route === 'activity' ? 200 : 403,
@@ -143,6 +151,12 @@ const complete = {
   })),
   privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
 };
+
+test('B3 official oracle rejects missing competing review observations', () => {
+  const missing = structuredClone(complete);
+  Reflect.deleteProperty(missing, 'reviewerConcurrent');
+  assert.throws(() => assertCoreCodingEvidence(missing), /reviewer concurrent/i);
+});
 
 test('B3 official oracle cannot certify a missing stale-session review observation', () => {
   const missing = structuredClone(complete);
