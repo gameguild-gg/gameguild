@@ -206,6 +206,21 @@ Run strict contracts/types, affected lab/reviewer/Quiz/security regressions and
 complete official/practice hosts, then audit source/artifact/candidate/captures
 and owned cleanup. Other-tenant UI and remaining catalog operations stay open.
 
+CS-ADR-094 additionally requires both families' real foreign-Member denials
+before review and after the same correct submission's actual release. Preserve
+the original-runtime HTTP 200 and released-result positive control, real
+JWT/own-membership/browser identity, eight API-403 denials and ten fresh
+locale/UI denials per family/moment. Current round/version/response requests
+must leave owner/learner/queue snapshots unchanged; private work/feedback,
+controls and runtime startup must remain absent. No missing/duplicate/false
+phase or malformed/stale denial can qualify a current whole candidate.
+Keep every preceding case/observation, normal session policy, scoped lint/
+strict types/web/Quiz gates and complete official/practice replays. Inspect
+captures and audit exact source/built hashes, private candidates and owned
+archive/reset. The [phase ledger](../../../testing/coding-grading/other-tenant-release-evidence.md)
+retains the actual outcome; broader authoring mutations and remaining
+reviewer/group/boot/human/CI/C3/privacy/03/04 gates are not inferred.
+
 CS-ADR-093 additionally requires isolated dashboard/search/task collections,
 not-found workspace/own-progress reads and inspected empty home plus a fresh
 known-content enrollment gate for each real foreign Member. Use the existing

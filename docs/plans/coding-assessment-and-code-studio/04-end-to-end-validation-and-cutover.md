@@ -163,8 +163,13 @@ source. CS-ADR-093's [follow-up ledger](../../testing/coding-grading/learner-agg
 traces direct API versus SSR and the separate own-progress/content path,
 requires the existing Learn decision and extends those same complete hosts.
 Its current qualification stays explicit in the paired state; neither slice
-is whole tenant-UI acceptance or a phase-06 cosmetic waiver. Tenant UI and
-remaining access, actual local review tests/console and group/concurrent
+is whole tenant-UI acceptance or a phase-06 cosmetic waiver. CS-ADR-094's
+[tenant release qualification](../../testing/coding-grading/other-tenant-release-evidence.md)
+passes 32 protected API/40 UI denials before review/after actual release, with
+both complete original hosts and normal identity controls. The failed first
+source and minimal stored-course helper repair remain visible; its bounded
+outcome stays explicit in the paired state. Broader authoring
+access, actual local review tests/console and group/concurrent
 context stay in 03-B3. Full 03-A3,
 failed-editor/boot, regrade/override/gradebook and human/CI gates stay open.
 The shared-host request-error privacy

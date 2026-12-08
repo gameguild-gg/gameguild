@@ -2887,6 +2887,56 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   Join/Enroll wording is not new context-switch recovery or broad human UX
   approval. Shared logging safety and other final gates remain open.
 
+## `CS-ADR-094`. Tenant denials must survive official result release
+
+- Date: 2026-12-08. Status: accepted; bounded complete application qualification passes.
+- Continue 03-B3 with the same recorded Member, access tenant and two-family
+  protected lab. Preserve CS-ADR-092/093's identity, seven API denials, five
+  scoped reads, empty home and known-content gate. Do not create another
+  fixture, policy, lifecycle CLI or authorization exception.
+- Before review and after the correct submission's real review/release,
+  require the same learner's original-tenant runtime HTTP 200. After release
+  additionally require its actual learner-visible result. Renew explicit-tenant
+  Member credentials, verify JWT, own-membership HTTP 200 and browser session;
+  never replace those controls with a forged header or a different outsider.
+- At each moment require the learner-definition API and all seven existing
+  protected read/write operations to return actual HTTP 403, redacted bodies
+  and unchanged owner/learner/queue snapshots. Use current submission version,
+  round and enrollment identities so binding/stale-state failures cannot pass.
+- Require ten fresh known-route UI denials per family/moment: activity plus
+  private definition, submission list, former grader redirect and SpeedGrader
+  in both existing locales. Retain actual document/RSC inspection, explicit
+  enrollment/forbidden boundaries, absent private controls and no runtime
+  startup. After release also forbid the exact official feedback marker in
+  observed responses. Public enrollment metadata is not an academic disclosure.
+- Contract/schema and independent counterfactuals precede driver edits.
+  The current whole oracle/candidate requires both moments; preserve all 21
+  official/eight practice cases and historical report identities. No raw new
+  tenant/user/credential/body/result metadata may enter sanitized candidates.
+- Gates: strict observation/candidate controls, narrow/full types, unsuppressed
+  lint, affected web/Quiz contracts, complete official/practice replays,
+  inspected captures and exact source/artifact/archive/cleanup audit.
+  A real failure stays nonpassing and belongs to its confirmed owner; no
+  speculative product fix, SDK/schema/platform/auth/dev-script change
+  or canonical promotion. Reviewer console/group/concurrency, failed boot,
+  C3, shared logging privacy and whole 03/04 acceptance remain separate.
+- The first real application fails at learner-definition HTTP 200, not 403,
+  after verified original/foreign identity. Preserve `host-official-vmg9ya` /
+  `candidate-WSXhrh` as nonpassing. `ProgramContentController` passes an ID-only
+  `Program` to the existing policy; the real course tenant/creator are lost.
+  Repair that confirmed owning-domain helper by loading the stored course
+  through its existing service, denying a missing resource and propagating
+  read failures. Do not change the policy, platform evaluator or global-course
+  semantics. Independent real-policy and three-caller controls precede the
+  six-line helper change: nine fail/five pass before, all 1,257 Courses tests
+  pass after. Include the controller source in official/candidate provenance;
+  The [ledger](../../../testing/coding-grading/other-tenant-release-evidence.md)
+  records whole official/practice passes, all mandatory security/regression
+  gates, final 66/31 scoped hashes, 164/40 validated captures, exact private
+  candidates and owned cleanup. Both actual release contrasts pass. This
+  qualifies the selected access paths, not broader authoring/gradebook cases,
+  human/CI, C3, logging privacy or whole 03/04 acceptance.
+
 ## Modelo para novas decisoes
 
 ```text

@@ -1,47 +1,47 @@
 # Part-04 implementation state
 
-Updated: 2026-12-08. Current authority: D-04-11/12/13/14/15/16/17/18/19 and CS-ADR-085/086/087/088/089/090/091/092/093.
+Updated: 2026-12-08. Current authority: D-04-11/12/13/14/15/16/17/18/19 and CS-ADR-085/086/087/088/089/090/091/092/093/094.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
 
-**03-B3's bounded learner aggregate/progress repair is locally qualified**,
-CS-ADR-093. The [ledger](../../../testing/coding-grading/learner-aggregate-tenant-evidence.md)
-retains the failed diagnostic, actual API-versus-SSR cause, independent REDs,
-minimal owning-domain repair, both complete replays and exact audits.
+**03-B3's bounded protected tenant UI/API and released-result qualification
+passes**, CS-ADR-094. The [ledger](../../../testing/coding-grading/other-tenant-release-evidence.md)
+retains the failed real HTTP-200 attempt, independent REDs, confirmed owning
+Courses helper repair, complete official/practice replays and exact audits.
 
-The real foreign Member previously received original dashboard/workspace/
-search/tasks with or without its header while canonical course access denied
-them. The natural content route separately used an unguarded own-progress
-read. Confirmed domain owners now consume the existing Learn port before
-academic projection. This changes no auth/tenant policy, controller attribute,
-endpoint/DTO, persistence/schema or SDK/IDE; legitimate global courses remain.
+The controller previously passed an ID-only course to the existing policy,
+losing its stored tenant/creator. It now loads the real course, denies missing
+resources and propagates read failures. Fourteen focused tests include the
+real policy/evaluator, legitimate/global courses and all three helper callers.
+No authorization rule, platform/SDK/IDE, endpoint/DTO, schema or migration changes.
 
-`host-official-BRCvNF` / `candidate-mqbeen` passes all 21 cases/eight flows,
-every prior access/inactive/theme/selection/viewport observation and fourteen
-tenant API-403 denials. Ten additional scoped read observations, two inspected
-empty homes and two fresh known-content enrollment gates pass without academic
-snapshot/queue changes. Review/release and fresh learner results still complete.
-Published public enrollment metadata is not hidden progress or broad UX approval.
-`host-solving-iT58Bo` / `candidate-Er1HIz` passes all eight practice cases.
+`host-official-iZT1Sf` / `candidate-ji19yu` passes all 21 original cases/eight
+complete flows and every preceding observation. Both families now require
+original-runtime HTTP 200 and actual released-result positives versus the same
+foreign Member's verified identity: 32 API-403 denials and 40 fresh locale/UI
+denials before review/after release, without protected work/feedback, runtime
+startup or authorized snapshot/queue changes. Scoped home/content reads remain.
+`host-solving-khGFkM` / `candidate-qaJJkM` passes all eight practice cases.
 
-Both final audits match 65/31 hashes (96 scoped comparisons), 124/40 captures,
+Final audits match 66/31 hashes (97 scoped comparisons), 164/40 captures,
 exact private candidates and owned reset/verified archive cleanup. Source stays
-`b4167db057` plus captured worktrees, not later commits. Full Workspaces/
-Courses/Assessments suites pass 27/1,243/467 tests; 480 selected security/
-architecture checks, 91 controls, 358 web tests, strict narrow/full types,
-six-path unsuppressed lint and Quiz/Grading contracts pass without selected
-failure/skip/warning. Both full-solution strict builds pass, including the final
-guard (23.73s), zero warnings/errors. The TS7022 failure remains recorded.
+`51e4e6ade3` plus captured worktrees, not a later commit. The full solution
+build passes with zero warnings/errors; all 1,257 Courses tests, 480 selected
+security/architecture tests, 93 controls, 358 web tests, strict narrow/full
+types, six-path unsuppressed lint and Quiz/Grading neighbors pass. Four new
+security views are inspected; generic Join/Enroll/default 403 is not new
+tenant-switch or broad human UX approval.
 
-**03-B3 remains open**: other protected tenant UI/read/write and post-release
-negative paths, local reviewer tests/console, group/concurrent context and real
-failed-editor/public boot. C3 and shared logging privacy remain nonpassing:
-three official request-error entries and zero practice entries do not waive
-that safety blocker. Regrade/override/gradebook, human/CI and final 03/04 stay
-open. No canonical promotion, native or production-web build, dependency,
-root/dev or platform/authentication change is claimed.
+**03-B3 remains open**: actual reviewer local tests/console, group/concurrent
+context, broader authoring mutations and real failed-editor/public boot.
+Part-04 regrade/override/weighted gradebook and its remaining access negatives,
+human/CI and final 03/04 stay open. C3 and shared logging privacy remain
+nonpassing; two official request-error entries and zero practice entries do
+not repair or waive that safety blocker. No canonical promotion, native or
+production-web build, dependency, root/dev or platform/authentication change
+is claimed.
 
 ## Qualified history
 
@@ -50,6 +50,11 @@ root/dev or platform/authentication change is claimed.
   [ledger](../../../testing/coding-grading/learner-aggregate-tenant-evidence.md)
   retains actual source `b4167db057` plus captured worktrees; later commit
   IDs do not relabel the reports or certify remaining access/human/CI work.
+  Original `host-official-BRCvNF` / `candidate-mqbeen` and
+  `host-solving-iT58Bo` / `candidate-Er1HIz` pass their bounded 21/eight-case
+  oracles with 65/31 hashes and 124/40 captures. Their original domain/build/
+  security results and TS7022 failure remain in that ledger, not current
+  qualification of CS-ADR-094's definition/UI/released-result extension.
 
 - The bounded other-tenant API slice is committed in `4275341a51`,
   `f23e23d582` and `b4167db057`. Its
@@ -203,12 +208,12 @@ root/dev or platform/authentication change is claimed.
   cannot inherit, the deferred C3 global-preference exception.
 ## Next Action
 
-- Continue **03-B3** with remaining protected other-tenant UI/read/write and
-  post-release result negatives. Retain CS-ADR-093's five scoped reads, empty
-  home, known-content gate and every prior complete-oracle observation. Then
-  qualify reviewer local console/tests and group/concurrent context. No
-  account-global exception or phase-06 access deferral is authorized; existing
-  enrollment wording is not new context-switch UX qualification. Use the
+- Continue **03-B3** with actual reviewer local console/tests, then group/
+  concurrent context. Retain CS-ADR-094's two tenant phases, scoped home/content
+  controls and every prior complete-oracle observation. Broader authoring
+  mutations and part-04 gradebook/result access stay explicit obligations.
+  No account-global exception or phase-06 access deferral is authorized;
+  generic enrollment/403 wording is not new context-switch UX. Use the
   [affected gate recipes](../03-coding-surface/QUALITY-GATES.md).
 - Keep actual failed-editor/runtime transport and public failed-boot work
   distinct from component/healthy-browser controls. Full B1/B2, shared privacy,
@@ -222,8 +227,8 @@ root/dev or platform/authentication change is claimed.
 | `CODE-E2E-00` / `CODE-UI-07` | scoped local asset/consumer proofs exist | fresh integration baseline, source-matching builds and official coding lane coverage/provenance |
 | `CODE-E2E-01` | catalog/report implementation locally qualified | named-source integration and final evidence review; no canonical promotion |
 | `CODE-E2E-02` | shared basic two-family lifecycle and owned access-tenant fixture/archive | later checkpoints, actual interrupted-receipt/environment recovery and concurrent ownership proof |
-| `CODE-E2E-03` | recorded contracts/transport/technical cases, 28 API/36 UI same-tenant denials, inactive recovery with 16 API/20 UI denials, 14 tenant API denials and bounded aggregate/progress repair | remaining protected tenant UI/read/write/post-release access, shared log redaction, regrade/override/gradebook |
-| `CODE-E2E-04` | recorded authoring/native scope, eight-case solving/21-case official oracle, B2/B3 viewport/identity, tenant API contrast, ten scoped reads/two empty homes/two known-content gates | failed C3, editor/boot transport, remaining tenant UI, local reviewer console/tests, group/concurrent, human and integrated evidence |
+| `CODE-E2E-03` | contracts/transport/technical cases, 28 API/36 UI same-tenant denials, inactive recovery, scoped learner reads and 32 tenant API/40 UI denials before/after release | broader authoring/gradebook access, shared log redaction, regrade/override/gradebook |
+| `CODE-E2E-04` | authoring/native scope, complete eight-case solving/21-case official oracle, B2/B3 viewport/identity, scoped home/content reads and tenant UI/released-result contrast | failed C3, editor/boot transport, broader authoring access, actual reviewer console/tests, group/concurrent, human and integrated evidence |
 | `CODE-E2E-05` | protected Code lab and real shared prepare/reset replay | later checkpoint/diagnostic/recovery UI and full human academic acceptance |
 | `CODE-E2E-06` / `CODE-E2E-07` | requirements and source mappings recorded | root command/driver contracts, reviewed full reports, human/CI gates and integrated PR readiness |
 
@@ -256,16 +261,14 @@ conversion is not a new runtime run, and declared `expectedBinding` is not
 newly observed API binding. Canonical inventory remains 30 partial, 26
 harness-gap, one scoped not-applicable and zero passes until human review.
 
-Latest qualification: [navigation/access evidence](../../../testing/coding-grading/navigation-access-evidence.md)
-retains all 21 official cases/eight flows and eight practice cases, mandatory
-B2 observations and the strict B3 rows, at `a815c80e70` plus captured worktree.
-All 63 combined scoped comparisons match after teardown; 44/40 captures and
-exact private candidates exist. Local/static results are recorded there. API
-builds are warning-clean; no fresh native/backend-unit/solution acceptance is
-inferred. Owned stacks, manifests and fault directories are removed. Four
-official request-error entries keep privacy blocked; zero practice entries
-are not a repair. Remaining B3, actual editor/boot, gradebook/regrade/override,
-failed C3, human and actual CI stay open. No canonical or full-phase promotion.
+Latest qualification: [tenant release evidence](../../../testing/coding-grading/other-tenant-release-evidence.md)
+retains the failed first attempt and final complete 21/eight-case replays,
+32 tenant API/40 UI denials, original released-result positives and unchanged
+academic snapshots. Final audits match 66/31 hashes and 164/40 captures,
+exact private candidates and owned archive/reset at `51e4e6ade3` plus its
+captured worktrees. Source/build/security/type/lint/web gates pass in the
+recorded scope. Shared privacy, C3, remaining B3, gradebook/regrade/override,
+human and CI remain open; no canonical or whole-phase approval is inferred.
 
 ## Open failures and unqualified work
 

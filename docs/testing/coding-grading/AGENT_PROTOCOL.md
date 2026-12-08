@@ -177,6 +177,23 @@ domain/security/type/lint gates and both complete existing hosts. These reads do
 not replace any of the fourteen protected API-403 denials or approve all tenant
 UI/access. See [the causal ledger](./learner-aggregate-tenant-evidence.md).
 
+The current tenant extension requires eight protected API-403 observations
+and ten fresh locale/UI denials per family both before review and after that
+same correct attempt's actual review/release. Preserve same-learner original
+runtime HTTP 200, actual released result, explicit foreign Member/JWT,
+positive own-membership and fresh browser session. Use valid current
+round/version/response identities and compare owner/learner/queue snapshots
+after every probe/view. Keep the original fourteen operations and scoped
+aggregate/home/content controls, not a replacement easier fixture. Forbid
+private work/results and the exact released feedback in observed document/RSC;
+no private control or runtime worker may start. Normal session renewal cannot
+be replaced by a larger auth cap or acceptance of HTTP 401. Current candidates
+reject any missing phase, UI, definition or identity observation. Preserve all
+21 official/eight practice cases, failed evidence and verified owned cleanup.
+See [the release contrast ledger](./other-tenant-release-evidence.md). Broader
+authoring mutations, group/concurrent review and final acceptance remain
+separate; no canonical access case is automatically promoted.
+
 Readiness is a preparation observation: workspace, lazy Monaco and the enabled
 command share one existing 120-second deadline. Do not let the inner editor
 check accidentally inherit a five-second default, reset the budget per check

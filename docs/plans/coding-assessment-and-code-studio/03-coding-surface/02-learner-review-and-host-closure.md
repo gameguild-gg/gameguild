@@ -175,6 +175,37 @@ human complete the flow.
 
 ## Acceptance and limits
 
+### 03-B3 protected tenant UI and released-result contrast
+
+CS-ADR-094 extends the same two-family fixture after the bounded aggregate
+repair. Before review and after the correct submission's actual review/release,
+require original-tenant runtime HTTP 200 for the same learner and an actual
+learner-visible result in the released contrast. Reverify the real foreign
+Member/JWT, positive own-membership read and fresh browser session. Normal
+session renewal must preserve actor/tenant; do not change the platform cap.
+
+At each moment require eight actual API-403 denials (learner definition plus
+the seven retained protected operations), current round/version/response
+identity and unchanged owner/learner/queue snapshots. Qualify ten fresh UI
+destinations per family/moment: activity and four staff routes in both locales.
+Require explicit enrollment/forbidden UI, inspected document/RSC, no private
+controls or runtime startup and no official feedback after release. Public
+published enrollment metadata is distinct from private work/results.
+
+Independent contract/candidate REDs precede driver edits. The current full
+oracle requires both moments, while retaining all previous 21 official/eight
+practice cases, scoped reads/home/content observations and archive/reset.
+Use strict types, unsuppressed lint, affected web/Quiz contracts, both complete
+hosts and exact source/artifact/candidate/capture/cleanup audit. The
+[ledger](../../../testing/coding-grading/other-tenant-release-evidence.md)
+now qualifies the complete official/practice replays and exact evidence/cleanup
+audits, retaining the first failed HTTP-200 report and minimal stored-course
+helper repair. A specification or partial replay cannot replace those oracles.
+Only a confirmed owning-domain repair may follow a real failure; no speculative
+product, SDK/schema/platform/auth/dev-script change or canonical promotion.
+Broader authoring mutations, local reviewer tests/console,
+group/concurrent context and other final gates remain separate.
+
 ### 03-B3 learner aggregate request-context repair
 
 CS-ADR-093 continues `CS-HOST-TENANT-LEARNER-AGGREGATE`. Establish actual
