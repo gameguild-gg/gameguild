@@ -101,6 +101,18 @@ content URL gate per family. Its current application result remains explicit
 in the paired state. Whole protected tenant UI/access remains open. Do not promote the whole access case
 or defer a context/permission defect as phase-06 presentation work.
 
+CS-ADR-094's [release-contrast ledger](../../../testing/coding-grading/other-tenant-release-evidence.md)
+owns the now-passing bounded qualification: eight protected API-403 denials and ten
+fresh known UI destinations per family before review and after that correct
+attempt's actual release. Reverify same-learner original HTTP 200/released
+result and the foreign Member/JWT/own-membership/browser identity. Require
+redacted bodies, absent private work/feedback/controls/runtime workers and
+unchanged owner/learner/queue snapshots. Contracts/counterfactuals precede
+the unchanged complete hosts and their exact evidence/cleanup audit. The
+paired state owns the actual result. Preserve the first failed HTTP-200 report
+and confirmed stored-course helper repair; broader authoring mutation, group,
+concurrent, reviewer console and remaining 03/04 acceptance are not inferred.
+
 ## Jornadas obrigatorias
 
 Para `function` e `standard-io`:

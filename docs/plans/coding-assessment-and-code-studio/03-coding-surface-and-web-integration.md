@@ -168,8 +168,13 @@ isolates owning-domain API projections and the separate own-progress read,
 reuses contextual Learn and requires scoped home/known-content observations
 in the unchanged full hosts. Its current qualification is tracked in the
 paired state, not inferred from the earlier fourteen denials.
-Tenant UI/remaining access, actual local reviewer tests/console and group/
-concurrent context remain in 03-B3. Actual
+CS-ADR-094's [tenant release qualification](../../testing/coding-grading/other-tenant-release-evidence.md)
+passes the same learner's 32 protected API/40 UI denials before review/after
+actual release, preserving both complete original hosts. The first failed
+HTTP-200 report and confirmed stored-course controller repair remain visible.
+Its scope belongs in the paired state, not a new authentication exception.
+Broader authoring access, actual
+local reviewer tests/console and group/concurrent context remain in 03-B3. Actual
 failed-editor/boot transport, regrade/override/gradebook and human/CI obligations
 stay open; bounded measured controls do not approve full-host dark UX.
 Preserve the C3 exception;
