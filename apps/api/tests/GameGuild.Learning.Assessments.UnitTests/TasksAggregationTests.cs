@@ -14,6 +14,7 @@ using NotificationPriority = GameGuild.Notifications.NotificationPriority;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 using Xunit;
@@ -28,6 +29,45 @@ namespace GameGuild.Learning.Assessments.Tests;
 public class TasksAggregationTests
 {
     // ===== AGGREGATION =====
+
+    [Theory]
+    [InlineData("other-tenant")]
+    [InlineData("missing-tenant")]
+    [InlineData("non-member")]
+    [InlineData("inactive-enrollment")]
+    public async Task Student_tasks_require_contextual_learn_access_even_with_a_stored_active_enrollment(string deniedContext)
+    {
+        await using var db = CreateContext();
+        var courseId = Guid.NewGuid();
+        var studentId = Guid.NewGuid();
+        await SeedCourseAsync(db, courseId, "Scope secret course", Guid.NewGuid());
+        db.Add(Enrollment.Create(courseId, studentId));
+        var assessment = await SeedAssessmentAsync(db, courseId, "Scope secret assessment", reviewMethods: ReviewMethods.PeerReview);
+        ConfigurePeerReview(assessment, 2);
+        await db.SaveChangesAsync();
+        Guid? actorTenant = deniedContext == "missing-tenant" ? null : deniedContext == "other-tenant" ? Guid.NewGuid() : TenantId;
+        var actors = new Mock<IActorContextAccessor>();
+        actors.SetupGet(value => value.ActorContext).Returns(new ActorContext
+        {
+            ActorKind = ActorKind.User, SubjectId = studentId.ToString(), TenantId = actorTenant,
+            IsAuthenticated = true, Roles = new HashSet<string> { "Member" }, Permissions = new HashSet<string>(),
+            TypedAttributes = ActorAttributes.Empty,
+        });
+        var permissions = new Mock<IPermissionQueryService>();
+        permissions.Setup(value => value.GetEffectivePermissionsAsync(studentId, actorTenant, It.IsAny<CancellationToken>())).ReturnsAsync(new List<string>());
+        permissions.Setup(value => value.IsUserInTenantAsync(studentId, It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(deniedContext != "non-member");
+        var enrollmentReader = new Mock<ICourseEnrollmentAccessReader>();
+        enrollmentReader.Setup(value => value.HasActiveEnrollmentAsync(courseId, studentId, It.IsAny<CancellationToken>())).ReturnsAsync(deniedContext != "inactive-enrollment");
+        using var services = new ServiceCollection().AddSingleton<ICourseAccessEvaluator>(new CourseAccessEvaluator(
+            new Mock<IProgramReadService>(MockBehavior.Strict).Object, enrollmentReader.Object, actors.Object, permissions.Object))
+            .BuildServiceProvider();
+        var service = ActivatorUtilities.CreateInstance<TasksService>(services, db, permissions.Object, NullLogger<TasksService>.Instance);
+
+        var result = await service.GetTasksAsync(studentId, actorTenant, isSystemAdmin: false);
+
+        result.Items.Should().BeEmpty();
+        JsonSerializer.Serialize(result).Should().NotContain("Scope secret");
+    }
 
     [Fact]
     public async Task Instructor_SeesGradeTasks_WithCounts_GroupAssessmentCountsGroupAttempts()
@@ -234,7 +274,7 @@ public class TasksAggregationTests
                 $"Program.{Guid.NewGuid()}.Review",
                 $"Program.{courseId}.Review"
             ]);
-        var service = new TasksService(db, permissions.Object, NullLogger<TasksService>.Instance);
+        var service = new TasksService(db, permissions.Object, NullLogger<TasksService>.Instance, AllowedLearnerAccess());
 
         var dto = await service.GetTasksAsync(actorId, TenantId, isSystemAdmin: false);
 
@@ -373,7 +413,16 @@ public class TasksAggregationTests
         var permissions = new Mock<IPermissionQueryService>();
         permissions.Setup(p => p.GetEffectivePermissionsAsync(actorId, It.IsAny<Guid?>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new List<string>());
-        return new TasksService(db, permissions.Object, NullLogger<TasksService>.Instance);
+        return new TasksService(db, permissions.Object, NullLogger<TasksService>.Instance, AllowedLearnerAccess());
+    }
+
+    private static ICourseAccessEvaluator AllowedLearnerAccess()
+    {
+        var access = new Mock<ICourseAccessEvaluator>();
+        access.Setup(value => value.GetCapabilitiesAsync(It.IsAny<Program>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Program course, CancellationToken _) => new CourseAccessCapabilities(
+                course.Id, true, true, false, true, true, false, false, false));
+        return access.Object;
     }
 
     private static AssessmentService CreateAssessmentService(TestTasksDbContext db, RecordingNotifier notifier) =>

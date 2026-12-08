@@ -8,8 +8,13 @@ using GameGuild.Learning.Assessments.Grading.Runtime;
 using GameGuild.Learning.Assessments.Grading.Persistence;
 using GameGuild.Learning.Grading.Contracts;
 using GameGuild.Learning.Workspaces;
+using GameGuild.Identity.Authorization;
+using GameGuild.Identity.Context.Actors;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.Extensions.DependencyInjection;
+using Moq;
+using System.Text.Json;
 using Xunit;
 using LearningEnrollment = GameGuild.Learning.Enrollments.Enrollment;
 using Program = GameGuild.Learning.Courses.Program;
@@ -18,6 +23,87 @@ namespace GameGuild.Learning.Workspaces.UnitTests;
 
 public sealed class LearnerWorkspaceQueryTests
 {
+    [Theory]
+    [InlineData("other-tenant")]
+    [InlineData("missing-tenant")]
+    [InlineData("non-member")]
+    [InlineData("inactive-enrollment")]
+    public async Task Learner_projections_require_contextual_learn_access_before_reading_academic_context(string deniedContext)
+    {
+        await using var context = CreateContext();
+        var userId = Guid.NewGuid();
+        var tenantId = Guid.NewGuid();
+        var course = CreateCourse("scope-secret", "Scope secret course");
+        course.TenantId = tenantId;
+        var lesson = CreateContent(course.Id, "Scope secret lesson", ProgramContentType.Lesson, 0);
+        lesson.Body = "Scope secret lesson body";
+        context.AddRange(course, lesson, CreateEnrollment(userId, course.Id, PercentValue.Zero));
+        await context.SaveChangesAsync();
+        var gradebookReads = 0;
+        var gradebook = new TestGradebookProjectionService((id, enrollmentId, _) =>
+        {
+            gradebookReads++;
+            return new GradebookCourseProjectionV1(id, enrollmentId, true, false, null, []);
+        });
+        using var services = AccessServices(userId,
+            deniedContext == "missing-tenant" ? null : deniedContext == "other-tenant" ? Guid.NewGuid() : tenantId,
+            isMember: deniedContext != "non-member", isEnrolled: deniedContext != "inactive-enrollment");
+
+        var dashboard = await ActivatorUtilities.CreateInstance<GetLearnerDashboardQueryHandler>(services, context, gradebook)
+            .Handle(new GetLearnerDashboardQuery(userId), CancellationToken.None);
+        var workspace = await ActivatorUtilities.CreateInstance<GetLearnerCourseWorkspaceQueryHandler>(services, context, gradebook)
+            .Handle(new GetLearnerCourseWorkspaceQuery(userId, course.Id), CancellationToken.None);
+        var search = await ActivatorUtilities.CreateInstance<SearchLearnerWorkspaceQueryHandler>(services, context)
+            .Handle(new SearchLearnerWorkspaceQuery(userId, "scope"), CancellationToken.None);
+
+        dashboard.Should().Be(new LearnerDashboardDto([], [], [], [], [], []));
+        workspace.Should().BeNull();
+        search.Should().BeEmpty();
+        gradebookReads.Should().Be(0, "denied course projections must stop before reading the gradebook");
+        JsonSerializer.Serialize(new { dashboard, workspace, search }).Should().NotContain("Scope secret");
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task Learner_projections_keep_allowed_courses_and_filter_denied_courses_before_search_limits(bool globalCourse)
+    {
+        await using var context = CreateContext();
+        var userId = Guid.NewGuid();
+        var tenantId = Guid.NewGuid();
+        var allowed = CreateCourse("scope-allowed", "Z Scope allowed");
+        var denied = CreateCourse("scope-denied", "A Scope denied");
+        allowed.TenantId = globalCourse ? null : tenantId;
+        denied.TenantId = Guid.NewGuid();
+        context.AddRange(allowed, denied,
+            CreateEnrollment(userId, allowed.Id, PercentValue.Zero),
+            CreateEnrollment(userId, denied.Id, PercentValue.Zero),
+            CreateContent(allowed.Id, "Scope allowed lesson", ProgramContentType.Lesson, 0),
+            CreateContent(denied.Id, "Scope denied lesson", ProgramContentType.Lesson, 0));
+        await context.SaveChangesAsync();
+        var gradebookReads = new List<Guid>();
+        var gradebook = new TestGradebookProjectionService((id, enrollmentId, _) =>
+        {
+            gradebookReads.Add(id);
+            return new GradebookCourseProjectionV1(id, enrollmentId, true, false, null, []);
+        });
+        using var services = AccessServices(userId, tenantId);
+
+        var dashboard = await ActivatorUtilities.CreateInstance<GetLearnerDashboardQueryHandler>(services, context, gradebook)
+            .Handle(new GetLearnerDashboardQuery(userId), CancellationToken.None);
+        var workspace = await ActivatorUtilities.CreateInstance<GetLearnerCourseWorkspaceQueryHandler>(services, context, gradebook)
+            .Handle(new GetLearnerCourseWorkspaceQuery(userId, allowed.Id), CancellationToken.None);
+        var search = await ActivatorUtilities.CreateInstance<SearchLearnerWorkspaceQueryHandler>(services, context)
+            .Handle(new SearchLearnerWorkspaceQuery(userId, "scope", 1), CancellationToken.None);
+
+        dashboard.Courses.Should().ContainSingle(item => item.CourseId == allowed.Id);
+        workspace.Should().NotBeNull();
+        workspace!.Course.CourseId.Should().Be(allowed.Id);
+        search.Should().ContainSingle(item => item.CourseId == allowed.Id);
+        gradebookReads.Should().HaveCount(2).And.OnlyContain(id => id == allowed.Id);
+        JsonSerializer.Serialize(new { dashboard, workspace, search }).Should().NotContain("Scope denied");
+    }
+
     [Fact]
     public async Task Dashboard_returns_only_the_actor_courses_with_batched_learning_context()
     {
@@ -132,7 +218,7 @@ public sealed class LearnerWorkspaceQueryTests
                         ScoreValue.FromPoints("8"),
                         ScoreValue.FromPoints("10"),
                         true)])]));
-        var result = await new GetLearnerDashboardQueryHandler(context, gradebook)
+        var result = await new GetLearnerDashboardQueryHandler(context, gradebook, new TestCourseAccessEvaluator())
             .Handle(new GetLearnerDashboardQuery(userId), CancellationToken.None);
 
         result.Courses.Should().ContainSingle();
@@ -164,7 +250,7 @@ public sealed class LearnerWorkspaceQueryTests
         context.Add(course);
         await context.SaveChangesAsync();
 
-        var result = await new GetLearnerCourseWorkspaceQueryHandler(context, new TestGradebookProjectionService())
+        var result = await new GetLearnerCourseWorkspaceQueryHandler(context, new TestGradebookProjectionService(), new TestCourseAccessEvaluator())
             .Handle(new GetLearnerCourseWorkspaceQuery(Guid.NewGuid(), course.Id), CancellationToken.None);
 
         result.Should().BeNull();
@@ -235,7 +321,7 @@ public sealed class LearnerWorkspaceQueryTests
             certificate);
         await context.SaveChangesAsync();
 
-        var result = await new GetLearnerCourseWorkspaceQueryHandler(context, new TestGradebookProjectionService())
+        var result = await new GetLearnerCourseWorkspaceQueryHandler(context, new TestGradebookProjectionService(), new TestCourseAccessEvaluator())
             .Handle(new GetLearnerCourseWorkspaceQuery(userId, course.Id), CancellationToken.None);
 
         result.Should().NotBeNull();
@@ -267,7 +353,7 @@ public sealed class LearnerWorkspaceQueryTests
         context.AddRange(enrolled, privateCourse, enrollment, lesson, privateLesson);
         await context.SaveChangesAsync();
 
-        var handler = new SearchLearnerWorkspaceQueryHandler(context);
+        var handler = new SearchLearnerWorkspaceQueryHandler(context, new TestCourseAccessEvaluator());
         var result = await handler.Handle(
             new SearchLearnerWorkspaceQuery(userId, "ai", 1),
             CancellationToken.None);
@@ -283,10 +369,28 @@ public sealed class LearnerWorkspaceQueryTests
     {
         await using var context = CreateContext();
 
-        var result = await new SearchLearnerWorkspaceQueryHandler(context)
+        var result = await new SearchLearnerWorkspaceQueryHandler(context, new TestCourseAccessEvaluator())
             .Handle(new SearchLearnerWorkspaceQuery(Guid.NewGuid(), "a"), CancellationToken.None);
 
         result.Should().BeEmpty();
+    }
+
+    private static ServiceProvider AccessServices(Guid userId, Guid? tenantId, bool isMember = true, bool isEnrolled = true)
+    {
+        var actors = new Mock<IActorContextAccessor>();
+        actors.SetupGet(value => value.ActorContext).Returns(new ActorContext
+        {
+            ActorKind = ActorKind.User, SubjectId = userId.ToString(), TenantId = tenantId,
+            IsAuthenticated = true, Roles = new HashSet<string> { "Member" }, Permissions = new HashSet<string>(),
+            TypedAttributes = ActorAttributes.Empty,
+        });
+        var permissions = new Mock<IPermissionQueryService>();
+        permissions.Setup(value => value.IsUserInTenantAsync(userId, It.IsAny<Guid>(), It.IsAny<CancellationToken>())).ReturnsAsync(isMember);
+        var enrollments = new Mock<ICourseEnrollmentAccessReader>();
+        enrollments.Setup(value => value.HasActiveEnrollmentAsync(It.IsAny<Guid>(), userId, It.IsAny<CancellationToken>())).ReturnsAsync(isEnrolled);
+        return new ServiceCollection().AddSingleton<ICourseAccessEvaluator>(new CourseAccessEvaluator(
+            new Mock<IProgramReadService>(MockBehavior.Strict).Object, enrollments.Object, actors.Object, permissions.Object))
+            .BuildServiceProvider();
     }
 
     private static Program CreateCourse(string slug, string title)
