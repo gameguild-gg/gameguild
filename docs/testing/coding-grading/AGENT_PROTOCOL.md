@@ -165,6 +165,20 @@ unreadable-body controls must pass; markers retain both leak/error reporting.
 Collector hashes are required for both official and practice candidates. This
 finite test lifecycle does not repair shared instrumentation logging privacy.
 
+CS-ADR-097 qualifies that shared hook separately. For a request-error sink
+change, run the real exported hook's console/telemetry/fallback tests,
+`scripts/request-error-proof.tsconfig.json` and the actual-Chrome Web Crypto
+control in `scripts/request-error-report.browser.test.mjs`, plus affected
+web/Quiz contracts and unchanged complete hosts. Both current official and
+practice reports/candidates must include `src/instrumentation.ts` and
+`src/lib/server/request-error-report.ts` in their source hashes. Emit one
+allowlisted JSON event, not incoming URL/headers or free-form error values;
+keep error occurrence, known kind and safe correlation rather than suppressing
+events. Audit actual emitted hook records, exact candidates and owned cleanup.
+A zero-event log is not a substitute for positive controls, and a hook repair
+does not audit every logger, attribute the stream failure, waive C3 or promote
+canonical status. Retain the [dated evidence](./request-error-privacy-evidence.md).
+
 Inactive enrollment has a separate strict observation: recorded learner D
 starts active, pauses their canonical Learning enrollment and the authorized
 course owner removes Courses membership, using only their existing APIs.

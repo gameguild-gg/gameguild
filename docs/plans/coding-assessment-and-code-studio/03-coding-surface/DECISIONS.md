@@ -3040,6 +3040,38 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   strict final types/lint/source-link gates and released-port probes pass.
   No product or SDK change is made; startup attribution remains open.
 
+## `CS-ADR-097`. Allowlist shared request-error diagnostics before emitting them
+
+- Date: 2026-12-08. Status: accepted; bounded complete official/practice
+  qualification, artifact/log audit and final type/lint/source/port gates pass.
+- Address the existing shared-host safety blocker before final 03/04 acceptance,
+  without changing business errors, permissions, grading, the SDK or the IDE.
+- Keep a single typed, JSON-only report for console, external telemetry and
+  failed-delivery fallback. Preserve event/time, known error category, bounded
+  diagnostic fingerprint and framework static route/context. Never emit the
+  incoming request URL/headers, free-form error values/cause or unknown fields.
+  Next's `context.routePath` is a framework route-file template, not a request
+  path; only that static template may identify a route. Preserve the error
+  occurrence and correlation rather than suppressing the logging hook.
+- Existing installed Next docs/types define the hook's actual Node/Edge
+  contract. Use Web Crypto rather than a Node-only import; no new dependency,
+  global logger refactor, environment switch or opt-in unsafe debug branch.
+- Independent direct-hook console/telemetry privacy tests must fail first.
+  Then require typed report controls, safe transport/hash-failure tests,
+  strict web types, unsuppressed touched-path lint, affected web/Quiz regressions,
+  complete unchanged official/practice hosts and source/log/cleanup audit.
+  Historical source/report identities, initial readiness failure, C3, remaining
+  B3/gradebook and human/CI obligations retain their scopes. No canonical
+  promotion or whole-03/04 acceptance follows from this repair alone.
+- The [ledger](../../../testing/coding-grading/request-error-privacy-evidence.md)
+  records the two privacy REDs, independent missing-hash RED, strict controls
+  and actual official `host-official-xR7fUx` / `candidate-O02nnx` and practice
+  `host-solving-t8YBWx` / `candidate-tPxIh7`. All 21/eight cases and previous
+  obligations pass; exact audit/re-audit matches 84/33 hashes, 188/40 captures,
+  candidates and cleanup. Three real hook events retain known kind/fingerprint/
+  static context without raw request or error values. This qualifies this hook,
+  not every logger or the unproved cause of the underlying stream failure.
+
 ## Modelo para novas decisoes
 
 ```text
