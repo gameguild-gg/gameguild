@@ -133,8 +133,25 @@ Contracts/counterfactuals precede the driver; require exact source provenance,
 candidate privacy, complete prior hosts and owned cleanup. This is overlapping
 sessions with ordered writes, not simultaneous requests, different staff or
 group review. See [the stale-session ledger](./reviewer-stale-session-evidence.md).
-Groups, simultaneous scheduling, public failed-boot and complete 03/04
-acceptance remain separate.
+Those ordered-session checks alone cannot qualify groups, simultaneous
+scheduling, public failed-boot or complete 03/04 acceptance.
+
+CS-ADR-098 adds `reviewerConcurrent` to the current complete official oracle.
+Use two independent same-Member browser contexts and hold both actual review
+POSTs before forwarding them unchanged. Require observed client overlap,
+matching structured submission/feedback/code-score/idempotency arguments and
+background actions falling through their existing interceptors. Require
+distinct feedback, exactly one persisted winning form and one visible conflict
+with retained draft, original frozen identity/round, independent work and
+withholding. Do not force which context wins or rewrite action responses.
+Then retain all four ordered stale UI/API-409/reload observations, release and
+fresh learner feedback with the winner's content. Missing/duplicate/false rows
+invalidate the whole current candidate. Strict contracts and actual-Chrome
+scheduler/failure-cleanup controls precede driver changes; all preceding
+21/eight cases, source privacy, complete host/audit/cleanup gates remain.
+See [the competing-action ledger](./reviewer-concurrent-session-evidence.md).
+Client overlap is not an instrumented database schedule, distinct-staff/group
+review, a release/regrade race, canonical promotion or final 03/04 acceptance.
 
 Same-tenant UI denials are separately mandatory: 36 family/locale/actor/route
 observations cover known private definitions, submission lists, former grade

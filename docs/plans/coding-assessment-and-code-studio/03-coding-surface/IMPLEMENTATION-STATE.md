@@ -1,36 +1,44 @@
 # Coding surface implementation state
 
 Updated: 2026-12-08. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Decisions: CS-ADR-085/086/087/088/089/090/091/092/093/094/095/096/097. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Decisions: CS-ADR-085/086/087/088/089/090/091/092/093/094/095/096/097/098. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
 
-**CS-ADR-097: bounded shared-hook repair and closing gates qualify.**
-The [ledger](../../../testing/coding-grading/request-error-privacy-evidence.md)
-records two independent direct-hook privacy REDs and a missing-owner-provenance
-RED. A web-local typed report replaces raw console/telemetry request/error
-objects; fallback uses the same safe serialized event. Keep known error kind,
-fingerprint and framework route, not incoming URL/headers or raw diagnostics.
-
-All 22 hook tests, 104 controls including actual Chrome/Web Crypto, narrow/full
-web types, seven-path unsuppressed lint and 380 affected web tests pass.
-Quiz/Grading contracts also pass. Unchanged complete official `host-official-xR7fUx`
-/ `candidate-O02nnx` passes 21 cases/eight flows; the audit matches 84 hashes/
-188 captures, exact candidate/cleanup and three safe actual hook events.
-Complete practice `host-solving-t8YBWx` / `candidate-tPxIh7` passes eight cases,
-33 hashes/40 captures and zero mutations/errors. Official re-audit after practice
-still matches: 117 scoped hash comparisons, not distinct files. Final post-host
-types/lint/source/link/port checks pass. Source is
-`2ce0bebcd5` plus worktree. Only the shared web hook/report, tests, provenance
-and documentation change; no SDK/IDE, grading, authorization, backend/schema,
-dependency or dev-command change. This is not an audit of unrelated loggers.
+**CS-ADR-098: bounded competing-action qualification and final checks pass.**
+The [ledger](../../../testing/coding-grading/reviewer-concurrent-session-evidence.md)
+records independent missing-observation/candidate REDs and an auditor's
+background-action counterexample. Exact structured action matching now passes
+111 controls, 380 web tests, strict types, unsuppressed lint and Quiz contracts.
+The interrupted initial run and successful owned web reset remain explicit.
+The existing four ordinary flows now submit two real contexts' distinct
+feedback through a barrier, identify the persisted winner and retain the
+ordered stale UI/API rejection, recovery and release assertions. No product,
+SDK/IDE, backend/policy/schema, dependency or dev-command change is made.
+Complete official `host-official-WEZbyv` / `candidate-YOGAT7` passes all 21
+cases/eight flows, four competing and four ordered stale observations. Exact
+audit matches 84 hashes/196 captures. Complete practice `host-solving-kSlpKc`
+/ `candidate-zPTWwl` passes eight cases, 33 hashes/40 captures and zero academic
+mutations/errors. Official re-audit still matches after practice. Source is
+`4b5feb0820` plus captured worktree; final types/lint/scope/link/port checks pass.
+Implementation is committed in `f9c1e6fd7b`; report identities are unchanged.
 
 **03-B3/03/04 remain open.** The known hook exposure has bounded qualification,
-not general log-safety or stream-cause acceptance. Preserve initial readiness, C3's separate
-nonpassing disposition, groups/simultaneous review, broader access, failed
+not general log-safety or stream-cause acceptance. Preserve the new unattributed
+dark-source paint observation, initial readiness, C3's separate
+nonpassing disposition, groups/distinct staff and release races, broader access, failed
 editor/boot, regrade/override/gradebook and human/CI. No canonical promotion.
 
 ## Qualified history
+
+- CS-ADR-097 is committed in `cd72d5a335` / `4b5feb0820`. Its
+  [ledger](../../../testing/coding-grading/request-error-privacy-evidence.md)
+  retains privacy/provenance REDs, 22 hook/104 controls, 380 web tests and
+  complete `host-official-xR7fUx` / `candidate-O02nnx` (21 cases/eight flows,
+  84 hashes/188 captures), `host-solving-t8YBWx` / `candidate-tPxIh7` (eight
+  cases, 33 hashes/40 captures). Exact audits/cleanup and three safe real hook
+  events pass at `2ce0bebcd5` plus captured worktree. This does not audit every
+  logger, attribute stream failures or qualify the new competing-action oracle.
 
 - CS-ADR-096 is committed in `1d4b31ac1a` / `2ce0bebcd5`. Its
   [ledger](../../../testing/coding-grading/reviewer-stale-session-evidence.md)
@@ -237,7 +245,13 @@ editor/boot, regrade/override/gradebook and human/CI. No canonical promotion.
   are released; no canonical or human acceptance is inferred.
 ## Next Action
 
-- Continue **03-B3** with actual groups/simultaneous contexts, preserving
+- Reproduce `CS-HOST-REVIEWER-DARK-PAINT` before final human source-readability
+  acceptance. Dark standard-io Portuguese conflict/reload captures omit some
+  glyphs while DOM/source/academic checks pass and the light parallel view is
+  complete. Establish product versus capture/compositor ownership; do not
+  assert an SDK cause or dismiss it as phase-06 polish.
+- Continue **03-B3** with actual groups/distinct staff and remaining access,
+  preserving CS-ADR-098's four competing browser-action observations and
   CS-ADR-096's four ordered stale-review observations and CS-ADR-095's
   eight reviewer executions/console/clean-selection observations and CS-ADR-094's
   two tenant phases, scoped reads/
@@ -261,7 +275,7 @@ editor/boot, regrade/override/gradebook and human/CI. No canonical promotion.
 | Slice | State | Remaining obligation |
 | --- | --- | --- |
 | 03-A contracts and authoring | contract/component/native-runtime qualified; full host closure still failed | scoped global-owner investigation and unchanged error-free C3; broader HTTP negatives remain E2E-03/04 |
-| 03-B learner/reviewer/host | bounded core, access/tenant/local-review qualified; four stale-session rows and complete official/practice audits pass | startup attribution, broader authoring/gradebook access, failed-editor/boot, groups/simultaneous review, regrade/override/gradebook/human evidence |
+| 03-B learner/reviewer/host | bounded core, access/tenant/local-review qualified; four competing/four stale-session rows and complete official/practice audits pass | dark-source paint attribution, startup, broader authoring/gradebook access, failed-editor/boot, groups/distinct staff, regrade/override/gradebook/human evidence |
 | 03-C acceptance/handoff | open; shared request-error hook repair and closing gates qualified | integrated core/human academic walkthrough, final builds and E2E-00 CI; no general logger-audit inference |
 
 These are workflow checkpoints, not canonical capability statuses.
@@ -305,6 +319,12 @@ before reuse; report replay is not a fresh runtime test.
 - `CS-HOST-GRADER-DARK-CAPTURE`: not reproduced in the bounded supported-theme
   B3 path; measured enabled score/feedback foregrounds and inspected history
   are legible. No general cause/fix, full-host theme or human approval.
+- `CS-HOST-REVIEWER-DARK-PAINT`: CS-ADR-098's inspected standard-io Portuguese
+  dark conflict/reload captures omit source glyphs; the light parallel ready
+  capture is complete. Full DOM-line, frozen-byte and academic checks pass,
+  not pixel painting. Product versus capture/compositor ownership and relation
+  to the earlier dark-capture finding are unproved. Preserve the originals and
+  reproduce before 03-C/human source readability; no silent phase-06 deferral.
 - `CS-HOST-REVIEW-PICKER-LABEL` / `CS-HOST-REVIEW-SELECTION-RELOAD`:
   bounded repairs and actual selection/reload evidence are committed in
   `13ef147ff7`, `5d9590af10` and `6d98245435`. Group/concurrent-queue/narrow
@@ -324,12 +344,12 @@ before reuse; report replay is not a fresh runtime test.
 
 ## Latest gate result
 
-The [request-error ledger](../../../testing/coding-grading/request-error-privacy-evidence.md)
-records independent REDs, passing local/neighbor gates, unchanged complete
-21/eight-case replays and exact audit/re-audit: 84/33 hashes, 188/40 captures,
-private candidates and owned cleanup. Three actual hook events are safe and
-still observable. Final post-host checks pass. Startup attribution,
-C3, remaining B3/gradebook and human/CI remain open; no whole-phase promotion.
+The [competing-action ledger](../../../testing/coding-grading/reviewer-concurrent-session-evidence.md)
+records three independent REDs, the interrupted first run and owned recovery,
+111 controls/380 web tests, unchanged complete 21/eight-case replays and exact
+audit/re-audit: 84/33 hashes, 196/40 captures, private candidates and cleanup.
+Final checks pass. The inspected dark-paint observation, startup, C3,
+remaining B3/gradebook and human/CI stay open; no whole-phase promotion.
 
 ## Checkpoint discipline
 

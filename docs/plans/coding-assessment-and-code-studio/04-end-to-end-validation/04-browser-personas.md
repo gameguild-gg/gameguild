@@ -124,6 +124,17 @@ it does not certify simultaneous requests, different staff or group submissions.
 Keep the first failed readiness report and bounded diagnostics visible. The
 current paired checkpoint owns actual whole-host acceptance, not this specification.
 
+CS-ADR-098 supplements those four rows with actual competing browser review
+actions. Separate same-Member contexts reach a barrier before forwarding
+unchanged POSTs, with no completed response. Require one persisted winner
+and one explicit conflict retaining its draft, not a prescribed browser order.
+Then retain the ordered UI/API-409/reload checks and actual release/fresh
+feedback. Both complete original hosts, scheduler cleanup controls and exact
+private evidence audits remain mandatory. See the
+[concurrent-session ledger](../../../testing/coding-grading/reviewer-concurrent-session-evidence.md).
+This is client-request overlap, not proof of instruction-level database
+simultaneity, different staff, group review or release/regrade races.
+
 CS-ADR-094's [release-contrast ledger](../../../testing/coding-grading/other-tenant-release-evidence.md)
 owns the now-passing bounded qualification: eight protected API-403 denials and ten
 fresh known UI destinations per family before review and after that correct

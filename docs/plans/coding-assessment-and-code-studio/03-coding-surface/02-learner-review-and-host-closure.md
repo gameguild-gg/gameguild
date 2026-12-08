@@ -71,9 +71,10 @@ repairs closed labels and stale submission queries, preserving selected actor,
 frozen source/score and reload/return identity in both families/locales. Real failed-editor/boot transport
 and final requirements are not inferred from component or healthy-browser
 checks, and no whole access catalog case is promoted.
-The separately observed
-`CS-HOST-REQUEST-ERROR-PRIVACY` blocks final shared-host safety acceptance and
-must not inherit C3's unrelated preference deferral.
+CS-ADR-097's [bounded repair](../../../testing/coding-grading/request-error-privacy-evidence.md)
+qualifies the separately observed `CS-HOST-REQUEST-ERROR-PRIVACY` hook exposure
+without auditing every logger or attributing the stream error. Preserve its
+actual safe-event/source gates; it never inherits C3's unrelated deferral.
 
 ## Atomic sequence
 
@@ -176,6 +177,28 @@ human complete the flow.
 ## Acceptance and limits
 
 ### 03-B3 stale review in overlapping sessions
+
+CS-ADR-098 supplements the ordered observations below with four competing
+browser-action observations. Two separate same-Member contexts load the same
+pending review and submit distinct valid feedback. Hold their actual review
+POSTs until both are present, then forward unchanged requests together.
+Match the current structured submission/feedback/score/idempotency arguments;
+unrelated background actions must fall through without counting as reviews.
+Require observed client overlap, exactly one finalized form and one conflict
+retaining its draft. Read the actual winner from canonical authorized state;
+do not prescribe request order, rewrite responses or infer database-level
+simultaneity. Preserve one round, frozen work, independent submission and
+withholding. Afterwards perform the existing ordered stale UI/API-409 and
+reload checks, explicit release and fresh-session result with the winner's
+feedback. Typed counterfactuals and a real-Chrome scheduling control precede
+the driver. Require all preceding complete hosts and exact privacy/source/
+cleanup gates. Different staff/group review remain unqualified.
+The [bounded ledger](../../../testing/coding-grading/reviewer-concurrent-session-evidence.md)
+now records all four actual competing/ordered observations, complete original
+official/practice passes and exact audits, preserving the observer RED and
+interrupted first run. Inspected partial dark-source painting remains an
+unattributed core-readability observation before final 03-C/human acceptance,
+not approval of all visual behavior or an optional phase-06 dismissal.
 
 CS-ADR-096 starts the concurrent-context obligation with two real browser
 sessions of the same authorized Member owner, loaded before the first review.

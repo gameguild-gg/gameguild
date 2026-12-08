@@ -275,6 +275,24 @@ records actual qualification, not this specification. The ordered schedule
 does not qualify simultaneous requests, separate staff, group review, regrade,
 release races, C3, logging safety or complete human/CI/03/04 acceptance.
 
+CS-ADR-098 supplements it with four `reviewerConcurrent` family/locale rows.
+Require two independent authenticated contexts, both actual review POSTs held
+before forwarding, observed client overlap and unchanged transport payloads.
+Match exact structured submission/feedback/code-score/idempotency arguments;
+background actions must fall through existing interceptors, not satisfy the
+barrier. Keep the independent Chrome counterexample and interrupted run.
+The persisted authorized runtime must identify exactly one winner; the other
+form displays a conflict and retains its valid draft. Keep frozen identity,
+one round, independent work and withholding, then the original ordered stale
+UI/API-409, canonical reload, release and fresh-session feedback checks.
+Pure counterfactual/privacy tests and real-Chrome scheduling/failure-cleanup
+controls precede the full driver. Both complete hosts, strict types, nine-path
+unsuppressed lint, affected web/Quiz regressions and exact source/candidate/
+capture/log/cleanup audit are required. The
+[ledger](../../../testing/coding-grading/reviewer-concurrent-session-evidence.md)
+owns actual qualification. Do not infer instruction-level database simultaneity,
+different staff, groups, release/regrade races or whole-phase acceptance.
+
 CS-ADR-093 additionally requires isolated dashboard/search/task collections,
 not-found workspace/own-progress reads and inspected empty home plus a fresh
 known-content enrollment gate for each real foreign Member. Use the existing
