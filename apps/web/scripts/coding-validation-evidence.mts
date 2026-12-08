@@ -22,6 +22,8 @@ const sourcePaths: Readonly<Record<CodingProofKind, readonly string[]>> = {
   ],
   'actual-host-coding-solving': [
     ...hostPaths,
+    'apps/web/src/instrumentation.ts',
+    'apps/web/src/lib/server/request-error-report.ts',
     'apps/web/scripts/coding-learner-browser-contracts.mts',
     'apps/web/scripts/coding-learner-browser-proof.mts', artifactPath,
     'apps/web/scripts/coding-response-privacy.mts',
@@ -36,6 +38,8 @@ const sourcePaths: Readonly<Record<CodingProofKind, readonly string[]>> = {
   ],
   'actual-host-coding-official-cycle': [
     ...hostPaths,
+    'apps/web/src/instrumentation.ts',
+    'apps/web/src/lib/server/request-error-report.ts',
     'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Assessments.dll',
     'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Courses.dll',
     'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Enrollments.dll',

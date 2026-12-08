@@ -365,6 +365,8 @@ export async function runLearnerHostProof(environment: LearnerHostEnvironment, v
   const hashes: Record<string, string> = {};
   for (const path of [
     'apps/web/next.config.ts',
+    'apps/web/src/instrumentation.ts',
+    'apps/web/src/lib/server/request-error-report.ts',
     'apps/web/scripts/coding-host-environment.mjs',
     'apps/web/scripts/coding-activity-browser-e2e.mjs',
     'apps/web/scripts/coding-authoring-browser-contracts.mts',
@@ -1690,6 +1692,8 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
   const hashes: Record<string, string> = {};
   for (const path of [
     'apps/web/scripts/coding-cycle-core-browser-e2e.mjs', 'apps/web/scripts/coding-cycle-core-contracts.mts',
+    'apps/web/src/instrumentation.ts',
+    'apps/web/src/lib/server/request-error-report.ts',
     'apps/web/scripts/coding-cycle-worker-control.mts',
     'apps/web/scripts/coding-cycle-cancellation-control.mts',
     'apps/web/scripts/coding-feedback-contracts.mts',

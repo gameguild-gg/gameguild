@@ -1,0 +1,17 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "allowImportingTsExtensions": true,
+    "incremental": false,
+    "noEmit": true,
+    "strict": true,
+    "types": ["node"]
+  },
+  "include": [
+    "../src/instrumentation.ts",
+    "../src/instrumentation.test.ts",
+    "../src/lib/server/request-error-report.ts",
+    "./request-error-report.browser.test.mjs"
+  ],
+  "exclude": ["../node_modules", "../test-results"]
+}
