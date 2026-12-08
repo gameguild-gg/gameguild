@@ -56,6 +56,8 @@ const complete = {
   otherTenant: /** @type {const} */ (['function', 'standard-io']).map(family => ({
     family, role: /** @type {const} */ ('Member'), tenantDiffers: true, tokenTenantMatches: true,
     browserSessionMatches: true, membershipIdentityMatches: true, positiveApiStatus: 200, originalRuntimeStatus: 200, academicSnapshotsUnchanged: true,
+    aggregates: /** @type {const} */ (['dashboard', 'workspace', 'course-progress', 'search', 'tasks']).map(operation => ({ operation, status: operation === 'workspace' || operation === 'course-progress' ? 404 : 200, scoped: true })),
+    homeEmptyStateVisible: true, homeDocumentRedacted: true, courseContentGated: true,
     api: /** @type {const} */ (['private-definition', 'foreign-runtime', 'foreign-start', 'foreign-submit', 'grading-queue', 'instructor-review', 'release']).map(operation => ({
       operation, status: 403, redactedDenial: true, instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, queueSnapshotUnchanged: true,
     })),

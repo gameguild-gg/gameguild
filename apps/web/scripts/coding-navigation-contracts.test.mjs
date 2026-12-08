@@ -3,10 +3,40 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, assertCodingNavigationEvidence, assertCodingAccessEvidence, assertCodingReviewerThemes, assertCodingReviewerSelection, assertCodingReviewerViewport, assertCodingAccessUiEvidence, assertCodingInactiveEnrollment, assertCodingOtherTenant } from './coding-navigation-contracts.mts';
 
+test('B3 other-tenant observations require isolated learner aggregates and inspected empty home output', () => {
+  const evidence = /** @type {const} */ (['function', 'standard-io']).map(family => ({
+    family, role: /** @type {const} */ ('Member'), tenantDiffers: true, tokenTenantMatches: true, browserSessionMatches: true,
+    membershipIdentityMatches: true, positiveApiStatus: 200, originalRuntimeStatus: 200, academicSnapshotsUnchanged: true,
+    api: CODING_ACCESS_OPERATIONS.map(operation => ({ operation, status: 403, redactedDenial: true,
+      instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, queueSnapshotUnchanged: true })),
+    aggregates: /** @type {const} */ (['dashboard', 'workspace', 'course-progress', 'search', 'tasks']).map(operation => ({ operation, status: operation === 'workspace' || operation === 'course-progress' ? 404 : 200, scoped: true })),
+    homeEmptyStateVisible: true, homeDocumentRedacted: true, courseContentGated: true,
+  }));
+  assert.doesNotThrow(() => assertCodingOtherTenant(evidence));
+  for (const [index, row] of evidence.entries()) {
+    const replace = (/** @type {Partial<typeof row>} */ patch) => evidence.map((entry, key) => key === index ? { ...entry, ...patch } : entry);
+    for (const field of /** @type {const} */ (['aggregates', 'homeEmptyStateVisible', 'homeDocumentRedacted', 'courseContentGated'])) {
+      const missing = structuredClone(evidence); Reflect.deleteProperty(missing[index], field);
+      assert.throws(() => assertCodingOtherTenant(missing), /aggregate|home/i);
+      assert.throws(() => assertCodingOtherTenant(replace({ [field]: false })), /aggregate|home/i);
+    }
+    for (const [readIndex, read] of row.aggregates.entries()) {
+      assert.throws(() => assertCodingOtherTenant(replace({ aggregates: row.aggregates.filter((_, key) => key !== readIndex) })), /aggregate/i);
+      assert.throws(() => assertCodingOtherTenant(replace({ aggregates: row.aggregates.map((value, key) => key === (readIndex + 1) % row.aggregates.length ? read : value) })), /aggregate/i);
+      for (const status of [200, 400, 401, 403, 404, 500, NaN, Infinity].filter(value => value !== read.status)) {
+        assert.throws(() => assertCodingOtherTenant(replace({ aggregates: row.aggregates.map((value, key) => key === readIndex ? { ...value, status } : value) })), /aggregate/i);
+      }
+      assert.throws(() => assertCodingOtherTenant(replace({ aggregates: row.aggregates.map((value, key) => key === readIndex ? { ...value, scoped: false } : value) })), /aggregate/i);
+    }
+  }
+});
+
 test('B3 other-tenant evidence requires independent real identity and every actual authorization denial', () => {
   const evidence = /** @type {const} */ (['function', 'standard-io']).map(family => ({
     family, role: /** @type {const} */ ('Member'), tenantDiffers: true, tokenTenantMatches: true, browserSessionMatches: true,
     membershipIdentityMatches: true, positiveApiStatus: 200, originalRuntimeStatus: 200, academicSnapshotsUnchanged: true,
+    aggregates: /** @type {const} */ (['dashboard', 'workspace', 'course-progress', 'search', 'tasks']).map(operation => ({ operation, status: operation === 'workspace' || operation === 'course-progress' ? 404 : 200, scoped: true })),
+    homeEmptyStateVisible: true, homeDocumentRedacted: true, courseContentGated: true,
     api: CODING_ACCESS_OPERATIONS.map(operation => ({ operation, status: 403, redactedDenial: true,
       instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, queueSnapshotUnchanged: true })),
   }));

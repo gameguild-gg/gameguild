@@ -6,7 +6,7 @@ import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlo
 import { CODING_VALIDATION_CASES, assertCodingValidationCatalog } from './coding-validation-catalog.mts';
 import type { CodingProofKind, CodingValidationCandidate } from './coding-validation-contracts.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
-import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence, type CodingOtherTenantEvidence } from './coding-navigation-contracts.mts';
+import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, CODING_LEARNER_AGGREGATES, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence, type CodingOtherTenantEvidence } from './coding-navigation-contracts.mts';
 
 const artifactPath = 'apps/web/public/emception/manifest.json';
 const hostPaths = [
@@ -55,6 +55,15 @@ const sourcePaths: Readonly<Record<CodingProofKind, readonly string[]>> = {
     'apps/web/scripts/coding-lab-browser-support.mjs',
     'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Identity.Tenants.dll',
     'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Identity.Authentication.dll',
+    'apps/api/Source/Modules/GameGuild.Learning.Workspaces/Queries/GetLearnerDashboardQuery.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Workspaces/Queries/GetLearnerCourseWorkspaceQuery.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Workspaces/Queries/SearchLearnerWorkspaceQuery.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Workspaces/Controllers/LearnerWorkspaceController.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Assessments/Services/TasksService.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Courses/Controllers/ProgramCrudController.cs',
+    'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Workspaces.dll',
+    'apps/web/src/lib/learning/queries/tasks.ts',
+    'apps/web/src/app/[locale]/learn/page.tsx',
     'packages/infrastructure/client/src/runtime/auth/providers/credentials.ts',
     'apps/web/scripts/coding-learner-browser-proof.mts',
     'apps/web/scripts/coding-response-privacy.mts',
@@ -178,6 +187,14 @@ function otherTenant(value: unknown): CodingOtherTenantEvidence {
   return { family: entry.family, role: entry.role, tenantDiffers: boolean(entry.tenantDiffers), tokenTenantMatches: boolean(entry.tokenTenantMatches),
     browserSessionMatches: boolean(entry.browserSessionMatches), membershipIdentityMatches: boolean(entry.membershipIdentityMatches),
     positiveApiStatus: integer(entry.positiveApiStatus), originalRuntimeStatus: integer(entry.originalRuntimeStatus), academicSnapshotsUnchanged: boolean(entry.academicSnapshotsUnchanged),
+    homeEmptyStateVisible: boolean(entry.homeEmptyStateVisible), homeDocumentRedacted: boolean(entry.homeDocumentRedacted),
+    courseContentGated: boolean(entry.courseContentGated),
+    aggregates: list(entry.aggregates).map(raw => {
+      const read = object(raw);
+      const operation = CODING_LEARNER_AGGREGATES.find(value => value === read.operation);
+      if (!operation) throw new TypeError('Unknown learner aggregate operation.');
+      return { operation, status: integer(read.status), scoped: boolean(read.scoped) };
+    }),
     api: list(entry.api).map(raw => {
       const denial = object(raw);
       const operation = CODING_ACCESS_OPERATIONS.find(value => value === denial.operation);
