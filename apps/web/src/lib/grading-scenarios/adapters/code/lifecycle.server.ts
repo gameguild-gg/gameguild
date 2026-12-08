@@ -63,8 +63,86 @@ export function codeScenarioState(manifest: CodeManifest | null, checks: Grading
 }
 
 export function createCodeScenarioLifecycle(dependencies: CodeScenarioDependencies) {
-  const { store, connect, checkAssets } = dependencies;
+  const { store, connect, connectAccessTenant, checkAssets } = dependencies;
   const persist = async (manifest: CodeManifest) => { manifest.updatedAt = new Date().toISOString(); await store.write(manifest); };
+
+  async function ownsAccessTenant(manifest: CodeManifest, owner: CodeScenarioApi, tenant: Record<string, unknown>) {
+    const marker = `${manifest.marker}-access`;
+    ensure(tenant.id === manifest.resources.accessTenantId && tenant.id !== manifest.environment.tenantId &&
+      tenant.name === marker && tenant.slug === marker && tenant.adminEmail === manifest.personas.instructor.email && tenant.isDefault === false,
+    'Access tenant ownership does not match the manifest.');
+    const memberships = list(object(await owner.request('GET', `/v1/users/${text(manifest.personas.instructor.userId)}/memberships`)).memberships)
+      .filter(member => member.tenantId === tenant.id);
+    ensure(memberships.length === 1 && memberships[0]?.role === 'Owner' && memberships[0].isActive === true,
+      'The recorded instructor does not own this access tenant.');
+  }
+
+  async function recoverAccessTenant(manifest: CodeManifest, owner: CodeScenarioApi) {
+    if (!manifest.resources.accessTenantId) {
+      const marker = `${manifest.marker}-access`;
+      const matches = list(object(await owner.request('GET', `/v1/tenants?searchTerm=${encodeURIComponent(marker)}&page=1&pageSize=100`)).items)
+        .filter(tenant => tenant.slug === marker);
+      ensure(matches.length <= 1, 'Ambiguous access tenant recovery.');
+      if (!matches.length) return null;
+      manifest.resources.accessTenantId = text(matches[0].id);
+      await ownsAccessTenant(manifest, owner, matches[0]);
+      await persist(manifest);
+    }
+    const tenant = object(await owner.request('GET', `/v1/tenants/${text(manifest.resources.accessTenantId)}`));
+    await ownsAccessTenant(manifest, owner, tenant);
+    return tenant;
+  }
+
+  async function verifyAccessMember(manifest: CodeManifest) {
+    const learner = await connectAccessTenant(manifest, 'learnerA');
+    const matches = list(object(await learner.request('GET', `/v1/users/${text(manifest.personas.learnerA.userId)}/memberships`)).memberships)
+      .filter(member => member.tenantId === manifest.resources.accessTenantId);
+    ensure(matches.length === 1 && matches[0]?.membershipId === manifest.resources.accessMembershipId &&
+      matches[0].role === 'Member' && matches[0].isActive === true && matches[0].tenantIsActive === true,
+    'The other-tenant identity is not the recorded active Member.');
+  }
+
+  async function prepareAccessTenant(manifest: CodeManifest, owner: CodeScenarioApi) {
+    let tenant = await recoverAccessTenant(manifest, owner);
+    if (!tenant) {
+      const marker = `${manifest.marker}-access`;
+      tenant = object(await owner.request('POST', '/v1/tenants', { name: marker, slug: marker, adminEmail: manifest.personas.instructor.email }));
+      manifest.resources.accessTenantId = text(tenant.id);
+      await persist(manifest);
+      tenant = await recoverAccessTenant(manifest, owner);
+    }
+    ensure(tenant?.isActive === true && tenant.isArchived === false, 'The owned access tenant is not active.');
+    const scopedOwner = await connectAccessTenant(manifest, 'instructor');
+    const path = `/v1/users/${text(manifest.personas.learnerA.userId)}/memberships`;
+    // Membership discovery is a self-read, not an operator read of another user.
+    const learner = await connect(manifest, 'learnerA', false);
+    const matches = list(object(await learner.request('GET', path)).memberships).filter(member => member.tenantId === manifest.resources.accessTenantId);
+    ensure(matches.length <= 1, 'Ambiguous access Member recovery.');
+    if (!matches.length) {
+      ensure(!manifest.resources.accessMembershipId, 'The recorded access membership is missing; refusing replacement.');
+      const result = object(await scopedOwner.request('POST', path, { tenantId: manifest.resources.accessTenantId, role: 'Member', requiresAcceptance: false }));
+      ensure(result.success === true, 'The access membership was not created.');
+      manifest.resources.accessMembershipId = text(result.memberId);
+    } else {
+      ensure(matches[0]?.role === 'Member' && matches[0].isActive === true, 'The existing access membership is not an active Member.');
+      const id = text(matches[0].membershipId);
+      ensure(!manifest.resources.accessMembershipId || manifest.resources.accessMembershipId === id, 'The access membership identity changed.');
+      manifest.resources.accessMembershipId = id;
+    }
+    await persist(manifest);
+    await verifyAccessMember(manifest);
+  }
+
+  async function archiveAccessTenant(manifest: CodeManifest, owner: CodeScenarioApi, result: GradingScenarioResetResult) {
+    const tenant = await recoverAccessTenant(manifest, owner);
+    if (!tenant) return;
+    const path = `/v1/tenants/${text(manifest.resources.accessTenantId)}`;
+    if (tenant.isArchived !== true) await owner.request('DELETE', path, { reason: `Reset owned ${manifest.marker} access fixture.` });
+    const archived = object(await owner.request('GET', path));
+    await ownsAccessTenant(manifest, owner, archived);
+    ensure(archived.isArchived === true && archived.isActive === false, 'The owned access tenant did not archive.');
+    result.removed.push('archived owned access tenant (record retained)');
+  }
 
   async function verifyManifest(manifest: CodeManifest) {
     const checks: GradingScenarioCheck[] = [];
@@ -90,6 +168,11 @@ export function createCodeScenarioLifecycle(dependencies: CodeScenarioDependenci
       }
     }
     if (manifest.checkpoint === 'learner-ready') {
+      await check('Other-tenant Member', async () => {
+        const tenant = await recoverAccessTenant(manifest, owner);
+        ensure(tenant?.isActive === true && tenant.isArchived === false, 'The owned access tenant is not active.');
+        await verifyAccessMember(manifest);
+      });
       await check('Published course and matching browser artifacts', async () => {
         ensure(object(await owner.request('GET', coursePath(manifest))).status === 'Published', 'The course is not published.');
         await checkAssets(manifest.environment.webBaseUrl);
@@ -111,14 +194,18 @@ export function createCodeScenarioLifecycle(dependencies: CodeScenarioDependenci
   }
 
   async function resetOwned(manifest: CodeManifest): Promise<GradingScenarioResetResult> {
-    const result: GradingScenarioResetResult = { scenario: CODE_SCENARIO_KEY, removed: [], skipped: ['Persona accounts are retained; only scenario-owned course resources are reset.'], failures: [] };
+    const result: GradingScenarioResetResult = { scenario: CODE_SCENARIO_KEY, removed: [], skipped: ['Persona accounts and archived tenant records are retained; only scenario-owned active resources are reset.'], failures: [] };
     if (!manifest.resources.courseId && !manifest.personas.instructor.userId) { await store.remove(); return result; }
     const owner = await connect(manifest, 'instructor', false);
     if (!manifest.resources.courseId) {
       // The create may have committed before its response/manifest was saved.
       const matches = list(await owner.request('GET', `/v1/courses?q=${encodeURIComponent(manifest.marker)}`)).filter((course) => course.title === `[${manifest.marker}] Basic coding` && course.creatorId === manifest.personas.instructor.userId);
       ensure(matches.length <= 1, 'Reset refused: ambiguous Code course ownership.');
-      if (!matches.length) { await store.remove(); return result; }
+      if (!matches.length) {
+        try { await archiveAccessTenant(manifest, owner, result); await store.remove(); }
+        catch (error) { result.failures.push(diagnostic(error)); manifest.diagnostic = diagnostic(error); await persist(manifest); }
+        return result;
+      }
       manifest.resources.courseId = text(matches[0].id);
       manifest.resources.courseSlug = text(matches[0].slug);
       await persist(manifest);
@@ -127,6 +214,7 @@ export function createCodeScenarioLifecycle(dependencies: CodeScenarioDependenci
     ownsCourse(manifest, course);
     try {
       // Validate all remote ownership before the first destructive command.
+      await recoverAccessTenant(manifest, owner);
       const contents = list(await owner.request('GET', `${coursePath(manifest)}/content`));
       for (const target of manifest.resources.targets) {
         if (!target.contentId) {
@@ -149,6 +237,7 @@ export function createCodeScenarioLifecycle(dependencies: CodeScenarioDependenci
         ensure(matches.length <= 1 && (!target.assessmentId || matches.some((assessment) => assessment.id === target.assessmentId)), 'Reset refused: assessment ownership does not match its content.');
         if (!target.assessmentId && matches.length) { target.assessmentId = text(matches[0].id); await persist(manifest); }
       }
+      await archiveAccessTenant(manifest, owner, result);
       for (const target of [...manifest.resources.targets].reverse()) {
         if (!target.contentId || !contents.some((content) => content.id === target.contentId)) continue;
         if (target.assessmentId) {
@@ -258,6 +347,8 @@ export function createCodeScenarioLifecycle(dependencies: CodeScenarioDependenci
             ensure(enrollment.courseId === manifest.resources.courseId && enrollment.userId === persona.userId, 'The enrollment response belongs to another course/learner.');
             persona.enrollmentId = text(enrollment.id); await persist(manifest);
           }
+          note('Preparing the recorded other-tenant Member access fixture.');
+          await prepareAccessTenant(manifest, owner);
           manifest.checkpoint = 'learner-ready'; await persist(manifest);
         }
         manifest.diagnostic = null;

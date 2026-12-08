@@ -18,7 +18,8 @@ export function codeScenarioSummary(): GradingScenarioAdapterSummary {
   };
 }
 
-const lifecycle = createCodeScenarioLifecycle({ store: createCodeScenarioStore(), connect: connectCodePersona, checkAssets: checkCodeBrowserAssets });
+const lifecycle = createCodeScenarioLifecycle({ store: createCodeScenarioStore(), connect: connectCodePersona,
+  connectAccessTenant: (manifest, key) => connectCodePersona(manifest, key, false, 'access-tenant'), checkAssets: checkCodeBrowserAssets });
 
 export const codeGradingScenarioAdapter: GradingScenarioAdapter = {
   summary: codeScenarioSummary,
