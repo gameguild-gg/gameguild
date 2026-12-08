@@ -1,22 +1,25 @@
 # Coding surface implementation state
 
 Updated: 2026-12-08. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Decisions: CS-ADR-085/086/087/088/089/090/091/092/093/094/095/096/097/098/099. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Decisions: CS-ADR-085/086/087/088/089/090/091/092/093/094/095/096/097/098/099/100. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
 
-**CS-ADR-099: the original-pixel audit falsifies the dark-paint suspicion.**
-The [ledger](../../../testing/coding-grading/reviewer-capture-pixel-evidence.md)
-records the actual absent-pixel hypothesis failure and original PNG identities.
-The recovered dark and light reference regions have exactly equal 225,036
-RGBA bytes; all seven lines contain foreground pixels and two browser
-decoding paths agree. Twenty-four bounded component contrasts do not reproduce
-the issue, and eight unchanged complete-source controls pass. No product or
-SDK repair is warranted by that false-positive inspection. Historical
-official/practice/candidate qualifications retain their original scope.
-The supplementary host diagnostic is canceled at its own API build after
-the pixel finding is settled: zero lab rows/resources, exit 1 and owned cleanup,
-not a completed new build/host gate. Its cancellation remains in the ledger.
+**CS-ADR-100: distinct review-only staff fixture prepared and reset in the real lab.**
+The [ledger](../../../testing/coding-grading/staff-review-fixture-evidence.md)
+records typed owned-grant intent, independent failure controls and the seventh
+ordinary Member, without enrollment, ownership, Edit or Publish. The current
+SystemAdmin web session prepares/revokes only this course's Review grant.
+The final bounded host diagnostic passes four rows: actual capabilities, both
+families' queue-200/authoring-403/unchanged-state checks, live web Verify and
+owned revoke-before-delete cleanup. It performs no learner/staff academic write.
+Preserve the first wrong-authoring-expectation failure and second OS-runtime-
+update failure, both with successful cleanup; the final restart verifies four
+unchanged warning-clean built modules rather than claiming a new SDK build.
+The ledger records local regressions and final source/type/lint/cleanup gates.
+The previous full official/practice reports retain their original identities.
+Implementation commit: `308c2557ac`. Evidence remains tied to `d17ed36819`
+plus its captured worktree, not relabeled to the later commit.
 
 **03-B3/03/04 remain open.** The known hook exposure has bounded qualification,
 not general log-safety or stream-cause acceptance. Preserve initial readiness, C3's separate
@@ -24,6 +27,13 @@ nonpassing disposition, groups/distinct staff and release races, broader access,
 editor/boot, regrade/override/gradebook and human/CI. No canonical promotion.
 
 ## Qualified history
+
+- CS-ADR-099 is committed in `d17ed36819`. Its
+  [original-pixel ledger](../../../testing/coding-grading/reviewer-capture-pixel-evidence.md)
+  falsifies the dark-paint suspicion with exact 225,036 RGBA-byte equality,
+  24 isolated contrasts and eight complete-source controls. Its supplemental
+  canceled API build remains nonpassing; no SDK/product repair or complete
+  official/practice qualification follows from that evidence correction.
 
 - CS-ADR-098 is committed in `f9c1e6fd7b` / `e18943d364`. Its
   [ledger](../../../testing/coding-grading/reviewer-concurrent-session-evidence.md)
@@ -249,7 +259,9 @@ editor/boot, regrade/override/gradebook and human/CI. No canonical promotion.
   are released; no canonical or human acceptance is inferred.
 ## Next Action
 
-- Continue **03-B3** with actual groups/distinct staff and remaining access,
+- Continue **03-B3** with actual distinct-staff frozen review/release/revoke
+  observations, then real groups and remaining access, using CS-ADR-100's
+  already implemented web-lab fixture rather than another lifecycle;
   preserving CS-ADR-098's four competing browser-action observations and
   CS-ADR-096's four ordered stale-review observations and CS-ADR-095's
   eight reviewer executions/console/clean-selection observations and CS-ADR-094's
@@ -274,7 +286,7 @@ editor/boot, regrade/override/gradebook and human/CI. No canonical promotion.
 | Slice | State | Remaining obligation |
 | --- | --- | --- |
 | 03-A contracts and authoring | contract/component/native-runtime qualified; full host closure still failed | scoped global-owner investigation and unchanged error-free C3; broader HTTP negatives remain E2E-03/04 |
-| 03-B learner/reviewer/host | bounded core, access/tenant/local-review qualified; four competing/four stale-session rows and complete official/practice audits pass; dark-paint suspicion falsified by original pixels | startup, broader authoring/gradebook access, failed-editor/boot, groups/distinct staff, regrade/override/gradebook/human evidence |
+| 03-B learner/reviewer/host | bounded core/access/local review qualified; prior complete official/practice evidence retained; distinct staff fixture prepare/queue/authoring-denial/reset diagnostic passes | startup, broader authoring/gradebook access, failed-editor/boot, actual distinct-staff academic workflow, groups, regrade/override/gradebook/human evidence |
 | 03-C acceptance/handoff | open; shared request-error hook repair and closing gates qualified | integrated core/human academic walkthrough, final builds and E2E-00 CI; no general logger-audit inference |
 
 These are workflow checkpoints, not canonical capability statuses.

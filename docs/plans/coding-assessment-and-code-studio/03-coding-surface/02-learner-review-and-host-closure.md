@@ -124,6 +124,19 @@ Record an expected assertion failure, not a dependency/bootstrap error, as RED.
 The first B3 slice uses the current two-family course and existing personas.
 It does not create another lifecycle or change authorization policy.
 
+CS-ADR-100's implemented preparation slice adds a `staffReviewer` Member
+in this same protected web lab. The current SystemAdmin session may grant and
+revoke only `Program.{recordedCourseId}.Review` through existing Authorization
+endpoints; the reviewer remains non-owner, unenrolled and unable to Edit or
+Publish. Persist the owned grant intent before the API call, recover lost
+receipts by live capabilities and revoke/verify denial before deleting the
+course. Partial failures retain the manifest. Strict manifest/port contracts,
+independent failure tests, proof types, lint and shared-lab regressions precede
+actual review-driver integration. Preparation alone cannot qualify distinct
+staff review, group behavior or the complete access catalog case.
+The [bounded evidence](../../../testing/coding-grading/staff-review-fixture-evidence.md)
+records the actual preparation/access/reset result and preserves both failures.
+
 - Specify and validate read-only navigation/access observations before editing
   the existing browser drivers. Retain all 21 official and eight practice IDs
   and the independent B2 observations in their full source oracles.

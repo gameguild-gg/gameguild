@@ -163,6 +163,18 @@ falsifies `CS-HOST-REVIEWER-DARK-PAINT` with exact original RGBA equality.
 Retire only that false-positive claim, not unrelated theme/readiness or human
 acceptance obligations; never manufacture a product RED/GREEN for it.
 
+CS-ADR-100 prepares a separate `staffReviewer` Member through the protected
+web lab. Only the current SystemAdmin session may prepare/revoke the exact
+recorded course Review grant using existing Authorization endpoints; never
+solve or review as SystemAdmin, enroll staff or grant Edit/Publish/wildcards.
+Persist intent before a mutation, retain failed/lost receipts and verify live
+denial before deleting owned resources. Require independent contract/cleanup
+controls, strict types, unsuppressed lint, shared-lab regressions and exact
+grant-owner source/built provenance in official candidates. A successful
+fixture diagnostic proves only preparation/cleanup and its named API reads
+or negatives; actual staff review/release, groups and the unchanged complete
+official/practice oracles still require their own real host evidence.
+
 Same-tenant UI denials are separately mandatory: 36 family/locale/actor/route
 observations cover known private definitions, submission lists, former grade
 redirects and SpeedGrader for both Members, plus the outsider's activity.

@@ -344,6 +344,18 @@ Use G-OFFICIAL-HOST for the real prepare/reset path. Preserve manifest ownership
 partial failures, explicit locks and both family selections. Never mutate the
 database directly to make the scenario ready or clean.
 
+CS-ADR-100 adds a distinct review-only Member to that same lifecycle. Require
+strict owned-grant intent and independent lost-receipt, extra-privilege,
+unrecorded-grant and revoke-verification controls. Use only the current local
+SystemAdmin request to prepare/revoke the exact course Review permission;
+verify the Member's actual capabilities and never enroll or promote them.
+Current official provenance must include the server-only mutation boundary,
+lab access guard, existing Authorization controller/command/service sources
+and built Authorization module. Missing hashes invalidate a candidate, while
+the original case/flow oracles remain unchanged. A fixture prepare/reset
+diagnostic or capability read does not qualify actual staff review/release,
+group submissions or a new complete official/practice run.
+
 ## G-API: backend changes and named server evidence
 
 ```bash
