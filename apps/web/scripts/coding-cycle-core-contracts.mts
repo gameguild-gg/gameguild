@@ -1,5 +1,5 @@
 import { assertCodingReviewFeedbackEvidence, type CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
-import { assertCodingNavigationEvidence, assertCodingAccessEvidence, assertCodingReviewerThemes, assertCodingReviewerSelection, assertCodingReviewerViewport, assertCodingAccessUiEvidence, assertCodingInactiveEnrollment, assertCodingOtherTenant, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence, type CodingOtherTenantEvidence } from './coding-navigation-contracts.mts';
+import { assertCodingNavigationEvidence, assertCodingAccessEvidence, assertCodingReviewerThemes, assertCodingReviewerSelection, assertCodingReviewerViewport, assertCodingReviewerLocal, assertCodingAccessUiEvidence, assertCodingInactiveEnrollment, assertCodingOtherTenant, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingReviewerLocalEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence, type CodingOtherTenantEvidence } from './coding-navigation-contracts.mts';
 
 export const CORE_CODING_CASE_IDS = [
   'UX05-B-standard-io-capture-retry',
@@ -89,6 +89,7 @@ export interface CoreCodingEvidence {
   readonly reviewerThemes: readonly CodingReviewerThemeEvidence[];
   readonly reviewerSelection: readonly CodingReviewerSelectionEvidence[];
   readonly reviewerViewport: readonly CodingReviewerViewportEvidence[];
+  readonly reviewerLocal: readonly CodingReviewerLocalEvidence[];
   readonly accessUi: readonly CodingAccessUiEvidence[];
   readonly inactiveEnrollment: readonly CodingInactiveEnrollmentEvidence[];
   readonly otherTenant: readonly CodingOtherTenantEvidence[];
@@ -305,6 +306,7 @@ export function assertCoreCodingEvidence(evidence: CoreCodingEvidence): void {
   assertCodingNavigationEvidence(evidence.navigation, 'reviewer');
   assertCodingReviewerSelection(evidence.reviewerSelection);
   assertCodingReviewerViewport(evidence.reviewerViewport);
+  assertCodingReviewerLocal(evidence.reviewerLocal);
   assertCodingAccessEvidence(evidence.access);
   assertCodingAccessUiEvidence(evidence.accessUi);
   assertCodingInactiveEnrollment(evidence.inactiveEnrollment);

@@ -61,6 +61,74 @@ export interface CodingReviewerViewportEvidence {
   readonly academicSnapshotsUnchanged: boolean;
 }
 
+export interface CodingReviewerLocalEvidence {
+  readonly family: 'function' | 'standard-io';
+  readonly locale: (typeof CODING_NAVIGATION_LOCALES)[number];
+  readonly answer: 'correct' | 'incorrect';
+  readonly publicCases: number;
+  readonly privateCases: number;
+  readonly passedCases: number;
+  readonly failedCases: number;
+  readonly localEstimate: number;
+  readonly nonofficialLabelVisible: boolean;
+  readonly diagnosticsChecked: boolean;
+  readonly diagnosticFormat: 'none' | 'test-summary' | 'expected-actual';
+  readonly runtimeStartedAndReleased: boolean;
+  readonly frozenSourceReadOnly: boolean;
+  readonly frozenRevisionRetained: boolean;
+  readonly reviewFormUnchanged: boolean;
+  readonly academicSnapshotsUnchanged: boolean;
+  readonly mutatingRequests: number;
+  readonly selectionClearedLocalOutput: boolean;
+  readonly reloadHasNoLocalResult: boolean;
+  readonly console: { readonly kind: 'function-harness' } | {
+    readonly kind: 'standard-io';
+    readonly emptyInputExitCode: number;
+    readonly configuredInputExitCode: number;
+    readonly inputApplied: boolean;
+    readonly stdoutMatches: boolean;
+    readonly stderrEmpty: boolean;
+    readonly channelsReachable: boolean;
+  };
+}
+
+export function assertCodingReviewerLocal(evidence: readonly CodingReviewerLocalEvidence[]): void {
+  if (!isList(evidence) || evidence.length !== 8) throw new TypeError('Reviewer local execution requires all eight family/locale/response observations.');
+  for (const family of ['function', 'standard-io'] as const) for (const locale of CODING_NAVIGATION_LOCALES) for (const answer of ['correct', 'incorrect'] as const) {
+    const rows = evidence.filter(value => value.family === family && value.locale === locale && value.answer === answer);
+    const row = rows[0];
+    if (rows.length !== 1 || !row || row.publicCases !== 2 || row.privateCases !== 1 ||
+        row.passedCases !== (answer === 'correct' ? 3 : 0) || row.failedCases !== (answer === 'correct' ? 0 : 3) ||
+        row.localEstimate !== (answer === 'correct' ? 100 : 0) || row.mutatingRequests !== 0 ||
+        row.nonofficialLabelVisible !== true || row.diagnosticsChecked !== true ||
+        row.diagnosticFormat !== (answer === 'correct' ? 'none' : family === 'function' ? 'test-summary' : 'expected-actual') || row.runtimeStartedAndReleased !== true ||
+        row.frozenSourceReadOnly !== true || row.frozenRevisionRetained !== true || row.reviewFormUnchanged !== true ||
+        row.academicSnapshotsUnchanged !== true || row.selectionClearedLocalOutput !== true || row.reloadHasNoLocalResult !== true) {
+      throw new TypeError('Reviewer local execution requires truthful frozen full-test results without academic mutation or stale output.');
+    }
+    const console = row.console;
+    if (!console || (family === 'function' ? console.kind !== 'function-harness' : console.kind !== 'standard-io' ||
+        console.emptyInputExitCode !== 1 || console.configuredInputExitCode !== 0 || console.inputApplied !== true ||
+        console.stdoutMatches !== true || console.stderrEmpty !== true || console.channelsReachable !== true)) {
+      throw new TypeError('Reviewer local console evidence must match its exercise family and actual input/output channels.');
+    }
+  }
+}
+
+export function assertCodingReviewerWrongAnswerDiagnostic(
+  family: CodingReviewerLocalEvidence['family'], caseIndex: number, diagnostic: string,
+): Exclude<CodingReviewerLocalEvidence['diagnosticFormat'], 'none'> {
+  if (!Number.isInteger(caseIndex) || caseIndex < 0 || caseIndex > 2) throw new TypeError('Reviewer local diagnostic requires a known frozen case.');
+  if (family === 'function') {
+    if (diagnostic !== 'doctest: 1/1 test cases failed, 1/1 assertions failed.') throw new TypeError('Reviewer local function diagnostic must retain its actual harness summary.');
+    return 'test-summary';
+  }
+  if (family !== 'standard-io' || diagnostic !== `stdout mismatch:\n  expected: ${JSON.stringify(`${[5, 0, -5][caseIndex]}\n`)}\n  actual:   "999\\n"`) {
+    throw new TypeError('Reviewer local input/output diagnostic must retain the exact expected and actual stdout.');
+  }
+  return 'expected-actual';
+}
+
 export interface CodingAccessUiEvidence {
   readonly family: 'function' | 'standard-io';
   readonly locale: (typeof CODING_NAVIGATION_LOCALES)[number];

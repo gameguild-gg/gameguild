@@ -6,7 +6,7 @@ import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlo
 import { CODING_VALIDATION_CASES, assertCodingValidationCatalog } from './coding-validation-catalog.mts';
 import type { CodingProofKind, CodingValidationCandidate } from './coding-validation-contracts.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
-import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, CODING_LEARNER_AGGREGATES, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence, type CodingOtherTenantEvidence, type CodingOtherTenantAccessEvidence } from './coding-navigation-contracts.mts';
+import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, CODING_LEARNER_AGGREGATES, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingReviewerLocalEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence, type CodingOtherTenantEvidence, type CodingOtherTenantAccessEvidence } from './coding-navigation-contracts.mts';
 
 const artifactPath = 'apps/web/public/emception/manifest.json';
 const hostPaths = [
@@ -75,6 +75,16 @@ const sourcePaths: Readonly<Record<CodingProofKind, readonly string[]>> = {
     'apps/web/src/lib/learning/course-route.ts',
     'apps/web/src/i18n/routing.ts',
     'apps/web/src/components/learning/assessment-grading/assessment-grader.tsx',
+    'apps/web/src/lib/coding-assignment/coding-surface-bridge.ts',
+    'packages/features/coding-surface/src/coding-surface.tsx',
+    'packages/features/coding-surface/src/coding-workbench.tsx',
+    'packages/features/coding-surface/src/workbench-session.ts',
+    'packages/features/coding-surface/src/preview-runner.ts',
+    'packages/features/coding-surface/src/local-execution.ts',
+    'packages/features/coding-surface/src/execution-plan.ts',
+    'packages/features/coding-surface/src/program-session.ts',
+    'packages/features/coding-surface/src/program-output.tsx',
+    'packages/features/coding-surface/src/test-results-panel.tsx',
     'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/submission-viewer.tsx',
     'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/speedgrader-shell.tsx',
     'apps/web/src/hooks/use-mobile.ts',
@@ -295,6 +305,29 @@ function reviewerViewport(value: unknown): CodingReviewerViewportEvidence {
     returnRestoresOriginal: boolean(entry.returnRestoresOriginal), wideContextRestored: boolean(entry.wideContextRestored),
     academicSnapshotsUnchanged: boolean(entry.academicSnapshotsUnchanged) };
 }
+function reviewerLocal(value: unknown): CodingReviewerLocalEvidence {
+  const entry = object(value);
+  if ((entry.family !== 'function' && entry.family !== 'standard-io') ||
+      (entry.locale !== 'en-US' && entry.locale !== 'pt-BR') || (entry.answer !== 'correct' && entry.answer !== 'incorrect') ||
+      (entry.diagnosticFormat !== 'none' && entry.diagnosticFormat !== 'test-summary' && entry.diagnosticFormat !== 'expected-actual')) {
+    throw new TypeError('Reviewer local execution requires its known family, locale and response.');
+  }
+  const console = object(entry.console);
+  if (console.kind !== 'function-harness' && console.kind !== 'standard-io') throw new TypeError('Reviewer local console kind is unknown.');
+  return { family: entry.family, locale: entry.locale, answer: entry.answer,
+    publicCases: integer(entry.publicCases), privateCases: integer(entry.privateCases),
+    passedCases: integer(entry.passedCases), failedCases: integer(entry.failedCases), localEstimate: integer(entry.localEstimate),
+    nonofficialLabelVisible: boolean(entry.nonofficialLabelVisible), diagnosticsChecked: boolean(entry.diagnosticsChecked), diagnosticFormat: entry.diagnosticFormat,
+    runtimeStartedAndReleased: boolean(entry.runtimeStartedAndReleased), frozenSourceReadOnly: boolean(entry.frozenSourceReadOnly),
+    frozenRevisionRetained: boolean(entry.frozenRevisionRetained), reviewFormUnchanged: boolean(entry.reviewFormUnchanged),
+    academicSnapshotsUnchanged: boolean(entry.academicSnapshotsUnchanged), mutatingRequests: integer(entry.mutatingRequests),
+    selectionClearedLocalOutput: boolean(entry.selectionClearedLocalOutput), reloadHasNoLocalResult: boolean(entry.reloadHasNoLocalResult),
+    console: console.kind === 'function-harness' ? { kind: console.kind } : { kind: console.kind,
+      emptyInputExitCode: integer(console.emptyInputExitCode), configuredInputExitCode: integer(console.configuredInputExitCode),
+      inputApplied: boolean(console.inputApplied), stdoutMatches: boolean(console.stdoutMatches),
+      stderrEmpty: boolean(console.stderrEmpty), channelsReachable: boolean(console.channelsReachable) },
+  };
+}
 function accessUi(value: unknown): CodingAccessUiEvidence {
   const entry = object(value);
   if ((entry.family !== 'function' && entry.family !== 'standard-io') || (entry.locale !== 'en-US' && entry.locale !== 'pt-BR') ||
@@ -459,6 +492,7 @@ function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKi
     reviewerThemes: list(source.reviewerThemes).map(reviewerTheme),
     reviewerSelection: list(source.reviewerSelection).map(reviewerSelection),
     reviewerViewport: list(source.reviewerViewport).map(reviewerViewport),
+    reviewerLocal: list(source.reviewerLocal).map(reviewerLocal),
     accessUi: list(source.accessUi).map(accessUi),
     inactiveEnrollment: list(source.inactiveEnrollment).map(inactiveEnrollment),
     otherTenant: list(source.otherTenant).map(otherTenant), otherTenantArchived: boolean(source.otherTenantArchived),
