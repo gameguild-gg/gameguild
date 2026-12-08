@@ -1,6 +1,6 @@
 # Emception findings register
 
-Updated: 2026-12-07. CS-ADR-062 removes the scheduled part-05 polishing dependency;
+Updated: 2026-12-08. CS-ADR-062 removes the scheduled part-05 polishing dependency;
 CS-ADR-084 now scopes 03/04 to the functional official core and assigns later
 capabilities, UI/UX and languages to 05/06/07. The old polishing proposal stays
 archived; no finding ID or technical result changes through this assignment.
@@ -40,6 +40,31 @@ passes 19 official cases and eight unchanged practice cases. Its two
 request-error log entries leave `CS-HOST-REQUEST-ERROR-PRIVACY` open; zero
 practice entries are not a repair. Historical 13/15/17-case observations below
 retain their earlier source scope and do not certify the new timeout contract.
+
+## `CS-HOST-INITIAL-SOLVING-READINESS`
+
+- Owner: web/coding host startup, with harness/environment attribution still
+  unverified; current 03-B3 core obligation, not phase-05/06 polishing.
+- `host-official-DmcYAB` / `candidate-hk8GYk` fails the unchanged 120-second
+  workspace-readiness assertion on the first function learner activity. The
+  inspected screenshot remains on the IDE skeleton. The route returns HTTP
+  200, but no runtime-start POST is recorded; no student Run or stale-review
+  command is reached. Browser/private-marker/cleanup observations establish
+  neither an SDK execution failure nor a concurrency/grading defect.
+- Both a Chrome diagnostic and an exact-default-Playwright-browser diagnostic
+  show the solving workspace on the first visit in about five seconds, with
+  actual Server Action POSTs, isolation and no page/console/network errors.
+  They do not reproduce the original complete navigation/preparation sequence,
+  fully qualify the editor or identify a root cause. The installed Next
+  version is unchanged. Preserve the failed source report, 82 matching
+  hashes, exact nonpassing candidate and successful cleanup; no timeout,
+  bundler, product or SDK change is justified by those contrasts alone.
+- Continue correlated original-sequence/boot evidence. A complete unchanged
+  replay is required for the stale-session slice; even a passing replay does
+  not prove a durable startup repair. Do not call this the earlier Suspense
+  or COEP failure without causal evidence, or waive it under C3's unrelated
+  explicit deferral. See the
+  [evidence ledger](../../../testing/coding-grading/reviewer-stale-session-evidence.md).
 
 ## `CS-HARNESS-INACTIVE-SESSION-RETENTION`
 
@@ -150,6 +175,7 @@ their original source/scope; they are not freshly rerun by this harness slice.
 | --- | --- | --- |
 | `CS-SURFACE-FUNCTION-DIRECT-PROGRAM` / visible command, execution unqualified | Coding-surface capability/presentation owner: inspected function-only frozen responses still show an enabled standalone Run program command. CS-ADR-095 qualifies real function execution through the full test harness; it does not execute this separate command or prove standalone main composition | Phase 05: define the optional direct-program shape and truthful availability for function contexts, consuming public SDK behavior as appropriate. Do not infer success from the enabled control or invent a main in this proof. Basic function grading continues through the independently qualified test harness; any actual wrong result, unsafe mutation or leaked worker remains a current core defect, not covered by this limited scope |
 | `CS-SURFACE-REVIEWER-LOCAL-OUTPUT-UX` / observed limited presentation follow-up | Coding-surface reviewer output, not the compiler: inspected `host-official-YcW604` views show long unrounded millisecond values, visually unseparated console channel buttons and a batch-input field revealed only after starting the program view. The header retains a computed preview value when switching to program output, where the test-results-only nonofficial footer is no longer displayed. Real controls/output and academic isolation still need the complete current oracle, not visual inference | Phase 06: make local estimate/nonacademic scope persistent and unambiguous, format durations, style/space the channel modes and expose input before the first run. Retain exact frozen source, real stdin/stdout/stderr, accessible tabs, worker cleanup and no automatic academic mutation. This is not a core failure waiver or human UX approval; blocked commands, wrong results, disclosure and leaked execution remain immediate 03/04 obligations |
+| `CS-HOST-STALE-REVIEW-RECOVERY-UX` / observed limited presentation follow-up | Shared reviewer host: inspected `host-official-vRlSAF` conflict/reload captures expose the backend's technical evidence-key wording, a stale queue count/history until reload and no dedicated canonical-result recovery action. The conflict is visibly reported, unsaved feedback remains and actual browser reload recovers the first finalized result; exact academic/API acceptance belongs to the current complete oracle, not these images alone | Phase 06: provide understandable conflict context and an explicit recovery path without silently discarding edits, retrying altered feedback into another round or changing grading policy. Keep fail-closed conflict rejection, the first canonical result, one round, withholding and subsequent authorized release. This does not defer an overwrite, missing error, lost draft, inaccessible recovery or disclosure; those remain current 03/04 failures |
 | `CS-SURFACE-FUNCTION-DIAGNOSTIC-DETAIL` / observed limited diagnostic presentation | Public SDK compact function harness, doctest parser and surface presentation: `host-official-DpbvB3` shows an exact failure-count summary rather than expanded actual/expected values. The harness prints a compact CHECK expression, while the parser consumes standard location/expansion lines. No wrong official score or missing failure outcome is observed | Phase 06: improve actionable function diagnostics through generic SDK contracts and presentation as needed, retaining scalar types, redaction and independent consumers. CS-ADR-095 must record summary versus value diagnostics truthfully and reject fabricated values; its first observer's unjustified `999` expectation remains a preserved failure. Actual compiler/runtime categories, scores, release and privacy are not waived or deferred by this limited UX finding |
 | `CS-HOST-ID-ONLY-COURSE-POLICY` / bounded owning-domain repair locally qualified | Courses `ProgramContentController.AuthorizeCourseContentAsync`, not platform policy or Emception. Actual `host-official-vmg9ya` returns learner-definition HTTP 200 in the verified foreign Member context. The helper fabricated an ID-only Program, losing the stored tenant/creator before the existing contextual policy. No reference/private-test/released-score or other-user disclosure, nor an actual write bypass, is inferred from that GET | CS-ADR-094 / 03-B3: retain failed candidate/nine REDs. The stored-course helper denies missing resources and propagates source failures. All 1,257 Courses tests, strict solution build, 480 security selections and affected web gates pass. Complete official `host-official-iZT1Sf` / practice `host-solving-khGFkM` qualify 32 tenant API/40 UI denials before/after actual release, with final 66/31 hashes, exact private candidates and owned cleanup in the [ledger](../../../testing/coding-grading/other-tenant-release-evidence.md). Broader authoring/gradebook access, human/CI, C3 and shared logging remain open; no platform/auth rule, schema, SDK or canonical change |
 | `CS-HOST-TENANT-LEARNER-AGGREGATE` / bounded owning-domain repair locally qualified | Learning.Workspaces projections, Assessments learner tasks and Courses' own-progress read, not Emception or a missing SSR header. The same Member's actual foreign-tenant API returned original dashboard/workspace/search/tasks with or without its header while canonical course access denied them. Natural content navigation separately used unguarded `GetMyProgress`. Independent REDs precede consuming the existing Learn port in these owners, retaining legitimate global courses, actor resolution and 401/404 contracts. No new tenant/auth policy, schema or SDK change; no released-score, other-user or reference-solution exposure is inferred from the answer-free diagnostic | CS-ADR-093 / 03-B3 / E2E-03/04: original `host-official-BRCvNF` / `host-solving-iT58Bo` retain 21/eight cases, scoped reads/home/content gates and 65/31 matching hashes. CS-ADR-094's [subsequent qualification](../../../testing/coding-grading/other-tenant-release-evidence.md) preserves these controls while adding the selected protected definition/API/UI and actual-release contrasts; it does not rewrite the earlier source. Public enrollment metadata remains distinct from academic progress; generic Join/Enroll is not new context-switch UX. Broader authoring/gradebook access, human/CI, C3, logging privacy and final 03/04 stay open. Preserve [the original observation](../../../testing/coding-grading/other-tenant-evidence.md#observed-learner-aggregate-scope-discrepancy) and [the causal ledger](../../../testing/coding-grading/learner-aggregate-tenant-evidence.md); no phase-06 access waiver |

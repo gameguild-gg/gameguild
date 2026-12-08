@@ -175,6 +175,25 @@ human complete the flow.
 
 ## Acceptance and limits
 
+### 03-B3 stale review in overlapping sessions
+
+CS-ADR-096 starts the concurrent-context obligation with two real browser
+sessions of the same authorized Member owner, loaded before the first review.
+Keep the existing four ordinary family/locale flows. After the first UI review
+finalizes the round, a second UI attempt with different feedback and the same
+valid score must display a conflict and retain its unsaved feedback. A separate
+valid API probe must return HTTP 409, not a binding/authentication failure.
+After each rejection compare canonical owner/learner runtime, queue and the
+independent learner's submission; require the original round/files/revision,
+first result and withholding. Reload must restore the canonical finalized
+form, followed by the existing explicit release and fresh learner result.
+
+Specify contracts/counterfactuals before the driver and require the complete
+preceding hosts, strict types/lint/regressions and exact evidence audit. This
+proves overlapping sessions with ordered conflicting writes, not simultaneous
+request scheduling, distinct staff, group review, regrade or release races.
+Those obligations remain open. No backend policy or SDK change is presumed.
+
 ### 03-B3 actual reviewer local execution
 
 CS-ADR-095 requires eight family/locale/response observations using the same

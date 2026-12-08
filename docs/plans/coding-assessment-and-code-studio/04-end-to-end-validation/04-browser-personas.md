@@ -115,6 +115,15 @@ and the optional function direct-program capability remains unqualified in 05.
 Group/concurrent, broader access, failed boot, C3, logging and whole 03/04 gates
 remain separate. No SDK/product or generic grading-policy change is implied.
 
+CS-ADR-096's [stale-session ledger](../../../testing/coding-grading/reviewer-stale-session-evidence.md)
+requires two same-Member instructor contexts loaded before the first review,
+different feedback rejected in the second UI and by a separate valid API-409
+probe, unchanged canonical/learner/independent/queue state and reload recovery
+before normal explicit release. This supplements the original four flows;
+it does not certify simultaneous requests, different staff or group submissions.
+Keep the first failed readiness report and bounded diagnostics visible. The
+current paired checkpoint owns actual whole-host acceptance, not this specification.
+
 CS-ADR-094's [release-contrast ledger](../../../testing/coding-grading/other-tenant-release-evidence.md)
 owns the now-passing bounded qualification: eight protected API-403 denials and ten
 fresh known UI destinations per family before review and after that correct

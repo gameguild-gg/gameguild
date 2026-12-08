@@ -120,8 +120,21 @@ without mixing the frozen source or academic identity. Strict independent
 counterfactuals and candidate privacy precede driver edits; require existing
 execution-owner source hashes, all prior 21/eight cases and complete actual
 host/audit/cleanup gates. See [local execution evidence](./reviewer-local-execution-evidence.md).
-Group/concurrent context, public failed-boot and complete 03/04 acceptance
-remain separate.
+CS-ADR-096 requires four additional stale-review observations in the same
+official flows. Two independently authenticated contexts of the same Member
+owner load the pending frozen review; the ordinary first UI confirmation
+finalizes it. Different feedback with the same valid score from the stale
+context must display an explicit conflict and retain the draft. A separate
+valid authenticated request must return HTTP 409. After each rejection,
+compare canonical owner/learner runtimes, queue and the independent submission;
+retain one round and withheld results. Reload must restore the first final
+form, and the existing explicit release/fresh learner result must still pass.
+Contracts/counterfactuals precede the driver; require exact source provenance,
+candidate privacy, complete prior hosts and owned cleanup. This is overlapping
+sessions with ordered writes, not simultaneous requests, different staff or
+group review. See [the stale-session ledger](./reviewer-stale-session-evidence.md).
+Groups, simultaneous scheduling, public failed-boot and complete 03/04
+acceptance remain separate.
 
 Same-tenant UI denials are separately mandatory: 36 family/locale/actor/route
 observations cover known private definitions, submission lists, former grade

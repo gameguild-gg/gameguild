@@ -174,7 +174,13 @@ adds eight actual family/route/response observations, full frozen tests,
 real console input/output, clean selection and unchanged academic state.
 Both complete original hosts and exact audits pass; the failed observer and
 bounded presentation/capability limitations remain explicit. No product/SDK
-repair is claimed. Broader authoring access and group/concurrent context
+repair is claimed. CS-ADR-096's
+[stale-session slice](../../testing/coding-grading/reviewer-stale-session-evidence.md)
+extends the strict whole oracle with four ordered conflicting-review
+observations, not simultaneous requests or group acceptance. Its initial
+learner-readiness failure and bounded diagnostics remain recorded separately;
+consult the paired state for current qualification, not an inferred startup
+repair. Broader authoring access, groups and simultaneous requests
 stay in 03-B3. Full 03-A3,
 failed-editor/boot, regrade/override/gradebook and human/CI gates stay open.
 The shared-host request-error privacy

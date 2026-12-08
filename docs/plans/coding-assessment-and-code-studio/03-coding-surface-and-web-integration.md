@@ -179,7 +179,12 @@ real input/output console, clean selection and unchanged academic state.
 Both complete original hosts and exact audits pass; the first failed observer
 and limited diagnostic/console presentation findings remain visible. No product
 or SDK change is inferred from this test-only slice.
-Broader authoring access and group/concurrent context remain in 03-B3. Actual
+CS-ADR-096's [stale-session slice](../../testing/coding-grading/reviewer-stale-session-evidence.md)
+adds strict contracts for four overlapping-session/ordered-write observations.
+Its actual qualification remains in the paired state. Preserve its initial
+failed learner-readiness report and both diagnostic contrasts: neither a
+healthy diagnostic nor a later pass establishes a durable startup repair.
+Broader authoring access, actual groups and simultaneous requests remain in 03-B3. Actual
 failed-editor/boot transport, regrade/override/gradebook and human/CI obligations
 stay open; bounded measured controls do not approve full-host dark UX.
 Preserve the C3 exception;
