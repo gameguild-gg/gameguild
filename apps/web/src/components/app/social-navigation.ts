@@ -1,7 +1,7 @@
 import type { WorkspaceNavGroup } from '@/components/app/app-shell-sidebar';
 import type { PublicNavEntry } from '@/components/app/public-website-nav';
 import { websiteNavigationGroup } from '@/components/app/website-navigation';
-import { Bookmark, Compass, FlaskConical, FolderKanban, Home, Newspaper, Rocket } from 'lucide-react';
+import { Bookmark, CalendarDays, Compass, FlaskConical, FolderKanban, Home, Newspaper, Rocket } from 'lucide-react';
 
 /**
  * Social sidebar navigation in the shared `WorkspaceNavGroup[]` shape so the
@@ -31,6 +31,12 @@ export const socialNavigationData: WorkspaceNavGroup[] = [
         url: '/community/blog',
         icon: Newspaper,
         activeOnPath: '/community/blog',
+      },
+      {
+        title: 'Events',
+        url: '/community/events',
+        icon: CalendarDays,
+        activeOnPath: '/community/events',
       },
       {
         title: 'Projects',
