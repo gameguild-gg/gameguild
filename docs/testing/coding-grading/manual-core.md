@@ -53,6 +53,13 @@ instructor-owned test runs, and actively enrolls Learners A, B, C and D. It does
 **not** start an academic attempt or answer/submit on behalf of any learner.
 The outsider has no enrollment or course grant.
 
+The lab also records a separate, uniquely marked access-test tenant. Learner A
+has an ordinary active Member membership there; the instructor owns that tenant
+only for fixture preparation. This separate membership must not transfer the
+learner's course access across tenants or change the instructor's academic role
+in the original tenant. Verifying this fixture is not yet approval of every
+other-tenant UI/access path.
+
 The automatic core uses A for correct work, B for wrong answers, C for a
 compilation error and D for an unexpected program exit. All four remain
 unanswered in the human `learner-ready` checkpoint and can be used manually.
@@ -92,8 +99,10 @@ Local practice output is never accepted as an academic verdict.
   It does not answer for learners, silently discard failed resources or
   overwrite an already-ready exercise definition.
 - **Reset** removes only the recorded course/content/assessment resources
-  after checking remote ownership. Accounts remain; reset is not account or
-  database cleanup. Failed cleanup preserves the manifest and diagnostic.
+  after checking remote ownership, and archives the owned access-test tenant
+  through its normal API. The inactive archive record and accounts remain;
+  this is not physical tenant deletion, account or database cleanup. Failed
+  cleanup preserves the manifest and diagnostic.
 - If the application was killed while an operation held `operation.lock`,
   the adapter refuses concurrent work. Confirm its process has stopped before
   removing that lock. Automatic stale-lock/environment-recreation recovery is

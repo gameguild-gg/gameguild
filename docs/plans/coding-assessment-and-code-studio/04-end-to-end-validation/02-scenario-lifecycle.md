@@ -16,6 +16,17 @@ learner-ready only. The later checkpoints below remain planned, not aliases
 for automatic learner answers. Normal operation locks fail closed; recovery
 of interrupted locks or a recreated local environment needs its own proof.
 
+CS-ADR-092 extends that same lifecycle with a uniquely marked access tenant and
+learner A's Member membership, retaining the original tenant/course enrollment.
+Preparation-only Owner commands and Member self-reads use existing public APIs.
+Private manifest fields retain exact tenant/member identity; reset validates
+ownership and verifies the normal inactive archive, not physical deletion.
+The [evidence](../../../testing/coding-grading/other-tenant-evidence.md) retains
+the first real preparation failure, separate explicit reset, current complete
+host qualification and isolated ownership guard. Lost create/membership receipt
+recovery is additionally unit-tested; broad actual crash/receipt/environment
+recovery and concurrent human takeover are not inferred from normal success.
+
 ## Objetivo
 
 Complete and qualify the existing lifecycle shared by Playwright and the web

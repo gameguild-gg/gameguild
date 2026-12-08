@@ -150,6 +150,20 @@ evidence prevents a current passing candidate; no raw new identity/body fields
 may be projected. See [inactive enrollment evidence](./inactive-enrollment-evidence.md).
 This does not qualify other-tenant access or promote a whole access catalog case.
 
+Other-tenant API observations require the existing lab's recorded access tenant
+and learner A's Member membership. First require actual HTTP 200 on the same
+learner's own original-tenant runtime; then verify explicit-tenant login, matching
+JWT and browser session, active membership identity and positive own-membership
+read before each family's seven protected operations. Require actual HTTP 403,
+no work/results and unchanged owner/learner/queue snapshots. A spoofed header,
+401, missing resource or failed login is not a pass. Reset must verify the owned
+tenant's inactive/archived state, not claim physical deletion. Incomplete rows
+or archive cleanup invalidate the current whole official candidate; preserve all
+preceding 21 cases/eight flows and eight practice cases. New fixture/transport
+owners and their built tenant/authentication modules need provenance. This
+bounded subset does not promote `CG-ACCESS-TENANT-001` or qualify its UI and
+remaining read/write paths. No platform/auth policy or SDK change is authorized.
+
 Readiness is a preparation observation: workspace, lazy Monaco and the enabled
 command share one existing 120-second deadline. Do not let the inner editor
 check accidentally inherit a five-second default, reset the budget per check

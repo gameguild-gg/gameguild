@@ -175,6 +175,38 @@ human complete the flow.
 
 ## Acceptance and limits
 
+### 03-B3 bounded other-tenant API execution contract
+
+CS-ADR-092 extends the existing protected web lab with a marked access tenant
+and recorded learner A's active Member membership. Do not seed a second
+lifecycle in a script. Preparation authenticates the recorded instructor as
+Owner only in that new tenant; academic behavior remains in the original
+Member/course context. Keep both IDs in the private ownership manifest and
+recover lost create/membership receipts by exact identity, never by replacing
+an existing role or guessing a tenant header.
+
+Before each family's seven existing protected API operations, observe the
+learner's actual login/JWT tenant, positive own-membership HTTP read and real
+browser session. Require actual HTTP 200 for that same learner's known runtime
+in the original tenant, then the cross-tenant denial of that own submission.
+This contrast must not depend merely on the outsider having no original grant.
+Require actual HTTP 403, redacted denials and unchanged instructor, learner and
+queue snapshots. The current whole oracle must reject missing/partial rows and
+unverified cleanup, preserving all 21 cases/eight flows and preceding evidence.
+
+Reset validates marker, non-default tenant and active owner membership before
+destructive commands, archives only that owned tenant through its existing API
+and verifies inactive/archived state. The archive record/accounts remain under
+normal platform semantics; do not call this physical deletion. Retain ownership
+on failed cleanup. Inventory any existing manifest before changing its current
+contract; no silent fixture migration/deletion is allowed.
+
+Contracts/counterfactuals, strict types and fixture regressions precede the
+complete official/practice replays and source/artifact/candidate/cleanup audit.
+No platform/auth/schema/SDK/dependency/root-dev changes. This bounded subset
+does not qualify other-tenant UI, all remaining access operations or the whole
+`CG-ACCESS-TENANT-001` case. Human/CI/C3/privacy and other B3 work remain open.
+
 ### 03-B3 reviewer narrow-viewport execution contract
 
 CS-ADR-091 qualifies a bounded reviewer viewport slice, not a broad UX redesign.

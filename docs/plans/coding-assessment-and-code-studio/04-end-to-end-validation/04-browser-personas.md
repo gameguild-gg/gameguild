@@ -87,6 +87,16 @@ reachable idle output/controls, restored wide context and unchanged snapshots
 pass in both families/locales. This is not actual local console execution,
 other-tenant/group/concurrent access or a general/human UX approval.
 
+CS-ADR-092's subsequent [bounded API qualification](../../../testing/coding-grading/other-tenant-evidence.md)
+uses learner A's actual original-runtime HTTP 200, second-tenant Member JWT/
+browser and own-membership controls, then fourteen actual API-403 denials.
+Original academic snapshots/queue and every prior observation remain required;
+the owned tenant is verified archived/inactive on reset, not physically purged.
+All 21 official/eight practice cases pass. The inspected `/learn` aggregate
+still lists original-tenant course/progress, so whole protected tenant UI and
+request-context propagation remain open. Do not promote the whole access case
+or defer a context/permission defect as phase-06 presentation work.
+
 ## Jornadas obrigatorias
 
 Para `function` e `standard-io`:
