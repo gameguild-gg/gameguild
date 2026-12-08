@@ -62,6 +62,12 @@ const complete = {
         : { kind: /** @type {const} */ ('standard-io'), emptyInputExitCode: 1, configuredInputExitCode: 0,
           inputApplied: true, stdoutMatches: true, stderrEmpty: true, channelsReachable: true },
     })))),
+  reviewerStale: /** @type {const} */ (['function', 'standard-io']).flatMap(family => CODING_NAVIGATION_LOCALES.map(locale => ({
+    family, locale, schedule: /** @type {const} */ ('overlapping-sessions-ordered-writes'), contexts: /** @type {const} */ (2),
+    sameActorAndTenant: true, sameFrozenSubmissionAndRound: true, differentFeedback: true, firstReviewFinalized: true,
+    staleErrorVisible: true, staleDraftRetained: true, staleApiStatus: 409, rejectedMutationUnchanged: true,
+    independentSubmissionUnchanged: true, singleRoundRetained: true, resultWithheld: true, reloadCanonical: true, releasedAfterRecovery: true,
+  }))),
   accessUi: /** @type {const} */ (['function', 'standard-io']).flatMap(family => CODING_NAVIGATION_LOCALES.flatMap(locale =>
     CODING_ACCESS_ACTORS.flatMap(actor => (actor === 'outsider' ? [...CODING_ACCESS_UI_ROUTES, /** @type {const} */ ('activity')] : CODING_ACCESS_UI_ROUTES).map(route => ({
       family, locale, actor, route, status: route === 'activity' ? 200 : 403,
@@ -137,6 +143,12 @@ const complete = {
   })),
   privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
 };
+
+test('B3 official oracle cannot certify a missing stale-session review observation', () => {
+  const missing = structuredClone(complete);
+  Reflect.deleteProperty(missing, 'reviewerStale');
+  assert.throws(() => assertCoreCodingEvidence(missing), /reviewer stale/i);
+});
 
 test('official core oracle requires every named case exactly once', () => {
   assert.doesNotThrow(() => assertCoreCodingEvidence(complete));
