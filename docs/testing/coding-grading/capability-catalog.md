@@ -77,8 +77,11 @@ closed student-outcome receipt, six named native compile/runtime/timeout control
 the 21-case native regression, ten actual C#-worker transport controls and fresh
 unchanged eight-case solving/nine-case official proofs. These do not replace the
 named authorized-application negatives. The separately observed shared-host
-request-error privacy defect remains a final safety blocker; no canonical
-status changes through a bounded source-oracle pass. Its subsequent
+request-error privacy defect has its own
+[CS-ADR-097 qualification](./request-error-privacy-evidence.md), not an exception
+inherited from C3 or a general logger audit. Historical unredacted sources keep
+their original failed privacy disposition; no canonical status changes through
+a bounded source-oracle or logging repair. Its subsequent
 [application evidence](./technical-application-evidence.md) qualifies the four
 COMPILE/RUNTIME cases in the extended official host. The subsequent
 [submission evidence](./submission-application-evidence.md) qualifies both

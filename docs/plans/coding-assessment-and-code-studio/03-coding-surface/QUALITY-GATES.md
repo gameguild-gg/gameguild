@@ -84,6 +84,30 @@ Include any additional touched test paths in the recorded selection. Source
 types and generated-client provenance must be current; do not hand-edit clients
 or substitute a narrow proof config for a failing full web typecheck.
 
+## G-REQUEST-ERROR: shared error safety
+
+For CS-ADR-097 / `CS-HOST-REQUEST-ERROR-PRIVACY`, use the actual exported
+hook and pure web-local report, not a mock sanitizer:
+
+```bash
+pnpm --filter @game-guild/web exec tsc -p scripts/request-error-proof.tsconfig.json --pretty false
+pnpm --filter @game-guild/web exec vitest run src/instrumentation.test.ts --maxWorkers=1
+node --test --test-isolation=none --test-concurrency=1 apps/web/scripts/request-error-report.browser.test.mjs
+```
+
+The last control runs the source in real Chrome with Web Crypto and an
+independent SHA-256 oracle, without API or external network. It is browser
+portability evidence, not an actual Next Edge deployment. Require the same safe
+serialized event for console, telemetry and delivery failure, no raw request/
+diagnostic values and no suppressed error occurrences. Dedicated strict types
+include the tests excluded from the ordinary full web config. Both current
+official/practice reports and their candidate provenance must include the
+instrumentation/report owner hashes; preserve every earlier case/observation.
+Qualify unchanged complete hosts, inspect emitted hook records and verify exact
+source/candidate/cleanup. A log containing no event does not replace positive
+direct-hook tests. Historical unredacted logs remain private and retain their
+old source scope; this control does not audit unrelated loggers or waive C3.
+
 ## G-AUTHOR-HOST: real instructor persistence
 
 ```bash

@@ -189,8 +189,11 @@ failed-editor/boot transport, regrade/override/gradebook and human/CI obligation
 stay open; bounded measured controls do not approve full-host dark UX.
 Preserve the C3 exception;
 do not rerun or weaken it merely
-to obtain a different result. The newly observed shared-host request-error
-privacy finding remains an explicit final safety blocker, not part of that exception.
+to obtain a different result. CS-ADR-097 addresses the separate shared-host
+request-error privacy blocker through the actual web hook and both sinks;
+its [current qualification](../../testing/coding-grading/request-error-privacy-evidence.md)
+does not waive C3 or establish a general audit of every logger. Consult that
+ledger and the paired state rather than relabeling earlier unredacted reports.
 
 ## Completion is explicit
 

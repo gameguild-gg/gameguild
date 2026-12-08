@@ -30,6 +30,37 @@ cases as well as successful conversion before using generated reports.
 
 ## Ordering without a dependency cycle
 
+### Shared request-error safety prerequisite
+
+CS-ADR-097 addresses `CS-HOST-REQUEST-ERROR-PRIVACY` before further final
+acceptance. The existing Next request-error hook currently forwards the raw
+request to console and external telemetry. This is a shared web-host defect,
+not an Emception, authentication or grading-policy change.
+
+- Owners: `apps/web/src/instrumentation.ts`, a pure web-local report contract
+  under `src/lib/server`, and their direct tests. The hook may import the report
+  builder; neither imports product/domain packages, an SDK or Node-only APIs.
+- Contract: one allowlisted JSON report for local console, telemetry and
+  telemetry failure fallback. Keep event/time, known error category, a bounded
+  SHA-256 diagnostic fingerprint, method and framework-supplied route/context.
+  The route template comes only from Next's static `context.routePath`, never
+  `request.path`. Do not include incoming URLs, headers, cookies, free-form
+  error message/stack/digest/cause, submitted content or arbitrary metadata.
+- Test first: invoke the real exported hook with synthetic secrets in request
+  headers/path, error message/stack/digest/cause and extra metadata. Independently
+  require absence from both console and telemetry, plus observable errors and
+  equivalent safe fallback on transport failure. Preserve distinct fingerprints
+  and known static context; do not "fix" the issue by dropping all error events.
+- Then validate the typed report and minimal hook change; keep asynchronous
+  work awaited and Node/Edge compatible. An unavailable fingerprint must fail
+  closed without raw diagnostic fallback. Telemetry failures remain visible.
+- Gate: actual negative tests fail against the original hook; direct tests,
+  full web strict types, exact-path unsuppressed lint and affected regressions
+  pass. Qualify the unchanged complete official/practice hosts and inspect their
+  private request-error logs against the same contract. A zero-entry host log
+  alone is not a privacy repair. Retain historical failed/unredacted evidence
+  privately, never relabel old reports, and keep startup/C3/other gates open.
+
 Core E2E-01/02/03/04/05 preparation and qualification are already authorized
 alongside part 03. Use them to produce 03-A/B/C evidence. The final E2E-00 gate
 then consumes local acceptance and closes `CODE-UI-07` on the reconciled branch.

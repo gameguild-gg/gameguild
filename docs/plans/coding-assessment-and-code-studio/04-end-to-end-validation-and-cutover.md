@@ -183,8 +183,10 @@ consult the paired state for current qualification, not an inferred startup
 repair. Broader authoring access, groups and simultaneous requests
 stay in 03-B3. Full 03-A3,
 failed-editor/boot, regrade/override/gradebook and human/CI gates stay open.
-The shared-host request-error privacy
-finding is an explicit final safety blocker, not a waived C3 error.
+CS-ADR-097 separately addresses the shared request-error hook's privacy blocker;
+the [current evidence](../../testing/coding-grading/request-error-privacy-evidence.md)
+owns its actual qualification. It is neither a waived C3 error nor an inferred
+privacy audit of every logger, and does not relabel earlier failed sources.
 
 E2E-00 has an early inspection/preflight and a final CI closure. Its final gate
 consumes local 03-A/B and 03-C1/C2 evidence; it does not require 03-C3 to have
