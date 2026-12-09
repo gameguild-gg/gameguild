@@ -1,7 +1,20 @@
 # Part 03. Complete the coding surface and web integration
 
-Rebuilt: 2026-12-04. Decision: CS-ADR-085.
-Status: core implemented with bounded local evidence; remaining acceptance open.
+Rebuilt: 2026-12-04. Scope updated: 2026-12-09, CS-ADR-103 / D-04-20.
+Status: core implemented with bounded local evidence; essential acceptance open.
+
+## Current delivery boundary
+
+Apply [GRADING-VALIDATION-SCOPE.md](./GRADING-VALIDATION-SCOPE.md) before the
+historical evidence below. Parts 03/04 close both coding families' essential
+authoring, execution, submission, review, release and basic gradebook flow,
+with essential safety/recovery, human/CI evidence and a basic Quiz regression.
+Groups, wider policy combinations and advanced contention belong to the
+[shared Code + Quiz program](../grading-cross-adapter-validation/README.md).
+Preserve existing complete tests and source reports. This changes the owner
+of pending work, not its technical result or any known core blocker.
+The next implementation slice is E2E-01 scope/report reconciliation, followed
+by the remaining core failures and basic gradebook/Quiz proof, not groups.
 
 ## Invariants first
 
@@ -53,7 +66,8 @@ The previous plan and execution chronology are in the
 | Owner | Work |
 | --- | --- |
 | **03, this plan** | repair demonstrated core product defects; complete authoring, learner/reviewer behavior, host integration and basic usability |
-| **04** | own the executable catalog, automated persona/API oracles, shared lab, candidate reports, gradebook/security/regrade/override qualification and final CI/integration evidence |
+| **04** | own the catalog, essential persona/API oracles, shared lab, candidate reports, basic gradebook/Quiz regression and final CI/integration evidence |
+| **Shared Code + Quiz program** | groups, advanced review/regrade/override/release and gradebook combinations, broader contention and shared grading UX after coding-core acceptance |
 | **05** | integrate additional existing environments, canvas and other execution capabilities; assess accepted compound/file/assistance/RAM proposals |
 | **06** | broader UI/UX and panel/navigation improvements |
 | **07** | add languages through their individual subplans |
@@ -87,7 +101,7 @@ changed. Existing correct behavior needs qualification, not a rewrite.
 | Order | Subplan | Outcome | Existing obligations retained |
 | --- | --- | --- | --- |
 | 03-A | [Contracts and authoring closure](./03-coding-surface/01-contracts-and-authoring-closure.md) | current contract evidence, exact persistence/publication, truthful authoring failure disposition | `CODE-CONTRACT-CANONICALIZATION`, `CODE-UX-02/04`, `UX04-C3`; shared E2E-03 oracles |
-| 03-B | [Learner, review and host closure](./03-coding-surface/02-learner-review-and-host-closure.md) | required error/recovery/access behavior, frozen review and usable natural navigation | `CODE-UX-03/05/06`, `CODE-UI-03/04/05/06`; shared E2E-03/04 oracles |
+| 03-B | [Learner, review and host closure](./03-coding-surface/02-learner-review-and-host-closure.md) | essential error/recovery/access behavior, frozen review and usable natural navigation; advanced matrix transferred | `CODE-UX-03/05/06`, `CODE-UI-03/04/05/06`; shared E2E-03/04 oracles |
 | 03-C | [Acceptance and part-04 handoff](./03-coding-surface/03-acceptance-and-validation-handoff.md) | explicit automated/human results, affected regressions and final CI handoff | `CODE-UX-06`, `CODE-UI-07`, `CODE-E2E-00/06/07` |
 
 The 03-A/B/C labels organize remaining work; they do not replace stable gate or
@@ -184,9 +198,11 @@ adds strict contracts for four overlapping-session/ordered-write observations.
 Its actual qualification remains in the paired state. Preserve its initial
 failed learner-readiness report and both diagnostic contrasts: neither a
 healthy diagnostic nor a later pass establishes a durable startup repair.
-Broader authoring access, actual groups and simultaneous requests remain in 03-B3. Actual
-failed-editor/boot transport, regrade/override/gradebook and human/CI obligations
-stay open; bounded measured controls do not approve full-host dark UX.
+Essential authoring access and actual failed-editor/boot transport remain in
+03-B3; basic gradebook and human/CI acceptance remain in 03/04. Under
+CS-ADR-103, actual groups, wider contention and full regrade/override/weighted
+matrices remain pending in the shared Code + Quiz program; bounded measured
+controls do not approve full-host dark UX.
 Preserve the C3 exception;
 do not rerun or weaken it merely
 to obtain a different result. CS-ADR-097 addresses the separate shared-host
@@ -197,9 +213,11 @@ ledger and the paired state rather than relabeling earlier unredacted reports.
 
 ## Completion is explicit
 
-Part 03 remains open until its retained core requirements have source-matching
-terminal/browser evidence, basic human acceptance and affected-consumer
-regressions. Its `CODE-UI-07` CI obligation is closed through E2E-00 in part 04.
+Part 03 remains open until the essential requirements in the current scope
+map have source-matching terminal/browser evidence, basic human acceptance,
+affected-consumer regressions and G-QUIZ-CORE. The shared matrix has its own
+pending acceptance and does not gate this scoped completion. Its `CODE-UI-07`
+CI obligation is closed through E2E-00 in part 04.
 E2E-00 final closure consumes local 03 acceptance; it does not block the scoped
 04 preparation/proofs needed to obtain that acceptance.
 

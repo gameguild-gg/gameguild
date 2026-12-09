@@ -1,10 +1,26 @@
 # Part-04 implementation state
 
-Updated: 2026-12-09. Current authority: D-04-11/12/13/14/15/16/17/18/19 and CS-ADR-085/086/087/088/089/090/091/092/093/094/095/096/097/098/099/100/101/102.
+Updated: 2026-12-09. Current scope: D-04-20 / CS-ADR-103. Retained decisions: D-04-11 through 19 and CS-ADR-085 through 102.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
+
+**CS-ADR-103 / D-04-20: delivery scope separated on 2026-12-09.**
+The user approved closing essential coding grading first and validating the
+advanced shared workflow with Code and Quiz afterwards. Follow
+[GRADING-VALIDATION-SCOPE.md](../GRADING-VALIDATION-SCOPE.md) and the
+[joint plan](../../grading-cross-adapter-validation/README.md).
+Next: E2E-01 scope/report reconciliation; then essential authoring/startup/
+editor-failure work, basic gradebook and G-QUIZ-CORE, human/build/CI acceptance.
+Groups and wider policy/contention matrices are pending in the joint plan.
+This checkpoint is documentation-only: existing reports, 21 official/eight
+practice cases, source identities and canonical statuses are unchanged.
+
+### Retained qualification history
+
+The dated qualifications and pending statements below describe their original
+scope. The current scope map and Next Action section govern future work.
 
 **CS-ADR-102: retained-resource staff revocation is locally qualified.**
 The [revocation ledger](../../../testing/coding-grading/staff-review-revocation-evidence.md)
@@ -277,42 +293,38 @@ No canonical, whole-phase or final safety acceptance is inferred.
   cannot inherit, the deferred C3 global-preference exception.
 ## Next Action
 
-- Continue **03-B3** with real groups and remaining access/race obligations,
-  retaining CS-ADR-101/102's qualified distinct-staff review/release/revocation.
-  Reuse CS-ADR-100's existing protected web lab rather than another lifecycle.
-  Preserve CS-ADR-098's four competing-action rows and
-  CS-ADR-096's four ordered stale-review observations and CS-ADR-095's
-  eight reviewer execution/console/clean-selection observations, CS-ADR-094's
-  two tenant phases, scoped home/content
-  controls and every prior complete-oracle observation. Broader authoring
-  mutations and part-04 gradebook/result access stay explicit obligations.
-  No account-global exception or phase-06 access deferral is authorized;
-  generic enrollment/403 wording is not new context-switch UX. Use the
-  [affected gate recipes](../03-coding-surface/QUALITY-GATES.md).
-- Correlate `CS-HOST-INITIAL-SOLVING-READINESS` with original-sequence/cold-start
-  evidence before final acceptance; its unverified cause is not fixed by a warm
-  diagnostic/full pass. Keep it distinct from C3 and earlier Suspense/COEP work.
-  Keep actual failed-editor/runtime transport and public failed-boot work
-  distinct from component/healthy-browser controls. Full B1/B2, shared privacy,
-  failed C3, human and CI gates are not inferred from these bounded results.
-  Do not rerun/weaken C3 merely to obtain green.
+1. E2E-01 reconciles delivery scope/report selection under
+   [CS-ADR-103 / D-04-20](../GRADING-VALIDATION-SCOPE.md), retaining every case
+   ID, canonical status and full existing source oracle. Specify/register the
+   bounded basic gradebook evidence independently from the full weighted cases.
+2. Pair 03-A/B with essential startup, failed-editor/boot and C3 obligations.
+   C3 remains nonpassing; current source and affected regressions must support
+   any later repair. Preserve the existing owner's follow-up and raw failures.
+3. Complete basic gradebook, G-QUIZ-CORE, the shared-fixture human walkthrough,
+   affected builds and final selected CI proof.
+
+Existing staff/revocation, concurrent/stale, local-execution and tenant
+observations stay in the complete hosts. Groups, wider contention and advanced
+policies move to the joint program; do not extend them as coding prerequisites.
+Use the [affected gates](../03-coding-surface/QUALITY-GATES.md).
 
 ## Current delivery and remaining work
 
-| Gate | Implemented or observed | Still required |
+| Gate | Implemented or observed | Still required for coding completion |
 | --- | --- | --- |
-| `CODE-E2E-00` / `CODE-UI-07` | scoped local asset/consumer proofs exist | fresh integration baseline, source-matching builds and official coding lane coverage/provenance |
-| `CODE-E2E-01` | catalog/report implementation locally qualified | named-source integration and final evidence review; no canonical promotion |
-| `CODE-E2E-02` | shared basic two-family lifecycle and owned access-tenant fixture/archive | later checkpoints, actual interrupted-receipt/environment recovery and concurrent ownership proof |
-| `CODE-E2E-03` | contracts/transport/technical cases, access/inactive/tenant controls and bounded shared request-error hook redaction | broader authoring/gradebook access, regrade/override/gradebook and integrated safety evidence |
-| `CODE-E2E-04` | complete bounded hosts/local and distinct-staff review/release/revocation qualified | groups, distinct-actor/release races, startup, failed C3, editor/boot transport, broader access, human and integrated evidence |
-| `CODE-E2E-05` | protected Code lab and real shared prepare/reset replay | later checkpoint/diagnostic/recovery UI and full human academic acceptance |
-| `CODE-E2E-06` / `CODE-E2E-07` | requirements and source mappings recorded | root command/driver contracts, reviewed full reports, human/CI gates and integrated PR readiness |
+| CODE-E2E-00 / CODE-UI-07 | scoped asset/consumer proofs | final integration source, builds and selected CI provenance |
+| CODE-E2E-01 | catalog/report locally qualified | next: explicit delivery scope, basic gradebook source, strict selection and evidence reconciliation |
+| CODE-E2E-02 | owned basic two-family lifecycle, access tenant and staff operations | essential partial-failure/cleanup evidence; advanced checkpoints/recovery matrices transfer |
+| CODE-E2E-03 | contract/transport/technical/access and privacy evidence | remaining essential authoring/result access and basic gradebook agreement |
+| CODE-E2E-04 | complete bounded Code hosts and staff review/release/revocation | startup, C3, failed-editor/boot, human and integrated core evidence |
+| CODE-E2E-05 | protected lab and real prepare/reset replay | human academic acceptance and essential actionable diagnostics |
+| CODE-E2E-06 / CODE-E2E-07 | mappings recorded | scoped orchestration, G-QUIZ-CORE, reviewed reports, human/build/CI and integrated PR readiness |
+| Shared Code + Quiz | planned follow-up | groups, advanced policies/weights/contention, mixed course and shared review UX |
 
-These are delivery checkpoints, not canonical capability statuses. Scoped
-proofs and orchestration preparation proceed alongside 03-A/B/C. E2E-00 final
-closure consumes local 03-A/03-B, 03-C1 and 03-C2 evidence and supplies the same CI
-proof as 03-C3. No final gate passes by this scheduling clarification.
+These are delivery checkpoints, not canonical statuses. E2E-00 and 03-C3 share
+one final CI proof. The current 57-case catalog/54 core labels require the
+explicit E2E-01 contract update; this document does not implement selection or
+qualify any transferred case. The joint program follows coding-core acceptance.
 
 ## Evidence retained
 
@@ -399,6 +411,15 @@ Use [manual-core.md](../../../testing/coding-grading/manual-core.md) for the
 existing shared lab. A borrowed dev stack must have its own valid official-worker
 configuration; a passing test-owned API proves nothing about that deployment.
 Do not alter authentication, `dev:fast` or global data to prepare the proof.
+
+## Current scope audit
+
+G-DOC passes on 2026-12-09: `git diff --check` and the read-only Node audit
+`/tmp/grading-plan-scope-audit-20261209.mjs` with the 30 changed Markdown paths
+both exit 0. The audit checks 424 local links, six transferred Code IDs, five
+Quiz IDs, seven existing commands, two unique decisions and consistent next
+steps. Only documentation changed; no runtime, canonical status, historical
+report or test oracle changed, and no application build/suite ran.
 
 ## Retained planning audit
 

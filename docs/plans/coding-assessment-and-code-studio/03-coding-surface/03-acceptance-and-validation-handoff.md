@@ -2,7 +2,10 @@
 
 Status: open. Preserved obligations: `CODE-UX-06`, `CODE-UI-07`, `CODE-E2E-00`.
 Entry: 03-A/B obligations inspected and each unresolved gate explicitly owned.
-Final completion still requires every retained core gate, not just this entry.
+Final completion requires the essential gates in
+[GRADING-VALIDATION-SCOPE.md](../GRADING-VALIDATION-SCOPE.md), including basic
+Quiz regression. The joint advanced grading matrix has its own pending owner;
+no existing failure, full source oracle or canonical status is changed.
 
 ## Boundary
 
@@ -19,8 +22,8 @@ register owns defects. Keep those responsibilities distinct.
 
 | Row | Specification and contract | Test before implementation | Minimal change if needed | Terminal gate |
 | --- | --- | --- | --- | --- |
-| **03-C1: reconcile evidence** | every retained requirement maps to an existing case/oracle, source identity, result and owner; transferred scope and explicit exceptions remain visible | strict catalog/source mapper/legacy assertion tests; current 57-case inventory and original 25 host IDs; reject incomplete, wrong-identity or failed-source promotion | add missing evidence plumbing in part 04; correct documentation discrepancies, never fabricate passes | `G-CATALOG`, `G-DOC`; applicable 03-A/B source gates |
-| **03-C2: integrated human acceptance** | instructor creates/reopens/validates/publishes; separate learners submit correct/wrong work; instructor reviews/releases; refreshed/new sessions and gradebook agree | automated official/negative/access/gradebook checks plus the existing manual walkthrough, both families, wide/narrow layout and recovery | fix the first demonstrated core blocker and rerun affected tests; retain broader UX proposals for 06 | `G-OFFICIAL-HOST`, `G-WEB`, `G-HUMAN`; failures or missing human review remain open |
+| **03-C1: reconcile evidence** | current coding requirements and transferred shared obligations have explicit case/oracle, source identity, result and owner; basic gradebook is not a false pass of the broad weighted case | strict catalog/source mapper/legacy assertion tests; current 57-case inventory and original 25 host IDs; reject incomplete, wrong-identity or failed-source promotion | add missing evidence plumbing in part 04; correct documentation discrepancies, never fabricate passes | `G-CATALOG`, `G-DOC`; applicable 03-A/B source gates |
+| **03-C2: integrated human acceptance** | instructor creates/reopens/validates/publishes; separate learners submit correct/wrong work; instructor reviews/releases; refreshed/new sessions and basic gradebook agree | essential official/negative/access/gradebook checks, G-QUIZ-CORE and the existing manual walkthrough, both families, wide/narrow layout and recovery | fix the first demonstrated core blocker and rerun affected tests; retain broader UX proposals for 06 | `G-OFFICIAL-HOST`, `G-WEB`, `G-HUMAN`; failures or missing human review remain open |
 | **03-C3: final branch and CI** | exact integration source, frozen assets and affected independent consumers; no mismatch between local core and selected CI coverage | existing classifier/preflight/required-gate tests; part-04 E2E-00 verifies the actual coding lane and required evidence | reconcile necessary CI/orchestration coverage in part 04, retaining legacy assertion obligations; no mandatory IDE publication for a UI-only change | `G-REGRESSION`, `G-FINAL`, E2E-00 official lane with run ID/source/artifact identity |
 
 Every row uses Specification -> Contract/schema -> Test -> Minimal
@@ -75,8 +78,10 @@ tested with strict case selection and exit propagation.
 
 ## Closure checklist
 
-- Required core matrix cases have reviewed, source-matching evidence for both
-  families, including wrong answers, technical/access negatives and gradebook.
+- Essential coding cases have reviewed source-matching evidence for both
+  families, including wrong answers, technical/access negatives and basic
+  gradebook agreement. Transferred advanced matrix cases retain their separate
+  owner and pending status. G-QUIZ-CORE has current passing evidence.
 - Instructor and learner human academic tasks are explicitly accepted. Their
   earlier report of code execution is not this acceptance.
 - Basic navigation, keyboard/focus, readable feedback and no blocking overflow

@@ -1,9 +1,25 @@
 # Coding surface implementation state
 
 Updated: 2026-12-09. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Decisions: CS-ADR-085/086/087/088/089/090/091/092/093/094/095/096/097/098/099/100/101/102. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Current scope: CS-ADR-103 / D-04-20. Retained decisions: CS-ADR-085 through 102. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
+
+**CS-ADR-103 / D-04-20: delivery scope separated on 2026-12-09.**
+The user approved closing essential coding grading first and validating the
+advanced shared workflow with Code and Quiz afterwards. Follow
+[GRADING-VALIDATION-SCOPE.md](../GRADING-VALIDATION-SCOPE.md) and the
+[joint plan](../../grading-cross-adapter-validation/README.md).
+Next: E2E-01 scope/report reconciliation; then essential authoring/startup/
+editor-failure work, basic gradebook and G-QUIZ-CORE, human/build/CI acceptance.
+Groups and wider policy/contention matrices are pending in the joint plan.
+This checkpoint is documentation-only: existing reports, 21 official/eight
+practice cases, source identities and canonical statuses are unchanged.
+
+### Retained qualification history
+
+The dated qualifications and pending statements below describe their original
+scope. The current scope map and Next Action section govern future work.
 
 **CS-ADR-102: retained-resource staff revocation is locally qualified.**
 The bounded [ledger](../../../testing/coding-grading/staff-review-revocation-evidence.md)
@@ -19,7 +35,8 @@ Strict types, 26-path exact lint, 120 native/Chrome controls, 569 web tests,
 selected security/architecture tests pass. The audit verifies 128 hashes,
 250 captures, exact candidates/owned cleanup and the scoped source tree.
 Original source stays `52754d4738` plus captured worktree; no canonical promotion.
-Next: actual groups and distinct-actor/release/regrade races, not redoing revoke.
+At this qualification, groups and distinct-actor/release/regrade races were
+next. CS-ADR-103 now assigns that pending work to the joint program.
 
 **CS-ADR-101: distinct staff frozen review/release is locally qualified.**
 The [application ledger](../../../testing/coding-grading/staff-review-application-evidence.md)
@@ -53,10 +70,11 @@ The previous full official/practice reports retain their original identities.
 Implementation commit: `308c2557ac`. Evidence remains tied to `d17ed36819`
 plus its captured worktree, not relabeled to the later commit.
 
-**03-B3/03/04 remain open.** The known hook exposure has bounded qualification,
-not general log-safety or stream-cause acceptance. Preserve initial readiness, C3's separate
-nonpassing disposition, groups and distinct-actor/release races, broader access, failed
-editor/boot, regrade/override/gradebook and human/CI. No canonical promotion.
+**03-B3/03/04 remain open for essential coding acceptance.** Preserve initial
+readiness, C3's nonpassing disposition, failed-editor/boot, essential access,
+basic gradebook, Quiz regression and human/CI. The hook repair is bounded,
+not a general logger audit. Groups, broader races and advanced regrade/override/
+weighted matrices remain pending with the joint owner. No canonical promotion.
 
 ## Qualified history
 
@@ -291,38 +309,35 @@ editor/boot, regrade/override/gradebook and human/CI. No canonical promotion.
   are released; no canonical or human acceptance is inferred.
 ## Next Action
 
-- Continue **03-B3** with real groups and remaining access/race obligations,
-  preserving CS-ADR-101/102's distinct-staff review/release and retained-resource
-  revoke/restore observations. Reuse CS-ADR-100's existing protected web lab.
-  Preserve CS-ADR-098's four competing browser-action observations and
-  CS-ADR-096's four ordered stale-review observations and CS-ADR-095's
-  eight reviewer executions/console/clean-selection observations and CS-ADR-094's
-  two tenant phases, scoped reads/
-  home/content controls and every prior complete-oracle observation. Reuse
-  the same fixture and existing authorization; broader authoring mutations
-  and part-04 gradebook/result access remain explicit obligations, not
-  phase-06 deferrals. Generic enrollment/403 wording is not newly approved
-  tenant-switch/recovery UX.
-- Correlate `CS-HOST-INITIAL-SOLVING-READINESS` with original-sequence/cold-start
-  evidence before final acceptance; its cause is not proved or fixed by a warm
-  diagnostic/full pass. Keep it distinct from C3 and earlier Suspense/COEP work.
-  Retain the separate real failed-editor/runtime transport qualification and
-  public failed-boot obligation; existing component/successful-browser checks
-  do not prove them. Use [QUALITY-GATES.md](./QUALITY-GATES.md); do not repeat
-  native work without changed source or rerun/weaken C3 merely to obtain green.
-- Part 04 records the same handoff in its
-  [compact state](../04-end-to-end-validation/IMPLEMENTATION-STATE.md).
+1. Reconcile E2E-01's typed delivery ownership and report selection with
+   [the scope map](../GRADING-VALIDATION-SCOPE.md). Preserve all catalog IDs,
+   statuses, existing complete oracles and evidence. Register a bounded basic
+   gradebook observation without passing the broader weighted-gradebook cases.
+2. Close the essential startup and actual failed-editor/public failed-boot
+   evidence. Preserve C3's failed oracle and existing owner-scoped follow-up;
+   neither this scope change nor a warm replay repairs it.
+3. Prove basic gradebook and G-QUIZ-CORE, then finish the same-course human
+   academic walkthrough, affected builds and actual final CI evidence.
+
+Use [QUALITY-GATES.md](./QUALITY-GATES.md). Retain the qualified distinct staff
+review/release/revocation, ordered/competing sessions, local reviewer execution,
+access and tenant observations. Rerun affected evidence when source changes;
+do not recreate the lab or broaden the core with new group/policy cases.
+The paired [part-04 state](../04-end-to-end-validation/IMPLEMENTATION-STATE.md)
+uses this same execution order.
 
 ## Completion status
 
-| Slice | State | Remaining obligation |
+| Slice | State | Remaining essential obligation |
 | --- | --- | --- |
-| 03-A contracts and authoring | contract/component/native-runtime qualified; full host closure still failed | scoped global-owner investigation and unchanged error-free C3; broader HTTP negatives remain E2E-03/04 |
-| 03-B learner/reviewer/host | bounded core/access/local and distinct-staff review/release/revocation qualified; complete official/practice evidence retained | startup, broader authoring/gradebook access, failed-editor/boot, groups, distinct-actor/release races, regrade/override/gradebook/human evidence |
-| 03-C acceptance/handoff | open; shared request-error hook repair and closing gates qualified | integrated core/human academic walkthrough, final builds and E2E-00 CI; no general logger-audit inference |
+| 03-A contracts and authoring | contract/component/native-runtime qualified; full host closure failed | unchanged error-free C3 and essential persistence/publication evidence; preserve its owner-scoped investigation |
+| 03-B learner/reviewer/host | core, access and staff review/release/revocation locally qualified | startup, actual failed-editor/boot, remaining essential access and basic result/gradebook agreement |
+| 03-C acceptance/handoff | open | scope/evidence reconciliation, basic Quiz regression, human academic walkthrough, affected final builds and E2E-00 CI |
+| Shared grading follow-up | transferred, pending | groups, wider reviewer/release/regrade races, advanced policies/weights and shared review UX in GV-01 through GV-04 |
 
-These are workflow checkpoints, not canonical capability statuses.
-Old gate/requirement IDs remain in [TRACEABILITY.md](./TRACEABILITY.md).
+These are workflow checkpoints, not canonical capability statuses. The catalog
+still has its pre-reconciliation scope metadata; no new executable selector is
+claimed. Old gate/requirement IDs remain in [TRACEABILITY.md](./TRACEABILITY.md).
 
 ## Evidence to retain
 
@@ -371,8 +386,10 @@ before reuse; report replay is not a fresh runtime test.
   bounded repairs and actual selection/reload evidence are committed in
   `13ef147ff7`, `5d9590af10` and `6d98245435`. Group/concurrent-queue/narrow
   behavior and human UX are not approved by that qualification.
-- Remaining named negatives, regrade/override, gradebook, human review and
-  root orchestration/CI are unqualified. Check code before calling them missing.
+- Remaining essential negatives, basic gradebook, Quiz regression, human review
+  and root orchestration/CI are unqualified. Advanced regrade/override/weighted
+  matrices are pending with the joint owner. Check code before calling a
+  behavior missing; this scope transfer is not technical acceptance.
 - CS-ADR-095 records `CS-SURFACE-FUNCTION-DIAGNOSTIC-DETAIL` and
   `CS-SURFACE-REVIEWER-LOCAL-OUTPUT-UX` for phase 06, plus the visible but
   unqualified optional function direct-program command for phase 05. Only
@@ -386,12 +403,16 @@ before reuse; report replay is not a fresh runtime test.
 
 ## Latest gate result
 
-The [pixel ledger](../../../testing/coding-grading/reviewer-capture-pixel-evidence.md)
-records original-artifact byte equality, decoding-path agreement, 24 bounded
-component observations and eight unchanged source controls. This disproves
-the reported missing-glyph claim, not a new whole-host or human qualification.
-CS-ADR-098's complete host/audit results retain their original identities.
-Startup, C3, remaining B3/gradebook and human/CI stay open; no whole-phase promotion.
+CS-ADR-102's retained [revocation ledger](../../../testing/coding-grading/staff-review-revocation-evidence.md)
+records the final 21-case official and eight-case practice passes and their
+exact source/audit identity. CS-ADR-103 changes planning only; no new runtime,
+human or CI result is claimed. G-DOC passes for this scope update: `git diff
+--check` and a read-only Node audit of 30 Markdown files, 424 local links, six
+transferred Code IDs, five Quiz IDs, seven existing commands and two unique
+decisions. The local audit script is `/tmp/grading-plan-scope-audit-20261209.mjs`,
+invoked with the 30 changed documentation paths; exit 0. No application suites
+or builds ran for this documentation-only change.
+The pixel ledger above remains historical qualification of its own finding.
 
 ## Checkpoint discipline
 

@@ -1,6 +1,6 @@
 # Refoundation acceptance matrix
 
-Status: requirements and phase ownership, not executed results. Updated: 2026-12-04.
+Status: requirements and phase ownership, not executed results. Updated: 2026-12-09.
 
 These IDs are retained requirements for the rebuilt part 03, not a second
 executable capability catalog. Original gate IDs below map to the current
@@ -26,6 +26,16 @@ core interaction now and assigns the broader UX redesign to part 06. These
 transfers preserve IDs, original oracles and failures; they are not passes or
 test skips. User-observed execution as instructor/learner is recorded evidence,
 not acceptance of the whole academic or usability journey.
+
+CS-ADR-103 / D-04-20 additionally separate the
+[shared grading matrix](../../GRADING-VALIDATION-SCOPE.md) from essential coding
+closure. CS-REF-15/16 still require exact submission, normal frozen review,
+withholding/release and fresh-session readback; basic gradebook agreement and a
+basic Quiz regression remain current gates. Broad groups, races, regrade,
+override and weighted-gradebook permutations belong to the joint program, with
+original case IDs and pending results. A narrower basic-gradebook proof cannot
+satisfy a broader canonical case. This ownership change does not waive the
+failed C3 oracle, startup/editor recovery or any privacy/safety requirement.
 
 | ID | Requirement and observable oracle | Primary gate | Evidence | Scope |
 | --- | --- | --- | --- | --- |

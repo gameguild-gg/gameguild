@@ -316,6 +316,16 @@ Casos de partial credit incluem um exemplo intermediário. Casos manual ou
 unsupported comprovam a transição pendente correspondente; nunca convertem
 ausência de avaliação em score zero.
 
+### Shared execution ownership, 2026-12-09
+
+CS-ADR-103 / D-04-20 assigns the broader lifecycle/access, recovery/concurrency,
+review/regrade and weighted-result matrices below to the
+[Code + Quiz program](../grading-cross-adapter-validation/README.md).
+Preserve their Quiz IDs, assertions and evidence; run equivalent supported Code
+cases there. Question-type coverage remains Quiz-owned. The current coding
+03/04 closure requires a basic Quiz regression, not completion of every shared
+matrix row. Known failures and required current regressions remain visible.
+
 ### 3. Lifecycle and access matrix
 
 Usar um quiz determinístico pequeno para variar:

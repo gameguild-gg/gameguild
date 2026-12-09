@@ -6,6 +6,26 @@ case. The catalog owns stable IDs, scope, personas, expected UI/API/grading/
 release/audit behavior, forbidden data and failure ownership. CS-REF IDs are
 requirements, not another executable status list.
 
+## Delivery scope
+
+CS-ADR-103 / D-04-20 and the
+[scope map](../../plans/coding-assessment-and-code-studio/GRADING-VALIDATION-SCOPE.md)
+keep essential coding, basic gradebook, human/CI and a basic Quiz regression in
+03/04. The [joint Code + Quiz program](../../plans/grading-cross-adapter-validation/README.md)
+owns the broader groups/review-race/regrade/override/weights matrix. Preserve all
+existing complete official/practice oracles and evidence below as regressions;
+their historical extensions are not instructions to start another shared matrix
+slice before closing coding. Scope transfer never promotes a capability.
+
+E2E-01 must first reconcile delivery selection/reporting with this map. The
+catalog's existing 57 IDs and 54 core labels do not implement that split yet.
+Keep every ID/oracle and report transferred work explicitly pending; unknown,
+missing, duplicate or failed required selections must fail closed. Give bounded
+basic-gradebook evidence its own case rather than weakening the weighted/regrade
+cases. Follow G-QUIZ-CORE in the
+[completion gates](../../plans/coding-assessment-and-code-studio/03-coding-surface/QUALITY-GATES.md)
+before final integration acceptance. Known coding failures remain with 03/04.
+
 ## Scope and boundaries
 
 Record the source commit, worktree, selected IDs/families, local origins and

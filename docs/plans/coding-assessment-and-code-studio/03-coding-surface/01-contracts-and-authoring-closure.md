@@ -8,6 +8,13 @@ contract/component/runtime checks pass, but its shared real-host gate and
 Start with [governance](./GOVERNANCE.md) and [baseline](./BASELINE.md).
 Preserved obligations: `CODE-CONTRACT-CANONICALIZATION`, `CODE-UX-02/04`, `UX04-C3`.
 
+## Current scope
+
+CS-ADR-103's [delivery boundary](../GRADING-VALIDATION-SCOPE.md) keeps all
+essential authoring, persistence, publication and C3 obligations here. The joint
+grading matrix cannot absorb an unresolved coding authoring failure. Historical
+technical results and the existing global-owner follow-up remain unchanged.
+
 ## Boundary and expected result
 
 An instructor edits an incomplete draft, validates a complete candidate,

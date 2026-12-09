@@ -1,12 +1,23 @@
 # 4.6. Aceite e integracao em develop
 
 Status: orchestration and final acceptance open; reuse the implemented catalog
-and shared lab. Final closure depends on all retained gates, not only E2E-05.
+and shared lab. Final closure depends on the current essential scope and
+G-QUIZ-CORE. The joint advanced matrix retains separate pending gates.
 Paired work: 03-C1/C2/C3 and E2E-00, under D-04-14.
 Capacidades ampliadas (05), UI/UX (06), linguagens (07) e Code Studio (08)
 sao entregas posteriores, sem dispensar as regressoes afetadas pelo core.
 
 IDs: `CODE-E2E-06`, `CODE-E2E-07`.
+
+## Current scope, 2026-12-09
+
+D-04-20 / CS-ADR-103 and [GRADING-VALIDATION-SCOPE.md](../GRADING-VALIDATION-SCOPE.md)
+define coding completion. Preserve current full tests and source evidence.
+Essential coding behavior, basic gradebook, Quiz regression and human/CI gates
+remain here. The advanced group/policy/concurrency matrix is pending in the
+[joint Code + Quiz plan](../../grading-cross-adapter-validation/README.md).
+Historical unqualified rows keep their actual result; the scope map assigns
+their current delivery owner. No executable selection changes in this document.
 
 ## Objetivo
 
@@ -22,8 +33,9 @@ until the new root commands below are implemented and contract-tested.
 
 | Row | Contract and independent test | Minimal action | Gate |
 | --- | --- | --- | --- |
-| Root orchestration / 03-C1 | strict explicit ID/family/suite selection; complete required coverage; unknown, empty, missing and failed sources cannot return success; failure exit propagates | register planned contracts/smoke/full commands over existing suites/drivers, with one shared lifecycle | `G-CATALOG` and new orchestration contract tests must exit 0 before using the commands; then execute each registered command on its declared scope |
-| Current full evidence / 03-C2 | both families, every required negative, frozen review, release and gradebook; selected source/artifact hashes; no legacy assertion silently dropped | fill remaining E2E-03/04 assertions and collect candidates, preserving original failed evidence | relevant `G-API`/actual-host/consumer gates plus registered full; `G-HUMAN` remains a separate recorded decision |
+| Root orchestration / 03-C1 | strict explicit ID/family/suite/delivery-scope selection; complete required coding coverage after E2E-01 reconciliation; unknown, empty, missing and failed sources cannot return success; failure exit propagates | register planned contracts/smoke/full commands over existing suites/drivers, with one shared lifecycle | `G-CATALOG` and new orchestration contract tests must exit 0 before using the commands; then execute each registered command on its declared scope |
+| Current coding evidence / 03-C2 | both families, essential negatives, frozen review, release, basic gradebook and G-QUIZ-CORE; source/artifact hashes; no existing assertion silently dropped | fill remaining E2E-03/04 assertions and collect candidates, preserving original failed evidence | relevant `G-API`/actual-host/consumer gates plus registered full; `G-HUMAN` remains a separate recorded decision |
+| Basic Quiz regression / 03-C2 | current Quiz automatic and instructor-review submission, withholding/release and fresh results survive shared changes | execute existing contracts and smoke entries, fix a reproduced regression in its owner; broader Quiz types/policies remain with their programs | `G-QUIZ-CORE`; no inference of complete Quiz/shared-matrix acceptance |
 | Final source/CI / 03-C3 and E2E-00 | integration source, preserved independent consumers and actual coding-lane coverage/provenance | connect the qualified orchestration to the existing lane; do not claim its older entry already runs the new core | `G-REGRESSION`, `G-FINAL`, applicable `G-API` and official CI run ID with the exact selected cases |
 | Acceptance/PR / E2E-06/07 | reviewed canonical outcomes, complete core gates, accurate limitations and matching approved diff | prepare one integrated parts 01-04 PR after acceptance; remote actions follow the user's request | source-matching prior gates, reviewed report/status and explicit human acceptance; no automatic promotion |
 
@@ -41,6 +53,10 @@ already exists. Do not substitute filtering an old report for executing a case.
    `coding:validation:full` na integracao E2E existente; provar selecao de casos
    e propagacao de falhas. Depois executar contracts, smoke e
    `coding:validation:full` sobre a branch reconciliada com `develop`.
+   The full command covers the explicit coding-completion profile and preserves
+   its complete source oracles; its report separately lists transferred pending
+   matrix obligations. It must not pretend all 57 catalog cases passed.
+   Run G-QUIZ-CORE using the existing Quiz commands at the final shared source.
 2. Executar builds warning-clean, suites backend afetadas e verificacoes de
    arquitetura/autorizacao exigidas pelo `AGENTS.md`.
 3. Revisar cada report e promover o status canonico somente por decisao humana.
@@ -100,8 +116,9 @@ arbitrary zero score or fabricated success.
 
 CS-ADR-084 makes the functional core the 03/04 delivery under
 [CORE-DELIVERY.md](../CORE-DELIVERY.md), using the already shared human course
-and individual automatic cases. Its complete negative, gradebook, human,
-build/CI and affected-consumer gates remain required. Canvas and expanded UX
+and individual automatic cases. CS-ADR-103 narrows the delivery to essential
+negatives, basic gradebook, Quiz regression, human, build/CI and affected-consumer
+gates. The shared advanced matrix keeps its pending owner and original oracles. Canvas and expanded UX
 retain open states in 05/06; they no longer silently prevent this acceptance.
 Successful code execution alone still cannot close the integrated PR gates.
 

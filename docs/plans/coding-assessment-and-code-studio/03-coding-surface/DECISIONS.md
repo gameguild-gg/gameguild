@@ -3283,6 +3283,37 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   and hashes in the [ledger](../../../testing/coding-grading/staff-review-revocation-evidence.md).
   Groups, distinct-actor/release/regrade races and final 03/04 remain separate.
 
+## `CS-ADR-103`. Close essential coding before the joint grading matrix
+
+- Recorded: 2026-12-09. Status: accepted by the user's scope instruction.
+- Context: parts 03/04 have accumulated broader common-grading obligations
+  while the delivery milestone is two working coding families and their
+  academic journey. Those common rules also need Quiz coverage.
+- Decision: keep authoring, public practice, exact submission, automatic and
+  instructor review, withholding/release, fresh-session results, basic gradebook,
+  essential safety/recovery, human/build/CI and a basic Quiz regression in 03/04.
+  Transfer groups, broader contention/policy combinations, full regrade/override,
+  weighted-gradebook permutations and shared grading UX to the joint Code + Quiz
+  program. It follows coding-core acceptance, independently of roadmap 05-08.
+- Preserve complete existing 21-case official and eight-case practice oracles,
+  qualified staff/revocation/concurrency evidence, source hashes, historical
+  failures and canonical status. Transferring an obligation does not pass it or
+  justify hiding a known defect in the essential flow. C3, initial readiness
+  and actual failed-editor/boot obligations remain with their current owners.
+- The six Code REGRADE/OVERRIDE/GRADEBOOK cases keep their full contracts in the
+  joint program. A bounded basic-gradebook check needs its own registered case,
+  not a narrowed oracle under the existing broader ID.
+- Next implementation: E2E-01 specifies/tests the delivery selection and report
+  mapping, preserving the current catalog and status history. The existing
+  57 cases / 54 core labels do not implement the new scope by themselves.
+  Reject unknown, missing, duplicate and failed-required selections; only then
+  implement the smallest scope integration and run G-CATALOG.
+- Authority: [scope and transfer map](../GRADING-VALIDATION-SCOPE.md),
+  [joint plan](../../grading-cross-adapter-validation/README.md), and D-04-20.
+  This refines CS-ADR-084/085's delivery scope and the remaining broad obligations
+  in subsequent ADRs; it changes no architecture, SDK, API or grading policy.
+- Evidence for this change is G-DOC only. No new runtime or human pass is claimed.
+
 ## Modelo para novas decisoes
 
 ```text

@@ -1,7 +1,8 @@
 # 4.2. Lifecycle de cenarios
 
-Status: bounded basic-core lifecycle implemented; remaining scenario coverage,
-recovery and later checkpoints pending. Full closure depends on `CODE-E2E-01`.
+Status: bounded basic-core lifecycle implemented; essential recovery/cleanup
+acceptance remains. Advanced checkpoints and recovery permutations transfer
+to GV-01/04. Core closure depends on CODE-E2E-01's scope reconciliation.
 
 Paired work: supply E2E-03/04 and 03-B/C with the existing shared fixtures;
 E2E-05 presents this lifecycle. D-04-14 does not restart scenario implementation.
@@ -27,6 +28,16 @@ host qualification and isolated ownership guard. Lost create/membership receipt
 recovery is additionally unit-tested; broad actual crash/receipt/environment
 recovery and concurrent human takeover are not inferred from normal success.
 
+## Current scope, 2026-12-09
+
+D-04-20 / CS-ADR-103 and [GRADING-VALIDATION-SCOPE.md](../GRADING-VALIDATION-SCOPE.md)
+define coding completion. Preserve current full tests and source evidence.
+Essential coding behavior, basic gradebook, Quiz regression and human/CI gates
+remain here. The advanced group/policy/concurrency matrix is pending in the
+[joint Code + Quiz plan](../../grading-cross-adapter-validation/README.md).
+Historical unqualified rows keep their actual result; the scope map assigns
+their current delivery owner. No executable selection changes in this document.
+
 ## Objetivo
 
 Complete and qualify the existing lifecycle shared by Playwright and the web
@@ -42,8 +53,8 @@ lab for preparing, verifying, resuming and cleaning owned coding scenarios.
   APIs e comandos oficiais;
 - executar author -> approve -> publish explicitamente quando o checkpoint
   exigir jornada learner;
-- suportar checkpoints `authoring-ready`, `learner-ready`, `review-ready` e
-  `released`;
+- preserve `authoring-ready` and unanswered `learner-ready`; planned automatic
+  `review-ready` and `released` belong to the joint program;
 - registrar recursos em ownership manifest por run;
 - tornar setup e verify idempotentes;
 - limpar somente recursos comprovadamente pertencentes ao manifest;
@@ -52,8 +63,8 @@ lab for preparing, verifying, resuming and cleaning owned coding scenarios.
 - compartilhar o mesmo lifecycle entre automacao e uso humano.
 
 `authoring-ready` and `learner-ready` are implemented. `review-ready` and
-`released` preparation remain unqualified obligations, not prerequisites for
-manually answering/reviewing/releasing the existing learner-ready course.
+`released` preparation remain unqualified obligations of GV-01/04, not coding
+completion prerequisites. Humans answer/review/release the existing learner-ready course.
 Only an explicitly selected later checkpoint may submit declared fixture answers;
 preparing learner-ready must leave learner work unanswered.
 
@@ -75,8 +86,8 @@ implementation -> Quality gate, using the [shared commands](../03-coding-surface
 
 | Row | Contract and independent test | Minimal action | Gate |
 | --- | --- | --- | --- |
-| Additional personas and checkpoints | independent authorized/unauthorized Members; explicit review-ready/released transitions tied to actual API state and frozen work | extend the existing adapter and shared fixture, without a second seeder | `G-CORE-LAB`, actual selected E2E-03/04 assertions; no checkpoint alias or successful local-only state |
-| Interrupted preparation and recovery | manifest/run ownership, stale lock and recreated-environment identity; refuse live/unowned/destructive cleanup | add only proven recovery paths and actionable diagnostics; keep normal locking fail-closed | `G-CORE-LAB` plus controlled real interruption/resume/reset evidence; mocks alone cannot close recovery |
+| Existing core personas/checkpoints | current Members, unanswered learner-ready, exact owned grants and normal verify/reset | repair only an essential current lifecycle defect; additional group/persona/automatic checkpoints move to GV-01/04 | `G-CORE-LAB` and existing actual prepare/reset/core observations |
+| Essential preparation failure | retain ownership and diagnostics after partial failure, refuse live/unowned/destructive cleanup and permit existing owned reset | correct a demonstrated blocker in the current preparation flow; broad crash/recreated-environment/concurrent-operator permutations move to GV-01/04 | `G-CORE-LAB` plus actual core failure/cleanup evidence; do not claim general crash recovery |
 | Partial failures and cleanup | unavailable API/auth/assets/worker, half-created resources, repeated verify/reset and isolation of unrelated data | repair the actual lifecycle cause, preserving API authorization and explicit ownership | `G-CORE-LAB`, `G-OFFICIAL-HOST` and each new scenario control; unchanged unrelated resources verified |
 
 Record new recovery/checkpoint assertions before implementation; missing tests

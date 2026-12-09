@@ -3,6 +3,16 @@
 Use this protocol for audits, regression checks, and diagnosis. Product changes
 belong in a separate task after the finding is reviewed.
 
+## Shared grading follow-up
+
+The [joint Code + Quiz program](../../plans/grading-cross-adapter-validation/README.md)
+owns cross-adapter groups, review/release/regrade races, override and weighted
+gradebook permutations after essential coding delivery. Quiz item authoring,
+delivery and adapter-specific capabilities remain in this protocol and catalog.
+The current coding closure still requires the existing Quiz contracts and smoke
+regression, not the entire later matrix. Transferred work keeps its IDs, failures
+and canonical status; no generated report or scope edit can promote it.
+
 ## 1. Establish scope
 
 1. Read the repository `AGENTS.md`, the executable capability catalog, and

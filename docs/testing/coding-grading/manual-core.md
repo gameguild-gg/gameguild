@@ -92,6 +92,12 @@ reports, repository files or CI artifacts.
    must remain hidden. Release the reviewed result from SpeedGrader.
 6. Refresh and sign in again as the learner. Confirm the released score and
    feedback correspond to that learner's submitted attempt, in both lessons.
+7. Open the learner's **Grades** view. Compare each released assessment score
+   and maximum with its official result; compute the course total independently
+   from the fixture's declared simple weights. Repeat for correct and wrong
+   work. Unreleased feedback and practice-only results must not appear as
+   released academic grades. Record this as bounded basic-gradebook evidence,
+   not proof of regrade/override or arbitrary weighted-group combinations.
 
 Interactive editing and public practice run in the learner's browser. Submit
 uses the existing server-controlled official executor and backend grading.
@@ -135,8 +141,14 @@ E2E_RUN=1 pnpm --filter @game-guild/web test:browser:coding-cycle:core
 
 It refuses to replace an already-retained human scenario implicitly. Reset
 that scenario explicitly in the lab before running the isolated automation.
-Automated evidence does not sign off this human walkthrough, weighted course
-grades, all negative paths, graphics, additional languages or the full plans.
+Automated evidence does not sign off this human walkthrough, arbitrary weighted
+course grades, all negative paths, graphics, additional languages or the full
+plans. The [delivery scope](../../plans/coding-assessment-and-code-studio/GRADING-VALIDATION-SCOPE.md)
+keeps the basic released-score/course-total check above in 03/04; groups, broad
+review races, regrade/override and weighted permutations are owned by the later
+[joint Code + Quiz program](../../plans/grading-cross-adapter-validation/README.md).
+The current automatic oracle does not acquire those assertions merely because
+this walkthrough lists them; pending automated gradebook proof stays explicit.
 
 The actual-host commands also emit sanitized candidate reports under
 `apps/web/test-results/coding-grading-validation/candidate-*/`. These reports

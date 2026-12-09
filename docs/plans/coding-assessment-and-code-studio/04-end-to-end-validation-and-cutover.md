@@ -1,8 +1,20 @@
 # Part 04. End-to-end validation and coding grading acceptance
 
-Aligned: 2026-12-05. Decisions: D-04-11/12/13/14.
+Aligned: 2026-12-09. Decisions: D-04-20 / CS-ADR-103.
 Status: catalog, bounded official core and shared web lab implemented;
-remaining negatives, human academic acceptance, orchestration and CI open.
+essential closure, basic gradebook/Quiz regression, human, orchestration and CI open.
+
+## Current delivery boundary
+
+[GRADING-VALIDATION-SCOPE.md](./GRADING-VALIDATION-SCOPE.md) owns the current
+required scope. Retain complete existing Code oracles and add the remaining
+basic gradebook and Quiz regression evidence. Advanced groups, regrade/override,
+policy combinations and contention are pending in the
+[shared Code + Quiz program](../grading-cross-adapter-validation/README.md),
+which follows coding-core acceptance independently of roadmap 05-08.
+The current catalog's 57 cases/54 core labels are historical implementation
+metadata to reconcile in E2E-01; no scope selector, new pass or smaller source
+oracle is implemented by this documentation update.
 
 ## Invariants first
 
@@ -39,10 +51,11 @@ Changes shared with Quiz/Grading also follow its
 
 Prove one course containing scalar integer addition (`function`) and a
 two-integer sum (`standard-io`) in C++/WASI. Each family must independently
-cover correct/wrong solutions, zero/negative values, technical/access negatives,
-frozen official review, withholding/release, refreshed/new-session learner
-feedback and gradebook agreement. Human and automated journeys use the same
-owned definitions and lifecycle.
+cover correct/wrong solutions, zero/negative values, essential technical/access
+negatives, frozen official review, withholding/release, refreshed/new-session
+learner feedback and basic gradebook agreement. A basic Quiz automatic/instructor
+review regression also remains required before final acceptance. Human and
+automated journeys use the same owned definitions and lifecycle.
 
 Execution alone, an IDE demo or a local compiler pass does not close this
 delivery. Canvas/additional environments belong to 05, broader UI/UX to 06,
@@ -94,7 +107,7 @@ for earlier chronology. Do not recreate implemented structures.
 | --- | --- | --- |
 | 03-A1: canonical contracts and identity | E2E-03 maps existing TS/C# assertions to parity, identity and private-projection catalog cases | qualified assertions/source identity, or a reproduced divergence in its owner |
 | 03-A2/A3: candidate, publication and authoring failure | E2E-04 retains all eight authoring cases and complete error/cleanup oracle | exact persistence/publication proof; failed C3 stays failed |
-| 03-B: learner, review, access and basic usability | E2E-03/04 extend named technical, access, regrade/override and gradebook oracles | fix demonstrated causes in product owners; keep one evidence stream |
+| 03-B: learner, review, access and basic usability | E2E-03/04 close essential technical/access and basic gradebook evidence; preserve existing wider tests | fix demonstrated causes in product owners; keep one evidence stream |
 | 03-C1: evidence reconciliation | E2E-01 mappings and E2E-06 orchestration contracts | selected cases, provenance and nonzero failure propagation |
 | 03-C2: human academic acceptance | E2E-02/05 shared lab and E2E-04 journeys | one recorded walkthrough, not a second course/lifecycle or inferred approval |
 | 03-C3: final branch/CI | E2E-00 baseline and official coding lane; E2E-06 acceptance | same CI evidence closes `CODE-UI-07`; E2E-07 then prepares the integrated PR |
@@ -180,9 +193,10 @@ extends the strict whole oracle with four ordered conflicting-review
 observations, not simultaneous requests or group acceptance. Its initial
 learner-readiness failure and bounded diagnostics remain recorded separately;
 consult the paired state for current qualification, not an inferred startup
-repair. Broader authoring access, groups and simultaneous requests
-stay in 03-B3. Full 03-A3,
-failed-editor/boot, regrade/override/gradebook and human/CI gates stay open.
+repair. Essential authoring access, full 03-A3, failed-editor/boot, basic gradebook and
+human/CI gates stay open in 03/04. Groups, wider simultaneous operations and
+the full regrade/override/weighted matrix transfer to the shared program under
+CS-ADR-103; their prior evidence and pending status remain unchanged.
 CS-ADR-097 separately addresses the shared request-error hook's privacy blocker;
 the [current evidence](../../testing/coding-grading/request-error-privacy-evidence.md)
 owns its actual qualification. It is neither a waived C3 error nor an inferred
@@ -192,8 +206,9 @@ E2E-00 has an early inspection/preflight and a final CI closure. Its final gate
 consumes local 03-A/B and 03-C1/C2 evidence; it does not require 03-C3 to have
 already passed the same CI gate. E2E-01 through E2E-05 scoped work and E2E-06
 orchestration preparation may proceed to supply that evidence. Final acceptance
-of parts 03/04 still requires all retained gates, including C3. This is not a
-restart or a waiver.
+of parts 03/04 still requires the current essential scope, including C3 and
+G-QUIZ-CORE; transferred matrix obligations retain separate pending gates.
+This is not a restart or a waiver.
 
 ## Remaining subplans
 
@@ -203,9 +218,9 @@ requirement to finish final CI before producing the evidence it needs.
 | Subplan | Current delivery | Remaining work |
 | --- | --- | --- |
 | [4.0 Baseline and final CI](./04-end-to-end-validation/00-entry-baseline-and-part-3-closure.md) | scoped local preflight exists | fresh branch assessment, applicable provenance and official coding coverage; `CODE-E2E-00` / `CODE-UI-07` |
-| [4.1 Catalog and oracles](./04-end-to-end-validation/01-capability-catalog-and-oracles.md) | implemented, locally qualified | integrate missing named sources without changing IDs or promoting status; `CODE-E2E-01` |
-| [4.2 Scenario lifecycle](./04-end-to-end-validation/02-scenario-lifecycle.md) | basic shared lifecycle implemented | recovery, additional personas/checkpoints and full lifecycle evidence; `CODE-E2E-02` |
-| [4.3 Contracts, API and security](./04-end-to-end-validation/03-contract-api-and-security.md) | contract slice locally qualified | coding-specific HTTP/privacy, technical/access, review and gradebook cases; `CODE-E2E-03` |
+| [4.1 Catalog and oracles](./04-end-to-end-validation/01-capability-catalog-and-oracles.md) | implemented, locally qualified | next: reconcile delivery scopes and basic gradebook source without changing IDs/oracles/status; `CODE-E2E-01` |
+| [4.2 Scenario lifecycle](./04-end-to-end-validation/02-scenario-lifecycle.md) | basic shared lifecycle implemented | essential ownership/partial-failure recovery; additional matrix checkpoints transfer; `CODE-E2E-02` |
+| [4.3 Contracts, API and security](./04-end-to-end-validation/03-contract-api-and-security.md) | contract slice locally qualified | essential coding HTTP/privacy, technical/access, normal review and basic gradebook; `CODE-E2E-03` |
 | [4.4 Browser personas](./04-end-to-end-validation/04-browser-personas.md) | bounded solving and official core proved | missing authoring/negative/review cases and source-matching acceptance; `CODE-E2E-04` |
 | [4.5 Web lab](./04-end-to-end-validation/05-web-validation-lab.md) | basic lab and real shared replay proved | remaining lifecycle UI, diagnostic/recovery and human acceptance; `CODE-E2E-05` |
 | [4.6 Acceptance and develop integration](./04-end-to-end-validation/06-acceptance-and-develop-integration.md) | open | root orchestration, reviewed evidence and integrated PR readiness; `CODE-E2E-06` / `CODE-E2E-07` |

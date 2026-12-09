@@ -5,6 +5,16 @@ Paired row: 03-C3, after local 03-A/B and 03-C1/C2 evidence, under D-04-14.
 
 IDs: `CODE-E2E-00`, `CODE-UI-07`.
 
+## Current scope, 2026-12-09
+
+D-04-20 / CS-ADR-103 and [GRADING-VALIDATION-SCOPE.md](../GRADING-VALIDATION-SCOPE.md)
+define coding completion. Preserve current full tests and source evidence.
+Essential coding behavior, basic gradebook, Quiz regression and human/CI gates
+remain here. The advanced group/policy/concurrency matrix is pending in the
+[joint Code + Quiz plan](../../grading-cross-adapter-validation/README.md).
+Historical unqualified rows keep their actual result; the scope map assigns
+their current delivery owner. No executable selection changes in this document.
+
 ## Objetivo
 
 Estabelecer uma baseline atual da `develop`, revalidar o harness e o contrato
