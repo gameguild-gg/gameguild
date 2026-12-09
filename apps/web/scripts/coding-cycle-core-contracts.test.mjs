@@ -26,6 +26,13 @@ const complete = {
   authentication: 'real-browser-credentials-route', officialGrading: true,
   personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
   cases: CORE_CODING_PROOF_CASE_IDS.map((id) => ({ id, passed: true })),
+  resultRecovery: /** @type {const} */ (['function', 'standard-io']).flatMap(family =>
+    /** @type {const} */ (['editor-module', 'runtime-manifest']).map(fault => ({
+      family, fault, transport: /** @type {const} */ ('network-aborted'), requestsFailed: fault === 'editor-module' ? 2 : 1,
+      memberSessionVerified: true, releasedResultVisible: true, frozenSourceReadOnly: true,
+      submitDisabled: true, explicitFailureVisible: true, academicSnapshotsUnchanged: true,
+      academicWrites: 0, noFabricatedLocalResult: true, reloadRestoresEditorAndResult: true, runtimeWorkersDrained: true,
+    }))),
   reviewFeedback: /** @type {const} */ (['function', 'standard-io']).map(family => ({ family,
     unchangedStarterIdentified: true, changedResponseNoteAbsent: true, frozenSourceReadOnly: true })),
   navigation: /** @type {const} */ (['function', 'standard-io']).flatMap(family => /** @type {const} */ (['en-US', 'pt-BR']).map(locale => ({
@@ -173,6 +180,16 @@ const complete = {
   })),
   privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
 };
+
+test('official released result recovery cannot be missing, partial, duplicated or false', () => {
+  const absent = structuredClone(complete); Reflect.deleteProperty(absent, 'resultRecovery');
+  assert.throws(() => assertCoreCodingEvidence(absent), /result recovery/i);
+  for (const resultRecovery of [[], complete.resultRecovery.slice(1), [...complete.resultRecovery, complete.resultRecovery[0]],
+    ...Object.keys(complete.resultRecovery[0]).map(key => complete.resultRecovery.map(row => ({ ...row, [key]: null }))),
+    ...Object.entries(complete.resultRecovery[0]).filter(([, value]) => value === true)
+      .map(([key]) => complete.resultRecovery.map(row => ({ ...row, [key]: false }))),
+  ]) assert.throws(() => assertCoreCodingEvidence(Object.assign({}, complete, { resultRecovery })), /result recovery/i);
+});
 
 test('retained snapshot failures identify the role without embedding protected payloads in report messages', () => {
   for (const kind of /** @type {const} */ (['course', 'instructor', 'learner', 'queue', 'authoring', 'independent'])) {

@@ -7,6 +7,7 @@ import { CODING_VALIDATION_CASES, assertCodingValidationCatalog } from './coding
 import { CODING_VALIDATION_DELIVERIES } from './coding-validation-contracts.mts';
 import type { CodingProofKind, CodingValidationCandidate, CodingValidationDeliverySummary, CodingValidationObservation } from './coding-validation-contracts.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
+import type { CodingResultRecoveryEvidence } from './coding-result-recovery-contracts.mts';
 import type { CodingReviewerStaleEvidence, CodingReviewerConcurrentEvidence } from './coding-navigation-contracts.mts';
 import type { CodingStaffReviewEvidence } from './coding-navigation-contracts.mts';
 import { CODING_STAFF_REVOKED_OPERATIONS, CODING_STAFF_REVOKED_SESSIONS, CODING_STAFF_REVOKED_ROUTES, type CodingStaffRevocationEvidence } from './coding-navigation-contracts.mts';
@@ -51,6 +52,11 @@ const sourcePaths: Readonly<Record<CodingProofKind, readonly string[]>> = {
     'apps/api/Source/Modules/GameGuild.Learning.Courses/Authorization/CourseAccess.cs',
     'apps/api/Source/Modules/GameGuild.Learning.Courses/Services/ProgramWriteService.cs',
     'apps/web/scripts/coding-cycle-core-contracts.mts',
+    'apps/web/scripts/coding-result-recovery-contracts.mts',
+    'apps/web/node_modules/next/package.json',
+    'apps/web/scripts/coding-route-observation.mjs',
+    'packages/features/coding-surface/src/monaco-loading.ts',
+    'apps/web/src/components/learning/coding-activity-client.tsx',
     'apps/web/scripts/coding-cycle-core-browser-e2e.mjs',
     'apps/web/scripts/coding-cycle-worker-control.mts',
     'apps/web/scripts/coding-cycle-cancellation-control.mts',
@@ -279,6 +285,20 @@ function reviewFeedback(value: unknown): CodingReviewFeedbackEvidence {
   if (entry.family !== 'function' && entry.family !== 'standard-io') throw new TypeError('Frozen review feedback requires its actual family.');
   return { family: entry.family, unchangedStarterIdentified: boolean(entry.unchangedStarterIdentified),
     changedResponseNoteAbsent: boolean(entry.changedResponseNoteAbsent), frozenSourceReadOnly: boolean(entry.frozenSourceReadOnly) };
+}
+function resultRecovery(value: unknown): CodingResultRecoveryEvidence {
+  const entry = object(value);
+  if ((entry.family !== 'function' && entry.family !== 'standard-io') ||
+      (entry.fault !== 'editor-module' && entry.fault !== 'runtime-manifest') || entry.transport !== 'network-aborted') {
+    throw new TypeError('Released result recovery requires a known family and actual client transport failure.');
+  }
+  return { family: entry.family, fault: entry.fault, transport: entry.transport,
+    requestsFailed: integer(entry.requestsFailed), memberSessionVerified: boolean(entry.memberSessionVerified),
+    releasedResultVisible: boolean(entry.releasedResultVisible), frozenSourceReadOnly: boolean(entry.frozenSourceReadOnly),
+    submitDisabled: boolean(entry.submitDisabled), explicitFailureVisible: boolean(entry.explicitFailureVisible),
+    academicSnapshotsUnchanged: boolean(entry.academicSnapshotsUnchanged), academicWrites: integer(entry.academicWrites),
+    noFabricatedLocalResult: boolean(entry.noFabricatedLocalResult),
+    reloadRestoresEditorAndResult: boolean(entry.reloadRestoresEditorAndResult), runtimeWorkersDrained: boolean(entry.runtimeWorkersDrained) };
 }
 function navigation(value: unknown): CodingNavigationEvidence {
   const entry = object(value);
@@ -602,6 +622,7 @@ function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKi
     timeoutNegatives: list(source.timeoutNegatives).map(timeoutNegative),
     cancellationNegatives: list(source.cancellationNegatives).map(cancellationNegative),
     reviewFeedback: list(source.reviewFeedback).map(reviewFeedback),
+    resultRecovery: list(source.resultRecovery).map(resultRecovery),
     navigation: list(source.navigation).map(navigation), access: list(source.access).map(access),
     reviewerThemes: list(source.reviewerThemes).map(reviewerTheme),
     reviewerSelection: list(source.reviewerSelection).map(reviewerSelection),
