@@ -9,10 +9,12 @@ import type { CodingAuthoringIdentityKind } from './authoring-types';
 const runtime = vi.hoisted(() => ({ boot: vi.fn() }));
 vi.mock('@gameguild/emception-browser', () => ({ createEmception: runtime.boot }));
 vi.mock('@monaco-editor/react', () => ({
+  loader: { config: () => {} },
   default: ({ value, onChange, options }: { value: string; onChange: (value: string) => void; options?: { readOnly?: boolean } }) => (
     <textarea aria-label="Source code" value={value} onChange={(event) => onChange(event.target.value)} readOnly={options?.readOnly} />
   ),
 }));
+vi.mock('./monaco-loading', () => ({ loadCodingEditorMonaco: async () => ({}) }));
 
 afterEach(() => {
   cleanup();

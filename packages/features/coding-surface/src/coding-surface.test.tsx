@@ -50,10 +50,12 @@ vi.mock('./preview-runner', () => ({
 vi.mock('./practice-runner', () => ({ runCodingPractice: vi.fn() }));
 
 vi.mock('@monaco-editor/react', () => ({
+  loader: { config: () => {} },
   default: ({ value, onChange, options }: { value?: string; onChange?: (value: string) => void; options?: { readOnly?: boolean } }) => (
     <textarea data-testid="monaco-editor" value={value} readOnly={options?.readOnly} onChange={(event) => onChange?.(event.target.value)} />
   ),
 }));
+vi.mock('./monaco-loading', () => ({ loadCodingEditorMonaco: async () => ({}) }));
 
 afterEach(cleanup);
 
@@ -139,12 +141,33 @@ describe('CodingSurface', () => {
     expect(createEmception).not.toHaveBeenCalled();
   });
 
+  it('configures program input before the first run without starting execution or submission', async () => {
+    vi.mocked(createEmception).mockClear();
+    runtime.runTests.mockClear();
+    const submitted = vi.fn();
+    render(<CodingSurface mode="learner" definition={executableDelivery()} onSubmit={submitted} />);
+    await screen.findByTestId('monaco-editor');
+    fireEvent.click(screen.getByRole('button', { name: 'Results' }));
+    const batch = screen.getByRole('textbox', { name: 'Program stdin' });
+    fireEvent.change(batch, { target: { value: 'configured before first run' } });
+    const interactive = screen.getByRole('radio', { name: 'Interactive' });
+    fireEvent.click(interactive);
+    expect(screen.queryByRole('textbox', { name: 'Program stdin' })).toBeNull();
+    fireEvent.click(screen.getByRole('radio', { name: 'Batch' }));
+    expect(screen.getByDisplayValue('configured before first run')).toBeTruthy();
+    expect(createEmception).not.toHaveBeenCalled();
+    expect(runtime.runTests).not.toHaveBeenCalled();
+    expect(submitted).not.toHaveBeenCalled();
+    expect(screen.queryByTestId('program-stdout')).toBeNull();
+    expect(screen.queryByTestId('test-results-panel')).toBeNull();
+  });
+
   it('starts a clean workspace when the authenticated context changes', async () => {
     const definition = executableDelivery();
     const { rerender } = render(<CodingSurface mode="learner" contextKey="attempt-a" definition={definition} />);
-    fireEvent.change(screen.getByTestId('monaco-editor'), { target: { value: 'attempt-a code' } });
+    fireEvent.change(await screen.findByTestId('monaco-editor'), { target: { value: 'attempt-a code' } });
     rerender(<CodingSurface mode="learner" contextKey="attempt-b" definition={definition} />);
-    expect(screen.getByDisplayValue(definition.files[0].content)).toBeTruthy();
+    expect(await screen.findByDisplayValue(definition.files[0].content)).toBeTruthy();
     expect(screen.queryByDisplayValue('attempt-a code')).toBeNull();
   });
 
@@ -152,7 +175,7 @@ describe('CodingSurface', () => {
     const key = 'coding-private-author-test';
     window.localStorage.removeItem(key);
     render(<CodingSurface mode="author" definition={authoringByType['standard-io']} workspaceStorageKey={key} />);
-    fireEvent.change(screen.getByTestId('monaco-editor'), { target: { value: 'author draft' } });
+    fireEvent.change(await screen.findByTestId('monaco-editor'), { target: { value: 'author draft' } });
     expect(window.localStorage.getItem(key)).toBeNull();
   });
 
@@ -197,7 +220,7 @@ describe('CodingSurface', () => {
     expect(screen.getByText('Initial file: /home/user/helpers.cpp')).toBeTruthy();
     expect(screen.getByRole('tab', { name: 'helpers.cpp' }).getAttribute('aria-selected')).toBe('true');
     expect(screen.getByRole('tab', { name: 'program.cpp' })).toBeTruthy();
-    expect(screen.getByTestId('monaco-editor').getAttribute('readonly')).toBeNull();
+    expect((await screen.findByTestId('monaco-editor')).getAttribute('readonly')).toBeNull();
     expect(await screen.findByDisplayValue('int helper(){return 7;}')).toBeTruthy();
   });
 
@@ -209,7 +232,7 @@ describe('CodingSurface', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add personal case' }));
     expect(screen.getByRole('tab', { name: 'My cases' }).getAttribute('aria-selected')).toBe('true');
     fireEvent.click(screen.getByRole('button', { name: 'Code' }));
-    expect(screen.getAllByTestId('monaco-editor')).toHaveLength(1);
+    expect(await screen.findAllByTestId('monaco-editor')).toHaveLength(1);
   });
 
   it('runs personal inputs with current code without an oracle, grade or submission', async () => {
@@ -218,7 +241,7 @@ describe('CodingSurface', () => {
       .mockImplementationOnce(async (options) => ({ ...practiceObservation(), contextKey: options.contextKey, executionId: options.executionId }));
     const submit = vi.fn();
     render(<CodingSurface mode="learner" contextKey="actor.revision.attempt" definition={executableDelivery()} onSubmit={submit} />);
-    fireEvent.change(screen.getByTestId('monaco-editor'), { target: { value: 'EXACT PERSONAL RUN CODE' } });
+    fireEvent.change(await screen.findByTestId('monaco-editor'), { target: { value: 'EXACT PERSONAL RUN CODE' } });
     fireEvent.click(screen.getByRole('button', { name: 'Cases' }));
     fireEvent.click(screen.getByRole('button', { name: 'Add personal case' }));
     fireEvent.change(screen.getByLabelText('Standard input'), { target: { value: 'Ada\n' } });
@@ -321,7 +344,7 @@ describe('CodingSurface', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Add personal case' }));
     expect(screen.getByLabelText('left (integer)')).toBeTruthy();
     expect(screen.queryByRole('button', { name: 'Submit solution' })).toBeNull();
-    expect(screen.getAllByTestId('monaco-editor')).toHaveLength(1);
+    expect(await screen.findAllByTestId('monaco-editor')).toHaveLength(1);
     expect(createEmception).not.toHaveBeenCalled();
     expect(storage).not.toHaveBeenCalled();
     storage.mockRestore();

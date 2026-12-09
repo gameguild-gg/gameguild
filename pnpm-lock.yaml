@@ -977,6 +977,9 @@ importers:
       lucide-react:
         specifier: ^1.59.0
         version: 1.59.0(@types/react@19.3.0)(react@19.2.8)
+      monaco-editor:
+        specifier: ^0.57.0
+        version: 0.57.0
       react-resizable-panels:
         specifier: ^4.14.5
         version: 4.14.5(react-dom@19.2.8(react@19.2.8))(react@19.2.8)

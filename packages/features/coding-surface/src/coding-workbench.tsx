@@ -1,13 +1,14 @@
 'use client';
 
-import Editor from '@monaco-editor/react';
+import Editor, { loader } from '@monaco-editor/react';
 import { normalizeCodingPath, type CodingAuthoringDefinition, type CodingLearnerDelivery } from '@game-guild/coding';
 import type { WorkspaceConfig, WorkspaceFile } from '@gameguild/emception-ide';
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { createCodingEditorFiles, restoreCodingEditorFiles } from './editor-files';
 import { captureCodingSubmission } from './session';
+import { loadCodingEditorMonaco } from './monaco-loading';
 import { CodingSolvingLayout, type CodingSolvingLayoutProps } from './solving-layout';
-import type { CodingEditorController, CodingSurfaceExtension, CodingSurfaceMode } from './types';
+import type { CodingEditorController, CodingEditorRenderState, CodingSurfaceExtension, CodingSurfaceMode } from './types';
 
 interface CodingWorkbenchProps {
   readonly definition: CodingAuthoringDefinition | CodingLearnerDelivery;
@@ -66,6 +67,21 @@ export function CodingWorkbench({
   const filesRef = useRef(files);
   const [activePath, setActivePath] = useState(() => selectInitialPath(initialFiles, definition.entryPoint.path));
   const [editorError, setEditorError] = useState<string | null>(initial.error);
+  const [editorLoaded, setEditorLoaded] = useState(false);
+  const [editorRenderState, setEditorRenderState] = useState<CodingEditorRenderState>('loading');
+  useEffect(() => {
+    let active = true;
+    void loadCodingEditorMonaco()
+      .then(monaco => {
+        if (!active) return;
+        loader.config({ monaco });
+        setEditorLoaded(true);
+      })
+      .catch(() => { if (active) setEditorRenderState('unavailable'); });
+    return () => {
+      active = false;
+    };
+  }, []);
   const definitionRef = useRef(definition);
   useEffect(() => {
     definitionRef.current = definition;
@@ -177,9 +193,9 @@ export function CodingWorkbench({
   const sourceEditor = (
     <>
       <div className="gg-coding-toolbar">
-        <div className="gg-coding-runtime-status" data-state="ready">
+        <div className="gg-coding-runtime-status" data-state={editorRenderState}>
           <span className="gg-coding-status-dot" aria-hidden="true" />
-          Editor ready
+          {editorRenderState === 'ready' ? 'Editor ready' : editorRenderState === 'unavailable' ? 'Editor unavailable' : 'Loading editor...'}
         </div>
         <div className="gg-coding-toolbar-actions">
           {extensionToolbar}
@@ -213,14 +229,20 @@ export function CodingWorkbench({
         ) : null}
       </div>
 
-      <div className="gg-coding-editor" data-testid="coding-editor">
-        {activeFile?.type === 'text' ? (
+      <div className="gg-coding-editor" data-testid="coding-editor" aria-busy={editorRenderState === 'loading'}>
+        {activeFile?.type === 'text' && editorRenderState === 'unavailable' ? (
+          <div className="gg-coding-retained-source">
+            <p role="alert" className="gg-coding-error">Code editor could not load. Your files are retained.</p>
+            <textarea aria-label="Retained source code" readOnly spellCheck={false} value={activeFile.content} />
+          </div>
+        ) : activeFile?.type === 'text' && editorLoaded ? (
           <Editor
             path={`coding://${encodeURIComponent(contextKey)}${activeFile.path}`}
             value={activeFile.content}
             language={languageForPath(activeFile.path)}
             theme="vs-dark"
             onChange={changeActiveFile}
+            onMount={() => setEditorRenderState('ready')}
             options={{
               automaticLayout: true,
               fontSize: 14,
@@ -233,7 +255,7 @@ export function CodingWorkbench({
           />
         ) : (
           <div className="gg-coding-empty" role="status">
-            Select a source file to begin.
+            {activeFile?.type === 'text' ? 'Loading editor...' : 'Select a source file to begin.'}
           </div>
         )}
       </div>
@@ -411,7 +433,7 @@ const workbenchStyles = `
     background: #eab308;
   }
   .gg-coding-runtime-status[data-state='ready'] .gg-coding-status-dot { background: #22c55e; }
-  .gg-coding-runtime-status[data-state='error'] .gg-coding-status-dot { background: #ef4444; }
+  .gg-coding-runtime-status[data-state='unavailable'] .gg-coding-status-dot { background: #ef4444; }
   .gg-coding-tabs {
     min-height: 38px;
     gap: 2px;
@@ -452,6 +474,14 @@ const workbenchStyles = `
     font-size: 20px;
   }
   .gg-coding-editor { min-height: 260px; overflow: hidden; }
+  .gg-coding-retained-source { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; min-width: 0; }
+  .gg-coding-retained-source textarea {
+    width: 100%; min-width: 0; min-height: 220px; resize: none;
+    box-sizing: border-box; border: 0; padding: 14px;
+    background: var(--card, #18181b); color: var(--foreground, #f4f4f5);
+    font: 14px/1.5 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    white-space: pre; overflow: auto;
+  }
   .gg-coding-empty { display: grid; height: 100%; place-items: center; color: var(--muted-foreground, #a1a1aa); }
   .gg-coding-output {
     max-height: min(42vh, 420px);
