@@ -48,6 +48,7 @@ export interface GradingScenarioAdapterSummary {
   checkpoints: string[];
   scenarios: GradingScenarioDefinitionSummary[];
   capabilityCatalog: GradingScenarioCapabilitySummary[];
+  operations?: readonly { readonly key: string; readonly label: string; readonly checkpoint: string }[];
 }
 
 export interface GradingScenarioPersonaSummary {
@@ -124,6 +125,10 @@ export interface PrepareGradingScenarioSelection extends GradingScenarioSelectio
   fresh: boolean;
 }
 
+export interface GradingScenarioOperationSelection extends GradingScenarioSelection {
+  operationKey: string;
+}
+
 export interface GradingScenarioOperationResult {
   state: GradingScenarioState;
   progress: string[];
@@ -144,6 +149,7 @@ export interface GradingScenarioAdapter {
   ): Promise<GradingScenarioOperationResult>;
   verify(scenarioKey: string): Promise<GradingScenarioOperationResult>;
   reset(scenarioKey: string): Promise<GradingScenarioResetResult>;
+  operate?(scenarioKey: string, operationKey: string, webBaseUrl: string): Promise<GradingScenarioOperationResult>;
 }
 
 export type GradingScenarioActionResult =

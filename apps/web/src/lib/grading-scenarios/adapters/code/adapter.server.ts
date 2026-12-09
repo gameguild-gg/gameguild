@@ -11,6 +11,10 @@ export function codeScenarioSummary(): GradingScenarioAdapterSummary {
   return {
     key: 'code', title: 'Coding grading', targetLabel: 'exercise', targetLabelPlural: 'exercises', defaultScenarioKey: CODE_SCENARIO_KEY,
     checkpoints: CODE_CHECKPOINTS.filter((checkpoint) => checkpoint !== 'empty'),
+    operations: [
+      { key: 'revoke-staff-review', label: 'Revoke staff review', checkpoint: 'learner-ready' },
+      { key: 'restore-staff-review', label: 'Restore staff review', checkpoint: 'learner-ready' },
+    ],
     scenarios: [{ key: CODE_SCENARIO_KEY, title: 'Basic coding: function and input/output', subject: 'individual', targets: CODE_TARGETS.map((key) => ({
       key, title: `Addition ${key}`, kind: 'coding-assignment', workflow: ['AutomatedReview', 'InstructorReview'], capability: key,
       validationCaseId: key === 'function' ? 'UX05-B-function-capture-retry' : 'UX05-B-standard-io-capture-retry', maxCheckpoint: 'learner-ready', reviewProvider: null,
@@ -27,6 +31,11 @@ export const codeGradingScenarioAdapter: GradingScenarioAdapter = {
   prepare: lifecycle.prepare,
   verify: (key) => lifecycle.verify(key),
   reset: (key) => lifecycle.reset(key),
+  operate: (key, operation, webBaseUrl) => {
+    requireCodeScenario(key);
+    if (operation !== 'revoke-staff-review' && operation !== 'restore-staff-review') throw new TypeError('Unknown Code scenario operation.');
+    return lifecycle.setStaffReviewAccess({ scenarioKey: CODE_SCENARIO_KEY, enabled: operation === 'restore-staff-review' }, webBaseUrl);
+  },
   async inspect(key) {
     requireCodeScenario(key);
     try { return await lifecycle.inspect(key); }

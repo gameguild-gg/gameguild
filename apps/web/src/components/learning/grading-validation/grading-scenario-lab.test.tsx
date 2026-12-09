@@ -4,13 +4,14 @@ import type { GradingScenarioLabModel } from "@/lib/grading-scenarios/contracts"
 
 vi.mock("@/lib/grading-scenarios/actions", () => ({
   inspectGradingScenarioAction: vi.fn(),
+  operateGradingScenarioAction: vi.fn(),
   prepareGradingScenarioAction: vi.fn(),
   resetGradingScenarioAction: vi.fn(),
   verifyGradingScenarioAction: vi.fn(),
 }));
 
 import { GradingScenarioLab } from "./grading-scenario-lab";
-import { resetGradingScenarioAction } from '@/lib/grading-scenarios/actions';
+import { operateGradingScenarioAction, resetGradingScenarioAction } from '@/lib/grading-scenarios/actions';
 
 const NON_SECRET_TEST_PASSWORD = ["scenario", "fixture"].join("-");
 
@@ -110,6 +111,27 @@ const model: GradingScenarioLabModel = {
 };
 
 describe("GradingScenarioLab", () => {
+  it('revokes/restores staff through explicit Code-owned commands without resetting a scenario', async () => {
+    const basic = structuredClone(model);
+    basic.adapters[0].defaultScenarioKey = 'basic-coding';
+    basic.adapters[0].scenarios[0].key = 'basic-coding';
+    basic.states[0].scenarioKey = 'basic-coding';
+    basic.adapters[0].operations = [
+      { key: 'revoke-staff-review', label: 'Revoke staff review', checkpoint: 'learner-ready' },
+      { key: 'restore-staff-review', label: 'Restore staff review', checkpoint: 'learner-ready' },
+    ];
+    vi.mocked(operateGradingScenarioAction).mockResolvedValue({ success: true, message: 'Scenario operation completed.',
+      state: { ...basic.states[0], health: 'unhealthy', confirmedCheckpoint: null }, progress: [] });
+    render(<GradingScenarioLab initialModel={basic} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Revoke staff review', exact: true }));
+    await waitFor(() => expect(operateGradingScenarioAction).toHaveBeenCalledWith({ adapterKey: 'code', scenarioKey: 'basic-coding', operationKey: 'revoke-staff-review' }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Scenario operation completed.');
+    expect(screen.getByText('Needs attention')).toBeVisible();
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Restore staff review', exact: true })).toBeEnabled());
+    fireEvent.click(screen.getByRole('button', { name: 'Restore staff review', exact: true }));
+    await waitFor(() => expect(operateGradingScenarioAction).toHaveBeenCalledWith({ adapterKey: 'code', scenarioKey: 'basic-coding', operationKey: 'restore-staff-review' }));
+    expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  });
   it("renders a non-quiz adapter through the generic grading contracts", () => {
     render(<GradingScenarioLab initialModel={model} />);
 
@@ -123,6 +145,7 @@ describe("GradingScenarioLab", () => {
     expect(screen.getByText("Assignment persisted")).toBeVisible();
     expect(screen.getByText("CODE-REVIEW-001")).toBeVisible();
     expect(screen.queryByText(/quiz/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Revoke staff review', exact: true })).not.toBeInTheDocument();
   });
 
   it('closes the confirmation on dispatch so reset feedback is not hidden behind an inert dialog', async () => {

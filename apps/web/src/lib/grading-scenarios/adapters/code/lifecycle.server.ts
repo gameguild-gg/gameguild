@@ -2,9 +2,9 @@ import 'server-only';
 
 import { isDeepStrictEqual } from 'node:util';
 import type { GradingScenarioCheck, GradingScenarioLink, GradingScenarioResetResult, GradingScenarioState, PrepareGradingScenarioInput } from '../../contracts';
-import { CODE_LEARNERS, CODE_PERSONAS, CODE_PERSONA_LABELS, CODE_SCENARIO_KEY, codeCheckpoint, list, localOrigin, object, requireCodeScenario, selectCodeTargets, text, type CodeManifest, type CodePersonaKey, type CodeTargetResources } from './contracts';
+import { CODE_LEARNERS, CODE_PERSONAS, CODE_PERSONA_LABELS, CODE_SCENARIO_KEY, codeCheckpoint, codeStaffReviewScope, codeStaffReviewSelection, list, localOrigin, object, requireCodeScenario, selectCodeTargets, text, type CodeManifest, type CodePersonaKey, type CodeTargetResources } from './contracts';
 import { CORE_SOURCE_PATH, coreCodingSolution, createCoreCodingDefinition } from './fixtures.mjs';
-import type { CodeScenarioApi, CodeScenarioDependencies } from './ports';
+import type { CodeScenarioApi, CodeScenarioDependencies, CodeStaffReviewOperation } from './ports';
 import { createCodeManifest } from './storage.server';
 
 function ensure(condition: boolean, message: string): asserts condition {
@@ -395,8 +395,28 @@ export function createCodeScenarioLifecycle(dependencies: CodeScenarioDependenci
     });
   }
 
+  const setStaffReviewAccess: CodeStaffReviewOperation = async (input, webBaseUrl) => {
+    const selection = codeStaffReviewSelection(input);
+    const origin = localOrigin(webBaseUrl);
+    return store.locked(async () => {
+      const manifest = await store.read();
+      ensure(manifest !== null && manifest.checkpoint === 'learner-ready', 'Staff access requires the prepared learner-ready Code fixture.');
+      ensure(manifest.environment.webBaseUrl === origin, 'The staff access request origin does not match its owned scenario.');
+      codeStaffReviewScope(manifest);
+      try {
+        const owner = await connect(manifest, 'instructor', false);
+        ownsCourse(manifest, object(await owner.request('GET', coursePath(manifest))));
+        if (await staffCapabilities(manifest) !== selection.enabled) await setStaffReview(manifest, selection.enabled);
+        ensure(await staffCapabilities(manifest) === selection.enabled, 'The staff access mutation did not become effective.');
+        // Temporary denial never relinquishes the owned intent needed by reset.
+        return await verifyManifest(manifest);
+      } catch (error) { manifest.diagnostic = diagnostic(error); await persist(manifest); throw error; }
+    });
+  };
+
   return {
     prepare,
+    setStaffReviewAccess,
     async inspect(key: string) { requireCodeScenario(key); return codeScenarioState(await store.read()); },
     async verify(key: string) {
       requireCodeScenario(key);

@@ -6,6 +6,7 @@ import type { GradingScenarioState } from "./contracts";
 const mocks = vi.hoisted(() => ({
   access: vi.fn(),
   inspect: vi.fn(),
+  operate: vi.fn(),
   prepare: vi.fn(),
   reset: vi.fn(),
   verify: vi.fn(),
@@ -17,6 +18,7 @@ vi.mock("./access.server", () => ({
 }));
 vi.mock("./service.server", () => ({
   inspectGradingScenario: mocks.inspect,
+  operateGradingScenario: mocks.operate,
   prepareGradingScenario: mocks.prepare,
   resetGradingScenario: mocks.reset,
   verifyGradingScenario: mocks.verify,
@@ -25,6 +27,7 @@ vi.mock("next/cache", () => ({ revalidatePath: mocks.revalidatePath }));
 
 import {
   inspectGradingScenarioAction,
+  operateGradingScenarioAction,
   prepareGradingScenarioAction,
   resetGradingScenarioAction,
 } from "./actions";
@@ -58,6 +61,7 @@ describe("grading scenario actions", () => {
     });
     mocks.inspect.mockResolvedValue(state);
     mocks.prepare.mockResolvedValue({ state, progress: ["prepared"] });
+    mocks.operate.mockResolvedValue({ state, progress: [] });
     mocks.reset.mockResolvedValue({
       scenario: "review-matrix",
       removed: ["owned course"],
@@ -85,6 +89,37 @@ describe("grading scenario actions", () => {
       webBaseUrl: "http://localhost:3000",
       onProgress: expect.any(Function),
     });
+  });
+
+  it('dispatches a declared operation with only the authenticated operator origin', async () => {
+    expect(await operateGradingScenarioAction({ adapterKey: 'code', scenarioKey: 'basic-coding', operationKey: 'revoke-staff-review' }))
+      .toMatchObject({ success: true, message: 'Scenario operation completed.', state });
+    expect(mocks.operate).toHaveBeenCalledWith('code', 'basic-coding', 'revoke-staff-review', 'http://localhost:3000');
+  });
+
+  it('rejects authorization coordinates rather than forwarding caller-controlled actor, scope or credentials', async () => {
+    for (const key of ['actorId', 'tenantId', 'courseId', 'token', 'webBaseUrl', 'permissions']) {
+      expect(await operateGradingScenarioAction({ adapterKey: 'code', scenarioKey: 'basic-coding', operationKey: 'revoke-staff-review',
+        ...{ [key]: 'untrusted' },
+      })).toMatchObject({ success: false });
+    }
+    expect(mocks.operate).not.toHaveBeenCalled();
+  });
+
+  it('denies every unavailable operator context before dispatching a scenario operation', async () => {
+    for (const reason of ['disabled', 'non-local', 'unauthenticated', 'forbidden']) {
+      mocks.access.mockResolvedValue({ allowed: false, webBaseUrl: null, reason });
+      expect(await operateGradingScenarioAction({ adapterKey: 'code', scenarioKey: 'basic-coding', operationKey: 'revoke-staff-review' }))
+        .toMatchObject({ success: false, error: expect.stringMatching(/unavailable/) });
+    }
+    expect(mocks.operate).not.toHaveBeenCalled();
+  });
+
+  it('retains mutation failures without returning success or invalidating the displayed state', async () => {
+    mocks.operate.mockRejectedValue(new Error('Staff access did not become effective.'));
+    expect(await operateGradingScenarioAction({ adapterKey: 'code', scenarioKey: 'basic-coding', operationKey: 'revoke-staff-review' }))
+      .toEqual({ success: false, error: 'Staff access did not become effective.' });
+    expect(mocks.revalidatePath).not.toHaveBeenCalled();
   });
 
   it("refreshes state without running verification", async () => {

@@ -138,6 +138,66 @@ function fixture() {
 }
 
 describe('Code lab lifecycle boundaries', () => {
+  it('revokes/restores owned staff access without deleting or rewriting any academic resource', async () => {
+    const f = fixture(); await f.lifecycle.prepare(f.input);
+    const resources = structuredClone(f.manifest.resources);
+    const personas = structuredClone(f.manifest.personas);
+    f.calls.length = 0;
+    const revoked = await f.lifecycle.setStaffReviewAccess({ scenarioKey: 'basic-coding', enabled: false }, f.input.webBaseUrl);
+    expect(f.staff.granted).toBe(false);
+    expect(f.manifest.resources).toEqual(resources);
+    expect(f.manifest.personas).toEqual(personas);
+    expect(f.manifest.resources.staffReviewGrant).toBe(true);
+    expect(revoked.state.health).toBe('unhealthy');
+    expect(revoked.state.checks).toContainEqual(expect.objectContaining({ name: 'Staff reviewer: scoped review only', ok: false }));
+    expect(f.calls.every(call => call.method === 'GET')).toBe(true);
+    const restored = await f.lifecycle.setStaffReviewAccess({ scenarioKey: 'basic-coding', enabled: true }, f.input.webBaseUrl);
+    expect(restored.state.health).toBe('ready');
+    expect(f.staff.granted).toBe(true);
+    expect(f.manifest.resources).toEqual(resources);
+    expect(f.manifest.personas).toEqual(personas);
+    expect(f.calls.every(call => call.method === 'GET')).toBe(true);
+    expect(f.store.remove).not.toHaveBeenCalled();
+    expect(f.setStaffReview.mock.calls.map(([, enabled]) => enabled)).toEqual([true, false, true]);
+  });
+  it('requires an existing prepared owned fixture and the actual request origin before mutation', async () => {
+    const f = fixture();
+    await expect(f.lifecycle.setStaffReviewAccess({ scenarioKey: 'basic-coding', enabled: false }, f.input.webBaseUrl)).rejects.toThrow(/prepared/i);
+    await f.lifecycle.prepare(f.input); f.setStaffReview.mockClear();
+    for (const origin of ['http://localhost:3001', 'https://example.com']) {
+      await expect(f.lifecycle.setStaffReviewAccess({ scenarioKey: 'basic-coding', enabled: false }, origin)).rejects.toThrow();
+    }
+    f.course.title = 'Unowned course';
+    await expect(f.lifecycle.setStaffReviewAccess({ scenarioKey: 'basic-coding', enabled: false }, f.input.webBaseUrl)).rejects.toThrow(/ownership/i);
+    expect(f.setStaffReview).not.toHaveBeenCalled();
+    expect(f.manifest.resources.staffReviewGrant).toBe(true);
+  });
+  it('keeps owned intent on ineffective or lost revoke and recovers by live capability without repeating it', async () => {
+    const f = fixture(); await f.lifecycle.prepare(f.input); f.faults.stickyRevoke = true;
+    await expect(f.lifecycle.setStaffReviewAccess({ scenarioKey: 'basic-coding', enabled: false }, f.input.webBaseUrl)).rejects.toThrow(/effective/i);
+    expect(f.manifest.resources.staffReviewGrant).toBe(true);
+    f.faults.stickyRevoke = false; f.faults.lostRevokeReceipt = true;
+    await expect(f.lifecycle.setStaffReviewAccess({ scenarioKey: 'basic-coding', enabled: false }, f.input.webBaseUrl)).rejects.toThrow(/lost staff permission receipt/i);
+    expect(f.manifest.resources.staffReviewGrant).toBe(true);
+    expect(f.manifest.diagnostic).toMatch(/lost staff permission receipt/i);
+    f.faults.lostRevokeReceipt = false;
+    const mutations = f.setStaffReview.mock.calls.length;
+    await f.lifecycle.setStaffReviewAccess({ scenarioKey: 'basic-coding', enabled: false }, f.input.webBaseUrl);
+    expect(f.setStaffReview).toHaveBeenCalledTimes(mutations);
+    expect((await f.lifecycle.reset('basic-coding')).failures).toEqual([]);
+    expect(f.store.remove).toHaveBeenCalledOnce();
+  });
+  it('does not acquire ownership of an unrecorded grant or mutate an authoring-only fixture', async () => {
+    const f = fixture(); await f.lifecycle.prepare({ ...f.input, checkpoint: 'authoring-ready' });
+    await expect(f.lifecycle.setStaffReviewAccess({ scenarioKey: 'basic-coding', enabled: true }, f.input.webBaseUrl)).rejects.toThrow(/prepared/i);
+    expect(f.setStaffReview).not.toHaveBeenCalled();
+    await f.lifecycle.prepare(f.input);
+    const recorded = await f.store.read(); expect(recorded).not.toBeNull();
+    if (!recorded) throw new Error('Expected recorded fixture.');
+    recorded.resources.staffReviewGrant = false; await f.store.write(recorded); f.setStaffReview.mockClear();
+    await expect(f.lifecycle.setStaffReviewAccess({ scenarioKey: 'basic-coding', enabled: false }, f.input.webBaseUrl)).rejects.toThrow(/intent/i);
+    expect(f.setStaffReview).not.toHaveBeenCalled();
+  });
   it('prepares only a distinct review-only Member, verifies capabilities and never enrolls staff', async () => {
     const f = fixture();
     const result = await f.lifecycle.prepare(f.input);
