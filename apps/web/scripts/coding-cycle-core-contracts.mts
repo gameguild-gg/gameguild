@@ -1,5 +1,6 @@
 import { assertCodingReviewFeedbackEvidence, type CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
 import { assertCodingReviewerStale, assertCodingReviewerConcurrent, type CodingReviewerStaleEvidence, type CodingReviewerConcurrentEvidence } from './coding-navigation-contracts.mts';
+import { assertCodingStaffReview, type CodingStaffReviewEvidence } from './coding-navigation-contracts.mts';
 import { assertCodingNavigationEvidence, assertCodingAccessEvidence, assertCodingReviewerThemes, assertCodingReviewerSelection, assertCodingReviewerViewport, assertCodingReviewerLocal, assertCodingAccessUiEvidence, assertCodingInactiveEnrollment, assertCodingOtherTenant, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingReviewerLocalEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence, type CodingOtherTenantEvidence } from './coding-navigation-contracts.mts';
 
 export const CORE_CODING_CASE_IDS = [
@@ -93,6 +94,7 @@ export interface CoreCodingEvidence {
   readonly reviewerLocal: readonly CodingReviewerLocalEvidence[];
   readonly reviewerStale: readonly CodingReviewerStaleEvidence[];
   readonly reviewerConcurrent: readonly CodingReviewerConcurrentEvidence[];
+  readonly staffReview: readonly CodingStaffReviewEvidence[];
   readonly accessUi: readonly CodingAccessUiEvidence[];
   readonly inactiveEnrollment: readonly CodingInactiveEnrollmentEvidence[];
   readonly otherTenant: readonly CodingOtherTenantEvidence[];
@@ -312,6 +314,7 @@ export function assertCoreCodingEvidence(evidence: CoreCodingEvidence): void {
   assertCodingReviewerLocal(evidence.reviewerLocal);
   assertCodingReviewerStale(evidence.reviewerStale);
   assertCodingReviewerConcurrent(evidence.reviewerConcurrent);
+  assertCodingStaffReview(evidence.staffReview);
   assertCodingAccessEvidence(evidence.access);
   assertCodingAccessUiEvidence(evidence.accessUi);
   assertCodingInactiveEnrollment(evidence.inactiveEnrollment);

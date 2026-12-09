@@ -76,6 +76,14 @@ const complete = {
     independentSubmissionUnchanged: true, singleRoundRetained: true, resultWithheld: true,
     loserReloadCanonical: true, releasedAfterRecovery: true,
   }))),
+  staffReview: /** @type {const} */ (['function', 'standard-io']).map(family => ({
+    family, answer: /** @type {const} */ ('compile-error'), role: /** @type {const} */ ('Member'),
+    independentActor: true, sameTenant: true, browserSessionMatches: true, reviewOnly: true,
+    queueStatus: 200, frozenRuntimeStatus: 200, liveDefinitionStatus: 403, editStatus: 403, publishStatus: 403,
+    frozenSubmissionUnchanged: true, reviewCompletedThroughUi: true, staffResultMatchesOwner: true,
+    singleRoundRetained: true, withheldUntilRelease: true, releaseCompletedThroughUi: true,
+    freshLearnerResultMatches: true, independentSubmissionUnchanged: true, otherQueueEntriesUnchanged: true,
+  })),
   accessUi: /** @type {const} */ (['function', 'standard-io']).flatMap(family => CODING_NAVIGATION_LOCALES.flatMap(locale =>
     CODING_ACCESS_ACTORS.flatMap(actor => (actor === 'outsider' ? [...CODING_ACCESS_UI_ROUTES, /** @type {const} */ ('activity')] : CODING_ACCESS_UI_ROUTES).map(route => ({
       family, locale, actor, route, status: route === 'activity' ? 200 : 403,
@@ -151,6 +159,25 @@ const complete = {
   })),
   privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
 };
+
+test('the complete official oracle cannot pass without distinct review-only staff acting on both families', () => {
+  const missing = structuredClone(complete);
+  Reflect.deleteProperty(missing, 'staffReview');
+  assert.throws(() => assertCoreCodingEvidence(missing), /staff review/i);
+  assert.throws(() => assertCoreCodingEvidence({ ...complete, staffReview: [] }), /staff review/i);
+  for (const [index, row] of complete.staffReview.entries()) {
+    assert.throws(() => assertCoreCodingEvidence({ ...complete, staffReview: complete.staffReview.filter((_, key) => key !== index) }), /staff review/i);
+    assert.throws(() => assertCoreCodingEvidence({ ...complete, staffReview: [...complete.staffReview, row] }), /staff review/i);
+    for (const [key, value] of Object.entries(row)) {
+      const absent = structuredClone(complete); Reflect.deleteProperty(absent.staffReview[index], key);
+      assert.throws(() => assertCoreCodingEvidence(absent), /staff review/i);
+      for (const invalid of [null, '', NaN, Infinity, typeof value === 'boolean' ? false : typeof value === 'number' ? value + 1 : 'owner']) {
+        const changed = structuredClone(complete); Reflect.set(changed.staffReview[index], key, invalid);
+        assert.throws(() => assertCoreCodingEvidence(changed), /staff review/i);
+      }
+    }
+  }
+});
 
 test('B3 official oracle rejects missing competing review observations', () => {
   const missing = structuredClone(complete);

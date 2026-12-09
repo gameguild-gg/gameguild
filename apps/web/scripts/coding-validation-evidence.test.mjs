@@ -240,11 +240,38 @@ function official() {
       independentSubmissionUnchanged: true, singleRoundRetained: true, resultWithheld: true,
       loserReloadCanonical: true, releasedAfterRecovery: true,
     }))),
+    staffReview: ['function', 'standard-io'].map(family => ({
+      family, answer: 'compile-error', role: 'Member', independentActor: true, sameTenant: true,
+      browserSessionMatches: true, reviewOnly: true, queueStatus: 200, frozenRuntimeStatus: 200,
+      liveDefinitionStatus: 403, editStatus: 403, publishStatus: 403,
+      frozenSubmissionUnchanged: true, reviewCompletedThroughUi: true, staffResultMatchesOwner: true,
+      singleRoundRetained: true, withheldUntilRelease: true, releaseCompletedThroughUi: true,
+      freshLearnerResultMatches: true, independentSubmissionUnchanged: true, otherQueueEntriesUnchanged: true,
+    })),
     privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [], passed: true,
     commit: 'b'.repeat(40), hashes,
     environment: { webBaseUrl: 'http://localhost:3000', apiBaseUrl: 'http://localhost:8080' },
   };
 }
+
+test('staff review candidates require complete application observations and discard private actor metadata', () => {
+  const input = official();
+  const passes = (/** @type {unknown} */ value) => createCodingValidationCandidate(value).cases.filter(entry => entry.status === 'pass').length;
+  assert.equal(passes(input), 21);
+  for (const staffReview of [undefined, [], input.staffReview.slice(1), [...input.staffReview, input.staffReview[0]],
+    input.staffReview.map(() => input.staffReview[0]),
+    ...Object.keys(input.staffReview[0]).map(key => input.staffReview.map(row => ({ ...row, [key]: null }))),
+    ...Object.entries(input.staffReview[0]).filter(([, value]) => value === true)
+      .map(([key]) => input.staffReview.map(row => ({ ...row, [key]: false }))),
+    ...['queueStatus', 'frozenRuntimeStatus', 'liveDefinitionStatus', 'editStatus', 'publishStatus'].flatMap(key =>
+      [400, 401, 404, 500, NaN, Infinity].map(value => input.staffReview.map(row => ({ ...row, [key]: value })))),
+  ]) assert.equal(passes({ ...input, staffReview }), 0);
+  const sensitive = { ...input, staffReview: input.staffReview.map(row => ({ ...row,
+    email: 'staff-secret@qgs.test', actorId: 'private-actor-id', token: 'private-bearer', source: 'private-student-code',
+  })) };
+  assert.equal(passes(sensitive), 21);
+  assert.doesNotMatch(JSON.stringify(createCodingValidationCandidate(sensitive)), /staff-secret|private-actor-id|private-bearer|private-student-code/);
+});
 
 test('B3 candidate rejects incomplete competing actions instead of projecting row flags as passes', () => {
   const input = official();

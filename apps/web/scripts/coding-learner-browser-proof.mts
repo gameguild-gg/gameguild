@@ -14,6 +14,7 @@ import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlo
 import { CORE_CODING_PROOF_CASE_IDS, CORE_CODING_TECHNICAL_CASE_IDS, CORE_CODING_SUBMISSION_CASE_IDS, CORE_CODING_WORKER_CASE_IDS, CORE_CODING_TIMEOUT_CASE_IDS, CORE_CODING_CANCELLATION_CASE_IDS, invalidCoreCodingResponses } from './coding-cycle-core-contracts.mts';
 import type { CoreCodingWorkerControl } from './coding-cycle-worker-control.mts';
 import type { CodingReviewerStaleEvidence, CodingReviewerConcurrentEvidence } from './coding-navigation-contracts.mts';
+import type { CodingStaffReviewEvidence } from './coding-navigation-contracts.mts';
 import { observeCoreRequestCancellation } from './coding-cycle-cancellation-control.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
 import { inCodingFeedbackThemes, observeCodingTextContrast } from './coding-feedback-browser-support.mts';
@@ -712,6 +713,7 @@ interface CoreHostReport extends CoreCodingEvidence {
   reviewerLocal: CodingReviewerLocalEvidence[];
   reviewerStale: CodingReviewerStaleEvidence[];
   reviewerConcurrent: CodingReviewerConcurrentEvidence[];
+  staffReview: CodingStaffReviewEvidence[];
   accessUi: CodingAccessUiEvidence[];
   inactiveEnrollment: CodingInactiveEnrollmentEvidence[];
   otherTenant: CodingOtherTenantEvidence[];
@@ -740,6 +742,67 @@ interface SubmittedCoreFlow {
   readonly dispatches: { response: CodeSubmissionEnvelope; key: string }[];
   readonly localDraftIgnored: boolean;
   readonly snapshotMatches: boolean;
+}
+
+async function observeStaffReviewAccess(
+  persona: Persona, owner: Persona, courseId: string, flow: SubmittedCoreFlow,
+  alternate: SubmittedCoreFlow, beforeReview: Record<string, unknown>,
+) {
+  assert.equal(flow.answer, 'compile-error');
+  assert.notEqual(persona.userId, owner.userId);
+  assert.notEqual(persona.userId, flow.persona.userId);
+  assert.equal(persona.api.tenantId, owner.api.tenantId);
+  const encoded = text(persona.api.token).split('.')[1];
+  assert.ok(encoded);
+  const claims = record(JSON.parse(Buffer.from(encoded, 'base64url').toString('utf8')));
+  const role = claims.role ?? claims.roles ?? claims['http://schemas.microsoft.com/ws/2008/06/identity/claims/role'];
+  const roles: readonly unknown[] = Array.isArray(role) ? role : [role];
+  assert.ok(roles.includes('Member') && !roles.some(value => typeof value === 'string' && /admin|owner/i.test(value)));
+  const course = `/v1/courses/${courseId}`;
+  const capabilities = record(await request(persona.api, `${course}/access/capabilities`));
+  assert.equal(capabilities.courseId, courseId);
+  for (const key of ['courseExists', 'isTenantMember', 'canReviewAsStaff']) assert.equal(capabilities[key], true);
+  for (const key of ['isOwner', 'hasActiveEnrollment', 'canLearn', 'canEdit', 'canPublish']) assert.equal(capabilities[key], false);
+  const content = `${course}/content/${flow.lesson.id}`;
+  const queuePath = `/v1/assessments/${flow.lesson.assessmentId}/grading-queue`;
+  const path = `/v1/assessments/runtime-submissions/${flow.submissionId}`;
+  const otherPath = `/v1/assessments/runtime-submissions/${alternate.submissionId}`;
+  const authoring = record(await request(owner.api, `${content}/authoring`));
+  const queue = record(await request(owner.api, queuePath));
+  const other = await request(owner.api, otherPath);
+  const otherItems = objects(queue.items).filter(item => item.submissionId !== flow.submissionId);
+  assert.equal(otherItems.length, 3, 'Staff review must retain the three independent learner queue entries.');
+  async function status(route: string, expected: number, method: 'GET' | 'PUT' | 'POST' = 'GET', body?: unknown): Promise<unknown> {
+    const response = await fetch(`${persona.api.baseUrl}${route}`, { method, redirect: 'error', signal: AbortSignal.timeout(30_000),
+      headers: { Authorization: `Bearer ${text(persona.api.token)}`, 'X-Tenant-Id': text(persona.api.tenantId),
+        ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+    assert.equal(response.status, expected, 'Review-only staff received an unexpected API authorization decision.');
+    if (expected === 200) return response.json();
+    await response.arrayBuffer();
+    return null;
+  }
+  assert.deepEqual(await status(queuePath, 200), queue);
+  assert.deepEqual(await status(path, 200), beforeReview);
+  await status(`${content}/coding-assignment/full`, 403);
+  await status(`${content}/authoring`, 403, 'PUT', { revision: authoring.revision, payload: authoring.payload });
+  await status(`${content}/authoring/publish`, 403, 'POST', { revision: authoring.revision });
+  assert.deepEqual(await request(owner.api, path), beforeReview, 'Staff authorization probes changed the pending submission.');
+  assert.deepEqual(await request(owner.api, queuePath), queue, 'Staff authorization probes changed the grading queue.');
+  async function assertIndependentWork(): Promise<void> {
+    assert.deepEqual(await request(owner.api, `${content}/authoring`), authoring, 'Staff review changed the authoring draft.');
+    assert.deepEqual(await request(owner.api, otherPath), other, 'Staff review changed an independent submission.');
+    const current = record(await request(owner.api, queuePath));
+    assert.deepEqual(objects(current.items).filter(item => item.submissionId !== flow.submissionId), otherItems,
+      'Staff review changed another learner queue entry.');
+  }
+  await assertIndependentWork();
+  return { persona, assertIndependentWork, evidence: {
+    family: flow.lesson.family, answer: 'compile-error' as const, role: 'Member' as const,
+    independentActor: true, sameTenant: true, reviewOnly: true,
+    queueStatus: 200, frozenRuntimeStatus: 200, liveDefinitionStatus: 403, editStatus: 403, publishStatus: 403,
+  } };
 }
 
 async function observeConcurrentReviewers(
@@ -1849,7 +1912,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     kind: 'actual-host-coding-official-cycle', nextHost: true, realApi: true,
     authentication: 'real-browser-credentials-route', officialGrading: true,
     personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
-    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], reviewFeedback: [], navigation: [], access: [], reviewerThemes: [], reviewerSelection: [], reviewerViewport: [], reviewerLocal: [], reviewerStale: [], reviewerConcurrent: [], accessUi: [], inactiveEnrollment: [], otherTenant: [], otherTenantArchived: false, apiSessionObservations: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
+    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], reviewFeedback: [], navigation: [], access: [], reviewerThemes: [], reviewerSelection: [], reviewerViewport: [], reviewerLocal: [], reviewerStale: [], reviewerConcurrent: [], staffReview: [], accessUi: [], inactiveEnrollment: [], otherTenant: [], otherTenantArchived: false, apiSessionObservations: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
     commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), environment, hashes,
     runtimeWorkerUrls: [], screenshots: [], accountLifecycle: 'sign-up-only-no-account-deletion',
     ownedFixture: { courseId: null, lessonIds: [] }, passed: false,
@@ -1908,6 +1971,10 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       { persona: await persona('learnerD'), answer: 'runtime-error' },
     ];
     const outsider = await persona('outsider');
+    const staffReviewer = await persona('staffReviewer');
+    assert.equal(resources.staffReviewGrant, true);
+    assert.equal(record(people.staffReviewer).enrollmentId, null);
+    assert.ok([owner, outsider, ...learners.map(value => value.persona)].every(value => value.userId !== staffReviewer.userId));
     courseId = text(resources.courseId);
     report.ownedFixture.courseId = courseId;
     await persist();
@@ -2235,7 +2302,13 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       }
       const frozen = record(execution.instructorVisibleContent);
       assert.equal(record(frozen.Problem).Statement, definitions.get(flow.lesson.family)?.Problem?.Statement);
-      let teacher = await openPage(browser, environment, owner, secret, report, false, pages);
+      let staffScope: Awaited<ReturnType<typeof observeStaffReviewAccess>> | undefined;
+      if (flow.answer === 'compile-error') {
+        const independent = submitted.find(candidate => candidate.lesson === flow.lesson && candidate.answer === 'correct');
+        assert.ok(independent);
+        staffScope = await observeStaffReviewAccess(await renewMember(environment, staffReviewer), owner, courseId, flow, independent, beforeReview);
+      }
+      let teacher = await openPage(browser, environment, staffScope?.persona ?? owner, secret, report, false, pages);
       const graderUrl = `${environment.webBaseUrl}/speedgrader/assessments/${flow.lesson.assessmentId}?course=${slug}&submission=${flow.submissionId}`;
       if (!technical) {
         const locale = flow.answer === 'correct' ? 'en-US' : 'pt-BR';
@@ -2323,6 +2396,20 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       const reviewed = record(await request(owner.api, runtimePath));
       const reviewedExecution = record(reviewed.execution);
       assert.equal(coreScore(record(reviewedExecution.instructorVisibleResult).score), expectedScore);
+      if (staffScope) {
+        assert.deepEqual(await request(staffScope.persona.api, runtimePath), reviewed, 'Staff and owner must read the same canonical review.');
+        assert.equal(reviewedExecution.requiresInstructorReview, false);
+        assert.deepEqual(reviewedExecution.submittedResponse, execution.submittedResponse);
+        assert.deepEqual(reviewedExecution.instructorVisibleContent, frozen);
+        assert.equal(objects(reviewedExecution.history).length, 1);
+        assert.equal(objects(reviewedExecution.history)[0]?.status, 'Finalized');
+        assert.equal(record(reviewedExecution.instructorVisibleResult).feedback, feedback);
+        const item = objects(record(reviewedExecution.instructorVisibleResult).items).find(value => value.itemId === 'code');
+        assert.equal(item?.reviewMethod, 'InstructorReview');
+        assert.equal(item.handlerKey, 'instructor-review');
+        await staffScope.assertIndependentWork();
+        await capture(teacher.page, `${flow.lesson.family}-distinct-staff-reviewed`);
+      }
       let staleEvidence: Omit<CodingReviewerStaleEvidence, 'releasedAfterRecovery'> | undefined;
       if (stale && alternate) {
         console.log(`[coding-official-host] stale review ${flow.lesson.family} ${flow.answer}`);
@@ -2343,6 +2430,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       await capture(teacher.page, `${flow.lesson.family}-${flow.answer}-ready`);
       await teacher.page.getByTestId('release-result').click();
       await expect(teacher.page.getByTestId('result-release-status')).toContainText('Released to learner', { timeout: 60_000 });
+      if (staffScope) await capture(teacher.page, `${flow.lesson.family}-distinct-staff-released`);
       await closePage(teacher);
       const fresh = await openPage(browser, environment, activeLearner, secret, report, true, pages);
       await fresh.page.goto(`${environment.webBaseUrl}/learn/courses/${slug}/activities/assessment-${flow.lesson.assessmentId}`, { waitUntil: 'load' });
@@ -2360,6 +2448,23 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       assert.equal(released.submissionId, flow.submissionId);
       assert.equal(released.definitionRevisionId, flow.revisionId);
       assert.equal(releasedExecution.activeRoundId, roundId);
+      if (staffScope) {
+        const ownerReleased = record(await request(owner.api, runtimePath));
+        assert.deepEqual(await request(staffScope.persona.api, runtimePath), ownerReleased);
+        const canonical = record(ownerReleased.execution);
+        assert.deepEqual(canonical.submittedResponse, execution.submittedResponse);
+        assert.deepEqual(canonical.instructorVisibleContent, frozen);
+        assert.equal(canonical.activeRoundId, roundId);
+        assert.equal(objects(canonical.history).length, 1);
+        assert.equal(objects(canonical.history)[0]?.released, true);
+        assert.deepEqual(releasedExecution.learnerVisibleResult, canonical.instructorVisibleResult);
+        await staffScope.assertIndependentWork();
+        report.staffReview.push({ ...staffScope.evidence, browserSessionMatches: true, frozenSubmissionUnchanged: true,
+          reviewCompletedThroughUi: true, staffResultMatchesOwner: true, singleRoundRetained: true,
+          withheldUntilRelease: true, releaseCompletedThroughUi: true, freshLearnerResultMatches: true,
+          independentSubmissionUnchanged: true, otherQueueEntriesUnchanged: true });
+        console.log(`[coding-official-host] distinct-staff review-release ${flow.lesson.family}`);
+      }
       if (technical) {
         const releasedItem = objects(record(releasedExecution.learnerVisibleResult).items).find((value) => value.itemId === 'code');
         assert.ok(releasedItem && text(releasedItem.feedback).includes(category), 'Released item feedback lost the official failure category.');

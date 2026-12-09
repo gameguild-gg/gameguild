@@ -81,6 +81,48 @@ export interface CodingReviewerStaleEvidence {
   readonly releasedAfterRecovery: boolean;
 }
 
+export interface CodingStaffReviewEvidence {
+  readonly family: 'function' | 'standard-io';
+  readonly answer: 'compile-error';
+  readonly role: 'Member';
+  readonly independentActor: boolean;
+  readonly sameTenant: boolean;
+  readonly browserSessionMatches: boolean;
+  readonly reviewOnly: boolean;
+  readonly queueStatus: number;
+  readonly frozenRuntimeStatus: number;
+  readonly liveDefinitionStatus: number;
+  readonly editStatus: number;
+  readonly publishStatus: number;
+  readonly frozenSubmissionUnchanged: boolean;
+  readonly reviewCompletedThroughUi: boolean;
+  readonly staffResultMatchesOwner: boolean;
+  readonly singleRoundRetained: boolean;
+  readonly withheldUntilRelease: boolean;
+  readonly releaseCompletedThroughUi: boolean;
+  readonly freshLearnerResultMatches: boolean;
+  readonly independentSubmissionUnchanged: boolean;
+  readonly otherQueueEntriesUnchanged: boolean;
+}
+
+export function assertCodingStaffReview(evidence: readonly CodingStaffReviewEvidence[]): void {
+  if (!isList(evidence) || evidence.length !== 2) {
+    throw new TypeError('Staff review requires both distinct review-only Member application observations.');
+  }
+  for (const family of ['function', 'standard-io'] as const) {
+    const matches = evidence.filter(value => value.family === family);
+    const row = matches[0];
+    if (matches.length !== 1 || !row || row.answer !== 'compile-error' || row.role !== 'Member' ||
+        row.independentActor !== true || row.sameTenant !== true || row.browserSessionMatches !== true || row.reviewOnly !== true ||
+        row.queueStatus !== 200 || row.frozenRuntimeStatus !== 200 || row.liveDefinitionStatus !== 403 || row.editStatus !== 403 || row.publishStatus !== 403 ||
+        row.frozenSubmissionUnchanged !== true || row.reviewCompletedThroughUi !== true || row.staffResultMatchesOwner !== true ||
+        row.singleRoundRetained !== true || row.withheldUntilRelease !== true || row.releaseCompletedThroughUi !== true ||
+        row.freshLearnerResultMatches !== true || row.independentSubmissionUnchanged !== true || row.otherQueueEntriesUnchanged !== true) {
+      throw new TypeError('Staff review must preserve scoped access, frozen identity, independent work and actual UI review/release.');
+    }
+  }
+}
+
 export interface CodingReviewerConcurrentEvidence {
   readonly family: 'function' | 'standard-io';
   readonly locale: (typeof CODING_NAVIGATION_LOCALES)[number];
