@@ -175,6 +175,22 @@ fixture diagnostic proves only preparation/cleanup and its named API reads
 or negatives; actual staff review/release, groups and the unchanged complete
 official/practice oracles still require their own real host evidence.
 
+CS-ADR-101 adds two mandatory `staffReview` rows to the complete official
+oracle, using the existing compile-error attempts in both families. Require
+an independent same-tenant, unenrolled Review-only Member, verified browser
+identity and matching owner/staff frozen runtime and queue. Actual authoring
+read/edit/publish decisions must remain HTTP 403; use valid existing request
+bodies and verify unchanged authoring/other work. Confirm review and release
+through that Member's ordinary UI, with one unchanged frozen round, withheld
+result and fresh learner feedback matching the canonical staff/owner result.
+Preserve every original case, flow, concurrency/stale and practice observation.
+Missing/false/duplicate staff rows reject the entire current source candidate;
+discard raw identity/code/credential metadata. Contracts/counterexamples and
+strict types precede driver edits; complete real hosts, capture/source/artifact/
+candidate/cleanup audit and affected unsuppressed gates end the slice. This is
+not persisted audit-actor proof, revoked-session academic access, group or
+distinct-actor concurrency qualification. See [the application ledger](./staff-review-application-evidence.md).
+
 Same-tenant UI denials are separately mandatory: 36 family/locale/actor/route
 observations cover known private definitions, submission lists, former grade
 redirects and SpeedGrader for both Members, plus the outsider's activity.

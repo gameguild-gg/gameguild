@@ -1,10 +1,25 @@
 # Part-04 implementation state
 
-Updated: 2026-12-08. Current authority: D-04-11/12/13/14/15/16/17/18/19 and CS-ADR-085/086/087/088/089/090/091/092/093/094/095/096/097/098/099/100.
+Updated: 2026-12-08. Current authority: D-04-11/12/13/14/15/16/17/18/19 and CS-ADR-085/086/087/088/089/090/091/092/093/094/095/096/097/098/099/100/101.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
+
+**CS-ADR-101: distinct staff academic slice is locally qualified.**
+The [application ledger](../../../testing/coding-grading/staff-review-application-evidence.md)
+records required two-family observations, independent counterexamples, strict
+complete web/scoped types/lint, 113 Node controls, 528 web/28 package tests
+and 394 selected security/architecture tests. `host-official-4WgfZF` /
+`candidate-Q6tYz2` passes all 21 cases/eight flows, both staff rows, 90 hashes/
+200 captures and zero browser/cleanup errors. Unchanged practice
+`host-solving-MMgsxg` / `candidate-2BGghR` passes eight cases, 33 hashes/40
+captures. Exact source/artifact/candidate/cleanup audits pass. Original source
+stays `8dd6e94a9b` plus worktree. Staff uses the existing frozen review UI
+for compile-error attempts, keeping Review-only scope and every original
+official/practice oracle. Do not promote a partial run, a fixture check or a
+later report identity into full acceptance. Group/revoke/race/human/CI and
+other retained 03/04 obligations remain separate; no canonical promotion.
 
 **CS-ADR-100: distinct staff fixture prepare/access/reset is locally qualified.**
 The [staff-fixture ledger](../../../testing/coding-grading/staff-review-fixture-evidence.md)
@@ -14,8 +29,9 @@ delete cleanup. Four actual bounded rows pass: capabilities, both families'
 queue-200/authoring-403/unchanged-state observations and protected web Verify.
 No learner submission or staff academic write occurs. Preserve the incorrect
 authoring expectation and external OS-runtime-update failures; the final
-restart matches four qualified DLLs and claims no new SDK build. Actual staff
-frozen review/release, groups and unchanged complete host oracles remain next.
+restart matches four qualified DLLs and claims no new SDK build. This historical
+fixture slice alone did not qualify academic work; CS-ADR-101's full reports
+above now qualify the bounded staff review/release slice, not groups/revocation.
 Implementation commit: `308c2557ac`; retain the diagnostic's actual source
 `d17ed36819` plus captured worktree rather than rewriting report metadata.
 
@@ -31,7 +47,7 @@ The supplementary host diagnostic is canceled before lab preparation at its
 owned API build, exit 1/zero rows/cleanup errors; preserve that nonpassing
 disposition instead of claiming a new full build or host result.
 
-**03-B3/03/04 remain open.** Initial readiness, failed C3, groups/distinct staff
+**03-B3/03/04 remain open.** Initial readiness, failed C3, groups/revoked staff
 and release races, broader access, failed editor/
 boot, regrade/override/gradebook and human/CI remain explicit obligations.
 No canonical, whole-phase or final safety acceptance is inferred.

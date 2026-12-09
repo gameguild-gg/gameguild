@@ -3182,6 +3182,39 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   and the source identity `d17ed36819` plus its captured worktree; the later
   implementation commit does not relabel any original report.
 
+## `CS-ADR-101`. Qualify actual review-only staff through the frozen workflow
+
+- Date: 2026-12-08. Status: accepted; the bounded staff slice is locally qualified.
+- Keep CS-ADR-100's seventh Member, exact owned Review grant and protected web
+  preparation/reset. Use that independent authenticated browser for both
+  existing compile-error attempts' actual review and release. Owner sessions
+  still run every original competing/ordered-stale correct/incorrect proof.
+- Dependency direction: browser proof -> existing web lab/authenticated review
+  UI and protected API -> immutable runtime. No production, platform/schema,
+  SDK/IDE, dependency, permission-policy or operational CLI change.
+- Require live Review-only capabilities, positive frozen runtime/queue reads,
+  authoring read/edit/publish HTTP 403s and unchanged authoring/independent work.
+  Observe actual UI confirmation/release, identical staff/owner canonical
+  result and fresh learner feedback with one unchanged frozen round.
+- Contract-first: a missing-observation counterexample fails independently;
+  strict contract types and all-field/duplicate/privacy counterexamples pass
+  before the driver changes. Candidate mapping allowlists named observations
+  and rejects any incomplete full source, never promotes canonical status.
+- Gates: unchanged complete 21-case/eight-flow official and eight-case practice
+  hosts, strict types, unsuppressed lint, affected controls/consumers, inspected
+  captures, exact source/artifact/candidate and owned cleanup audit. Retain all
+  failed attempts. See [the ledger](../../../testing/coding-grading/staff-review-application-evidence.md).
+- This slice does not expose or qualify the persisted audit actor merely from
+  browser identity. Groups, post-revoke academic access, distinct-staff races,
+  release/regrade races and whole 03/04/human/CI acceptance remain separate.
+- Actual full official `host-official-4WgfZF` / `candidate-Q6tYz2` (21 cases,
+  eight flows, two staff rows, 90 hashes/200 captures) and unchanged practice
+  `host-solving-MMgsxg` / `candidate-2BGghR` (eight cases, 33 hashes/40 captures)
+  pass with verified owned cleanup. The ledger records 113 Node controls, 528
+  web tests, 28 package neighbors, 394 selected security/architecture tests,
+  complete web/scoped types, exact lint and source/candidate/capture audits.
+  Source remains `8dd6e94a9b` plus the captured worktree, not a later identity.
+
 ## Modelo para novas decisoes
 
 ```text
