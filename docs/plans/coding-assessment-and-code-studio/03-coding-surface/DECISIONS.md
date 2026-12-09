@@ -3215,6 +3215,74 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   complete web/scoped types, exact lint and source/candidate/capture audits.
   Source remains `8dd6e94a9b` plus the captured worktree, not a later identity.
 
+## `CS-ADR-102`. Prove revoked staff access before deleting academic resources
+
+- Date: 2026-12-08. Status: locally qualified on 2026-12-09; no canonical promotion.
+- The current lab only revokes its exact staff Review grant during reset.
+  Add a Code-owned web command to temporarily revoke/restore that same owned
+  permission under the existing manifest lock. Retain its cleanup intent and
+  every course/content/submission identity. The existing architecture gate
+  rejects direct adapter imports in the lab: declare optional named operations
+  through its generic adapter registry, not a Code-specific UI branch. Quiz
+  declares none and preserves every existing operation. Do not introduce a
+  second lifecycle or change platform authorization.
+- Dependency direction: the existing lab -> guarded generic Server Action ->
+  adapter registry -> existing Code lifecycle/store -> permission helper -> the
+  guarded/versioned/audited Authorization endpoints. Both the action and the
+  permission helper enforce the local SystemAdmin request. Accept only a
+  registered adapter/scenario/operation selection, never actor/tenant/resource/
+  token inputs. The Code-owned command parses its internal strict boolean.
+- The lab must display a revoked fixture as unhealthy for `learner-ready`,
+  not claim that a missing required grant is ready. A failed/lost receipt or
+  ineffective mutation retains ownership and reports failure; restoration and
+  reset remain recoverable. No implicit reset or replacement grant ownership.
+- Contract-first gates: strict types, independent lifecycle/action/component
+  failures before implementation, all-field oracle/candidate counterexamples,
+  scoped unsuppressed lint and shared-lab regressions before the real driver.
+- In both families load a pending review with the distinct staff browser,
+  revoke through the lab, then prove that the already-open form cannot confirm
+  and retains its draft. Old and freshly authenticated Member API reads and
+  valid review/release writes must return actual HTTP 403; neither 401 nor
+  missing-resource 404 qualifies permission denial. Fresh UI destinations in
+  both locales must expose the real forbidden boundary without private work.
+- Compare retained owner/learner runtime, queue, authoring and independent work
+  before/after all probes; restore through the lab in finally and require
+  original identities and authorized frozen reads. Keep actual staff review/
+  release and every original 21-case/eight-flow official/eight-case practice
+  oracle. No skips, canonical promotion, SDK/IDE/schema or auth-policy changes.
+- Final gates: complete affected hosts, strict types, exact lint, applicable
+  shared regressions/security, inspected captures, original-source hashes,
+  candidate privacy and owned reset/process cleanup. Groups and distinct-actor
+  or release/regrade races remain separate.
+- The first real host is nonpassing: the API correctly returns 403 after
+  revoke, but the stale grading form says only `An unexpected error occurred.`
+  Repair only the owned shared grading panel's existing typed-403 presentation
+  for review/release, preserving the draft, state and all other errors. Two
+  independent component REDs precede that minimal repair. No Authorization,
+  authentication, SDK or API behavior change is justified by this finding.
+- The second full replay qualifies the repaired stale-form message, but the
+  observer opens a replacement staff login before probing its old API token.
+  Existing session eviction then returns 401, not permission denial. Preserve
+  that failure; probe retained credentials completely before renewal and keep
+  the required 403 for both credential states. Three independent ordering/
+  failure-propagation controls precede the minimal driver repair. Do not alter
+  session limits, authentication or the authorization oracle to pass it.
+- The complete intermediate official pass is retained at its original source.
+  Practice then exposes a strict selector matching two course links before a
+  one-row capture. Require exact link uniqueness before keyboard activation;
+  an independent Chrome control accepts a settled temporary fragment and
+  rejects permanent duplicates in both locales. Do not select `first()`,
+  change data/UI or increase deadlines. This observer repair does not qualify
+  the separate cold-readiness finding and requires both complete hosts again.
+- Final gates pass at `52754d4738` plus captured worktree: 21 official cases/
+  eight flows, both staff revocation/review rows and eight practice cases;
+  120 native/Chrome controls, 569 web tests, 28 package neighbors, 39 Quiz/MFA
+  controls, ten C# Quiz contracts and 394 selected security/architecture tests.
+  Strict types, exact 26-path unsuppressed lint and the 128-hash/250-capture/
+  33-path/source/candidate/cleanup audit pass. Preserve all original failures
+  and hashes in the [ledger](../../../testing/coding-grading/staff-review-revocation-evidence.md).
+  Groups, distinct-actor/release/regrade races and final 03/04 remain separate.
+
 ## Modelo para novas decisoes
 
 ```text

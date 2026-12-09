@@ -1,9 +1,25 @@
 # Coding surface implementation state
 
-Updated: 2026-12-08. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Decisions: CS-ADR-085/086/087/088/089/090/091/092/093/094/095/096/097/098/099/100/101. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Updated: 2026-12-09. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
+Decisions: CS-ADR-085/086/087/088/089/090/091/092/093/094/095/096/097/098/099/100/101/102. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
+
+**CS-ADR-102: retained-resource staff revocation is locally qualified.**
+The bounded [ledger](../../../testing/coding-grading/staff-review-revocation-evidence.md)
+preserves the contract/lifecycle/component failures, unchanged architecture
+guard, actual stale-form message defect and two observer-ordering failures.
+Registered operations keep the lab generic; the only product repair is the
+shared panel's explicit 403/load failure presentation. No platform/SDK change.
+Final `host-official-9cbtPJ` / `candidate-aFRtlE` passes 21 cases/eight flows,
+both revoked-staff rows and actual restored staff review/release; unchanged
+practice `host-solving-G6Rg7J` / `candidate-NWPmxD` passes eight cases.
+Strict types, 26-path exact lint, 120 native/Chrome controls, 569 web tests,
+28 package neighbors, 39 Quiz/MFA controls, ten Quiz backend contracts and 394
+selected security/architecture tests pass. The audit verifies 128 hashes,
+250 captures, exact candidates/owned cleanup and the scoped source tree.
+Original source stays `52754d4738` plus captured worktree; no canonical promotion.
+Next: actual groups and distinct-actor/release/regrade races, not redoing revoke.
 
 **CS-ADR-101: distinct staff frozen review/release is locally qualified.**
 The [application ledger](../../../testing/coding-grading/staff-review-application-evidence.md)
@@ -18,7 +34,7 @@ remain required. Unchanged practice `host-solving-MMgsxg` /
 `candidate-2BGghR` passes all eight cases, 33 hashes/40 captures. Exact audits
 compare 123 current hashes/240 captures and both candidates; owned reset and
 API/web process cleanup pass. Source stays `8dd6e94a9b` plus captured worktree.
-Next: revoked-staff academic access with retained resources, then actual groups.
+That checkpoint left revoked academic access to CS-ADR-102, qualified above.
 No product, platform, SDK/IDE or permission-policy change is involved.
 
 **CS-ADR-100: distinct review-only staff fixture prepared and reset in the real lab.**
@@ -39,7 +55,7 @@ plus its captured worktree, not relabeled to the later commit.
 
 **03-B3/03/04 remain open.** The known hook exposure has bounded qualification,
 not general log-safety or stream-cause acceptance. Preserve initial readiness, C3's separate
-nonpassing disposition, groups/revoked-staff access and release races, broader access, failed
+nonpassing disposition, groups and distinct-actor/release races, broader access, failed
 editor/boot, regrade/override/gradebook and human/CI. No canonical promotion.
 
 ## Qualified history
@@ -275,10 +291,10 @@ editor/boot, regrade/override/gradebook and human/CI. No canonical promotion.
   are released; no canonical or human acceptance is inferred.
 ## Next Action
 
-- Continue **03-B3** with actual distinct-staff frozen review/release/revoke
-  observations, then real groups and remaining access, using CS-ADR-100's
-  already implemented web-lab fixture rather than another lifecycle;
-  preserving CS-ADR-098's four competing browser-action observations and
+- Continue **03-B3** with real groups and remaining access/race obligations,
+  preserving CS-ADR-101/102's distinct-staff review/release and retained-resource
+  revoke/restore observations. Reuse CS-ADR-100's existing protected web lab.
+  Preserve CS-ADR-098's four competing browser-action observations and
   CS-ADR-096's four ordered stale-review observations and CS-ADR-095's
   eight reviewer executions/console/clean-selection observations and CS-ADR-094's
   two tenant phases, scoped reads/
@@ -302,7 +318,7 @@ editor/boot, regrade/override/gradebook and human/CI. No canonical promotion.
 | Slice | State | Remaining obligation |
 | --- | --- | --- |
 | 03-A contracts and authoring | contract/component/native-runtime qualified; full host closure still failed | scoped global-owner investigation and unchanged error-free C3; broader HTTP negatives remain E2E-03/04 |
-| 03-B learner/reviewer/host | bounded core/access/local review qualified; prior complete official/practice evidence retained; distinct staff fixture prepare/queue/authoring-denial/reset diagnostic passes | startup, broader authoring/gradebook access, failed-editor/boot, actual distinct-staff academic workflow, groups, regrade/override/gradebook/human evidence |
+| 03-B learner/reviewer/host | bounded core/access/local and distinct-staff review/release/revocation qualified; complete official/practice evidence retained | startup, broader authoring/gradebook access, failed-editor/boot, groups, distinct-actor/release races, regrade/override/gradebook/human evidence |
 | 03-C acceptance/handoff | open; shared request-error hook repair and closing gates qualified | integrated core/human academic walkthrough, final builds and E2E-00 CI; no general logger-audit inference |
 
 These are workflow checkpoints, not canonical capability statuses.

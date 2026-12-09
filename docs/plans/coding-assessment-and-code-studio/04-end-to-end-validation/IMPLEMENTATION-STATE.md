@@ -1,10 +1,24 @@
 # Part-04 implementation state
 
-Updated: 2026-12-08. Current authority: D-04-11/12/13/14/15/16/17/18/19 and CS-ADR-085/086/087/088/089/090/091/092/093/094/095/096/097/098/099/100/101.
+Updated: 2026-12-09. Current authority: D-04-11/12/13/14/15/16/17/18/19 and CS-ADR-085/086/087/088/089/090/091/092/093/094/095/096/097/098/099/100/101/102.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
+
+**CS-ADR-102: retained-resource staff revocation is locally qualified.**
+The [revocation ledger](../../../testing/coding-grading/staff-review-revocation-evidence.md)
+retains every original failure and exact source identity. Generic registered
+lab operations preserve the Code-owned lock/grant intent; the shared panel
+now exposes typed-403/load failures without losing drafts or changing policy.
+Final `host-official-9cbtPJ` / `candidate-aFRtlE` passes all 21 cases/eight flows
+and both staff revocation/review rows. Practice `host-solving-G6Rg7J` /
+`candidate-NWPmxD` passes all eight cases. Strict types, exact 26-path lint,
+120 native/Chrome controls, 569 web tests, 28 package neighbors, 39 Quiz/MFA
+controls, ten Quiz backend contracts and 394 selected security/architecture
+tests pass. Exact candidates, 128 hashes/250 captures and owned cleanup pass.
+Source remains `52754d4738` plus captured worktree. No canonical promotion;
+groups, distinct-actor/release/regrade races and final human/CI stay open.
 
 **CS-ADR-101: distinct staff academic slice is locally qualified.**
 The [application ledger](../../../testing/coding-grading/staff-review-application-evidence.md)
@@ -18,7 +32,7 @@ captures. Exact source/artifact/candidate/cleanup audits pass. Original source
 stays `8dd6e94a9b` plus worktree. Staff uses the existing frozen review UI
 for compile-error attempts, keeping Review-only scope and every original
 official/practice oracle. Do not promote a partial run, a fixture check or a
-later report identity into full acceptance. Group/revoke/race/human/CI and
+later report identity into full acceptance. Group/race/human/CI and
 other retained 03/04 obligations remain separate; no canonical promotion.
 
 **CS-ADR-100: distinct staff fixture prepare/access/reset is locally qualified.**
@@ -47,7 +61,7 @@ The supplementary host diagnostic is canceled before lab preparation at its
 owned API build, exit 1/zero rows/cleanup errors; preserve that nonpassing
 disposition instead of claiming a new full build or host result.
 
-**03-B3/03/04 remain open.** Initial readiness, failed C3, groups/revoked staff
+**03-B3/03/04 remain open.** Initial readiness, failed C3, groups/distinct staff races
 and release races, broader access, failed editor/
 boot, regrade/override/gradebook and human/CI remain explicit obligations.
 No canonical, whole-phase or final safety acceptance is inferred.
@@ -263,10 +277,10 @@ No canonical, whole-phase or final safety acceptance is inferred.
   cannot inherit, the deferred C3 global-preference exception.
 ## Next Action
 
-- Continue **03-B3** with actual distinct-staff frozen review/release/revoke
-  observations, then real groups and remaining access, using CS-ADR-100's
-  already implemented web-lab fixture rather than another lifecycle;
-  preserving CS-ADR-098's four competing-action rows and
+- Continue **03-B3** with real groups and remaining access/race obligations,
+  retaining CS-ADR-101/102's qualified distinct-staff review/release/revocation.
+  Reuse CS-ADR-100's existing protected web lab rather than another lifecycle.
+  Preserve CS-ADR-098's four competing-action rows and
   CS-ADR-096's four ordered stale-review observations and CS-ADR-095's
   eight reviewer execution/console/clean-selection observations, CS-ADR-094's
   two tenant phases, scoped home/content
@@ -291,7 +305,7 @@ No canonical, whole-phase or final safety acceptance is inferred.
 | `CODE-E2E-01` | catalog/report implementation locally qualified | named-source integration and final evidence review; no canonical promotion |
 | `CODE-E2E-02` | shared basic two-family lifecycle and owned access-tenant fixture/archive | later checkpoints, actual interrupted-receipt/environment recovery and concurrent ownership proof |
 | `CODE-E2E-03` | contracts/transport/technical cases, access/inactive/tenant controls and bounded shared request-error hook redaction | broader authoring/gradebook access, regrade/override/gradebook and integrated safety evidence |
-| `CODE-E2E-04` | prior complete bounded hosts/local review preserved; distinct review-only staff fixture prepare/access/reset diagnostic passes | actual distinct-staff academic workflow, groups, startup, failed C3, editor/boot transport, broader access, human and integrated evidence |
+| `CODE-E2E-04` | complete bounded hosts/local and distinct-staff review/release/revocation qualified | groups, distinct-actor/release races, startup, failed C3, editor/boot transport, broader access, human and integrated evidence |
 | `CODE-E2E-05` | protected Code lab and real shared prepare/reset replay | later checkpoint/diagnostic/recovery UI and full human academic acceptance |
 | `CODE-E2E-06` / `CODE-E2E-07` | requirements and source mappings recorded | root command/driver contracts, reviewed full reports, human/CI gates and integrated PR readiness |
 

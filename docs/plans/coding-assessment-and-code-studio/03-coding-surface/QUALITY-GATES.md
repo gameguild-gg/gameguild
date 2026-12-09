@@ -162,6 +162,23 @@ strict missing/false/duplicate/privacy controls, source/artifact/capture audit
 and owned cleanup. A fixture diagnostic or partial replay cannot qualify it;
 group, revoked academic access and distinct-actor races remain separate.
 
+CS-ADR-102 adds two `staffRevocation` observations before actual staff review.
+Require a known pending review in an already-authenticated browser, lab-owned
+revoke/restore, retained resources, visible denied confirmation with its draft,
+eight exact API-403 rows (four operations, old/fresh credentials), four fresh
+forbidden UI rows (two routes/locales), unchanged academic/authoring/independent
+work and verified restoration in finally. Keep every existing full host oracle.
+Missing/false/duplicate rows or 401/404 are not passes. Generic lab commands
+must stay behind registered adapter metadata and the current SystemAdmin action;
+the existing architecture guard cannot be relaxed. Require shared-lab/error/
+ownership regressions, strict types, exact lint and complete real hosts/audit.
+Probe retained credentials before a fresh login can evict them. Keep explicit
+403s, owned restoration and fresh ordinary sessions for subsequent review.
+For streamed navigation, wait for exact link uniqueness before interacting;
+permanent duplication must still fail. Never select the first match, change
+data or extend deadlines to pass. Run both complete hosts after shared
+observer source changes; preserve earlier reports at their original hashes.
+
 Retain all nine original IDs/four correct-wrong flows and four named
 COMPILE/RUNTIME cases, with full technical flow evidence and unchanged
 retry/review/release guards. The current extension adds both families'
