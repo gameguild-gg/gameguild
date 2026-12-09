@@ -20,9 +20,13 @@ statements do not restart transferred work as a 03-B prerequisite.
 CS-ADR-105 now qualifies [isolated editor/boot recovery](../../../testing/coding-grading/editor-loading-evidence.md):
 truthful mount state, actual local-module failure, retained exact files/drafts,
 reload and unavailable public manifest without a fabricated result. Preserve
-all original workbench/host oracles. Actual authenticated released-result
-reading under transport failure and the historical startup/C3 obligations are
-still required; a healthy host replay does not replace those observations.
+all original workbench/host oracles. CS-ADR-106 now qualifies
+[actual learner released-result recovery](../../../testing/coding-grading/released-result-recovery-evidence.md)
+under local Monaco/public-manifest connection failures, with exact frozen
+source, unchanged academic state and normal reload in both families. Both
+complete hosts and all preceding oracles pass. The editor-alert contrast
+candidate still needs actual host measurement; startup/C3, gradebook, Quiz,
+human and CI obligations are separate. Functional recovery is not UX approval.
 
 ## Boundary and expected result
 

@@ -1,6 +1,6 @@
 # Emception findings register
 
-Updated: 2026-12-08. CS-ADR-062 removes the scheduled part-05 polishing dependency;
+Updated: 2026-12-09. CS-ADR-062 removes the scheduled part-05 polishing dependency;
 CS-ADR-084 now scopes 03/04 to the functional official core and assigns later
 capabilities, UI/UX and languages to 05/06/07. The old polishing proposal stays
 archived; no finding ID or technical result changes through this assignment.
@@ -14,6 +14,7 @@ below preserve technical obligations; the current delivery owner is:
 | --- | --- |
 | Core execution/input, exact submissions, protected reads, official errors/grades/release, lab ownership/recovery and gradebook | 03/04; missing required behavior blocks current acceptance |
 | `CS-REVIEW-EMPTY-DELTA-WARNING`, `CS-SURFACE-LIGHT-DIAGNOSTIC-CONTRAST` | 03/04 truthful/readable core feedback; broad interface redesign remains 06 |
+| `CS-SURFACE-EDITOR-FAILURE-CONTRAST` | 03-B2 owned error-readability investigation; a confirmed required-message contrast defect is not deferred merely to close 03/04 |
 | `CS-HOST-REQUEST-ERROR-PRIVACY` | shared web observability owner, tracked by 03-C/04 safety acceptance; unredacted request headers in error logs are not covered by the unrelated C3 deferral |
 | `EMC-GAP-003`, `CS-RUNTIME-GRAPHICS`, expanded `CS-RUNTIME-CAPABILITY-MATRIX`, CS-REF-10 | 05 environment/graphics integration; affected existing SDK/IDE regressions still block any change that causes them |
 | `CS-EMCEPTION-ARCHIVE-CATALOG`, `CS-RUNTIME-WASI-FILES`, unfinished directory-removal/ABI work | required owner in 03/04 if a core dependency is demonstrated, otherwise 05's relevant capability slice; unsupported operations stay explicit |
@@ -40,6 +41,27 @@ passes 19 official cases and eight unchanged practice cases. Its two
 request-error log entries leave `CS-HOST-REQUEST-ERROR-PRIVACY` open; zero
 practice entries are not a repair. Historical 13/15/17-case observations below
 retain their earlier source scope and do not certify the new timeout contract.
+
+## `CS-SURFACE-EDITOR-FAILURE-CONTRAST`
+
+- State: candidate / actual-host measurement pending. Owner: coding-surface
+  `.gg-coding-error`, not Emception or shared theme policy. This does not
+  reopen the separately qualified practice passed/failed/stale contrast repair.
+- CS-ADR-106 capture `host-official-rfPO0Z/function-released-editor-module-failed.png`
+  shows the retained-source alert in the light host. The actual declared rule
+  in `coding-workbench.tsx` is fixed `#f87171`, 12 px. The existing independent
+  `codingTextContrast([248,113,113], [255,255,255])` returns 2.766144779174141:1.
+  This is a declared CSS-pair contrast, not yet a computed host-color or pixel
+  measurement. Do not infer a confirmed whole-theme defect from inspection.
+- Next: use the existing real contrast observer under actual failed-editor
+  transport in supported light/dark themes and preserve source/capture hashes.
+  If the required alert measures below 4.5:1, produce an independent RED and
+  repair only the owned semantic foreground, then rerun affected gates.
+  Keep the original twelve diagnostic observations and the functional
+  source/result-recovery proofs. No grading, runtime, platform or SDK change
+  is justified by this candidate. Broader visual polish remains phase 06.
+- [Recovery evidence](../../../testing/coding-grading/released-result-recovery-evidence.md)
+  keeps this finding distinct from verified frozen-work/grade preservation.
 
 ## `CS-HOST-INITIAL-SOLVING-READINESS`
 

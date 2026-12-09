@@ -1,10 +1,30 @@
 # Part-04 implementation state
 
-Updated: 2026-12-09. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-22 / CS-ADR-105. Retained decisions: D-04-11 through 21 and CS-ADR-085 through 104.
+Updated: 2026-12-09. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-23 / CS-ADR-106. Retained decisions: D-04-11 through 22 and CS-ADR-085 through 105.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
+
+**D-04-23 / CS-ADR-106: authenticated released-result recovery locally qualified.**
+The [execution ledger](../../../testing/coding-grading/released-result-recovery-evidence.md)
+preserves four independent REDs, the failed request-count observer and the
+installed framework's causal one-retry evidence. Official `host-official-rfPO0Z`
+/ `candidate-V5uJ5u` passes 21 cases/eight flows and four actual recovery rows,
+with 101 hashes/218 captures. Practice `host-solving-LWzZw2` /
+`candidate-maMahf` passes eight cases, 38 hashes/40 captures. Both have exact
+candidate projections, zero errors/cleanup/workers and owned shutdown/reset.
+Package 472/web 440 tests, 136 native/Chrome controls, strict package/web/
+driver/catalog types, seven-path unsuppressed lint and AGENTS selections
+587/833/8 pass, warning-clean, zero skips. Final paired audit/cleanup is
+recorded in the ledger. No product/API/SDK/schema/policy change or canonical/
+whole-phase promotion. The editor-alert contrast candidate needs actual host
+measurement; startup/C3, gradebook, Quiz and human/CI stay separate.
+
+### Retained qualification history
+
+The dated qualifications and pending statements below describe their original
+scope. The current scope map and Next Action section govern future work.
 
 **D-04-22 / CS-ADR-105: isolated editor/boot recovery locally qualified.**
 The [ledger](../../../testing/coding-grading/editor-loading-evidence.md) retains
@@ -28,11 +48,6 @@ failures through the awaited action, with four controls including Chromium.
 Authenticated failed-asset result reading, startup cause, C3,
 basic gradebook, Quiz and human/build/CI remain separate and unqualified.
 No SDK/IDE, API/schema, authorization or grading-policy modification.
-
-### Retained qualification history
-
-The dated qualifications and pending statements below describe their original
-scope. The current scope map and Next Action section govern future work.
 
 **D-04-21 / CS-ADR-104: E2E-01 delivery selection/reporting locally qualified.**
 The [scope ledger](../../../testing/coding-grading/delivery-scope-evidence.md)
@@ -322,9 +337,11 @@ No canonical, whole-phase or final safety acceptance is inferred.
 
 1. E2E-01 scope/selection/reporting is locally qualified; preserve the complete
    catalog, source oracles and pending gradebook cases. Pair 03-A/B with
-   essential startup, authenticated failed-editor/boot result reading and C3
-   obligations. Isolated transport/source recovery passes under CS-ADR-105;
-   do not substitute it for actual released academic-result observations.
+   essential startup, error readability and C3 obligations. Actual learner
+   frozen-source/released-result failure/reload passes under CS-ADR-106;
+   keep its exact source and full regressions. Measure the new owned
+   `CS-SURFACE-EDITOR-FAILURE-CONTRAST` candidate in the real host before
+   deciding a bounded palette repair; functional recovery is not UX approval.
    C3 remains nonpassing; current source and affected regressions must support
    any later repair. Preserve the existing owner's follow-up and raw failures.
 2. Qualify actual basic-gradebook API/browser evidence under its two new IDs;
@@ -345,7 +362,7 @@ Use the [affected gates](../03-coding-surface/QUALITY-GATES.md).
 | CODE-E2E-01 | catalog, strict delivery selection and complete report summaries locally qualified | actual bounded basic-gradebook source and final evidence integration |
 | CODE-E2E-02 | owned basic two-family lifecycle, access tenant and staff operations | essential partial-failure/cleanup evidence; advanced checkpoints/recovery matrices transfer |
 | CODE-E2E-03 | contract/transport/technical/access and privacy evidence | remaining essential authoring/result access and basic gradebook agreement |
-| CODE-E2E-04 | complete bounded Code hosts, staff and isolated editor/boot recovery | startup, C3, authenticated failed-editor/boot result reading, human and integrated core evidence |
+| CODE-E2E-04 | complete bounded Code hosts, staff, isolated recovery and actual released-result failure/reload | startup, C3, editor-alert contrast investigation, human and integrated core evidence |
 | CODE-E2E-05 | protected lab and real prepare/reset replay | human academic acceptance and essential actionable diagnostics |
 | CODE-E2E-06 / CODE-E2E-07 | mappings recorded | scoped orchestration, G-QUIZ-CORE, reviewed reports, human/build/CI and integrated PR readiness |
 | Shared Code + Quiz | planned follow-up | groups, advanced policies/weights/contention, mixed course and shared review UX |
