@@ -154,6 +154,14 @@ node --test --test-concurrency=1 apps/web/scripts/coding-cycle-core-contracts.te
 E2E_RUN=1 pnpm --filter @game-guild/web test:browser:coding-cycle:core
 ```
 
+CS-ADR-101 also requires two complete `staffReview` observations: the existing
+distinct Review-only Member reviews/releases both compile-error attempts via
+the ordinary UI, without live-authoring permission, and fresh learners see the
+matching released result. Keep the entire original official/practice oracle,
+strict missing/false/duplicate/privacy controls, source/artifact/capture audit
+and owned cleanup. A fixture diagnostic or partial replay cannot qualify it;
+group, revoked academic access and distinct-actor races remain separate.
+
 Retain all nine original IDs/four correct-wrong flows and four named
 COMPILE/RUNTIME cases, with full technical flow evidence and unchanged
 retry/review/release guards. The current extension adds both families'

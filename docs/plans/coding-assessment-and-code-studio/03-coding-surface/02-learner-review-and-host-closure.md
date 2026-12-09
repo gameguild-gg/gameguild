@@ -137,6 +137,29 @@ staff review, group behavior or the complete access catalog case.
 The [bounded evidence](../../../testing/coding-grading/staff-review-fixture-evidence.md)
 records the actual preparation/access/reset result and preserves both failures.
 
+CS-ADR-101's locally qualified slice requires two `staffReview` observations in the existing
+official oracle, one per family, using the existing compile-error attempts.
+The recorded staff Member must remain distinct, same-tenant, unenrolled and
+Review-only. Verify the independent browser session, matching owner/staff
+frozen runtime/queue, actual authoring read/edit/publish HTTP 403s and unchanged
+authoring/other work. Confirm review and release through the ordinary UI and
+compare the fresh learner's released result with the owner/staff canonical
+result. Keep one round and the frozen submission identity. No persistence
+audit-actor claim is inferred from a session or an evidence reference.
+
+Contracts/counterexamples precede driver edits; strict types, unsuppressed
+lint, full unchanged 21-case/eight-flow official and eight-case practice
+oracles, source/candidate/capture/cleanup audit end the slice. Preserve existing
+same-owner concurrency and stale-session proofs. Do not grant Edit to read
+live `/full`: grading uses the immutable submission runtime. Group review,
+revoked-session academic access and distinct-actor races remain separate.
+No production/SDK/platform/schema or operational lifecycle CLI change is
+authorized by this test slice, and no canonical case is promoted.
+Its [application ledger](../../../testing/coding-grading/staff-review-application-evidence.md)
+records both complete host passes and all scoped regression/audit gates.
+Next qualify revoked-staff academic access before resource deletion, then real
+group behavior; reset's capability denial alone does not establish either.
+
 - Specify and validate read-only navigation/access observations before editing
   the existing browser drivers. Retain all 21 official and eight practice IDs
   and the independent B2 observations in their full source oracles.

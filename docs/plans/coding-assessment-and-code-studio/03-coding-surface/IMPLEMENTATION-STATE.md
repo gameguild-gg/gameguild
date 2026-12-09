@@ -1,9 +1,25 @@
 # Coding surface implementation state
 
 Updated: 2026-12-08. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Decisions: CS-ADR-085/086/087/088/089/090/091/092/093/094/095/096/097/098/099/100. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Decisions: CS-ADR-085/086/087/088/089/090/091/092/093/094/095/096/097/098/099/100/101. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
+
+**CS-ADR-101: distinct staff frozen review/release is locally qualified.**
+The [application ledger](../../../testing/coding-grading/staff-review-application-evidence.md)
+records independent missing-evidence and mapper REDs, complete web/scoped
+types, exact lint, 113 Node controls, 528 web/28 package tests and 394 selected
+security/architecture tests. The unchanged complete official entry passes all 21
+cases/eight flows and both staff rows (`host-official-4WgfZF` /
+`candidate-Q6tYz2`), 90 hashes/200 captures and zero browser/cleanup errors.
+The seventh Review-only Member now owns actual review/release of both existing
+compile-error attempts; original owner competition and every previous oracle
+remain required. Unchanged practice `host-solving-MMgsxg` /
+`candidate-2BGghR` passes all eight cases, 33 hashes/40 captures. Exact audits
+compare 123 current hashes/240 captures and both candidates; owned reset and
+API/web process cleanup pass. Source stays `8dd6e94a9b` plus captured worktree.
+Next: revoked-staff academic access with retained resources, then actual groups.
+No product, platform, SDK/IDE or permission-policy change is involved.
 
 **CS-ADR-100: distinct review-only staff fixture prepared and reset in the real lab.**
 The [ledger](../../../testing/coding-grading/staff-review-fixture-evidence.md)
@@ -23,7 +39,7 @@ plus its captured worktree, not relabeled to the later commit.
 
 **03-B3/03/04 remain open.** The known hook exposure has bounded qualification,
 not general log-safety or stream-cause acceptance. Preserve initial readiness, C3's separate
-nonpassing disposition, groups/distinct staff and release races, broader access, failed
+nonpassing disposition, groups/revoked-staff access and release races, broader access, failed
 editor/boot, regrade/override/gradebook and human/CI. No canonical promotion.
 
 ## Qualified history
