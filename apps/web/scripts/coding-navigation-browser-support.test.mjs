@@ -3,11 +3,46 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createServer } from 'node:http';
 import { chromium } from 'playwright/test';
-import { codingLocalePath, codingReviewerDestinations, resolveCodingReviewerCourse, reviewerCodingListNavigation, observeCodingUiDenial, assertCodingEditorReachable, submitCodingReviewerActionsTogether, codingReviewActionMatches } from './coding-navigation-browser-support.mts';
+import { codingLocalePath, codingReviewerDestinations, resolveCodingReviewerCourse, learnerCodingNavigation, reviewerCodingListNavigation, observeCodingUiDenial, assertCodingEditorReachable, submitCodingReviewerActionsTogether, codingReviewActionMatches } from './coding-navigation-browser-support.mts';
 import { readySolver } from './coding-learner-browser-proof.mts';
 import { openCoreCodingLab } from './coding-lab-browser-support.mjs';
 
 const origin = 'http://localhost:3000';
+
+test('learner navigation waits for unique links but rejects persistent duplicate course destinations', { timeout: 30_000 }, async () => {
+  const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true });
+  try {
+    for (const locale of /** @type {const} */ (['en-US', 'pt-BR'])) {
+      const page = await browser.newPage();
+      const course = codingLocalePath(locale, '/learn/courses/addition');
+      const courses = codingLocalePath(locale, '/learn/courses');
+      const activities = `${course}/activities`;
+      const activity = `${activities}/assessment-known`;
+      let persistent = false;
+      await page.route('**/*', route => {
+        const path = new URL(route.request().url()).pathname;
+        let body;
+        if (path === courses) body = `<h1>My courses</h1><a href="${course}">Addition</a>
+          <div hidden id="fragment"><a href="${course}">Addition in pending fragment</a></div>
+          ${persistent ? '' : '<script>setTimeout(() => document.querySelector("#fragment").remove(), 1000)</script>'}`;
+        else if (path === course) body = `<nav aria-label="Course navigation"><a href="${activities}">Activities</a></nav>`;
+        else if (path === activities) body = `<h1>Assignments and activities</h1><a href="${activity}">Exercise</a>`;
+        else if (path === activity) body = `<section role="region" aria-label="Coding solving workspace">Synthetic workspace</section><a href="${activities}">All activities</a>`;
+        else body = '<h1>Unexpected destination</h1>';
+        return route.fulfill({ contentType: 'text/html', body });
+      });
+      const target = { origin, locale, courseSlug: 'addition', assessmentId: 'known', family: /** @type {const} */ ('function') };
+      const result = await learnerCodingNavigation(page, target);
+      assert.equal(result.keyboardActivated, true);
+      assert.equal(result.returnedToList, true);
+      assert.equal(page.url(), `${origin}${activity}`);
+      persistent = true;
+      await assert.rejects(learnerCodingNavigation(page, target), /toHaveCount/);
+      assert.equal(page.url(), `${origin}${courses}`, 'An ambiguous course link must not be activated.');
+      await page.close();
+    }
+  } finally { await browser.close(); }
+});
 
 test('a review action must bind exact structured submission, feedback, score and idempotency arguments', () => {
   const target = { submissionId: 'fixture-submission', feedback: 'draft-0', score: 10_000 };

@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { LEARNER_HOST_CASE_IDS, assertLearnerHostEvidence, resolveLearnerHostEnvironment } from './coding-learner-browser-contracts.mts';
-import { createLearnerHostDefinition, resolveLearnerHostMembership } from './coding-learner-browser-proof.mts';
+import { createLearnerHostDefinition, probeCodingReviewApiSessions, resolveLearnerHostMembership } from './coding-learner-browser-proof.mts';
 import { CODING_DIAGNOSTIC_STATES, CODING_FEEDBACK_THEMES } from './coding-feedback-contracts.mts';
 
 /** @type {import('./coding-learner-browser-contracts.mts').LearnerHostEvidence} */
@@ -31,6 +31,43 @@ const complete = {
   errors: [],
   cleanupErrors: [],
 };
+
+test('Retained review credentials are probed before a new login can evict their session', async () => {
+  /** @type {string[]} */
+  const events = [];
+  let retainedActive = true;
+  const retained = { id: 'retained' };
+  const fresh = { id: 'fresh' };
+  await probeCodingReviewApiSessions(retained, async () => {
+    events.push('renew'); retainedActive = false; return fresh;
+  }, async (kind, session) => {
+    events.push(kind);
+    if (kind === 'old-token') {
+      assert.equal(retainedActive, true, 'The observer invalidated its retained credential before probing access.');
+      assert.equal(session, retained);
+    } else assert.equal(session, fresh);
+  });
+  assert.deepEqual(events, ['old-token', 'renew', 'fresh-session']);
+});
+
+test('A retained-session denial failure is preserved without issuing a replacement login', async () => {
+  let renewed = false;
+  const failure = new Error('Synthetic retained-session oracle failure.');
+  await assert.rejects(probeCodingReviewApiSessions('retained', async () => {
+    renewed = true; return 'fresh';
+  }, async () => { throw failure; }), error => error === failure);
+  assert.equal(renewed, false);
+});
+
+test('A failed replacement login never produces a fabricated fresh-session observation', async () => {
+  /** @type {string[]} */
+  const events = [];
+  const failure = new Error('Synthetic renewed-session sign-in failure.');
+  await assert.rejects(probeCodingReviewApiSessions('retained', async () => {
+    events.push('renew'); throw failure;
+  }, async kind => { events.push(kind); }), error => error === failure);
+  assert.deepEqual(events, ['old-token', 'renew']);
+});
 
 test('A3 fixture: current wire cases put the polymorphic discriminator first', () => {
   for (const family of ['function', 'standard-io']) {

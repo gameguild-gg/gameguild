@@ -1,7 +1,7 @@
 // @ts-check
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { CORE_CODING_CASE_IDS, CORE_CODING_PROOF_CASE_IDS, CORE_CODING_SUBMISSION_VARIANTS, assertCoreCodingEvidence, invalidCoreCodingResponses } from './coding-cycle-core-contracts.mts';
+import { CORE_CODING_CASE_IDS, CORE_CODING_PROOF_CASE_IDS, CORE_CODING_SUBMISSION_VARIANTS, assertCoreCodingEvidence, assertCoreCodingSnapshotUnchanged, invalidCoreCodingResponses } from './coding-cycle-core-contracts.mts';
 import { coreCodingSubmissionSource, createCoreCodingDefinition } from './coding-learner-browser-proof.mts';
 import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_NAVIGATION_LOCALES, CODING_INACTIVE_ACCESS_OPERATIONS } from './coding-navigation-contracts.mts';
 
@@ -84,6 +84,20 @@ const complete = {
     singleRoundRetained: true, withheldUntilRelease: true, releaseCompletedThroughUi: true,
     freshLearnerResultMatches: true, independentSubmissionUnchanged: true, otherQueueEntriesUnchanged: true,
   })),
+  staffRevocation: /** @type {const} */ (['function', 'standard-io']).map(family => ({
+    family, role: /** @type {const} */ ('Member'), sameActorAndTenant: true, courseRetained: true,
+    allowedBefore: true, revokedThroughLab: true, staleReviewDenied: true, staleDraftRetained: true,
+    academicSnapshotsUnchanged: true, authoringUnchanged: true, independentSubmissionUnchanged: true,
+    restoredThroughLab: true, restoredFrozenAccess: true,
+    api: /** @type {const} */ (['old-token', 'fresh-session']).flatMap(session =>
+      /** @type {const} */ (['runtime', 'queue', 'review', 'release']).map(operation => ({ session, operation,
+        status: 403, redactedDenial: true, academicSnapshotsUnchanged: true }))),
+    ui: CODING_NAVIGATION_LOCALES.flatMap(locale => /** @type {const} */ (['submission-list', 'speedgrader']).map(route => ({
+      locale, route, status: 403, denial: /** @type {const} */ ('forbidden'), destinationRetained: true,
+      denialVisible: true, privateDataAbsent: true, privateControlsAbsent: true,
+      noRuntimeWorkers: true, academicSnapshotsUnchanged: true,
+    }))),
+  })),
   accessUi: /** @type {const} */ (['function', 'standard-io']).flatMap(family => CODING_NAVIGATION_LOCALES.flatMap(locale =>
     CODING_ACCESS_ACTORS.flatMap(actor => (actor === 'outsider' ? [...CODING_ACCESS_UI_ROUTES, /** @type {const} */ ('activity')] : CODING_ACCESS_UI_ROUTES).map(route => ({
       family, locale, actor, route, status: route === 'activity' ? 200 : 403,
@@ -159,6 +173,55 @@ const complete = {
   })),
   privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
 };
+
+test('retained snapshot failures identify the role without embedding protected payloads in report messages', () => {
+  for (const kind of /** @type {const} */ (['course', 'instructor', 'learner', 'queue', 'authoring', 'independent'])) {
+    const before = { modelAnswer: 'PRIVATE_SNAPSHOT_SENTINEL', files: { private: 'PRIVATE_FILE_SENTINEL' } };
+    assert.doesNotThrow(() => assertCoreCodingSnapshotUnchanged(kind, structuredClone(before), before));
+    assert.throws(() => assertCoreCodingSnapshotUnchanged(kind, { ...before, modelAnswer: 'CHANGED_PRIVATE_SENTINEL' }, before), error => {
+      assert.ok(error instanceof Error);
+      assert.equal(error.message, `Revoked staff ${kind} snapshot changed.`);
+      assert.doesNotMatch(`${error.message}\n${error.stack}\n${JSON.stringify(error)}`, /PRIVATE_.*SENTINEL/);
+      return true;
+    });
+  }
+});
+
+test('retained-resource staff revocation is mandatory, including old/fresh API and both locale UI denials', () => {
+  const missing = structuredClone(complete); Reflect.deleteProperty(missing, 'staffRevocation');
+  assert.throws(() => assertCoreCodingEvidence(missing), /staff revocation/i);
+  for (const staffRevocation of [[], complete.staffRevocation.slice(1), [...complete.staffRevocation, complete.staffRevocation[0]]]) {
+    assert.throws(() => assertCoreCodingEvidence({ ...complete, staffRevocation }), /staff revocation/i);
+  }
+  for (const [index, row] of complete.staffRevocation.entries()) {
+    for (const [key, value] of Object.entries(row)) {
+      const absent = structuredClone(complete); Reflect.deleteProperty(absent.staffRevocation[index], key);
+      assert.throws(() => assertCoreCodingEvidence(absent), /staff revocation/i);
+      if (value === true) {
+        const falseFlag = structuredClone(complete); Reflect.set(falseFlag.staffRevocation[index], key, false);
+        assert.throws(() => assertCoreCodingEvidence(falseFlag), /staff revocation/i);
+      }
+    }
+    for (const field of /** @type {const} */ (['api', 'ui'])) {
+      for (const entry of row[field]) {
+        for (const [key, value] of Object.entries(entry)) {
+          const invalid = structuredClone(complete);
+          Reflect.set(invalid.staffRevocation[index], field, row[field].map(candidate => candidate === entry
+            ? { ...candidate, [key]: value === true ? false : null } : candidate));
+          assert.throws(() => assertCoreCodingEvidence(invalid), /staff revocation/i);
+        }
+        for (const status of [400, 401, 404, 409, 500, NaN, ...(field === 'api' ? [200] : [])]) {
+          const invalid = structuredClone(complete);
+          Reflect.set(invalid.staffRevocation[index], field, row[field].map(value => value === entry ? { ...value, status } : value));
+          assert.throws(() => assertCoreCodingEvidence(invalid), /staff revocation/i);
+        }
+      }
+      const duplicate = structuredClone(complete);
+      Reflect.set(duplicate.staffRevocation[index], field, row[field].map(() => row[field][0]));
+      assert.throws(() => assertCoreCodingEvidence(duplicate), /staff revocation/i);
+    }
+  }
+});
 
 test('the complete official oracle cannot pass without distinct review-only staff acting on both families', () => {
   const missing = structuredClone(complete);

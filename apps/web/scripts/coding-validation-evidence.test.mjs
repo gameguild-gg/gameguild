@@ -83,6 +83,11 @@ const hashes = Object.fromEntries([
   'apps/web/src/lib/grading-scenarios/adapters/code/ports.ts',
   'apps/web/src/lib/grading-scenarios/adapters/code/staff-review.server.ts',
   'apps/web/src/lib/grading-scenarios/access.server.ts',
+  'apps/web/src/lib/grading-scenarios/contracts.ts',
+  'apps/web/src/lib/grading-scenarios/actions.ts',
+  'apps/web/src/lib/grading-scenarios/service.server.ts',
+  'apps/web/src/lib/grading-scenarios/registry.server.ts',
+  'apps/web/src/components/learning/grading-validation/grading-scenario-lab.tsx',
   'apps/api/Source/Modules/GameGuild.Identity.Authorization/Controllers/TenantPermissionsController.cs',
   'apps/api/Source/Modules/GameGuild.Identity.Authorization/Commands/TenantPermissionCommands.cs',
   'apps/api/Source/Modules/GameGuild.Identity.Authorization/Services/FocusedPermissionServices.cs',
@@ -248,11 +253,42 @@ function official() {
       singleRoundRetained: true, withheldUntilRelease: true, releaseCompletedThroughUi: true,
       freshLearnerResultMatches: true, independentSubmissionUnchanged: true, otherQueueEntriesUnchanged: true,
     })),
+    staffRevocation: ['function', 'standard-io'].map(family => ({
+      family, role: 'Member', sameActorAndTenant: true, courseRetained: true,
+      allowedBefore: true, revokedThroughLab: true, staleReviewDenied: true, staleDraftRetained: true,
+      academicSnapshotsUnchanged: true, authoringUnchanged: true, independentSubmissionUnchanged: true,
+      restoredThroughLab: true, restoredFrozenAccess: true,
+      api: ['old-token', 'fresh-session'].flatMap(session => ['runtime', 'queue', 'review', 'release'].map(operation => ({
+        session, operation, status: 403, redactedDenial: true, academicSnapshotsUnchanged: true,
+      }))),
+      ui: ['en-US', 'pt-BR'].flatMap(locale => ['submission-list', 'speedgrader'].map(route => ({
+        locale, route, status: 403, denial: 'forbidden', destinationRetained: true, denialVisible: true,
+        privateDataAbsent: true, privateControlsAbsent: true, noRuntimeWorkers: true, academicSnapshotsUnchanged: true,
+      }))),
+    })),
     privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [], passed: true,
     commit: 'b'.repeat(40), hashes,
     environment: { webBaseUrl: 'http://localhost:3000', apiBaseUrl: 'http://localhost:8080' },
   };
 }
+
+test('revoked staff candidates cannot pass without every denial, recovery and retained-resource observation', () => {
+  const input = official();
+  const passes = (/** @type {unknown} */ value) => createCodingValidationCandidate(value).cases.filter(entry => entry.status === 'pass').length;
+  assert.equal(passes(input), 21);
+  for (const staffRevocation of [undefined, [], input.staffRevocation.slice(1), [...input.staffRevocation, input.staffRevocation[0]],
+    ...Object.keys(input.staffRevocation[0]).map(key => input.staffRevocation.map(row => ({ ...row, [key]: null }))),
+    ...Object.entries(input.staffRevocation[0]).filter(([, value]) => value === true)
+      .map(([key]) => input.staffRevocation.map(row => ({ ...row, [key]: false }))),
+  ]) assert.equal(passes({ ...input, staffRevocation }), 0);
+  const sensitive = { ...input, staffRevocation: input.staffRevocation.map(row => ({ ...row,
+    userId: 'revoked-private-user', token: 'revoked-private-token', source: 'revoked-private-source',
+    api: row.api.map(probe => ({ ...probe, response: 'revoked-private-body' })),
+    ui: row.ui.map(probe => ({ ...probe, email: 'revoked-private-email' })),
+  })) };
+  assert.equal(passes(sensitive), 21);
+  assert.doesNotMatch(JSON.stringify(createCodingValidationCandidate(sensitive)), /revoked-private-/);
+});
 
 test('staff review candidates require complete application observations and discard private actor metadata', () => {
   const input = official();
