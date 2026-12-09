@@ -191,6 +191,23 @@ candidate/cleanup audit and affected unsuppressed gates end the slice. This is
 not persisted audit-actor proof, revoked-session academic access, group or
 distinct-actor concurrency qualification. See [the application ledger](./staff-review-application-evidence.md).
 
+CS-ADR-102 requires actual revoked-staff observations while resources still
+exist. Use only declared operations in the protected web lab, the recorded
+owned Review grant and finally restoration. A preloaded staff form must deny
+confirmation without losing its draft. Old/fresh Member API reads/review/release
+must return 403; fresh submission-list/SpeedGrader destinations in both locales
+must expose a private-data-free forbidden boundary.
+Probe retained credentials completely before issuing a fresh login: existing
+session eviction is not permission denial and never qualifies as a 403.
+After restoration, authenticate ordinary sessions again for the next phase.
+Verify unchanged academic, authoring, queue and independent work plus restored
+frozen reads. Preserve all
+prior full official/practice requirements. The generic lab cannot import its
+adapters or accept caller-provided actor/scope/credentials. Contract controls,
+exact types/lint and shared-lab regressions precede complete real-host/source/
+candidate/capture/cleanup qualification; do not infer denial from deletion or
+promote canonical status. See [the revocation ledger](./staff-review-revocation-evidence.md).
+
 Same-tenant UI denials are separately mandatory: 36 family/locale/actor/route
 observations cover known private definitions, submission lists, former grade
 redirects and SpeedGrader for both Members, plus the outsider's activity.

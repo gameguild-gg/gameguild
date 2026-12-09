@@ -157,8 +157,25 @@ No production/SDK/platform/schema or operational lifecycle CLI change is
 authorized by this test slice, and no canonical case is promoted.
 Its [application ledger](../../../testing/coding-grading/staff-review-application-evidence.md)
 records both complete host passes and all scoped regression/audit gates.
-Next qualify revoked-staff academic access before resource deletion, then real
-group behavior; reset's capability denial alone does not establish either.
+CS-ADR-102 qualifies revoked academic access below; real group behavior and
+distinct-actor/release races remain separate from reset's capability denial.
+
+CS-ADR-102 locally qualifies the retained-resource revocation slice. Add only optional
+registered operations to the protected lab; keep domain implementation behind
+the registry and preserve Quiz without new commands. The existing Code store
+lock, ownership checks and current-session permission helper revoke/restore
+the recorded grant without removing its cleanup intent or academic resources.
+Revoked `learner-ready` remains unhealthy, and failed mutations remain visible.
+Before both compile-error staff reviews, prove denied stale-form confirmation
+with retained draft, four actual API-403 operations with old/fresh credentials,
+fresh forbidden UI in both locales and unchanged owner/learner/draft/queue/
+independent work. Finally restore the grant and verify original frozen reads;
+then require the unchanged actual staff review/release and full host oracles.
+The [ledger](../../../testing/coding-grading/staff-review-revocation-evidence.md)
+records all failures, 21/eight final host passes and source/candidate/cleanup
+audit. Probe retained credentials before issuing a replacement login; session
+eviction is not a 403. Reauthenticate ordinary sessions after restoration.
+Groups and remaining races are next; contracts alone never qualify a host.
 
 - Specify and validate read-only navigation/access observations before editing
   the existing browser drivers. Retain all 21 official and eight practice IDs
