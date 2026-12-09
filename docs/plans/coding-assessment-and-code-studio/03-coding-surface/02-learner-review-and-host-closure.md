@@ -4,6 +4,19 @@ Status: bounded solving/submission/review/release implemented and locally proved
 broader negatives and core integration acceptance remain open.
 Preserved obligations: `CODE-UX-03/05/06`, `CODE-UI-03/04/05/06`.
 
+## Current scope and next work
+
+CS-ADR-103's [scope map](../GRADING-VALIDATION-SCOPE.md) governs this row.
+Keep essential coding solving, frozen submission/review, release, result reading,
+access and recovery. Retain all existing complete host assertions, including
+staff/revocation/concurrency evidence. Groups, wider races and advanced academic
+policy combinations transfer pending to the
+[joint plan](../../grading-cross-adapter-validation/README.md).
+After E2E-01 scope reconciliation, close startup/failed-editor/boot, basic
+gradebook and Quiz regression, then human/CI acceptance. The dated observations
+below preserve their original evidence and limits; their old pending matrix
+statements do not restart transferred work as a 03-B prerequisite.
+
 ## Boundary and expected result
 
 Reuse the existing solving workbench, immutable submission intent, grader and
@@ -175,7 +188,8 @@ The [ledger](../../../testing/coding-grading/staff-review-revocation-evidence.md
 records all failures, 21/eight final host passes and source/candidate/cleanup
 audit. Probe retained credentials before issuing a replacement login; session
 eviction is not a 403. Reauthenticate ordinary sessions after restoration.
-Groups and remaining races are next; contracts alone never qualify a host.
+Groups and wider races are pending with the joint owner under CS-ADR-103;
+contracts alone never qualify a host. The current next task is scope reconciliation.
 
 - Specify and validate read-only navigation/access observations before editing
   the existing browser drivers. Retain all 21 official and eight practice IDs
@@ -210,9 +224,10 @@ Groups and remaining races are next; contracts alone never qualify a host.
   A failed application assertion remains nonpassing until its owning defect is
   repaired and the unchanged complete oracle is rerun.
 
-Part 04 owns the tests, case selection and candidate reporting. Qualify
-instructor override, regrade and weighted gradebook there using the existing
-two-family course; do not create another course setup or calculation in the UI.
+Part 04 owns the essential tests, case selection and candidate reporting.
+Qualify basic released-score/course-total agreement there. Full instructor
+override, regrade and weighted-gradebook matrices now belong to the joint
+program; reuse existing fixtures and never calculate an alternative grade in UI.
 If a case exposes a product defect, record it and return to the relevant 03-B
 row/actual owner. A missing harness assertion alone is not a product defect.
 

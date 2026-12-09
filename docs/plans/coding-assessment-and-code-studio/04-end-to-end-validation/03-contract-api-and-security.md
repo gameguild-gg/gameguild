@@ -30,6 +30,16 @@ adding tests or concluding that product behavior is missing.
 
 ID: `CODE-E2E-03`.
 
+## Current scope, 2026-12-09
+
+D-04-20 / CS-ADR-103 and [GRADING-VALIDATION-SCOPE.md](../GRADING-VALIDATION-SCOPE.md)
+define coding completion. Preserve current full tests and source evidence.
+Essential coding behavior, basic gradebook, Quiz regression and human/CI gates
+remain here. The advanced group/policy/concurrency matrix is pending in the
+[joint Code + Quiz plan](../../grading-cross-adapter-validation/README.md).
+Historical unqualified rows keep their actual result; the scope map assigns
+their current delivery owner. No executable selection changes in this document.
+
 ## Objetivo
 
 Provar que o pipeline servidor executa, avalia e libera coding assessments sem
@@ -43,12 +53,14 @@ conhecimento de code no core generico e sem vazamento de material privado.
   `code-files`;
 - falha fechada para type, version, handler ou schema desconhecido;
 - submission invalida, limite, timeout, cancelamento e worker indisponivel;
-- automated result, instructor override, release e regrade congelado;
+- automatic result, normal instructor review, frozen initial attempt and explicit release;
+- advanced override/regrade matrices remain pending in GV-03 with their existing IDs;
 - score inteiro, `maxScore`, report por teste e feedback permitido;
 - autorizacao negativa, outsider e tenant isolation;
 - ausencia de private tests em responses, logs e evidence learner.
-- released gradebook agreement, positive/zero weights and no contribution from
-  local practice or hidden results.
+- basic released assessment/simple-course gradebook agreement and no unauthorized
+  contribution/disclosure from local practice or withheld results; the full
+  positive/zero-weight/replay matrix stays pending in GV-03.
 
 ## Remaining atomic work
 
@@ -59,10 +71,11 @@ implementation -> Quality gate. Use the [shared commands](../03-coding-surface/Q
 | --- | --- | --- | --- |
 | Parity/identity/projection / 03-A1, contract-qualified locally | retained actual TS/C# shared fixtures and negative assertions map to `CG-CONTRACT-PARITY-001`, `CG-CONTRACT-IDENTITY-001`, `CG-PROJECTION-PRIVATE-001` | preserve the named evidence and rerun when affected; complete the separate HTTP/privacy obligations | `G-CONTRACT`, `G-CATALOG`, applicable `G-API` passed in this scope; units do not establish HTTP acceptance |
 | Technical and access cases / 03-B | each family's compile/runtime/timeout/cancel/worker/submission cases and `CG-ACCESS-*` use independent expected outcomes and actual authorized/denied endpoints | extend current API/executor tests and fixtures where the named assertion is absent | `G-API`, affected executor tests and actual official API evidence; required cases must execute and exit 0 |
-| Frozen grading and gradebook / 03-B/C2 | each family's `REGRADE`, `OVERRIDE`, `GRADEBOOK` cases tie integer scores, audit, weights and release to the correct frozen submission/round | qualify existing behavior; repair demonstrated assessment/adapter causes through their owner | `G-API`, applicable integration tests and E2E-04 UI/API agreement; no direct DB oracle |
+| Basic frozen result and gradebook / 03-B/C2 | each family's initial result, integer score/maxScore, withholding/release and current simple course total agree across authorized reads and UI | specify/register a bounded oracle in E2E-01; repair only a demonstrated owner defect; keep the broader REGRADE/OVERRIDE/GRADEBOOK IDs with GV-03 | `G-API`, actual E2E-04 browser/API agreement and fresh-session read; no direct DB oracle |
 
-The executable catalog already contains these IDs. Selection/mapper changes
-use its strict contracts; actual API binding must be observed rather than
+The executable catalog retains the existing IDs above. The bounded basic
+gradebook case is a new E2E-01 deliverable, not an already implemented source.
+Selection/mapper changes use strict contracts; actual API binding must be observed rather than
 copied from declared `expectedBinding`. Record exact test names/counts and
 source identities. A unit test cannot replace required HTTP authorization,
 persisted-result or real-worker evidence; add the appropriate layer explicitly.

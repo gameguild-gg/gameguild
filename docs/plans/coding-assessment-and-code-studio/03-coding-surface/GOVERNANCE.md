@@ -2,6 +2,12 @@
 
 Status: required for the rebuilt part 03, its completion slices and part-04 validation;
 also inherited by the new roadmap parts 05/06 under CS-ADR-084.
+CS-ADR-103 / D-04-20 now define the delivery boundary through
+[GRADING-VALIDATION-SCOPE.md](../GRADING-VALIDATION-SCOPE.md): essential coding
+integration and a basic Quiz regression now; the broader shared grading matrix
+belongs to the [joint Code + Quiz program](../../grading-cross-adapter-validation/README.md).
+This changes task ownership, not dependency rules, existing test oracles or
+canonical capability status.
 Adopted: 2026-11-19, by explicit product instruction (Meta-Harness).
 
 ## Invariants and boundaries
@@ -169,9 +175,13 @@ The old CODE-POL proposal stays archived. CS-ADR-084 creates explicit product
 phases: 05 environments/capabilities, 06 UI/UX, 07 languages and 08 Code Studio.
 Keep findings in the [shared register](../emception-independence/FINDINGS.md).
 [Basic delivery](../CORE-DELIVERY.md) and the updated CS-REF matrix define
-03/04 closure: retain the already qualified A3/core/lab proofs and complete
-technical/access/gradebook, human and CI acceptance. Transferred requirements
-retain IDs and open results with new owners; no false pass or hidden test skip.
+03/04 closure, refined by CS-ADR-103: retain the already qualified A3/core/lab
+proofs and complete essential technical/access recovery, basic gradebook,
+basic Quiz regression, human and CI acceptance. Groups, broader review races,
+regrade/override combinations and weighted-gradebook permutations transfer to
+the joint Code + Quiz program. A smaller basic-gradebook check needs its own
+case; it cannot pass an existing broader case. Transferred requirements retain
+IDs and open results with new owners; no false pass or hidden test skip.
 Core defects and affected SDK/IDE regressions remain immediate obligations.
 Ordinary generic SDK/internal repairs retain standing authorization.
 

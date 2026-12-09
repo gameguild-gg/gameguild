@@ -1,8 +1,33 @@
 # Decisoes da parte 4
 
-Atualizado: 2026-12-05.
+Atualizado: 2026-12-09.
 
 ## Decisoes vigentes
+
+### `D-04-20`. Separate coding delivery from cross-adapter grading validation
+
+Recorded: 2026-12-09. Accepted scope instruction; paired with CS-ADR-103.
+
+- Part 04 closes essential coding for function and standard-io, including basic
+  released-score/course-total agreement, a basic Quiz regression, human tasks
+  and source-matching build/CI. Known essential failures stay visible and blocking.
+- The [scope map](../GRADING-VALIDATION-SCOPE.md) transfers groups, broader
+  races/policies, full regrade/override/weighted permutations and shared grading
+  UX to the [Code + Quiz program](../../grading-cross-adapter-validation/README.md).
+  That program starts after coding core, without waiting for parts 05-08.
+- Keep every stable case ID, full existing source oracle and prior result.
+  Register a separate bounded basic-gradebook proof; do not promote the broader
+  GRADEBOOK IDs from it. No catalog/status/runtime modification occurs here.
+- E2E-01 is the next atomic task: specify delivery ownership separately from
+  canonical status, validate selection/report contracts and negative controls,
+  implement the minimum integration, then run strict catalog/type tests.
+  The current 57-case catalog / 54 core labels need explicit reconciliation;
+  documentation alone cannot make a filtered report qualify the new scope.
+- Preserve current complete official/practice regressions and owned cleanup.
+  The failed C3 oracle, startup/editor recovery and essential authorization,
+  privacy or incorrect academic-result defects are not transferred or waived.
+- This refines D-04-11/13/14's completion scope, not their historical evidence
+  or any domain contract. Documentation validation is not runtime acceptance.
 
 ### `D-04-19`. Observe cancellation at the authenticated official request boundary
 

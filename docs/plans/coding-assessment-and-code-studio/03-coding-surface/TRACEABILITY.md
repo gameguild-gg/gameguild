@@ -5,6 +5,13 @@ or results. This is a mapping, not another mutable capability status register.
 The executable catalog still owns case IDs; the shared finding register owns
 defects. See [baseline](./BASELINE.md) and the compact state for current work.
 
+CS-ADR-103 / D-04-20 refine delivery ownership without resetting requirements:
+[the scope map](../GRADING-VALIDATION-SCOPE.md) lists essential 03/04 evidence
+and each transferred grading obligation. The
+[joint Code + Quiz program](../../grading-cross-adapter-validation/README.md)
+owns the broad shared matrix. Existing complete source oracles, failed evidence
+and canonical status remain unchanged; transferring a case is not passing it.
+
 | Original gate | Disposition in the reconstructed plan |
 | --- | --- |
 | `CODE-UI-01` | characterization exists; current consumer map/baseline replace the old task to discover consumers again |
@@ -17,7 +24,7 @@ defects. See [baseline](./BASELINE.md) and the compact state for current work.
 | `CODE-UX-02` | contracts/drafts/publication foundation implemented; retained parity/privacy/recovery obligations in 03-A1/A2 and E2E-03 |
 | `CODE-UX-03` | bounded textual runtime implemented; affected lifetime/error/SDK regression in 03-B/C. CS-REF-10 and broader environments explicitly remain with 05 |
 | `CODE-UX-04`, `UX04-C3` | authoring implemented; all eight functional C3 rows ran, full oracle failed. 03-A2/A3 retain validation/reset and the explicit global-owner exception |
-| `CODE-UX-05`, `UX05-A3`, `UX05-B/C` | eight solving and nine official cases have local evidence; remaining negatives/recovery/access/review/gradebook obligations in 03-B and E2E-03/04 |
+| `CODE-UX-05`, `UX05-A3`, `UX05-B/C` | retain eight practice and the extended 21-case official evidence; essential recovery/access/frozen review/basic gradebook stay in 03-B and E2E-03/04; broader groups/races/regrade/override/weights transfer under CS-ADR-103 |
 | `CODE-UX-06` | still open; basic integrated usability/human acceptance in 03-B3/C2, evidence/handoff in C1/C3; expanded UX owner is roadmap 06 |
 | `CODE-E2E-00` | final source reconciliation/CI gate in part 04; authorized core preparation continues before its closure |
 | `CODE-E2E-01/02/05` | catalog and shared lab already have bounded implementation/evidence; extend only their identified gaps in part 04 |
@@ -46,6 +53,6 @@ not a substitute academic oracle.
 | Current Emception/integration findings | [shared register](../emception-independence/FINDINGS.md); no finding removed by archiving |
 
 Historical mandatory-release, file-whitelist and automatic-polishing instructions
-do not override CS-ADR-024/054/062/084/085. Original results and failures remain
+do not override CS-ADR-024/054/062/084/085/103. Original results and failures remain
 valid evidence of their original scope. Read historical material for a specific
 question, not as a queue to execute again.

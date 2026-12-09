@@ -6,6 +6,16 @@ Paired work: 03-A2/A3, 03-B and 03-C2, using E2E-03 contracts (D-04-14).
 
 ID: `CODE-E2E-04`.
 
+## Current scope, 2026-12-09
+
+D-04-20 / CS-ADR-103 and [GRADING-VALIDATION-SCOPE.md](../GRADING-VALIDATION-SCOPE.md)
+define coding completion. Preserve current full tests and source evidence.
+Essential coding behavior, basic gradebook, Quiz regression and human/CI gates
+remain here. The advanced group/policy/concurrency matrix is pending in the
+[joint Code + Quiz plan](../../grading-cross-adapter-validation/README.md).
+Historical unqualified rows keep their actual result; the scope map assigns
+their current delivery owner. No executable selection changes in this document.
+
 ## Objetivo
 
 Provar a jornada real em browser, com sessoes independentes, para os dois tipos
@@ -164,9 +174,9 @@ Para `function` e `standard-io`:
 
 Casos negativos devem provar que outsider, learner sem enrollment e reviewer
 sem grant nao obtêm acesso apenas porque conhecem a URL.
-Include the catalog's cross-tenant controls, frozen regrade/instructor override,
-gradebook agreement and required technical outcomes. Successful release in
-the current bounded cycle does not establish those still-unqualified cases.
+Retain the current cross-tenant controls and technical outcomes; qualify basic
+gradebook agreement. The full frozen-regrade/override/weighted matrices remain
+unqualified in GV-03. Coding completion does not claim those broader cases passed.
 
 ## Remaining atomic work
 
@@ -176,7 +186,7 @@ Quality gate, using [existing commands](../03-coding-surface/QUALITY-GATES.md).
 | Row | Contract and independent test | Minimal action | Gate |
 | --- | --- | --- | --- |
 | Authoring completion / 03-A2/A3 | current reference/incorrect validation, stale/reset behavior and all eight original persistence/publication cases, including whole-run errors/cleanup | extend only missing assertions; product corrections remain in 03-A | `G-AUTHOR-HOST`, candidate-runtime gate where affected, `G-CATALOG`; C3 stays failed until its original full oracle passes |
-| Learner/reviewer completion / 03-B | retain eight solving and nine official IDs; add named technical/access/regrade/override/gradebook assertions from E2E-03 | reuse real personas/host drivers, new independent assertions and actual APIs | `G-LEARNER-HOST`, `G-OFFICIAL-HOST`, named new cases and `G-WEB`; existing passing commands alone cannot certify absent cases |
+| Learner/reviewer completion / 03-B | retain all eight practice and current 21 official cases; close essential technical/access, failed-editor/boot and basic gradebook assertions from E2E-03 | reuse real personas/host drivers, new independent assertions and actual APIs | `G-LEARNER-HOST`, `G-OFFICIAL-HOST`, named new cases and `G-WEB`; existing passing commands alone cannot certify absent cases |
 | Basic usability and human journey / 03-B/C2 | natural navigation, keyboard/focus, narrow/wide and light/dark readability; frozen feedback survives editor failure | regress the known feedback fixes and record the same course's manual academic walkthrough | applicable actual-host and `G-WEB` tests, inspected captures, `G-HUMAN`; no automatic human approval |
 
 Before claiming a new case, contract-test its driver and full oracle, including

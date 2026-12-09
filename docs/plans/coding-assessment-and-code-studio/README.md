@@ -6,9 +6,17 @@ capacidades (05), UI/UX (06), linguagens (07) e Code Studio condicional (08).
 
 Data: 2026-11-06.
 
-Atualizado: 2026-12-04.
+Atualizado: 2026-12-09.
 
-Prioridade atual (CS-ADR-084): concluir o aceite do
+Current scope decision: [CS-ADR-103 / D-04-20](./GRADING-VALIDATION-SCOPE.md).
+Close essential coding grading and a basic Quiz regression in 03/04. The broader
+group/policy/concurrency/weighted-result matrix moves to the
+[shared Code + Quiz program](../grading-cross-adapter-validation/README.md),
+after coding-core acceptance. Existing tests/evidence remain intact; no pass is
+created by transfer. Next: E2E-01 scope reconciliation, then core failures and
+basic gradebook/Quiz proof. Roadmap 05-08 retains its existing order.
+
+Prioridade atual (CS-ADR-103, refinando CS-ADR-084): concluir o aceite do
 [fluxo basico de dois exercicios](./CORE-DELIVERY.md). A3, submissao/review/release
 e laboratorio compartilhado possuem provas locais; o usuario confirmou execucao
 como instrutor e aluno. Faltam os negativos e verificacoes de gradebook nomeados,

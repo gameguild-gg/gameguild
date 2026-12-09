@@ -6,6 +6,17 @@ Run from the repository root with its installed Node/pnpm. Select the gates
 for the current atomic row; do not rerun every heavy suite after a prose edit.
 Old specialized proof recipes are retained in the archive, not the default queue.
 
+## Current delivery boundary
+
+CS-ADR-103 / D-04-20 and the
+[scope map](../GRADING-VALIDATION-SCOPE.md) distinguish essential coding closure
+from the later joint Code + Quiz matrix. Existing 21-case official and eight-case
+practice oracles remain complete required regressions when affected; their
+qualified staff, revocation and concurrency checks are not removed. New broad
+shared cases are not a prerequisite to close 03/04. Initial readiness,
+failed-editor/boot behavior, basic gradebook, privacy and the failed C3 oracle
+retain their current owners and cannot be waived by this split.
+
 ## Rules
 
 - Contract checks precede implementation. A behavior change needs independent
@@ -36,8 +47,10 @@ git diff --check
 ```
 
 Audit local links, retained gate/case/finding IDs, actual command paths and
-archive-to-successor mapping. Record any script used and its output in the
-current checkpoint. Documentation-only changes need no compiler/API restart.
+archive-to-successor mapping, scope ownership and reciprocal links to the joint
+program. Confirm every transferred obligation retains its original ID, result
+and destination, and that no catalog or canonical status changed in a prose-only
+edit. Record any script used and its output in the current checkpoint. Documentation-only changes need no compiler/API restart.
 
 ## G-CONTRACT: pure coding and adapter
 
@@ -63,6 +76,13 @@ These are available package commands. Root `coding:validation:contracts`,
 Part 04 must implement strict selection, exit propagation and CI integration
 before reporting those commands as available. Catalog selection alone does
 not give the current fixed host drivers arbitrary per-case execution.
+
+E2E-01 next reconciles the approved delivery scope with selection/reporting.
+The existing 57-case catalog and 54 core labels are metadata, not proof of the
+new delivery boundary. Keep all cases and original oracles; add a typed delivery
+selection contract and explicit pending transfer ownership, with missing,
+unknown, duplicate and failed-required selections rejected. Register the bounded
+basic-gradebook proof separately from the existing regrade/weighted cases.
 
 ## G-SURFACE: components, state and ownership
 
@@ -202,9 +222,11 @@ fault-control entry requires idle API/web ports, installed Chrome and no `.env`
 override of its browser-directory/channel controls; refuse an occupied or
 shadowed deployment without changing it. Remove/restore only the test-owned
 empty dependency directory, never the installed worker or SDK/CDN bytes.
-Its current coverage is bounded: missing named technical/access/regrade/override/
-gradebook cases must be implemented and run through E2E-03/04 before claiming
-their acceptance. A successful existing command alone does not prove them.
+Its current coverage is bounded: essential technical/access recovery and basic
+gradebook evidence still need E2E-03/04 acceptance. Regrade/override, groups,
+broader race and weighted-gradebook cases remain pending in the joint program;
+neither this command nor the scope transfer proves them. Do not weaken this
+existing complete host oracle to obtain a narrower green result.
 
 CS-ADR-088 additionally requires four reviewer-selection observations across
 both families/locales: visible queue identity, keyboard-selected frozen
@@ -412,13 +434,36 @@ Choose by the changed contract, not all unrelated environment cells. Keep
 independence, frozen identities and working IDE consumers. Adjacent Quiz/Grading
 changes follow their [protocol](../../../testing/quiz-grading/AGENT_PROTOCOL.md).
 
+## G-QUIZ-CORE: basic Quiz regression
+
+```bash
+pnpm grading:validation:contracts
+pnpm grading:validation:smoke
+```
+
+Run these existing commands against the final affected shared-grading/web
+source before 03/04 closure. The current smoke includes automated and
+instructor-review flows plus its selected question-type cases; keep the whole
+selected smoke and its release/result assertions, with real persona sessions,
+owned lab lifecycle, nonzero failure propagation and sanitized evidence. Check
+its actual source oracle before claiming fresh-session feedback coverage; any
+missing essential release/readback assertion must be added and proven, not
+inferred from a command name. Failures in shared review/release/results block
+that integration until corrected in their owner. Do not start the full Quiz
+matrix or live AI provider merely for this basic gate.
+
+This establishes a bounded Quiz regression, not all Quiz capabilities and not
+the joint Code + Quiz matrix. Those cases retain their own statuses and owners.
+
 ## G-FINAL: builds and official CI
 
 ```bash
 pnpm run build:web
 ```
 
-Run the applicable G-API and regression set for the final integration diff.
+Run the applicable G-API and regression set, including G-QUIZ-CORE, for the
+final integration diff. Essential coding failures remain blockers; documented
+transferred matrix obligations are not silently counted as passing.
 Part-04 E2E-00 records the actual `PR Verify` coding run, source commit,
 selected checks and schema-2 artifact identity/provenance. Reconcile its older
 cycle entry with named core coverage before closing `CODE-UI-07`. A local

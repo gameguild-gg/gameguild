@@ -3,7 +3,12 @@
 Status: bounded authoring/solving, protected reads and official two-family
 submission/review/release and shared web-lab lifecycle verified, 2026-12-04;
 human execution confirmed; full grading walkthrough and acceptance pending.
-Decisions: CS-ADR-081/083/084 in [DECISIONS.md](./03-coding-surface/DECISIONS.md).
+Current scope: CS-ADR-103 / D-04-20, approved 2026-12-09.
+[GRADING-VALIDATION-SCOPE.md](./GRADING-VALIDATION-SCOPE.md) is authoritative:
+essential coding grading and basic Quiz regression close 03/04; the advanced
+shared workflow matrix follows in the
+[Code + Quiz program](../grading-cross-adapter-validation/README.md).
+The dated evidence below retains its original result and scope.
 This is the delivery map for existing parts 03/04, not another implementation
 phase, capability catalog or replacement for their full acceptance gates.
 
@@ -15,15 +20,17 @@ causes. The scope and failures below are preserved, not restarted or waived.
 
 ## Accepted completion scope and subsequent phases
 
-CS-ADR-084 is the user's 2026-12-04 scope decision. Parts 03/04 must close the
-functional two-family C++/WASI core with complete academic, error/access,
-artifact/CI, affected-consumer and human gates. They no longer require the
+CS-ADR-103 refines CS-ADR-084: parts 03/04 must close the functional two-family
+C++/WASI core with essential academic/error/access, basic gradebook, Quiz
+regression, artifact/CI, affected-consumer and human gates. They no longer require the
 entire expanded capability/UX program first. Existing IDs and failures stay
 visible; a transfer changes the delivery owner, never the technical result.
 
 | Requirement | Completion owner | Obligation retained in 03/04 |
 | --- | --- | --- |
-| `function` and `standard-io`, authoring/practice/submission/review/release/results | parts 03/04 | complete automated and human flow, known correct/wrong outcomes, technical/access negatives and gradebook agreement |
+| `function` and `standard-io`, authoring/practice/submission/review/release/results | parts 03/04 | complete automated/human core, correct/wrong outcomes, essential negatives and basic gradebook agreement |
+| Quiz automatic/instructor-review regression | parts 03/04, G-QUIZ-CORE | current contracts and real Quiz smoke after shared changes; no inferred whole-Quiz acceptance |
+| Groups, advanced review/regrade/override/release/weight combinations and contention | shared Code + Quiz program | preserve existing passing tests and known failures; advanced unexecuted rows stay pending |
 | CS-REF-10, graphical output and further existing environment combinations | [part 05](./05-execution-environments-and-capabilities.md) | unavailable combinations remain explicit; changed SDK/IDE consumers must not regress |
 | Additional file/compound-value/assistance/RAM capabilities | part 05 contract and feasibility slices | current supported contracts and accepted limitations stay enforced; no fake support |
 | Expanded CS-REF-17 layout/navigation/panel ergonomics and usability refinement | [part 06](./06-coding-surface-ui-and-ux.md) | usable controls, readable truthful feedback, keyboard access, no blocking overflow or lost answers |
@@ -104,7 +111,7 @@ contract passes. The combined course is not conditional on implementing every
 language, graphics combination or optional filesystem capability first. Full
 phase closure still requires all of that phase's mandatory gates/dispositions.
 
-### Current checkpoint: actual host and official core proof
+### Retained checkpoint, 2026-12-04: actual host and official core proof
 
 The 2026-12-04 closing `host-solving-QrGu39/report.json` replay passes all eight
 original A3 cases and both families' owner 200/learner 403 definition controls.
@@ -241,6 +248,7 @@ creating an old-draft compatibility layer.
 Report progress in completed end-to-end deliverables, not accumulating SDK test
 counts. Do not create another prerequisite phase for each new finding. E2E-01
 catalog/mapper preparation is qualified locally. The next action is the named
-parity/identity contracts, remaining core negative/gradebook evidence and manual
-grading acceptance using the already shared web lab. Keep the later capability
+E2E-01 delivery-scope/report reconciliation, remaining essential failures and
+basic gradebook/Quiz evidence, then manual grading acceptance using the already
+shared web lab. Keep the later capability
 and UX obligations visible with their new owners.

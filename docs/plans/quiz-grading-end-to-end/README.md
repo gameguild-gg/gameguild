@@ -11,6 +11,17 @@ Data: 2026-08-21.
 
 Atualizado: 2026-10-28.
 
+## Shared grading follow-up
+
+Scope update, 2026-12-09: the
+[Code + Quiz validation program](../grading-cross-adapter-validation/README.md)
+will qualify groups, review/release/regrade policies, concurrency, weighted
+results and shared review UX against both adapters after coding-core acceptance.
+It reuses this program's case IDs, protocols and web lab. Quiz-specific question
+coverage remains here. Coding closure already requires a current basic Quiz
+regression; no historical Quiz result or pending finding is promoted by this
+handoff.
+
 ## Objetivo
 
 Este diretório é a fonte canônica do plano para fechar o fluxo de grading de

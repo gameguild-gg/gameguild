@@ -25,6 +25,16 @@ Automatic review-ready/released preparation, runtime coverage for the remaining
 catalog cases, crash/environment-recreation recovery and human sign-off remain
 unqualified. The catalog itself is implemented under E2E-01.
 
+## Current scope, 2026-12-09
+
+D-04-20 / CS-ADR-103 and [GRADING-VALIDATION-SCOPE.md](../GRADING-VALIDATION-SCOPE.md)
+define coding completion. Preserve current full tests and source evidence.
+Essential coding behavior, basic gradebook, Quiz regression and human/CI gates
+remain here. The advanced group/policy/concurrency matrix is pending in the
+[joint Code + Quiz plan](../../grading-cross-adapter-validation/README.md).
+Historical unqualified rows keep their actual result; the scope map assigns
+their current delivery owner. No executable selection changes in this document.
+
 ## Objetivo
 
 Permitir que uma pessoa prepare e inspecione os mesmos cenarios usados pela
@@ -65,13 +75,13 @@ Quality gate, using the [shared commands](../03-coding-surface/QUALITY-GATES.md)
 
 | Row | Contract and independent test | Minimal action | Gate |
 | --- | --- | --- | --- |
-| Present extended lifecycle | show only implemented E2E-02 checkpoints; explicit persona/resource ownership and separate unanswered learner-ready from prepared review/released work | extend the existing lab contracts/components only as lifecycle capability is proved | `G-CORE-LAB`, `G-WEB`, real protected-page prepare/verify/refresh/reset; no misleading ready state |
+| Present current core lifecycle | show only implemented E2E-02 checkpoints, exact persona/resource ownership and unanswered learner-ready; automatic review-ready/released belongs to GV-01/04 | repair only a demonstrated essential lab defect; do not add advanced checkpoints as coding prerequisites | `G-CORE-LAB`, `G-WEB`, real protected-page prepare/verify/refresh/reset; no misleading ready state |
 | Recovery and diagnostics | API/auth/artifact/worker failure and interrupted setup remain actionable, without leaking private material or erasing unrelated resources | expose the same E2E-02 result, not a second retry/reset engine | lifecycle failure contracts and actual controlled recovery flow; normal core replay alone is insufficient |
 | Human academic acceptance / 03-C2 | the existing manual course supports each persona answering/reviewing/releasing both families, including wrong work and gradebook | repair a reproduced core blocker in its owner; retain the scenario until explicit owned reset | `G-OFFICIAL-HOST`, `G-HUMAN` with recorded user/reviewer confirmation |
 
 No new course/lab implementation is required to begin the manual walkthrough.
-Later automatic checkpoints remain pending work and must not be silently
-renamed to learner-ready. Root test commands belong to E2E-06, not a new human CLI.
+Later automatic checkpoints remain pending in the joint program and must not
+be silently renamed to learner-ready or required for coding completion. Root test commands belong to E2E-06, not a new human CLI.
 
 ## Gate
 
