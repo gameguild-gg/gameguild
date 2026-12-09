@@ -4,6 +4,21 @@ Atualizado: 2026-12-09.
 
 ## Decisoes vigentes
 
+### `D-04-22`. Qualify actual editor transport without claiming whole-host recovery
+
+Recorded: 2026-12-09. Essential 03-B / E2E-04 recovery; paired CS-ADR-105.
+
+- Require truthful loading/mounted/unavailable states and retained exact source,
+  file permissions/results and owned reload recovery independently of runtime.
+- Use existing local Monaco through its public API. Preserve the original five
+  lifecycle and eight execution controls; input configuration must precede
+  execution without a priming run. SDK/IDE, academic policies and API stay intact.
+- Keep failed loader/observer/input attempts and exact hashes in the
+  [recovery ledger](../../../testing/coding-grading/editor-loading-evidence.md).
+  Actual isolated module/manifest faults are not authenticated released-result
+  qualification. Preserve complete official/practice regressions and unqualified
+  startup/C3/basic-gradebook/Quiz/human/CI obligations. No canonical promotion.
+
 ### `D-04-21`. Implement delivery ownership without changing source acceptance
 
 Recorded: 2026-12-09. E2E-01; paired with CS-ADR-104.

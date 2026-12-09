@@ -3336,6 +3336,32 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   qualification or canonical/human promotion. Essential startup/failed-editor/
   boot/C3, actual gradebook, Quiz regression and human/build/CI remain open.
 
+## `CS-ADR-105`. Separate visual editor loading from retained academic work
+
+- Recorded: 2026-12-09. Accepted bounded 03-B recovery repair; paired D-04-22.
+- Only actual Monaco mounting reports ready. Use the already installed local
+  Monaco peer through literal dynamic import and public loader configuration;
+  ignore obsolete imports before configuration. No compiler is needed to
+  load/edit/read files, and no global rejection handler hides upstream failures.
+- Failed transport presents a static error and exact read-only source. File
+  access, existing results/review commands and owned reload recovery remain
+  independent. Do not fabricate same-page module retry or a zero academic score.
+- Preserve the original browser execution controls. Their independently
+  reproduced input-discovery defect is repaired by exposing the existing
+  capability-guarded program input before the first run through Results.
+- [Evidence](../../../testing/coding-grading/editor-loading-evidence.md) retains
+  failed attempts, actual asset faults, exact source hashes, all original
+  compiler/plateau oracles and affected strict/unsuppressed regression gates.
+  Host hashes now include the local loader and its peer/type owners.
+- The official test pastes through Monaco's active accessible textbox, not an
+  obsolete textarea or byte-changing multiline typing. Its unavailable-worker
+  observer propagates failures into the awaited action through an owned guard,
+  preserving exact comparisons and normal outer cleanup; no global suppression.
+- No Emception SDK/IDE, API/schema, authorization or grading-policy change.
+  Isolated recovery and healthy host regressions cannot qualify authenticated
+  failed-asset result reading, original cold-start causality, C3, gradebook,
+  Quiz, human acceptance or CI; keep those obligations explicit.
+
 ## Modelo para novas decisoes
 
 ```text

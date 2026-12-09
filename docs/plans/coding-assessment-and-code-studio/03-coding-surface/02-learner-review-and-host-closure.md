@@ -17,6 +17,13 @@ gradebook and Quiz regression, then human/CI acceptance. The dated observations
 below preserve their original evidence and limits; their old pending matrix
 statements do not restart transferred work as a 03-B prerequisite.
 
+CS-ADR-105 now qualifies [isolated editor/boot recovery](../../../testing/coding-grading/editor-loading-evidence.md):
+truthful mount state, actual local-module failure, retained exact files/drafts,
+reload and unavailable public manifest without a fabricated result. Preserve
+all original workbench/host oracles. Actual authenticated released-result
+reading under transport failure and the historical startup/C3 obligations are
+still required; a healthy host replay does not replace those observations.
+
 ## Boundary and expected result
 
 Reuse the existing solving workbench, immutable submission intent, grader and

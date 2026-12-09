@@ -99,6 +99,20 @@ or official grading acceptance. Add the applicable actual-host gate below.
 The B2 stylesheet control uses installed Chrome but no API/scenario; it is not
 an academic gate. Actual host theme observations remain separately mandatory.
 
+CS-ADR-105's [editor recovery ledger](../../../testing/coding-grading/editor-loading-evidence.md)
+adds an actual delayed/failed local Monaco module and public-manifest transport
+control through production components. Run its existing browser entry when
+that boundary changes, retaining all five lifecycle/eight execution assertions:
+
+```bash
+RAYON_NUM_THREADS=4 GAMEGUILD_CODE_WORKER_BROWSER_CHANNEL=chrome node apps/web/scripts/coding-surface-workbench-e2e.mjs
+```
+
+Require both exact-source reload recoveries, no fabricated grade/test result,
+zero uncaught errors and owned cleanup. This isolated proof and a healthy
+authenticated replay do not establish released-result reading under an actual
+failed editor/runtime request. Keep the original startup/C3 findings separate.
+
 ## G-WEB: current host consumers
 
 ```bash
@@ -172,9 +186,16 @@ mutations, private leaks, surviving workers or uncaught errors.
 ## G-OFFICIAL-HOST: frozen submission, review and release
 
 ```bash
-node --test --test-concurrency=1 apps/web/scripts/coding-cycle-core-contracts.test.mjs apps/web/scripts/coding-cycle-worker-control.test.mjs apps/web/scripts/coding-cycle-cancellation-control.test.mjs
+node --test --test-concurrency=1 apps/web/scripts/coding-cycle-core-contracts.test.mjs apps/web/scripts/coding-cycle-worker-control.test.mjs apps/web/scripts/coding-cycle-cancellation-control.test.mjs apps/web/scripts/coding-cycle-editor-support.test.mjs apps/web/scripts/coding-route-observation.test.mjs
 E2E_RUN=1 pnpm --filter @game-guild/web test:browser:coding-cycle:core
 ```
+
+CS-ADR-105 retains exact rendered and submitted source comparisons. The
+official paste targets the actual accessible Monaco textbox; byte-changing
+multiline typing or an inactive textarea is not equivalent. The scoped
+unavailability observer must propagate callback assertions into the awaited
+action, unregister only its own handler and permit outer finally cleanup.
+Its controls include a real Chromium failure, without API/scenario preparation.
 
 CS-ADR-101 also requires two complete `staffReview` observations: the existing
 distinct Review-only Member reviews/releases both compile-error attempts via

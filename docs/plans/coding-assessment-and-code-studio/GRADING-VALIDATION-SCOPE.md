@@ -115,7 +115,9 @@ original oracle, not silently dropping failing observations.
 - `CS-HOST-INITIAL-SOLVING-READINESS` still needs causal startup evidence.
   A later warm pass does not establish a durable repair.
 - Actual failed-editor/public failed-boot qualification remains in 03-B:
-  existing frozen work and released results must remain readable.
+  CS-ADR-105 qualifies isolated transport/source/reload recovery, but existing
+  frozen work and released results still need actual authenticated failure
+  observations. A healthy host replay is not that fault control.
 - Prior qualified staff/revocation, privacy and technical cases stay qualified
   only for their recorded source; preserve their ledgers and remaining limits.
 
