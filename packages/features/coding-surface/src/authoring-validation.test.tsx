@@ -8,10 +8,12 @@ import { exerciseValidationFixture } from './testing/exercise-validation-fixture
 
 vi.mock('./preview-runner', () => ({ runCodingPreview: vi.fn() }));
 vi.mock('@monaco-editor/react', () => ({
+  loader: { config: () => {} },
   default: ({ value, onChange, options }: { value: string; onChange: (value: string) => void; options?: { readOnly?: boolean; ariaLabel?: string } }) => (
     <textarea aria-label={options?.ariaLabel ?? 'Source code'} value={value} onChange={(event) => onChange(event.target.value)} readOnly={options?.readOnly} />
   ),
 }));
+vi.mock('./monaco-loading', () => ({ loadCodingEditorMonaco: async () => ({}) }));
 const runner = vi.mocked(runCodingPreview);
 afterEach(() => {
   cleanup();
@@ -231,12 +233,14 @@ describe('UX04-B instructor preparation task', () => {
     expect(within(preview).getByText('The values are single digits.')).toBeTruthy();
     expect(preview.innerHTML).not.toMatch(/PRIVATE-|REFERENCE-CANARY|INCORRECT-CANARY/);
     expect(within(preview).queryByRole('button', { name: /submit|release|approve|grade/i })).toBeNull();
+    await within(preview).findByLabelText('Source code', { exact: true });
     edit('Source code', 'int sum(int a, int b) { return a + b; }');
     command('Back to authoring');
     await screen.findByLabelText('Protected solution code');
     expect(view.current()).toEqual(initial);
     command('Learner preview');
     await screen.findByRole('heading', { name: 'Learner preview' });
+    await screen.findByLabelText('Source code', { exact: true });
     expect(fieldValue('Source code')).toBe(initial.files[0]!.content);
     expect(saved).not.toHaveBeenCalled();
     expect(runner).not.toHaveBeenCalled();

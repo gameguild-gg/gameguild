@@ -7,9 +7,10 @@ import type { CodingWorkbenchSession } from './workbench-session-types';
 
 export type CodingSurfaceMode = 'author' | 'author-test' | 'learner' | 'grader';
 export type CodingSurfaceStatus = 'ready' | 'loading' | 'empty' | 'error' | 'unavailable';
+export type CodingEditorRenderState = 'loading' | 'ready' | 'unavailable';
 export type CodingSurfaceDefinition = CodingAuthoringDefinition | CodingLearnerDelivery;
 
-/** Editing/saving has no dependency on a compiler, worker or runtime API. */
+/** File access has no dependency on visual editor mounting, a compiler or runtime. */
 export interface CodingEditorController {
   getFiles(): Promise<readonly WorkspaceFile[]>;
   replaceFiles(files: readonly WorkspaceFile[]): Promise<void>;
@@ -75,6 +76,7 @@ interface CodingSurfaceCommonProps {
   readonly statusMessage?: string;
   readonly extensions?: readonly CodingSurfaceExtension[];
   readonly header?: ReactNode;
+  /** The file controller is available independently of visual editor mounting. */
   readonly onReady?: (controller: CodingEditorController) => void;
   readonly onSessionReady?: (session: CodingSurfaceSession) => void;
   /** Optional local owner: allows a preview to drain before another context runs. */

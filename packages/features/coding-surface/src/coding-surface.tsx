@@ -348,7 +348,7 @@ function ReadyCodingSurface(props: CodingSurfaceProps & { readonly contextKey: s
             {error || state?.error ? <p role="alert">{error ?? state?.error}</p> : null}
             {!canRunTests ? <p role="status">Local tests unavailable for this environment or binding.</p> : null}
             {resultKind === 'practice' ? <CodingPracticeResults state={state?.practice ?? { status: 'idle' }} /> : null}
-            {canRunProgram && resultKind === 'program' ? (
+            {canRunProgram ? (
               <fieldset disabled={busy} style={{ border: 0, padding: 0, margin: '0 0 12px', minWidth: 0 }}>
                 <legend>Program input</legend>
                 <label style={{ marginRight: 12 }}>
