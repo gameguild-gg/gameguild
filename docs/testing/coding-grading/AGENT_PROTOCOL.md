@@ -55,7 +55,7 @@ Before changing the official driver, also run its pure oracle and owned fault
 control units. These units must work without a private root `.env`:
 
 ```bash
-node --test --test-concurrency=1 apps/web/scripts/coding-cycle-core-contracts.test.mjs apps/web/scripts/coding-cycle-worker-control.test.mjs apps/web/scripts/coding-cycle-cancellation-control.test.mjs
+node --test --test-concurrency=1 apps/web/scripts/coding-cycle-core-contracts.test.mjs apps/web/scripts/coding-cycle-worker-control.test.mjs apps/web/scripts/coding-cycle-cancellation-control.test.mjs apps/web/scripts/coding-cycle-editor-support.test.mjs apps/web/scripts/coding-route-observation.test.mjs
 ```
 
 03-B2 feedback changes also require their strict observations and actual
@@ -75,6 +75,21 @@ case/flow oracles remain mandatory. Missing feedback observations cannot
 certify a current candidate. Original reports retain their own oracle hashes.
 An unavailable-editor component test is not a real failed-module transport
 proof; retain that qualification separately from healthy-editor captures.
+
+CS-ADR-105's [recovery proof](./editor-loading-evidence.md) uses the installed
+local Monaco module and public manifest with real delayed/HTTP-503 controls,
+retaining exact read-only files, owned reload recovery and every original
+workbench execution/plateau assertion. Only actual mounting reports ready;
+existing file controllers/results are independent of visual editor loading.
+Select program input through Results before the first execution, not a priming
+run. Preserve each failed attempt and exact source/artifact hashes. The isolated
+proof does not qualify authenticated released-result reading under failure,
+the historical initial-readiness cause, C3, gradebook, human or CI acceptance.
+The official exact-source path pastes through the actual accessible Monaco
+textbox: a synthetic event on an inactive textarea is ignored, and multiline
+keyboard insertion can autoindent bytes. Keep both exact-code/wire comparisons
+unchanged. Route assertions must reject the awaited action through the scoped
+guard, not escape as an unhandled Node rejection that skips owned cleanup.
 
 03-B3 adds independent navigation/access contracts before changing its drivers:
 
