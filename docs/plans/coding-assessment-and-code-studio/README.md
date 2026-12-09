@@ -13,8 +13,10 @@ Close essential coding grading and a basic Quiz regression in 03/04. The broader
 group/policy/concurrency/weighted-result matrix moves to the
 [shared Code + Quiz program](../grading-cross-adapter-validation/README.md),
 after coding-core acceptance. Existing tests/evidence remain intact; no pass is
-created by transfer. Next: E2E-01 scope reconciliation, then core failures and
-basic gradebook/Quiz proof. Roadmap 05-08 retains its existing order.
+created by transfer. E2E-01's typed delivery selection/reporting is locally
+qualified under CS-ADR-104 / D-04-21; the two bounded gradebook cases still need
+actual API/browser evidence. Next: core failures, then basic gradebook/Quiz
+proof. Roadmap 05-08 retains its existing order.
 
 Prioridade atual (CS-ADR-103, refinando CS-ADR-084): concluir o aceite do
 [fluxo basico de dois exercicios](./CORE-DELIVERY.md). A3, submissao/review/release

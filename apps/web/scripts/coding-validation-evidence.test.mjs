@@ -424,6 +424,63 @@ test('candidate maps the full original official oracle and leaves missing cases 
   assert.deepEqual(pending, { id: 'CG-FUNCTION-GRADEBOOK-001', status: 'harness-gap', evidence: 'not-observed' });
 });
 
+test('delivery summaries keep incomplete coding and transferred grading explicitly pending', () => {
+  const result = createCodingValidationCandidate(official());
+  assert.ok(Array.isArray(result.deliveryScopes), 'The candidate must declare every delivery, independently of source status.');
+  assert.equal(result.deliveryScopes.length, 5);
+  const completion = result.deliveryScopes.find(entry => entry.delivery === 'coding-completion');
+  const shared = result.deliveryScopes.find(entry => entry.delivery === 'shared-grading');
+  assert.ok(completion && shared);
+  assert.equal(completion.status, 'pending');
+  assert.equal(completion.requiredCaseIds.length, 50);
+  assert.deepEqual([...completion.passedCaseIds].sort(), [...CORE_CODING_PROOF_CASE_IDS].sort());
+  assert.equal(completion.pendingCaseIds.length, 29);
+  assert.deepEqual(completion.failedCaseIds, []);
+  assert.ok(completion.pendingCaseIds.includes('CG-FUNCTION-BASIC-GRADEBOOK-001'));
+  assert.ok(completion.pendingCaseIds.includes('CG-STANDARD-IO-BASIC-GRADEBOOK-001'));
+  assert.equal(shared.status, 'pending');
+  assert.deepEqual([...shared.requiredCaseIds].sort(), [
+    'CG-FUNCTION-GRADEBOOK-001', 'CG-FUNCTION-OVERRIDE-001', 'CG-FUNCTION-REGRADE-001',
+    'CG-STANDARD-IO-GRADEBOOK-001', 'CG-STANDARD-IO-OVERRIDE-001', 'CG-STANDARD-IO-REGRADE-001',
+  ]);
+  assert.deepEqual(shared.pendingCaseIds, shared.requiredCaseIds);
+  assert.deepEqual(shared.passedCaseIds, []);
+  assert.deepEqual(shared.failedCaseIds, []);
+  assert.equal(result.cases.length, 59);
+});
+
+test('missing, unknown, duplicate or failed original evidence cannot pass its delivery summary', () => {
+  const source = official();
+  for (const defect of [
+    { passed: false }, { cases: [] }, { cases: source.cases.slice(1) },
+    { cases: [...source.cases, source.cases[0]] },
+    { cases: [...source.cases.slice(1), { id: 'unknown', passed: true }] },
+    { staffRevocation: [] },
+  ]) {
+    const result = createCodingValidationCandidate({ ...source, ...defect });
+    assert.ok(Array.isArray(result.deliveryScopes));
+    assert.equal(result.sourceOraclePassed, false);
+    const completion = result.deliveryScopes.find(entry => entry.delivery === 'coding-completion');
+    assert.ok(completion);
+    assert.equal(completion.status, 'failed');
+    assert.equal(completion.requiredCaseIds.length, 50);
+    assert.equal(completion.failedCaseIds.length, 21);
+    assert.deepEqual(completion.passedCaseIds, []);
+    assert.equal(completion.pendingCaseIds.length, 29);
+    assert.ok(result.deliveryScopes.every(entry => entry.status !== 'passed'));
+  }
+});
+
+test('source-controlled scope claims cannot replace verified case ownership, privacy or pending results', () => {
+  const source = official();
+  const candidate = createCodingValidationCandidate({ ...source,
+    deliveryScopes: [{ delivery: 'coding-completion', status: 'passed', token: 'PRIVATE-SCOPE-CLAIM' }],
+    selection: { delivery: 'coding-completion', ids: [source.cases[0].id] },
+  });
+  assert.deepEqual(candidate, createCodingValidationCandidate(source));
+  assert.doesNotMatch(JSON.stringify(candidate), /PRIVATE-SCOPE-CLAIM/);
+});
+
 test('partial, failed or structurally incomplete official proof cannot promote any source row', () => {
   for (const defect of [
     { passed: false }, { errors: ['secret failure'] }, { cleanupErrors: ['secret cleanup'] },
@@ -598,6 +655,9 @@ test('report writer creates private sanitized candidate artifacts with no canoni
     assert.ok(!json.includes('PRIVATE-DO-NOT-EXPORT') && !markdown.includes('PRIVATE-DO-NOT-EXPORT'));
     assert.match(markdown, /candidate/i);
     assert.match(markdown, /CG-FUNCTION-GRADEBOOK-001.*harness-gap/);
+    assert.match(markdown, /coding-completion.*pending.*21.*29.*0/);
+    assert.match(markdown, /shared-grading.*pending.*0.*6.*0/);
+    assert.match(markdown, /CG-FUNCTION-BASIC-GRADEBOOK-001.*harness-gap/);
     assert.deepEqual((await readdir(path)).sort(), ['report.json', 'report.md']);
     if (process.platform !== 'win32') {
       assert.equal((await stat(path)).mode & 0o777, 0o700);

@@ -77,12 +77,14 @@ Part 04 must implement strict selection, exit propagation and CI integration
 before reporting those commands as available. Catalog selection alone does
 not give the current fixed host drivers arbitrary per-case execution.
 
-E2E-01 next reconciles the approved delivery scope with selection/reporting.
-The existing 57-case catalog and 54 core labels are metadata, not proof of the
-new delivery boundary. Keep all cases and original oracles; add a typed delivery
-selection contract and explicit pending transfer ownership, with missing,
-unknown, duplicate and failed-required selections rejected. Register the bounded
-basic-gradebook proof separately from the existing regrade/weighted cases.
+E2E-01's [delivery contract](../../../testing/coding-grading/delivery-scope-evidence.md)
+is locally qualified: 59 cases/56 technical core, 50 coding-completion, six
+shared-grading and three later/limitation obligations. Named delivery selection
+requires its complete family/scope intersection. JSON/Markdown distinguishes
+failed source oracles, pending required cases and transfer ownership. The two
+bounded BASIC-GRADEBOOK cases remain unmapped until their actual source passes;
+they cannot promote the original regrade/weighted cases. These contracts are
+not a whole-delivery execution or a canonical status change.
 
 ## G-SURFACE: components, state and ownership
 

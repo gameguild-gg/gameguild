@@ -6,7 +6,14 @@ Its [typed contracts](../../../apps/web/scripts/coding-validation-contracts.mts)
 and [independent checks](../../../apps/web/scripts/coding-validation-catalog.test.mjs)
 define the gate. This document is an index, not a second editable registry.
 
-The initial catalog contains 57 cases: 54 in the functional 03/04 core, one
+The current catalog contains 59 cases: 56 technical core, 50 assigned to
+`coding-completion`, six to `shared-grading` and three later/limitation cases.
+The [delivery scope evidence](./delivery-scope-evidence.md) records the separate
+typed ownership, strict selection and candidate summaries. The two new
+`CG-*-BASIC-GRADEBOOK-001` cases remain unmapped `harness-gap` obligations;
+they do not narrow or pass the original weighted/replay gradebook cases.
+
+The initial catalog contained 57 cases: 54 in the functional 03/04 core, one
 graphical capability assigned to 05, one expanded UX obligation assigned to 06,
 and the explicitly accepted scalar-function limitation. All 22 CS-REF
 requirements retain mappings. A mapped bounded case does not prove every
@@ -46,6 +53,10 @@ original cases/four correct-wrong
 flows remain mandatory. This mapping alone
 is not fresh execution evidence or a canonical status change. The other named
 obligations still have no passing host source.
+REGRADE, OVERRIDE and the original GRADEBOOK cases retain their complete
+oracles under the joint `shared-grading` delivery. The separate BASIC-GRADEBOOK
+cases require correct/incorrect released score/maxScore, simple course-total
+agreement, fresh learner reads and practice/withholding isolation now.
 Four `CG-ACCESS-*` cases cover outsider, inactive/missing enrollment, reviewer
 without grant and other-tenant operations. Additional named cases cover
 candidate validation/reset, parity/identity, private projection, affected
@@ -53,9 +64,16 @@ independent consumers and the complete human academic walkthrough.
 
 Selection defaults to core scope, preserves catalog order and rejects unknown
 or duplicate IDs/families, empty selection and a requested ID outside its chosen
-family/scope. `phase-05`, `phase-06` and `accepted-limitation` require explicit
-scope selection. Driver integration for arbitrary selected cases remains open;
+family/scope. An explicit `delivery` selects its whole declared family/scope
+intersection; missing required IDs reject instead of narrowing that delivery.
+`phase-05`, `phase-06` and `accepted-limitation` require explicit scope or
+delivery selection. Driver integration for arbitrary selected cases remains open;
 selection is not evidence that those cases have executed.
+
+New candidate JSON/Markdown retains every case and separately summarizes each
+delivery's passed/pending/failed obligations. A failed source fails its delivery;
+an unobserved required case keeps it pending. A source pass alone is not whole
+coding acceptance. Canonical status and historical source reports stay intact.
 
 The [cross-language contract evidence](./contract-evidence.md) maps the actual
 publication, response, identity and redaction assertions for

@@ -3314,6 +3314,28 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   in subsequent ADRs; it changes no architecture, SDK, API or grading policy.
 - Evidence for this change is G-DOC only. No new runtime or human pass is claimed.
 
+## `CS-ADR-104`. Reconcile typed delivery selection and complete report summaries
+
+- Recorded: 2026-12-09. Status: accepted implementation of CS-ADR-103 / D-04-20.
+- Keep technical scope/canonical status separate from delivery ownership. The
+  original 57 IDs, full oracles, source mapping and baseline values remain.
+  Six broader regrade/override/weighted-gradebook cases belong to shared grading.
+  Two new BASIC-GRADEBOOK cases belong to coding completion, initially unmapped.
+- The catalog now has 59 cases/56 technical core: 50 coding-completion, six
+  shared-grading and three later/limitation cases. Explicit delivery selection
+  requires its entire declared family/scope intersection; partial diagnostic ID
+  selection cannot certify delivery completeness.
+- JSON/Markdown retains every observation and derives per-delivery summaries.
+  Missing evidence stays pending; a failed original source fails its delivery.
+  No source-controlled summary can invent a pass or disclose protected metadata.
+- Gates: strict contracts precede seven behavioral REDs; final 37 catalog/report/
+  legacy and 76 adjacent controls, strict types and exact six-file unsuppressed
+  lint pass. [Evidence](../../../testing/coding-grading/delivery-scope-evidence.md)
+  preserves sandbox/command/fixture failures and their actual corrections.
+- No product, API, SDK, source-oracle driver or migration changes. No new runtime
+  qualification or canonical/human promotion. Essential startup/failed-editor/
+  boot/C3, actual gradebook, Quiz regression and human/build/CI remain open.
+
 ## Modelo para novas decisoes
 
 ```text

@@ -12,9 +12,11 @@ basic gradebook and Quiz regression evidence. Advanced groups, regrade/override,
 policy combinations and contention are pending in the
 [shared Code + Quiz program](../grading-cross-adapter-validation/README.md),
 which follows coding-core acceptance independently of roadmap 05-08.
-The current catalog's 57 cases/54 core labels are historical implementation
-metadata to reconcile in E2E-01; no scope selector, new pass or smaller source
-oracle is implemented by this documentation update.
+E2E-01's typed delivery selection/reporting is locally qualified under
+D-04-21 / CS-ADR-104: 59 cases/56 technical core, 50 coding-completion, six
+shared-grading and three later/limitation obligations. Both new bounded
+gradebook cases are unmapped pending actual evidence. Original 57 IDs/oracles
+and canonical statuses remain intact; no new runtime pass is inferred.
 
 ## Invariants first
 
@@ -218,7 +220,7 @@ requirement to finish final CI before producing the evidence it needs.
 | Subplan | Current delivery | Remaining work |
 | --- | --- | --- |
 | [4.0 Baseline and final CI](./04-end-to-end-validation/00-entry-baseline-and-part-3-closure.md) | scoped local preflight exists | fresh branch assessment, applicable provenance and official coding coverage; `CODE-E2E-00` / `CODE-UI-07` |
-| [4.1 Catalog and oracles](./04-end-to-end-validation/01-capability-catalog-and-oracles.md) | implemented, locally qualified | next: reconcile delivery scopes and basic gradebook source without changing IDs/oracles/status; `CODE-E2E-01` |
+| [4.1 Catalog and oracles](./04-end-to-end-validation/01-capability-catalog-and-oracles.md) | catalog, strict delivery selection and summaries locally qualified | actual bounded gradebook source and final evidence integration; `CODE-E2E-01` |
 | [4.2 Scenario lifecycle](./04-end-to-end-validation/02-scenario-lifecycle.md) | basic shared lifecycle implemented | essential ownership/partial-failure recovery; additional matrix checkpoints transfer; `CODE-E2E-02` |
 | [4.3 Contracts, API and security](./04-end-to-end-validation/03-contract-api-and-security.md) | contract slice locally qualified | essential coding HTTP/privacy, technical/access, normal review and basic gradebook; `CODE-E2E-03` |
 | [4.4 Browser personas](./04-end-to-end-validation/04-browser-personas.md) | bounded solving and official core proved | missing authoring/negative/review cases and source-matching acceptance; `CODE-E2E-04` |

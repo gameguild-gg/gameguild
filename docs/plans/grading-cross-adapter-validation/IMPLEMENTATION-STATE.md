@@ -8,7 +8,10 @@ Decisions: CS-ADR-103 / D-04-20. Status: planned, not executed.
 The user approved separating coding-core completion from the broad shared
 grading matrix. Ownership is recorded in the
 [scope table](../coding-assessment-and-code-studio/GRADING-VALIDATION-SCOPE.md).
-No runtime, catalog status, existing test oracle or report was changed.
+No runtime, canonical status or existing test oracle was changed. Code's
+preparatory E2E-01 [delivery contract](../../testing/coding-grading/delivery-scope-evidence.md)
+now identifies the six transferred cases and reports them pending. That local
+catalog/selection qualification is not a GV-01 run or a new runtime result.
 
 The latest retained Code evidence has 21 official cases/eight flows and eight
 practice cases, including distinct staff review and revoke/restore. See the
@@ -28,8 +31,8 @@ qualify groups, wider races, advanced policies or current Quiz behavior.
 ## Next action and dependencies
 
 Finish coding's essential 03/04 acceptance first, including the basic Quiz
-regression. E2E-01 performs the delivery-scope selection/report reconciliation
-within that work. Then start GV-01's broader adapter matrix using the existing
+regression. E2E-01's delivery selection/reporting is locally qualified; actual
+basic-gradebook evidence remains in coding. Then start GV-01's broader adapter matrix using the existing
 catalogs and web lab. Parts 05-08 are separate and do not gate this program.
 
 No requirement is technically passed by transfer. C3/offline preferences,

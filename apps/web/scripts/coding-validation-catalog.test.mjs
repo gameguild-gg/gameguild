@@ -99,6 +99,80 @@ test('selection is deterministic, scoped and refuses unknown, duplicate or filte
   ]) assert.throws(() => selectCodingValidationCases(input), /select|case|scope|family|families/i);
 });
 
+const sharedGradingIds = [
+  'CG-FUNCTION-REGRADE-001', 'CG-FUNCTION-OVERRIDE-001', 'CG-FUNCTION-GRADEBOOK-001',
+  'CG-STANDARD-IO-REGRADE-001', 'CG-STANDARD-IO-OVERRIDE-001', 'CG-STANDARD-IO-GRADEBOOK-001',
+];
+
+test('delivery ownership preserves technical scope, every original ID and pending canonical status', () => {
+  assert.equal(CODING_VALIDATION_CASES.length, 59);
+  assert.equal(CODING_VALIDATION_CASES.filter(entry => entry.scope === 'core').length, 56);
+  assert.equal(CODING_VALIDATION_CASES.filter(entry => entry.delivery === 'coding-completion').length, 50);
+  assert.deepEqual(CODING_VALIDATION_CASES.filter(entry => entry.delivery === 'shared-grading').map(entry => entry.id).sort(), [...sharedGradingIds].sort());
+  for (const entry of CODING_VALIDATION_CASES) {
+    assert.equal(entry.delivery, entry.scope === 'core'
+      ? sharedGradingIds.includes(entry.id) ? 'shared-grading' : 'coding-completion'
+      : entry.scope, entry.id);
+    assert.notEqual(entry.baseline.status, 'pass');
+  }
+});
+
+test('delivery selection requires every matching obligation while diagnostic ID selection stays bounded', () => {
+  const completion = selectCodingValidationCases({ delivery: 'coding-completion' });
+  assert.equal(completion.length, 50);
+  assert.ok(completion.every(entry => entry.scope === 'core' && !sharedGradingIds.includes(entry.id)));
+  assert.deepEqual(selectCodingValidationCases({ delivery: 'shared-grading' }).map(entry => entry.id).sort(), [...sharedGradingIds].sort());
+  assert.deepEqual(selectCodingValidationCases({ delivery: 'phase-05' }).map(entry => entry.id), ['CG-CANVAS-001']);
+  const functionIds = completion.filter(entry => entry.families.includes('function')).map(entry => entry.id);
+  assert.deepEqual(selectCodingValidationCases({ delivery: 'coding-completion', families: ['function'], ids: [...functionIds].reverse() }).map(entry => entry.id), functionIds);
+  assert.equal(selectCodingValidationCases({ ids: [functionIds[0]] }).length, 1);
+  for (const selection of [
+    { delivery: 'unknown' }, { delivery: '' }, { delivery: null },
+    { delivery: 'coding-completion', ids: [] },
+    { delivery: 'coding-completion', ids: [functionIds[0], functionIds[0]] },
+    { delivery: 'coding-completion', ids: ['unknown'] },
+    { delivery: 'coding-completion', families: ['function'], ids: functionIds.slice(1) },
+    { delivery: 'coding-completion', ids: [functionIds[0]] },
+    { delivery: 'shared-grading', ids: [sharedGradingIds[0]] },
+    { delivery: 'shared-grading', scope: 'phase-05' },
+  ]) assert.throws(() => selectCodingValidationCases(selection), /delivery|select|case|scope|obligation/i);
+});
+
+test('catalog rejects missing or incompatible delivery ownership without relaxing the case oracle', () => {
+  const first = CODING_VALIDATION_CASES[0];
+  const canvas = CODING_VALIDATION_CASES.find(entry => entry.id === 'CG-CANVAS-001');
+  assert.ok(first && canvas);
+  for (const [id, delivery] of [
+    [first.id, undefined], [first.id, 'unknown'],
+    [first.id, 'phase-05'], [canvas.id, 'coding-completion'],
+  ]) {
+    const malformed = CODING_VALIDATION_CASES.map(entry => ({ ...entry }));
+    const target = malformed.find(entry => entry.id === id);
+    assert.ok(target);
+    assert.equal(Reflect.set(target, 'delivery', delivery), true);
+    assert.throws(() => assertCodingValidationCatalog(malformed), /delivery/i);
+  }
+});
+
+test('bounded gradebook cases cannot inherit the broader weighted/replay oracle or an official-host pass', () => {
+  for (const family of ['FUNCTION', 'STANDARD-IO']) {
+    const basic = CODING_VALIDATION_CASES.find(entry => entry.id === `CG-${family}-BASIC-GRADEBOOK-001`);
+    const broader = CODING_VALIDATION_CASES.find(entry => entry.id === `CG-${family}-GRADEBOOK-001`);
+    assert.ok(basic && broader);
+    assert.equal(basic.delivery, 'coding-completion');
+    assert.equal(basic.baseline.status, 'harness-gap');
+    assert.equal(basic.source, null);
+    assert.match(basic.steps.join(' '), /correct.*incorrect/i);
+    assert.match(basic.expected.api.join(' '), /fresh/i);
+    assert.match(basic.expected.grading.join(' '), /course total/i);
+    assert.match(basic.expected.release.join(' '), /withheld/i);
+    assert.match(basic.expected.grading.join(' '), /practice/i);
+    assert.equal(broader.delivery, 'shared-grading');
+    assert.match(broader.steps.join(' '), /positive-weight.*zero-weight/i);
+    assert.match(broader.steps.join(' '), /replay/i);
+  }
+});
+
 test('catalog and documentation cannot write a canonical status or include a quiz case ID', () => {
   const source = readFileSync(new URL('./coding-validation-catalog.mts', import.meta.url), 'utf8');
   assert.doesNotMatch(source, /writeFile|appendFile|node:child_process|QG-[A-Z]/);

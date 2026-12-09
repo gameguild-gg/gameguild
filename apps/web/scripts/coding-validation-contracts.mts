@@ -6,6 +6,10 @@ export const CODING_VALIDATION_STATUSES = [
 export type CodingValidationStatus = (typeof CODING_VALIDATION_STATUSES)[number];
 export type CodingValidationFamily = 'function' | 'standard-io';
 export type CodingValidationScope = 'core' | 'phase-05' | 'phase-06' | 'accepted-limitation';
+export const CODING_VALIDATION_DELIVERIES = [
+  'coding-completion', 'shared-grading', 'phase-05', 'phase-06', 'accepted-limitation',
+] as const;
+export type CodingValidationDelivery = (typeof CODING_VALIDATION_DELIVERIES)[number];
 export type CodingValidationLayer = 'contract' | 'api' | 'browser' | 'runtime' | 'human' | 'architecture';
 export type CodingValidationOwner =
   | 'coding' | 'coding-surface' | 'grading-adapter-code' | 'code-adapter'
@@ -22,6 +26,7 @@ export interface CodingValidationCase {
   readonly suite: CodingValidationSuite;
   readonly families: readonly CodingValidationFamily[];
   readonly scope: CodingValidationScope;
+  readonly delivery: CodingValidationDelivery;
   readonly owner: CodingValidationOwner;
   readonly personas: readonly ('instructor' | 'learnerA' | 'learnerB' | 'outsider' | 'unreviewed-member' | 'other-tenant')[];
   readonly requirements: readonly string[];
@@ -48,6 +53,7 @@ export interface CodingValidationSelection {
   readonly ids?: readonly string[];
   readonly families?: readonly CodingValidationFamily[];
   readonly scope?: CodingValidationScope;
+  readonly delivery?: CodingValidationDelivery;
 }
 
 /** Only these measured fields may leave a raw host report. No raw payloads. */
@@ -55,6 +61,15 @@ export interface CodingValidationObservation {
   readonly id: string;
   readonly status: CodingValidationStatus;
   readonly evidence: 'passed-host-oracle' | 'failed-host-oracle' | 'not-observed';
+}
+
+export interface CodingValidationDeliverySummary {
+  readonly delivery: CodingValidationDelivery;
+  readonly status: 'passed' | 'pending' | 'failed';
+  readonly requiredCaseIds: readonly string[];
+  readonly passedCaseIds: readonly string[];
+  readonly pendingCaseIds: readonly string[];
+  readonly failedCaseIds: readonly string[];
 }
 
 export interface CodingValidationCandidate {
@@ -77,6 +92,7 @@ export interface CodingValidationCandidate {
   };
   readonly sourceHashes: Readonly<Record<string, string>>;
   readonly cases: readonly CodingValidationObservation[];
+  readonly deliveryScopes: readonly CodingValidationDeliverySummary[];
 }
 
 export interface CodingLegacyAssertionDisposition {
