@@ -1,7 +1,8 @@
 # Coding completion and shared grading validation
 
 Approved scope: 2026-12-09. Decisions: CS-ADR-103 and D-04-20.
-Status: planning change; no implementation, test result or capability promotion.
+Status: delivery selection/reporting locally qualified under CS-ADR-104 /
+D-04-21; essential runtime and final acceptance remain open.
 
 This is the authoritative delivery boundary for parts 03/04 and their testing
 protocol. It refines CS-ADR-084/085's completion scope. Historical reports and
@@ -21,7 +22,9 @@ coding environments (05), coding UX (06), languages (07) or Code Studio (08).
   [GOVERNANCE.md](./03-coding-surface/GOVERNANCE.md) is unchanged.
 - Preserve existing tests, frozen source/artifact identities and historical
   migrations. No failure becomes a pass, optional skip or zero grade through
-  this scope change. No product code, executable catalog or report changes here.
+  this scope change. The approved selector/report implementation is tracked in
+  [delivery-scope evidence](../../testing/coding-grading/delivery-scope-evidence.md).
+  It changes no product behavior, historical report or canonical status.
 - A demonstrated leak, unauthorized mutation, lost answer, wrong academic
   result or broken essential flow must be repaired before coding acceptance,
   even when its cause belongs to shared grading or the host.
@@ -49,8 +52,9 @@ observations. Do not remove these assertions to make the new scope smaller.
 Re-run them when their sources/dependencies change or for final integration;
 documentation edits and unaffected steps do not require repeated heavy runs.
 
-The simple gradebook proof must be independently specified and registered in
-E2E-01 before implementation. The existing `CG-*-GRADEBOOK-001` cases also
+The simple gradebook proof is independently specified and registered in E2E-01
+as the two `CG-*-BASIC-GRADEBOOK-001` cases, without a qualified source yet.
+The existing `CG-*-GRADEBOOK-001` cases also
 require zero/positive weights and replay: a basic proof cannot pass those full
 cases. Report the bounded observation separately and keep the broader cases open.
 
@@ -78,9 +82,12 @@ explicit capability disposition, never a fabricated successful execution.
 
 ## Evidence and executable selection
 
-The current Code catalog still has 57 cases, including 54 labeled core. Its
-metadata, fixed host drivers and candidate writer are unchanged by this edit.
-The first implementation task is E2E-01 scope reconciliation, not group setup:
+The initial 57 cases and their original oracles are preserved. The current
+catalog adds two bounded gradebook obligations: 59 cases, 56 technical core,
+50 coding-completion, six shared-grading and three later/limitation cases.
+Typed delivery selection and JSON/Markdown summaries are locally qualified;
+fixed host drivers and canonical status are unchanged. E2E-01's implemented
+scope contract follows these requirements:
 
 1. Specify delivery ownership separately from technical/canonical status and
    map the current IDs to coding completion or shared grading obligations.
@@ -93,7 +100,7 @@ The first implementation task is E2E-01 scope reconciliation, not group setup:
    available commands. Planned root coding commands remain unavailable until
    implemented and tested; no filtered old report counts as a new execution.
 
-After reconciliation, a coding-completion report can pass its explicitly
+After all required sources are qualified, a coding-completion report can pass its explicitly
 declared scope while the separately owned advanced matrix remains pending.
 It cannot claim the entire grading platform or every catalog case passed.
 Any selected current source oracle must still pass in full. Re-scoping its
@@ -112,7 +119,8 @@ original oracle, not silently dropping failing observations.
 - Prior qualified staff/revocation, privacy and technical cases stay qualified
   only for their recorded source; preserve their ledgers and remaining limits.
 
-Execution order: reconcile E2E-01 scope; close essential authoring/startup/
+E2E-01 scope/selection/reporting is locally qualified; basic-gradebook source
+integration is pending. Execution order: close essential authoring/startup/
 editor-failure obligations; prove basic gradebook and G-QUIZ-CORE; complete the
 human walkthrough, affected builds and final CI. Fix only demonstrated causes
 through the owning module. Do not restart groups or advanced grading policies

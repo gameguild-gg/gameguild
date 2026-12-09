@@ -19,7 +19,12 @@ Essential coding behavior, basic gradebook, Quiz regression and human/CI gates
 remain here. The advanced group/policy/concurrency matrix is pending in the
 [joint Code + Quiz plan](../../grading-cross-adapter-validation/README.md).
 Historical unqualified rows keep their actual result; the scope map assigns
-their current delivery owner. No executable selection changes in this document.
+their current delivery owner. CS-ADR-104 / D-04-21 implements the typed delivery
+selector and complete candidate summaries, with 37 catalog/report/legacy and
+76 adjacent contract controls passing. See the
+[qualification](../../../testing/coding-grading/delivery-scope-evidence.md).
+Both bounded BASIC-GRADEBOOK cases are registered but still lack an actual
+qualified API/browser source; source integration remains open.
 
 ## Objetivo
 
@@ -72,15 +77,16 @@ Quality gate to each addition. Use the [shared commands](../03-coding-surface/QU
 
 | Row | Contract and independent test | Minimal action | Gate |
 | --- | --- | --- | --- |
-| Reconcile delivery scope first | validate coding-completion versus shared-grading ownership separately from canonical status; reject unknown/empty/duplicate selections and omitted required core evidence | encode the approved scope map in the existing typed catalog/selector; preserve all 57 IDs, original oracles and historical reports; contract-test the full candidate before execution | `G-CATALOG` and selection/report negative controls; no implicit skip or filtered-report execution |
+| Reconcile delivery scope first: locally qualified | validate coding-completion versus shared-grading ownership separately from canonical status; reject unknown/empty/duplicate selections and omitted required core evidence | implemented in the existing typed catalog/selector and complete candidate summaries; all original 57 IDs/oracles/reports preserved | `G-CATALOG` and selection/report negative controls pass; no new host execution inferred |
 | Register basic gradebook evidence | independently compare the two released assessment scores and current simple course total, practice/withholding isolation and fresh reads | add the missing bounded case/source only after its contract passes; keep all existing `CG-*-GRADEBOOK-001` weighted/replay assertions pending with GV-03 | `G-CATALOG`, actual API/browser assertions and candidate tests; no whole weighted-case pass from basic agreement |
 | Qualify a new named source | exact case IDs/families, actual assertions, provenance and forbidden-data projection; missing/failed/unknown source must reject | extend the existing typed mapper only when E2E-03/04 produces the corresponding source | `G-CATALOG` plus the source's own contract/API/browser gate; conversion alone proves no product behavior |
 | Reconcile acceptance mappings | preserve all 22 CS-REF mappings, original host IDs and legacy assertion dispositions; no required case can disappear | update references when the real oracle changes through a justified decision | `G-CATALOG`, `G-DOC`; human review remains separate from automated candidates |
 
-E2E-06 owns root command registration and driver selection. CS-ADR-103 first
-requires explicit delivery ownership: current metadata still labels 54 of 57
-cases core. Do not infer a coding-completion selector already exists, modify
-historical reports, auto-promote statuses or remove full source assertions.
+E2E-06 owns root command registration and driver selection. The current typed
+catalog has 59 cases/56 technical core: 50 coding-completion, six shared-grading
+and three later/limitation obligations. The delivery selector and report summary
+exist; a runtime driver for arbitrary delivery selections remains separate.
+Do not modify historical reports, auto-promote statuses or remove full source assertions.
 This catalog's selection API is not already an arbitrary-case runtime driver. Keep the older
 cycle until equivalent execution coverage is qualified, not merely mapped.
 

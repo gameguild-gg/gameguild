@@ -1,21 +1,25 @@
 # Part-04 implementation state
 
-Updated: 2026-12-09. Current scope: D-04-20 / CS-ADR-103. Retained decisions: D-04-11 through 19 and CS-ADR-085 through 102.
+Updated: 2026-12-09. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-21 / CS-ADR-104. Retained decisions: D-04-11 through 19 and CS-ADR-085 through 102.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
 
-**CS-ADR-103 / D-04-20: delivery scope separated on 2026-12-09.**
-The user approved closing essential coding grading first and validating the
-advanced shared workflow with Code and Quiz afterwards. Follow
-[GRADING-VALIDATION-SCOPE.md](../GRADING-VALIDATION-SCOPE.md) and the
-[joint plan](../../grading-cross-adapter-validation/README.md).
-Next: E2E-01 scope/report reconciliation; then essential authoring/startup/
-editor-failure work, basic gradebook and G-QUIZ-CORE, human/build/CI acceptance.
-Groups and wider policy/contention matrices are pending in the joint plan.
-This checkpoint is documentation-only: existing reports, 21 official/eight
-practice cases, source identities and canonical statuses are unchanged.
+**D-04-21 / CS-ADR-104: E2E-01 delivery selection/reporting locally qualified.**
+The [scope ledger](../../../testing/coding-grading/delivery-scope-evidence.md)
+records strict types before implementation, seven behavioral REDs, 37 catalog/
+candidate/legacy controls, 76 adjacent controls and exact six-file unsuppressed
+lint, all final exits 0. The catalog preserves all original 57 IDs/oracles and
+adds two unmapped BASIC-GRADEBOOK obligations: 59 cases/56 technical core,
+50 coding-completion, six shared-grading and three later/limitation cases.
+Explicit delivery selections require every matching obligation; candidate
+summaries retain missing evidence as pending and full-source failures as failed.
+Scope plans are committed in `22919cc378`. No new host/runtime qualification,
+historical report rewrite or canonical promotion occurs. Keep the complete
+21 official/eight practice oracles. Next: essential authoring/startup/actual
+failed-editor/boot, then basic gradebook, G-QUIZ-CORE and human/build/CI.
+Groups and broader policy/contention work remain pending in the joint program.
 
 ### Retained qualification history
 
@@ -293,14 +297,14 @@ No canonical, whole-phase or final safety acceptance is inferred.
   cannot inherit, the deferred C3 global-preference exception.
 ## Next Action
 
-1. E2E-01 reconciles delivery scope/report selection under
-   [CS-ADR-103 / D-04-20](../GRADING-VALIDATION-SCOPE.md), retaining every case
-   ID, canonical status and full existing source oracle. Specify/register the
-   bounded basic gradebook evidence independently from the full weighted cases.
-2. Pair 03-A/B with essential startup, failed-editor/boot and C3 obligations.
+1. E2E-01 scope/selection/reporting is locally qualified; preserve the complete
+   catalog, source oracles and pending gradebook cases. Pair 03-A/B with
+   essential startup, failed-editor/boot and C3 obligations.
    C3 remains nonpassing; current source and affected regressions must support
    any later repair. Preserve the existing owner's follow-up and raw failures.
-3. Complete basic gradebook, G-QUIZ-CORE, the shared-fixture human walkthrough,
+2. Qualify actual basic-gradebook API/browser evidence under its two new IDs;
+   the broader weighted/replay cases stay pending with shared grading.
+3. Complete G-QUIZ-CORE, the shared-fixture human walkthrough,
    affected builds and final selected CI proof.
 
 Existing staff/revocation, concurrent/stale, local-execution and tenant
@@ -313,7 +317,7 @@ Use the [affected gates](../03-coding-surface/QUALITY-GATES.md).
 | Gate | Implemented or observed | Still required for coding completion |
 | --- | --- | --- |
 | CODE-E2E-00 / CODE-UI-07 | scoped asset/consumer proofs | final integration source, builds and selected CI provenance |
-| CODE-E2E-01 | catalog/report locally qualified | next: explicit delivery scope, basic gradebook source, strict selection and evidence reconciliation |
+| CODE-E2E-01 | catalog, strict delivery selection and complete report summaries locally qualified | actual bounded basic-gradebook source and final evidence integration |
 | CODE-E2E-02 | owned basic two-family lifecycle, access tenant and staff operations | essential partial-failure/cleanup evidence; advanced checkpoints/recovery matrices transfer |
 | CODE-E2E-03 | contract/transport/technical/access and privacy evidence | remaining essential authoring/result access and basic gradebook agreement |
 | CODE-E2E-04 | complete bounded Code hosts and staff review/release/revocation | startup, C3, failed-editor/boot, human and integrated core evidence |
@@ -322,9 +326,10 @@ Use the [affected gates](../03-coding-surface/QUALITY-GATES.md).
 | Shared Code + Quiz | planned follow-up | groups, advanced policies/weights/contention, mixed course and shared review UX |
 
 These are delivery checkpoints, not canonical statuses. E2E-00 and 03-C3 share
-one final CI proof. The current 57-case catalog/54 core labels require the
-explicit E2E-01 contract update; this document does not implement selection or
-qualify any transferred case. The joint program follows coding-core acceptance.
+one final CI proof. The current 59-case catalog retains all original 57 cases
+and adds the two unmapped bounded gradebook obligations. Delivery selection and
+candidate summaries are implemented; arbitrary runtime orchestration and actual
+new gradebook proof remain open. The joint program follows coding-core acceptance.
 
 ## Evidence retained
 
@@ -413,6 +418,17 @@ configuration; a passing test-owned API proves nothing about that deployment.
 Do not alter authentication, `dev:fast` or global data to prepare the proof.
 
 ## Current scope audit
+
+CS-ADR-104 / D-04-21: strict types, 37 catalog/report/legacy controls, 76
+adjacent controls and exact six-file unsuppressed lint pass. The
+[delivery ledger](../../../testing/coding-grading/delivery-scope-evidence.md)
+retains the seven behavioral REDs and environment/fixture corrections. The
+read-only comparison confirms all original 57 case objects unchanged except
+new delivery metadata, exactly two new unmapped cases, 13 Markdown files/249
+local links and unique decisions. `git diff --check` passes; canonical status
+and historical reports have no diff. No host/compiler/API rerun is claimed.
+
+## Retained scope-planning audit
 
 G-DOC passes on 2026-12-09: `git diff --check` and the read-only Node audit
 `/tmp/grading-plan-scope-audit-20261209.mjs` with the 30 changed Markdown paths

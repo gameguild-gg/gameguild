@@ -4,6 +4,26 @@ Atualizado: 2026-12-09.
 
 ## Decisoes vigentes
 
+### `D-04-21`. Implement delivery ownership without changing source acceptance
+
+Recorded: 2026-12-09. E2E-01; paired with CS-ADR-104.
+
+- Implement D-04-20 with required typed delivery metadata, complete named
+  selection and JSON/Markdown summaries over every catalog observation.
+  All original IDs/oracles/baselines and historical reports remain intact.
+- Register two separate BASIC-GRADEBOOK cases without a source mapping or pass.
+  The 59 cases comprise 50 coding-completion, six shared-grading and three
+  later/limitation obligations; technical core remains a separate 56-case label.
+- Missing/unknown/duplicate/omitted-required selections fail closed. Unobserved
+  required evidence keeps delivery pending; any failed original source fails it.
+  A single passing source cannot qualify another source or whole delivery.
+- [Local gates](../../../testing/coding-grading/delivery-scope-evidence.md)
+  pass: strict types, 37 catalog/report/legacy controls, 76 adjacent controls
+  and exact six-file lint without suppressions. No new host/compiler/API run.
+- E2E-03/04 still must supply actual basic-gradebook assertions; E2E-06 owns
+  runtime orchestration. Essential C3/startup/editor failures and Quiz/human/CI
+  are neither waived nor transferred. No canonical capability promotion.
+
 ### `D-04-20`. Separate coding delivery from cross-adapter grading validation
 
 Recorded: 2026-12-09. Accepted scope instruction; paired with CS-ADR-103.

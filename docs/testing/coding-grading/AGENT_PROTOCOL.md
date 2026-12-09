@@ -17,12 +17,14 @@ existing complete official/practice oracles and evidence below as regressions;
 their historical extensions are not instructions to start another shared matrix
 slice before closing coding. Scope transfer never promotes a capability.
 
-E2E-01 must first reconcile delivery selection/reporting with this map. The
-catalog's existing 57 IDs and 54 core labels do not implement that split yet.
-Keep every ID/oracle and report transferred work explicitly pending; unknown,
-missing, duplicate or failed required selections must fail closed. Give bounded
-basic-gradebook evidence its own case rather than weakening the weighted/regrade
-cases. Follow G-QUIZ-CORE in the
+E2E-01's [scope reconciliation](./delivery-scope-evidence.md) implements typed
+delivery selection/reporting: 59 cases, 56 technical core, 50 coding-completion,
+six shared-grading and three later/limitation cases. All initial 57 IDs/oracles
+remain intact. Explicit delivery selection rejects omitted required IDs;
+candidate summaries retain unobserved/transferred work as pending and preserve
+failed source oracles. The two new bounded BASIC-GRADEBOOK cases stay unmapped
+until their actual API/browser evidence passes. Full weighted/regrade cases
+retain their original contracts. Follow G-QUIZ-CORE in the
 [completion gates](../../plans/coding-assessment-and-code-studio/03-coding-surface/QUALITY-GATES.md)
 before final integration acceptance. Known coding failures remain with 03/04.
 

@@ -1,7 +1,7 @@
 import { AUTHORING_HOST_CASE_IDS } from './coding-authoring-browser-contracts.mts';
 import { LEARNER_HOST_CASE_IDS } from './coding-learner-browser-contracts.mts';
 import { CORE_CODING_PROOF_CASE_IDS, CORE_CODING_TECHNICAL_CASE_IDS, CORE_CODING_SUBMISSION_CASE_IDS, CORE_CODING_WORKER_CASE_IDS, CORE_CODING_TIMEOUT_CASE_IDS, CORE_CODING_CANCELLATION_CASE_IDS } from './coding-cycle-core-contracts.mts';
-import { CODING_VALIDATION_STATUSES } from './coding-validation-contracts.mts';
+import { CODING_VALIDATION_DELIVERIES, CODING_VALIDATION_STATUSES } from './coding-validation-contracts.mts';
 import type {
   CodingProofKind, CodingValidationCase, CodingValidationFamily,
   CodingValidationSuite,
@@ -20,7 +20,7 @@ type CaseInput = Pick<CodingValidationCase, 'id' | 'title' | 'suite' | 'requirem
 
 function defineCase(input: CaseInput): CodingValidationCase {
   return {
-    families: both, scope: 'core', owner: 'harness', personas: ['instructor', 'learnerA', 'learnerB'],
+    families: both, scope: 'core', delivery: 'coding-completion', owner: 'harness', personas: ['instructor', 'learnerA', 'learnerB'],
     preconditions: ['Use owned synthetic addition exercises, exact pinned assets and independent real Member sessions.'],
     layers: ['browser', 'api'], forbiddenData, source: null,
     baseline: { status: 'harness-gap', reason: 'The named end-to-end oracle is not qualified yet.', tracking: `CODE-E2E-03/04:${input.id}` },
@@ -112,24 +112,38 @@ const familyNegatives = both.flatMap((family) => [
     });
   }),
   defineCase({ id: `CG-${family.toUpperCase()}-REGRADE-001`, title: `Regrade frozen ${family} work`, suite: 'review', families: [family],
-    requirements: ['CS-REF-06', 'CS-REF-15', 'CS-REF-16'], owner: 'assessments',
+    requirements: ['CS-REF-06', 'CS-REF-15', 'CS-REF-16'], owner: 'assessments', delivery: 'shared-grading',
     steps: ['Release the original round, change the author draft and open a justified regrade.', 'Inspect current and historical rounds as authorized personas.'],
     expected: expected('The reviewer still sees the frozen response and definition.', 'Official reads identify the original revision, handler and submitted files.',
       'A new round preserves history and evaluates the frozen work.', 'A superseded round cannot overwrite the active released result.', 'Actor, reason, old/new rounds and their causal identity remain inspectable.'),
   }),
   defineCase({ id: `CG-${family.toUpperCase()}-OVERRIDE-001`, title: `Override an automated ${family} score`, suite: 'review', families: [family],
-    requirements: ['CS-REF-16'], owner: 'assessments',
+    requirements: ['CS-REF-16'], owner: 'assessments', delivery: 'shared-grading',
     steps: ['Submit known incorrect work, then enter a different justified instructor score.', 'Compare proposal, final result and released learner feedback.'],
     expected: expected('The instructor can distinguish the automated proposal and their final correction.', 'Runtime reads retain the automated evidence and final instructor result.',
       'The explicit instructor score, not the earlier proposal, becomes final.', 'The learner sees the instructor-approved value only after release.', 'Instructor actor and review round remain attributable.'),
   }),
   defineCase({ id: `CG-${family.toUpperCase()}-GRADEBOOK-001`, title: `Project the released ${family} result into the course gradebook`, suite: 'gradebook', families: [family],
-    requirements: ['CS-REF-15', 'CS-REF-16', 'CS-REF-22'], owner: 'courses',
+    requirements: ['CS-REF-15', 'CS-REF-16', 'CS-REF-22'], owner: 'courses', delivery: 'shared-grading',
     steps: ['Use explicit positive-weight and zero-weight groups and known correct/incorrect work.', 'Compare official results, per-assessment grade, weighted totals and practice isolation before/after release and replay.'],
     expected: expected('Learner gradebook and activity report the same permitted grade.', 'Authorized course gradebook reads agree with released integer score/maxScore.',
       'Positive weight contributes exactly once; zero weight and local practice do not change the course total.', 'Withheld results do not become learner-visible through the gradebook.', 'Submission and review-round identity explain each gradebook contribution.'),
   }),
 ]);
+
+const basicGradebook = both.map(family => defineCase({
+  id: `CG-${family.toUpperCase()}-BASIC-GRADEBOOK-001`,
+  title: `Read released ${family} grades and the simple course total`,
+  suite: 'gradebook', families: [family], owner: 'courses',
+  requirements: ['CS-REF-15', 'CS-REF-16', 'CS-REF-22'],
+  steps: ['Use known correct and incorrect work in the two-family course with its simple grade group.',
+    'Compare authorized gradebook, activity and official reads before release and after refresh and a fresh learner sign-in.'],
+  expected: expected('The activity and gradebook display the same permitted assessment score/maxScore.',
+    'Fresh authenticated reads agree with each released official score/maxScore and the independent fixture expectation.',
+    'The simple course total agrees with the released assessment results; practice has no academic effect.',
+    'Withheld scores and feedback stay hidden and add no unauthorized gradebook contribution.',
+    'Every contribution identifies the intended assessment, learner, immutable submission and review round.'),
+}));
 
 const access = (['OUTSIDER', 'UNENROLLED', 'REVIEWER', 'TENANT'] as const).map((key) => defineCase({
   id: `CG-ACCESS-${key}-001`, title: `Deny ${key.toLowerCase()} access through known direct URLs`, suite: 'access',
@@ -184,19 +198,19 @@ const remaining = [
       'The human verifies known correct and incorrect official outcomes.', 'The learner observes only explicitly released results.', 'The reviewer records the exact source and evidence accepted.'),
     baseline: { status: 'partial', reason: 'The user confirmed instructor/learner code execution only, not the complete academic walkthrough.', tracking: 'CODE-E2E-06:human-acceptance' },
   }),
-  defineCase({ id: 'CG-CANVAS-001', title: 'Integrate proven graphical environments and canvas interactions', suite: 'capability', scope: 'phase-05',
+  defineCase({ id: 'CG-CANVAS-001', title: 'Integrate proven graphical environments and canvas interactions', suite: 'capability', scope: 'phase-05', delivery: 'phase-05',
     requirements: ['CS-REF-10'], owner: 'coding-surface', layers: ['runtime', 'browser', 'human'],
     steps: ['Prove visible rendering, input, resize, stop and reopen using the selected existing environment.'],
     expected: expected('Inspected frames and input interactions show actual rendering.', 'The explicit environment/capability contract remains distinct from exercise family.'),
     baseline: { status: 'harness-gap', reason: 'Retained graphical findings belong to part 05; this transfer is not a pass.', tracking: 'CODE-CAP-01/02/05;CS-REF-10' },
   }),
-  defineCase({ id: 'CG-UX-WORKBENCH-001', title: 'Qualify expanded instructor/learner workbench ergonomics', suite: 'ux', scope: 'phase-06',
+  defineCase({ id: 'CG-UX-WORKBENCH-001', title: 'Qualify expanded instructor/learner workbench ergonomics', suite: 'ux', scope: 'phase-06', delivery: 'phase-06',
     requirements: ['CS-REF-17'], owner: 'coding-surface', layers: ['browser', 'human'],
     steps: ['Execute the part-06 task/viewport/keyboard review over the proved part-05 capabilities.'],
     expected: expected('Human task evidence proves panel, focus, resizing and layout ergonomics.', 'UI refinement preserves persisted and academic contracts.'),
     baseline: { status: 'harness-gap', reason: 'Broader UI/UX is assigned to part 06; basic usable core controls remain required now.', tracking: 'CODE-UXP-00/04;CS-REF-17' },
   }),
-  defineCase({ id: 'CG-FUNCTION-COMPOUND-001', title: 'Keep the accepted compound-function limitation explicit', suite: 'capability', scope: 'accepted-limitation', families: ['function'],
+  defineCase({ id: 'CG-FUNCTION-COMPOUND-001', title: 'Keep the accepted compound-function limitation explicit', suite: 'capability', scope: 'accepted-limitation', delivery: 'accepted-limitation', families: ['function'],
     requirements: ['CS-REF-18'], owner: 'coding', layers: ['contract'],
     steps: ['Reject unsupported compound types while preserving the approved scalar scope.'],
     expected: expected('Unavailable compound types are not presented as supported.', 'Unsupported transport fails explicitly without a scalar fallback.'),
@@ -204,7 +218,7 @@ const remaining = [
   }),
 ];
 
-export const CODING_VALIDATION_CASES: readonly CodingValidationCase[] = [...authoring, ...solving, ...official, ...familyNegatives, ...access, ...remaining];
+export const CODING_VALIDATION_CASES: readonly CodingValidationCase[] = [...authoring, ...solving, ...official, ...familyNegatives, ...basicGradebook, ...access, ...remaining];
 
 function nonemptyUnique(values: readonly string[]): boolean {
   return values.length > 0 && values.every((value) => typeof value === 'string' && value.trim().length > 0) && new Set(values).size === values.length;
@@ -219,6 +233,10 @@ export function assertCodingValidationCatalog(cases: readonly CodingValidationCa
     }
     if (entry.families.some((family) => !both.includes(family)) ||
       !['core', 'phase-05', 'phase-06', 'accepted-limitation'].includes(entry.scope)) throw new TypeError('Invalid catalog case family or scope.');
+    if (!CODING_VALIDATION_DELIVERIES.includes(entry.delivery) ||
+      (entry.scope === 'core' ? !['coding-completion', 'shared-grading'].includes(entry.delivery) : entry.delivery !== entry.scope)) {
+      throw new TypeError('Invalid catalog delivery ownership.');
+    }
     if (!['coding', 'coding-surface', 'grading-adapter-code', 'code-adapter', 'assessments', 'courses', 'web', 'harness', 'emception'].includes(entry.owner) ||
       !['authoring', 'solving', 'submission', 'review', 'release', 'access', 'failure', 'gradebook', 'contract', 'consumer', 'capability', 'ux', 'manual'].includes(entry.suite) ||
       entry.layers.some((layer) => !['contract', 'api', 'browser', 'runtime', 'human', 'architecture'].includes(layer)) ||
@@ -253,23 +271,28 @@ function strings(value: unknown): value is readonly string[] {
 
 export function selectCodingValidationCases(value: unknown = {}): readonly CodingValidationCase[] {
   assertCodingValidationCatalog(CODING_VALIDATION_CASES);
-  if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some((key) => !['ids', 'families', 'scope'].includes(key))) {
+  if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some((key) => !['ids', 'families', 'scope', 'delivery'].includes(key))) {
     throw new TypeError('Invalid coding case selection.');
   }
-  const scope = 'scope' in value && value.scope !== undefined ? value.scope : 'core';
+  const delivery = 'delivery' in value ? value.delivery : undefined;
+  if (delivery !== undefined && !CODING_VALIDATION_DELIVERIES.some(known => known === delivery)) throw new TypeError('Unknown coding delivery selection.');
+  const scope = 'scope' in value && value.scope !== undefined ? value.scope : delivery === undefined ? 'core' : undefined;
   const families = 'families' in value ? value.families : undefined;
   const ids = 'ids' in value ? value.ids : undefined;
-  if (typeof scope !== 'string' || !['core', 'phase-05', 'phase-06', 'accepted-limitation'].includes(scope)) throw new TypeError('Unknown coding selection scope.');
+  if (scope !== undefined && (typeof scope !== 'string' || !['core', 'phase-05', 'phase-06', 'accepted-limitation'].includes(scope))) throw new TypeError('Unknown coding selection scope.');
   if (families !== undefined && (!strings(families) || !nonemptyUnique(families) || families.some((family) => !both.some((known) => known === family)))) {
     throw new TypeError('Select unique known coding families.');
   }
   if (ids !== undefined && (!strings(ids) || !nonemptyUnique(ids) || ids.some((id) => !CODING_VALIDATION_CASES.some((entry) => entry.id === id)))) {
     throw new TypeError('Select unique known coding case IDs.');
   }
-  const selected = CODING_VALIDATION_CASES.filter((entry) => entry.scope === scope &&
-    (!families || entry.families.some((family) => families.includes(family))) && (!ids || ids.includes(entry.id)));
+  const required = CODING_VALIDATION_CASES.filter((entry) => (scope === undefined || entry.scope === scope) &&
+    (delivery === undefined || entry.delivery === delivery) &&
+    (!families || entry.families.some((family) => families.includes(family))));
+  const selected = required.filter(entry => !ids || ids.includes(entry.id));
   if (!selected.length || ids?.some((id) => !selected.some((entry) => entry.id === id))) {
     throw new TypeError('A requested coding case is outside the selected family/scope.');
   }
+  if (delivery !== undefined && selected.length !== required.length) throw new TypeError('A delivery selection cannot omit required case obligations.');
   return selected;
 }

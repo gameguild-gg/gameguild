@@ -1,20 +1,24 @@
 # Coding surface implementation state
 
 Updated: 2026-12-09. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Current scope: CS-ADR-103 / D-04-20. Retained decisions: CS-ADR-085 through 102. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Current scope: CS-ADR-103 / D-04-20. Validation: CS-ADR-104 / D-04-21. Retained decisions: CS-ADR-085 through 102. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
 
-**CS-ADR-103 / D-04-20: delivery scope separated on 2026-12-09.**
-The user approved closing essential coding grading first and validating the
-advanced shared workflow with Code and Quiz afterwards. Follow
-[GRADING-VALIDATION-SCOPE.md](../GRADING-VALIDATION-SCOPE.md) and the
-[joint plan](../../grading-cross-adapter-validation/README.md).
-Next: E2E-01 scope/report reconciliation; then essential authoring/startup/
-editor-failure work, basic gradebook and G-QUIZ-CORE, human/build/CI acceptance.
-Groups and wider policy/contention matrices are pending in the joint plan.
-This checkpoint is documentation-only: existing reports, 21 official/eight
-practice cases, source identities and canonical statuses are unchanged.
+**CS-ADR-104 / D-04-21: E2E-01 delivery selection/reporting locally qualified.**
+The [scope ledger](../../../testing/coding-grading/delivery-scope-evidence.md)
+records strict types before implementation, seven behavioral REDs, 37 catalog/
+candidate/legacy controls, 76 adjacent controls and exact six-file unsuppressed
+lint, all final exits 0. The catalog preserves all original 57 IDs/oracles and
+adds two unmapped BASIC-GRADEBOOK obligations: 59 cases/56 technical core,
+50 coding-completion, six shared-grading and three later/limitation cases.
+Explicit delivery selections require every matching obligation; candidate
+summaries retain missing evidence as pending and full-source failures as failed.
+Scope plans are committed in `22919cc378`. No new host/runtime qualification,
+historical report rewrite or canonical promotion occurs. Keep the complete
+21 official/eight practice oracles. Next: essential authoring/startup/actual
+failed-editor/boot, then basic gradebook, G-QUIZ-CORE and human/build/CI.
+Groups and broader policy/contention work remain pending in the joint program.
 
 ### Retained qualification history
 
@@ -309,14 +313,13 @@ weighted matrices remain pending with the joint owner. No canonical promotion.
   are released; no canonical or human acceptance is inferred.
 ## Next Action
 
-1. Reconcile E2E-01's typed delivery ownership and report selection with
-   [the scope map](../GRADING-VALIDATION-SCOPE.md). Preserve all catalog IDs,
-   statuses, existing complete oracles and evidence. Register a bounded basic
-   gradebook observation without passing the broader weighted-gradebook cases.
-2. Close the essential startup and actual failed-editor/public failed-boot
+1. E2E-01 scope/selection/reporting is locally qualified; retain its complete
+   catalog and pending basic-gradebook cases. Close essential startup and actual failed-editor/public failed-boot
    evidence. Preserve C3's failed oracle and existing owner-scoped follow-up;
    neither this scope change nor a warm replay repairs it.
-3. Prove basic gradebook and G-QUIZ-CORE, then finish the same-course human
+2. Qualify actual basic-gradebook API/browser evidence under its two new IDs;
+   preserve the full weighted-gradebook cases as pending with shared grading.
+3. Prove G-QUIZ-CORE, then finish the same-course human
    academic walkthrough, affected builds and actual final CI evidence.
 
 Use [QUALITY-GATES.md](./QUALITY-GATES.md). Retain the qualified distinct staff
@@ -335,9 +338,10 @@ uses this same execution order.
 | 03-C acceptance/handoff | open | scope/evidence reconciliation, basic Quiz regression, human academic walkthrough, affected final builds and E2E-00 CI |
 | Shared grading follow-up | transferred, pending | groups, wider reviewer/release/regrade races, advanced policies/weights and shared review UX in GV-01 through GV-04 |
 
-These are workflow checkpoints, not canonical capability statuses. The catalog
-still has its pre-reconciliation scope metadata; no new executable selector is
-claimed. Old gate/requirement IDs remain in [TRACEABILITY.md](./TRACEABILITY.md).
+These are workflow checkpoints, not canonical capability statuses. The typed
+delivery selector/report summary is implemented; per-delivery runtime command
+orchestration and the new gradebook source remain open. Old gate/requirement
+IDs remain in [TRACEABILITY.md](./TRACEABILITY.md).
 
 ## Evidence to retain
 
@@ -403,9 +407,17 @@ before reuse; report replay is not a fresh runtime test.
 
 ## Latest gate result
 
+CS-ADR-104's [delivery ledger](../../../testing/coding-grading/delivery-scope-evidence.md)
+records passing strict types, 37 catalog/report/legacy controls, 76 adjacent
+controls and exact six-file lint without suppressions. The final read-only
+audit preserves all fields of the original 57 cases except the new delivery
+metadata, checks the two added cases, 13 Markdown files/249 local links and
+unique decisions, and confirms no canonical/historical report diff.
+No new runtime, browser, human or CI acceptance is inferred.
+
 CS-ADR-102's retained [revocation ledger](../../../testing/coding-grading/staff-review-revocation-evidence.md)
 records the final 21-case official and eight-case practice passes and their
-exact source/audit identity. CS-ADR-103 changes planning only; no new runtime,
+exact source/audit identity. The prior CS-ADR-103 change is planning only; no new runtime,
 human or CI result is claimed. G-DOC passes for this scope update: `git diff
 --check` and a read-only Node audit of 30 Markdown files, 424 local links, six
 transferred Code IDs, five Quiz IDs, seven existing commands and two unique

@@ -4,7 +4,8 @@ import type { LearnerHostEvidence } from './coding-learner-browser-contracts.mts
 import { CORE_CODING_PROOF_CASE_IDS, CORE_CODING_SUBMISSION_VARIANTS, assertCoreCodingEvidence } from './coding-cycle-core-contracts.mts';
 import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlowEvidence, CoreCodingSubmissionNegativeEvidence, CoreCodingWorkerNegativeEvidence, CoreCodingTimeoutNegativeEvidence, CoreCodingCancellationNegativeEvidence } from './coding-cycle-core-contracts.mts';
 import { CODING_VALIDATION_CASES, assertCodingValidationCatalog } from './coding-validation-catalog.mts';
-import type { CodingProofKind, CodingValidationCandidate } from './coding-validation-contracts.mts';
+import { CODING_VALIDATION_DELIVERIES } from './coding-validation-contracts.mts';
+import type { CodingProofKind, CodingValidationCandidate, CodingValidationDeliverySummary, CodingValidationObservation } from './coding-validation-contracts.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
 import type { CodingReviewerStaleEvidence, CodingReviewerConcurrentEvidence } from './coding-navigation-contracts.mts';
 import type { CodingStaffReviewEvidence } from './coding-navigation-contracts.mts';
@@ -616,6 +617,30 @@ function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKi
   });
 }
 
+function deliverySummaries(observations: readonly CodingValidationObservation[]): readonly CodingValidationDeliverySummary[] {
+  const byId = new Map(observations.map(entry => [entry.id, entry]));
+  if (observations.length !== CODING_VALIDATION_CASES.length || byId.size !== observations.length ||
+    CODING_VALIDATION_CASES.some(entry => !byId.has(entry.id))) throw new TypeError('Delivery summaries require the complete unique case inventory.');
+  return CODING_VALIDATION_DELIVERIES.map(delivery => {
+    const requiredCaseIds = CODING_VALIDATION_CASES.filter(entry => entry.delivery === delivery).map(entry => entry.id);
+    if (!requiredCaseIds.length) throw new TypeError('A delivery summary cannot certify an empty scope.');
+    const passedCaseIds: string[] = [];
+    const pendingCaseIds: string[] = [];
+    const failedCaseIds: string[] = [];
+    for (const id of requiredCaseIds) {
+      const observation = byId.get(id);
+      if (!observation || (observation.status === 'pass') !== (observation.evidence === 'passed-host-oracle')) {
+        throw new TypeError('A delivery observation must preserve its status and original source evidence.');
+      }
+      if (observation.evidence === 'passed-host-oracle') passedCaseIds.push(id);
+      else if (observation.evidence === 'failed-host-oracle' || observation.status === 'bug') failedCaseIds.push(id);
+      else pendingCaseIds.push(id);
+    }
+    return { delivery, status: failedCaseIds.length ? 'failed' : pendingCaseIds.length ? 'pending' : 'passed',
+      requiredCaseIds, passedCaseIds, pendingCaseIds, failedCaseIds };
+  });
+}
+
 export function createCodingValidationCandidate(value: unknown): CodingValidationCandidate {
   assertCodingValidationCatalog(CODING_VALIDATION_CASES);
   const source = object(value);
@@ -630,6 +655,9 @@ export function createCodingValidationCandidate(value: unknown): CodingValidatio
     catch { sourceFailure = 'source-contract-rejected'; }
   }
   const sourceOraclePassed = sourceFailure === null;
+  const cases: readonly CodingValidationObservation[] = CODING_VALIDATION_CASES.map(entry => entry.source?.kind === sourceKind
+    ? { id: entry.id, status: sourceOraclePassed ? 'pass' : 'partial', evidence: sourceOraclePassed ? 'passed-host-oracle' : 'failed-host-oracle' }
+    : { id: entry.id, status: entry.baseline.status === 'pass' ? 'partial' : entry.baseline.status, evidence: 'not-observed' });
   return {
     kind: 'coding-validation-candidate', schemaVersion: 1, canonicalStatusUpdated: false,
     sourceKind, sourceOraclePassed, sourceFailure, commit: source.commit,
@@ -640,8 +668,6 @@ export function createCodingValidationCandidate(value: unknown): CodingValidatio
       artifactSha256: sourceKind === 'actual-host-coding-authoring' ? null : hash(sourceHashes[artifactPath]),
     },
     sourceHashes,
-    cases: CODING_VALIDATION_CASES.map((entry) => entry.source?.kind === sourceKind
-      ? { id: entry.id, status: sourceOraclePassed ? 'pass' : 'partial', evidence: sourceOraclePassed ? 'passed-host-oracle' : 'failed-host-oracle' }
-      : { id: entry.id, status: entry.baseline.status === 'pass' ? 'partial' : entry.baseline.status, evidence: 'not-observed' }),
+    cases, deliveryScopes: deliverySummaries(cases),
   };
 }
