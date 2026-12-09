@@ -11,10 +11,11 @@ import { CODE_TOOLCHAIN_V3 } from '@game-guild/grading-executor-code/toolchain-b
 import { verifyCodingCycleToolchain } from './coding-cycle-toolchain-support.mjs';
 import type { CodeSubmissionEnvelope } from '@game-guild/grading-adapter-code';
 import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlowEvidence, CoreCodingSubmissionNegativeEvidence, CoreCodingWorkerNegativeEvidence, CoreCodingTimeoutNegativeEvidence, CoreCodingCancellationNegativeEvidence } from './coding-cycle-core-contracts.mjs';
-import { CORE_CODING_PROOF_CASE_IDS, CORE_CODING_TECHNICAL_CASE_IDS, CORE_CODING_SUBMISSION_CASE_IDS, CORE_CODING_WORKER_CASE_IDS, CORE_CODING_TIMEOUT_CASE_IDS, CORE_CODING_CANCELLATION_CASE_IDS, invalidCoreCodingResponses } from './coding-cycle-core-contracts.mts';
+import { CORE_CODING_PROOF_CASE_IDS, CORE_CODING_TECHNICAL_CASE_IDS, CORE_CODING_SUBMISSION_CASE_IDS, CORE_CODING_WORKER_CASE_IDS, CORE_CODING_TIMEOUT_CASE_IDS, CORE_CODING_CANCELLATION_CASE_IDS, assertCoreCodingSnapshotUnchanged, invalidCoreCodingResponses } from './coding-cycle-core-contracts.mts';
 import type { CoreCodingWorkerControl } from './coding-cycle-worker-control.mts';
 import type { CodingReviewerStaleEvidence, CodingReviewerConcurrentEvidence } from './coding-navigation-contracts.mts';
 import type { CodingStaffReviewEvidence } from './coding-navigation-contracts.mts';
+import { CODING_STAFF_REVOKED_OPERATIONS, CODING_STAFF_REVOKED_ROUTES, type CodingStaffRevocationEvidence } from './coding-navigation-contracts.mts';
 import { observeCoreRequestCancellation } from './coding-cycle-cancellation-control.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
 import { inCodingFeedbackThemes, observeCodingTextContrast } from './coding-feedback-browser-support.mts';
@@ -714,6 +715,7 @@ interface CoreHostReport extends CoreCodingEvidence {
   reviewerStale: CodingReviewerStaleEvidence[];
   reviewerConcurrent: CodingReviewerConcurrentEvidence[];
   staffReview: CodingStaffReviewEvidence[];
+  staffRevocation: CodingStaffRevocationEvidence[];
   accessUi: CodingAccessUiEvidence[];
   inactiveEnrollment: CodingInactiveEnrollmentEvidence[];
   otherTenant: CodingOtherTenantEvidence[];
@@ -803,6 +805,137 @@ async function observeStaffReviewAccess(
     independentActor: true, sameTenant: true, reviewOnly: true,
     queueStatus: 200, frozenRuntimeStatus: 200, liveDefinitionStatus: 403, editStatus: 403, publishStatus: 403,
   } };
+}
+
+export async function probeCodingReviewApiSessions<Session>(
+  retained: Session, renew: () => Promise<Session>,
+  probe: (kind: 'old-token' | 'fresh-session', session: Session) => Promise<void>,
+): Promise<void> {
+  await probe('old-token', retained);
+  await probe('fresh-session', await renew());
+}
+
+async function observeRevokedStaffAccess(
+  browser: Browser, environment: LearnerHostEnvironment, lab: Pick<Awaited<ReturnType<typeof openCoreCodingLab>>, 'setStaffReviewAccess'>,
+  teacher: OwnedPage, staff: Persona, owner: Persona, flow: SubmittedCoreFlow, alternate: SubmittedCoreFlow,
+  courseId: string, slug: string, secret: string, report: CoreHostReport, pages: OwnedPage[],
+  capture: (page: Page, name: string) => Promise<void>,
+): Promise<CodingStaffRevocationEvidence> {
+  const course = `/v1/courses/${courseId}`;
+  const runtime = `/v1/assessments/runtime-submissions/${flow.submissionId}`;
+  const queue = `/v1/assessments/${flow.lesson.assessmentId}/grading-queue`;
+  const authoring = `${course}/content/${flow.lesson.id}/authoring`;
+  const other = `/v1/assessments/runtime-submissions/${alternate.submissionId}`;
+  const snapshot = { course: await request(owner.api, course), owner: await request(owner.api, runtime),
+    learner: await request((await renewMember(environment, flow.persona)).api, runtime), queue: await request(owner.api, queue),
+    authoring: await request(owner.api, authoring), other: await request(owner.api, other) };
+  assert.equal(record(snapshot.course).id, courseId);
+  assert.equal(record(snapshot.course).creatorId, owner.userId);
+  assert.equal(record(snapshot.owner).submissionId, flow.submissionId);
+  assert.equal(record(snapshot.other).submissionId, alternate.submissionId);
+  const execution = record(record(snapshot.owner).execution);
+  assert.equal(execution.requiresInstructorReview, true);
+  const unchanged = async () => {
+    const api = (await renewMember(environment, owner)).api;
+    assertCoreCodingSnapshotUnchanged('course', await request(api, course), snapshot.course);
+    assertCoreCodingSnapshotUnchanged('instructor', await request(api, runtime), snapshot.owner);
+    assertCoreCodingSnapshotUnchanged('learner', await request((await renewMember(environment, flow.persona)).api, runtime), snapshot.learner);
+    assertCoreCodingSnapshotUnchanged('queue', await request(api, queue), snapshot.queue);
+    assertCoreCodingSnapshotUnchanged('authoring', await request(api, authoring), snapshot.authoring);
+    assertCoreCodingSnapshotUnchanged('independent', await request(api, other), snapshot.other);
+  };
+  const assertCapabilities = async (persona: Persona, allowed: boolean) => {
+    assert.equal(persona.userId, staff.userId); assert.equal(persona.api.tenantId, staff.api.tenantId);
+    const value = record(await request(persona.api, `${course}/access/capabilities`));
+    assert.equal(value.courseId, courseId); assert.equal(value.courseExists, true); assert.equal(value.isTenantMember, true);
+    assert.equal(value.canReviewAsStaff, allowed);
+    for (const key of ['isOwner', 'hasActiveEnrollment', 'canLearn', 'canEdit', 'canPublish']) assert.equal(value[key], false);
+  };
+  await assertCapabilities(staff, true);
+  assertCoreCodingSnapshotUnchanged('instructor', await request(staff.api, runtime), snapshot.owner);
+  await expect(teacher.page.getByTestId('resolve-instructor-review')).toBeEnabled();
+  const feedback = `Revoked staff draft ${flow.lesson.family}.`;
+  await teacher.page.getByTestId('item-score-code').fill('0');
+  await teacher.page.getByLabel('Overall feedback', { exact: true }).fill(feedback);
+  const api: CodingStaffRevocationEvidence['api'][number][] = [];
+  const ui: CodingStaffRevocationEvidence['ui'][number][] = [];
+  try {
+    await lab.setStaffReviewAccess(false);
+    await assertCapabilities(staff, false);
+    await unchanged();
+    await teacher.page.getByTestId('resolve-instructor-review').click();
+    await expect(teacher.page.getByRole('alert').filter({ hasText: /forbidden|access denied|permission/i }).first()).toBeVisible();
+    await expect(teacher.page.getByTestId('item-score-code')).toHaveValue('0');
+    await expect(teacher.page.getByLabel('Overall feedback', { exact: true })).toHaveValue(feedback);
+    await expect(teacher.page.getByTestId('resolve-instructor-review')).toBeEnabled();
+    await unchanged();
+    await capture(teacher.page, `${flow.lesson.family}-revoked-staff-stale-form`);
+    const operations = {
+      runtime: { method: 'GET', path: runtime, body: undefined },
+      queue: { method: 'GET', path: queue, body: undefined },
+      review: { method: 'POST', path: `${runtime}/instructor-review`, body: { resolution: {
+        schemaVersion: 1, items: [{ itemId: 'code', score: 0, feedback }], feedback,
+      }, idempotencyKey: randomUUID() } },
+      release: { method: 'POST', path: `${runtime}/release`, body: { expectedRoundId: execution.activeRoundId,
+        expectedSubmissionVersion: record(snapshot.owner).version, idempotencyKey: randomUUID(), reason: 'Revoked staff probe.' } },
+    };
+    await probeCodingReviewApiSessions(staff, async () => {
+      const fresh = await renewMember(environment, staff);
+      await assertCapabilities(fresh, false);
+      return fresh;
+    }, async (session, persona) => {
+      for (const operation of CODING_STAFF_REVOKED_OPERATIONS) {
+        const probe = operations[operation];
+        const denied = await fetch(`${persona.api.baseUrl}${probe.path}`, { method: probe.method, redirect: 'error', signal: AbortSignal.timeout(30_000),
+          headers: { Authorization: `Bearer ${text(persona.api.token)}`, 'X-Tenant-Id': text(persona.api.tenantId),
+            ...(probe.body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+          ...(probe.body === undefined ? {} : { body: JSON.stringify(probe.body) }),
+        });
+        const body = await denied.text();
+        assert.equal(denied.status, 403, `Revoked staff ${session} ${operation} must return an actual authorization denial.`);
+        const problem = body.trim() ? record(JSON.parse(body)) : {};
+        assert.ok(!body.includes(secret) && !body.includes('teacher-notes.txt') &&
+          !['execution', 'submittedResponse', 'instructorVisibleContent', 'instructorVisibleResult', 'learnerVisibleResult', 'accessToken', 'files'].some(key => key in problem),
+        'Revoked staff received protected academic work.');
+        await unchanged();
+        api.push({ session, operation, status: denied.status, redactedDenial: true, academicSnapshotsUnchanged: true });
+      }
+    });
+    const paths = { 'submission-list': `/workspace/learning/courses/${slug}/assessments/${flow.lesson.assessmentId}/submissions`,
+      speedgrader: `/speedgrader/assessments/${flow.lesson.assessmentId}?course=${encodeURIComponent(slug)}&submission=${flow.submissionId}` };
+    for (const locale of CODING_NAVIGATION_LOCALES) for (const route of CODING_STAFF_REVOKED_ROUTES) {
+      const denied = await openPage(browser, environment, await renewMember(environment, staff), secret, report, true, pages);
+      try {
+        const workers = report.runtimeWorkerUrls.length;
+        const observed = await observeCodingUiDenial(denied.page, { origin: environment.webBaseUrl, locale, path: paths[route], enrollment: false,
+          privateMarkers: [secret, 'teacher-notes.txt', coreCodingSubmissionSource(flow.lesson.family, flow.answer)] });
+        await drained(denied);
+        assert.equal(denied.workers.size, 0); assert.equal(report.runtimeWorkerUrls.length, workers);
+        await unchanged();
+        ui.push({ locale, route, ...observed, noRuntimeWorkers: true, academicSnapshotsUnchanged: true });
+        await capture(denied.page, `${flow.lesson.family}-revoked-staff-${locale}-${route}`);
+      } finally { await closePage(denied); }
+    }
+  } catch (error) {
+    report.errors.push(error instanceof Error ? error.message : 'The revoked staff application proof failed.');
+    throw error;
+  } finally {
+    try {
+      await lab.setStaffReviewAccess(true);
+      const restored = await renewMember(environment, staff);
+      await assertCapabilities(restored, true);
+      assertCoreCodingSnapshotUnchanged('instructor', await request(restored.api, runtime), snapshot.owner);
+      assertCoreCodingSnapshotUnchanged('queue', await request(restored.api, queue), snapshot.queue);
+      await unchanged();
+    } catch (error) {
+      report.cleanupErrors.push('The owned staff Review grant could not be restored and verified.');
+      throw error;
+    }
+  }
+  return { family: flow.lesson.family, role: 'Member', sameActorAndTenant: true, courseRetained: true,
+    allowedBefore: true, revokedThroughLab: true, staleReviewDenied: true, staleDraftRetained: true,
+    academicSnapshotsUnchanged: true, authoringUnchanged: true, independentSubmissionUnchanged: true,
+    restoredThroughLab: true, restoredFrozenAccess: true, api, ui };
 }
 
 async function observeConcurrentReviewers(
@@ -1858,6 +1991,11 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     'apps/web/src/lib/grading-scenarios/adapters/code/ports.ts',
     'apps/web/src/lib/grading-scenarios/adapters/code/staff-review.server.ts',
     'apps/web/src/lib/grading-scenarios/access.server.ts',
+    'apps/web/src/lib/grading-scenarios/contracts.ts',
+    'apps/web/src/lib/grading-scenarios/actions.ts',
+    'apps/web/src/lib/grading-scenarios/service.server.ts',
+    'apps/web/src/lib/grading-scenarios/registry.server.ts',
+    'apps/web/src/components/learning/grading-validation/grading-scenario-lab.tsx',
     'apps/api/Source/Modules/GameGuild.Identity.Authorization/Controllers/TenantPermissionsController.cs',
     'apps/api/Source/Modules/GameGuild.Identity.Authorization/Commands/TenantPermissionCommands.cs',
     'apps/api/Source/Modules/GameGuild.Identity.Authorization/Services/FocusedPermissionServices.cs',
@@ -1912,7 +2050,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     kind: 'actual-host-coding-official-cycle', nextHost: true, realApi: true,
     authentication: 'real-browser-credentials-route', officialGrading: true,
     personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
-    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], reviewFeedback: [], navigation: [], access: [], reviewerThemes: [], reviewerSelection: [], reviewerViewport: [], reviewerLocal: [], reviewerStale: [], reviewerConcurrent: [], staffReview: [], accessUi: [], inactiveEnrollment: [], otherTenant: [], otherTenantArchived: false, apiSessionObservations: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
+    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], reviewFeedback: [], navigation: [], access: [], reviewerThemes: [], reviewerSelection: [], reviewerViewport: [], reviewerLocal: [], reviewerStale: [], reviewerConcurrent: [], staffReview: [], staffRevocation: [], accessUi: [], inactiveEnrollment: [], otherTenant: [], otherTenantArchived: false, apiSessionObservations: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
     commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), environment, hashes,
     runtimeWorkerUrls: [], screenshots: [], accountLifecycle: 'sign-up-only-no-account-deletion',
     ownedFixture: { courseId: null, lessonIds: [] }, passed: false,
@@ -2361,6 +2499,21 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
         changedReviewFamilies.add(flow.lesson.family);
       }
       if (technical) await expect(teacher.page.getByPlaceholder('Item feedback', { exact: true })).toHaveValue(text(autoItem.feedback));
+      if (staffScope) {
+        assert.ok(lab);
+        const independent = submitted.find(candidate => candidate.lesson === flow.lesson && candidate.answer === 'correct');
+        assert.ok(independent);
+        console.log(`[coding-official-host] revoke staff ${flow.lesson.family}`);
+        report.staffRevocation.push(await observeRevokedStaffAccess(browser, environment, lab, teacher, staffScope.persona, owner,
+          flow, independent, courseId, slug, secret, report, pages, capture));
+        await closePage(teacher);
+        owner = await renewMember(environment, owner);
+        staffScope = await observeStaffReviewAccess(await renewMember(environment, staffReviewer), owner, courseId, flow, independent, beforeReview);
+        teacher = await openPage(browser, environment, staffScope.persona, secret, report, false, pages);
+        await teacher.page.goto(graderUrl, { waitUntil: 'load' });
+        await expect(teacher.page.getByTestId('resolve-instructor-review')).toBeEnabled();
+        await assertRenderedEditorSource(teacher.page, teacher.page.getByTestId('code-grader-panel').locator('.monaco-editor'), coreCodingSubmissionSource(flow.lesson.family, flow.answer));
+      }
       let feedback = technical ? `Reviewed ${flow.lesson.family}: ${category}`
         : `Reviewed ${flow.lesson.family}: ${flow.answer === 'correct' ? 'sum is correct' : 'sum needs correction'}.`;
       let stale: OwnedPage | undefined;

@@ -1,7 +1,16 @@
+import { isDeepStrictEqual } from 'node:util';
 import { assertCodingReviewFeedbackEvidence, type CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
 import { assertCodingReviewerStale, assertCodingReviewerConcurrent, type CodingReviewerStaleEvidence, type CodingReviewerConcurrentEvidence } from './coding-navigation-contracts.mts';
 import { assertCodingStaffReview, type CodingStaffReviewEvidence } from './coding-navigation-contracts.mts';
+import { assertCodingStaffRevocation, type CodingStaffRevocationEvidence } from './coding-navigation-contracts.mts';
 import { assertCodingNavigationEvidence, assertCodingAccessEvidence, assertCodingReviewerThemes, assertCodingReviewerSelection, assertCodingReviewerViewport, assertCodingReviewerLocal, assertCodingAccessUiEvidence, assertCodingInactiveEnrollment, assertCodingOtherTenant, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingReviewerLocalEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence, type CodingOtherTenantEvidence } from './coding-navigation-contracts.mts';
+
+// Deep assertion errors embed compared code/answer data in persisted messages.
+export function assertCoreCodingSnapshotUnchanged(
+  kind: 'course' | 'instructor' | 'learner' | 'queue' | 'authoring' | 'independent', actual: unknown, expected: unknown,
+): void {
+  if (!isDeepStrictEqual(actual, expected)) throw new Error(`Revoked staff ${kind} snapshot changed.`);
+}
 
 export const CORE_CODING_CASE_IDS = [
   'UX05-B-standard-io-capture-retry',
@@ -95,6 +104,7 @@ export interface CoreCodingEvidence {
   readonly reviewerStale: readonly CodingReviewerStaleEvidence[];
   readonly reviewerConcurrent: readonly CodingReviewerConcurrentEvidence[];
   readonly staffReview: readonly CodingStaffReviewEvidence[];
+  readonly staffRevocation: readonly CodingStaffRevocationEvidence[];
   readonly accessUi: readonly CodingAccessUiEvidence[];
   readonly inactiveEnrollment: readonly CodingInactiveEnrollmentEvidence[];
   readonly otherTenant: readonly CodingOtherTenantEvidence[];
@@ -315,6 +325,7 @@ export function assertCoreCodingEvidence(evidence: CoreCodingEvidence): void {
   assertCodingReviewerStale(evidence.reviewerStale);
   assertCodingReviewerConcurrent(evidence.reviewerConcurrent);
   assertCodingStaffReview(evidence.staffReview);
+  assertCodingStaffRevocation(evidence.staffRevocation);
   assertCodingAccessEvidence(evidence.access);
   assertCodingAccessUiEvidence(evidence.accessUi);
   assertCodingInactiveEnrollment(evidence.inactiveEnrollment);

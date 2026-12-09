@@ -105,6 +105,64 @@ export interface CodingStaffReviewEvidence {
   readonly otherQueueEntriesUnchanged: boolean;
 }
 
+export const CODING_STAFF_REVOKED_OPERATIONS = ['runtime', 'queue', 'review', 'release'] as const;
+export const CODING_STAFF_REVOKED_SESSIONS = ['old-token', 'fresh-session'] as const;
+export const CODING_STAFF_REVOKED_ROUTES = ['submission-list', 'speedgrader'] as const;
+
+export interface CodingStaffRevocationEvidence {
+  readonly family: 'function' | 'standard-io';
+  readonly role: 'Member';
+  readonly sameActorAndTenant: boolean;
+  readonly courseRetained: boolean;
+  readonly allowedBefore: boolean;
+  readonly revokedThroughLab: boolean;
+  readonly staleReviewDenied: boolean;
+  readonly staleDraftRetained: boolean;
+  readonly academicSnapshotsUnchanged: boolean;
+  readonly authoringUnchanged: boolean;
+  readonly independentSubmissionUnchanged: boolean;
+  readonly restoredThroughLab: boolean;
+  readonly restoredFrozenAccess: boolean;
+  readonly api: readonly {
+    readonly session: (typeof CODING_STAFF_REVOKED_SESSIONS)[number];
+    readonly operation: (typeof CODING_STAFF_REVOKED_OPERATIONS)[number];
+    readonly status: number;
+    readonly redactedDenial: boolean;
+    readonly academicSnapshotsUnchanged: boolean;
+  }[];
+  readonly ui: readonly (Omit<CodingAccessUiEvidence, 'family' | 'actor' | 'route'> & {
+    readonly route: (typeof CODING_STAFF_REVOKED_ROUTES)[number];
+    readonly noRuntimeWorkers: boolean;
+    readonly academicSnapshotsUnchanged: boolean;
+  })[];
+}
+
+export function assertCodingStaffRevocation(evidence: readonly CodingStaffRevocationEvidence[]): void {
+  const invalid = () => new TypeError('Staff revocation requires retained resources, real old/fresh denials and restored frozen access.');
+  if (!isList(evidence) || evidence.length !== 2) throw invalid();
+  for (const family of ['function', 'standard-io'] as const) {
+    const rows = evidence.filter(value => value.family === family);
+    const row = rows[0];
+    if (rows.length !== 1 || !row || row.role !== 'Member' || row.sameActorAndTenant !== true || row.courseRetained !== true ||
+        row.allowedBefore !== true || row.revokedThroughLab !== true || row.staleReviewDenied !== true || row.staleDraftRetained !== true ||
+        row.academicSnapshotsUnchanged !== true || row.authoringUnchanged !== true || row.independentSubmissionUnchanged !== true ||
+        row.restoredThroughLab !== true || row.restoredFrozenAccess !== true ||
+        !isList(row.api) || row.api.length !== 8 || !isList(row.ui) || row.ui.length !== 4) throw invalid();
+    for (const session of CODING_STAFF_REVOKED_SESSIONS) for (const operation of CODING_STAFF_REVOKED_OPERATIONS) {
+      const matches = row.api.filter(value => value.session === session && value.operation === operation);
+      const entry = matches[0];
+      if (matches.length !== 1 || !entry || entry.status !== 403 || entry.redactedDenial !== true || entry.academicSnapshotsUnchanged !== true) throw invalid();
+    }
+    for (const locale of CODING_NAVIGATION_LOCALES) for (const route of CODING_STAFF_REVOKED_ROUTES) {
+      const matches = row.ui.filter(value => value.locale === locale && value.route === route);
+      const entry = matches[0];
+      if (matches.length !== 1 || !entry || (entry.status !== 200 && entry.status !== 403) || entry.denial !== 'forbidden' ||
+          entry.destinationRetained !== true || entry.denialVisible !== true || entry.privateDataAbsent !== true ||
+          entry.privateControlsAbsent !== true || entry.noRuntimeWorkers !== true || entry.academicSnapshotsUnchanged !== true) throw invalid();
+    }
+  }
+}
+
 export function assertCodingStaffReview(evidence: readonly CodingStaffReviewEvidence[]): void {
   if (!isList(evidence) || evidence.length !== 2) {
     throw new TypeError('Staff review requires both distinct review-only Member application observations.');

@@ -103,6 +103,7 @@ export async function assertCodingEditorReachable(editor: Locator): Promise<void
 
 async function keyboardLink(page: Page, link: Locator, expected: string | readonly string[]): Promise<void> {
   const destinations = typeof expected === 'string' ? [expected] : expected;
+  await expect(link).toHaveCount(1);
   await assertCodingControlUnobscured(link);
   const href = await link.getAttribute('href');
   assert.ok(href && new URL(href, page.url()).origin === new URL(destinations[0]).origin, 'Natural navigation cannot leave the local application.');

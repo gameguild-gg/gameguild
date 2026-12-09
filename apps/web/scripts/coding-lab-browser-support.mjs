@@ -86,6 +86,26 @@ export async function openCoreCodingLab(browser, origin, onError) {
       await page.getByRole('button', { name: 'Prepare', exact: true }).click();
       await settle(page, /Scenario prepared through learner-ready\./);
     },
+    /** @param {boolean} enabled */
+    async setStaffReviewAccess(enabled) {
+      assert.equal(ownsPreparation, true, 'Staff access changes require this driver\'s owned scenario.');
+      await open();
+      const key = enabled ? 'restore-staff-review' : 'revoke-staff-review';
+      const done = page.waitForResponse(response => {
+        const request = response.request();
+        return request.method() === 'POST' && Boolean(request.headers()['next-action']) &&
+          request.postData()?.includes(`"operationKey":"${key}"`) === true;
+      }, { timeout: 900_000 }).then(response => ({ response }), error => ({ error }));
+      const button = page.getByRole('button', { name: enabled ? 'Restore staff review' : 'Revoke staff review', exact: true });
+      await button.click();
+      const settled = await done;
+      if ('error' in settled) throw settled.error;
+      const { response } = settled;
+      assert.equal(response.status(), 200, 'The lab operation did not return its normal Server Action response.');
+      await response.finished();
+      await settle(page, /Scenario operation completed\./);
+      await expect(button).toBeEnabled();
+    },
     async reset() {
       await open();
       const button = page.getByTestId('grading-scenario-reset-trigger');

@@ -8,6 +8,7 @@ import type { CodingProofKind, CodingValidationCandidate } from './coding-valida
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
 import type { CodingReviewerStaleEvidence, CodingReviewerConcurrentEvidence } from './coding-navigation-contracts.mts';
 import type { CodingStaffReviewEvidence } from './coding-navigation-contracts.mts';
+import { CODING_STAFF_REVOKED_OPERATIONS, CODING_STAFF_REVOKED_SESSIONS, CODING_STAFF_REVOKED_ROUTES, type CodingStaffRevocationEvidence } from './coding-navigation-contracts.mts';
 import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, CODING_LEARNER_AGGREGATES, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingReviewerLocalEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence, type CodingOtherTenantEvidence, type CodingOtherTenantAccessEvidence } from './coding-navigation-contracts.mts';
 
 const artifactPath = 'apps/web/public/emception/manifest.json';
@@ -60,6 +61,11 @@ const sourcePaths: Readonly<Record<CodingProofKind, readonly string[]>> = {
     'apps/web/src/lib/grading-scenarios/adapters/code/ports.ts',
     'apps/web/src/lib/grading-scenarios/adapters/code/staff-review.server.ts',
     'apps/web/src/lib/grading-scenarios/access.server.ts',
+    'apps/web/src/lib/grading-scenarios/contracts.ts',
+    'apps/web/src/lib/grading-scenarios/actions.ts',
+    'apps/web/src/lib/grading-scenarios/service.server.ts',
+    'apps/web/src/lib/grading-scenarios/registry.server.ts',
+    'apps/web/src/components/learning/grading-validation/grading-scenario-lab.tsx',
     'apps/api/Source/Modules/GameGuild.Identity.Authorization/Controllers/TenantPermissionsController.cs',
     'apps/api/Source/Modules/GameGuild.Identity.Authorization/Commands/TenantPermissionCommands.cs',
     'apps/api/Source/Modules/GameGuild.Identity.Authorization/Services/FocusedPermissionServices.cs',
@@ -343,6 +349,39 @@ function reviewerStale(value: unknown): CodingReviewerStaleEvidence {
   };
 }
 
+function choice<T extends string>(value: unknown, choices: readonly T[]): T {
+  const selected = choices.find(candidate => candidate === value);
+  if (selected === undefined) throw new TypeError('Evidence requires a known staff revocation coordinate.');
+  return selected;
+}
+
+function staffRevocation(value: unknown): CodingStaffRevocationEvidence {
+  const entry = object(value);
+  if ((entry.family !== 'function' && entry.family !== 'standard-io') || entry.role !== 'Member') {
+    throw new TypeError('Staff revocation requires its known family and ordinary Member.');
+  }
+  return { family: entry.family, role: entry.role,
+    sameActorAndTenant: boolean(entry.sameActorAndTenant), courseRetained: boolean(entry.courseRetained),
+    allowedBefore: boolean(entry.allowedBefore), revokedThroughLab: boolean(entry.revokedThroughLab),
+    staleReviewDenied: boolean(entry.staleReviewDenied), staleDraftRetained: boolean(entry.staleDraftRetained),
+    academicSnapshotsUnchanged: boolean(entry.academicSnapshotsUnchanged), authoringUnchanged: boolean(entry.authoringUnchanged),
+    independentSubmissionUnchanged: boolean(entry.independentSubmissionUnchanged), restoredThroughLab: boolean(entry.restoredThroughLab),
+    restoredFrozenAccess: boolean(entry.restoredFrozenAccess),
+    api: list(entry.api).map(value => {
+      const probe = object(value);
+      return { session: choice(probe.session, CODING_STAFF_REVOKED_SESSIONS), operation: choice(probe.operation, CODING_STAFF_REVOKED_OPERATIONS),
+        status: integer(probe.status), redactedDenial: boolean(probe.redactedDenial), academicSnapshotsUnchanged: boolean(probe.academicSnapshotsUnchanged) };
+    }),
+    ui: list(entry.ui).map(value => {
+      const probe = object(value);
+      return { locale: choice(probe.locale, ['en-US', 'pt-BR'] as const), route: choice(probe.route, CODING_STAFF_REVOKED_ROUTES),
+        status: integer(probe.status), denial: choice(probe.denial, ['forbidden'] as const), destinationRetained: boolean(probe.destinationRetained),
+        denialVisible: boolean(probe.denialVisible), privateDataAbsent: boolean(probe.privateDataAbsent), privateControlsAbsent: boolean(probe.privateControlsAbsent),
+        noRuntimeWorkers: boolean(probe.noRuntimeWorkers), academicSnapshotsUnchanged: boolean(probe.academicSnapshotsUnchanged) };
+    }),
+  };
+}
+
 function staffReview(value: unknown): CodingStaffReviewEvidence {
   const entry = object(value);
   if ((entry.family !== 'function' && entry.family !== 'standard-io') || entry.answer !== 'compile-error' || entry.role !== 'Member') {
@@ -570,6 +609,7 @@ function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKi
     reviewerStale: list(source.reviewerStale).map(reviewerStale),
     reviewerConcurrent: list(source.reviewerConcurrent).map(reviewerConcurrent),
     staffReview: list(source.staffReview).map(staffReview),
+    staffRevocation: list(source.staffRevocation).map(staffRevocation),
     accessUi: list(source.accessUi).map(accessUi),
     inactiveEnrollment: list(source.inactiveEnrollment).map(inactiveEnrollment),
     otherTenant: list(source.otherTenant).map(otherTenant), otherTenantArchived: boolean(source.otherTenantArchived),
