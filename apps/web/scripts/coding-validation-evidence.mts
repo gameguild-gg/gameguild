@@ -7,6 +7,7 @@ import { CODING_VALIDATION_CASES, assertCodingValidationCatalog } from './coding
 import type { CodingProofKind, CodingValidationCandidate } from './coding-validation-contracts.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
 import type { CodingReviewerStaleEvidence, CodingReviewerConcurrentEvidence } from './coding-navigation-contracts.mts';
+import type { CodingStaffReviewEvidence } from './coding-navigation-contracts.mts';
 import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, CODING_LEARNER_AGGREGATES, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingReviewerLocalEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence, type CodingOtherTenantEvidence, type CodingOtherTenantAccessEvidence } from './coding-navigation-contracts.mts';
 
 const artifactPath = 'apps/web/public/emception/manifest.json';
@@ -342,6 +343,24 @@ function reviewerStale(value: unknown): CodingReviewerStaleEvidence {
   };
 }
 
+function staffReview(value: unknown): CodingStaffReviewEvidence {
+  const entry = object(value);
+  if ((entry.family !== 'function' && entry.family !== 'standard-io') || entry.answer !== 'compile-error' || entry.role !== 'Member') {
+    throw new TypeError('Staff review evidence requires its known family, student outcome and ordinary Member.');
+  }
+  return { family: entry.family, answer: entry.answer, role: entry.role,
+    independentActor: boolean(entry.independentActor), sameTenant: boolean(entry.sameTenant),
+    browserSessionMatches: boolean(entry.browserSessionMatches), reviewOnly: boolean(entry.reviewOnly),
+    queueStatus: integer(entry.queueStatus), frozenRuntimeStatus: integer(entry.frozenRuntimeStatus),
+    liveDefinitionStatus: integer(entry.liveDefinitionStatus), editStatus: integer(entry.editStatus), publishStatus: integer(entry.publishStatus),
+    frozenSubmissionUnchanged: boolean(entry.frozenSubmissionUnchanged), reviewCompletedThroughUi: boolean(entry.reviewCompletedThroughUi),
+    staffResultMatchesOwner: boolean(entry.staffResultMatchesOwner), singleRoundRetained: boolean(entry.singleRoundRetained),
+    withheldUntilRelease: boolean(entry.withheldUntilRelease), releaseCompletedThroughUi: boolean(entry.releaseCompletedThroughUi),
+    freshLearnerResultMatches: boolean(entry.freshLearnerResultMatches), independentSubmissionUnchanged: boolean(entry.independentSubmissionUnchanged),
+    otherQueueEntriesUnchanged: boolean(entry.otherQueueEntriesUnchanged),
+  };
+}
+
 function reviewerConcurrent(value: unknown): CodingReviewerConcurrentEvidence {
   const entry = object(value);
   if ((entry.family !== 'function' && entry.family !== 'standard-io') || (entry.locale !== 'en-US' && entry.locale !== 'pt-BR') ||
@@ -550,6 +569,7 @@ function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKi
     reviewerLocal: list(source.reviewerLocal).map(reviewerLocal),
     reviewerStale: list(source.reviewerStale).map(reviewerStale),
     reviewerConcurrent: list(source.reviewerConcurrent).map(reviewerConcurrent),
+    staffReview: list(source.staffReview).map(staffReview),
     accessUi: list(source.accessUi).map(accessUi),
     inactiveEnrollment: list(source.inactiveEnrollment).map(inactiveEnrollment),
     otherTenant: list(source.otherTenant).map(otherTenant), otherTenantArchived: boolean(source.otherTenantArchived),
