@@ -22,6 +22,7 @@ import { inCodingFeedbackThemes, observeCodingTextContrast } from './coding-feed
 import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, CODING_LEARNER_AGGREGATES, assertCodingReviewerWrongAnswerDiagnostic, type CodingNavigationEvidence, type CodingAccessEvidence, type CodingReviewerThemeEvidence, type CodingReviewerSelectionEvidence, type CodingReviewerViewportEvidence, type CodingReviewerLocalEvidence, type CodingAccessUiEvidence, type CodingInactiveEnrollmentEvidence, type CodingOtherTenantEvidence, type CodingOtherTenantAccessEvidence } from './coding-navigation-contracts.mts';
 import { learnerCodingNavigation, reviewerCodingNavigation, reviewerCodingListNavigation, codingReviewerDestinations, observeCodingUiDenial, assertCodingControlUnobscured, assertCodingEditorReachable, checkCodingMobileNavigation, selectCodingHostTheme, submitCodingReviewerActionsTogether } from './coding-navigation-browser-support.mts';
 import { assertRenderedEditorSource } from './coding-cycle-editor-support.mjs';
+import { observeCodingRoute } from './coding-route-observation.mjs';
 import { observeCodingResponsePrivacy, type CodingResponsePrivacyCollector } from './coding-response-privacy.mts';
 import { createCoreCodingDefinition, coreCodingSolution as coreSolution } from '../src/lib/grading-scenarios/adapters/code/fixtures.mjs';
 import { openCoreCodingLab } from './coding-lab-browser-support.mjs';
@@ -379,6 +380,7 @@ export async function runLearnerHostProof(environment: LearnerHostEnvironment, v
     'apps/web/scripts/coding-navigation-contracts.mts',
     'apps/web/scripts/coding-navigation-browser-support.mts',
     'apps/web/scripts/coding-response-privacy.mts',
+    'apps/web/scripts/coding-route-observation.mjs',
     'apps/web/src/components/learning/course-learner-nav.tsx',
     'apps/web/src/components/learning/my-courses-list.tsx',
     'apps/web/src/i18n/routing.ts',
@@ -386,6 +388,10 @@ export async function runLearnerHostProof(environment: LearnerHostEnvironment, v
     'packages/features/coding-surface/src/learner-solving.css',
     'packages/ui/src/styles/globals.css',
     'packages/features/coding-surface/src/coding-surface.tsx',
+    'packages/features/coding-surface/src/coding-workbench.tsx',
+    'packages/features/coding-surface/src/monaco-loading.ts',
+    'packages/features/coding-surface/src/types.ts',
+    'packages/features/coding-surface/package.json',
     'packages/features/coding-surface/src/practice-runner.ts',
     'packages/features/coding-surface/src/workbench-session.ts',
     'packages/features/coding-surface/src/solving-layout.tsx',
@@ -1377,7 +1383,7 @@ async function pasteCoreSource(page: Page, surface: Locator, source: string): Pr
   const editor = surface.locator('.monaco-editor');
   await editor.locator('.view-lines').click();
   await page.keyboard.press('ControlOrMeta+KeyA');
-  await editor.locator('textarea').evaluate((target, value) => {
+  await editor.getByRole('textbox').evaluate((target, value) => {
     const data = new DataTransfer();
     data.setData('text/plain', value);
     target.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: data }));
@@ -1457,7 +1463,7 @@ async function observeUnavailableCoreWorker(
   const matcher = `**/activities/assessment-${lesson.assessmentId}*`;
   const dispatches: SubmittedCoreFlow['dispatches'] = [];
   await worker.unavailable(async () => {
-    await student.page.route(matcher, async (route) => {
+    await observeCodingRoute(student.page, matcher, async (route) => {
       const incoming = route.request();
       if (incoming.method() === 'POST' && incoming.headers()['next-action'] && incoming.postData()?.includes('"code-files"')) {
         const raw: unknown = JSON.parse(incoming.postData() ?? '');
@@ -1469,8 +1475,7 @@ async function observeUnavailableCoreWorker(
       }
       // Observe the actual Server Action; do not replace its response.
       await route.continue();
-    });
-    try {
+    }, async () => {
       await student.page.getByRole('button', { name: 'Submit', exact: true }).click();
       await expect(student.page.locator('form').getByRole('alert').filter({ hasText: 'The trusted Code worker requires existing absolute asset directories.' }))
         .toHaveText('The trusted Code worker requires existing absolute asset directories.', { timeout: 60_000 });
@@ -1494,7 +1499,7 @@ async function observeUnavailableCoreWorker(
       assert.equal(problem.detail, 'The trusted Code worker requires existing absolute asset directories.');
       assert.ok(isDeepStrictEqual(await request(owner.api, path), beforeOwner), 'An unavailable worker mutated the instructor academic snapshot.');
       assert.ok(isDeepStrictEqual(await request(learner.api, path), beforeLearner), 'An unavailable worker mutated the learner academic snapshot.');
-    } finally { await student.page.unroute(matcher); }
+    });
   });
   const dispatch = dispatches[0];
   assert.ok(dispatch);
@@ -1964,6 +1969,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     'apps/web/scripts/coding-navigation-contracts.mts',
     'apps/web/scripts/coding-navigation-browser-support.mts',
     'apps/web/scripts/coding-response-privacy.mts',
+    'apps/web/scripts/coding-route-observation.mjs',
     'apps/web/src/components/ui/theme-toggle.tsx',
     'apps/web/src/i18n/routing.ts',
     'apps/web/src/lib/learning/course-route.ts',
@@ -2014,6 +2020,9 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     'apps/web/src/lib/learning/queries/tasks.ts',
     'apps/web/src/app/[locale]/learn/page.tsx',
     'apps/web/src/components/learning/coding-activity-client.tsx', 'packages/features/coding-surface/src/coding-workbench.tsx',
+    'packages/features/coding-surface/src/monaco-loading.ts',
+    'packages/features/coding-surface/src/types.ts',
+    'packages/features/coding-surface/package.json',
     'apps/web/src/lib/learning/grading-runtime-actions.ts',
     'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/grading-panel.tsx',
     'apps/web/src/app/[locale]/(speedgrader)/speedgrader/assessments/[assessmentId]/speedgrader-workspace.tsx',

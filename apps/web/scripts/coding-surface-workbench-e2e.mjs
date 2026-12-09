@@ -19,14 +19,16 @@ const evidence = await mkdtemp(resolve(evidenceRoot, 'workbench-'));
 const runtime = resolve(evidence, 'runtime');
 const assets = await realpath(resolve(repo, 'apps/web/public/emception'));
 const monaco = await realpath(resolve(repo, 'apps/web/node_modules/monaco-editor/min/vs'));
+const monacoEntry = await realpath(fileURLToPath(import.meta.resolve('monaco-editor')));
 await verifyCodingCycleToolchain(resolve(assets, 'manifest.json'));
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-const sources = ['coding-surface.tsx', 'coding-workbench.tsx', 'editor-files.ts', 'program-output.tsx', 'preview-runner.ts', 'session.ts', 'workbench-session.ts', 'workbench-session-types.ts', 'types.ts', 'runtime-session.ts', 'runtime-types.ts', 'runtime-capabilities.ts', 'runtime-capability-types.ts', 'execution-plan.ts', 'program-session.ts', 'program-session-types.ts', 'testing/workbench-browser.tsx'];
+const sources = ['coding-surface.tsx', 'coding-workbench.tsx', 'monaco-loading.ts', 'editor-files.ts', 'program-output.tsx', 'preview-runner.ts', 'session.ts', 'workbench-session.ts', 'workbench-session-types.ts', 'types.ts', 'runtime-session.ts', 'runtime-types.ts', 'runtime-capabilities.ts', 'runtime-capability-types.ts', 'execution-plan.ts', 'program-session.ts', 'program-session-types.ts', 'testing/workbench-browser.tsx'];
 const report = {
   productionComponent: true, nextHost: false, officialGrading: false, passed: false,
-  localMonacoLoader: true, coldContextPerControl: true, compilerMemoryPlateau: false,
+  localMonacoModule: true, coldContextPerControl: true, compilerMemoryPlateau: false,
   cases: ['CS-REF-10-text-workbench', 'CS-REF-11-text-workbench', 'CS-REF-12-editor-cycles'],
-  observations: [], errors: [], editorCycles: [],
+  observations: [], errors: [], editorCycles: [], editorLoading: [], publicBoot: [],
+  monacoPackageVersion: JSON.parse(await readFile(resolve(repo, 'apps/web/node_modules/monaco-editor/package.json'), 'utf8')).version,
   sourceHashes: Object.fromEntries(await Promise.all(sources.map(async path => [path, hash(await readFile(resolve(repo, 'packages/features/coding-surface/src', path)))]))),
   sdkBuiltHashes: Object.fromEntries(await Promise.all(['createEmception.js', 'presets.js', 'worker-client.js'].map(async path => [path, hash(await readFile(resolve(repo, 'tools/emception/packages/browser/dist', path)))]))),
   manifestHash: hash(await readFile(resolve(assets, 'manifest.json'))), harnessHash: hash(await readFile(fileURLToPath(import.meta.url))),
@@ -34,7 +36,7 @@ const report = {
 };
 const persist = () => writeFile(resolve(evidence, 'report.json'), JSON.stringify(report, null, 2) + '\n');
 await persist();
-await build({
+const bundled = await build({
   configFile: false, root: resolve(repo, 'apps/web'), base: '/runtime/', publicDir: false,
   define: { 'process.env.NODE_ENV': JSON.stringify('production') },
   resolve: { dedupe: ['react', 'react-dom'] },
@@ -42,6 +44,12 @@ await build({
     lib: { entry: resolve(repo, 'packages/features/coding-surface/src/testing/workbench-browser.tsx'), formats: ['es'], fileName: () => 'workbench.js', cssFileName: 'workbench' } },
   worker: { format: 'es' },
 });
+const output = Array.isArray(bundled) ? bundled.flatMap(entry => entry.output) : bundled.output;
+const monacoChunks = output.filter(entry => entry.type === 'chunk' && entry.facadeModuleId === monacoEntry);
+assert.equal(monacoChunks.length, 1, 'the actual dynamically imported Monaco module must be uniquely identified');
+const monacoModuleFile = monacoChunks[0].fileName;
+report.monacoModule = { file: monacoModuleFile, sha256: hash(await readFile(resolve(runtime, monacoModuleFile))) };
+await persist();
 const assetRequests = [];
 const server = createServer(async (request, response) => {
   response.setHeader('Cross-Origin-Opener-Policy', 'same-origin');
@@ -111,6 +119,107 @@ try {
     await expect(page.getByRole('button', { name: 'Run public tests', exact: true })).toBeEnabled();
   }
 
+  for (const kind of ['io', 'function']) {
+    const current = await open();
+    const { page, compilers } = current;
+    const storageKey = `controlled-editor.${kind}.attempt`;
+    let releaseLoader = () => {};
+    let observedLoader = false;
+    const release = new Promise(done => { releaseLoader = done; });
+    const loaderUrl = new URL(`/runtime/${monacoModuleFile}`, origin).href;
+    await context.route(loaderUrl, async route => {
+      observedLoader = true;
+      await release;
+      await route.continue();
+    });
+    try {
+      await page.evaluate(({ kind, storageKey }) => window.workbench.mount(kind, storageKey, storageKey), { kind, storageKey });
+      await expect.poll(() => observedLoader).toBe(true);
+      await expect(page.locator('.gg-coding-runtime-status')).toHaveAttribute('data-state', 'loading');
+      await expect(page.getByText('Editor ready', { exact: true })).toHaveCount(0);
+      await expect(page.locator('.monaco-editor')).toHaveCount(0);
+      assert.equal(compilers.size, 0);
+    } finally { releaseLoader(); }
+    await context.unroute(loaderUrl);
+    await expect(page.getByText('Editor ready', { exact: true })).toBeVisible();
+    const source = kind === 'function' ? 'int sum(int left, int right) { return left + right + 1; }' : 'int main() { return 17; }';
+    await edit(page, source);
+    const before = await page.evaluate(() => window.workbench.getSubmission());
+    await expect.poll(() => page.evaluate(key => localStorage.getItem(key), storageKey)).not.toBeNull();
+    let blocked = 0;
+    await context.route(loaderUrl, route => {
+      blocked++;
+      return route.fulfill({ status: 503, contentType: 'text/plain', body: 'Controlled editor transport unavailable' });
+    });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.evaluate(async ({ kind, storageKey }) => {
+      const { createCodingWorkbenchBrowserFixture } = await import('/runtime/workbench.js');
+      window.workbench = createCodingWorkbenchBrowserFixture(document.querySelector('#root'));
+      window.workbench.mount(kind, storageKey, storageKey);
+    }, { kind, storageKey });
+    await expect(page.getByRole('alert')).toHaveText('Code editor could not load. Your files are retained.');
+    await expect(page.locator('.gg-coding-runtime-status')).toHaveAttribute('data-state', 'unavailable');
+    await expect(page.getByText('Editor ready', { exact: true })).toHaveCount(0);
+    const retained = page.getByRole('textbox', { name: 'Retained source code' });
+    await expect(retained).toHaveValue(source);
+    await expect(retained).toHaveAttribute('readonly', '');
+    await retained.focus();
+    await page.keyboard.press('Control+KeyA');
+    await page.keyboard.insertText('attempted frozen-source overwrite');
+    await expect(retained).toHaveValue(source);
+    assert.deepEqual(await page.evaluate(() => window.workbench.getSubmission()), before);
+    assert.equal(blocked, 1, 'the failed editor must come from the intended actual loader request');
+    assert.equal(compilers.size, 0);
+    assert.equal(assetRequests.length, 0, 'editor recovery booted a compiler');
+    await page.screenshot({ path: resolve(evidence, `${kind}-editor-unavailable-desktop.png`) });
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.getByRole('button', { name: 'Code', exact: true }).click();
+    await expect(retained).toBeInViewport();
+    await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    await page.screenshot({ path: resolve(evidence, `${kind}-editor-unavailable-mobile.png`) });
+    await context.unroute(loaderUrl);
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.evaluate(async ({ kind, storageKey }) => {
+      const { createCodingWorkbenchBrowserFixture } = await import('/runtime/workbench.js');
+      window.workbench = createCodingWorkbenchBrowserFixture(document.querySelector('#root'));
+      window.workbench.mount(kind, storageKey, storageKey);
+    }, { kind, storageKey });
+    await page.getByRole('button', { name: 'Code', exact: true }).click();
+    await expect(page.getByText('Editor ready', { exact: true })).toBeVisible();
+    await expect(page.locator('.monaco-editor')).toBeVisible();
+    assert.deepEqual(await page.evaluate(() => window.workbench.getSubmission()), before);
+    await page.evaluate(key => localStorage.removeItem(key), storageKey);
+    await page.evaluate(() => window.workbench.dispose());
+    assert.equal(compilers.size, 0);
+    report.editorLoading.push({ family: kind === 'io' ? 'standard-io' : kind, delayedBeforeMount: true,
+      actualLoaderStatus: 503, failedRequests: blocked, readOnlySourceRetained: true,
+      submissionSha256: hash(JSON.stringify(before)), draftRestoredAfterReload: true, remainingWorkers: compilers.size });
+    await context.close(); context = undefined;
+    await persist();
+  }
+
+  const unavailable = await open();
+  await mount(unavailable.page, 'function', 'public-manifest-failure');
+  const beforeUnavailableBoot = await unavailable.page.evaluate(() => window.workbench.getSubmission());
+  let manifestFailures = 0;
+  await context.route(`${origin}/emception/manifest.json`, route => {
+    manifestFailures++;
+    return route.fulfill({ status: 503, contentType: 'text/plain', body: 'Controlled public runtime unavailable' });
+  });
+  await unavailable.page.getByRole('button', { name: 'Run public tests', exact: true }).click();
+  await expect(unavailable.page.locator('[aria-label="Coding preview results"]').getByRole('alert')).toHaveText('Coding runtime acquisition failed: runtime-unavailable.');
+  await expect(unavailable.page.getByTestId('test-results-panel')).toHaveCount(0);
+  await expect(unavailable.page.getByText('No preview run yet.', { exact: true })).toBeVisible();
+  assert.deepEqual(await unavailable.page.evaluate(() => window.workbench.getSubmission()), beforeUnavailableBoot);
+  await expect.poll(() => unavailable.compilers.size).toBe(0);
+  assert.equal(manifestFailures, 1, 'the public boot failure must come from its actual manifest request');
+  await unavailable.page.screenshot({ path: resolve(evidence, 'public-manifest-unavailable.png') });
+  await unavailable.page.evaluate(() => window.workbench.dispose());
+  report.publicBoot.push({ family: 'function', manifestStatus: 503, failedRequests: manifestFailures,
+    noFabricatedTestResult: true, sourceRetained: true, remainingWorkers: unavailable.compilers.size });
+  await context.close(); context = undefined;
+  await persist();
+
   const editing = await open();
   for (let cycle = 0; cycle < 5; cycle++) {
     await mount(editing.page, 'io', `offline-${cycle}`);
@@ -152,6 +261,7 @@ try {
     if (control.source) await edit(page, control.source);
     const start = Date.now();
     if (control.id === 'interactive' || control.id === 'cancel-input' || control.id === 'context-switch') {
+      await page.getByRole('button', { name: 'Results', exact: true }).click();
       await page.getByLabel('Interactive', { exact: true }).check();
       await page.getByRole('button', { name: 'Run program', exact: true }).click();
       await expect(page.getByTestId('program-stdout')).toContainText('Name?');
@@ -197,6 +307,8 @@ try {
     await context.close(); context = undefined;
   }
   assert.deepEqual(report.errors, [], 'uncaught browser exceptions occurred');
+  assert.equal(report.editorLoading.length, 2, 'both exercise families require actual loader failure/recovery');
+  assert.equal(report.publicBoot.length, 1, 'a public runtime transport failure must be observed');
   report.passed = true;
   console.log(`[coding-workbench] passed; evidence: ${evidence}`);
 } catch (error) {

@@ -1,17 +1,20 @@
 import { CODING_TOOLCHAIN, parseCodingAuthoringDefinition, projectCodingDefinitionForLearner } from '@game-guild/coding';
-import { loader } from '@monaco-editor/react';
 import { createRoot } from 'react-dom/client';
 import { CodingSurface } from '../coding-surface';
 import type { CodingEditorController, CodingSurfaceSession } from '../types';
 
 /** Actual package UI, installed Monaco assets and public runtime; no API/users. */
 export function createCodingWorkbenchBrowserFixture(container: HTMLElement) {
-  loader.config({ paths: { vs: '/monaco/vs' } });
+  Object.assign(globalThis, {
+    MonacoEnvironment: {
+      getWorker: () => new Worker(new URL('../../node_modules/monaco-editor/esm/vs/editor/editor.worker.js', import.meta.url), { type: 'module' }),
+    },
+  });
   const root = createRoot(container);
   let editor: CodingEditorController | null = null;
   let session: CodingSurfaceSession | null = null;
   return {
-    mount(kind: 'io' | 'function', contextKey: string) {
+    mount(kind: 'io' | 'function', contextKey: string, workspaceStorageKey?: string) {
       editor = null;
       session = null;
       const definition = parseCodingAuthoringDefinition({
@@ -90,7 +93,8 @@ export function createCodingWorkbenchBrowserFixture(container: HTMLElement) {
           mode="learner"
           contextKey={contextKey}
           definition={projectCodingDefinitionForLearner(definition)}
-          enableWorkspace={false}
+          enableWorkspace={workspaceStorageKey !== undefined}
+          workspaceStorageKey={workspaceStorageKey}
           manifestUrl="/emception/manifest.json"
           onReady={(next) => {
             editor = next;

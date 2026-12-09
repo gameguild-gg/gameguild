@@ -9,5 +9,5 @@
   },
   "include": ["./coding-learner-browser-contracts.mts", "./coding-learner-browser-contracts.test.mjs", "./coding-learner-browser-proof.mts", "./coding-feedback-*.mts", "./coding-feedback-*.test.mjs", "./coding-navigation-*.mts", "./coding-navigation-*.test.mjs", "./coding-cycle-core-contracts.mts", "./coding-cycle-core-contracts.test.mjs", "./coding-cycle-core-browser-e2e.mjs", "./coding-cycle-worker-control.mts", "./coding-cycle-worker-control.test.mjs", "./coding-cycle-cancellation-control.mts", "./coding-cycle-cancellation-control.test.mjs", "../src/lib/coding-assignment/submission-intent.test.ts"],
   "exclude": ["../node_modules", "../test-results"],
-  "files": ["./coding-response-privacy.mts", "./coding-response-privacy.test.mjs"]
+  "files": ["./coding-response-privacy.mts", "./coding-response-privacy.test.mjs", "./coding-route-observation.mjs", "./coding-route-observation.test.mjs"]
 }
