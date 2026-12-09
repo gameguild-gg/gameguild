@@ -3,11 +3,13 @@
 import { getGradingScenarioLabAccess } from "./access.server";
 import type {
   GradingScenarioActionResult,
+  GradingScenarioOperationSelection,
   GradingScenarioSelection,
   PrepareGradingScenarioSelection,
 } from "./contracts";
 import {
   inspectGradingScenario,
+  operateGradingScenario,
   prepareGradingScenario,
   resetGradingScenario,
   verifyGradingScenario,
@@ -15,6 +17,20 @@ import {
 import { revalidatePath } from "next/cache";
 
 const LAB_PATH = "/workspace/learning/grading-validation";
+
+export async function operateGradingScenarioAction(value: GradingScenarioOperationSelection): Promise<GradingScenarioActionResult> {
+  try {
+    const access = await accessContext();
+    if (!value || Object.keys(value).length !== 3 || !Object.keys(value).every(key => ['adapterKey', 'scenarioKey', 'operationKey'].includes(key))) {
+      throw new TypeError('Invalid scenario operation selection.');
+    }
+    const selected = selection(value);
+    const operationKey = requiredText(value.operationKey, 'Operation');
+    const result = await operateGradingScenario(selected.adapterKey, selected.scenarioKey, operationKey, access.webBaseUrl);
+    revalidatePath(LAB_PATH);
+    return { success: true, message: 'Scenario operation completed.', ...result };
+  } catch (error) { return failure(error); }
+}
 
 function requiredText(value: unknown, label: string): string {
   if (typeof value !== "string" || value.trim().length === 0) {

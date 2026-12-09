@@ -2,9 +2,17 @@
 import { describe, expect, expectTypeOf, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import { createCodeManifest } from './storage.server';
-import { CODE_CHECKPOINTS, codeCheckpoint, parseCodeManifest, localOrigin, requireCodeScenario, selectCodeTargets, type CodeManifest } from './contracts';
+import { CODE_CHECKPOINTS, codeCheckpoint, codeStaffReviewSelection, parseCodeManifest, localOrigin, requireCodeScenario, selectCodeTargets, type CodeManifest } from './contracts';
 
 describe('Code lab contracts', () => {
+  it('accepts only a known scenario and strict access boolean, never caller-owned authorization coordinates', () => {
+    for (const enabled of [false, true]) expect(codeStaffReviewSelection({ scenarioKey: 'basic-coding', enabled }))
+      .toEqual({ scenarioKey: 'basic-coding', enabled });
+    for (const value of [null, [], {}, { scenarioKey: 'basic-coding' }, { scenarioKey: 'quiz', enabled: false },
+      ...[undefined, null, 'false', 0, 1].map(enabled => ({ scenarioKey: 'basic-coding', enabled })),
+      ...['actorId', 'tenantId', 'userId', 'courseId', 'token', 'webBaseUrl', 'permissions'].map(key => ({ scenarioKey: 'basic-coding', enabled: false, [key]: 'untrusted' })),
+    ]) expect(() => codeStaffReviewSelection(value)).toThrow();
+  });
   it('requires a distinct unenrolled staff persona and a fully scoped owned grant intent', () => {
     const manifest = createCodeManifest(['function'], 'http://localhost:8080', 'http://localhost:3000');
     expect(manifest.resources.staffReviewGrant).toBe(false);

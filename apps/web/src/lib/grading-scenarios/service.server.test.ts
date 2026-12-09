@@ -39,6 +39,11 @@ describe("grading scenario service", () => {
     expect(code?.defaultScenarioKey).toBe('basic-coding');
     expect(code?.scenarios[0]?.targets.map((target) => target.key)).toEqual(['function', 'standard-io']);
     expect(code?.checkpoints).toEqual(['authoring-ready', 'learner-ready']);
+    expect(code?.operations).toEqual([
+      { key: 'revoke-staff-review', label: 'Revoke staff review', checkpoint: 'learner-ready' },
+      { key: 'restore-staff-review', label: 'Restore staff review', checkpoint: 'learner-ready' },
+    ]);
+    expect(model.adapters.find(adapter => adapter.key === 'quiz')?.operations).toBeUndefined();
     expect(model.states.some((state) => state.adapterKey === 'code')).toBe(true);
   });
 });

@@ -1,4 +1,7 @@
-import type { CodeManifest, CodePersonaKey } from './contracts';
+import type { GradingScenarioOperationResult } from '../../contracts';
+import type { CodeManifest, CodePersonaKey, CodeStaffReviewSelection } from './contracts';
+
+export type CodeStaffReviewOperation = (selection: CodeStaffReviewSelection, webBaseUrl: string) => Promise<GradingScenarioOperationResult>;
 
 export interface CodeScenarioStore {
   read(): Promise<CodeManifest | null>;

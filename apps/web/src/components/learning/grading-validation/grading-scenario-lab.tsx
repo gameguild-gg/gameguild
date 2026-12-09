@@ -2,6 +2,7 @@
 
 import {
   inspectGradingScenarioAction,
+  operateGradingScenarioAction,
   prepareGradingScenarioAction,
   resetGradingScenarioAction,
   verifyGradingScenarioAction,
@@ -233,6 +234,12 @@ export function GradingScenarioLab({
     });
   }
 
+  function operate(operationKey: string) {
+    startTransition(async () => {
+      record(await operateGradingScenarioAction({ adapterKey: adapter.key, scenarioKey: scenario.key, operationKey }));
+    });
+  }
+
   function toggleTarget(key: string, checked: boolean) {
     setTargetKeys((current) =>
       checked
@@ -386,6 +393,18 @@ export function GradingScenarioLab({
               ))}
             </div>
           </section>
+
+          {adapter.operations?.length ? (
+            <div className="flex flex-wrap items-center gap-2 border-t pt-5" aria-label="Scenario operations">
+              {adapter.operations.map(operation => (
+                <Button key={operation.key} type="button" variant="outline"
+                  disabled={pending || !state?.prepared || state.declaredCheckpoint !== operation.checkpoint}
+                  onClick={() => operate(operation.key)}>
+                  <Play className="size-4" />{operation.label}
+                </Button>
+              ))}
+            </div>
+          ) : null}
 
           <div className="flex flex-col gap-4 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
             <label className="flex items-center gap-3 text-sm">

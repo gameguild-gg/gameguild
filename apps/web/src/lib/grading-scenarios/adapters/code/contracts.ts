@@ -48,6 +48,19 @@ export interface CodeStaffReviewScope {
   permission: string;
 }
 
+export interface CodeStaffReviewSelection {
+  readonly scenarioKey: typeof CODE_SCENARIO_KEY;
+  readonly enabled: boolean;
+}
+
+export function codeStaffReviewSelection(value: unknown): CodeStaffReviewSelection {
+  const input = strict(value, ['scenarioKey', 'enabled']);
+  if (input.scenarioKey !== CODE_SCENARIO_KEY || typeof input.enabled !== 'boolean') {
+    throw new TypeError('Staff access requires the known Code scenario and an explicit boolean.');
+  }
+  return { scenarioKey: input.scenarioKey, enabled: input.enabled };
+}
+
 export function selectCodeTargets(values: readonly string[]): CodeTarget[] {
   if (!values.length || new Set(values).size !== values.length || values.some((key) => !CODE_TARGETS.some((candidate) => candidate === key))) {
     throw new TypeError('Select unique known Code targets.');
