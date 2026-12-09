@@ -114,10 +114,15 @@ original oracle, not silently dropping failing observations.
   error-free authoring gate or attribute the error to a different subsystem.
 - `CS-HOST-INITIAL-SOLVING-READINESS` still needs causal startup evidence.
   A later warm pass does not establish a durable repair.
-- Actual failed-editor/public failed-boot qualification remains in 03-B:
-  CS-ADR-105 qualifies isolated transport/source/reload recovery, but existing
-  frozen work and released results still need actual authenticated failure
-  observations. A healthy host replay is not that fault control.
+- CS-ADR-105 qualifies isolated recovery; CS-ADR-106 adds actual authenticated
+  learner frozen-source/released-result reading under local Monaco/public-
+  manifest connection failure, with unchanged state and normal reload in both
+  families. Preserve the complete official/practice oracles and exact source
+  receipts. This does not close startup/C3 or all feedback/UX acceptance.
+- `CS-SURFACE-EDITOR-FAILURE-CONTRAST` is an owned 03-B2 measurement candidate,
+  not an SDK defect or completed correction. Measure actual failed-editor
+  light/dark host colors before deciding a bounded repair. Do not defer a
+  confirmed required-message defect merely to declare core acceptance.
 - Prior qualified staff/revocation, privacy and technical cases stay qualified
   only for their recorded source; preserve their ledgers and remaining limits.
 

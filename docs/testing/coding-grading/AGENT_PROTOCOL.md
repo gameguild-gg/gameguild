@@ -55,7 +55,7 @@ Before changing the official driver, also run its pure oracle and owned fault
 control units. These units must work without a private root `.env`:
 
 ```bash
-node --test --test-concurrency=1 apps/web/scripts/coding-cycle-core-contracts.test.mjs apps/web/scripts/coding-cycle-worker-control.test.mjs apps/web/scripts/coding-cycle-cancellation-control.test.mjs apps/web/scripts/coding-cycle-editor-support.test.mjs apps/web/scripts/coding-route-observation.test.mjs
+node --test --test-concurrency=1 apps/web/scripts/coding-cycle-core-contracts.test.mjs apps/web/scripts/coding-cycle-worker-control.test.mjs apps/web/scripts/coding-cycle-cancellation-control.test.mjs apps/web/scripts/coding-cycle-editor-support.test.mjs apps/web/scripts/coding-route-observation.test.mjs apps/web/scripts/coding-result-recovery-contracts.test.mjs
 ```
 
 03-B2 feedback changes also require their strict observations and actual
@@ -90,6 +90,16 @@ textbox: a synthetic event on an inactive textarea is ignored, and multiline
 keyboard insertion can autoindent bytes. Keep both exact-code/wire comparisons
 unchanged. Route assertions must reject the awaited action through the scoped
 guard, not escape as an unhandled Node rejection that skips owned cleanup.
+
+CS-ADR-106's [released-result ledger](./released-result-recovery-evidence.md)
+extends the complete official oracle with both families under an actual local
+Monaco-module and public-manifest connection failure. Require fresh verified
+Member sessions, unchanged read-only frozen source and canonical snapshots,
+visible released score/feedback, disabled Submit, zero academic writes and no
+fabricated local result. Remove only the owned fault and require normal reload/
+editor/result recovery. Preserve every previous 21/eight-case observation and
+exact source/candidate/capture/cleanup audits. Record network aborts truthfully,
+never as HTTP 503, and retain unrelated HTTP/browser failures as errors.
 
 03-B3 adds independent navigation/access contracts before changing its drivers:
 

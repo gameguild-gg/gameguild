@@ -186,7 +186,7 @@ mutations, private leaks, surviving workers or uncaught errors.
 ## G-OFFICIAL-HOST: frozen submission, review and release
 
 ```bash
-node --test --test-concurrency=1 apps/web/scripts/coding-cycle-core-contracts.test.mjs apps/web/scripts/coding-cycle-worker-control.test.mjs apps/web/scripts/coding-cycle-cancellation-control.test.mjs apps/web/scripts/coding-cycle-editor-support.test.mjs apps/web/scripts/coding-route-observation.test.mjs
+node --test --test-concurrency=1 apps/web/scripts/coding-cycle-core-contracts.test.mjs apps/web/scripts/coding-cycle-worker-control.test.mjs apps/web/scripts/coding-cycle-cancellation-control.test.mjs apps/web/scripts/coding-cycle-editor-support.test.mjs apps/web/scripts/coding-route-observation.test.mjs apps/web/scripts/coding-result-recovery-contracts.test.mjs
 E2E_RUN=1 pnpm --filter @game-guild/web test:browser:coding-cycle:core
 ```
 
@@ -196,6 +196,16 @@ multiline typing or an inactive textarea is not equivalent. The scoped
 unavailability observer must propagate callback assertions into the awaited
 action, unregister only its own handler and permit outer finally cleanup.
 Its controls include a real Chromium failure, without API/scenario preparation.
+
+CS-ADR-106 additionally requires four actual released-result recovery rows:
+both families under failed local Monaco and public manifest transport. Require
+verified fresh Member sessions, exact read-only source, known released score/
+feedback, disabled Submit, no academic write/fabricated local result, unchanged
+owner/learner runtime and queue, then normal reload/mount recovery and owned
+cleanup. Observe the actual selected request failure; no HTTP-503 claim for a
+network abort and no unrelated-error filtering. Current candidates reject any
+missing/false/duplicated row. Preserve all preceding complete oracles and their
+historical hashes. [Evidence](../../../testing/coding-grading/released-result-recovery-evidence.md).
 
 CS-ADR-101 also requires two complete `staffReview` observations: the existing
 distinct Review-only Member reviews/releases both compile-error attempts via

@@ -358,6 +358,19 @@ named core/catalog coverage and retained legacy assertions before final closure.
 No artifact identity, case, human gate or failed C3 exception is waived. This
 clarifies scheduling under D-04-11/12, not a new validation architecture.
 
+### `D-04-23`. Require actual released-result recovery observations
+
+Recorded: 2026-12-09, with CS-ADR-106. Extend the current complete official
+oracle with four mandatory family/client-fault observations after ordinary
+release. Real Member sessions, exact frozen source, score/feedback, disabled
+Submit, unchanged runtimes/queue, zero academic writes and owned reload/
+worker cleanup are mandatory. Record actual network aborts, not HTTP 503;
+candidate projection rejects missing/partial rows and strips private metadata.
+Keep all prior 21 official/eight practice cases and source/capture/cleanup
+oracles. No product/SDK/API change or capability promotion is presumed.
+See the [execution ledger](../../../testing/coding-grading/released-result-recovery-evidence.md).
+Startup cause, C3, gradebook, Quiz, human and CI remain separate gates.
+
 ## Como atualizar
 
 Registrar aqui somente decisoes que alterem fronteiras, oracles, privacidade,

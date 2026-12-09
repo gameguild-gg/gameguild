@@ -3362,6 +3362,29 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   failed-asset result reading, original cold-start causality, C3, gradebook,
   Quiz, human acceptance or CI; keep those obligations explicit.
 
+## `CS-ADR-106`. Qualify released-result reading under actual client transport failure
+
+- Recorded: 2026-12-09. Accepted bounded 03-B2 proof; paired D-04-23.
+- Extend the complete existing official lifecycle only after ordinary release.
+  Both families must retain exact read-only work, known score/feedback and
+  disabled Submit under failed local Monaco transport and public manifest.
+- Select the actually loaded local Monaco API script from resource timing;
+  interrupt only that GET URL in a fresh verified Member context, including
+  the installed framework's one retry. Require exactly two editor failures
+  and one manifest failure, with installed Next metadata provenance. Record actual
+  network aborts, not HTTP statuses. Trigger manifest acquisition only through
+  the ordinary public-test command. Unrelated HTTP/browser errors still fail.
+- Compare full owner/learner runtimes and queue, allow only the existing
+  idempotent start/read during navigation, and require no academic writes or
+  fabricated local result. Remove the owned route, reload and restore the
+  same editor/source/result; drain workers and close each owned context.
+- Independent contract/candidate counterexamples and strict types precede the
+  driver. Keep all preceding 21 official/eight practice cases, source hashes,
+  private candidate projection and normal lab cleanup. No canonical promotion.
+- [Execution evidence](../../../testing/coding-grading/released-result-recovery-evidence.md)
+  records actual gates. Startup cause, C3, gradebook, Quiz, human/CI remain
+  separate. No SDK/IDE, API/schema or product-policy change is presumed.
+
 ## Modelo para novas decisoes
 
 ```text
