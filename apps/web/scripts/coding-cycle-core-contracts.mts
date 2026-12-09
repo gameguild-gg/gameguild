@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
+import { assertCodingResultRecovery, type CodingResultRecoveryEvidence } from './coding-result-recovery-contracts.mts';
 import { assertCodingReviewFeedbackEvidence, type CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
 import { assertCodingReviewerStale, assertCodingReviewerConcurrent, type CodingReviewerStaleEvidence, type CodingReviewerConcurrentEvidence } from './coding-navigation-contracts.mts';
 import { assertCodingStaffReview, type CodingStaffReviewEvidence } from './coding-navigation-contracts.mts';
@@ -95,6 +96,7 @@ export interface CoreCodingEvidence {
   readonly timeoutNegatives: readonly CoreCodingTimeoutNegativeEvidence[];
   readonly cancellationNegatives: readonly CoreCodingCancellationNegativeEvidence[];
   readonly reviewFeedback: readonly CodingReviewFeedbackEvidence[];
+  readonly resultRecovery: readonly CodingResultRecoveryEvidence[];
   readonly navigation: readonly CodingNavigationEvidence[];
   readonly access: readonly CodingAccessEvidence[];
   readonly reviewerThemes: readonly CodingReviewerThemeEvidence[];
@@ -318,6 +320,7 @@ export function assertCoreCodingEvidence(evidence: CoreCodingEvidence): void {
     assertFrozenFlow(matches[0], answer === 'correct' ? 10_000 : 0);
   }
   assertCodingReviewFeedbackEvidence(evidence.reviewFeedback);
+  assertCodingResultRecovery(evidence.resultRecovery);
   assertCodingNavigationEvidence(evidence.navigation, 'reviewer');
   assertCodingReviewerSelection(evidence.reviewerSelection);
   assertCodingReviewerViewport(evidence.reviewerViewport);

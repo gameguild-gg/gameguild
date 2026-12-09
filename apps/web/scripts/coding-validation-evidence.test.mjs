@@ -30,6 +30,11 @@ const hashes = Object.fromEntries([
   'apps/web/scripts/coding-learner-browser-proof.mts',
   'apps/web/scripts/coding-response-privacy.mts',
   'apps/web/scripts/coding-cycle-core-contracts.mts',
+  'apps/web/scripts/coding-result-recovery-contracts.mts',
+  'apps/web/node_modules/next/package.json',
+  'apps/web/scripts/coding-route-observation.mjs',
+  'packages/features/coding-surface/src/monaco-loading.ts',
+  'apps/web/src/components/learning/coding-activity-client.tsx',
   'apps/web/scripts/coding-cycle-core-browser-e2e.mjs',
   'apps/web/scripts/coding-cycle-worker-control.mts',
   'apps/web/scripts/coding-cycle-cancellation-control.mts',
@@ -141,6 +146,12 @@ function official() {
       api: CODING_ACCESS_OPERATIONS.map(operation => ({ operation, status: 403, redactedDenial: true, instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, queueSnapshotUnchanged: true })),
     })),
     otherTenantArchived: true,
+    resultRecovery: ['function', 'standard-io'].flatMap(family => ['editor-module', 'runtime-manifest'].map(fault => ({
+      family, fault, transport: 'network-aborted', requestsFailed: fault === 'editor-module' ? 2 : 1,
+      memberSessionVerified: true, releasedResultVisible: true, frozenSourceReadOnly: true,
+      submitDisabled: true, explicitFailureVisible: true, academicSnapshotsUnchanged: true, academicWrites: 0,
+      noFabricatedLocalResult: true, reloadRestoresEditorAndResult: true, runtimeWorkersDrained: true,
+    }))),
     reviewFeedback: ['function', 'standard-io'].map(family => ({ family,
       unchangedStarterIdentified: true, changedResponseNoteAbsent: true, frozenSourceReadOnly: true })),
     navigation: ['function', 'standard-io'].flatMap(family => CODING_NAVIGATION_LOCALES.map(locale => ({
@@ -271,6 +282,36 @@ function official() {
     environment: { webBaseUrl: 'http://localhost:3000', apiBaseUrl: 'http://localhost:8080' },
   };
 }
+
+test('released result recovery candidates require every real transport observation and discard private metadata', () => {
+  const input = official();
+  const passes = (/** @type {unknown} */ value) => createCodingValidationCandidate(value).cases.filter(entry => entry.status === 'pass').length;
+  assert.equal(passes(input), 21);
+  for (const resultRecovery of [undefined, [], input.resultRecovery.slice(1), [...input.resultRecovery, input.resultRecovery[0]],
+    ...Object.keys(input.resultRecovery[0]).map(key => input.resultRecovery.map(row => ({ ...row, [key]: null }))),
+    ...Object.entries(input.resultRecovery[0]).filter(([, value]) => value === true)
+      .map(([key]) => input.resultRecovery.map(row => ({ ...row, [key]: false }))),
+    input.resultRecovery.map(row => ({ ...row, academicWrites: 1 })),
+  ]) assert.equal(passes({ ...input, resultRecovery }), 0);
+  const sensitive = { ...input, resultRecovery: input.resultRecovery.map(row => ({ ...row,
+    userId: 'recovery-private-user', token: 'recovery-private-token', source: 'recovery-private-source',
+    feedback: 'recovery-private-feedback', url: 'recovery-private-url',
+  })) };
+  assert.equal(passes(sensitive), 21);
+  assert.doesNotMatch(JSON.stringify(createCodingValidationCandidate(sensitive)), /recovery-private-/);
+});
+
+test('released result recovery requires the exact transport contract, loader, observer and activity owners', () => {
+  const input = official();
+  for (const path of ['apps/web/scripts/coding-result-recovery-contracts.mts',
+    'apps/web/node_modules/next/package.json',
+    'apps/web/scripts/coding-route-observation.mjs', 'packages/features/coding-surface/src/monaco-loading.ts',
+    'apps/web/src/components/learning/coding-activity-client.tsx']) {
+    const incomplete = { ...input.hashes };
+    delete incomplete[path];
+    assert.throws(() => createCodingValidationCandidate({ ...input, hashes: incomplete }), /hash/i);
+  }
+});
 
 test('revoked staff candidates cannot pass without every denial, recovery and retained-resource observation', () => {
   const input = official();
