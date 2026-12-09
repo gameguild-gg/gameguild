@@ -36,6 +36,8 @@ const dateFormatter = new Intl.DateTimeFormat('en-US', {
   minute: '2-digit',
 });
 
+const REVIEW_ACCESS_DENIED = 'You no longer have permission to review or release this submission.';
+
 export interface GradingPanelProps {
   item: LearningAssessmentsGradingQueueItem;
   assessment: LearningAssessmentsGradingQueueAssessment;
@@ -132,6 +134,10 @@ function GradingPanelSession({
         return;
       }
       acceptRuntimeSubmission(result.data);
+    }).catch(() => {
+      if (cancelled) return;
+      setLoading(false);
+      setError('Submission could not be loaded.');
     });
     return () => { cancelled = true; };
   }, [item.submissionId, acceptRuntimeSubmission]);
@@ -224,7 +230,7 @@ function GradingPanelSession({
     );
     setSubmitting(false);
     if (!result.success) {
-      setError(result.error);
+      setError(result.status === 403 ? REVIEW_ACCESS_DENIED : result.error);
       return;
     }
     acceptRuntimeSubmission(result.data);
@@ -246,7 +252,7 @@ function GradingPanelSession({
     );
     setSubmitting(false);
     if (!result.success) {
-      setError(result.error);
+      setError(result.status === 403 ? REVIEW_ACCESS_DENIED : result.error);
       return;
     }
     const refreshed = await getRuntimeSubmission(submission.submissionId);
