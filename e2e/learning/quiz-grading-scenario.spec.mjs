@@ -1,6 +1,5 @@
-import { chmod, mkdir } from 'node:fs/promises';
+import { mkdir } from 'node:fs/promises';
 import { expect, test } from 'playwright/test';
-import { assertSharedAuthCookie, trackAppHttpFailures } from '../../apps/web/scripts/learning-browser-e2e-support.mjs';
 import { authenticatePersona, request } from '../../apps/web/src/lib/grading-scenarios/adapters/quiz/api.server.mjs';
 import {
   checkpointIndex,
@@ -16,12 +15,19 @@ import { QUESTION_TYPE_CASES, getValidationCase } from '../../apps/web/src/lib/g
 import {
   readManifest,
   recomputeManifestCheckpoint,
-  storageStatePath,
   writeManifest,
 } from '../../apps/web/src/lib/grading-scenarios/adapters/quiz/manifest.server.mjs';
 import { validationEvidenceDirectory } from '../../apps/web/src/lib/grading-scenarios/adapters/quiz/report.server.mjs';
 import { buildScenarioUrls } from '../../apps/web/src/lib/grading-scenarios/adapters/quiz/urls.mjs';
-import { expectQuestionVisible, questionLocator, startActivity } from './quiz-grading/support/browser-support.mjs';
+import {
+  createScenarioPersona as createPersonaPage,
+  expectQuestionVisible,
+  questionLocator,
+  signInScenarioPersona as refreshPersonaPage,
+  startActivity,
+  verifyScenarioPersonaSession,
+} from './quiz-grading/support/browser-support.mjs';
+import { expectQuizGradebookResult } from './quiz-grading/support/result-readback.mjs';
 import { answerQuestionTypeCase } from './quiz-grading/support/question-type-drivers.mjs';
 
 test.use({ trace: 'retain-on-failure', screenshot: 'only-on-failure' });
@@ -88,6 +94,8 @@ if (!scenarioKey) {
         }
 
         if (resources.checkpoint === 'release-ready') {
+          await verifyWithheldLearnerResult(learnerA.page, manifest, quiz, 'learnerA');
+          if (learnerB) await verifyWithheldLearnerResult(learnerB.page, manifest, quiz, 'learnerB');
           for (const personaKey of Object.keys(resources.submissions)) {
             await releaseAsInstructor(instructor.page, manifest, quiz, personaKey);
             await synchronizeSubmission(manifest, quiz, personaKey);
@@ -96,9 +104,9 @@ if (!scenarioKey) {
           await persist(manifest);
         }
 
-        await verifyLearnerResult(learnerA.page, manifest, quiz);
+        await verifyLearnerResult(browser, learnerA.page, manifest, quiz, 'learnerA');
         if (learnerB) {
-          await verifyLearnerResult(learnerB.page, manifest, quiz);
+          await verifyLearnerResult(browser, learnerB.page, manifest, quiz, 'learnerB');
         }
         instructor.failures.assertNone(`${quiz.key} instructor scenario`);
         learnerA.failures.assertNone(`${quiz.key} learner A scenario`);
@@ -119,47 +127,6 @@ async function verifyLearnerCourseDiscovery(page, manifest) {
     timeout: 60_000,
   });
   await expect(page.getByText(manifest.marker).first()).toBeVisible();
-}
-
-async function createPersonaPage(browser, manifest, personaKey) {
-  const context = await browser.newContext();
-  const page = await context.newPage();
-  const failures = trackAppHttpFailures(page, [manifest.environment.webBaseUrl, manifest.environment.apiBaseUrl]);
-  const persona = manifest.personas[personaKey];
-  await browserSignIn(page, manifest.environment.webBaseUrl, persona.email, persona.password);
-  const statePath = storageStatePath(manifest.definitionKey, personaKey);
-  await context.storageState({ path: statePath });
-  await chmod(statePath, 0o600).catch(() => {});
-  return { context, page, failures };
-}
-
-async function browserSignIn(page, webBaseUrl, email, password) {
-  const request = page.context().request;
-  const csrfResponse = await request.get(`${webBaseUrl}/api/auth/csrf`);
-  const csrf = await csrfResponse.json().catch(() => null);
-  const result =
-    csrfResponse.ok() && typeof csrf?.csrfToken === 'string'
-      ? await request
-          .post(`${webBaseUrl}/api/auth/signin/credentials`, {
-            headers: { 'Content-Type': 'application/json' },
-            data: {
-              email,
-              password,
-              csrfToken: csrf.csrfToken,
-              redirect: false,
-              redirectTo: '/',
-            },
-          })
-          .then((response) => ({
-            ok: response.ok(),
-            stage: 'credentials',
-            status: response.status(),
-          }))
-      : { ok: false, stage: 'csrf', status: csrfResponse.status() };
-  if (!result.ok) {
-    throw new Error(`Browser sign-in failed at ${result.stage} (HTTP ${result.status}).`);
-  }
-  assertSharedAuthCookie(await page.context().cookies([webBaseUrl]));
 }
 
 async function verifyAuthoringAndTestRun(page, manifest, quiz) {
@@ -389,9 +356,11 @@ async function reviewAsInstructor(page, manifest, quiz, personaKey) {
   await expect(page.getByTestId('grading-panel')).toBeVisible({
     timeout: 60_000,
   });
-  for (const [itemId, score] of reviewItemScores(quiz, quiz.expected.instructorScore)) {
+  for (const [index, [itemId, score]] of reviewItemScores(quiz, quiz.expected.instructorScore).entries()) {
     await page.getByTestId(`item-score-${itemId}`).fill(String(score / 100));
+    await page.getByPlaceholder('Item feedback', { exact: true }).nth(index).fill(itemFeedback(quiz, personaKey, itemId));
   }
+  await page.getByLabel('Overall feedback', { exact: true }).fill(overallFeedback(quiz, personaKey));
   await page.getByTestId('resolve-instructor-review').click();
   await expect(page.getByText('Ready to release')).toBeVisible({
     timeout: 30_000,
@@ -415,32 +384,82 @@ async function releaseAsInstructor(page, manifest, quiz, personaKey) {
   await screenshot(page, manifest, quiz.key, `06-${personaKey}-released.png`);
 }
 
-async function verifyLearnerResult(page, manifest, quiz) {
+function overallFeedback(quiz, personaKey) {
+  return `Scenario ${quiz.key}: instructor feedback for ${personaKey}.`;
+}
+
+function itemFeedback(quiz, personaKey, itemId) {
+  return `Scenario ${quiz.key}: ${itemId} feedback for ${personaKey}.`;
+}
+
+function gradebookExpectation(manifest, quiz, personaKey, withheld) {
+  return {
+    title: `[${manifest.marker}] ${quiz.title}`,
+    scoreLabel: `${expectedFinalScore(quiz) / 100} / ${quiz.expected.maxScore / 100}`,
+    feedback: hasInstructorReview(quiz) ? overallFeedback(quiz, personaKey) : null,
+    withheld,
+  };
+}
+
+async function verifyWithheldLearnerResult(page, manifest, quiz, personaKey) {
+  await verifyScenarioPersonaSession(page, manifest, personaKey);
   await page.goto(manifest.urls.learnerGrades, {
     waitUntil: 'domcontentloaded',
   });
-  const gradeHeading = page.getByRole('heading', {
-    name: `[${manifest.marker}] ${quiz.title}`,
-    exact: true,
-  });
-  await expect(gradeHeading).toBeVisible({ timeout: 60_000 });
-  const gradeRow = gradeHeading.locator('xpath=ancestor::article');
-  await expect(gradeRow.getByText(`${expectedFinalScore(quiz) / 100} / ${quiz.expected.maxScore / 100}`, { exact: true })).toBeVisible();
-  await screenshot(page, manifest, quiz.key, '07-learner-gradebook.png');
+  await expectQuizGradebookResult(page, gradebookExpectation(manifest, quiz, personaKey, true));
+  for (const [itemId] of quiz.document.order) {
+    await expect(page.getByText(itemFeedback(quiz, personaKey, itemId), { exact: true })).toHaveCount(0);
+  }
+  await screenshot(page, manifest, quiz.key, `07-${personaKey}-withheld-gradebook.png`);
+  await verifyRestoredQuiz(page, manifest, quiz, personaKey, 'withheld');
+}
 
+async function verifyLearnerResult(browser, page, manifest, quiz, personaKey) {
+  await verifyScenarioPersonaSession(page, manifest, personaKey);
+  await page.goto(manifest.urls.learnerGrades, { waitUntil: 'domcontentloaded' });
+  const expected = gradebookExpectation(manifest, quiz, personaKey, false);
+  await expectQuizGradebookResult(page, expected);
+  await screenshot(page, manifest, quiz.key, `08-${personaKey}-released-gradebook.png`);
+  await page.reload({ waitUntil: 'domcontentloaded' });
+  await expectQuizGradebookResult(page, expected);
+  await screenshot(page, manifest, quiz.key, `09-${personaKey}-refreshed-gradebook.png`);
+  await verifyRestoredQuiz(page, manifest, quiz, personaKey, 'released');
+
+  const fresh = await createPersonaPage(browser, manifest, personaKey);
+  try {
+    expect(fresh.context).not.toBe(page.context());
+    await fresh.page.goto(manifest.urls.learnerGrades, { waitUntil: 'domcontentloaded' });
+    await expectQuizGradebookResult(fresh.page, expected);
+    await screenshot(fresh.page, manifest, quiz.key, `10-${personaKey}-fresh-session-gradebook.png`);
+    await verifyRestoredQuiz(fresh.page, manifest, quiz, personaKey, 'fresh-session');
+    fresh.failures.assertNone(`${quiz.key} ${personaKey} fresh session`);
+  } finally {
+    await fresh.context.close();
+  }
+}
+
+async function verifyRestoredQuiz(page, manifest, quiz, personaKey, stage) {
   await page.goto(manifest.urls.quizzes[quiz.key].learnerActivity, {
     waitUntil: 'domcontentloaded',
   });
   const validationCases = quizBrowserCases(quiz);
   for (const [index, validationCase] of validationCases.entries()) {
     await expectQuestionVisible(page, validationCase);
+    if (stage === 'withheld') {
+      await expect(page.getByText('Submitted. The result has not been released yet.', { exact: true })).toBeVisible();
+    }
+    if (hasInstructorReview(quiz)) {
+      const feedback = page.getByText(itemFeedback(quiz, personaKey, quiz.document.order[index][0]), { exact: true });
+      if (stage === 'withheld') await expect(feedback).toHaveCount(0);
+      else await expect(feedback).toBeVisible();
+    }
     if (index < validationCases.length - 1) {
       await page.getByRole('button', { name: 'Next', exact: true }).click();
     }
   }
   await expect(page.getByRole('button', { name: 'Start Activity' })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Submit Quiz' })).toBeDisabled();
-  await screenshot(page, manifest, quiz.key, '08-learner-restored-result.png');
+  await screenshot(page, manifest, quiz.key, `11-${personaKey}-${stage}-restored-result.png`);
 }
 
 async function synchronizeSubmission(manifest, quiz, personaKey, { wait = true } = {}) {
@@ -486,11 +505,6 @@ function hasSettledAIReview(submission, requiresInstructor) {
   const execution = submission.execution;
   if (!execution) return false;
   return (requiresInstructor && execution.requiresInstructorReview === true) || execution.instructorVisibleResult?.state === 'final';
-}
-
-async function refreshPersonaPage(page, manifest, personaKey) {
-  const persona = manifest.personas[personaKey];
-  await browserSignIn(page, manifest.environment.webBaseUrl, persona.email, persona.password);
 }
 
 function advanceQuizCheckpoint(manifest, quizKey, checkpoint) {
