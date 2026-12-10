@@ -513,7 +513,7 @@ const workbenchStyles = `
     font: 12px/1.5 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     white-space: pre-wrap;
   }
-  .gg-coding-error { margin: 8px 12px; color: #f87171; font-size: 12px; }
+  .gg-coding-error { margin: 8px 12px; color: var(--foreground, #f4f4f5); font-size: 12px; }
   @media (max-width: 860px) {
     .gg-coding-workbench { grid-template-columns: 1fr; grid-template-rows: auto minmax(560px, 1fr); overflow: auto; }
     .gg-coding-brief { max-height: 240px; border-right: 0; border-bottom: 1px solid var(--border, #27272a); }
