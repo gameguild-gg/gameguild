@@ -4,10 +4,11 @@ export interface CodingResponsePrivacyCollector {
   readonly pending: readonly Promise<void>[];
   readonly pendingReads: number;
   readonly scannedResponses: number;
+  drain(): Promise<void>;
   finish(): Promise<void>;
 }
 
-/** End completed-response observation, then drain its reads before context closure. */
+/** Keep completed-response inspection alive; drain reads before navigation or closure. */
 export function observeCodingResponsePrivacy(
   page: Page, marker: string, onLeak: () => void, onError: (message: string) => void,
 ): CodingResponsePrivacyCollector {
@@ -32,25 +33,33 @@ export function observeCodingResponsePrivacy(
     }).finally(() => { reading--; });
     pending.push(scan);
   };
+  const drain = async (): Promise<void> => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    try {
+      await Promise.race([
+        (async () => {
+          let observed: number;
+          do {
+            observed = pending.length;
+            await Promise.all(pending.slice());
+          } while (observed !== pending.length);
+        })(),
+        new Promise<never>((_resolve, reject) => {
+          timer = setTimeout(() => reject(new Error('Privacy observation still has an unfinished response-body read.')), 30_000);
+        }),
+      ]);
+    } finally { if (timer) clearTimeout(timer); }
+  };
   page.on('requestfinished', completed);
   return {
     pending,
     get pendingReads() { return reading; },
     get scannedResponses() { return scanned; },
+    drain,
     finish() {
       closing ??= (async () => {
         page.off('requestfinished', completed);
-        let timer: ReturnType<typeof setTimeout> | undefined;
-        try {
-          await Promise.race([
-            Promise.all(pending),
-            new Promise<never>((_resolve, reject) => {
-              timer = setTimeout(() => reject(new Error('Privacy observation still has an unfinished response-body read.')), 30_000);
-            }),
-          ]);
-        } finally {
-          if (timer) clearTimeout(timer);
-        }
+        await drain();
       })();
       return closing;
     },
