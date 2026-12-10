@@ -371,6 +371,26 @@ oracles. No product/SDK/API change or capability promotion is presumed.
 See the [execution ledger](../../../testing/coding-grading/released-result-recovery-evidence.md).
 Startup cause, C3, gradebook, Quiz, human and CI remain separate gates.
 
+### `D-04-24`. Qualify client-failure readability without changing academic work
+
+Recorded: 2026-12-09, with CS-ADR-107. Accepted bounded 03-B2 contract/repair;
+complete paired hosts and affected local gates are qualified in the
+[contrast ledger](../../../testing/coding-grading/editor-failure-contrast-evidence.md).
+Require all four original recovery obligations in both supported themes,
+including persisted theme and actual finite failure-text contrast in [4.5, 21].
+Select the normal theme menu before the measured fault/no-write interval.
+Keep all original frozen work/result/reload, exact request counts, academic
+snapshot, candidate-privacy and cleanup guarantees. An independent CSS and
+actual authenticated host RED precede the single owned error-foreground repair.
+Each owned recovery uses the existing verified same-Member API renewal before
+its independent browser sign-in; the outer count read renews too. Keep the
+actual old-session 401 and independent unexpired-401/fresh-200 diagnostic;
+do not change session policy or retry failed assertions to conceal eviction.
+No SDK/IDE/API/schema/auth/runtime/grading-policy change or capability promotion.
+Complete 21-case official/eight-case practice proofs, affected gates and exact
+provenance pass locally; original failed receipts cannot be overwritten.
+Startup/C3, basic gradebook, Quiz, human and final CI remain separate.
+
 ## Como atualizar
 
 Registrar aqui somente decisoes que alterem fronteiras, oracles, privacidade,

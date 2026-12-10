@@ -24,9 +24,13 @@ all original workbench/host oracles. CS-ADR-106 now qualifies
 [actual learner released-result recovery](../../../testing/coding-grading/released-result-recovery-evidence.md)
 under local Monaco/public-manifest connection failures, with exact frozen
 source, unchanged academic state and normal reload in both families. Both
-complete hosts and all preceding oracles pass. The editor-alert contrast
-candidate still needs actual host measurement; startup/C3, gradebook, Quiz,
-human and CI obligations are separate. Functional recovery is not UX approval.
+complete hosts and all preceding oracles pass. CS-ADR-107's
+[contrast qualification](../../../testing/coding-grading/editor-failure-contrast-evidence.md)
+then proves actual required-message readability and complete recovery under
+both supported themes, preserving every prior oracle. The bounded color and
+harness session-lifetime repairs do not alter auth/grading/SDK policy.
+Startup/C3, gradebook, Quiz, human and CI obligations remain separate; this
+qualification is not full UI/UX or 03/04 approval.
 
 ## Boundary and expected result
 
@@ -140,6 +144,29 @@ Record an expected assertion failure, not a dependency/bootstrap error, as RED.
   G-LEARNER-HOST/G-OFFICIAL-HOST, strict proof types, scoped unsuppressed lint,
   inspected light/dark captures and source/artifact/cleanup audit. Human UX,
   C3, shared log privacy, B3 and final 03/04 acceptance remain separate.
+
+### 03-B2 editor-alert contrast slice
+
+Investigate `CS-SURFACE-EDITOR-FAILURE-CONTRAST` before the basic gradebook.
+Keep the existing four family/fault recovery obligations and independently
+observe each in both supported themes: eight unique family/fault/theme rows.
+Each row must retain every original source/result/no-write/reload guarantee
+and require a finite actual required-message contrast between 4.5:1 and 21:1.
+Select the theme through the existing supported menu before fault observation;
+require the persisted theme after navigation and recovery. Preference writes
+do not enter the measured academic interval. Do not toggle root classes to
+substitute for supported host-theme selection in this slice.
+
+Sequence: validate the typed contract; prove missing/theme/contrast rejection
+with independent controls; measure the actual failed-editor host and preserve
+its RED/capture; only then repair the owned `.gg-coding-error` foreground if
+needed. Reuse the existing semantic foreground and standalone fallback; do
+not add a theme dependency or alter message meaning. A real Chrome control
+must read the actual workbench stylesheet rather than duplicate its rules.
+Allowed product edit: that workbench error-color rule only. Emception, API,
+grading, auth, budgets, dependencies and all other oracles stay unchanged.
+Finish with complete official/practice proofs, affected package/web/tests,
+strict types, unsuppressed lint, exact provenance/cleanup and ledger updates.
 
 ## Coordination with part 04
 

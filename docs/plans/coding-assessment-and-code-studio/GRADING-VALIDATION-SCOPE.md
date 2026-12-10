@@ -119,10 +119,14 @@ original oracle, not silently dropping failing observations.
   manifest connection failure, with unchanged state and normal reload in both
   families. Preserve the complete official/practice oracles and exact source
   receipts. This does not close startup/C3 or all feedback/UX acceptance.
-- `CS-SURFACE-EDITOR-FAILURE-CONTRAST` is an owned 03-B2 measurement candidate,
-  not an SDK defect or completed correction. Measure actual failed-editor
-  light/dark host colors before deciding a bounded repair. Do not defer a
-  confirmed required-message defect merely to declare core acceptance.
+- `CS-SURFACE-EDITOR-FAILURE-CONTRAST` is locally qualified under CS-ADR-107 /
+  D-04-24: independent and real-host REDs precede one owned foreground repair;
+  all eight actual family/fault/theme recovery rows and both complete hosts
+  pass, with affected gates and exact paired provenance/cleanup. The related
+  retained-session failure is repaired only in the harness through existing
+  verified Member renewal, without changing auth policy. Preserve the failed
+  receipts in the [contrast ledger](../../testing/coding-grading/editor-failure-contrast-evidence.md).
+  This is not startup/C3, full UI/UX, human, canonical or 03/04 approval.
 - Prior qualified staff/revocation, privacy and technical cases stay qualified
   only for their recorded source; preserve their ledgers and remaining limits.
 
