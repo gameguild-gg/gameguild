@@ -156,9 +156,86 @@ describe("learner record views", () => {
     );
 
     expect(screen.getByText("Graded, awaiting release")).toBeInTheDocument();
-    expect(screen.getByText("Awaiting release")).toBeInTheDocument();
+    expect(screen.getAllByText("Awaiting release")).toHaveLength(2);
     expect(screen.getByText("Awaiting results")).toBeInTheDocument();
     expect(screen.queryByText("Awaiting grade")).not.toBeInTheDocument();
+  });
+
+  it("keeps released work visible but withholds a partial group and course total", () => {
+    render(
+      <LearnerGradebook
+        records={[
+          {
+            ...records[0]!,
+            context: {
+              ...records[0]!.context,
+              assessmentGroups: [{ ...records[0]!.context.assessmentGroups[0]!, weightPercent: 100 }],
+              assessments: [
+                ...records[0]!.context.assessments,
+                { id: "assessment-2", title: "Second exercise", maxScore: 100, assessmentGroupId: "group-1" },
+              ],
+              submissions: [
+                ...records[0]!.context.submissions,
+                { id: "submission-2", assessmentId: "assessment-2", status: "Graded", score: null, passed: null, feedback: null },
+              ],
+            },
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getByText("88 / 100")).toBeInTheDocument();
+    expect(screen.getByText("Strong iteration and testing evidence.")).toBeInTheDocument();
+    expect(screen.getByText("Graded, awaiting release")).toBeInTheDocument();
+    expect(screen.getAllByText("Awaiting release")).toHaveLength(2);
+    expect(screen.queryByText("88 points contributed")).not.toBeInTheDocument();
+    expect(screen.queryByText("88%", { exact: true })).not.toBeInTheDocument();
+  });
+
+  it("does not hide an available course total because a zero-weight result is withheld", () => {
+    render(
+      <LearnerGradebook
+        records={[
+          {
+            ...records[0]!,
+            context: {
+              ...records[0]!.context,
+              assessmentGroups: [
+                ...records[0]!.context.assessmentGroups,
+                { id: "practice-group", name: "Practice", weightPercent: 0, order: 2 },
+              ],
+              assessments: [
+                ...records[0]!.context.assessments,
+                { id: "practice", title: "Unreleased practice", maxScore: 100, assessmentGroupId: "practice-group" },
+              ],
+              submissions: [
+                ...records[0]!.context.submissions,
+                { id: "practice-submission", assessmentId: "practice", status: "Graded", score: null, feedback: null },
+              ],
+            },
+          },
+        ]}
+      />,
+    );
+
+    expect(screen.getAllByText("88%", { exact: true })).toHaveLength(2);
+    expect(screen.getByText("35.2 points contributed")).toBeInTheDocument();
+    expect(screen.getByText("Awaiting release")).toBeInTheDocument();
+  });
+
+  it("keeps a released zero distinct from an unavailable result", () => {
+    render(
+      <LearnerGradebook records={[{
+        ...records[0]!,
+        context: {
+          ...records[0]!.context,
+          submissions: [{ ...records[0]!.context.submissions[0]!, score: 0, passed: false }],
+        },
+      }]} />,
+    );
+    expect(screen.getByText("0 / 100")).toBeInTheDocument();
+    expect(screen.getAllByText("0%", { exact: true })).toHaveLength(2);
+    expect(screen.queryByText("Awaiting release")).not.toBeInTheDocument();
   });
 
   it("renders issued credentials and an honest empty state", () => {
