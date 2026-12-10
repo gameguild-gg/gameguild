@@ -2,6 +2,8 @@ using FluentAssertions;
 using GameGuild.Learning.Assessments.Grading.Persistence;
 using GameGuild.Learning.Assessments.Grading.Runtime;
 using GameGuild.Learning.Grading.Contracts;
+using GameGuild.Learning.Courses;
+using GameGuild.Learning.Enrollments;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Xunit;
@@ -10,6 +12,127 @@ namespace GameGuild.Learning.Assessments.Tests;
 
 public sealed class AssessmentGradebookProjectionTests
 {
+    [Theory]
+    [InlineData(0, 0, 7500)]
+    [InlineData(0, 1, 7500)]
+    [InlineData(0, 2, 7500)]
+    [InlineData(1, 0, 7500)]
+    [InlineData(1, 1, 7500)]
+    [InlineData(1, 2, 7500)]
+    [InlineData(2, 0, 7500)]
+    [InlineData(2, 1, 7500)]
+    [InlineData(2, 2, 7500)]
+    [InlineData(0, 2, 0)]
+    [InlineData(1, 0, 0)]
+    [InlineData(2, 1, 0)]
+    public async Task Projection_ResolvesRelatedCourseMembershipsWithoutDuplicatingAcademicEntries(
+        int requestedMembership,
+        int storedMembership,
+        int scoreUnits)
+    {
+        await using var context = ProjectionTestContext.Create();
+        var courseId = Guid.NewGuid();
+        var userId = Guid.NewGuid();
+        var memberships = AddMemberships(context, courseId, userId);
+        var groupId = Guid.NewGuid();
+        var entry = Entry(courseId, memberships[storedMembership], groupId, scoreUnits, 10000, 10000);
+        context.Add(entry);
+        await context.SaveChangesAsync();
+        var service = new AssessmentGradebookProjectionService(context, new AcademicOutboxWriter(context, []));
+
+        var projection = await service.GetCourseProjectionAsync(courseId, memberships[requestedMembership], learnerView: false);
+
+        projection.EnrollmentId.Should().Be(memberships[requestedMembership]);
+        projection.CoursePercentUnits.Should().Be(scoreUnits);
+        var contribution = projection.Groups.Should().ContainSingle().Subject.Assessments.Should().ContainSingle().Subject;
+        contribution.AssessmentId.Should().Be(entry.AssessmentId);
+        contribution.SubmissionId.Should().Be(entry.SubmissionId);
+        contribution.GradeRoundId.Should().Be(entry.GradeRoundId);
+        contribution.EffectiveScore.Units.Should().Be(scoreUnits);
+        contribution.CapturedMaxScore.Units.Should().Be(10000);
+        (await context.Set<AssessmentGradebookEntry>().CountAsync()).Should().Be(1);
+        (await context.Set<AcademicOutboxMessage>().CountAsync()).Should().Be(0);
+    }
+
+    [Fact]
+    public async Task Projection_RelatedMembershipsRetainWithholdingInsteadOfReturningAnEmptyZero()
+    {
+        await using var context = ProjectionTestContext.Create();
+        var courseId = Guid.NewGuid();
+        var memberships = AddMemberships(context, courseId, Guid.NewGuid());
+        context.Add(Entry(courseId, memberships[2], Guid.NewGuid(), 10000, 10000, 10000));
+        await context.SaveChangesAsync();
+        var service = new AssessmentGradebookProjectionService(context, new AcademicOutboxWriter(context, []));
+
+        var projection = await service.GetCourseProjectionAsync(courseId, memberships[0], learnerView: true);
+
+        projection.LearnerVisible.Should().BeFalse();
+        projection.HasWithheldContribution.Should().BeTrue();
+        projection.CoursePercentUnits.Should().BeNull();
+        projection.Groups.Should().BeEmpty();
+    }
+
+    [Fact]
+    public async Task Projection_RelatedMembershipsCannotMixAnotherLearnerOrCourse()
+    {
+        await using var context = ProjectionTestContext.Create();
+        var courseId = Guid.NewGuid();
+        var userId = Guid.NewGuid();
+        var own = AddMemberships(context, courseId, userId);
+        var otherLearner = AddMemberships(context, courseId, Guid.NewGuid());
+        var otherCourse = Guid.NewGuid();
+        var sameLearnerElsewhere = AddMemberships(context, otherCourse, userId);
+        var groupId = Guid.NewGuid();
+        var entry = Entry(courseId, own[2], groupId, 7500, 10000, 10000);
+        context.AddRange(entry,
+            Entry(courseId, otherLearner[2], groupId, 0, 10000, 10000),
+            Entry(otherCourse, sameLearnerElsewhere[2], Guid.NewGuid(), 10000, 10000, 10000));
+        await context.SaveChangesAsync();
+        var service = new AssessmentGradebookProjectionService(context, new AcademicOutboxWriter(context, []));
+
+        var projection = await service.GetCourseProjectionAsync(courseId, own[0], learnerView: false);
+
+        projection.CoursePercentUnits.Should().Be(7500);
+        projection.Groups.Should().ContainSingle().Subject.Assessments.Should().ContainSingle()
+            .Which.SubmissionId.Should().Be(entry.SubmissionId);
+    }
+
+    [Fact]
+    public async Task Projection_RejectsAnAmbiguousMembershipOwner()
+    {
+        await using var context = ProjectionTestContext.Create();
+        var courseId = Guid.NewGuid();
+        var memberships = AddMemberships(context, courseId, Guid.NewGuid());
+        var collision = Enrollment.Create(courseId, Guid.NewGuid());
+        collision.Id = memberships[2];
+        context.Add(collision);
+        await context.SaveChangesAsync();
+        var service = new AssessmentGradebookProjectionService(context, new AcademicOutboxWriter(context, []));
+
+        var read = () => service.GetCourseProjectionAsync(courseId, memberships[2], learnerView: false);
+
+        await read.Should().ThrowAsync<InvalidOperationException>().WithMessage("*membership*");
+    }
+
+    [Fact]
+    public async Task Projection_RejectsDuplicateAssessmentContributionsAcrossRelatedMemberships()
+    {
+        await using var context = ProjectionTestContext.Create();
+        var courseId = Guid.NewGuid();
+        var memberships = AddMemberships(context, courseId, Guid.NewGuid());
+        var entry = Entry(courseId, memberships[2], Guid.NewGuid(), 7500, 10000, 10000);
+        var duplicate = AssessmentGradebookEntry.Create(entry.TenantId, courseId, memberships[0], entry.AssessmentId,
+            entry.AssessmentGroupId!.Value, Guid.NewGuid(), Guid.NewGuid(), ScoreValue.Zero,
+            ScoreValue.FromUnits(10000), PercentValue.Hundred);
+        context.AddRange(entry, duplicate);
+        await context.SaveChangesAsync();
+        var service = new AssessmentGradebookProjectionService(context, new AcademicOutboxWriter(context, []));
+
+        var read = () => service.GetCourseProjectionAsync(courseId, memberships[0], learnerView: false);
+
+        await read.Should().ThrowAsync<InvalidOperationException>().WithMessage("*contribution*");
+    }
+
     [Fact]
     public async Task Projection_AggregatesPointsThenWeightsGroupsWithoutRenormalizingOrRoundingTwice()
     {
@@ -189,6 +312,15 @@ public sealed class AssessmentGradebookProjectionTests
         (await context.Set<ReviewEvidence>().CountAsync()).Should().Be(0);
     }
 
+    private static Guid[] AddMemberships(ProjectionTestContext context, Guid courseId, Guid userId)
+    {
+        var learning = Enrollment.Create(courseId, userId);
+        var enrollment = new ProgramEnrollment { Id = Guid.NewGuid(), ProgramId = courseId, UserId = userId };
+        var progress = new ProgramUser { Id = Guid.NewGuid(), ProgramId = courseId, UserId = userId };
+        context.AddRange(learning, enrollment, progress);
+        return [learning.Id, enrollment.Id, progress.Id];
+    }
+
     private static AssessmentGradebookEntry Entry(
         Guid courseId,
         Guid enrollmentId,
@@ -223,6 +355,7 @@ public sealed class AssessmentGradebookProjectionTests
         {
             new AssessmentsModelConfiguration().Configure(modelBuilder);
             new GradingPersistenceModelConfiguration().Configure(modelBuilder);
+            AssessmentEnrollmentIdentityTestModel.Configure(modelBuilder);
         }
     }
 }
