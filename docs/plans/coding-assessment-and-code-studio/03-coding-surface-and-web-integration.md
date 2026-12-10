@@ -13,8 +13,13 @@ Groups, wider policy combinations and advanced contention belong to the
 [shared Code + Quiz program](../grading-cross-adapter-validation/README.md).
 Preserve existing complete tests and source reports. This changes the owner
 of pending work, not its technical result or any known core blocker.
-The next implementation slice is E2E-01 scope/report reconciliation, followed
-by the remaining core failures and basic gradebook/Quiz proof, not groups.
+Current-source scope/report reconciliation and bounded actual basic gradebook
+are locally qualified under CS-ADR-104/109. CS-ADR-110 also qualifies the
+[functional Quiz smoke](../../testing/quiz-grading/core-result-readback-evidence.md),
+without declaring its unclassified authoring reset diagnostics repaired.
+Next: 03-C1 scoped root orchestration over existing drivers/lifecycle, followed
+by remaining host, human and build/CI acceptance. Preserve startup/C3 and both
+unattributed host findings; do not restart qualified slices or expand groups.
 
 ## Invariants first
 

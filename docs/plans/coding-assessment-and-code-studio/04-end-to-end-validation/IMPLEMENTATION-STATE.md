@@ -1,10 +1,21 @@
 # Part-04 implementation state
 
-Updated: 2026-12-10. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-26 / CS-ADR-109. Retained decisions: D-04-11 through 25 and CS-ADR-085 through 108.
+Updated: 2026-12-10. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-27 / CS-ADR-110. Retained decisions: D-04-11 through 26 and CS-ADR-085 through 109.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
+
+**D-04-27 / CS-ADR-110: bounded functional G-QUIZ-CORE locally qualified.**
+The [Quiz ledger](../../../testing/quiz-grading/core-result-readback-evidence.md)
+records 171 contracts and all ten existing selected smoke tests passing,
+including strengthened withheld/released/refresh/new-Member-session feedback
+readback. Exact source/candidate/36-PNG and owned-reset/port audits pass;
+canonical outcomes remain human-controlled. Preserve the separate unclassified
+`CS-HOST-QUIZ-AUTHORING-RESET` server diagnostics: passing functional assertions
+do not certify an error-free host. Original startup/C3/action-response findings
+stay open. Next executable slice is scoped 03-C1/E2E-06 orchestration; human,
+affected builds, diagnostics and final selected CI still precede 03/04 closure.
 
 **D-04-26 / CS-ADR-109: actual basic-gradebook agreement locally qualified.**
 The [academic ledger](../../../testing/coding-grading/basic-gradebook-evidence.md)
@@ -406,12 +417,15 @@ No canonical, whole-phase or final safety acceptance is inferred.
 2. Retain D-04-26's 23-case/20-row official and unchanged eight-case practice
    qualification. Broader weights/replay stay pending with shared grading;
    source changes, not documentation edits, determine affected replays.
-3. Next: G-QUIZ-CORE. Independently prove explicit refresh/fresh-Member released
-   score-and-feedback readback missing from the current smoke's retained-page
-   oracle, then run existing contracts/complete selected smoke. This is a
-   source-inspected coverage gap, not a demonstrated Quiz product defect.
-4. Complete the shared-fixture human walkthrough, affected builds and final
-   selected CI proof, preserving startup/C3 and the older unattributed finding.
+3. Retain D-04-27's strengthened functional G-QUIZ-CORE proof. Re-run the owning
+   commands after affected shared changes; advanced Quiz/Code matrices stay
+   separate and no canonical promotion follows.
+4. Next: scoped 03-C1/E2E-06 root orchestration with strict explicit selection,
+   failed/missing-source and exit-propagation contracts before implementation.
+   Reuse existing actual drivers/lifecycle; filtering a report is not execution.
+5. Complete the shared-fixture human walkthrough, affected builds and final
+   selected CI proof, preserving startup/C3, the older unattributed finding and
+   the new unclassified authoring reset before error-free host acceptance.
 
 Existing staff/revocation, concurrent/stale, local-execution and tenant
 observations stay in the complete hosts. Groups, wider contention and advanced
@@ -430,14 +444,15 @@ or lab-ownership repair proves its cause or waives its original failed oracle.
 | CODE-E2E-03 | contract/transport/technical/access/privacy and actual bounded basic-gradebook agreement | remaining essential authoring/result access integration |
 | CODE-E2E-04 | complete bounded Code hosts, staff, isolated recovery and actual released-result failure/reload/readability in both themes | startup, C3, human and integrated core evidence |
 | CODE-E2E-05 | protected lab and real prepare/reset replay | human academic acceptance and essential actionable diagnostics |
-| CODE-E2E-06 / CODE-E2E-07 | mappings recorded | scoped orchestration, G-QUIZ-CORE, reviewed reports, human/build/CI and integrated PR readiness |
+| CODE-E2E-06 / CODE-E2E-07 | mappings and bounded functional G-QUIZ-CORE recorded | scoped orchestration, host diagnostics, reviewed reports, human/build/CI and integrated PR readiness |
 | Shared Code + Quiz | planned follow-up | groups, advanced policies/weights/contention, mixed course and shared review UX |
 
 These are delivery checkpoints, not canonical statuses. E2E-00 and 03-C3 share
 one final CI proof. The current 59-case catalog retains all original 57 cases
-and adds the two unmapped bounded gradebook obligations. Delivery selection and
-candidate summaries are implemented; arbitrary runtime orchestration and actual
-new gradebook proof remain open. The joint program follows coding-core acceptance.
+and adds two bounded gradebook obligations, now bound to D-04-26's complete
+23-case/20-row actual source. Delivery selection, candidate summaries and that
+bounded proof are locally qualified; per-case runtime orchestration and final
+integration acceptance remain open. The joint program follows coding-core acceptance.
 
 ## Evidence retained
 

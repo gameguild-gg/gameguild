@@ -42,6 +42,24 @@ request-error log entries leave `CS-HOST-REQUEST-ERROR-PRIVACY` open; zero
 practice entries are not a repair. Historical 13/15/17-case observations below
 retain their earlier source scope and do not certify the new timeout contract.
 
+## `CS-HOST-QUIZ-AUTHORING-RESET`
+
+- Owner: shared web authoring/transport integration investigation, paired
+  CS-ADR-110 / D-04-27; no Emception, authentication or grading cause established.
+- The complete existing Quiz smoke exits 0 with ten passing browser tests and
+  verified owned cleanup. Its authoring reopen section nevertheless prints ten
+  `Error: aborted` headers, four tagged `uncaughtException`, with `ECONNRESET`
+  and no attributable application frame. Header counts are not distinct request
+  counts. The strengthened review/release/readback workflows pass separately.
+- State: open, unclassified host observation. The bounded functional Quiz gate
+  passes; error-free shared-host/final 03/04 acceptance does not follow.
+  Preserve exact raw log/candidate hashes in the
+  [Quiz ledger](../../../testing/quiz-grading/core-result-readback-evidence.md).
+- Next: reproduce the existing reopen/close path, correlate actual request
+  completion/cancellation with sanitized existing observability, establish owner
+  and independent RED before any repair. Do not suppress logs, attribute this to
+  the old preference/action-response finding by analogy, or expand SDK/auth scope.
+
 ## `CS-HARNESS-LAB-OPERATION-EOF`
 
 - Owner: coding web-lab browser helper, CS-ADR-109 / D-04-26; not product

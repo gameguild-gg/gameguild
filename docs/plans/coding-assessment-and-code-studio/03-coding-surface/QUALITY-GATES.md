@@ -531,10 +531,17 @@ selected smoke and its release/result assertions, with real persona sessions,
 owned lab lifecycle, nonzero failure propagation and sanitized evidence. Check
 its actual source oracle before claiming fresh-session feedback coverage; any
 missing essential release/readback assertion must be added and proven, not
-inferred from a command name. Current source inspection of `verifyLearnerResult`
-finds a retained-page score assertion, not explicit refresh/fresh-Member
-released score-and-feedback coverage. That bounded addition is the next atomic
-slice; it is not a demonstrated product defect or a reason to expand the matrix.
+inferred from a command name. CS-ADR-110 / D-04-27 closes the inspected
+retained-page coverage gap in the owning Quiz suite: strict/independent Chrome
+controls, withholding, exact instructor overall/item feedback, one actual
+gradebook reload and a new authenticated same-Member user/tenant context.
+The [Quiz ledger](../../../testing/quiz-grading/core-result-readback-evidence.md)
+records 171 contracts and the complete ten-test smoke passing with exact-source
+and owned-cleanup audit. Re-run affected sources; this is bounded functional
+qualification, not a demonstrated product repair or broader canonical acceptance.
+The same log's unclassified `CS-HOST-QUIZ-AUTHORING-RESET` diagnostics stay open
+for final error-free host acceptance alongside the distinct original C3/startup
+and generic action-response findings. Passing assertions do not erase them.
 Failures in shared review/release/results block
 that integration until corrected in their owner. Do not start the full Quiz
 matrix or live AI provider merely for this basic gate.
