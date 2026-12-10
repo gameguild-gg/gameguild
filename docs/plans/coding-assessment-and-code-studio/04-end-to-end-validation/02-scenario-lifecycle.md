@@ -28,7 +28,15 @@ host qualification and isolated ownership guard. Lost create/membership receipt
 recovery is additionally unit-tested; broad actual crash/receipt/environment
 recovery and concurrent human takeover are not inferred from normal success.
 
-## Current scope, 2026-12-09
+CS-ADR-108 / D-04-25 supplies the missing simple-course prerequisite through
+this same laboratory: one owned 100% grade group, selected-assessment placement,
+read-only live verification and verified owned reset. Keep the strict current
+manifest, independent lost-receipt/ownership controls and complete prior
+host oracles. See [fixture evidence](../../../testing/coding-grading/basic-gradebook-fixture-evidence.md).
+This prepares the BASIC-GRADEBOOK cases; it does not qualify their scores,
+release visibility, course total or the broader joint-program group matrix.
+
+## Current scope, 2026-12-10
 
 D-04-20 / CS-ADR-103 and [GRADING-VALIDATION-SCOPE.md](../GRADING-VALIDATION-SCOPE.md)
 define coding completion. Preserve current full tests and source evidence.
@@ -86,7 +94,7 @@ implementation -> Quality gate, using the [shared commands](../03-coding-surface
 
 | Row | Contract and independent test | Minimal action | Gate |
 | --- | --- | --- | --- |
-| Existing core personas/checkpoints | current Members, unanswered learner-ready, exact owned grants and normal verify/reset | repair only an essential current lifecycle defect; additional group/persona/automatic checkpoints move to GV-01/04 | `G-CORE-LAB` and existing actual prepare/reset/core observations |
+| Existing core personas/checkpoints | current Members, unanswered learner-ready, exact owned grants, one owned simple 100% grade group and normal verify/reset | qualify that required simple group and repair essential current lifecycle defects; additional group/persona/automatic checkpoints move to GV-01/04 | `G-CORE-LAB` and existing actual prepare/reset/core observations |
 | Essential preparation failure | retain ownership and diagnostics after partial failure, refuse live/unowned/destructive cleanup and permit existing owned reset | correct a demonstrated blocker in the current preparation flow; broad crash/recreated-environment/concurrent-operator permutations move to GV-01/04 | `G-CORE-LAB` plus actual core failure/cleanup evidence; do not claim general crash recovery |
 | Partial failures and cleanup | unavailable API/auth/assets/worker, half-created resources, repeated verify/reset and isolation of unrelated data | repair the actual lifecycle cause, preserving API authorization and explicit ownership | `G-CORE-LAB`, `G-OFFICIAL-HOST` and each new scenario control; unchanged unrelated resources verified |
 

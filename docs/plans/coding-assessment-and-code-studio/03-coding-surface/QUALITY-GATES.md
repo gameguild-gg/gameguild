@@ -453,6 +453,17 @@ the original case/flow oracles remain unchanged. A fixture prepare/reset
 diagnostic or capability read does not qualify actual staff review/release,
 group submissions or a new complete official/practice run.
 
+CS-ADR-108 additionally requires one owned 10000-unit basic grade group and
+exact selected-assessment placements. Keep strict manifest identity, independent
+create/placement/deletion lost-response controls, read-only live verification
+and refusal of foreign/ambiguous resources before destructive commands.
+Verify group absence before deleting the owned course and retain ownership on
+partial failure. The original official proof independently reads the actual
+group and placements; its complete existing cases remain mandatory. Preserve
+the full practice regression and exact source/candidate/cleanup audit. See the
+[fixture ledger](../../../testing/coding-grading/basic-gradebook-fixture-evidence.md).
+Successful preparation/reset is not an academic gradebook score or total pass.
+
 ## G-API: backend changes and named server evidence
 
 ```bash

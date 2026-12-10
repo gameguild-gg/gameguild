@@ -391,6 +391,20 @@ Complete 21-case official/eight-case practice proofs, affected gates and exact
 provenance pass locally; original failed receipts cannot be overwritten.
 Startup/C3, basic gradebook, Quiz, human and final CI remain separate.
 
+### `D-04-25`. Prepare the owned simple grade group without promoting its cases
+
+Recorded: 2026-12-10, with CS-ADR-108. The shared web-only Code lab owns one
+marked 10000-unit grade group and exact placements for its selected families.
+Strict nullable manifest identity, lost-receipt recovery, read-only live
+verification, foreign/ambiguous-resource refusal and verified owned deletion
+precede complete official/practice regression. Keep authoring-only preparation
+free of group writes and every learner-ready activity unanswered. No new API,
+policy, migration, executor, Emception change or lifecycle CLI. The
+[fixture ledger](../../../testing/coding-grading/basic-gradebook-fixture-evidence.md)
+owns actual results and failed attempts. This prerequisite is not a score,
+total or release proof: the two BASIC-GRADEBOOK IDs stay unmapped, their
+broader weighted cases stay with the joint program, and 03/04 remain open.
+
 ## Como atualizar
 
 Registrar aqui somente decisoes que alterem fronteiras, oracles, privacidade,

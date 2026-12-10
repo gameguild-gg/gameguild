@@ -1,6 +1,6 @@
 # Emception findings register
 
-Updated: 2026-12-09. CS-ADR-062 removes the scheduled part-05 polishing dependency;
+Updated: 2026-12-10. CS-ADR-062 removes the scheduled part-05 polishing dependency;
 CS-ADR-084 now scopes 03/04 to the functional official core and assigns later
 capabilities, UI/UX and languages to 05/06/07. The old polishing proposal stays
 archived; no finding ID or technical result changes through this assignment.
@@ -41,6 +41,65 @@ passes 19 official cases and eight unchanged practice cases. Its two
 request-error log entries leave `CS-HOST-REQUEST-ERROR-PRIVACY` open; zero
 practice entries are not a repair. Historical 13/15/17-case observations below
 retain their earlier source scope and do not certify the new timeout contract.
+
+## `CS-HOST-SERVER-ACTION-RESPONSE`
+
+- Owner: web Server Action response / browser orchestration, attribution
+  unverified; a 03/04 core observation, not an Emception defect or a C3 waiver.
+- `host-official-EoeHFr` / `candidate-7NQaEZ` is nonpassing. It completes all
+  four ordinary/four technical flows and eight result-recovery rows, but one
+  uncaught browser `An unexpected response was received from the server.`
+  prevents the original zero-error/cleanup-case oracle from passing. Its
+  remaining two assertion errors are consequential, not two additional bugs.
+  No source row becomes a passing candidate. Owned reset/archive succeeds,
+  with zero cleanup errors/workers and no retained fixture/lock or API/web port.
+- The installed Next reducer emits that same message for a non-RSC action
+  response without its accepted redirect; the retained observer does not
+  correlate this occurrence with an action/context/response. Do not infer a
+  status, token expiry, SDK error, offline-preference cause or fixed abort.
+- State: open/unattributed. Current-source complete official and practice
+  replays do not reproduce it and qualify only those replays, not a repair or
+  attribution. Preserve the failed report and original error/HTTP collectors;
+  do not filter it or accept partial academic rows as a full pass.
+  See the [fixture ledger](../../../testing/coding-grading/basic-gradebook-fixture-evidence.md).
+
+## `CS-LAB-PARTIAL-RESET-ASSESSMENT`
+
+- Owner: Code scenario lifecycle, `CODE-E2E-02`, CS-ADR-108 / D-04-25;
+  not the backend, grading policy or Emception.
+- Confirmed by three independent unit assertions after aligning the fake
+  with the existing real content-delete contract. That transaction soft-deletes
+  its linked assessment; subsequent active course lists omit both resources.
+  After a later group/course-delete failure, the retry incorrectly requires
+  that already deleted assessment and refuses the remaining owned cleanup.
+- Keep the opposite guard: if the owned content is still active, a missing
+  recorded assessment is inconsistent and must block destructive operations.
+  Never accept a different active assessment or erase the failed manifest.
+- State: owning guard repaired in `915b21805a`; independent controls, 92
+  shared-lab tests and affected strict/type/lint/security gates pass. Complete
+  current-source official/practice hosts, exact paired audit and owned cleanup
+  pass. This is bounded local qualification: normal prepare/reset cannot
+  establish actual partial-failure/crash recovery. See the
+  [fixture ledger](../../../testing/coding-grading/basic-gradebook-fixture-evidence.md).
+
+## `CS-LAB-NULL-CONTENT-OWNERSHIP`
+
+- Owner: Code scenario reset ownership preflight, `CODE-E2E-02`,
+  CS-ADR-108 / D-04-25; not platform authorization or Emception.
+- An independent unit counterexample proves that matching an unlinked
+  assessment's null content ID to an uncreated target's null content ID can
+  incorrectly adopt it and permit course deletion. Both absent values are
+  not an ownership relationship. No actual foreign resource was deleted.
+- Require a real recorded target content identity before matching an active
+  assessment. Preserve the manifest, actionable error and all-read-only
+  preflight on refusal. Keep lost-create ownership recovery and every prior
+  unknown/foreign/ambiguous-resource guard.
+- State: the non-null ownership guard in `915b21805a` passes the independent
+  counterexample and every retained ownership control. All affected local
+  gates, complete current-source official/practice hosts, exact paired audit
+  and owned cleanup pass. This is bounded qualification, not a claim that a
+  real foreign resource was introduced or deleted. See the
+  [fixture ledger](../../../testing/coding-grading/basic-gradebook-fixture-evidence.md).
 
 ## `CS-SURFACE-EDITOR-FAILURE-CONTRAST`
 
