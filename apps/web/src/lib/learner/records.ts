@@ -80,7 +80,7 @@ async function getClient() {
   if (!token) return null;
   return createServerClient({
     baseUrl: getApiUrl(),
-    auth: { getAccessToken: async () => token },
+    auth: { getAccessToken: () => Promise.resolve(token) },
   });
 }
 
@@ -277,9 +277,8 @@ export async function getCourseLearnerContext(
     await new GeneratedApi.LearningWorkspacesLearnerWorkspaceModule(
       client,
     ).getLearningCoursesWorkspace(courseId);
-  return result.ok
-    ? mapWorkspaceContext(result.data, courseId)
-    : emptyContext();
+  if (!result.ok) throw new Error("Course learner records could not be loaded.");
+  return mapWorkspaceContext(result.data, courseId);
 }
 
 export async function getMyCertificates(): Promise<

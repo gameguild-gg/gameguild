@@ -427,12 +427,16 @@ export function LearnerGradebook({
         (total, row) => total + (row.assessment.maxScore ?? 0),
         0,
       );
-      const percentage = possible > 0 ? (earned / possible) * 100 : null;
-      const contribution =
-        percentage == null ? null : (percentage * group.weightPercent) / 100;
       const awaitingRelease = rows.some((row) =>
         isFinalizedAwaitingRelease(row.submission),
       );
+      const percentage = awaitingRelease
+        ? null
+        : possible > 0
+          ? (earned / possible) * 100
+          : null;
+      const contribution =
+        percentage == null ? null : (percentage * group.weightPercent) / 100;
       return {
         course,
         group,
@@ -492,15 +496,17 @@ export function LearnerGradebook({
     0,
   );
   const currentScore =
-    summaries.length > 0
-      ? summarizedPossible > 0
-        ? Math.round((summarizedEarned / summarizedPossible) * 100)
-        : 0
-      : gradeGroups.length > 0 && gradedGroupWeight > 0
-        ? Math.round((weightedContribution / gradedGroupWeight) * 100)
-        : possible > 0
-          ? Math.round((earned / possible) * 100)
-          : 0;
+    gradeGroups.some((row) => row.awaitingRelease && row.group.weightPercent > 0)
+      ? null
+      : summaries.length > 0
+        ? summarizedPossible > 0
+          ? Math.round((summarizedEarned / summarizedPossible) * 100)
+          : 0
+        : gradeGroups.length > 0 && gradedGroupWeight > 0
+          ? Math.round((weightedContribution / gradedGroupWeight) * 100)
+          : possible > 0
+            ? Math.round((earned / possible) * 100)
+            : 0;
 
   return (
     <div className="space-y-6">
@@ -530,7 +536,9 @@ export function LearnerGradebook({
             </CardTitle>
           </CardHeader>
           <CardContent className="text-3xl font-semibold">
-            {currentScore}%
+            {currentScore === null ? (
+              <span className="text-base">Awaiting release</span>
+            ) : `${currentScore}%`}
           </CardContent>
         </Card>
         <Card className="rounded-lg bg-card">

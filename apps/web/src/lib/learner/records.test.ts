@@ -168,18 +168,25 @@ describe("learner workspace record adapter", () => {
     expect(mocks.getLearningCoursesWorkspace).toHaveBeenCalledWith("course-1");
   });
 
-  it("returns an empty context without authentication or after an API failure", async () => {
+  it("returns an empty context without authentication and does not call the API", async () => {
     mocks.getToken.mockResolvedValueOnce(null);
     await expect(getCourseLearnerContext("course-1")).resolves.toMatchObject({
       enrollmentId: null,
       assessments: [],
     });
 
-    mocks.getLearningCoursesWorkspace.mockResolvedValueOnce({ ok: false });
-    await expect(getCourseLearnerContext("course-1")).resolves.toMatchObject({
-      enrollmentId: null,
-      assessments: [],
+    expect(mocks.getLearningCoursesWorkspace).not.toHaveBeenCalled();
+  });
+
+  it.each([0, 403, 404, 500])("does not disguise a failed workspace read (%s) as an empty gradebook", async (status) => {
+    mocks.getLearningCoursesWorkspace.mockResolvedValueOnce({
+      ok: false,
+      error: { status, message: "PRIVATE_WORKSPACE_ERROR_SENTINEL" },
     });
+    await expect(getCourseLearnerContext("course-1")).rejects.toMatchObject({
+      message: "Course learner records could not be loaded.",
+    });
+    expect(mocks.getLearningCoursesWorkspace).toHaveBeenCalledWith("course-1");
   });
 
   it("maps empty workspace collections and optional assessment metadata", async () => {
