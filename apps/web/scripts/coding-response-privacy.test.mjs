@@ -4,6 +4,84 @@ import { test } from 'node:test';
 import { chromium, expect } from 'playwright/test';
 import { observeCodingResponsePrivacy } from './coding-response-privacy.mts';
 
+test('live privacy drain waits for a completed read without stopping the next document observation', async () => {
+  const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true });
+  /** @type {() => void} */ let release = () => {};
+  try {
+    const page = await browser.newPage();
+    const gate = new Promise(resolve => { release = () => resolve(undefined); });
+    const marker = 'PRIVATE-LIVE-DRAIN';
+    let leaks = 0;
+    /** @type {string[]} */ const errors = [];
+    page.on('response', response => {
+      if (!response.url().endsWith('/late.json')) return;
+      const read = response.text.bind(response);
+      response.text = async () => { await gate; return read(); };
+    });
+    await page.route('**/*', route => route.fulfill(route.request().url().endsWith('/late.json')
+      ? { contentType: 'application/json', body: JSON.stringify({ value: marker }) }
+      : { contentType: 'text/html', body: route.request().url().endsWith('/second')
+        ? `<h1>${marker}</h1>` : '<h1>Live drain fixture</h1><script>void fetch("/late.json")</script>' }));
+    const collector = observeCodingResponsePrivacy(page, marker, () => { leaks++; }, message => errors.push(message));
+    await page.goto('http://coding-privacy.test/start');
+    await expect.poll(() => collector.scannedResponses).toBe(1);
+    await expect.poll(() => collector.pendingReads).toBe(1);
+    let finished = false;
+    const barrier = collector.drain();
+    void barrier.then(() => { finished = true; }, () => { finished = true; });
+    await new Promise(resolve => setImmediate(resolve));
+    assert.equal(finished, false);
+    release();
+    await barrier;
+    assert.equal(collector.scannedResponses, 2);
+    await page.goto('http://coding-privacy.test/second');
+    await collector.drain();
+    assert.equal(collector.scannedResponses, 3);
+    assert.equal(leaks, 2, 'A live drain must not unsubscribe from the next document.');
+    assert.deepEqual(errors, Array.from({ length: 2 }, () => 'A learner-visible response contains protected fixture data.'));
+    await collector.finish();
+  } finally { release(); await browser.close(); }
+});
+
+test('live privacy drain includes reads registered while an earlier body is pending', async () => {
+  const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true });
+  /** @type {(() => void)[]} */ const release = [];
+  const gates = [0, 1].map(index => new Promise(resolve => { release[index] = () => resolve(undefined); }));
+  try {
+    const page = await browser.newPage();
+    /** @type {string[]} */ const errors = [];
+    page.on('response', response => {
+      const index = response.url().endsWith('/first.json') ? 0 : response.url().endsWith('/second.json') ? 1 : -1;
+      if (index < 0) return;
+      const read = response.text.bind(response);
+      response.text = async () => { await gates[index]; return read(); };
+    });
+    await page.route('**/*', route => route.fulfill(route.request().url().endsWith('.json')
+      ? { contentType: 'application/json', body: '{"public":true}' }
+      : { contentType: 'text/html', body: '<h1>Growing drain fixture</h1>' }));
+    const collector = observeCodingResponsePrivacy(page, 'PRIVATE-GROWING-DRAIN',
+      () => assert.fail('These bodies have no private data.'), message => errors.push(message));
+    await page.goto('http://coding-privacy.test/start');
+    await expect.poll(() => collector.scannedResponses).toBe(1);
+    await page.evaluate(() => { void fetch('/first.json'); });
+    await expect.poll(() => collector.pendingReads).toBe(1);
+    let finished = false;
+    const barrier = collector.drain();
+    void barrier.then(() => { finished = true; }, () => { finished = true; });
+    await page.evaluate(() => { void fetch('/second.json'); });
+    await expect.poll(() => collector.pendingReads).toBe(2);
+    release[0]?.();
+    await expect.poll(() => collector.pendingReads).toBe(1);
+    assert.equal(finished, false, 'The late registered read must stay inside the live drain.');
+    release[1]?.();
+    await barrier;
+    assert.equal(collector.scannedResponses, 3);
+    assert.equal(collector.pendingReads, 0);
+    assert.deepEqual(errors, []);
+    await collector.finish();
+  } finally { for (const open of release) open(); await browser.close(); }
+});
+
 test('privacy teardown drains a completed response read and retains private-marker failures', async () => {
   const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true });
   try {

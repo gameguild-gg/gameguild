@@ -41,9 +41,8 @@ async function signIn(context, origin) {
   });
   assertSharedAuthCookie(await context.cookies([origin]));
 }
-/** @param {import('playwright/test').Page} page @param {RegExp} success */
-async function settle(page, success) {
-  const deadline = Date.now() + 900_000;
+/** @param {import('playwright/test').Page} page @param {RegExp} success @param {number} [deadline] */
+async function settle(page, success, deadline = Date.now() + 900_000) {
   while (Date.now() < deadline) {
     const text = (await page.getByRole('alert').allTextContents()).join('\n');
     if (text.includes('Operation failed')) throw new Error(`Code web lab: ${text}`);
@@ -51,6 +50,31 @@ async function settle(page, success) {
     await page.waitForTimeout(500);
   }
   throw new Error('The Code web-lab operation did not settle within its infrastructure budget.');
+}
+
+/**
+ * @param {import('playwright/test').Page} page
+ * @param {string} key
+ * @param {() => Promise<void>} perform
+ * @returns {Promise<void>}
+ */
+export async function executeCodeLabOperation(page, key, perform) {
+  const deadline = Date.now() + 900_000;
+  const destination = new URL(page.url());
+  const done = page.waitForResponse(response => {
+    const request = response.request();
+    const url = new URL(response.url());
+    return url.origin === destination.origin && url.pathname === destination.pathname &&
+      request.method() === 'POST' && Boolean(request.headers()['next-action']) &&
+      request.postData()?.includes(`"operationKey":"${key}"`) === true;
+  }, { timeout: Math.max(1, deadline - Date.now()) }).then(response => ({ response }), error => ({ error }));
+  await perform();
+  const settled = await done;
+  if ('error' in settled) throw settled.error;
+  const { response } = settled;
+  assert.equal(response.status(), 200, 'The lab operation did not return its normal Server Action response.');
+  // A committed streamed action can update the UI before its transport closes.
+  await settle(page, /Scenario operation completed\./, deadline);
 }
 
 /**
@@ -91,19 +115,8 @@ export async function openCoreCodingLab(browser, origin, onError) {
       assert.equal(ownsPreparation, true, 'Staff access changes require this driver\'s owned scenario.');
       await open();
       const key = enabled ? 'restore-staff-review' : 'revoke-staff-review';
-      const done = page.waitForResponse(response => {
-        const request = response.request();
-        return request.method() === 'POST' && Boolean(request.headers()['next-action']) &&
-          request.postData()?.includes(`"operationKey":"${key}"`) === true;
-      }, { timeout: 900_000 }).then(response => ({ response }), error => ({ error }));
       const button = page.getByRole('button', { name: enabled ? 'Restore staff review' : 'Revoke staff review', exact: true });
-      await button.click();
-      const settled = await done;
-      if ('error' in settled) throw settled.error;
-      const { response } = settled;
-      assert.equal(response.status(), 200, 'The lab operation did not return its normal Server Action response.');
-      await response.finished();
-      await settle(page, /Scenario operation completed\./);
+      await executeCodeLabOperation(page, key, () => button.click());
       await expect(button).toBeEnabled();
     },
     async reset() {
