@@ -101,6 +101,23 @@ editor/result recovery. Preserve every previous 21/eight-case observation and
 exact source/candidate/capture/cleanup audits. Record network aborts truthfully,
 never as HTTP 503, and retain unrelated HTTP/browser failures as errors.
 
+The current required-message contrast extension observes every family/fault in
+both supported host themes, for eight unique rows. Select the normal theme
+menu before measuring the isolated fault; assert persisted theme on navigation
+and recovery. Require finite actual message contrast in [4.5, 21] alongside
+every previous recovery guarantee. Candidate projection retains only known
+theme/measurement fields and rejects absent/unreadable observations. The real
+Chrome stylesheet control reads the product's current workbench CSS; it cannot
+substitute for authenticated host measurement. Preserve the independent RED
+and actual failed-host receipts in the
+[contrast ledger](./editor-failure-contrast-evidence.md). No canonical promotion
+or relaxed execution/error/source oracle follows from a color repair.
+Each recovery attempt uses the existing verified same-Member API renewal and
+independent browser sign-in; renew its outer final count read after the added
+contexts. Existing session limits may evict retained APIs. A recorded 401 and
+the independent unexpired-retained-401/fresh-200 probe remain failures/diagnostic
+evidence, never authorization acceptance or an excuse to alter auth policy.
+
 03-B3 adds independent navigation/access contracts before changing its drivers:
 
 ```bash

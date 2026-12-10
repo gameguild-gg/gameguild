@@ -3385,6 +3385,33 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   records actual gates. Startup cause, C3, gradebook, Quiz, human/CI remain
   separate. No SDK/IDE, API/schema or product-policy change is presumed.
 
+## `CS-ADR-107`. Require readable client-failure messages in supported host themes
+
+- Recorded: 2026-12-09. Accepted bounded 03-B2 contract/repair; paired D-04-24.
+  Complete paired application proofs and affected local gates are qualified
+  in the execution ledger; no whole-phase or canonical promotion follows.
+- Keep CS-ADR-106's four family/fault obligations in both supported themes:
+  eight unique observations, without dropping any original recovery guarantee.
+  Select the normal host theme before the measured fault/no-academic-write
+  interval and verify persistence after navigation/reload. No root-class proxy.
+- Require finite actual message contrast in [4.5, 21], alongside exact source,
+  released score/feedback, disabled Submit, unchanged snapshots, actual bounded
+  network failures, no academic mutation, recovery and owned worker cleanup.
+  Missing/false/unreadable observations invalidate the complete candidate.
+- Scope each recovery attempt to an existing verified same-Member API renewal
+  and its independent browser sign-in. Repeated browser contexts can evict an
+  older API under the unchanged five-session policy. Renew the outer final
+  count read too; never catch/retry a 401, change the limit or count it as a
+  permission denial. Preserve the independently diagnosed failed host/probe.
+- Independent strict contracts/counterexamples and the actual CSS/Chrome RED
+  precede an authenticated host RED. The only product repair replaces the
+  owned fixed error foreground with its existing semantic foreground/fallback.
+  No new theme, dependency, SDK/IDE, API/schema, runtime or academic policy.
+- Preserve failed receipts and all prior 21 official/eight practice assertions.
+  The [execution ledger](../../../testing/coding-grading/editor-failure-contrast-evidence.md)
+  owns actual gates and their limits. Earlier reports keep original source/
+  oracle identities. No human/canonical/whole-phase promotion is implied.
+
 ## Modelo para novas decisoes
 
 ```text

@@ -44,24 +44,37 @@ retain their earlier source scope and do not certify the new timeout contract.
 
 ## `CS-SURFACE-EDITOR-FAILURE-CONTRAST`
 
-- State: candidate / actual-host measurement pending. Owner: coding-surface
+- State: bounded repair and complete paired local proofs qualified under
+  CS-ADR-107 / D-04-24. Owner: coding-surface
   `.gg-coding-error`, not Emception or shared theme policy. This does not
   reopen the separately qualified practice passed/failed/stale contrast repair.
 - CS-ADR-106 capture `host-official-rfPO0Z/function-released-editor-module-failed.png`
   shows the retained-source alert in the light host. The actual declared rule
-  in `coding-workbench.tsx` is fixed `#f87171`, 12 px. The existing independent
+  in `coding-workbench.tsx` was fixed `#f87171`, 12 px. The existing independent
   `codingTextContrast([248,113,113], [255,255,255])` returns 2.766144779174141:1.
-  This is a declared CSS-pair contrast, not yet a computed host-color or pixel
-  measurement. Do not infer a confirmed whole-theme defect from inspection.
-- Next: use the existing real contrast observer under actual failed-editor
-  transport in supported light/dark themes and preserve source/capture hashes.
-  If the required alert measures below 4.5:1, produce an independent RED and
-  repair only the owned semantic foreground, then rerun affected gates.
+  This initial declared CSS-pair estimate was not a computed host-color or
+  pixel measurement; the later independent/actual REDs below establish it.
+- The independent actual-stylesheet Chrome control and authenticated released
+  function/module/light host both fail at exactly 2.766144779174141:1.
+  Original `host-official-mbl4Xc` / `candidate-VNmcfD` retains the RED, capture,
+  source identity and successful owned cleanup. The actual source, score and
+  feedback stay present; this is a readability defect, not lost academic work.
+- Repair: only the error foreground now uses the existing consumer semantic
+  foreground and standalone fallback. All eight focused Chrome/recovery
+  controls pass. Complete official `host-official-VnqHz4` / `candidate-cISQAZ`
+  and practice `host-solving-X0C0Cn` / `candidate-kYolum` replays pass all
+  original 21/eight cases. The supported-theme contract requires eight family/fault/
+  theme rows with finite contrast >= 4.5:1 and every prior recovery guarantee.
+  All eight actual rows pass at 19.798:1 light and 18.610:1 dark. Twelve local
+  gates and the post-.NET paired audit pass with 139 hashes/266 PNG digests,
+  exact candidates and owned cleanup. No canonical/full-UX promotion.
   Keep the original twelve diagnostic observations and the functional
   source/result-recovery proofs. No grading, runtime, platform or SDK change
-  is justified by this candidate. Broader visual polish remains phase 06.
+  is justified by this finding. Broader visual polish remains phase 06.
 - [Recovery evidence](../../../testing/coding-grading/released-result-recovery-evidence.md)
   keeps this finding distinct from verified frozen-work/grade preservation.
+  The [contrast ledger](../../../testing/coding-grading/editor-failure-contrast-evidence.md)
+  preserves the current execution and immutable failed receipts.
 
 ## `CS-HOST-INITIAL-SOLVING-READINESS`
 
@@ -92,6 +105,17 @@ retain their earlier source scope and do not certify the new timeout contract.
 
 - Owner: 03-B3's existing coding browser proof, not platform authentication or
   Emception. Status: bounded harness repair locally qualified, not a policy change.
+- CS-ADR-107's recovery-theme extension re-exposes the same lifetime mistake:
+  `host-official-ZU127G` retains one learner API across additional real browser
+  sign-ins and receives 401 after a current owner 200. The failed report and
+  candidate stay nonpassing. A separate current-policy probe observes an
+  unexpired retained 401, fresh same-Member/tenant 200, five active sessions
+  and a fresh API/browser-session pair 200, then terminates only its synthetic
+  Member's sessions. The recovery helper and final count now use the existing
+  verified Member renewal; the complete 21/eight-case replays and twelve
+  affected gates now pass, with exact paired provenance/cleanup. No auth source,
+  token expiry, limits, schema or permission policy is changed. See the
+  [contrast ledger](../../../testing/coding-grading/editor-failure-contrast-evidence.md).
 - `host-official-5ZfXXE` / `candidate-fyXiiI` preserves the failed first inactive
   proof. The next family receives API 401 rather than required 403, and the
   recovery check also reuses that old session. No candidate case is promoted;

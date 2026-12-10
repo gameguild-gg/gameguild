@@ -1,9 +1,32 @@
 # Coding surface implementation state
 
 Updated: 2026-12-09. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Current scope: CS-ADR-103 / D-04-20. Validation: CS-ADR-106 / D-04-23. Retained decisions: CS-ADR-085 through 105. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Current scope: CS-ADR-103 / D-04-20. Validation: CS-ADR-107 / D-04-24. Retained decisions: CS-ADR-085 through 106. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
+
+**CS-ADR-107 / D-04-24: client-failure message readability locally qualified.**
+The [contrast ledger](../../../testing/coding-grading/editor-failure-contrast-evidence.md)
+retains independent REDs, the real 2.766:1 failure, the subsequent retained-
+session 401 and its corrected independent policy probe. Only the owned error
+foreground changes; existing verified Member renewal scopes each recovery
+API/browser pair and the final count read without altering auth policy.
+Official `host-official-VnqHz4` / `candidate-cISQAZ` passes all 21 cases/eight
+flows and eight actual family/fault/theme rows: 19.798:1 light, 18.610:1 dark,
+with 101 hashes/226 captures. Practice `host-solving-X0C0Cn` /
+`candidate-kYolum` passes eight cases, 38 hashes/40 captures. Both have zero
+reported errors/cleanup/workers and exact candidates. All twelve local gates
+pass: 138 native/Chrome controls, package 472/web 440 tests, complete strict
+types, exact unsuppressed lint and AGENTS selections 587/833/8, zero skips.
+The post-.NET audit verifies 139 hashes/266 PNG digests, both exact candidates
+and owned fixture/port cleanup. Source stays `7278cbdb07` plus captured worktree.
+No SDK/API/schema/policy or canonical promotion. Startup/C3, actual basic
+gradebook, Quiz, human and final build/CI remain open.
+
+### Retained qualification history
+
+The dated qualifications and pending statements below describe their original
+scope. The current scope map and Next Action section govern future work.
 
 **CS-ADR-106 / D-04-23: authenticated released-result recovery locally qualified.**
 The [execution ledger](../../../testing/coding-grading/released-result-recovery-evidence.md)
@@ -20,11 +43,6 @@ The exact final paired audit/cleanup is recorded in the ledger. No product,
 API, SDK, schema or academic-policy change; no canonical/whole-phase promotion.
 The new editor-alert contrast candidate needs actual host measurement; preserve
 startup/C3, basic gradebook, Quiz, human and CI obligations.
-
-### Retained qualification history
-
-The dated qualifications and pending statements below describe their original
-scope. The current scope map and Next Action section govern future work.
 
 **CS-ADR-105 / D-04-22: isolated editor/boot recovery locally qualified.**
 The [recovery ledger](../../../testing/coding-grading/editor-loading-evidence.md)
@@ -356,9 +374,10 @@ weighted matrices remain pending with the joint owner. No canonical promotion.
    catalog and pending basic-gradebook cases. CS-ADR-106 qualifies actual
    learner frozen-source/released-result reading under local Monaco/public-
    manifest failure in both families, not complete feedback/UX acceptance.
-   Measure `CS-SURFACE-EDITOR-FAILURE-CONTRAST` in the real failed-editor host
-   before deciding an owned palette repair. Retain original startup causality
-   and C3's failed oracle/owner follow-up; a warm replay does not repair them.
+   CS-ADR-107 qualifies the owned required-message contrast and full recovery
+   under both supported themes; retain its exact sources and failed receipts.
+   Keep original startup causality and C3's failed oracle/owner follow-up;
+   a warm replay or color repair does not resolve them.
 2. Qualify actual basic-gradebook API/browser evidence under its two new IDs;
    preserve the full weighted-gradebook cases as pending with shared grading.
 3. Prove G-QUIZ-CORE, then finish the same-course human
@@ -376,7 +395,7 @@ uses this same execution order.
 | Slice | State | Remaining essential obligation |
 | --- | --- | --- |
 | 03-A contracts and authoring | contract/component/native-runtime qualified; full host closure failed | unchanged error-free C3 and essential persistence/publication evidence; preserve its owner-scoped investigation |
-| 03-B learner/reviewer/host | core/access/staff, isolated recovery and actual learner released-result failure/reload locally qualified | startup, editor-alert contrast investigation, final mapped core evidence and basic result/gradebook agreement |
+| 03-B learner/reviewer/host | core/access/staff, isolated recovery and actual released-result failure/reload/readability in both themes locally qualified | startup, final mapped core evidence and basic result/gradebook agreement |
 | 03-C acceptance/handoff | open | scope/evidence reconciliation, basic Quiz regression, human academic walkthrough, affected final builds and E2E-00 CI |
 | Shared grading follow-up | transferred, pending | groups, wider reviewer/release/regrade races, advanced policies/weights and shared review UX in GV-01 through GV-04 |
 

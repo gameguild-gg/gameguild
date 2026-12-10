@@ -207,6 +207,23 @@ network abort and no unrelated-error filtering. Current candidates reject any
 missing/false/duplicated row. Preserve all preceding complete oracles and their
 historical hashes. [Evidence](../../../testing/coding-grading/released-result-recovery-evidence.md).
 
+The current editor-error readability extension requires those four obligations
+in both supported themes: eight unique family/fault/theme rows. Select the
+normal theme menu before the isolated fault/no-academic-write interval and
+verify persistence after navigation/reload. Require finite actual required-
+message contrast in [4.5, 21], not a boolean or hard-coded CSS-pair estimate.
+The same observer must still prove exact frozen code, score/feedback, disabled
+Submit, exact failure counts, unchanged snapshots, recovery and cleanup.
+The actual workbench-CSS Chrome control and incomplete/unreadable candidate
+counterexamples precede any owning color repair. Keep earlier reports at their
+original contracts; the [contrast ledger](../../../testing/coding-grading/editor-failure-contrast-evidence.md)
+records current execution, including unsuccessful observations.
+Repeated browser sign-ins must not retain an obsolete API credential across
+attempts. Use the existing verified same-Member renewal per owned recovery
+pair and for the final outer count read. Preserve the original 401 failure and
+independent session-policy diagnostic; no increased session limit, expiry
+change, 401 retry or permission-denial reclassification is allowed.
+
 CS-ADR-101 also requires two complete `staffReview` observations: the existing
 distinct Review-only Member reviews/releases both compile-error attempts via
 the ordinary UI, without live-authoring permission, and fresh learners see the
