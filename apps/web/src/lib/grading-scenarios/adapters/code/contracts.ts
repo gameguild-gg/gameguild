@@ -30,7 +30,7 @@ export interface CodeManifest {
   environment: { apiBaseUrl: string; webBaseUrl: string; tenantId: string | null };
   checkpoint: CodeCheckpoint;
   personas: { instructor: CodePersona; learnerA: CodePersona; learnerB: CodePersona; learnerC: CodePersona; learnerD: CodePersona; outsider: CodePersona; staffReviewer: CodePersona };
-  resources: { courseId: string | null; courseSlug: string | null; accessTenantId: string | null; accessMembershipId: string | null; staffReviewGrant: boolean; targets: CodeTargetResources[] };
+  resources: { courseId: string | null; courseSlug: string | null; assessmentGroupId: string | null; accessTenantId: string | null; accessMembershipId: string | null; staffReviewGrant: boolean; targets: CodeTargetResources[] };
   diagnostic: string | null;
 }
 export type CodePersonaKey = keyof CodeManifest['personas'];
@@ -138,7 +138,7 @@ export function parseCodeManifest(value: unknown): CodeManifest {
   if (record.marker !== marker) throw new TypeError('Code ownership marker does not match its run.');
   const environment = strict(record.environment, ['apiBaseUrl', 'webBaseUrl', 'tenantId']);
   const people = strict(record.personas, CODE_PERSONAS);
-  const resources = strict(record.resources, ['courseId', 'courseSlug', 'accessTenantId', 'accessMembershipId', 'staffReviewGrant', 'targets']);
+  const resources = strict(record.resources, ['courseId', 'courseSlug', 'assessmentGroupId', 'accessTenantId', 'accessMembershipId', 'staffReviewGrant', 'targets']);
   if (typeof resources.staffReviewGrant !== 'boolean') throw new TypeError('Invalid staff grant intent.');
   const accessTenantId = nullableId(resources.accessTenantId);
   const accessMembershipId = nullableId(resources.accessMembershipId);
@@ -167,7 +167,7 @@ export function parseCodeManifest(value: unknown): CodeManifest {
     createdAt: timestamp(record.createdAt), updatedAt: timestamp(record.updatedAt),
     environment: { apiBaseUrl: localOrigin(text(environment.apiBaseUrl)), webBaseUrl: localOrigin(text(environment.webBaseUrl)), tenantId: nullableId(environment.tenantId) },
     checkpoint: codeCheckpoint(record.checkpoint), personas,
-    resources: { courseId: nullableId(resources.courseId), courseSlug: nullableText(resources.courseSlug), accessTenantId, accessMembershipId, staffReviewGrant: resources.staffReviewGrant, targets }, diagnostic: nullableText(record.diagnostic),
+    resources: { courseId: nullableId(resources.courseId), courseSlug: nullableText(resources.courseSlug), assessmentGroupId: nullableId(resources.assessmentGroupId), accessTenantId, accessMembershipId, staffReviewGrant: resources.staffReviewGrant, targets }, diagnostic: nullableText(record.diagnostic),
   };
   if (manifest.resources.staffReviewGrant) codeStaffReviewScope(manifest);
   return manifest;

@@ -15,6 +15,15 @@ async function storage() {
   return { directory, store: createCodeScenarioStore(directory) };
 }
 describe('Code owned local storage', () => {
+  it('preserves an earlier manifest without group ownership instead of adopting or removing resources', async () => {
+    const { directory, store } = await storage();
+    const manifest = createCodeManifest(['function'], 'http://localhost:8080', 'http://localhost:3000');
+    Reflect.deleteProperty(manifest.resources, 'assessmentGroupId');
+    const recorded = JSON.stringify(manifest);
+    await writeFile(join(directory, 'manifest.json'), recorded, { mode: 0o600 });
+    await expect(store.read()).rejects.toThrow('Invalid Code manifest fields.');
+    expect(await readFile(join(directory, 'manifest.json'), 'utf8')).toBe(recorded);
+  });
   it('owns all four independent learners in the same current scenario contract', () => {
     const manifest = createCodeManifest(['function'], 'http://localhost:8080', 'http://localhost:3000');
     expect(Object.keys(manifest.personas)).toEqual(['instructor', 'learnerA', 'learnerB', 'learnerC', 'learnerD', 'outsider', 'staffReviewer']);

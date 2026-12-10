@@ -238,7 +238,10 @@ async function openPage(
   ownedPages.push(owned);
   page.setDefaultTimeout(60_000);
   page.setDefaultNavigationTimeout(180_000);
-  page.on('pageerror', (error) => report.errors.push(`Browser ${error.name}: ${error.message}`));
+  page.on('pageerror', (error) => {
+    console.error(`[coding-host-browser-error] ${new Date().toISOString()} observer=${privacy ? 'private-read' : 'review'}`);
+    report.errors.push(`Browser ${error.name}: ${error.message}`);
+  });
   page.on('worker', (worker) => {
     owned.workers.add(worker);
     if (/worker-entry|emception.*worker/i.test(worker.url())) report.runtimeWorkerUrls.push(worker.url());
@@ -739,7 +742,7 @@ interface CoreHostReport extends CoreCodingEvidence {
   readonly runtimeWorkerUrls: string[];
   readonly screenshots: string[];
   readonly accountLifecycle: 'sign-up-only-no-account-deletion';
-  ownedFixture: { courseId: string | null; lessonIds: string[] };
+  ownedFixture: { courseId: string | null; assessmentGroupId: string | null; lessonIds: string[] };
   passed: boolean;
 }
 
@@ -2198,7 +2201,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], reviewFeedback: [], resultRecovery: [], navigation: [], access: [], reviewerThemes: [], reviewerSelection: [], reviewerViewport: [], reviewerLocal: [], reviewerStale: [], reviewerConcurrent: [], staffReview: [], staffRevocation: [], accessUi: [], inactiveEnrollment: [], otherTenant: [], otherTenantArchived: false, apiSessionObservations: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
     commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), environment, hashes,
     runtimeWorkerUrls: [], screenshots: [], accountLifecycle: 'sign-up-only-no-account-deletion',
-    ownedFixture: { courseId: null, lessonIds: [] }, passed: false,
+    ownedFixture: { courseId: null, assessmentGroupId: null, lessonIds: [] }, passed: false,
   };
   const persist = () => writeFile(resolve(directory, 'report.json'), JSON.stringify(report, null, 2) + '\n');
   const passed = (id: CoreCodingEvidence['cases'][number]['id']) => {
@@ -2260,6 +2263,21 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     assert.ok([owner, outsider, ...learners.map(value => value.persona)].every(value => value.userId !== staffReviewer.userId));
     courseId = text(resources.courseId);
     report.ownedFixture.courseId = courseId;
+    const gradeGroupId = text(resources.assessmentGroupId);
+    const gradeGroups = objects(await request(owner.api, `/v1/assessments/course/${courseId}/groups`));
+    assert.equal(gradeGroups.length, 1, 'The core fixture must have exactly one owned basic grade group.');
+    assert.equal(gradeGroups[0]?.id, gradeGroupId);
+    assert.equal(gradeGroups[0]?.courseId, courseId);
+    assert.equal(gradeGroups[0]?.name, `[${text(manifest.marker)}] Basic coding gradebook`);
+    assert.equal(gradeGroups[0]?.weightPercent, 10000);
+    const gradeAssessments = objects(await request(owner.api, `/v1/assessments/course/${courseId}`));
+    assert.equal(gradeAssessments.length, objects(resources.targets).length);
+    for (const target of objects(resources.targets)) {
+      const matches = gradeAssessments.filter(assessment => assessment.id === target.assessmentId && assessment.contentId === target.contentId);
+      assert.equal(matches.length, 1);
+      assert.equal(matches[0]?.assessmentGroupId, gradeGroupId);
+    }
+    report.ownedFixture.assessmentGroupId = gradeGroupId;
     await persist();
     const slug = text(resources.courseSlug);
     for (const target of objects(resources.targets)) {
@@ -2895,7 +2913,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     try { await lab?.close(); await browser?.close(); }
     catch { report.cleanupErrors.push('The official proof browser could not close.'); }
     report.activeRuntimeWorkers = pages.reduce((sum, owned) => sum + runtimeWorkers(owned).length, 0);
-    report.ownedFixture = { courseId: courseId ?? null, lessonIds: lessons.map((lesson) => lesson.id) };
+    report.ownedFixture = { ...report.ownedFixture, courseId: courseId ?? null, lessonIds: lessons.map((lesson) => lesson.id) };
     if (report.cases.length === CORE_CODING_PROOF_CASE_IDS.length - 1 && report.activeRuntimeWorkers === 0 && report.errors.length === 0 && report.cleanupErrors.length === 0) passed('UX05-BC-cleanup');
     try { verify(report); report.passed = true; }
     catch (error: unknown) { report.errors.push(error instanceof Error ? error.message : 'The official coding gate failed.'); }

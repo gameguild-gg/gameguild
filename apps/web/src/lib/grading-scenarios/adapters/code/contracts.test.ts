@@ -5,6 +5,19 @@ import { createCodeManifest } from './storage.server';
 import { CODE_CHECKPOINTS, codeCheckpoint, codeStaffReviewSelection, parseCodeManifest, localOrigin, requireCodeScenario, selectCodeTargets, type CodeManifest } from './contracts';
 
 describe('Code lab contracts', () => {
+  it('requires the current nullable group ownership field without migrating old fixtures', () => {
+    const manifest = createCodeManifest(['function'], 'http://localhost:8080', 'http://localhost:3000');
+    expect(manifest.resources.assessmentGroupId).toBeNull();
+    expectTypeOf<CodeManifest['resources']['assessmentGroupId']>().toEqualTypeOf<string | null>();
+    const id = randomUUID();
+    expect(parseCodeManifest({ ...manifest, resources: { ...manifest.resources, assessmentGroupId: id } }).resources.assessmentGroupId).toBe(id);
+    for (const value of [undefined, '', 'not-a-uuid', 1, {}, []]) {
+      expect(() => parseCodeManifest({ ...manifest, resources: { ...manifest.resources, assessmentGroupId: value } })).toThrow();
+    }
+    const previous = structuredClone(manifest);
+    Reflect.deleteProperty(previous.resources, 'assessmentGroupId');
+    expect(() => parseCodeManifest(previous)).toThrow(/manifest fields/);
+  });
   it('accepts only a known scenario and strict access boolean, never caller-owned authorization coordinates', () => {
     for (const enabled of [false, true]) expect(codeStaffReviewSelection({ scenarioKey: 'basic-coding', enabled }))
       .toEqual({ scenarioKey: 'basic-coding', enabled });

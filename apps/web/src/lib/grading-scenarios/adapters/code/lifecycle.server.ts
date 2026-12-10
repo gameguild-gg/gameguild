@@ -66,6 +66,56 @@ export function createCodeScenarioLifecycle(dependencies: CodeScenarioDependenci
   const { store, connect, connectAccessTenant, setStaffReview, checkAssets } = dependencies;
   const persist = async (manifest: CodeManifest) => { manifest.updatedAt = new Date().toISOString(); await store.write(manifest); };
 
+  async function ownedGradeGroup(manifest: CodeManifest, owner: CodeScenarioApi) {
+    const groups = list(await owner.request('GET', `/v1/assessments/course/${text(manifest.resources.courseId)}/groups`));
+    const matches = groups.filter(group => group.name === `[${manifest.marker}] Basic coding gradebook`);
+    ensure(matches.length <= 1, 'Ambiguous owned basic gradebook group.');
+    const group = matches[0] ?? null;
+    ensure(groups.length === matches.length && (!group || group.courseId === manifest.resources.courseId),
+      'Gradebook group ownership is outside the manifest.');
+    ensure(!manifest.resources.assessmentGroupId || !group || group.id === manifest.resources.assessmentGroupId,
+      'The recorded basic gradebook group identity changed.');
+    return group;
+  }
+
+  async function ownedGradeAssessments(manifest: CodeManifest, owner: CodeScenarioApi) {
+    const assessments = list(await owner.request('GET', `/v1/assessments/course/${text(manifest.resources.courseId)}`));
+    ensure(assessments.length === manifest.resources.targets.length && manifest.resources.targets.every(target =>
+      assessments.filter(assessment => assessment.id === target.assessmentId && assessment.contentId === target.contentId).length === 1),
+    'Basic gradebook assessment ownership does not match the selected content.');
+    return assessments;
+  }
+
+  async function prepareGradeGroup(manifest: CodeManifest, owner: CodeScenarioApi) {
+    let group = await ownedGradeGroup(manifest, owner);
+    ensure(group !== null || manifest.resources.assessmentGroupId === null, 'The recorded basic gradebook group is missing; refusing replacement.');
+    const assessments = await ownedGradeAssessments(manifest, owner);
+    ensure(assessments.every(assessment => assessment.assessmentGroupId == null || assessment.assessmentGroupId === group?.id),
+      'Refusing to replace a foreign assessment group placement.');
+    group ??= object(await owner.request('POST', '/v1/assessments/groups', {
+      courseId: manifest.resources.courseId, name: `[${manifest.marker}] Basic coding gradebook`, weightPercent: 10000, order: 0,
+    }));
+    ensure(group.courseId === manifest.resources.courseId && group.name === `[${manifest.marker}] Basic coding gradebook` &&
+      group.weightPercent === 10000 && group.order === 0, 'The basic gradebook group has unexpected configuration.');
+    manifest.resources.assessmentGroupId = text(group.id);
+    await persist(manifest);
+    for (const assessment of assessments) {
+      if (assessment.assessmentGroupId === group.id) continue;
+      const placed = object(await owner.request('PUT', `/v1/assessments/${text(assessment.id)}/group`, { assessmentGroupId: group.id }));
+      ensure(placed.id === assessment.id && placed.contentId === assessment.contentId && placed.assessmentGroupId === group.id,
+        'The basic gradebook placement response belongs to another assessment/group.');
+    }
+    await verifyGradeGroup(manifest, owner);
+  }
+
+  async function verifyGradeGroup(manifest: CodeManifest, owner: CodeScenarioApi) {
+    const group = await ownedGradeGroup(manifest, owner);
+    ensure(group !== null && group.id === manifest.resources.assessmentGroupId && group.weightPercent === 10000 && group.order === 0,
+      'The owned basic gradebook group is missing or has unexpected configuration.');
+    const assessments = await ownedGradeAssessments(manifest, owner);
+    ensure(assessments.every(assessment => assessment.assessmentGroupId === group.id), 'A selected assessment is outside the basic gradebook group.');
+  }
+
   async function staffCapabilities(manifest: CodeManifest) {
     const reviewer = await connect(manifest, 'staffReviewer', false);
     const capabilities = object(await reviewer.request('GET', `${coursePath(manifest)}/access/capabilities`));
@@ -198,6 +248,7 @@ export function createCodeScenarioLifecycle(dependencies: CodeScenarioDependenci
       }
     }
     if (manifest.checkpoint === 'learner-ready') {
+      await check('Owned basic gradebook group', async () => { await verifyGradeGroup(manifest, owner); });
       await check('Staff reviewer: scoped review only', async () => {
         ensure(manifest.resources.staffReviewGrant && await staffCapabilities(manifest), 'The recorded staff review grant is not effective.');
       });
@@ -264,12 +315,21 @@ export function createCodeScenarioLifecycle(dependencies: CodeScenarioDependenci
       }
       ensure(contents.every((content) => manifest.resources.targets.some((target) => target.contentId === content.id)), 'Reset refused: the course contains resources outside the ownership manifest.');
       const assessments = list(await owner.request('GET', `/v1/assessments/course/${manifest.resources.courseId}`));
-      ensure(assessments.every((assessment) => manifest.resources.targets.some((target) => target.contentId === assessment.contentId)), 'Reset refused: assessment ownership is outside the manifest.');
+      ensure(assessments.every((assessment) => manifest.resources.targets.some((target) => target.contentId !== null && target.contentId === assessment.contentId)), 'Reset refused: assessment ownership is outside the manifest.');
       for (const target of manifest.resources.targets) {
         const matches = assessments.filter((assessment) => assessment.contentId === target.contentId);
-        ensure(matches.length <= 1 && (!target.assessmentId || matches.some((assessment) => assessment.id === target.assessmentId)), 'Reset refused: assessment ownership does not match its content.');
+        // Content deletion removes both resources from active API reads; only that absent pair is resumable.
+        const deletedPair = matches.length === 0 && !contents.some((content) => content.id === target.contentId);
+        ensure(matches.length <= 1 && (!target.assessmentId || matches.some((assessment) => assessment.id === target.assessmentId) || deletedPair), 'Reset refused: assessment ownership does not match its content.');
         if (!target.assessmentId && matches.length) { target.assessmentId = text(matches[0].id); await persist(manifest); }
       }
+      const group = await ownedGradeGroup(manifest, owner);
+      if (group && !manifest.resources.assessmentGroupId) {
+        manifest.resources.assessmentGroupId = text(group.id);
+        await persist(manifest);
+      }
+      ensure(assessments.every(assessment => assessment.assessmentGroupId == null || assessment.assessmentGroupId === manifest.resources.assessmentGroupId),
+        'Reset refused: assessment group placement is outside the manifest.');
       await revokeStaffReviewer(manifest, result);
       await archiveAccessTenant(manifest, owner, result);
       for (const target of [...manifest.resources.targets].reverse()) {
@@ -283,6 +343,13 @@ export function createCodeScenarioLifecycle(dependencies: CodeScenarioDependenci
         await owner.request('DELETE', contentPath(manifest, target));
         result.removed.push(`content ${target.key}`);
       }
+      if (group) {
+        await owner.request('DELETE', `/v1/assessments/groups/${text(group.id)}`);
+        ensure(await ownedGradeGroup(manifest, owner) === null, 'The owned basic gradebook group remains after deletion.');
+        result.removed.push('owned basic gradebook group');
+      }
+      manifest.resources.assessmentGroupId = null;
+      await persist(manifest);
       if (course.status === 'Published') await owner.request('POST', `${coursePath(manifest)}:unpublish`);
       await owner.request('DELETE', coursePath(manifest));
       result.removed.push('owned course');
@@ -367,6 +434,8 @@ export function createCodeScenarioLifecycle(dependencies: CodeScenarioDependenci
               workerResult(result, target); target.workerVerified = true; await persist(manifest);
             }
           }
+          note('Preparing the owned basic gradebook group.');
+          await prepareGradeGroup(manifest, owner);
           const course = object(await owner.request('GET', coursePath(manifest)));
           if (course.status !== 'Published') {
             if (course.status === 'Draft') await owner.request('POST', `${coursePath(manifest)}:submit`);
