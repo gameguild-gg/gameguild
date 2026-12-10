@@ -289,10 +289,12 @@ function reviewFeedback(value: unknown): CodingReviewFeedbackEvidence {
 function resultRecovery(value: unknown): CodingResultRecoveryEvidence {
   const entry = object(value);
   if ((entry.family !== 'function' && entry.family !== 'standard-io') ||
-      (entry.fault !== 'editor-module' && entry.fault !== 'runtime-manifest') || entry.transport !== 'network-aborted') {
+      (entry.fault !== 'editor-module' && entry.fault !== 'runtime-manifest') || entry.transport !== 'network-aborted' ||
+      (entry.theme !== 'light' && entry.theme !== 'dark') || typeof entry.failureContrast !== 'number') {
     throw new TypeError('Released result recovery requires a known family and actual client transport failure.');
   }
   return { family: entry.family, fault: entry.fault, transport: entry.transport,
+    theme: entry.theme, failureContrast: entry.failureContrast, themePersistedAfterReload: boolean(entry.themePersistedAfterReload),
     requestsFailed: integer(entry.requestsFailed), memberSessionVerified: boolean(entry.memberSessionVerified),
     releasedResultVisible: boolean(entry.releasedResultVisible), frozenSourceReadOnly: boolean(entry.frozenSourceReadOnly),
     submitDisabled: boolean(entry.submitDisabled), explicitFailureVisible: boolean(entry.explicitFailureVisible),

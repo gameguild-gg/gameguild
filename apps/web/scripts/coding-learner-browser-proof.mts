@@ -1974,14 +1974,15 @@ async function observeCoreResultRecovery(options: {
   const beforeLearner = await request(learner.api, runtimePath);
   const beforeQueue = await request(owner.api, queuePath);
   const source = coreCodingSubmissionSource(flow.lesson.family, 'correct');
-  const assertSnapshots = async () => {
+  const assertSnapshots = async (currentLearner: Persona) => {
     assert.ok(isDeepStrictEqual(await request(owner.api, runtimePath), beforeOwner), 'Released result recovery changed the instructor runtime.');
-    assert.ok(isDeepStrictEqual(await request(learner.api, runtimePath), beforeLearner), 'Released result recovery changed the learner runtime.');
+    assert.ok(isDeepStrictEqual(await request(currentLearner.api, runtimePath), beforeLearner), 'Released result recovery changed the learner runtime.');
     assert.ok(isDeepStrictEqual(await request(owner.api, queuePath), beforeQueue), 'Released result recovery changed the grading queue.');
   };
-  for (const fault of CODING_RESULT_RECOVERY_FAULTS) {
-    console.log(`[coding-official-host] released-recovery ${flow.lesson.family} ${fault}`);
-    const owned = await openPage(browser, environment, learner, secret, report, true, pages);
+  for (const fault of CODING_RESULT_RECOVERY_FAULTS) for (const theme of ['light', 'dark'] as const) {
+    console.log(`[coding-official-host] released-recovery ${flow.lesson.family} ${fault} ${theme}`);
+    const currentLearner = await renewMember(environment, learner);
+    const owned = await openPage(browser, environment, currentLearner, secret, report, true, pages);
     const page = owned.page;
     const target = fault === 'editor-module' ? monacoUrl : `${environment.webBaseUrl}/emception/manifest.json`;
     const failed: string[] = [];
@@ -1993,8 +1994,6 @@ async function observeCoreResultRecovery(options: {
       if ([environment.webBaseUrl, environment.apiBaseUrl].some(origin => new URL(origin).origin === new URL(request.url()).origin) &&
           !['GET', 'HEAD', 'OPTIONS'].includes(request.method())) writes.push(request);
     };
-    page.on('requestfailed', observeFailure);
-    page.on('request', observeRequest);
     const surface = page.locator('[data-coding-mode="learner"]');
     const assertResult = async () => {
       const result = page.getByRole('status').filter({ hasText: 'Submission received.' });
@@ -2007,11 +2006,18 @@ async function observeCoreResultRecovery(options: {
       await expect(page.getByTestId('public-test-estimate-unavailable')).toHaveCount(0);
     };
     try {
+      // Persist the supported theme before the isolated no-academic-write interval.
+      await page.goto(`${environment.webBaseUrl}/learn`, { waitUntil: 'load' });
+      await selectCodingHostTheme(page, theme);
+      page.on('requestfailed', observeFailure);
+      page.on('request', observeRequest);
+      let failureContrast = 0;
       await observeCodingRoute(page, target, async route => {
         assert.equal(route.request().method(), 'GET', 'The controlled fault must intercept only the selected asset GET.');
         await route.abort('connectionrefused');
       }, async () => {
         await page.goto(destination, { waitUntil: 'load' });
+        await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(theme === 'dark');
         await assertResult();
         if (fault === 'editor-module') {
           await expect(surface.locator('.gg-coding-runtime-status')).toHaveText('Editor unavailable');
@@ -2035,20 +2041,26 @@ async function observeCoreResultRecovery(options: {
           await assertRenderedEditorSource(page, surface.locator('.monaco-editor'), source);
           await view(surface, 'Results');
         }
-        await capture(page, `${flow.lesson.family}-released-${fault}-failed`);
+        const alert = fault === 'editor-module' ? surface.getByRole('alert')
+          : surface.locator('[aria-label="Coding preview results"]').getByRole('alert');
+        failureContrast = await observeCodingTextContrast(alert);
+        await capture(page, `${flow.lesson.family}-released-${fault}-${theme}-failed`);
+        console.log(`[coding-official-host] failure-contrast ${flow.lesson.family} ${fault} ${theme}: ${failureContrast}`);
+        assert.ok(failureContrast >= 4.5, 'The required client failure message must reach actual 4.5:1 text contrast.');
         // The installed Turbopack loader retries one failed script load; manifest fetches do not.
         assert.deepEqual(failed, Array.from({ length: fault === 'editor-module' ? 2 : 1 }, () => 'net::ERR_CONNECTION_REFUSED'));
         await assertResult();
-        await assertSnapshots();
+        await assertSnapshots(currentLearner);
         await drained(owned);
       });
       await page.reload({ waitUntil: 'load' });
+      await expect.poll(() => page.evaluate(() => document.documentElement.classList.contains('dark'))).toBe(theme === 'dark');
       await readySolver(owned);
       await expect(surface.locator('.gg-coding-runtime-status')).toHaveText('Editor ready');
       await view(surface, 'Code');
       await assertRenderedEditorSource(page, surface.locator('.monaco-editor'), source);
       await assertResult();
-      await assertSnapshots();
+      await assertSnapshots(currentLearner);
       await drained(owned);
       // Only the existing idempotent start/read is allowed during each navigation.
       assert.ok(writes.length >= 2, 'Both result navigations must observe the real runtime start/read.');
@@ -2060,8 +2072,9 @@ async function observeCoreResultRecovery(options: {
           /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(raw[2]),
         'Released result recovery sent an unexpected mutating browser request.');
       }
-      await capture(page, `${flow.lesson.family}-released-${fault}-reloaded`);
+      await capture(page, `${flow.lesson.family}-released-${fault}-${theme}-reloaded`);
       report.resultRecovery.push({ family: flow.lesson.family, fault, transport: 'network-aborted', requestsFailed: failed.length,
+        theme, failureContrast, themePersistedAfterReload: true,
         memberSessionVerified: true, releasedResultVisible: true, frozenSourceReadOnly: true, submitDisabled: true,
         explicitFailureVisible: true, academicSnapshotsUnchanged: true, academicWrites: 0, noFabricatedLocalResult: true,
         reloadRestoresEditorAndResult: true, runtimeWorkersDrained: true });
@@ -2758,7 +2771,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
         const releasedItem = objects(record(releasedExecution.learnerVisibleResult).items).find((value) => value.itemId === 'code');
         assert.ok(releasedItem && text(releasedItem.feedback).includes(category), 'Released item feedback lost the official failure category.');
       }
-      const count = objects(await request(activeLearner.api, `/v1/assessments/my-submissions/${text(memberships.get(activeLearner.userId))}`))
+      const count = objects(await request((await renewMember(environment, activeLearner)).api, `/v1/assessments/my-submissions/${text(memberships.get(activeLearner.userId))}`))
         .filter((value) => value.assessmentId === flow.lesson.assessmentId).length;
       const observed = { family: flow.lesson.family,
         captureRequests: flow.dispatches.length, sameResponseAndKey: isDeepStrictEqual(flow.dispatches[0], flow.dispatches[1]),
