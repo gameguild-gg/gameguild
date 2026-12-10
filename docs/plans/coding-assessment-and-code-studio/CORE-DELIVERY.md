@@ -12,6 +12,13 @@ The dated evidence below retains its original result and scope.
 This is the delivery map for existing parts 03/04, not another implementation
 phase, capability catalog or replacement for their full acceptance gates.
 
+Current checkpoint, 2026-12-10: CS-ADR-109 qualifies the actual bounded basic
+gradebook; CS-ADR-110 qualifies the
+[functional Quiz regression](../../testing/quiz-grading/core-result-readback-evidence.md).
+Neither closes original C3/startup, unattributed host diagnostics, full human
+walkthrough or final CI. Next implementation is scoped root orchestration over
+existing drivers/lifecycle, not a repeated gradebook/Quiz or advanced matrix slice.
+
 CS-ADR-085 reconstructs the [part-03 execution plan](./03-coding-surface-and-web-integration.md)
 from current code and evidence. Use its compact state and 03-A/B/C completion
 slices for the next action; earlier build/refoundation tasks are archived.

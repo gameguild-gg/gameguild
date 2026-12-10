@@ -424,6 +424,18 @@ Streaming EOF is not an academic commitment oracle. Keep independent failure
 controls, original capability/snapshot/privacy assertions and every failed
 source; the older generic action-response finding remains unattributed.
 
+### `D-04-27`. Retain the existing Quiz smoke and prove released readback
+
+Recorded: 2026-12-10, paired CS-ADR-110. Close only the bounded source-inspected
+G-QUIZ-CORE gap in the owning Quiz suite: exact withheld/released gradebook,
+actual reload, independently authenticated same-Member user/tenant and restored
+question/item feedback. Instructor-supplied overall feedback must survive every
+released readback; absent automated feedback remains valid. Contract-first
+Chrome controls precede actual existing contract/smoke commands. Keep complete
+selection, original oracles, owned lab teardown, source identity, failed receipts
+and canonical statuses in the [Quiz ledger](../../../testing/quiz-grading/core-result-readback-evidence.md).
+No shared matrix expansion or product/SDK/authentication change is authorized.
+
 ## Como atualizar
 
 Registrar aqui somente decisoes que alterem fronteiras, oracles, privacidade,

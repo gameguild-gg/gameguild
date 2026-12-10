@@ -1,9 +1,21 @@
 # Coding surface implementation state
 
 Updated: 2026-12-10. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Current scope: CS-ADR-103 / D-04-20. Validation: CS-ADR-109 / D-04-26. Retained decisions: CS-ADR-085 through 108. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Current scope: CS-ADR-103 / D-04-20. Validation: CS-ADR-110 / D-04-27. Retained decisions: CS-ADR-085 through 109. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
+
+**CS-ADR-110 / D-04-27: bounded functional Quiz regression locally qualified.**
+The [Quiz ledger](../../../testing/quiz-grading/core-result-readback-evidence.md)
+records 171 contracts and the complete ten-test smoke passing at exact captured
+sources, with 36 PNGs and verified web-only reset/port release. The owning Quiz
+suite now proves withholding, instructor overall/item feedback, actual reload
+and an independent same-Member browser session; canonical status is unchanged.
+`CS-HOST-QUIZ-AUTHORING-RESET` retains ten printed aborted-error headers/four
+uncaught labels in authoring. Cause remains unclassified, not a demonstrated
+grading/SDK defect and not a clean-host pass. Keep original C3/startup and the
+older unattributed action-response finding separate. Next: 03-C1 scoped root
+orchestration, then remaining host/human/build/CI integration acceptance.
 
 **CS-ADR-109 / D-04-26: basic-gradebook application proof locally qualified.**
 The [academic ledger](../../../testing/coding-grading/basic-gradebook-evidence.md)
@@ -423,13 +435,16 @@ weighted matrices remain pending with the joint owner. No canonical promotion.
 2. Retain CS-ADR-109's complete 23-case/20-row official and unchanged eight-case
    practice qualification. Broader weights/replay remain with shared grading;
    do not repeat or expand the basic slice without an affected source change.
-3. Next atomic slice: G-QUIZ-CORE. Its current `verifyLearnerResult` smoke
-   oracle retains the existing learner page and lacks explicit refresh/fresh-
-   Member released score-and-feedback readback. Add and independently prove
-   that essential assertion before running the existing contracts/whole selected
-   smoke; this is a source-inspected coverage gap, not a product failure.
-4. Finish the same-course human academic walkthrough, affected builds and
-   actual final CI evidence. Preserve startup/C3 and the unattributed finding.
+3. Retain CS-ADR-110's actual functional G-QUIZ-CORE qualification and owning
+   contracts/smoke. Re-run on affected shared sources; do not expand to full
+   Quiz/live-AI or the later advanced matrix.
+4. Next atomic slice: 03-C1 / E2E-06 scoped root orchestration over the existing
+   catalog, drivers and shared lifecycle. Independently test strict selection,
+   missing/failed evidence and exit propagation before registering commands.
+   Do not substitute filtered historical reports for actual case execution.
+5. Finish the same-course human academic walkthrough, affected builds and
+   actual final CI evidence. Preserve startup/C3, the older unattributed
+   finding and the new unclassified authoring reset before clean-host closure.
 
 Use [QUALITY-GATES.md](./QUALITY-GATES.md). Retain the qualified distinct staff
 review/release/revocation, ordered/competing sessions, local reviewer execution,
@@ -446,7 +461,7 @@ attribution explicit; it cannot inherit C3's exception or a claimed SDK cause.
 | --- | --- | --- |
 | 03-A contracts and authoring | contract/component/native-runtime qualified; full host closure failed | unchanged error-free C3 and essential persistence/publication evidence; preserve its owner-scoped investigation |
 | 03-B learner/reviewer/host | core/access/staff, recovery/readability and actual bounded basic-gradebook agreement locally qualified | startup and final mapped core evidence |
-| 03-C acceptance/handoff | open | scope/evidence reconciliation, basic Quiz regression, human academic walkthrough, affected final builds and E2E-00 CI |
+| 03-C acceptance/handoff | bounded functional Quiz regression locally qualified; integration open | scoped orchestration, host-diagnostic investigation, human academic walkthrough, affected final builds and E2E-00 CI |
 | Shared grading follow-up | transferred, pending | groups, wider reviewer/release/regrade races, advanced policies/weights and shared review UX in GV-01 through GV-04 |
 
 These are workflow checkpoints, not canonical capability statuses. The typed

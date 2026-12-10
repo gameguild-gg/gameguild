@@ -1,22 +1,26 @@
 # Part 04. End-to-end validation and coding grading acceptance
 
-Aligned: 2026-12-09. Decisions: D-04-20 / CS-ADR-103.
+Aligned: 2026-12-10. Scope: D-04-20 / CS-ADR-103. Evidence: D-04-27 / CS-ADR-110.
 Status: catalog, bounded official core and shared web lab implemented;
-essential closure, basic gradebook/Quiz regression, human, orchestration and CI open.
+bounded actual gradebook/functional Quiz regression locally qualified;
+essential host closure, human, orchestration and CI open.
 
 ## Current delivery boundary
 
 [GRADING-VALIDATION-SCOPE.md](./GRADING-VALIDATION-SCOPE.md) owns the current
-required scope. Retain complete existing Code oracles and add the remaining
-basic gradebook and Quiz regression evidence. Advanced groups, regrade/override,
+required scope. Retain complete existing Code oracles and the exact-source
+bounded gradebook/Quiz evidence; re-run affected sources. Advanced groups, regrade/override,
 policy combinations and contention are pending in the
 [shared Code + Quiz program](../grading-cross-adapter-validation/README.md),
 which follows coding-core acceptance independently of roadmap 05-08.
 E2E-01's typed delivery selection/reporting is locally qualified under
 D-04-21 / CS-ADR-104: 59 cases/56 technical core, 50 coding-completion, six
-shared-grading and three later/limitation obligations. Both new bounded
-gradebook cases are unmapped pending actual evidence. Original 57 IDs/oracles
-and canonical statuses remain intact; no new runtime pass is inferred.
+shared-grading and three later/limitation obligations. The two bounded gradebook
+cases now bind to D-04-26's complete 23-case/20-row actual source. D-04-27's
+[Quiz proof](../../testing/quiz-grading/core-result-readback-evidence.md) passes
+171 contracts and the full ten-test smoke; its unclassified authoring reset
+diagnostics remain open. Original 57 IDs/oracles and canonical statuses remain
+intact. Next: scoped 03-C1/E2E-06 orchestration, then final host/human/build/CI.
 
 ## Invariants first
 

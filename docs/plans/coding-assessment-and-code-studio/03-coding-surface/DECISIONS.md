@@ -3470,6 +3470,24 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   academic snapshot assertions remain. These are scoped harness corrections,
   not a repair of the older unattributed generic Server Action error.
 
+## `CS-ADR-110`. Prove the bounded Quiz result readback in its owning suite
+
+- Recorded: 2026-12-10, paired D-04-27. G-QUIZ-CORE adds explicit withheld,
+  released, actual gradebook refresh and independent same-Member browser
+  session observations to the existing review workflow spec. Original smoke
+  selection, questions, test-run isolation, outsider gate, scores, restored
+  attempts and disabled submission remain mandatory.
+- Instructor UI writes identifiable overall/item feedback; require the same
+  released text in its gradebook article/corresponding question. Automated
+  feedback may be absent. Verify the exact user/tenant through the existing
+  session endpoint; reuse the owning Quiz persona helper, not Code tooling.
+- Strict helper contracts and independent Chrome rejection controls precede
+  driver integration and actual existing contracts/whole smoke. Preserve
+  source hashes, failed receipts, owned cleanup and human-controlled canonical
+  status in the [Quiz ledger](../../../testing/quiz-grading/core-result-readback-evidence.md).
+  No product/auth/SDK/schema change or wider grading matrix follows. Until
+  actual whole smoke succeeds, this remains a coverage repair, not a pass.
+
 ## Modelo para novas decisoes
 
 ```text
