@@ -2638,7 +2638,7 @@ public sealed class AssessmentGradingRuntimeTests
         {
             new AssessmentsModelConfiguration().Configure(modelBuilder);
             new GradingPersistenceModelConfiguration().Configure(modelBuilder);
-            new EnrollmentConfiguration().Configure(modelBuilder.Entity<Enrollment>());
+            AssessmentEnrollmentIdentityTestModel.Configure(modelBuilder);
             new NotificationConfiguration().Configure(modelBuilder.Entity<Notification>());
             modelBuilder.Entity<ProgramContent>(entity =>
             {
