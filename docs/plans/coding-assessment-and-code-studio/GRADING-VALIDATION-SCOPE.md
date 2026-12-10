@@ -53,7 +53,8 @@ Re-run them when their sources/dependencies change or for final integration;
 documentation edits and unaffected steps do not require repeated heavy runs.
 
 The simple gradebook proof is independently specified and registered in E2E-01
-as the two `CG-*-BASIC-GRADEBOOK-001` cases, without a qualified source yet.
+as the two `CG-*-BASIC-GRADEBOOK-001` cases, now locally qualified by
+CS-ADR-109 / D-04-26's complete actual source below.
 The existing `CG-*-GRADEBOOK-001` cases also
 require zero/positive weights and replay: a basic proof cannot pass those full
 cases. Report the bounded observation separately and keep the broader cases open.
@@ -67,8 +68,16 @@ cleanup audit also pass; actual crash/lost-receipt recovery is not inferred.
 See the
 [fixture ledger](../../testing/coding-grading/basic-gradebook-fixture-evidence.md)
 for actual replay results and limits. Preparation/reset cannot qualify either
-BASIC-GRADEBOOK score/total case; both IDs remain unmapped until that evidence
-exists. This does not start the broader joint-program weight/group matrix.
+BASIC-GRADEBOOK score/total case. CS-ADR-109 / D-04-26 now binds those two
+stable IDs only to the complete extended 23-case/20-observation official
+oracle. Source eligibility alone is not qualification: four failed actual
+replays retain zero-pass candidates. The current complete official source
+`host-official-7PY0XB` / `candidate-ZG7Y6O` passes all 23 cases/twenty rows,
+and unchanged practice `host-solving-H2TjPP` / `candidate-leuntJ` passes eight
+cases, with exact paired evidence/cleanup audited and no reported errors.
+See [academic evidence](../../testing/coding-grading/basic-gradebook-evidence.md)
+for owning repairs, failed receipts and bounded qualification. The broader matrix and all
+canonical statuses remain unchanged.
 
 ## Transferred: joint Code + Quiz program
 
@@ -147,16 +156,17 @@ original oracle, not silently dropping failing observations.
 - Prior qualified staff/revocation, privacy and technical cases stay qualified
   only for their recorded source; preserve their ledgers and remaining limits.
 
-E2E-01 scope/selection/reporting is locally qualified; basic-gradebook source
-integration is pending. Execution order: close essential authoring/startup/
-editor-failure obligations; prove basic gradebook and G-QUIZ-CORE; complete the
+E2E-01 scope/selection/reporting and bounded basic-gradebook source integration
+are locally qualified. Execution order: retain essential authoring/startup/
+editor-failure obligations; prove G-QUIZ-CORE with the missing essential
+refresh/fresh-Member result readback first; complete the
 human walkthrough, affected builds and final CI. Fix only demonstrated causes
 through the owning module. Do not restart groups or advanced grading policies
 as a prerequisite to this delivery.
 
 ## Documentation gate
 
-For this planning change, G-DOC is `git diff --check` plus local-link, stable-ID,
+For scope-documentation changes, G-DOC is `git diff --check` plus local-link, stable-ID,
 command-existence and ownership audits. No API/compiler restart or product test
 pass is inferred. Update both live states and the joint state; preserve pending
 technical results and record the next executable slice.

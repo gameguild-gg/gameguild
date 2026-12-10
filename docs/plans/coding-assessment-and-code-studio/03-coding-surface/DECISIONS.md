@@ -3440,6 +3440,36 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   change. Advanced weights/regrade/group permutations remain with the joint
   program, and canonical statuses remain human-controlled.
 
+## `CS-ADR-109`. Qualify the basic gradebook from actual released work
+
+- Recorded: 2026-12-10. Accepted bounded proof, paired D-04-26; actual gates
+  and failed receipts belong to the
+  [academic ledger](../../../testing/coding-grading/basic-gradebook-evidence.md).
+- Preserve every existing complete official/practice oracle. Require twenty
+  observations: both families/correct and wrong answers, withheld/released,
+  refreshed/new-session and completed two-assessment course stages.
+- Compare exact integer score/maxScore, canonical runtime and contribution
+  identities, learner workspace, feedback, visible assessment result and the
+  simple total. Require read-only observations and independently unchanged
+  gradebook projections around the existing actual local reviewer runs.
+- Existing enrollment representations must resolve this learner/course's
+  actual contributions, not an empty projection presented as zero. A source
+  discrepancy alone is not a confirmed runtime defect. Repair demonstrated
+  causes only in their domain/UI owner, with independent regressions.
+- No SDK/IDE, executor, platform policy, schema/migration, new lifecycle CLI,
+  advanced weight/regrade matrix or canonical promotion is authorized here.
+  Bind the two existing BASIC-GRADEBOOK IDs only to the extended complete
+  23-case/20-row oracle. This supersedes CS-ADR-108's fixture-only unmapped
+  disposition: source eligibility is not academic or canonical acceptance.
+  A partial/failed source must still pass zero cases.
+- New gradebook navigation must drain completed reads without unsubscribing
+  and refresh the already-observed page only once. Staff-access lab commands
+  use matching HTTP 200 plus durable UI acknowledgement under one bounded
+  budget, not an unbounded streaming EOF wait. Independent Chrome REDs and
+  complete actual replays precede qualification; all capability/privacy/
+  academic snapshot assertions remain. These are scoped harness corrections,
+  not a repair of the older unattributed generic Server Action error.
+
 ## Modelo para novas decisoes
 
 ```text

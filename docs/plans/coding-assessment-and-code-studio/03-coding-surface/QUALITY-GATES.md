@@ -82,7 +82,7 @@ is locally qualified: 59 cases/56 technical core, 50 coding-completion, six
 shared-grading and three later/limitation obligations. Named delivery selection
 requires its complete family/scope intersection. JSON/Markdown distinguishes
 failed source oracles, pending required cases and transfer ownership. The two
-bounded BASIC-GRADEBOOK cases remain unmapped until their actual source passes;
+bounded BASIC-GRADEBOOK cases bind only to CS-ADR-109's complete extended source;
 they cannot promote the original regrade/weighted cases. These contracts are
 not a whole-delivery execution or a canonical status change.
 
@@ -184,6 +184,28 @@ protected reads for both families remain required. Assert no practice academic
 mutations, private leaks, surviving workers or uncaught errors.
 
 ## G-OFFICIAL-HOST: frozen submission, review and release
+
+CS-ADR-109 additionally requires all twenty basic-gradebook observations in
+both families/answer variants: withheld/released, refresh, fresh session and
+completed-course totals, exact identities, visible feedback and unchanged
+projections around actual local reviewer runs. The complete oracle is now
+23 cases, preserving all original 21; source binding does not promote either
+basic case without the whole oracle. Historical receipts retain their exact
+source scope. See [academic evidence](../../../testing/coding-grading/basic-gradebook-evidence.md).
+
+Controlled gradebook navigation requires a live completed-read drain and an
+actual same-page reload, not goto plus reload. Preserve the original teardown,
+terminated-worker and unreadable-body controls and the thirty-second read
+budget. The isolated fixtures qualify synchronization, not academic results.
+Staff-access lab operations require a matching same-origin/path action,
+HTTP 200 and actual UI acknowledgement within one bounded infrastructure
+budget, followed by the original live capability/snapshot assertions. Do not
+wait indefinitely for a streamed action's transport EOF or accept UI success
+with a non-200 response. Preserve the independent streaming negative controls.
+
+```bash
+node --test --test-concurrency=1 apps/web/scripts/coding-basic-gradebook-contracts.test.mjs apps/web/scripts/coding-basic-gradebook-browser.test.mjs apps/web/scripts/coding-response-privacy.test.mjs apps/web/scripts/coding-lab-browser-support.test.mjs
+```
 
 ```bash
 node --test --test-concurrency=1 apps/web/scripts/coding-cycle-core-contracts.test.mjs apps/web/scripts/coding-cycle-worker-control.test.mjs apps/web/scripts/coding-cycle-cancellation-control.test.mjs apps/web/scripts/coding-cycle-editor-support.test.mjs apps/web/scripts/coding-route-observation.test.mjs apps/web/scripts/coding-result-recovery-contracts.test.mjs
@@ -509,7 +531,11 @@ selected smoke and its release/result assertions, with real persona sessions,
 owned lab lifecycle, nonzero failure propagation and sanitized evidence. Check
 its actual source oracle before claiming fresh-session feedback coverage; any
 missing essential release/readback assertion must be added and proven, not
-inferred from a command name. Failures in shared review/release/results block
+inferred from a command name. Current source inspection of `verifyLearnerResult`
+finds a retained-page score assertion, not explicit refresh/fresh-Member
+released score-and-feedback coverage. That bounded addition is the next atomic
+slice; it is not a demonstrated product defect or a reason to expand the matrix.
+Failures in shared review/release/results block
 that integration until corrected in their owner. Do not start the full Quiz
 matrix or live AI provider merely for this basic gate.
 

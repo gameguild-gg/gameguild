@@ -1,9 +1,26 @@
 # Coding surface implementation state
 
 Updated: 2026-12-10. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Current scope: CS-ADR-103 / D-04-20. Validation: CS-ADR-108 / D-04-25. Retained decisions: CS-ADR-085 through 107. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Current scope: CS-ADR-103 / D-04-20. Validation: CS-ADR-109 / D-04-26. Retained decisions: CS-ADR-085 through 108. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
+
+**CS-ADR-109 / D-04-26: basic-gradebook application proof locally qualified.**
+The [academic ledger](../../../testing/coding-grading/basic-gradebook-evidence.md)
+preserves four failed sources/zero-pass candidates and the interrupted run's
+separate ownership-checked cleanup. Owning enrollment/withholding/failed-read
+repairs and bounded harness fixes precede complete official `host-official-7PY0XB`
+/ `candidate-ZG7Y6O`: 23 cases, eight academic flows, eight recovery rows and
+twenty actual gradebook stages pass. Unchanged practice `host-solving-H2TjPP`
+/ `candidate-leuntJ` passes eight cases. Both have zero errors/cleanup/workers.
+Twenty product gates, final 158 native/Chrome controls, strict types,
+sixteen-path unsuppressed lint and post-host AGENTS selections 587/833/8 pass.
+The final paired audit verifies 146 hashes/286 captures, exact candidates,
+failed receipts and owned fixture/port cleanup. Source stays `beac663a6c` plus
+captured worktree. No canonical, whole-phase or advanced-matrix promotion;
+startup/C3, the older Server Action finding, Quiz, human and final CI remain.
+
+### Retained fixture qualification
 
 **CS-ADR-108 / D-04-25: owned basic grade group locally qualified.**
 Source commit `915b21805a` adds one owned 100% group and exact selected-family
@@ -396,18 +413,23 @@ weighted matrices remain pending with the joint owner. No canonical promotion.
 ## Next Action
 
 1. E2E-01 scope/selection/reporting is locally qualified; retain its complete
-   catalog and pending basic-gradebook cases. CS-ADR-106 qualifies actual
+   catalog and recorded source scopes. CS-ADR-106 qualifies actual
    learner frozen-source/released-result reading under local Monaco/public-
    manifest failure in both families, not complete feedback/UX acceptance.
    CS-ADR-107 qualifies the owned required-message contrast and full recovery
    under both supported themes; retain its exact sources and failed receipts.
    Keep original startup causality and C3's failed oracle/owner follow-up;
    a warm replay or color repair does not resolve them.
-2. Reuse the locally qualified owned-group fixture under CS-ADR-108 to qualify
-   actual basic-gradebook API/browser evidence under its two new IDs;
-   preserve the full weighted-gradebook cases as pending with shared grading.
-3. Prove G-QUIZ-CORE, then finish the same-course human
-   academic walkthrough, affected builds and actual final CI evidence.
+2. Retain CS-ADR-109's complete 23-case/20-row official and unchanged eight-case
+   practice qualification. Broader weights/replay remain with shared grading;
+   do not repeat or expand the basic slice without an affected source change.
+3. Next atomic slice: G-QUIZ-CORE. Its current `verifyLearnerResult` smoke
+   oracle retains the existing learner page and lacks explicit refresh/fresh-
+   Member released score-and-feedback readback. Add and independently prove
+   that essential assertion before running the existing contracts/whole selected
+   smoke; this is a source-inspected coverage gap, not a product failure.
+4. Finish the same-course human academic walkthrough, affected builds and
+   actual final CI evidence. Preserve startup/C3 and the unattributed finding.
 
 Use [QUALITY-GATES.md](./QUALITY-GATES.md). Retain the qualified distinct staff
 review/release/revocation, ordered/competing sessions, local reviewer execution,
@@ -423,13 +445,13 @@ attribution explicit; it cannot inherit C3's exception or a claimed SDK cause.
 | Slice | State | Remaining essential obligation |
 | --- | --- | --- |
 | 03-A contracts and authoring | contract/component/native-runtime qualified; full host closure failed | unchanged error-free C3 and essential persistence/publication evidence; preserve its owner-scoped investigation |
-| 03-B learner/reviewer/host | core/access/staff, isolated recovery and actual released-result failure/reload/readability in both themes locally qualified | startup, final mapped core evidence and basic result/gradebook agreement |
+| 03-B learner/reviewer/host | core/access/staff, recovery/readability and actual bounded basic-gradebook agreement locally qualified | startup and final mapped core evidence |
 | 03-C acceptance/handoff | open | scope/evidence reconciliation, basic Quiz regression, human academic walkthrough, affected final builds and E2E-00 CI |
 | Shared grading follow-up | transferred, pending | groups, wider reviewer/release/regrade races, advanced policies/weights and shared review UX in GV-01 through GV-04 |
 
 These are workflow checkpoints, not canonical capability statuses. The typed
 delivery selector/report summary is implemented; per-delivery runtime command
-orchestration and the new gradebook source remain open. Old gate/requirement
+orchestration and final integration remain open. Old gate/requirement
 IDs remain in [TRACEABILITY.md](./TRACEABILITY.md).
 
 ## Evidence to retain
@@ -479,7 +501,7 @@ before reuse; report replay is not a fresh runtime test.
   bounded repairs and actual selection/reload evidence are committed in
   `13ef147ff7`, `5d9590af10` and `6d98245435`. Group/concurrent-queue/narrow
   behavior and human UX are not approved by that qualification.
-- Remaining essential negatives, basic gradebook, Quiz regression, human review
+- Remaining essential negatives, Quiz regression, human review
   and root orchestration/CI are unqualified. Advanced regrade/override/weighted
   matrices are pending with the joint owner. Check code before calling a
   behavior missing; this scope transfer is not technical acceptance.
