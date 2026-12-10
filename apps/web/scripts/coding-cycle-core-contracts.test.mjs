@@ -27,12 +27,13 @@ const complete = {
   personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
   cases: CORE_CODING_PROOF_CASE_IDS.map((id) => ({ id, passed: true })),
   resultRecovery: /** @type {const} */ (['function', 'standard-io']).flatMap(family =>
-    /** @type {const} */ (['editor-module', 'runtime-manifest']).map(fault => ({
-      family, fault, transport: /** @type {const} */ ('network-aborted'), requestsFailed: fault === 'editor-module' ? 2 : 1,
+    /** @type {const} */ (['editor-module', 'runtime-manifest']).flatMap(fault => /** @type {const} */ (['light', 'dark']).map(theme => ({
+      family, fault, theme, failureContrast: 7, themePersistedAfterReload: true,
+      transport: /** @type {const} */ ('network-aborted'), requestsFailed: fault === 'editor-module' ? 2 : 1,
       memberSessionVerified: true, releasedResultVisible: true, frozenSourceReadOnly: true,
       submitDisabled: true, explicitFailureVisible: true, academicSnapshotsUnchanged: true,
       academicWrites: 0, noFabricatedLocalResult: true, reloadRestoresEditorAndResult: true, runtimeWorkersDrained: true,
-    }))),
+    })))),
   reviewFeedback: /** @type {const} */ (['function', 'standard-io']).map(family => ({ family,
     unchangedStarterIdentified: true, changedResponseNoteAbsent: true, frozenSourceReadOnly: true })),
   navigation: /** @type {const} */ (['function', 'standard-io']).flatMap(family => /** @type {const} */ (['en-US', 'pt-BR']).map(locale => ({
@@ -188,6 +189,8 @@ test('official released result recovery cannot be missing, partial, duplicated o
     ...Object.keys(complete.resultRecovery[0]).map(key => complete.resultRecovery.map(row => ({ ...row, [key]: null }))),
     ...Object.entries(complete.resultRecovery[0]).filter(([, value]) => value === true)
       .map(([key]) => complete.resultRecovery.map(row => ({ ...row, [key]: false }))),
+    ...[2.766144779174141, 4.49, NaN, Infinity, 21.01].map(failureContrast =>
+      complete.resultRecovery.map(row => ({ ...row, failureContrast }))),
   ]) assert.throws(() => assertCoreCodingEvidence(Object.assign({}, complete, { resultRecovery })), /result recovery/i);
 });
 

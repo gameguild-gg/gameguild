@@ -146,12 +146,13 @@ function official() {
       api: CODING_ACCESS_OPERATIONS.map(operation => ({ operation, status: 403, redactedDenial: true, instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, queueSnapshotUnchanged: true })),
     })),
     otherTenantArchived: true,
-    resultRecovery: ['function', 'standard-io'].flatMap(family => ['editor-module', 'runtime-manifest'].map(fault => ({
-      family, fault, transport: 'network-aborted', requestsFailed: fault === 'editor-module' ? 2 : 1,
+    resultRecovery: ['function', 'standard-io'].flatMap(family => ['editor-module', 'runtime-manifest'].flatMap(fault => ['light', 'dark'].map(theme => ({
+      family, fault, theme, failureContrast: 7, themePersistedAfterReload: true,
+      transport: 'network-aborted', requestsFailed: fault === 'editor-module' ? 2 : 1,
       memberSessionVerified: true, releasedResultVisible: true, frozenSourceReadOnly: true,
       submitDisabled: true, explicitFailureVisible: true, academicSnapshotsUnchanged: true, academicWrites: 0,
       noFabricatedLocalResult: true, reloadRestoresEditorAndResult: true, runtimeWorkersDrained: true,
-    }))),
+    })))),
     reviewFeedback: ['function', 'standard-io'].map(family => ({ family,
       unchangedStarterIdentified: true, changedResponseNoteAbsent: true, frozenSourceReadOnly: true })),
     navigation: ['function', 'standard-io'].flatMap(family => CODING_NAVIGATION_LOCALES.map(locale => ({
@@ -292,6 +293,8 @@ test('released result recovery candidates require every real transport observati
     ...Object.entries(input.resultRecovery[0]).filter(([, value]) => value === true)
       .map(([key]) => input.resultRecovery.map(row => ({ ...row, [key]: false }))),
     input.resultRecovery.map(row => ({ ...row, academicWrites: 1 })),
+    ...[2.766144779174141, 4.49, NaN, Infinity, 21.01].map(failureContrast =>
+      input.resultRecovery.map(row => ({ ...row, failureContrast }))),
   ]) assert.equal(passes({ ...input, resultRecovery }), 0);
   const sensitive = { ...input, resultRecovery: input.resultRecovery.map(row => ({ ...row,
     userId: 'recovery-private-user', token: 'recovery-private-token', source: 'recovery-private-source',

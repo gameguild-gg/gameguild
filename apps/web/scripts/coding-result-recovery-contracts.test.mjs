@@ -5,15 +5,16 @@ import { assertCodingResultRecovery, selectCodingMonacoTransport } from './codin
 
 /** @type {readonly import('./coding-result-recovery-contracts.mts').CodingResultRecoveryEvidence[]} */
 const complete = /** @type {const} */ (['function', 'standard-io']).flatMap(family =>
-  /** @type {const} */ (['editor-module', 'runtime-manifest']).map(fault => ({
-    family, fault, transport: /** @type {const} */ ('network-aborted'), requestsFailed: fault === 'editor-module' ? 2 : 1,
+  /** @type {const} */ (['editor-module', 'runtime-manifest']).flatMap(fault => /** @type {const} */ (['light', 'dark']).map(theme => ({
+    family, fault, theme, failureContrast: 7, themePersistedAfterReload: true,
+    transport: /** @type {const} */ ('network-aborted'), requestsFailed: fault === 'editor-module' ? 2 : 1,
     memberSessionVerified: true, releasedResultVisible: true, frozenSourceReadOnly: true,
     submitDisabled: true, explicitFailureVisible: true, academicSnapshotsUnchanged: true,
     academicWrites: 0, noFabricatedLocalResult: true, reloadRestoresEditorAndResult: true,
     runtimeWorkersDrained: true,
-  })));
+  }))));
 
-test('released result recovery needs every family/fault exactly once', () => {
+test('released result recovery needs every family/fault/theme exactly once', () => {
   assert.doesNotThrow(() => assertCodingResultRecovery(complete));
   assert.throws(() => assertCodingResultRecovery([]), /result recovery/i);
   for (const [index, row] of complete.entries()) {
@@ -21,6 +22,20 @@ test('released result recovery needs every family/fault exactly once', () => {
     assert.throws(() => assertCodingResultRecovery([...complete, row]), /result recovery/i);
     assert.throws(() => assertCodingResultRecovery(complete.map(entry => entry === row ? complete[(index + 1) % complete.length] : entry)), /result recovery/i);
   }
+});
+
+test('released result recovery rejects unreadable, nonfinite and unsupported theme observations', () => {
+  for (const [key, values] of Object.entries({
+    failureContrast: [0, 2.766144779174141, 4.49, 21.01, -1, NaN, Infinity, '7', null],
+    theme: ['', 'system', 'standalone'], themePersistedAfterReload: [false, undefined],
+  })) for (const value of values) {
+    const rejected = structuredClone(complete);
+    Reflect.set(rejected[0], key, value);
+    assert.throws(() => assertCodingResultRecovery(rejected), /result recovery/i, key);
+  }
+  for (const ratio of [4.5, 21]) assert.doesNotThrow(() => assertCodingResultRecovery(
+    complete.map(row => ({ ...row, failureContrast: ratio })),
+  ));
 });
 
 test('released result recovery rejects every missing or false observation', () => {
