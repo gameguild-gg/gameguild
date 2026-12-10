@@ -8,6 +8,7 @@ import { CODING_VALIDATION_DELIVERIES } from './coding-validation-contracts.mts'
 import type { CodingProofKind, CodingValidationCandidate, CodingValidationDeliverySummary, CodingValidationObservation } from './coding-validation-contracts.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
 import type { CodingResultRecoveryEvidence } from './coding-result-recovery-contracts.mts';
+import { CODING_BASIC_GRADEBOOK_STAGES, type CodingBasicGradebookEvidence } from './coding-basic-gradebook-contracts.mts';
 import type { CodingReviewerStaleEvidence, CodingReviewerConcurrentEvidence } from './coding-navigation-contracts.mts';
 import type { CodingStaffReviewEvidence } from './coding-navigation-contracts.mts';
 import { CODING_STAFF_REVOKED_OPERATIONS, CODING_STAFF_REVOKED_SESSIONS, CODING_STAFF_REVOKED_ROUTES, type CodingStaffRevocationEvidence } from './coding-navigation-contracts.mts';
@@ -53,6 +54,7 @@ const sourcePaths: Readonly<Record<CodingProofKind, readonly string[]>> = {
     'apps/api/Source/Modules/GameGuild.Learning.Courses/Services/ProgramWriteService.cs',
     'apps/web/scripts/coding-cycle-core-contracts.mts',
     'apps/web/scripts/coding-result-recovery-contracts.mts',
+    'apps/web/scripts/coding-basic-gradebook-contracts.mts',
     'apps/web/node_modules/next/package.json',
     'apps/web/scripts/coding-route-observation.mjs',
     'packages/features/coding-surface/src/monaco-loading.ts',
@@ -109,6 +111,12 @@ const sourcePaths: Readonly<Record<CodingProofKind, readonly string[]>> = {
     'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/GradingRuntimeDatabaseLock.cs',
     'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/InstructorReviewStageHandler.cs',
     'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/OfficialGradingFinalizationSink.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/AssessmentGradebookProjectionService.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/AssessmentLearnerResultProjectionService.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Workspaces/Queries/LearnerWorkspaceMapper.cs',
+    'apps/web/src/lib/learner/records.ts',
+    'apps/web/src/app/[locale]/learn/courses/[slug]/grades/page.tsx',
+    'packages/features/courses/src/components/learner/learner-records.tsx',
     'apps/web/src/lib/coding-assignment/coding-surface-bridge.ts',
     'packages/features/coding-surface/src/coding-surface.tsx',
     'packages/features/coding-surface/src/coding-workbench.tsx',
@@ -301,6 +309,25 @@ function resultRecovery(value: unknown): CodingResultRecoveryEvidence {
     academicSnapshotsUnchanged: boolean(entry.academicSnapshotsUnchanged), academicWrites: integer(entry.academicWrites),
     noFabricatedLocalResult: boolean(entry.noFabricatedLocalResult),
     reloadRestoresEditorAndResult: boolean(entry.reloadRestoresEditorAndResult), runtimeWorkersDrained: boolean(entry.runtimeWorkersDrained) };
+}
+function basicGradebook(value: unknown): CodingBasicGradebookEvidence {
+  const entry = object(value);
+  const stage = CODING_BASIC_GRADEBOOK_STAGES.find(value => value === entry.stage);
+  if (!stage || (entry.family !== 'function' && entry.family !== 'standard-io') ||
+      (entry.answer !== 'correct' && entry.answer !== 'incorrect')) throw new TypeError('Basic gradebook needs its actual family, answer and stage.');
+  const nullable = (value: unknown) => value === null ? null : integer(value);
+  return {
+    family: entry.family, answer: entry.answer, stage,
+    instructorScoreUnits: integer(entry.instructorScoreUnits), instructorMaxScoreUnits: integer(entry.instructorMaxScoreUnits),
+    runtimeScoreUnits: nullable(entry.runtimeScoreUnits), runtimeMaxScoreUnits: nullable(entry.runtimeMaxScoreUnits),
+    projectionScoreUnits: nullable(entry.projectionScoreUnits), projectionMaxScoreUnits: nullable(entry.projectionMaxScoreUnits),
+    workspaceScoreUnits: nullable(entry.workspaceScoreUnits), coursePercentUnits: nullable(entry.coursePercentUnits),
+    workspaceCoursePercentUnits: nullable(entry.workspaceCoursePercentUnits), contributionCount: integer(entry.contributionCount),
+    memberSessionVerified: boolean(entry.memberSessionVerified), enrollmentIdentityMatched: boolean(entry.enrollmentIdentityMatched),
+    contributionIdentityMatched: boolean(entry.contributionIdentityMatched), feedbackMatched: boolean(entry.feedbackMatched),
+    uiScoreMatched: boolean(entry.uiScoreMatched), uiTotalMatched: boolean(entry.uiTotalMatched),
+    practiceProjectionUnchanged: boolean(entry.practiceProjectionUnchanged), academicWrites: integer(entry.academicWrites),
+  };
 }
 function navigation(value: unknown): CodingNavigationEvidence {
   const entry = object(value);
@@ -625,6 +652,7 @@ function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKi
     cancellationNegatives: list(source.cancellationNegatives).map(cancellationNegative),
     reviewFeedback: list(source.reviewFeedback).map(reviewFeedback),
     resultRecovery: list(source.resultRecovery).map(resultRecovery),
+    basicGradebook: list(source.basicGradebook).map(basicGradebook),
     navigation: list(source.navigation).map(navigation), access: list(source.access).map(access),
     reviewerThemes: list(source.reviewerThemes).map(reviewerTheme),
     reviewerSelection: list(source.reviewerSelection).map(reviewerSelection),
