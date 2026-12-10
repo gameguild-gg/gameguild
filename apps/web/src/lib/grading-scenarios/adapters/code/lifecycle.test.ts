@@ -12,6 +12,7 @@ function fixture() {
   const contents: Record<string, unknown>[] = [];
   const drafts = new Map<string, Record<string, unknown>>();
   const assessments: Record<string, unknown>[] = [];
+  const groups: Record<string, unknown>[] = [];
   const runs = new Map<string, Record<string, unknown>>();
   const members = new Map<CodePersonaKey, string>();
   const tenantId = randomUUID();
@@ -22,7 +23,8 @@ function fixture() {
   const calls: { key: CodePersonaKey; method: string; path: string }[] = [];
   const staff = { granted: false, canEdit: false, canPublish: false, canLearn: false, isOwner: false, hasActiveEnrollment: false };
   const faults = { worker: false, cleanup: false, archive: false, lostTenantReceipt: false, memberRole: false, lostMembershipReceipt: false, missingOwner: false,
-    grant: false, revoke: false, lostGrantReceipt: false, lostRevokeReceipt: false, stickyRevoke: false };
+    grant: false, revoke: false, lostGrantReceipt: false, lostRevokeReceipt: false, stickyRevoke: false,
+    lostGroupReceipt: false, lostPlacementReceipt: false, groupDelete: false, lostGroupDeleteReceipt: false, stickyGroupDelete: false };
   const request = (key: CodePersonaKey): CodeScenarioApi['request'] => async (method, path, body) => {
     calls.push({ key, method, path });
     const value = body === undefined ? {} : object(body);
@@ -75,7 +77,11 @@ function fixture() {
     }
     const content = contents.find((entry) => path.includes(String(entry.id)));
     if (content && path.endsWith(`/content/${content.id}`)) {
-      if (method === 'DELETE') { contents.splice(contents.indexOf(content), 1); return null; }
+      if (method === 'DELETE') {
+        contents.splice(contents.indexOf(content), 1);
+        for (const linked of assessments.filter(entry => entry.contentId === content.id)) assessments.splice(assessments.indexOf(linked), 1);
+        return null;
+      }
       return content;
     }
     if (content && path.endsWith('/authoring')) {
@@ -85,6 +91,34 @@ function fixture() {
     if (content && path.endsWith('/authoring/publish')) {
       if (!assessments.some((entry) => entry.contentId === content.id)) assessments.push({ id: randomUUID(), contentId: content.id });
       return {};
+    }
+    if (path.endsWith('/groups') && method === 'GET') return groups;
+    if (path === '/v1/assessments/groups' && method === 'POST') {
+      expect(key).toBe('instructor');
+      expect(value).toEqual({ courseId: course?.id, name: `[${manifest?.marker}] Basic coding gradebook`, weightPercent: 10000, order: 0 });
+      const group = { ...value, id: randomUUID() }; groups.push(group);
+      if (faults.lostGroupReceipt) throw new Error('lost group receipt');
+      return group;
+    }
+    const group = groups.find(entry => path === `/v1/assessments/groups/${entry.id}`);
+    if (group && method === 'DELETE') {
+      expect(key).toBe('instructor');
+      if (faults.groupDelete) throw new Error('group delete unavailable');
+      if (!faults.stickyGroupDelete) {
+        groups.splice(groups.indexOf(group), 1);
+        for (const entry of assessments) if (entry.assessmentGroupId === group.id) entry.assessmentGroupId = null;
+      }
+      if (faults.lostGroupDeleteReceipt) throw new Error('lost group delete receipt');
+      return null;
+    }
+    const assessment = assessments.find(entry => path === `/v1/assessments/${entry.id}/group`);
+    if (assessment && method === 'PUT') {
+      expect(key).toBe('instructor');
+      expect(manifest?.resources.assessmentGroupId).toBe(value.assessmentGroupId);
+      expect(groups.some(entry => entry.id === value.assessmentGroupId)).toBe(true);
+      assessment.assessmentGroupId = value.assessmentGroupId;
+      if (faults.lostPlacementReceipt) throw new Error('lost placement receipt');
+      return assessment;
     }
     if (path.includes('/assessments/course/')) return assessments;
     if (path.endsWith('/authoring-state')) return { assessmentVersion: 1, publishedMatchesDraft: true, published: { revisionId: String(assessments.find((entry) => path.includes(String(entry.id)))?.id) } };
@@ -134,10 +168,153 @@ function fixture() {
   });
   const lifecycle = createCodeScenarioLifecycle({ store, connect, connectAccessTenant, setStaffReview, checkAssets: vi.fn(async () => undefined) });
   const input = { scenarioKey: 'basic-coding', targetKeys: ['function', 'standard-io'], checkpoint: 'learner-ready', fresh: false, apiBaseUrl: 'http://localhost:8080', webBaseUrl: 'http://localhost:3000' };
-  return { lifecycle, input, calls, connect, connectAccessTenant, setStaffReview, staff, faults, store, contents, accessTenant, get manifest() { return manifest!; }, get course() { return course!; } };
+  return { lifecycle, input, calls, connect, connectAccessTenant, setStaffReview, staff, faults, store, contents, groups, assessments, accessTenant, get manifest() { return manifest!; }, get course() { return course!; } };
 }
 
 describe('Code lab lifecycle boundaries', () => {
+  it('prepares one owned 100-percent grade group for either or both selected families and verifies read-only', async () => {
+    for (const targetKeys of [['function'], ['standard-io'], ['function', 'standard-io']]) {
+      const f = fixture(); const result = await f.lifecycle.prepare({ ...f.input, targetKeys });
+      expect(f.groups).toHaveLength(1);
+      expect(f.manifest.resources.assessmentGroupId).toBe(f.groups[0]?.id);
+      expect(f.assessments).toHaveLength(targetKeys.length);
+      expect(f.assessments.every(entry => entry.assessmentGroupId === f.manifest.resources.assessmentGroupId)).toBe(true);
+      expect(result.state.checks).toContainEqual({ name: 'Owned basic gradebook group', ok: true, detail: null });
+      f.calls.length = 0;
+      await f.lifecycle.prepare({ ...f.input, targetKeys });
+      expect((await f.lifecycle.verify('basic-coding')).state.health).toBe('ready');
+      expect(f.calls.every(call => call.method === 'GET')).toBe(true);
+    }
+  });
+  it('keeps authoring-only preparation free of groups, placements and academic attempts', async () => {
+    const f = fixture(); await f.lifecycle.prepare({ ...f.input, checkpoint: 'authoring-ready' });
+    expect(f.manifest.resources.assessmentGroupId).toBeNull();
+    expect(f.groups).toEqual([]);
+    expect(f.calls.some(call => /\/groups|\/group$|runtime-submissions/.test(call.path))).toBe(false);
+  });
+  it('recovers a lost group create receipt through exact owned identity without duplicating it', async () => {
+    const f = fixture(); f.faults.lostGroupReceipt = true;
+    await expect(f.lifecycle.prepare(f.input)).rejects.toThrow('lost group receipt');
+    expect(f.manifest.resources.assessmentGroupId).toBeNull();
+    expect(f.manifest.checkpoint).toBe('authoring-ready');
+    f.faults.lostGroupReceipt = false;
+    await f.lifecycle.prepare(f.input);
+    expect(f.manifest.resources.assessmentGroupId).toBe(f.groups[0]?.id);
+    expect(f.calls.filter(call => call.method === 'POST' && call.path === '/v1/assessments/groups')).toHaveLength(1);
+  });
+  it('recovers a lost placement receipt by live reads instead of rewriting an already placed assessment', async () => {
+    const f = fixture(); f.faults.lostPlacementReceipt = true;
+    await expect(f.lifecycle.prepare(f.input)).rejects.toThrow('lost placement receipt');
+    expect(f.manifest.resources.assessmentGroupId).not.toBeNull();
+    f.faults.lostPlacementReceipt = false;
+    await f.lifecycle.prepare(f.input);
+    expect(f.calls.filter(call => call.method === 'PUT' && call.path.endsWith('/group'))).toHaveLength(2);
+  });
+  it('resets an owned group whose creation committed before its receipt was recorded', async () => {
+    const f = fixture(); f.faults.lostGroupReceipt = true;
+    await expect(f.lifecycle.prepare(f.input)).rejects.toThrow('lost group receipt');
+    expect(f.manifest.resources.assessmentGroupId).toBeNull();
+    const result = await f.lifecycle.reset('basic-coding');
+    expect(result.failures).toEqual([]);
+    expect(result.removed).toContain('owned basic gradebook group');
+    expect(f.groups).toEqual([]);
+    expect(f.store.remove).toHaveBeenCalledOnce();
+  });
+  it('refuses missing recorded or foreign placements before repeating preparation writes', async () => {
+    for (const change of ['missing-group', 'foreign-group', 'foreign-placement']) {
+      const f = fixture(); f.faults.lostPlacementReceipt = true;
+      await expect(f.lifecycle.prepare(f.input)).rejects.toThrow('lost placement receipt');
+      f.faults.lostPlacementReceipt = false;
+      if (change === 'missing-group') f.groups.length = 0;
+      else if (change === 'foreign-group') Reflect.set(f.groups[0]!, 'id', randomUUID());
+      else Reflect.set(f.assessments[0]!, 'assessmentGroupId', randomUUID());
+      f.calls.length = 0;
+      await expect(f.lifecycle.prepare(f.input)).rejects.toThrow(/group/i);
+      expect(f.calls.every(call => call.method === 'GET')).toBe(true);
+      expect(f.store.remove).not.toHaveBeenCalled();
+    }
+  });
+  it('fails live verification on changed weight, missing or foreign placement without repairing data', async () => {
+    for (const change of ['weight', 'missing-placement', 'foreign-placement', 'missing-group']) {
+      const f = fixture(); await f.lifecycle.prepare(f.input);
+      if (change === 'weight') Reflect.set(f.groups[0]!, 'weightPercent', 5000);
+      else if (change === 'missing-group') f.groups.length = 0;
+      else Reflect.set(f.assessments[0]!, 'assessmentGroupId', change === 'missing-placement' ? null : randomUUID());
+      f.calls.length = 0;
+      const result = await f.lifecycle.verify('basic-coding');
+      expect(result.state.health).toBe('unhealthy');
+      expect(result.state.checks).toContainEqual(expect.objectContaining({ name: 'Owned basic gradebook group', ok: false }));
+      expect(f.calls.every(call => call.method === 'GET')).toBe(true);
+    }
+  });
+  it('refuses ambiguous or foreign group ownership before any destructive command', async () => {
+    for (const change of ['duplicate', 'foreign-name', 'foreign-course', 'additional-group', 'foreign-placement']) {
+      const f = fixture(); await f.lifecycle.prepare(f.input);
+      if (change === 'duplicate') f.groups.push({ ...f.groups[0], id: randomUUID() });
+      else if (change === 'foreign-name') Reflect.set(f.groups[0]!, 'name', 'Not a scenario resource');
+      else if (change === 'foreign-course') Reflect.set(f.groups[0]!, 'courseId', randomUUID());
+      else if (change === 'additional-group') f.groups.push({ id: randomUUID(), courseId: f.course.id, name: 'Foreign' });
+      else Reflect.set(f.assessments[0]!, 'assessmentGroupId', randomUUID());
+      f.calls.length = 0;
+      const result = await f.lifecycle.reset('basic-coding');
+      expect(result.failures).toHaveLength(1);
+      expect(f.calls.every(call => call.method === 'GET')).toBe(true);
+      expect(f.store.remove).not.toHaveBeenCalled();
+    }
+  });
+  it('does not treat a missing recorded assessment as already deleted while its content is still active', async () => {
+    const f = fixture(); await f.lifecycle.prepare(f.input);
+    f.assessments.length = 0;
+    f.calls.length = 0;
+    expect((await f.lifecycle.reset('basic-coding')).failures).toEqual([expect.stringMatching(/assessment ownership/i)]);
+    expect(f.calls.every(call => call.method === 'GET')).toBe(true);
+    expect(f.store.remove).not.toHaveBeenCalled();
+  });
+  it('does not adopt an unlinked assessment by matching two absent content identities', async () => {
+    const f = fixture(); await f.lifecycle.prepare({ ...f.input, checkpoint: 'authoring-ready', targetKeys: ['function'] });
+    const partial = structuredClone(f.manifest);
+    partial.resources.targets[0]!.contentId = null;
+    partial.resources.targets[0]!.contentSlug = null;
+    await f.store.write(partial);
+    f.contents.length = 0;
+    f.assessments.push({ id: randomUUID(), contentId: null });
+    f.calls.length = 0;
+    expect((await f.lifecycle.reset('basic-coding')).failures).toEqual([expect.stringMatching(/assessment ownership/i)]);
+    expect(f.calls.every(call => call.method === 'GET')).toBe(true);
+    expect(f.store.remove).not.toHaveBeenCalled();
+  });
+  it('retains ownership on failed or ineffective group deletion and verifies absence before deleting the course', async () => {
+    for (const fault of ['groupDelete', 'stickyGroupDelete'] as const) {
+      const f = fixture(); await f.lifecycle.prepare(f.input); f.faults[fault] = true;
+      const courseId = f.course.id;
+      const result = await f.lifecycle.reset('basic-coding');
+      expect(result.failures).toHaveLength(1);
+      expect(f.manifest.resources.assessmentGroupId).not.toBeNull();
+      expect(f.store.remove).not.toHaveBeenCalled();
+      expect(f.course).not.toBeNull();
+      f.faults[fault] = false;
+      const recovered = await f.lifecycle.reset('basic-coding');
+      expect(recovered.failures).toEqual([]);
+      expect(recovered.removed).toContain('owned basic gradebook group');
+      expect(f.groups).toEqual([]);
+      expect(f.store.remove).toHaveBeenCalledOnce();
+      const deletedGroup = f.calls.findIndex(call => call.method === 'DELETE' && call.path.includes('/assessments/groups/'));
+      const removedCourse = f.calls.findIndex(call => call.method === 'DELETE' && call.path === `/v1/courses/${courseId}`);
+      expect(removedCourse).toBeGreaterThan(deletedGroup);
+      expect(f.calls.slice(deletedGroup + 1, removedCourse).some(call => call.method === 'GET' && call.path.endsWith('/groups'))).toBe(true);
+    }
+  });
+  it('retains a lost deletion receipt and completes reset without deleting a group twice', async () => {
+    const f = fixture(); await f.lifecycle.prepare(f.input); f.faults.lostGroupDeleteReceipt = true;
+    expect((await f.lifecycle.reset('basic-coding')).failures).toEqual(['lost group delete receipt']);
+    expect(f.manifest.resources.assessmentGroupId).not.toBeNull();
+    expect(f.groups).toEqual([]);
+    expect(f.store.remove).not.toHaveBeenCalled();
+    f.faults.lostGroupDeleteReceipt = false;
+    expect((await f.lifecycle.reset('basic-coding')).failures).toEqual([]);
+    expect(f.calls.filter(call => call.method === 'DELETE' && call.path.includes('/assessments/groups/'))).toHaveLength(1);
+    expect(f.store.remove).toHaveBeenCalledOnce();
+  });
   it('revokes/restores owned staff access without deleting or rewriting any academic resource', async () => {
     const f = fixture(); await f.lifecycle.prepare(f.input);
     const resources = structuredClone(f.manifest.resources);
