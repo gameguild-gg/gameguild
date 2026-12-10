@@ -1,10 +1,26 @@
 # Part-04 implementation state
 
-Updated: 2026-12-10. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-25 / CS-ADR-108. Retained decisions: D-04-11 through 24 and CS-ADR-085 through 107.
+Updated: 2026-12-10. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-26 / CS-ADR-109. Retained decisions: D-04-11 through 25 and CS-ADR-085 through 108.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
+
+**D-04-26 / CS-ADR-109: actual basic-gradebook agreement locally qualified.**
+The [academic ledger](../../../testing/coding-grading/basic-gradebook-evidence.md)
+retains four failed sources/zero-pass candidates and separate cleanup of the
+interrupted run. Complete official `host-official-7PY0XB` / `candidate-ZG7Y6O`
+passes 23 cases/eight academic flows/eight recovery rows/twenty gradebook stages;
+unchanged practice `host-solving-H2TjPP` / `candidate-leuntJ` passes eight cases.
+Both have zero errors/cleanup/workers. Twenty product gates, final 158 native/
+Chrome controls, strict types, sixteen-path unsuppressed lint and post-host
+AGENTS selections 587/833/8 pass. The paired audit verifies 146 hashes/286
+captures, exact candidates, failed receipts and owned fixture/port cleanup.
+Source stays `beac663a6c` plus captured worktree. No canonical, whole-phase or
+advanced-matrix promotion; startup/C3, the older action finding, Quiz, human
+and final build/CI obligations remain explicit.
+
+### Retained fixture qualification
 
 **D-04-25 / CS-ADR-108: simple-group fixture and reset guards locally qualified.**
 Source commit `915b21805a` prepares/verifies/resets one owned 100% group through
@@ -379,7 +395,7 @@ No canonical, whole-phase or final safety acceptance is inferred.
 ## Next Action
 
 1. E2E-01 scope/selection/reporting is locally qualified; preserve the complete
-   catalog, source oracles and pending gradebook cases. Pair 03-A/B with
+   catalog and source oracles. Pair 03-A/B with
    essential startup, error readability and C3 obligations. Actual learner
    frozen-source/released-result failure/reload passes under CS-ADR-106;
    keep its exact source and full regressions. CS-ADR-107 additionally qualifies
@@ -387,11 +403,15 @@ No canonical, whole-phase or final safety acceptance is inferred.
    themes; this remains bounded evidence, not whole UI/UX approval.
    C3 remains nonpassing; current source and affected regressions must support
    any later repair. Preserve the existing owner's follow-up and raw failures.
-2. Reuse the locally qualified owned-group fixture under D-04-25 to qualify
-   actual basic-gradebook API/browser evidence under its two new IDs;
-   the broader weighted/replay cases stay pending with shared grading.
-3. Complete G-QUIZ-CORE, the shared-fixture human walkthrough,
-   affected builds and final selected CI proof.
+2. Retain D-04-26's 23-case/20-row official and unchanged eight-case practice
+   qualification. Broader weights/replay stay pending with shared grading;
+   source changes, not documentation edits, determine affected replays.
+3. Next: G-QUIZ-CORE. Independently prove explicit refresh/fresh-Member released
+   score-and-feedback readback missing from the current smoke's retained-page
+   oracle, then run existing contracts/complete selected smoke. This is a
+   source-inspected coverage gap, not a demonstrated Quiz product defect.
+4. Complete the shared-fixture human walkthrough, affected builds and final
+   selected CI proof, preserving startup/C3 and the older unattributed finding.
 
 Existing staff/revocation, concurrent/stale, local-execution and tenant
 observations stay in the complete hosts. Groups, wider contention and advanced
@@ -405,9 +425,9 @@ or lab-ownership repair proves its cause or waives its original failed oracle.
 | Gate | Implemented or observed | Still required for coding completion |
 | --- | --- | --- |
 | CODE-E2E-00 / CODE-UI-07 | scoped asset/consumer proofs | final integration source, builds and selected CI provenance |
-| CODE-E2E-01 | catalog, strict delivery selection and complete report summaries locally qualified | actual bounded basic-gradebook source and final evidence integration |
+| CODE-E2E-01 | catalog, strict delivery selection, complete summaries and bounded basic-gradebook source locally qualified | final evidence integration |
 | CODE-E2E-02 | owned basic two-family lifecycle, access tenant and staff operations | essential partial-failure/cleanup evidence; advanced checkpoints/recovery matrices transfer |
-| CODE-E2E-03 | contract/transport/technical/access and privacy evidence | remaining essential authoring/result access and basic gradebook agreement |
+| CODE-E2E-03 | contract/transport/technical/access/privacy and actual bounded basic-gradebook agreement | remaining essential authoring/result access integration |
 | CODE-E2E-04 | complete bounded Code hosts, staff, isolated recovery and actual released-result failure/reload/readability in both themes | startup, C3, human and integrated core evidence |
 | CODE-E2E-05 | protected lab and real prepare/reset replay | human academic acceptance and essential actionable diagnostics |
 | CODE-E2E-06 / CODE-E2E-07 | mappings recorded | scoped orchestration, G-QUIZ-CORE, reviewed reports, human/build/CI and integrated PR readiness |

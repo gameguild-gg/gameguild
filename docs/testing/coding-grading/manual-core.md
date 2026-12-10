@@ -104,6 +104,12 @@ reports, repository files or CI artifacts.
    released academic grades. Record this as bounded basic-gradebook evidence,
    not proof of regrade/override or arbitrary weighted-group combinations.
 
+When another finalized result in the same positive-weight group is still
+withheld, the group and current course total show **Awaiting release**; already
+released individual results remain visible. A released zero is still a real
+numeric result. If the workspace API fails, use the existing error/retry state:
+an empty assessment list must not be used to represent a failed gradebook read.
+
 Interactive editing and public practice run in the learner's browser. Submit
 uses the existing server-controlled official executor and backend grading.
 Local practice output is never accepted as an academic verdict.

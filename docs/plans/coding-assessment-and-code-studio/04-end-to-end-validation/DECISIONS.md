@@ -405,6 +405,25 @@ owns actual results and failed attempts. This prerequisite is not a score,
 total or release proof: the two BASIC-GRADEBOOK IDs stay unmapped, their
 broader weighted cases stay with the joint program, and 03/04 remain open.
 
+### `D-04-26`. Require actual basic-gradebook agreement without expanding policy
+
+Recorded: 2026-12-10, paired CS-ADR-109. Reuse the owned simple fixture and
+unchanged complete official/practice oracles. Strict contracts and independent
+rejection controls precede actual observations of withholding, release,
+refresh/new session and completed-course totals in both families and answer
+variants. Compare the real immutable identity, runtime, gradebook, workspace,
+feedback and visible result; retain practice isolation and no-write controls.
+Keep the [academic ledger](../../../testing/coding-grading/basic-gradebook-evidence.md),
+every unqualified attempt and unchanged canonical statuses explicit. The two
+stable IDs bind only to the complete extended 23-case/20-row source oracle;
+binding alone cannot qualify a case. No broader matrix,
+SDK/IDE/executor/platform change, migration or scenario lifecycle CLI follows.
+Scoped observer corrections retain live completed-body draining, one real
+refresh and bounded HTTP-200-plus-UI acknowledgement for staff lab operations.
+Streaming EOF is not an academic commitment oracle. Keep independent failure
+controls, original capability/snapshot/privacy assertions and every failed
+source; the older generic action-response finding remains unattributed.
+
 ## Como atualizar
 
 Registrar aqui somente decisoes que alterem fronteiras, oracles, privacidade,

@@ -22,8 +22,10 @@ delivery selection/reporting: 59 cases, 56 technical core, 50 coding-completion,
 six shared-grading and three later/limitation cases. All initial 57 IDs/oracles
 remain intact. Explicit delivery selection rejects omitted required IDs;
 candidate summaries retain unobserved/transferred work as pending and preserve
-failed source oracles. The two new bounded BASIC-GRADEBOOK cases stay unmapped
-until their actual API/browser evidence passes. Full weighted/regrade cases
+failed source oracles. The two bounded BASIC-GRADEBOOK cases bind only to
+CS-ADR-109's complete 23-case/20-observation official oracle. Binding is source
+eligibility, not qualification; failed sources pass zero cases. Actual API/
+browser evidence and human review stay required. Full weighted/regrade cases
 retain their original contracts. Follow G-QUIZ-CORE in the
 [completion gates](../../plans/coding-assessment-and-code-studio/03-coding-surface/QUALITY-GATES.md)
 before final integration acceptance. Known coding failures remain with 03/04.
@@ -314,6 +316,22 @@ completed-body read failure. Real-Chrome delayed-read, terminated-worker and
 unreadable-body controls must pass; markers retain both leak/error reporting.
 Collector hashes are required for both official and practice candidates. This
 finite test lifecycle does not repair shared instrumentation logging privacy.
+
+The gradebook observer additionally drains completed-body reads while keeping
+the subscription alive before/after controlled navigation. Refresh reloads the
+exact already-observed page once. Require the live-drain, late-registered-read
+and actual navigation controls alongside the three original collector controls;
+never filter an unreadable body or claim an undelivered worker body was scanned.
+The single thirty-second observation budget is unchanged. These isolated
+fixtures cannot replace the complete actual official/practice oracles.
+
+Privileged staff-access lab operations match the actual same-origin/path
+Server Action and require HTTP 200 plus its durable UI acknowledgement within
+one infrastructure budget. A streaming transport's EOF is not a commitment
+oracle. Explicit UI failure/non-200 responses still reject; subsequent real
+capability/snapshot checks stay mandatory. Require the independent streaming
+controls in `coding-lab-browser-support.test.mjs`. This boundary neither
+filters learner body-read errors nor attributes the older generic action error.
 
 CS-ADR-097 qualifies that shared hook separately. For a request-error sink
 change, run the real exported hook's console/telemetry/fallback tests,

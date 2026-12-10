@@ -42,6 +42,92 @@ request-error log entries leave `CS-HOST-REQUEST-ERROR-PRIVACY` open; zero
 practice entries are not a repair. Historical 13/15/17-case observations below
 retain their earlier source scope and do not certify the new timeout contract.
 
+## `CS-HARNESS-LAB-OPERATION-EOF`
+
+- Owner: coding web-lab browser helper, CS-ADR-109 / D-04-26; not product
+  grading, authorization policy, Emception or the older unattributed action error.
+- `host-official-qlt2KX` stops progressing after sixteen valid gradebook rows:
+  the operation returns HTTP 200 and UI success, but an unbounded transport EOF
+  wait remains pending. The owned interruption leaves three source errors/two
+  cleanup errors and a zero-pass candidate. Separate ownership-checked web
+  cleanup succeeds; preserve both receipts without rewriting the failure.
+- Three streaming Chrome controls compile before behavior; the old EOF order
+  produces two assertion REDs and one passing non-200 control. The bounded
+  HTTP-200-plus-UI-acknowledgement repair passes all three, then 158 native
+  controls, strict types and sixteen-path unsuppressed lint.
+- State: locally qualified harness repair and complete actual official/practice
+  replays with exact evidence/cleanup audit. `host-official-7PY0XB` traverses
+  both revoked/restored staff flows with no reported errors. Keep subsequent
+  live capabilities/snapshots and every original oracle. No privacy error
+  filtering, transport EOF claim or enlarged infrastructure budget.
+- See the [academic ledger](../../../testing/coding-grading/basic-gradebook-evidence.md).
+
+## `CS-HARNESS-GRADEBOOK-NAVIGATION-PRIVACY`
+
+- Owner: the coding browser proof and completed-response privacy collector,
+  CS-ADR-109 / D-04-26; not grading policy, platform authentication or Emception.
+- `host-official-RzMMpK` records twenty actual gradebook rows satisfying their
+  own strict contract, but six completed-body reads fail after navigation.
+  Its whole oracle fails and `candidate-EiNoT1` passes zero cases; owned reset/
+  archive succeeds without cleanup errors or surviving runtime workers.
+- The new refresh path used goto plus immediate reload. The isolated old-order
+  control measures three documents instead of two and a navigation command
+  racing a pending body read. Four independent REDs precede seven passing
+  Chrome controls; 155 native controls, strict types and fourteen-path exact
+  unsuppressed lint pass after live draining and a same-page single reload.
+- State: the synchronization repair and complete official/practice replay are
+  locally qualified, with exact source/candidate/cleanup audit. The complete
+  23-case/twenty-row official source has no completed-body read errors.
+  Keep unreadable bodies as errors, private-marker detection active, original
+  terminated-worker semantics and the unchanged thirty-second read budget.
+- See the [academic ledger](../../../testing/coding-grading/basic-gradebook-evidence.md).
+
+## `CS-GRADEBOOK-ENROLLMENT-IDENTITY`
+
+- Owner: Learning.Assessments gradebook read projection, CS-ADR-109 / D-04-26;
+  not platform authentication, Emception, executor or AI review.
+- Confirmed in `host-official-1JgOWl`: after official instructor finalization,
+  the activity membership returns one captured contribution while the same
+  learner/course's canonical enrollment returns none. Workspace reads prefer
+  that canonical ID. An empty projection is not the student's actual zero.
+- The exact original failure is followed by a consequential missing-stage
+  assertion. Its candidate `candidate-yBzk3n` has zero passing cases; owned
+  reset/archive succeeds with no cleanup errors or surviving runtime workers.
+- State: the bounded read-only repair passes twenty domain regressions after
+  thirteen independent REDs and the complete current-source 23-case/twenty-row
+  official oracle, plus unchanged practice and exact paired audit.
+  Preserve actual enrollment, assessment, submission and round identity;
+  never duplicate academic writes, merge unrelated courses/users or guess a
+  winner for ambiguous identities/contributions. No new authorization policy
+  or schema/migration is implied by a read-only relation repair.
+- See the [academic ledger](../../../testing/coding-grading/basic-gradebook-evidence.md).
+
+## `CS-GRADEBOOK-PARTIAL-WITHHELD-TOTAL`
+
+- Owner: courses learner-record UI, CS-ADR-109 / D-04-26; not Emception.
+- An independent component counterexample confirms that released work plus
+  withheld work in one group presents a partial total as available. The repair
+  withholds the aggregate, not the released individual grade. A course total
+  is unavailable only for withheld positive-weight groups; zero-weight
+  withholding and released-zero controls stay valid.
+- State: nine component tests pass after the RED and a separately caught
+  wrong-counter edit. The complete actual official source qualifies the simple
+  100%-group mixed-release UI, refresh, independent login and final totals.
+  No mixed-correctness/weight/regrade policy-matrix proof follows.
+- See the [academic ledger](../../../testing/coding-grading/basic-gradebook-evidence.md).
+
+## `CS-LEARNER-WORKSPACE-ERROR-MASQUERADE`
+
+- Owner: web learner-record adapter, CS-ADR-109 / D-04-26; not authorization
+  policy or Emception. Failed reads returned empty assessments, disguising
+  failures as an empty gradebook.
+- Four network/403/404/500 controls fail before the repair. A static sanitized
+  exception now reaches the existing route error/retry surface; no-auth and
+  successful-empty responses remain distinct.
+- State: sixteen adapter tests pass. This is not an actual transport-failure
+  browser proof or a change to a permission decision.
+- See the [academic ledger](../../../testing/coding-grading/basic-gradebook-evidence.md).
+
 ## `CS-HOST-SERVER-ACTION-RESPONSE`
 
 - Owner: web Server Action response / browser orchestration, attribution
