@@ -42,6 +42,20 @@ program changes neither boundary and introduces no scenario lifecycle CLI.
 
 ## Start with contracts
 
+CS-ADR-108 / D-04-25 adds one owned 10000-unit (100%) grade group to the
+existing Code lab's unanswered learner-ready fixture, with exact placements
+for its selected families. Record its ID in the current strict manifest;
+never migrate or discard older ownership implicitly. Live Verify is read-only.
+Reset refuses foreign/ambiguous groups or live assessment/content mismatches,
+requires a real content ID to own an active assessment and resumes an absent
+pair only after both are missing from active reads. The fake must match the
+existing APIs: content deletion also hides its linked assessment; group
+deletion clears placements. Retain failed delete/receipt attempts and verify
+group absence before deleting the course. No second seeder/CLI or direct DB
+write. Preparation alone cannot pass the two BASIC-GRADEBOOK IDs. See the
+[fixture ledger](./basic-gradebook-fixture-evidence.md) and keep their actual
+score/release/total proof separate, with all original host oracles unchanged.
+
 ```bash
 pnpm --filter @game-guild/web typecheck:coding:validation
 pnpm --filter @game-guild/web test:coding:validation:catalog

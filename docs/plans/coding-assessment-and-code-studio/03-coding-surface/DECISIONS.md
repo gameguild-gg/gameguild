@@ -3412,6 +3412,34 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   owns actual gates and their limits. Earlier reports keep original source/
   oracle identities. No human/canonical/whole-phase promotion is implied.
 
+## `CS-ADR-108`. Own the basic gradebook fixture before qualifying academic totals
+
+- Recorded: 2026-12-10. Accepted bounded prerequisite for the two BASIC-GRADEBOOK
+  cases; paired D-04-25. Actual qualification is recorded separately in the
+  [fixture ledger](../../../testing/coding-grading/basic-gradebook-fixture-evidence.md).
+- The current protected Code laboratory prepares one uniquely marked 100%
+  grade group for its selected assessments using the course owner's existing
+  authorized APIs. Authoring-only preparation creates no group or placement.
+  This is the existing simple-course prerequisite, not a new group matrix.
+- Record a nullable group identity in the single strict manifest. Do not
+  migrate an older ownership record or create a second fixture/seeder/CLI.
+  Recover a lost create receipt only by exact owned course/marker identity;
+  persist that identity before placing selected assessments. Refuse foreign,
+  ambiguous or replaced groups/placements rather than overwrite them.
+- Live verification is read-only and checks exact 10000-unit weight and each
+  selected assessment/content/group identity. Reset validates all remote
+  ownership before any destructive command, deletes only the owned group and
+  verifies its absence before removing the course. Preserve ownership and an
+  explicit failure on incomplete reset; never claim physical record deletion.
+- Strict contracts and independent failure controls precede implementation.
+  Regress the shared Code/Quiz lab, complete existing 21/eight-case hosts,
+  strict types, unsuppressed lint, source/candidate integrity and owned cleanup.
+  Preparation cannot qualify either academic gradebook case; keep both IDs
+  unmapped until the intended API/browser/release/total observations pass.
+- No API/schema/migration, auth policy, grading rule, executor, SDK or IDE
+  change. Advanced weights/regrade/group permutations remain with the joint
+  program, and canonical statuses remain human-controlled.
+
 ## Modelo para novas decisoes
 
 ```text

@@ -53,6 +53,11 @@ instructor-owned test runs, and actively enrolls Learners A, B, C and D. It does
 **not** start an academic attempt or answer/submit on behalf of any learner.
 The outsider has no enrollment or course grant.
 
+Learner-ready also creates one owned **100% grade group**, containing only the
+selected assessments. Authoring-ready creates no group or placements. This
+prepares the simple gradebook check below; it is not evidence that academic
+scores, visibility or totals already pass that check.
+
 The additional **Staff reviewer** is a separate ordinary Member with only the
 exact course Review permission, without enrollment, ownership, Edit or Publish.
 The current SystemAdmin web-lab session prepares this grant through the existing
@@ -106,18 +111,21 @@ Local practice output is never accepted as an academic verdict.
 ## Resume, verify and reset
 
 - **Refresh** inspects retained local state. After reopening the page, use
-  **Verify** for current API/publication/enrollment/worker checks; a manifest
+  **Verify** for current API/publication/enrollment/worker and exact owned
+  grade-group/placement checks; a manifest
   alone cannot prove readiness.
 - Repeating **Prepare** resumes the same selection and recorded ownership.
   It does not answer for learners, silently discard failed resources or
   overwrite an already-ready exercise definition.
-- **Reset** removes only the recorded course/content/assessment resources
+- **Reset** removes only the recorded course/content/assessment/grade-group resources
   after checking remote ownership, revokes the recorded staff Review permission
   and verifies denial before deletion, and archives the owned access-test tenant
   through its normal API. The inactive archive record and accounts remain;
   this is not physical tenant deletion, account or database cleanup. Failed
-  cleanup preserves the manifest and diagnostic.
-- The current fixture includes the staff persona and explicit grant intent.
+  cleanup preserves the manifest and diagnostic. Grade-group absence is
+  verified before the course is deleted.
+- The current fixture includes the staff persona, explicit grant intent and
+  nullable owned grade-group identity.
   An older manifest is rejected without migration or deletion. Reset it using
   the checkout that created it before upgrading; do not erase its ownership
   record to force a new preparation.

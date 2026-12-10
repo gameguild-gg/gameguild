@@ -1,9 +1,39 @@
 # Coding surface implementation state
 
-Updated: 2026-12-09. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Current scope: CS-ADR-103 / D-04-20. Validation: CS-ADR-107 / D-04-24. Retained decisions: CS-ADR-085 through 106. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Updated: 2026-12-10. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
+Current scope: CS-ADR-103 / D-04-20. Validation: CS-ADR-108 / D-04-25. Retained decisions: CS-ADR-085 through 107. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
+
+**CS-ADR-108 / D-04-25: owned basic grade group locally qualified.**
+Source commit `915b21805a` adds one owned 100% group and exact selected-family
+placement to the existing web-only lab. Independent REDs also expose two
+owning reset guards; non-null content ownership and absent-pair recovery
+repair them without changing the API, SDK or auth policy. All 92 shared-lab,
+138 native/Chrome, 440 web and 19 executor controls pass, with strict types,
+exact unsuppressed lint and warning-clean AGENTS selections 587/833/8.
+The scenario typecheck's default-heap OOM remains a failed resource attempt;
+the serial local 8 GB TypeScript-only repeat passes without relaxing checks.
+The [fixture ledger](../../../testing/coding-grading/basic-gradebook-fixture-evidence.md)
+retains `host-official-EoeHFr` / `candidate-7NQaEZ`: all eight academic flows
+complete, but one uncaught generic Server Action response error leaves its
+whole oracle false and zero passing candidates. Cleanup succeeds. Preserve
+`CS-HOST-SERVER-ACTION-RESPONSE` as open/unattributed; neither the lab fixes
+nor a clean replay can be called its repair. Current-source official
+`host-official-q5Bphk` / `candidate-qLNSjK` passes all 21 cases, eight flows
+and eight recovery rows; practice `host-solving-osvRJS` / `candidate-34NWiR`
+passes all eight cases. Both retain zero reported errors/cleanup/workers.
+The post-host AGENTS selections pass 587/833/8 again, warning-clean with no
+skips; the final paired audit matches 139 hashes/266 PNG digests, exact
+candidates and owned fixture/port cleanup. Normal combined-family lifecycle
+success is not actual crash/lost-receipt recovery. Both BASIC-GRADEBOOK IDs
+stay unmapped; actual scores/totals, startup/C3, Quiz, human and final build/CI
+stay open. No canonical or whole-phase promotion.
+
+### Retained qualification history
+
+The dated qualifications and pending statements below describe their original
+scope. The current scope map and Next Action section govern future work.
 
 **CS-ADR-107 / D-04-24: client-failure message readability locally qualified.**
 The [contrast ledger](../../../testing/coding-grading/editor-failure-contrast-evidence.md)
@@ -22,11 +52,6 @@ The post-.NET audit verifies 139 hashes/266 PNG digests, both exact candidates
 and owned fixture/port cleanup. Source stays `7278cbdb07` plus captured worktree.
 No SDK/API/schema/policy or canonical promotion. Startup/C3, actual basic
 gradebook, Quiz, human and final build/CI remain open.
-
-### Retained qualification history
-
-The dated qualifications and pending statements below describe their original
-scope. The current scope map and Next Action section govern future work.
 
 **CS-ADR-106 / D-04-23: authenticated released-result recovery locally qualified.**
 The [execution ledger](../../../testing/coding-grading/released-result-recovery-evidence.md)
@@ -378,7 +403,8 @@ weighted matrices remain pending with the joint owner. No canonical promotion.
    under both supported themes; retain its exact sources and failed receipts.
    Keep original startup causality and C3's failed oracle/owner follow-up;
    a warm replay or color repair does not resolve them.
-2. Qualify actual basic-gradebook API/browser evidence under its two new IDs;
+2. Reuse the locally qualified owned-group fixture under CS-ADR-108 to qualify
+   actual basic-gradebook API/browser evidence under its two new IDs;
    preserve the full weighted-gradebook cases as pending with shared grading.
 3. Prove G-QUIZ-CORE, then finish the same-course human
    academic walkthrough, affected builds and actual final CI evidence.
@@ -389,6 +415,8 @@ access and tenant observations. Rerun affected evidence when source changes;
 do not recreate the lab or broaden the core with new group/policy cases.
 The paired [part-04 state](../04-end-to-end-validation/IMPLEMENTATION-STATE.md)
 uses this same execution order.
+Keep the new `CS-HOST-SERVER-ACTION-RESPONSE` failure and its unverified
+attribution explicit; it cannot inherit C3's exception or a claimed SDK cause.
 
 ## Completion status
 

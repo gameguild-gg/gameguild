@@ -1,10 +1,40 @@
 # Part-04 implementation state
 
-Updated: 2026-12-09. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-24 / CS-ADR-107. Retained decisions: D-04-11 through 23 and CS-ADR-085 through 106.
+Updated: 2026-12-10. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-25 / CS-ADR-108. Retained decisions: D-04-11 through 24 and CS-ADR-085 through 107.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
+
+**D-04-25 / CS-ADR-108: simple-group fixture and reset guards locally qualified.**
+Source commit `915b21805a` prepares/verifies/resets one owned 100% group through
+the same protected Code lab and existing owner APIs. Independent failure
+controls correct two owning reset guards, not backend behavior: absent pairs
+can resume, null content IDs cannot own an assessment, and live/foreign data
+still blocks unsafe deletion. All local affected gates pass: 92 shared-lab,
+138 native/Chrome, 440 web, 19 executor controls, complete strict types,
+unsuppressed exact lint and AGENTS selections 587/833/8, no skips. Preserve
+the default-4-GB V8 failure and successful local TypeScript-only 8-GB repeat.
+The [fixture ledger](../../../testing/coding-grading/basic-gradebook-fixture-evidence.md)
+keeps the first complete actual replay nonpassing: `host-official-EoeHFr` /
+`candidate-7NQaEZ`, eight academic flows but an uncaught generic action-response
+error, false whole oracle and zero passing candidates. Owned cleanup succeeds.
+`CS-HOST-SERVER-ACTION-RESPONSE` is open/unattributed, not an Emception/C3
+diagnosis. Current-source official `host-official-q5Bphk` / `candidate-qLNSjK`
+passes all 21 cases/eight flows/eight recovery rows; unchanged practice
+`host-solving-osvRJS` / `candidate-34NWiR` passes all eight cases. Both retain
+zero reported errors/cleanup/workers. The final post-host AGENTS selections
+pass 587/833/8 again, warning-clean with no skips. The paired audit verifies
+139 exact hashes/266 PNG digests, both candidate projections and owned
+fixture/port cleanup. This qualifies normal combined-family lifecycle, not
+actual crash/lost-receipt recovery. The two BASIC-GRADEBOOK IDs stay unmapped;
+actual score/total agreement and startup/C3, Quiz, human and final build/CI
+remain separate open obligations. No canonical or whole-phase promotion.
+
+### Retained qualification history
+
+The dated qualifications and pending statements below describe their original
+scope. The current scope map and Next Action section govern future work.
 
 **D-04-24 / CS-ADR-107: client-failure message readability locally qualified.**
 The [contrast ledger](../../../testing/coding-grading/editor-failure-contrast-evidence.md)
@@ -23,11 +53,6 @@ hashes/266 PNG digests, both candidates and owned fixture/port cleanup.
 Source stays `7278cbdb07` plus worktree, not a later commit. No API/SDK/schema/
 policy change, canonical or whole-phase promotion. Startup/C3, actual basic
 gradebook, Quiz, human and final build/CI stay open.
-
-### Retained qualification history
-
-The dated qualifications and pending statements below describe their original
-scope. The current scope map and Next Action section govern future work.
 
 **D-04-23 / CS-ADR-106: authenticated released-result recovery locally qualified.**
 The [execution ledger](../../../testing/coding-grading/released-result-recovery-evidence.md)
@@ -362,7 +387,8 @@ No canonical, whole-phase or final safety acceptance is inferred.
    themes; this remains bounded evidence, not whole UI/UX approval.
    C3 remains nonpassing; current source and affected regressions must support
    any later repair. Preserve the existing owner's follow-up and raw failures.
-2. Qualify actual basic-gradebook API/browser evidence under its two new IDs;
+2. Reuse the locally qualified owned-group fixture under D-04-25 to qualify
+   actual basic-gradebook API/browser evidence under its two new IDs;
    the broader weighted/replay cases stay pending with shared grading.
 3. Complete G-QUIZ-CORE, the shared-fixture human walkthrough,
    affected builds and final selected CI proof.
@@ -371,6 +397,8 @@ Existing staff/revocation, concurrent/stale, local-execution and tenant
 observations stay in the complete hosts. Groups, wider contention and advanced
 policies move to the joint program; do not extend them as coding prerequisites.
 Use the [affected gates](../03-coding-surface/QUALITY-GATES.md).
+Preserve `CS-HOST-SERVER-ACTION-RESPONSE` as open/unattributed; no clean replay
+or lab-ownership repair proves its cause or waives its original failed oracle.
 
 ## Current delivery and remaining work
 

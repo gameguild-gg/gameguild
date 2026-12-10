@@ -58,6 +58,18 @@ The existing `CG-*-GRADEBOOK-001` cases also
 require zero/positive weights and replay: a basic proof cannot pass those full
 cases. Report the bounded observation separately and keep the broader cases open.
 
+CS-ADR-108 / D-04-25 implements its missing simple-course prerequisite in
+`915b21805a`: one owned 100% grade group and exact selected-family placements
+through the existing protected web laboratory. Strict ownership, read-only
+verification and safe reset/partial-recovery controls pass locally. Complete
+current-source official/practice regressions and their paired provenance/
+cleanup audit also pass; actual crash/lost-receipt recovery is not inferred.
+See the
+[fixture ledger](../../testing/coding-grading/basic-gradebook-fixture-evidence.md)
+for actual replay results and limits. Preparation/reset cannot qualify either
+BASIC-GRADEBOOK score/total case; both IDs remain unmapped until that evidence
+exists. This does not start the broader joint-program weight/group matrix.
+
 ## Transferred: joint Code + Quiz program
 
 These are pending obligations with a new delivery owner, not approved behavior.
@@ -114,6 +126,11 @@ original oracle, not silently dropping failing observations.
   error-free authoring gate or attribute the error to a different subsystem.
 - `CS-HOST-INITIAL-SOLVING-READINESS` still needs causal startup evidence.
   A later warm pass does not establish a durable repair.
+- `CS-HOST-SERVER-ACTION-RESPONSE` preserves the nonpassing complete replay
+  `host-official-EoeHFr` / `candidate-7NQaEZ`: eight academic flows complete,
+  but an uncaught generic response error invalidates the whole oracle and no
+  candidate case passes. Owned cleanup succeeds. Keep attribution open;
+  no clean repeat, lab guard repair or C3 exception establishes its cause.
 - CS-ADR-105 qualifies isolated recovery; CS-ADR-106 adds actual authenticated
   learner frozen-source/released-result reading under local Monaco/public-
   manifest connection failure, with unchanged state and normal reload in both
