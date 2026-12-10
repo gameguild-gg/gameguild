@@ -26,6 +26,22 @@ const complete = {
   authentication: 'real-browser-credentials-route', officialGrading: true,
   personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
   cases: CORE_CODING_PROOF_CASE_IDS.map((id) => ({ id, passed: true })),
+  basicGradebook: /** @type {const} */ (['function', 'standard-io']).flatMap(family =>
+    /** @type {const} */ (['correct', 'incorrect']).flatMap(answer =>
+      /** @type {const} */ (['withheld', 'released', 'refreshed', 'fresh-session', 'completed-course']).map(stage => ({
+        family, answer, stage,
+        instructorScoreUnits: answer === 'correct' ? 10_000 : 0, instructorMaxScoreUnits: 10_000,
+        runtimeScoreUnits: stage === 'withheld' ? null : answer === 'correct' ? 10_000 : 0,
+        runtimeMaxScoreUnits: stage === 'withheld' ? null : 10_000,
+        projectionScoreUnits: stage === 'withheld' ? null : answer === 'correct' ? 10_000 : 0,
+        projectionMaxScoreUnits: stage === 'withheld' ? null : 10_000,
+        workspaceScoreUnits: stage === 'withheld' ? null : answer === 'correct' ? 10_000 : 0,
+        coursePercentUnits: stage === 'withheld' ? null : answer === 'correct' ? 10_000 : 0,
+        workspaceCoursePercentUnits: stage === 'withheld' ? null : answer === 'correct' ? 10_000 : 0,
+        contributionCount: stage === 'withheld' ? 0 : stage === 'completed-course' ? 2 : 1,
+        memberSessionVerified: true, enrollmentIdentityMatched: true, contributionIdentityMatched: true,
+        feedbackMatched: true, uiScoreMatched: true, uiTotalMatched: true, practiceProjectionUnchanged: true, academicWrites: 0,
+      })))),
   resultRecovery: /** @type {const} */ (['function', 'standard-io']).flatMap(family =>
     /** @type {const} */ (['editor-module', 'runtime-manifest']).flatMap(fault => /** @type {const} */ (['light', 'dark']).map(theme => ({
       family, fault, theme, failureContrast: 7, themePersistedAfterReload: true,
@@ -192,6 +208,15 @@ test('official released result recovery cannot be missing, partial, duplicated o
     ...[2.766144779174141, 4.49, NaN, Infinity, 21.01].map(failureContrast =>
       complete.resultRecovery.map(row => ({ ...row, failureContrast }))),
   ]) assert.throws(() => assertCoreCodingEvidence(Object.assign({}, complete, { resultRecovery })), /result recovery/i);
+});
+
+test('official core cannot inherit a gradebook pass from missing or partial observations', () => {
+  const missing = structuredClone(complete);
+  Reflect.deleteProperty(missing, 'basicGradebook');
+  assert.throws(() => assertCoreCodingEvidence(missing), /gradebook/i);
+  for (const basicGradebook of [[], complete.basicGradebook.slice(1), [...complete.basicGradebook, complete.basicGradebook[0]]]) {
+    assert.throws(() => assertCoreCodingEvidence({ ...complete, basicGradebook }), /gradebook/i);
+  }
 });
 
 test('retained snapshot failures identify the role without embedding protected payloads in report messages', () => {

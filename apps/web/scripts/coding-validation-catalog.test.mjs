@@ -154,14 +154,14 @@ test('catalog rejects missing or incompatible delivery ownership without relaxin
   }
 });
 
-test('bounded gradebook cases cannot inherit the broader weighted/replay oracle or an official-host pass', () => {
+test('bounded gradebook cases map only to the extended official oracle, not broader weighted/replay coverage', () => {
   for (const family of ['FUNCTION', 'STANDARD-IO']) {
     const basic = CODING_VALIDATION_CASES.find(entry => entry.id === `CG-${family}-BASIC-GRADEBOOK-001`);
     const broader = CODING_VALIDATION_CASES.find(entry => entry.id === `CG-${family}-GRADEBOOK-001`);
     assert.ok(basic && broader);
     assert.equal(basic.delivery, 'coding-completion');
     assert.equal(basic.baseline.status, 'harness-gap');
-    assert.equal(basic.source, null);
+    assert.deepEqual(basic.source, { kind: 'actual-host-coding-official-cycle', caseId: basic.id });
     assert.match(basic.steps.join(' '), /correct.*incorrect/i);
     assert.match(basic.expected.api.join(' '), /fresh/i);
     assert.match(basic.expected.grading.join(' '), /course total/i);

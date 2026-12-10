@@ -133,6 +133,7 @@ const familyNegatives = both.flatMap((family) => [
 
 const basicGradebook = both.map(family => defineCase({
   id: `CG-${family.toUpperCase()}-BASIC-GRADEBOOK-001`,
+  source: { kind: 'actual-host-coding-official-cycle', caseId: `CG-${family.toUpperCase()}-BASIC-GRADEBOOK-001` },
   title: `Read released ${family} grades and the simple course total`,
   suite: 'gradebook', families: [family], owner: 'courses',
   requirements: ['CS-REF-15', 'CS-REF-16', 'CS-REF-22'],

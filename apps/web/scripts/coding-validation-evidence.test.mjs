@@ -31,6 +31,7 @@ const hashes = Object.fromEntries([
   'apps/web/scripts/coding-response-privacy.mts',
   'apps/web/scripts/coding-cycle-core-contracts.mts',
   'apps/web/scripts/coding-result-recovery-contracts.mts',
+  'apps/web/scripts/coding-basic-gradebook-contracts.mts',
   'apps/web/node_modules/next/package.json',
   'apps/web/scripts/coding-route-observation.mjs',
   'packages/features/coding-surface/src/monaco-loading.ts',
@@ -54,6 +55,12 @@ const hashes = Object.fromEntries([
   'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/GradingRuntimeDatabaseLock.cs',
   'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/InstructorReviewStageHandler.cs',
   'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/OfficialGradingFinalizationSink.cs',
+  'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/AssessmentGradebookProjectionService.cs',
+  'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/AssessmentLearnerResultProjectionService.cs',
+  'apps/api/Source/Modules/GameGuild.Learning.Workspaces/Queries/LearnerWorkspaceMapper.cs',
+  'apps/web/src/lib/learner/records.ts',
+  'apps/web/src/app/[locale]/learn/courses/[slug]/grades/page.tsx',
+  'packages/features/courses/src/components/learner/learner-records.tsx',
   'apps/web/src/lib/coding-assignment/coding-surface-bridge.ts',
   'packages/features/coding-surface/src/coding-surface.tsx',
   'packages/features/coding-surface/src/coding-workbench.tsx',
@@ -137,6 +144,21 @@ function official() {
     authentication: 'real-browser-credentials-route', officialGrading: true,
     personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
     cases: CORE_CODING_PROOF_CASE_IDS.map((id) => ({ id, passed: true })),
+    basicGradebook: ['function', 'standard-io'].flatMap(family => ['correct', 'incorrect'].flatMap(answer =>
+      ['withheld', 'released', 'refreshed', 'fresh-session', 'completed-course'].map(stage => ({
+        family, answer, stage,
+        instructorScoreUnits: answer === 'correct' ? 10_000 : 0, instructorMaxScoreUnits: 10_000,
+        runtimeScoreUnits: stage === 'withheld' ? null : answer === 'correct' ? 10_000 : 0,
+        runtimeMaxScoreUnits: stage === 'withheld' ? null : 10_000,
+        projectionScoreUnits: stage === 'withheld' ? null : answer === 'correct' ? 10_000 : 0,
+        projectionMaxScoreUnits: stage === 'withheld' ? null : 10_000,
+        workspaceScoreUnits: stage === 'withheld' ? null : answer === 'correct' ? 10_000 : 0,
+        coursePercentUnits: stage === 'withheld' ? null : answer === 'correct' ? 10_000 : 0,
+        workspaceCoursePercentUnits: stage === 'withheld' ? null : answer === 'correct' ? 10_000 : 0,
+        contributionCount: stage === 'withheld' ? 0 : stage === 'completed-course' ? 2 : 1,
+        memberSessionVerified: true, enrollmentIdentityMatched: true, contributionIdentityMatched: true,
+        feedbackMatched: true, uiScoreMatched: true, uiTotalMatched: true, practiceProjectionUnchanged: true, academicWrites: 0,
+      })))),
     otherTenant: ['function', 'standard-io'].map(family => ({ family, role: 'Member', tenantDiffers: true,
       tokenTenantMatches: true, browserSessionMatches: true, membershipIdentityMatches: true, positiveApiStatus: 200, originalRuntimeStatus: 200, academicSnapshotsUnchanged: true,
       aggregates: ['dashboard', 'workspace', 'course-progress', 'search', 'tasks'].map(operation => ({ operation, status: operation === 'workspace' || operation === 'course-progress' ? 404 : 200, scoped: true })),
@@ -284,10 +306,27 @@ function official() {
   };
 }
 
+test('basic gradebook cannot certify missing stages, identities, scores, UI or practice isolation', () => {
+  const source = official();
+  for (const basicGradebook of [undefined, [], source.basicGradebook.slice(1), [...source.basicGradebook, source.basicGradebook[0]],
+    ...Object.keys(source.basicGradebook[0]).map(key => source.basicGradebook.map(row => ({ ...row, [key]: null }))),
+  ]) {
+    const candidate = createCodingValidationCandidate({ ...source, basicGradebook });
+    assert.equal(candidate.sourceOraclePassed, false);
+    assert.equal(candidate.cases.filter(row => row.status === 'pass').length, 0);
+  }
+  const sensitive = { ...source, basicGradebook: source.basicGradebook.map(row => ({ ...row,
+    email: 'PRIVATE_GRADEBOOK_SENTINEL', files: { answer: 'PRIVATE_GRADEBOOK_SENTINEL' },
+  })) };
+  const candidate = createCodingValidationCandidate(sensitive);
+  assert.equal(candidate.sourceOraclePassed, true);
+  assert.equal(JSON.stringify(candidate).includes('PRIVATE_GRADEBOOK_SENTINEL'), false);
+});
+
 test('released result recovery candidates require every real transport observation and discard private metadata', () => {
   const input = official();
   const passes = (/** @type {unknown} */ value) => createCodingValidationCandidate(value).cases.filter(entry => entry.status === 'pass').length;
-  assert.equal(passes(input), 21);
+  assert.equal(passes(input), 23);
   for (const resultRecovery of [undefined, [], input.resultRecovery.slice(1), [...input.resultRecovery, input.resultRecovery[0]],
     ...Object.keys(input.resultRecovery[0]).map(key => input.resultRecovery.map(row => ({ ...row, [key]: null }))),
     ...Object.entries(input.resultRecovery[0]).filter(([, value]) => value === true)
@@ -300,7 +339,7 @@ test('released result recovery candidates require every real transport observati
     userId: 'recovery-private-user', token: 'recovery-private-token', source: 'recovery-private-source',
     feedback: 'recovery-private-feedback', url: 'recovery-private-url',
   })) };
-  assert.equal(passes(sensitive), 21);
+  assert.equal(passes(sensitive), 23);
   assert.doesNotMatch(JSON.stringify(createCodingValidationCandidate(sensitive)), /recovery-private-/);
 });
 
@@ -319,7 +358,7 @@ test('released result recovery requires the exact transport contract, loader, ob
 test('revoked staff candidates cannot pass without every denial, recovery and retained-resource observation', () => {
   const input = official();
   const passes = (/** @type {unknown} */ value) => createCodingValidationCandidate(value).cases.filter(entry => entry.status === 'pass').length;
-  assert.equal(passes(input), 21);
+  assert.equal(passes(input), 23);
   for (const staffRevocation of [undefined, [], input.staffRevocation.slice(1), [...input.staffRevocation, input.staffRevocation[0]],
     ...Object.keys(input.staffRevocation[0]).map(key => input.staffRevocation.map(row => ({ ...row, [key]: null }))),
     ...Object.entries(input.staffRevocation[0]).filter(([, value]) => value === true)
@@ -330,14 +369,14 @@ test('revoked staff candidates cannot pass without every denial, recovery and re
     api: row.api.map(probe => ({ ...probe, response: 'revoked-private-body' })),
     ui: row.ui.map(probe => ({ ...probe, email: 'revoked-private-email' })),
   })) };
-  assert.equal(passes(sensitive), 21);
+  assert.equal(passes(sensitive), 23);
   assert.doesNotMatch(JSON.stringify(createCodingValidationCandidate(sensitive)), /revoked-private-/);
 });
 
 test('staff review candidates require complete application observations and discard private actor metadata', () => {
   const input = official();
   const passes = (/** @type {unknown} */ value) => createCodingValidationCandidate(value).cases.filter(entry => entry.status === 'pass').length;
-  assert.equal(passes(input), 21);
+  assert.equal(passes(input), 23);
   for (const staffReview of [undefined, [], input.staffReview.slice(1), [...input.staffReview, input.staffReview[0]],
     input.staffReview.map(() => input.staffReview[0]),
     ...Object.keys(input.staffReview[0]).map(key => input.staffReview.map(row => ({ ...row, [key]: null }))),
@@ -349,13 +388,13 @@ test('staff review candidates require complete application observations and disc
   const sensitive = { ...input, staffReview: input.staffReview.map(row => ({ ...row,
     email: 'staff-secret@qgs.test', actorId: 'private-actor-id', token: 'private-bearer', source: 'private-student-code',
   })) };
-  assert.equal(passes(sensitive), 21);
+  assert.equal(passes(sensitive), 23);
   assert.doesNotMatch(JSON.stringify(createCodingValidationCandidate(sensitive)), /staff-secret|private-actor-id|private-bearer|private-student-code/);
 });
 
 test('B3 candidate rejects incomplete competing actions instead of projecting row flags as passes', () => {
   const input = official();
-  assert.equal(createCodingValidationCandidate(input).cases.filter(entry => entry.status === 'pass').length, 21);
+  assert.equal(createCodingValidationCandidate(input).cases.filter(entry => entry.status === 'pass').length, 23);
   for (const reviewerConcurrent of [[], input.reviewerConcurrent.slice(1), [...input.reviewerConcurrent, input.reviewerConcurrent[0]],
     input.reviewerConcurrent.map(() => input.reviewerConcurrent[0]),
     ...Object.keys(input.reviewerConcurrent[0]).map(key => input.reviewerConcurrent.map(entry => ({ ...entry, [key]: null }))),
@@ -374,7 +413,7 @@ test('B3 candidate refuses missing stale-session review evidence', () => {
 
 test('B3 candidate rejects incomplete, duplicate or false stale-session review observations', () => {
   const input = official();
-  assert.equal(createCodingValidationCandidate(input).cases.filter(entry => entry.status === 'pass').length, 21);
+  assert.equal(createCodingValidationCandidate(input).cases.filter(entry => entry.status === 'pass').length, 23);
   for (const reviewerStale of [[], input.reviewerStale.slice(1), [...input.reviewerStale, input.reviewerStale[0]],
     input.reviewerStale.map(() => input.reviewerStale[0]),
     ...Object.keys(input.reviewerStale[0]).map(key => input.reviewerStale.map(entry => ({ ...entry, [key]: null }))),
@@ -478,10 +517,10 @@ test('delivery summaries keep incomplete coding and transferred grading explicit
   assert.equal(completion.status, 'pending');
   assert.equal(completion.requiredCaseIds.length, 50);
   assert.deepEqual([...completion.passedCaseIds].sort(), [...CORE_CODING_PROOF_CASE_IDS].sort());
-  assert.equal(completion.pendingCaseIds.length, 29);
+  assert.equal(completion.pendingCaseIds.length, 27);
   assert.deepEqual(completion.failedCaseIds, []);
-  assert.ok(completion.pendingCaseIds.includes('CG-FUNCTION-BASIC-GRADEBOOK-001'));
-  assert.ok(completion.pendingCaseIds.includes('CG-STANDARD-IO-BASIC-GRADEBOOK-001'));
+  assert.ok(completion.passedCaseIds.includes('CG-FUNCTION-BASIC-GRADEBOOK-001'));
+  assert.ok(completion.passedCaseIds.includes('CG-STANDARD-IO-BASIC-GRADEBOOK-001'));
   assert.equal(shared.status, 'pending');
   assert.deepEqual([...shared.requiredCaseIds].sort(), [
     'CG-FUNCTION-GRADEBOOK-001', 'CG-FUNCTION-OVERRIDE-001', 'CG-FUNCTION-REGRADE-001',
@@ -508,9 +547,9 @@ test('missing, unknown, duplicate or failed original evidence cannot pass its de
     assert.ok(completion);
     assert.equal(completion.status, 'failed');
     assert.equal(completion.requiredCaseIds.length, 50);
-    assert.equal(completion.failedCaseIds.length, 21);
+    assert.equal(completion.failedCaseIds.length, 23);
     assert.deepEqual(completion.passedCaseIds, []);
-    assert.equal(completion.pendingCaseIds.length, 29);
+    assert.equal(completion.pendingCaseIds.length, 27);
     assert.ok(result.deliveryScopes.every(entry => entry.status !== 'passed'));
   }
 });
@@ -699,9 +738,9 @@ test('report writer creates private sanitized candidate artifacts with no canoni
     assert.ok(!json.includes('PRIVATE-DO-NOT-EXPORT') && !markdown.includes('PRIVATE-DO-NOT-EXPORT'));
     assert.match(markdown, /candidate/i);
     assert.match(markdown, /CG-FUNCTION-GRADEBOOK-001.*harness-gap/);
-    assert.match(markdown, /coding-completion.*pending.*21.*29.*0/);
+    assert.match(markdown, /coding-completion.*pending.*23.*27.*0/);
     assert.match(markdown, /shared-grading.*pending.*0.*6.*0/);
-    assert.match(markdown, /CG-FUNCTION-BASIC-GRADEBOOK-001.*harness-gap/);
+    assert.match(markdown, /CG-FUNCTION-BASIC-GRADEBOOK-001.*pass/);
     assert.deepEqual((await readdir(path)).sort(), ['report.json', 'report.md']);
     if (process.platform !== 'win32') {
       assert.equal((await stat(path)).mode & 0o777, 0o700);

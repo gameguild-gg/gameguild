@@ -11,7 +11,7 @@ import { CODE_TOOLCHAIN_V3 } from '@game-guild/grading-executor-code/toolchain-b
 import { verifyCodingCycleToolchain } from './coding-cycle-toolchain-support.mjs';
 import type { CodeSubmissionEnvelope } from '@game-guild/grading-adapter-code';
 import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlowEvidence, CoreCodingSubmissionNegativeEvidence, CoreCodingWorkerNegativeEvidence, CoreCodingTimeoutNegativeEvidence, CoreCodingCancellationNegativeEvidence } from './coding-cycle-core-contracts.mjs';
-import { CORE_CODING_PROOF_CASE_IDS, CORE_CODING_TECHNICAL_CASE_IDS, CORE_CODING_SUBMISSION_CASE_IDS, CORE_CODING_WORKER_CASE_IDS, CORE_CODING_TIMEOUT_CASE_IDS, CORE_CODING_CANCELLATION_CASE_IDS, assertCoreCodingSnapshotUnchanged, invalidCoreCodingResponses } from './coding-cycle-core-contracts.mts';
+import { CORE_CODING_PROOF_CASE_IDS, CORE_CODING_TECHNICAL_CASE_IDS, CORE_CODING_SUBMISSION_CASE_IDS, CORE_CODING_WORKER_CASE_IDS, CORE_CODING_TIMEOUT_CASE_IDS, CORE_CODING_CANCELLATION_CASE_IDS, CORE_CODING_BASIC_GRADEBOOK_CASE_IDS, assertCoreCodingSnapshotUnchanged, invalidCoreCodingResponses } from './coding-cycle-core-contracts.mts';
 import type { CoreCodingWorkerControl } from './coding-cycle-worker-control.mts';
 import type { CodingReviewerStaleEvidence, CodingReviewerConcurrentEvidence } from './coding-navigation-contracts.mts';
 import type { CodingStaffReviewEvidence } from './coding-navigation-contracts.mts';
@@ -24,6 +24,7 @@ import { learnerCodingNavigation, reviewerCodingNavigation, reviewerCodingListNa
 import { assertRenderedEditorSource } from './coding-cycle-editor-support.mjs';
 import { observeCodingRoute } from './coding-route-observation.mjs';
 import { CODING_RESULT_RECOVERY_FAULTS, selectCodingMonacoTransport, type CodingResultRecoveryEvidence } from './coding-result-recovery-contracts.mts';
+import { assertCodingBasicGradebook, type CodingBasicGradebookEvidence } from './coding-basic-gradebook-contracts.mts';
 import { observeCodingResponsePrivacy, type CodingResponsePrivacyCollector } from './coding-response-privacy.mts';
 import { createCoreCodingDefinition, coreCodingSolution as coreSolution } from '../src/lib/grading-scenarios/adapters/code/fixtures.mjs';
 import { openCoreCodingLab } from './coding-lab-browser-support.mjs';
@@ -717,6 +718,7 @@ interface CoreHostReport extends CoreCodingEvidence {
   cancellationNegatives: CoreCodingCancellationNegativeEvidence[];
   reviewFeedback: CodingReviewFeedbackEvidence[];
   resultRecovery: CodingResultRecoveryEvidence[];
+  basicGradebook: CodingBasicGradebookEvidence[];
   navigation: CodingNavigationEvidence[];
   access: CodingAccessEvidence[];
   reviewerThemes: CodingReviewerThemeEvidence[];
@@ -755,6 +757,141 @@ interface SubmittedCoreFlow {
   readonly dispatches: { response: CodeSubmissionEnvelope; key: string }[];
   readonly localDraftIgnored: boolean;
   readonly snapshotMatches: boolean;
+}
+
+export async function navigateCodingGradebook(
+  owned: Pick<OwnedPage, 'page' | 'privacy'>, destination: string, refreshed: boolean,
+): Promise<void> {
+  assert.ok(owned.privacy, 'Basic gradebook navigation requires a response privacy observer.');
+  await owned.privacy.drain();
+  if (refreshed) {
+    assert.equal(new URL(owned.page.url()).href, new URL(destination).href,
+      'Gradebook refresh must retain the already observed course page.');
+    await owned.page.reload({ waitUntil: 'load' });
+  } else await owned.page.goto(destination, { waitUntil: 'load' });
+  await owned.privacy.drain();
+}
+
+async function observeBasicCodingGradebook(owned: OwnedPage, input: {
+  environment: LearnerHostEnvironment; owner: Persona; flow: SubmittedCoreFlow;
+  courseId: string; slug: string; groupId: string; membershipId: string;
+  canonicalEnrollmentId: string; stage: CodingBasicGradebookEvidence['stage'];
+  feedback: string; practiceProjectionUnchanged: boolean;
+}, capture: (page: Page, name: string) => Promise<void>): Promise<CodingBasicGradebookEvidence> {
+  const { flow, courseId, stage } = input;
+  assert.ok(flow.answer === 'correct' || flow.answer === 'incorrect');
+  const expected = flow.answer === 'correct' ? 10_000 : 0;
+  const withheld = stage === 'withheld';
+  const learner = await renewMember(input.environment, flow.persona);
+  const path = `/v1/assessments/course/${courseId}/gradebook/`;
+  const ownerProjection = record(await request(input.owner.api, `${path}${input.membershipId}`));
+  const canonical = record(await request(input.owner.api, `${path}${input.canonicalEnrollmentId}`));
+  const projection = record(await request(learner.api, `${path}${input.membershipId}`));
+  const workspace = record(await request(learner.api, `/v1/learning/courses/${courseId}/workspace`));
+  const runtime = record(await request(learner.api, `/v1/assessments/runtime-submissions/${flow.submissionId}`));
+  const ownerRuntime = record(await request(input.owner.api, `/v1/assessments/runtime-submissions/${flow.submissionId}`));
+  const execution = record(runtime.execution);
+  const ownerExecution = record(ownerRuntime.execution);
+  const ownerResult = record(ownerExecution.instructorVisibleResult);
+  const contributions = (value: Record<string, unknown>) => objects(value.groups).flatMap(group => objects(group.assessments));
+  const ownerRows = contributions(ownerProjection);
+  console.log(`[coding-basic-gradebook] ${flow.lesson.family} ${flow.answer} ${stage} host=${ownerRows.length} canonical=${contributions(canonical).length}`);
+  for (const [value, enrollmentId] of [[ownerProjection, input.membershipId], [canonical, input.canonicalEnrollmentId], [projection, input.membershipId]] as const) {
+    assert.equal(value.courseId, courseId);
+    assert.equal(value.enrollmentId, enrollmentId);
+  }
+  assert.ok(isDeepStrictEqual(canonical.groups, ownerProjection.groups),
+    'Basic gradebook canonical enrollment does not resolve the captured contribution.');
+  const ownedRows = ownerRows.filter(row => row.assessmentId === flow.lesson.assessmentId);
+  assert.equal(ownedRows.length, 1, 'Basic gradebook must contain the actual finalized assessment, even for a zero.');
+  assert.equal(ownedRows[0]?.submissionId, flow.submissionId);
+  assert.equal(ownedRows[0]?.gradeRoundId, ownerExecution.activeRoundId);
+  assert.equal(coreScore(ownedRows[0]?.effectiveScore), expected);
+  assert.equal(coreScore(ownedRows[0]?.capturedMaxScore), 10_000);
+  const group = objects(ownerProjection.groups);
+  assert.equal(group.length, 1);
+  assert.equal(group[0]?.assessmentGroupId, input.groupId);
+  assert.equal(group[0]?.weightPercent, 10_000);
+  assert.equal(runtime.submissionId, flow.submissionId);
+  assert.equal(runtime.definitionRevisionId, flow.revisionId);
+  assert.equal(execution.activeRoundId, ownerExecution.activeRoundId);
+  const visibleRows = contributions(projection);
+  const row = visibleRows.find(value => value.assessmentId === flow.lesson.assessmentId);
+  const workspaceSubmissions = objects(workspace.submissions).filter(value => value.submissionId === flow.submissionId);
+  assert.equal(workspaceSubmissions.length, 1);
+  assert.equal(workspaceSubmissions[0]?.assessmentId, flow.lesson.assessmentId);
+  const workspaceSubmission = record(workspaceSubmissions[0]);
+  assert.equal(workspaceSubmission.enrollmentId, input.membershipId);
+  const assessment = objects(workspace.assessments).find(value => value.assessmentId === flow.lesson.assessmentId);
+  assert.ok(assessment);
+  assert.equal(assessment.groupId, input.groupId);
+  assert.equal(assessment.contentId, flow.lesson.id);
+  const result = execution.learnerVisibleResult === null ? null : record(execution.learnerVisibleResult);
+  assert.equal(workspaceSubmission.score, withheld ? null : expected);
+  assert.equal(projection.coursePercentUnits, withheld ? null : expected);
+  assert.equal(record(workspace.course).finalGrade, withheld ? null : expected);
+  if (withheld) {
+    assert.equal(projection.learnerVisible, false);
+    assert.equal(projection.hasWithheldContribution, true);
+    assert.equal(visibleRows.length, 0);
+    assert.equal(workspaceSubmission.feedback, null);
+    assert.equal(result, null);
+  } else {
+    assert.equal(projection.learnerVisible, true);
+    assert.equal(projection.hasWithheldContribution, false);
+    assert.ok(row && result);
+    assert.equal(row.submissionId, flow.submissionId);
+    assert.equal(row.gradeRoundId, ownerExecution.activeRoundId);
+    assert.equal(row.released, true);
+    assert.equal(coreScore(row.effectiveScore), expected);
+    assert.equal(coreScore(row.capturedMaxScore), 10_000);
+    assert.equal(coreScore(result.score), expected);
+    assert.equal(coreScore(result.maxScore), 10_000);
+    assert.equal(workspaceSubmission.feedback, input.feedback);
+    assert.equal(result.feedback, input.feedback);
+    assert.equal(visibleRows.length, ownerRows.length);
+  }
+  let academicWrites = 0;
+  const origins = [new URL(input.environment.webBaseUrl).origin, new URL(input.environment.apiBaseUrl).origin];
+  const observeRequest = (request: import('playwright/test').Request) => {
+    if (origins.includes(new URL(request.url()).origin) && !['GET', 'HEAD', 'OPTIONS'].includes(request.method())) academicWrites++;
+  };
+  owned.page.on('request', observeRequest);
+  try {
+    await navigateCodingGradebook(owned, `${input.environment.webBaseUrl}/learn/courses/${input.slug}/grades`, stage === 'refreshed');
+    await expect(owned.page.getByRole('heading', { name: 'Grades and feedback', exact: true })).toBeVisible();
+    const article = owned.page.locator('article').filter({ has: owned.page.getByRole('heading', { name: text(assessment.title), exact: true }) });
+    await expect(article).toHaveCount(1);
+    const weighted = owned.page.getByRole('region', { name: 'Weighted grade groups' });
+    const total = owned.page.locator('[data-slot="card"]').filter({ has: owned.page.getByText('Current score', { exact: true }) });
+    if (withheld) {
+      await expect(article).toContainText('Graded, awaiting release');
+      await expect(owned.page.getByText(input.feedback, { exact: true })).toHaveCount(0);
+      await expect(weighted).toContainText('Awaiting release');
+      await expect(total.locator('[data-slot="card-content"]')).toHaveText('Awaiting release');
+    } else {
+      await expect(article).toContainText(`${expected / 100} / 100`);
+      await expect(article.getByText(input.feedback, { exact: true })).toBeVisible();
+      await expect(total.locator('[data-slot="card-content"]')).toHaveText(`${expected / 100}%`);
+      await expect(weighted).toContainText(`${expected / 100} points contributed`);
+    }
+    await capture(owned.page, `${flow.lesson.family}-${flow.answer}-gradebook-${stage}`);
+    assert.equal(academicWrites, 0, 'Reading the basic gradebook must not send mutating browser requests.');
+    assert.ok(isDeepStrictEqual(await request(input.owner.api, `${path}${input.membershipId}`), ownerProjection), 'Basic gradebook reading changed academic contributions.');
+    assert.ok(isDeepStrictEqual(await request(input.owner.api, `/v1/assessments/runtime-submissions/${flow.submissionId}`), ownerRuntime), 'Basic gradebook reading changed the canonical runtime.');
+    return {
+      family: flow.lesson.family, answer: flow.answer, stage,
+      instructorScoreUnits: coreScore(ownerResult.score), instructorMaxScoreUnits: coreScore(ownerResult.maxScore),
+      runtimeScoreUnits: result === null ? null : coreScore(result.score), runtimeMaxScoreUnits: result === null ? null : coreScore(result.maxScore),
+      projectionScoreUnits: row ? coreScore(row.effectiveScore) : null, projectionMaxScoreUnits: row ? coreScore(row.capturedMaxScore) : null,
+      workspaceScoreUnits: workspaceSubmission.score === null ? null : coreScore(workspaceSubmission.score),
+      coursePercentUnits: projection.coursePercentUnits === null ? null : coreScore(projection.coursePercentUnits),
+      workspaceCoursePercentUnits: record(workspace.course).finalGrade === null ? null : coreScore(record(workspace.course).finalGrade),
+      contributionCount: visibleRows.length, memberSessionVerified: true, enrollmentIdentityMatched: true, contributionIdentityMatched: true,
+      feedbackMatched: true, uiScoreMatched: true, uiTotalMatched: true,
+      practiceProjectionUnchanged: input.practiceProjectionUnchanged, academicWrites,
+    };
+  } finally { owned.page.off('request', observeRequest); }
 }
 
 async function observeStaffReviewAccess(
@@ -2098,6 +2235,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
   for (const path of [
     'apps/web/scripts/coding-cycle-core-browser-e2e.mjs', 'apps/web/scripts/coding-cycle-core-contracts.mts',
     'apps/web/scripts/coding-result-recovery-contracts.mts',
+    'apps/web/scripts/coding-basic-gradebook-contracts.mts',
     'apps/web/node_modules/next/package.json',
     'apps/web/src/instrumentation.ts',
     'apps/web/src/lib/server/request-error-report.ts',
@@ -2171,6 +2309,12 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/GradingRuntimeDatabaseLock.cs',
     'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/InstructorReviewStageHandler.cs',
     'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/OfficialGradingFinalizationSink.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/AssessmentGradebookProjectionService.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Assessments/Grading/Runtime/AssessmentLearnerResultProjectionService.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Workspaces/Queries/LearnerWorkspaceMapper.cs',
+    'apps/web/src/lib/learner/records.ts',
+    'apps/web/src/app/[locale]/learn/courses/[slug]/grades/page.tsx',
+    'packages/features/courses/src/components/learner/learner-records.tsx',
     'apps/web/src/components/learning/assessment-grading/assessment-grader.tsx',
     'apps/web/src/lib/coding-assignment/coding-surface-bridge.ts',
     'packages/features/coding-surface/src/coding-surface.tsx',
@@ -2198,7 +2342,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     kind: 'actual-host-coding-official-cycle', nextHost: true, realApi: true,
     authentication: 'real-browser-credentials-route', officialGrading: true,
     personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
-    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], reviewFeedback: [], resultRecovery: [], navigation: [], access: [], reviewerThemes: [], reviewerSelection: [], reviewerViewport: [], reviewerLocal: [], reviewerStale: [], reviewerConcurrent: [], staffReview: [], staffRevocation: [], accessUi: [], inactiveEnrollment: [], otherTenant: [], otherTenantArchived: false, apiSessionObservations: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
+    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], reviewFeedback: [], resultRecovery: [], basicGradebook: [], navigation: [], access: [], reviewerThemes: [], reviewerSelection: [], reviewerViewport: [], reviewerLocal: [], reviewerStale: [], reviewerConcurrent: [], staffReview: [], staffRevocation: [], accessUi: [], inactiveEnrollment: [], otherTenant: [], otherTenantArchived: false, apiSessionObservations: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
     commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), environment, hashes,
     runtimeWorkerUrls: [], screenshots: [], accountLifecycle: 'sign-up-only-no-account-deletion',
     ownedFixture: { courseId: null, assessmentGroupId: null, lessonIds: [] }, passed: false,
@@ -2221,6 +2365,9 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
   const unavailableByFamily = new Map<Family, Omit<CoreCodingWorkerNegativeEvidence, 'validSubmissionRecovered'>>();
   const timedOutByFamily = new Map<Family, Omit<CoreCodingTimeoutNegativeEvidence, 'validSubmissionRecovered'>>();
   const cancelledByFamily = new Map<Family, Omit<CoreCodingCancellationNegativeEvidence, 'validSubmissionRecovered'>>();
+  const canonicalMemberships = new Map<string, string>();
+  const localProjectionChecks = new Set<string>();
+  const releasedFeedback = new Map<string, string>();
   let secret = `core-private-${randomUUID()}`;
   let browser: Browser | undefined;
   let owner: Persona | undefined;
@@ -2256,6 +2403,10 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       { persona: await persona('learnerC'), answer: 'compile-error' },
       { persona: await persona('learnerD'), answer: 'runtime-error' },
     ];
+    for (const key of ['learnerA', 'learnerB', 'learnerC', 'learnerD']) {
+      const identity = record(people[key]);
+      canonicalMemberships.set(text(identity.userId), text(identity.enrollmentId));
+    }
     const outsider = await persona('outsider');
     const staffReviewer = await persona('staffReviewer');
     assert.equal(resources.staffReviewGrant, true);
@@ -2618,7 +2769,16 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
         await capture(teacher.page, `${flow.lesson.family}-reviewer-navigation-${locale}`);
         const alternate = submitted.find(candidate => candidate.lesson === flow.lesson && candidate.answer === (flow.answer === 'correct' ? 'incorrect' : 'correct'));
         assert.ok(alternate, 'Reviewer selection requires another learner with a different frozen response and score.');
+        const practiceProjections = [];
+        for (const candidate of [flow, alternate]) practiceProjections.push(await request(owner.api,
+          `/v1/assessments/course/${courseId}/gradebook/${text(memberships.get(candidate.persona.userId))}`));
         const selection = await observeReviewerSelection(teacher, environment, owner, flow, alternate, locale, capture);
+        for (const [index, candidate] of [flow, alternate].entries()) {
+          assert.ok(isDeepStrictEqual(await request(owner.api,
+            `/v1/assessments/course/${courseId}/gradebook/${text(memberships.get(candidate.persona.userId))}`), practiceProjections[index]),
+          'Actual local reviewer practice changed the basic gradebook.');
+          localProjectionChecks.add(candidate.submissionId);
+        }
         report.reviewerSelection.push(selection.selection);
         report.reviewerViewport.push(selection.viewport);
         report.reviewerLocal.push(...selection.local);
@@ -2677,7 +2837,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
         await expect(teacher.page.getByTestId('resolve-instructor-review')).toBeEnabled();
         await assertRenderedEditorSource(teacher.page, teacher.page.getByTestId('code-grader-panel').locator('.monaco-editor'), coreCodingSubmissionSource(flow.lesson.family, flow.answer));
       }
-      let feedback = technical ? `Reviewed ${flow.lesson.family}: ${category}`
+      let feedback: string = technical ? `Reviewed ${flow.lesson.family}: ${category}`
         : `Reviewed ${flow.lesson.family}: ${flow.answer === 'correct' ? 'sum is correct' : 'sum needs correction'}.`;
       let stale: OwnedPage | undefined;
       let alternate: SubmittedCoreFlow | undefined;
@@ -2739,6 +2899,13 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       await waiting.page.goto(`${environment.webBaseUrl}/learn/courses/${slug}/activities/assessment-${flow.lesson.assessmentId}`, { waitUntil: 'load' });
       await expect(waiting.page.getByRole('status').filter({ hasText: 'Submission received.' })).toContainText('when available');
       await expect(waiting.page.getByText(feedback, { exact: true })).toHaveCount(0);
+      const gradebookInput = technical ? undefined : { environment, owner, flow, courseId, slug, groupId: gradeGroupId,
+        membershipId: text(memberships.get(flow.persona.userId)), canonicalEnrollmentId: text(canonicalMemberships.get(flow.persona.userId)),
+        feedback, practiceProjectionUnchanged: localProjectionChecks.has(flow.submissionId) };
+      if (gradebookInput) {
+        report.basicGradebook.push(await observeBasicCodingGradebook(waiting, { ...gradebookInput, stage: 'withheld' }, capture));
+        await persist();
+      }
       await closePage(waiting);
       assert.equal(reviewed.submissionId, flow.submissionId);
       assert.equal(reviewed.definitionRevisionId, flow.revisionId);
@@ -2826,6 +2993,17 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
         }
       }
       await closePage(fresh);
+      if (gradebookInput) {
+        const currentGradebook = await openPage(browser, environment, await renewMember(environment, flow.persona), secret, report, true, pages);
+        try {
+          report.basicGradebook.push(await observeBasicCodingGradebook(currentGradebook, { ...gradebookInput, stage: 'released' }, capture));
+          report.basicGradebook.push(await observeBasicCodingGradebook(currentGradebook, { ...gradebookInput, stage: 'refreshed' }, capture));
+        } finally { await closePage(currentGradebook); }
+        const freshGradebook = await openPage(browser, environment, await renewMember(environment, flow.persona), secret, report, true, pages);
+        try { report.basicGradebook.push(await observeBasicCodingGradebook(freshGradebook, { ...gradebookInput, stage: 'fresh-session' }, capture)); }
+        finally { await closePage(freshGradebook); }
+        releasedFeedback.set(flow.submissionId, feedback);
+      }
       if (flow.answer === 'correct') {
         console.log(`[coding-official-host] other-tenant released ${flow.lesson.family}`);
         const original = await renewMember(environment, flow.persona);
@@ -2849,6 +3027,19 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       }
       await persist();
     }
+    for (const flow of submitted.filter(flow => flow.answer === 'correct' || flow.answer === 'incorrect')) {
+      owner = await renewMember(environment, owner);
+      const fresh = await openPage(browser, environment, await renewMember(environment, flow.persona), secret, report, true, pages);
+      try {
+        report.basicGradebook.push(await observeBasicCodingGradebook(fresh, {
+          environment, owner, flow, courseId, slug, groupId: gradeGroupId,
+          membershipId: text(memberships.get(flow.persona.userId)), canonicalEnrollmentId: text(canonicalMemberships.get(flow.persona.userId)),
+          stage: 'completed-course', feedback: text(releasedFeedback.get(flow.submissionId)),
+          practiceProjectionUnchanged: localProjectionChecks.has(flow.submissionId),
+        }, capture));
+        await persist();
+      } finally { await closePage(fresh); }
+    }
     for (const family of ['standard-io', 'function'] as const) {
       passed(`UX05-C-${family}-frozen-review`);
       passed(`UX05-C-${family}-withheld-release`);
@@ -2865,6 +3056,8 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     for (const id of CORE_CODING_TIMEOUT_CASE_IDS) passed(id);
     assert.equal(report.cancellationNegatives.length, CORE_CODING_CANCELLATION_CASE_IDS.length);
     for (const id of CORE_CODING_CANCELLATION_CASE_IDS) passed(id);
+    assertCodingBasicGradebook(report.basicGradebook);
+    for (const id of CORE_CODING_BASIC_GRADEBOOK_CASE_IDS) passed(id);
     await Promise.all(pages.flatMap((owned) => owned.pending));
     assert.equal(report.errors.length, 0);
   } catch (error: unknown) {
