@@ -47,3 +47,22 @@ test('B2 actual learner stylesheet retains both host themes and the standalone d
     assert.equal(await page.locator('html').evaluate(element => element.style.colorScheme), 'dark');
   } finally { await browser.close(); }
 });
+
+test('B2 actual workbench failure message is readable in both themes and standalone', async () => {
+  const source = await readFile(new URL('../../../packages/features/coding-surface/src/coding-workbench.tsx', import.meta.url), 'utf8');
+  const match = /const workbenchStyles = `([^`]*)`;/.exec(source);
+  assert.ok(match, 'The control must read the actual literal workbench stylesheet.');
+  const browser = await chromium.launch({ channel: 'chrome', chromiumSandbox: true });
+  try {
+    const page = await browser.newPage();
+    for (const theme of ['light', 'dark', 'standalone']) {
+      const variables = theme === 'standalone' ? '' : `--background: ${theme === 'light' ? '#fff' : '#09090b'}; --foreground: ${theme === 'light' ? '#0a0a0a' : '#fafafa'}`;
+      await page.setContent(`<html class="${theme}"><head><style>${match[1]}</style></head><body>
+        <section class="gg-coding-workbench" style="${variables}"><div class="gg-coding-retained-source">
+          <p role="alert" class="gg-coding-error">Code editor could not load. Your files are retained.</p>
+        </div></section></body></html>`);
+      const contrast = await observeCodingTextContrast(page.getByRole('alert'));
+      assert.ok(contrast >= 4.5, `${theme} workbench error: observed ${contrast}:1, required 4.5:1.`);
+    }
+  } finally { await browser.close(); }
+});
