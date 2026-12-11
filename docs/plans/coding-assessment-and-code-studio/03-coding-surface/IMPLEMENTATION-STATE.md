@@ -1,9 +1,28 @@
 # Coding surface implementation state
 
 Updated: 2026-12-11. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Current scope: CS-ADR-103 / D-04-20. Validation: CS-ADR-116 / D-04-33. Retained decisions: CS-ADR-085 through 115. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Current scope: CS-ADR-103 / D-04-20. Validation: CS-ADR-117 / D-04-34. Retained decisions: CS-ADR-085 through 116. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
+
+**CS-ADR-117 / D-04-34: official identity boundary locally qualified.**
+Baseline `a86f3e2cc4`; the [identity ledger](../../../testing/coding-grading/identity-source-evidence.md)
+records strict contracts, three independent REDs and retained harness failures.
+Fresh `parity-G3RHJa` passes the complete actual controller source: 72 TS/316
+C# tests, including all original rows and both-family backend SubmitAsync
+controls (two canonical positives/32 no-grade negatives). Configured-host
+requests/errors/cleanup failures are zero. Preserve exact private candidate,
+111 source/120 transport identities and old reports' original scopes.
+All eight final gates pass: 687 Coding contracts (136 catalog), 63 neighbors,
+171 Quiz contracts, strict types/unsuppressed lint and AGENTS 587/833/8.
+Read-only self-audit verifies every retained/new row, 124 unchanged gate hashes,
+exact candidate, retained failures, private reports and closed owned trap port.
+Normal compiler-server shutdown succeeds; no application/data lifecycle runs.
+Eligibility is 43 cases; seven completion sources remain unmapped (six
+automated/one human). No product/SDK/auth/schema change or HTTP/runtime/human
+claim. Next inventory private projection at its complete declared boundaries.
+
+### Retained parity qualification
 
 **CS-ADR-116 / D-04-33: contract-parity source locally qualified.**
 Baseline `f52f8e1dc7` plus captured worktree. The
@@ -551,10 +570,12 @@ weighted matrices remain pending with the joint owner. No canonical promotion.
    locally qualified isolated-runtime source for `CG-AUTHOR-VALIDATE-001`.
    CS-ADR-115 qualifies that same complete source with the six transactions
    for `CG-AUTHOR-RESET-001`. CS-ADR-116 qualifies only the complete actual
-   cross-language contract source for `CG-CONTRACT-PARITY-001`. Next inventory
-   and qualify `CG-CONTRACT-IDENTITY-001` at its declared official boundaries;
-   contract-row names alone cannot satisfy it. Connect the seven remaining
-   exact automated source adapters, retaining the eighth, manual obligation;
+   cross-language contract source for `CG-CONTRACT-PARITY-001`. CS-ADR-117
+   extends the same source to `CG-CONTRACT-IDENTITY-001` with actual backend
+   SubmitAsync controls and no-grade readback. Next inventory/qualify
+   `CG-PROJECTION-PRIVATE-001` at its actual boundaries;
+   contract-row names alone cannot satisfy it. Connect the six remaining
+   exact automated source adapters, retaining the seventh, manual obligation;
    register/execute truthful smoke/full scopes and qualify new-transport practice/
    official executions. Keep human acceptance separate; neither fixtures,
    unrelated case associations nor old report filtering are case execution.

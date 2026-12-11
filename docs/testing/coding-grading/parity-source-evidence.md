@@ -4,6 +4,13 @@ Baseline: `f52f8e1dc7`. Atomic row: 03-C1 / E2E-06.
 Decisions: CS-ADR-116 / D-04-33. Only `CG-CONTRACT-PARITY-001` receives
 a source binding; canonical status remains unchanged.
 
+Current follow-up: CS-ADR-117 / D-04-34's
+[identity extension](./identity-source-evidence.md) retains every original row
+and adds 34 official-service controls. The current full oracle requires
+72/316, and binds identity as well as parity. The 72/282 reports and source
+hashes below retain their original historical qualification; they are not
+fresh evidence for the stronger source and are never replayed as such.
+
 ## Boundaries and original oracle
 
 Use the complete existing `code-contract-parity.test.ts` and

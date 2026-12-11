@@ -109,9 +109,18 @@ failed xUnit-label attempt; a fresh complete source qualifies the real-ID fix.
 Use the existing strict validation, catalog/root contracts, unsuppressed lint
 and required AGENTS gates. Contract-only acquisition contacts no configured
 API/web, starts no stack and claims no runtime digest. It cannot close any
-host, private-storage/log, academic or human obligation. Eligibility is now
-42 cases; eight completion obligations remain unmapped (seven automated/one
-human). Browser root entries, C3, remaining real transport and final CI stay open.
+host, private-storage/log, academic or human obligation.
+
+CS-ADR-117 / D-04-34 strengthens the same source with
+[identity integration](../../../testing/coding-grading/identity-source-evidence.md):
+all 32 unknown-identity negatives and two canonical positives in real backend
+SubmitAsync, isolated store readback, no executor/finalization/grade effects on
+rejection and exact per-boundary failures. Keep every original 72/282 row;
+reconcile the new backend total to 316 and require all 34 new names. Old reports
+remain qualified only historically; current incomplete evidence passes neither
+parity nor identity. Eligibility is now 43 cases; seven completion obligations
+remain unmapped (six automated/one human). Browser root entries, C3, remaining
+real transport and final CI stay open. Service tests do not certify HTTP/auth.
 
 CS-ADR-111 / D-04-28 qualifies the strict
 [execution controller](../../../testing/coding-grading/orchestration-evidence.md)

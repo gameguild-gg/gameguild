@@ -30,8 +30,13 @@ not a new runner or API claim. CS-ADR-116 qualifies only
 `CG-CONTRACT-PARITY-001` through the complete original TS/C# suites and actual
 controller as a distinct [contract source](../../testing/coding-grading/parity-source-evidence.md),
 not host/runtime or academic evidence. Preserve its first failed reader
-attempt, all original rows and exact test identities. Forty-two cases have
-eligible sources; eight completion obligations remain unmapped, including
+attempt, all original rows and exact test identities. CS-ADR-117 adds
+`CG-CONTRACT-IDENTITY-001` through the same complete source plus
+[real backend service negatives](../../testing/coding-grading/identity-source-evidence.md),
+not another driver: 32 no-grade rejections/two canonical positives in both
+families, all original rows retained in 72/316 tests. This is not HTTP/auth or
+real execution acceptance. Forty-three cases have
+eligible sources; seven completion obligations remain unmapped, including
 the human walkthrough.
 Next: remaining exact source adapters, truthful browser root scopes and
 real-host qualification, not a repeated gradebook/Quiz or advanced matrix

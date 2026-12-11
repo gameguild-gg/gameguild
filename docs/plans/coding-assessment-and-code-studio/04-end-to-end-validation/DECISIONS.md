@@ -1,8 +1,22 @@
 # Decisoes da parte 4
 
-Atualizado: 2026-12-09.
+Atualizado: 2026-12-11.
 
 ## Decisoes vigentes
+
+### `D-04-34`. Qualify official identity rejection without claiming HTTP acceptance
+
+Recorded: 2026-12-11. Paired CS-ADR-117.
+
+Use the real backend official SubmitAsync service with isolated persistence,
+two valid controls and sixteen independent identity mutations per family.
+Rejections must produce no executor call, grade item, result evidence or
+finalization, including store readback. Extend the existing complete contract
+source only after strict contracts and independent REDs; preserve every
+original row and reconcile 282 + 34 = 316 backend tests. Bind only the identity
+obligation in addition to parity after actual source qualification. No HTTP,
+auth, real compiler, human, canonical or whole-plan claim. See the
+[identity ledger](../../../testing/coding-grading/identity-source-evidence.md).
 
 ### `D-04-22`. Qualify actual editor transport without claiming whole-host recovery
 

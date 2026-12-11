@@ -69,8 +69,13 @@ persistence. D-04-33 / CS-ADR-116 adds only `CG-CONTRACT-PARITY-001` through
 the complete actual TS/C# [contract source](../../../testing/coding-grading/parity-source-evidence.md).
 Retain its first failed xUnit-label attempt and all original rows. Real test
 IDs, no skips and exact provenance qualify without host/runtime or academic
-claims. Eight completion obligations remain unmapped, including the human
-walkthrough; seven are automated.
+claims. D-04-34 / CS-ADR-117's
+[identity extension](../../../testing/coding-grading/identity-source-evidence.md)
+adds real backend SubmitAsync controls: two canonical positives and 32 no-grade
+negatives across both families, all original rows retained in 72/316 suites.
+This is service integration, not HTTP/auth or actual compiler execution.
+Seven completion obligations remain unmapped, including the human
+walkthrough; six are automated.
 Next: remaining exact automated source adapters, truthful browser smoke/full
 and new-transport practice/official groups. Human acceptance is not an
 automated passing case; C3, other host findings and source/CI gates stay separate.

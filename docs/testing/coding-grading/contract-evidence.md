@@ -199,3 +199,11 @@ REDs, retained failed xUnit-label attempt, fresh actual 72/282 pass, exact
 identities and current remaining obligations. This dated qualification keeps
 its original source, counts and bounded scope; related identity/private rows
 are not automatically broader catalog or HTTP/academic acceptance.
+
+CS-ADR-117 / D-04-34 subsequently adds
+[identity service integration](./identity-source-evidence.md) to that same
+complete source: 34 new backend SubmitAsync tests, preserving all original
+72/282 rows in the current 72/316 suites. Its actual no-grade negatives and
+canonical positives qualify only the declared service/contract boundary;
+HTTP/auth, real execution, privacy storage/logs, human and canonical results
+retain their separate obligations. Neither earlier qualification is relabeled.

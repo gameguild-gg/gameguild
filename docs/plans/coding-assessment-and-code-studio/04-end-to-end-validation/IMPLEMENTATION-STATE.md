@@ -1,10 +1,27 @@
 # Part-04 implementation state
 
-Updated: 2026-12-11. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-33 / CS-ADR-116. Retained decisions: D-04-11 through 32 and CS-ADR-085 through 115.
+Updated: 2026-12-11. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-34 / CS-ADR-117. Retained decisions: D-04-11 through 33 and CS-ADR-085 through 116.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
+
+**CS-ADR-117 / D-04-34: official identity boundary locally qualified.**
+The [identity ledger](../../../testing/coding-grading/identity-source-evidence.md)
+and paired checkpoint retain strict contracts/three REDs and all harness failures.
+Fresh `parity-G3RHJa` passes the actual full 72/316 controller source, retaining
+every original row and both-family SubmitAsync controls: two canonical positives
+and 32 no-grade rejections. Zero configured-host requests/errors/cleanup failures;
+111 source/120 transport hashes. Final strict/lint, 687 Coding contracts (136
+catalog), 63 adjacent, 171 Quiz contracts and AGENTS 587/833/8 pass. Read-only
+self-audit confirms every retained/new row, 124 unchanged gate hashes, exact
+candidate, retained failures/privacy and closed trap port. Normal compiler
+server shutdown succeeds. Eligibility is
+43 cases/seven unmapped obligations, including one human. No HTTP, actual
+runtime, canonical or whole-plan acceptance is inferred. Keep all host/human/
+build/CI failures. Next inventory private projection at its complete boundaries.
+
+### Retained parity qualification
 
 **D-04-33 / CS-ADR-116: contract-parity source locally qualified.**
 The [parity ledger](../../../testing/coding-grading/parity-source-evidence.md)
@@ -525,10 +542,12 @@ No canonical, whole-phase or final safety acceptance is inferred.
    the contract entry. D-04-31 locally qualifies the complete runtime source
    for `CG-AUTHOR-VALIDATE-001`. D-04-32 qualifies its full transaction
    extension for `CG-AUTHOR-RESET-001`. D-04-33 qualifies the complete actual
-   parity contract source only for `CG-CONTRACT-PARITY-001`. Next inventory
-   and qualify `CG-CONTRACT-IDENTITY-001` at its declared official boundaries,
-   not by reusing contract-row labels. Bind seven remaining exact automated
-   source adapters, retain the eighth human obligation separately and register/execute
+   parity contract source only for `CG-CONTRACT-PARITY-001`. D-04-34 extends
+   the same source to `CG-CONTRACT-IDENTITY-001` with actual backend SubmitAsync
+   controls and no-grade readback. Next inventory/qualify
+   `CG-PROJECTION-PRIVATE-001` at its actual boundaries,
+   not by reusing contract-row labels. Bind six remaining exact automated
+   source adapters, retain the seventh human obligation separately and register/execute
    truthful smoke/full scopes and real practice/official transport groups.
    Human acceptance remains separate; no omission or fixture promotion.
 5. Complete the shared-fixture human walkthrough, affected builds and final
