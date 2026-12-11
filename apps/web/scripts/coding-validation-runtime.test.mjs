@@ -8,7 +8,7 @@ import { join, resolve } from 'node:path';
 import test from 'node:test';
 import {
   CODING_RUNTIME_SOURCE_PATHS, CODING_RUNTIME_SURFACE_PATHS, CODING_RUNTIME_SDK_BUILT_PATHS,
-  CODING_RUNTIME_SDK_SOURCE_PATHS, CODING_RUNTIME_VALIDATION_CASE_IDS,
+  CODING_RUNTIME_SDK_SOURCE_PATHS, CODING_RUNTIME_DRAFT_SOURCE_PATHS, CODING_RUNTIME_VALIDATION_CASE_IDS,
   assertCodingRuntimeValidationEvidence, normalizeCodingRuntimeHashes,
 } from './coding-validation-runtime-contracts.mts';
 import { createCodingValidationCandidate } from './coding-validation-evidence.mts';
@@ -18,7 +18,10 @@ import { createCodingValidationHostPorts } from './coding-validation-host.mts';
 const sourceKind = 'actual-runtime-coding-authoring-validation';
 const caseId = 'CG-AUTHOR-VALIDATE-001';
 const environment = { webBaseUrl: 'http://localhost:3000', apiBaseUrl: 'http://localhost:8080' };
+/** @type {readonly import('./coding-validation-contracts.mts').CodingValidationFamily[]} */
 const families = ['function', 'standard-io'];
+/** @type {readonly import('./coding-validation-runtime-contracts.mts').CodingRuntimeTransactionObservation['change'][]} */
+const changes = ['family', 'language', 'starter'];
 /** @param {number} index */
 const digest = index => index.toString(16).padStart(64, '0');
 
@@ -26,6 +29,7 @@ function fixture() {
   const sourceHashes = Object.fromEntries(CODING_RUNTIME_SURFACE_PATHS.map((path, index) => [path, digest(index + 1)]));
   const sdkBuiltHashes = Object.fromEntries(CODING_RUNTIME_SDK_BUILT_PATHS.map((path, index) => [path, digest(index + 100)]));
   const sdkSourceHashes = Object.fromEntries(CODING_RUNTIME_SDK_SOURCE_PATHS.map((path, index) => [path, digest(index + 200)]));
+  const codingSourceHashes = Object.fromEntries(CODING_RUNTIME_DRAFT_SOURCE_PATHS.map((path, index) => [path, digest(index + 400)]));
   const singular = {
     'tools/emception/packages/core/dist/runtime/worker-orchestrator.js': digest(300),
     'packages/features/coding/src/native-function-support.ts': digest(301),
@@ -48,23 +52,41 @@ function fixture() {
     draftObservations: families.map(family => ({ family, starterUnchanged: true, solutionsUnchanged: true,
       staleAfterEdit: true, previewScratchReset: true, noOfficialControls: true, publicPreviewPassed: 1,
       publicPreviewTotal: 1, compilerAssetsBeforeExplicitRun: 0, disposalWorkers: 0 })),
+    transactionObservations: transactionFixture(),
     observations: families.map(family => ({ family, fullCases: 2, publicCases: 1, peakWorkers: 1,
       remainingWorkers: 0, protectedDataAbsentFromPreview: true, storageEntries: 0 })),
     layouts: families.flatMap(family => [true, false].map(preview => ({ family, width: 390, preview }))),
     cancellation: { family: 'function', previewOpenedAfterRuntimeDrained: true, remainingWorkers: 0 },
     buildFailure: { family: 'function', compilationFailureVisible: true, incorrectNotReported: true, remainingWorkers: 0 },
     errors: [], cleanupErrors: [], academicRequests: [],
-    sourceHashes, sdkBuiltHashes, sdkSourceHashes,
+    sourceHashes, sdkBuiltHashes, sdkSourceHashes, codingSourceHashes,
     orchestratorBuiltHash: digest(300), sharedComposerHash: digest(301), manifestHash: digest(302),
     harnessHash: digest(303), fixtureBuilderHash: digest(304), runtimeContractHash: digest(305),
     hashes: {
       ...Object.fromEntries(Object.entries(sourceHashes).map(([path, value]) => [`packages/features/coding-surface/src/${path}`, value])),
       ...Object.fromEntries(Object.entries(sdkBuiltHashes).map(([path, value]) => [`tools/emception/packages/browser/dist/${path}`, value])),
       ...Object.fromEntries(Object.entries(sdkSourceHashes).map(([path, value]) => [`tools/emception/packages/${path}`, value])),
+      ...Object.fromEntries(Object.entries(codingSourceHashes).map(([path, value]) => [`packages/features/coding/src/${path}`, value])),
       ...singular,
     },
     runtimeConsole: [{ text: 'private-reference-canary' }], password: 'private-password',
   };
+}
+
+/** @returns {import('./coding-validation-runtime-contracts.mts').CodingRuntimeTransactionObservation[]} */
+function transactionFixture() {
+  return families.flatMap(family => changes.map(change => ({
+    family, change,
+    impact: change === 'starter'
+      ? ['Replace source in /home/user/main.cpp', 'Protected solutions remain unchanged']
+      : [`${change === 'family' ? 2 : 0} tests removed`, '0 cases reconciled', '2 files to review'],
+    reference: { passed: 2, failed: 0, total: 2 },
+    incorrect: { passed: 0, failed: 2, total: 2 },
+    pendingChanges: 0, cancelledChanges: 0, confirmedChanges: 1,
+    cancelledDraftUnchanged: true, initialChecksFresh: true, cancelledChecksFresh: true,
+    confirmedChecksStale: true, staleArticles: 2, confirmedPayloadMatches: true,
+    exactConfirmedDraft: true, compilerRequestsDuringReview: 0, remainingWorkers: 0,
+  })));
 }
 
 /** @param {(value: ReturnType<typeof fixture>) => void} mutate */
@@ -77,8 +99,8 @@ function rejects(mutate) {
 
 test('runtime hashes preserve all original source/build identities without private metadata', () => {
   const value = fixture();
-  assert.equal(CODING_RUNTIME_SOURCE_PATHS.length, 41);
-  assert.equal(new Set(CODING_RUNTIME_SOURCE_PATHS).size, 41);
+  assert.equal(CODING_RUNTIME_SOURCE_PATHS.length, 44);
+  assert.equal(new Set(CODING_RUNTIME_SOURCE_PATHS).size, 44);
   assert.equal(CODING_RUNTIME_SURFACE_PATHS.length, 23);
   assert.equal(CODING_RUNTIME_SDK_BUILT_PATHS.length, 5);
   assert.equal(CODING_RUNTIME_SDK_SOURCE_PATHS.length, 7);
@@ -169,13 +191,14 @@ test('runtime origin, source identity and configured-only context must be explic
   rejects(value => { value.environment = { ...environment, apiBaseUrl: 'https://example.com' }; });
 });
 
-test('candidate maps only the named runtime case and cannot report host or academic passes', () => {
+test('candidate maps only the named runtime cases and cannot report host or academic passes', () => {
   const candidate = createCodingValidationCandidate(fixture());
   assert.equal(candidate.sourceKind, sourceKind);
   assert.equal(candidate.sourceOraclePassed, true);
   assert.equal(candidate.canonicalStatusUpdated, false);
   assert.deepEqual(candidate.cases.filter(row => row.status === 'pass'), [
     { id: caseId, status: 'pass', evidence: 'passed-runtime-oracle' },
+    { id: 'CG-AUTHOR-RESET-001', status: 'pass', evidence: 'passed-runtime-oracle' },
   ]);
   assert.ok(candidate.cases.filter(row => row.id.startsWith('UX04-C-') || row.id.startsWith('UX05-')).every(row => row.evidence === 'not-observed'));
   assert.equal(candidate.deliveryScopes.find(row => row.delivery === 'coding-completion')?.status, 'pending');
@@ -198,12 +221,12 @@ test('failed or malformed runtime source cannot promote the case despite a claim
 test('execution planning distinguishes the original runtime source from complete host groups', () => {
   const plan = planCodingValidationExecution({ ids: [caseId] });
   assert.deepEqual(plan.blockedCaseIds, []);
-  assert.deepEqual(plan.groups, [{ sourceKind, requestedCaseIds: [caseId], requiredSourceCaseIds: [caseId] }]);
+  assert.deepEqual(plan.groups, [{ sourceKind, requestedCaseIds: [caseId], requiredSourceCaseIds: [caseId, 'CG-AUTHOR-RESET-001'] }]);
   const full = planCodingValidationExecution({ delivery: 'coding-completion' });
   assert.equal(full.requestedCaseIds.length, 50);
-  assert.equal(full.blockedCaseIds.length, 10);
+  assert.equal(full.blockedCaseIds.length, 9);
   assert.ok(full.blockedCaseIds.includes('CG-MANUAL-CORE-001'));
-  assert.ok(full.blockedCaseIds.includes('CG-AUTHOR-RESET-001'));
+  assert.ok(!full.blockedCaseIds.includes('CG-AUTHOR-RESET-001'));
 });
 
 test('existing execution controller verifies runtime-only evidence and keeps identity/cleanup rules', async () => {
@@ -217,7 +240,7 @@ test('existing execution controller verifies runtime-only evidence and keeps ide
   });
   assert.equal(result.status, 'passed');
   assert.equal(result.exitCode, 0);
-  assert.deepEqual(result.groups[0]?.verifiedCaseIds, [caseId]);
+  assert.deepEqual(result.groups[0]?.verifiedCaseIds, [caseId, 'CG-AUTHOR-RESET-001']);
   assert.deepEqual(calls, ['acquire', sourceKind, 'release']);
 });
 
@@ -285,4 +308,84 @@ await import(${JSON.stringify(workerUrl)});
     await ports.release();
     await rm(directory, { recursive: true, force: true });
   }
+});
+
+test('transactions require every family/change pair exactly once', () => {
+  rejects(value => { value.transactionObservations.pop(); });
+  rejects(value => { value.transactionObservations[0] = value.transactionObservations[1]; });
+  rejects(value => { Reflect.set(value.transactionObservations[0] ?? {}, 'change', 'unknown'); });
+});
+
+test('transactions require fresh real reference and incorrect counts in every row', () => {
+  /** @type {readonly ('reference' | 'incorrect')[]} */
+  const roles = ['reference', 'incorrect'];
+  for (let index = 0; index < 6; index += 1) for (const role of roles)
+    for (const field of ['passed', 'failed', 'total']) rejects(value => {
+      const row = value.transactionObservations[index]; assert.ok(row);
+      Reflect.set(row[role], field, 99);
+    });
+});
+
+test('pending or cancelled changes never emit a candidate and confirmation emits exactly one', () => {
+  for (let index = 0; index < 6; index += 1) for (const field of ['pendingChanges', 'cancelledChanges', 'confirmedChanges'])
+    rejects(value => { const row = value.transactionObservations[index]; assert.ok(row); Reflect.set(row, field, 99); });
+});
+
+test('each transaction retains the exact independent impact description', () => {
+  for (let index = 0; index < 6; index += 1) rejects(value => {
+    const row = value.transactionObservations[index]; assert.ok(row); Reflect.set(row, 'impact', ['0 tests removed']);
+  });
+});
+
+test('lossless cancellation, fresh checks and exact confirmed host payload cannot be inferred from counts', () => {
+  for (let index = 0; index < 6; index += 1) for (const field of [
+    'cancelledDraftUnchanged', 'initialChecksFresh', 'cancelledChecksFresh',
+    'confirmedChecksStale', 'confirmedPayloadMatches', 'exactConfirmedDraft',
+  ]) rejects(value => { const row = value.transactionObservations[index]; assert.ok(row); Reflect.set(row, field, false); });
+});
+
+test('transaction results must be stale and review/cancel/confirm cannot start compilation', () => {
+  for (let index = 0; index < 6; index += 1) for (const field of ['staleArticles', 'compilerRequestsDuringReview', 'remainingWorkers'])
+    rejects(value => { const row = value.transactionObservations[index]; assert.ok(row); Reflect.set(row, field, 99); });
+});
+
+test('transaction source includes all original identities plus the three actual draft owners', () => {
+  const value = fixture();
+  assert.equal(CODING_RUNTIME_SOURCE_PATHS.length, 44);
+  assert.deepEqual([...CODING_RUNTIME_DRAFT_SOURCE_PATHS], [
+    'authoring-draft.ts', 'authoring-draft-schema.ts', 'authoring-draft-contracts.ts',
+  ]);
+  for (const path of CODING_RUNTIME_DRAFT_SOURCE_PATHS) {
+    assert.ok(CODING_RUNTIME_SOURCE_PATHS.includes(`packages/features/coding/src/${path}`));
+    rejects(value => { Reflect.deleteProperty(value.codingSourceHashes, path); });
+  }
+  assert.deepEqual(normalizeCodingRuntimeHashes(value), value.hashes);
+});
+
+test('reset binds only to the complete runtime source with its original validation obligation', () => {
+  const plan = planCodingValidationExecution({ ids: ['CG-AUTHOR-RESET-001'] });
+  assert.deepEqual(plan.blockedCaseIds, []);
+  assert.deepEqual(plan.groups, [{ sourceKind, requestedCaseIds: ['CG-AUTHOR-RESET-001'],
+    requiredSourceCaseIds: ['CG-AUTHOR-VALIDATE-001', 'CG-AUTHOR-RESET-001'] }]);
+  const candidate = createCodingValidationCandidate(fixture());
+  assert.deepEqual(candidate.cases.filter(row => row.status === 'pass').map(row => row.id),
+    ['CG-AUTHOR-VALIDATE-001', 'CG-AUTHOR-RESET-001']);
+  assert.equal(candidate.executionLayer, 'isolated-runtime');
+  assert.equal(candidate.canonicalStatusUpdated, false);
+});
+
+test('complete selection retains all fifty obligations and blocks the nine remaining gaps', () => {
+  const plan = planCodingValidationExecution({ delivery: 'coding-completion' });
+  assert.equal(plan.requestedCaseIds.length, 50);
+  assert.equal(plan.blockedCaseIds.length, 9);
+  assert.ok(plan.blockedCaseIds.includes('CG-MANUAL-CORE-001'));
+  assert.ok(!plan.blockedCaseIds.includes('CG-AUTHOR-RESET-001'));
+});
+
+test('old or incomplete transaction evidence cannot pass a current candidate', () => {
+  const value = fixture();
+  Reflect.deleteProperty(value, 'transactionObservations');
+  const candidate = createCodingValidationCandidate(value);
+  assert.equal(candidate.sourceOraclePassed, false);
+  assert.equal(candidate.cases.filter(row => row.status === 'pass').length, 0);
 });

@@ -10,6 +10,7 @@ export function createCodingExerciseValidationBrowserFixture(container: HTMLElem
   loader.config({ paths: { vs: '/monaco/vs' } });
   const root = createRoot(container);
   let snapshot: CodingAuthoringDraft | null = null;
+  let changes: CodingAuthoringDraft[] = [];
   let generation = 0;
   let identity = 0;
   function Host({ initial, contextKey }: { readonly initial: CodingAuthoringDraft; readonly contextKey: string }) {
@@ -23,6 +24,7 @@ export function createCodingExerciseValidationBrowserFixture(container: HTMLElem
         createId={(kind) => `${kind}-${++identity}`}
         onChange={(next) => {
           snapshot = parseCodingAuthoringDraft(next);
+          changes.push(snapshot);
           setDraft(next);
         }}
       />
@@ -31,6 +33,7 @@ export function createCodingExerciseValidationBrowserFixture(container: HTMLElem
   return {
     mount(family: CodingExerciseType) {
       snapshot = exerciseValidationFixture(family);
+      changes = [];
       const contextKey = `exercise-check-${++generation}`;
       root.render(<Host key={contextKey} initial={snapshot} contextKey={contextKey} />);
       return contextKey;
@@ -38,6 +41,9 @@ export function createCodingExerciseValidationBrowserFixture(container: HTMLElem
     getDraft() {
       if (!snapshot) throw new Error('Author fixture is not mounted.');
       return parseCodingAuthoringDraft(snapshot);
+    },
+    getChanges() {
+      return changes.map((draft) => parseCodingAuthoringDraft(draft));
     },
     async inspectEditorModels() {
       const monaco: unknown = await loader.init();
