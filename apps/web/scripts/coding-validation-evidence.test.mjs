@@ -29,6 +29,7 @@ const hashes = Object.fromEntries([
   'apps/web/scripts/coding-learner-browser-contracts.mts',
   'apps/web/scripts/coding-learner-browser-proof.mts',
   'apps/web/scripts/coding-response-privacy.mts',
+  'apps/web/scripts/coding-private-browser-observation.mts',
   'apps/web/scripts/coding-console-snapshot.mts',
   'apps/web/scripts/coding-private-projection-contracts.mts',
   'packages/features/coding-surface/src/storage.ts',
