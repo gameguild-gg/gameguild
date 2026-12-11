@@ -1,5 +1,11 @@
 import type { CodingValidationExecutionIdentity } from './coding-validation-orchestration-contracts.mts';
 
+export const CODING_OFFICIAL_IDENTITY_FIELDS = [
+  'snapshot-schema', 'content-type', 'adapter-key', 'adapter-version', 'handler-key', 'handler-version',
+  'definition-type', 'definition-version', 'definition-family', 'response-schema', 'response-content-type',
+  'payload-schema', 'toolchain-version', 'toolchain-abi', 'toolchain-digest', 'runtime',
+] as const;
+
 export const CODING_PARITY_PROJECT = 'apps/api/tests/GameGuild.Learning.Assessments.CodeAdapter.UnitTests';
 export const CODING_PARITY_TEST_FILES = [
   'src/lib/coding-assignment/code-contract-parity.test.ts',
@@ -49,6 +55,7 @@ export const CODING_PARITY_SOURCE_PATHS = [
     'GradingConfig.cs', 'Test.cs', 'TestSuite.cs', 'BundleFileMeta.cs']
     .map(path => `apps/api/Source/Modules/GameGuild.Learning.Courses/Models/CodingAssignmentContent/${path}`),
   ...['CodeAdapterArchitectureTests.cs', 'CodeExecutionConfigurationAdapterTests.cs', 'CodeExecutionOutcomeTests.cs',
+    'CodeOfficialIdentityBoundaryTests.cs',
     'CodeGradingAdapterContractTests.cs', 'CodeGradingWorkerConfigurationTests.cs', 'CodeProgramContentPublicationParticipantTests.cs',
     'CodePublicationMetadataTests.cs', 'CodePublicationRevisionTests.cs', 'CodeRubricSnapshotTests.cs',
     'CodeSharedResponseContractTests.cs', 'GameGuild.Learning.Assessments.CodeAdapter.UnitTests.csproj']
@@ -58,6 +65,12 @@ export const CODING_PARITY_SOURCE_PATHS = [
     'GameGuild.Learning.Assessments.CodeAdapter.UnitTests.deps.json',
     'GameGuild.Learning.Assessments.CodeAdapter.UnitTests.runtimeconfig.json']
     .map(path => `${CODING_PARITY_PROJECT}/bin/Debug/net10.0/${path}`),
+  ...['Grading/Capabilities/AssessmentExecutionComponentResolver.cs', 'Grading/Capabilities/ReviewCapabilityRegistry.cs',
+    'Grading/Contracts/GradingContractValidator.cs', 'Grading/Contracts/ExecutionContracts.cs',
+    'Grading/Runtime/GradingExecutionOrchestrator.cs', 'Grading/Runtime/GradingRuntimeContracts.cs',
+    'Grading/Persistence/AssessmentDefinitionRevisionReader.cs', 'Grading/Persistence/GradingEntities.cs',
+    'Grading/Persistence/GradingPersistenceModelConfiguration.cs']
+    .map(path => `apps/api/Source/Modules/GameGuild.Learning.Assessments/${path}`),
 ] as const;
 
 export const CODING_PARITY_RESPONSE_IDS = {
@@ -216,6 +229,9 @@ export function assertCodingParityEvidence(value: unknown): void {
     [CODING_PARITY_RESPONSE_IDS.responseRejected, 'CG-PROJECTION-PRIVATE-001: rejects ', '', 'SharedResponse_RejectsProtectedFilesAndInjectedValues'],
   ] as const;
   for (const family of ['function', 'standard-io']) {
+    requiredBackend.push(`${backendPrefix}CodeOfficialIdentityBoundaryTests.OfficialSubmit_CanonicalIdentityFinalizesExactlyOneResult(family: "${family}")`);
+    for (const field of CODING_OFFICIAL_IDENTITY_FIELDS)
+      requiredBackend.push(`${backendPrefix}CodeOfficialIdentityBoundaryTests.OfficialSubmit_RejectsUnknownIdentityWithoutProducingGrade(family: "${family}", field: "${field}")`);
     for (const [ids, label, suffix, method] of specifications) for (const caseId of ids) {
       requiredTs.push(`shared ${family} response contract ${label}${caseId}${suffix}`);
       requiredBackend.push(`${backendPrefix}CodeSharedResponseContractTests.${method}(family: "${family}", caseId: "${caseId}")`);
@@ -232,5 +248,5 @@ export function assertCodingParityEvidence(value: unknown): void {
   const backend = suites.find(suite => suite.runner === 'vstest');
   if (!ts || !backend) throw new TypeError('Parity cannot substitute one language suite for the other.');
   requireTests(ts, 'vitest', 72, requiredTs, 'pnpm', CODING_PARITY_TS_ARGS);
-  requireTests(backend, 'vstest', 282, requiredBackend, 'dotnet', CODING_PARITY_BACKEND_ARGS);
+  requireTests(backend, 'vstest', 316, requiredBackend, 'dotnet', CODING_PARITY_BACKEND_ARGS);
 }

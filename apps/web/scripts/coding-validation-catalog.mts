@@ -14,7 +14,7 @@ export const CODING_VALIDATION_SOURCE_CASE_IDS: Readonly<Record<CodingProofKind,
   'actual-host-coding-solving': LEARNER_HOST_CASE_IDS,
   'actual-host-coding-official-cycle': CORE_CODING_PROOF_CASE_IDS,
   'actual-runtime-coding-authoring-validation': ['CG-AUTHOR-VALIDATE-001', 'CG-AUTHOR-RESET-001'],
-  'actual-contract-coding-parity': ['CG-CONTRACT-PARITY-001'],
+  'actual-contract-coding-parity': ['CG-CONTRACT-PARITY-001', 'CG-CONTRACT-IDENTITY-001'],
 };
 
 type CaseInput = Pick<CodingValidationCase, 'id' | 'title' | 'suite' | 'requirements' | 'steps' | 'expected'> &
@@ -180,6 +180,7 @@ const remaining = [
     baseline: { status: 'partial', reason: 'Shared adapter fixtures have recorded contract evidence; integrated qualification is still required.', tracking: 'CODE-E2E-03:parity' },
   }),
   defineCase({ id: 'CG-CONTRACT-IDENTITY-001', title: 'Reject unknown assessment, handler, version, schema or runtime identity', suite: 'contract',
+    source: { kind: 'actual-contract-coding-parity', caseId: 'CG-CONTRACT-IDENTITY-001' },
     requirements: ['CS-REF-21', 'CS-REF-22'], owner: 'code-adapter', layers: ['contract', 'api'],
     steps: ['Mutate one canonical identity at a time and submit through the relevant official boundary.'],
     expected: expected('The incompatible identity has an explicit failure.', 'Unknown identity fails closed without another handler or schema fallback.', 'No unrecognized binding creates a grade.'),
