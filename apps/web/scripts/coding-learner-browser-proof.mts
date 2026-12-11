@@ -25,7 +25,8 @@ import { assertRenderedEditorSource } from './coding-cycle-editor-support.mjs';
 import { observeCodingRoute } from './coding-route-observation.mjs';
 import { CODING_RESULT_RECOVERY_FAULTS, selectCodingMonacoTransport, type CodingResultRecoveryEvidence } from './coding-result-recovery-contracts.mts';
 import { assertCodingBasicGradebook, type CodingBasicGradebookEvidence } from './coding-basic-gradebook-contracts.mts';
-import { observeCodingResponsePrivacy, type CodingResponsePrivacyCollector } from './coding-response-privacy.mts';
+import { observeCodingResponsePrivacy } from './coding-response-privacy.mts';
+import { observeCodingLearnerPrivacy, type CodingLearnerPrivacyCollector } from './coding-private-browser-observation.mts';
 import { CODING_PRIVATE_PROJECTION_CASE_ID, assertCodingPrivateProjection, type CodingPrivateProjectionEvidence } from './coding-private-projection-contracts.mts';
 import { createCoreCodingDefinition, coreCodingSolution as coreSolution } from '../src/lib/grading-scenarios/adapters/code/fixtures.mjs';
 import { openCoreCodingLab } from './coding-lab-browser-support.mjs';
@@ -62,7 +63,7 @@ interface OwnedPage {
   readonly context: BrowserContext;
   readonly workers: Set<Worker>;
   readonly pending: readonly Promise<void>[];
-  readonly privacy?: CodingResponsePrivacyCollector;
+  readonly privacy?: CodingLearnerPrivacyCollector;
 }
 interface HostReport extends LearnerHostEvidence {
   cases: LearnerHostCaseEvidence[];
@@ -236,8 +237,8 @@ async function openPage(
 ): Promise<OwnedPage> {
   const context = await browser.newContext({ viewport: { width: 1440, height: 1000 } });
   const page = await context.newPage();
-  const collector = privacy ? observeCodingResponsePrivacy(page, secret, () => { report.privateLeaks++; }, message => report.errors.push(message)) : undefined;
-  const owned: OwnedPage = { page, context, workers: new Set(), pending: collector?.pending ?? [], privacy: collector };
+  const collector = privacy ? observeCodingLearnerPrivacy(page, secret, () => { report.privateLeaks++; }, message => report.errors.push(message)) : undefined;
+  const owned: OwnedPage = { page, context, workers: new Set(), get pending() { return collector?.pending ?? []; }, privacy: collector };
   ownedPages.push(owned);
   await collector?.drain();
   page.setDefaultTimeout(60_000);
@@ -388,6 +389,7 @@ export async function runLearnerHostProof(environment: LearnerHostEnvironment, v
     'apps/web/scripts/coding-navigation-contracts.mts',
     'apps/web/scripts/coding-navigation-browser-support.mts',
     'apps/web/scripts/coding-response-privacy.mts',
+    'apps/web/scripts/coding-private-browser-observation.mts',
     'apps/web/scripts/coding-console-snapshot.mts',
     'apps/web/scripts/coding-private-projection-contracts.mts',
     'packages/features/coding-surface/src/storage.ts',
@@ -2345,6 +2347,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     'apps/web/scripts/coding-navigation-contracts.mts',
     'apps/web/scripts/coding-navigation-browser-support.mts',
     'apps/web/scripts/coding-response-privacy.mts',
+    'apps/web/scripts/coding-private-browser-observation.mts',
     'apps/web/scripts/coding-console-snapshot.mts',
     'apps/web/scripts/coding-private-projection-contracts.mts',
     'packages/features/coding-surface/src/storage.ts',
@@ -2574,7 +2577,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
             .filter(value => value.assessmentId === lesson.assessmentId);
           assert.equal(existing.length, 1);
           report.privateProjection.push(await observeCorePrivateProjection(student, environment,
-            await renewMember(environment, owner), await renewMember(environment, learner), courseId,
+            owner, learner, courseId,
             lesson, text(existing[0]?.id), lesson.revisionId, secret, 'delivery'));
         }
         if (answer === 'correct' || answer === 'incorrect') {
@@ -2592,7 +2595,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
         const submissionId = text(baseline[0]?.id);
         if (answer === 'correct') {
           report.privateProjection.push(await observeCorePrivateProjection(student, environment,
-            await renewMember(environment, owner), await renewMember(environment, learner), courseId,
+            owner, learner, courseId,
             lesson, submissionId, lesson.revisionId, secret, 'after-practice'));
           const negative = await rejectInvalidCoreSubmissions(owner, learner, lesson, submissionId, secret);
           await assertRenderedEditorSource(student.page, surface.locator('.monaco-editor'), source);
@@ -3018,7 +3021,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       await expect(waiting.page.getByRole('status').filter({ hasText: 'Submission received.' })).toContainText('when available');
       await expect(waiting.page.getByText(feedback, { exact: true })).toHaveCount(0);
       if (flow.answer === 'correct') report.privateProjection.push(await observeCorePrivateProjection(waiting, environment,
-        await renewMember(environment, owner), activeLearner, courseId, flow.lesson, flow.submissionId, flow.revisionId, secret, 'withheld'));
+        owner, activeLearner, courseId, flow.lesson, flow.submissionId, flow.revisionId, secret, 'withheld'));
       const gradebookInput = technical ? undefined : { environment, owner, flow, courseId, slug, groupId: gradeGroupId,
         membershipId: text(memberships.get(flow.persona.userId)), canonicalEnrollmentId: text(canonicalMemberships.get(flow.persona.userId)),
         feedback, practiceProjectionUnchanged: localProjectionChecks.has(flow.submissionId) };
@@ -3041,7 +3044,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       await expect(visible).toContainText(`Score: ${expectedScore / 100} / 100`);
       await expect(visible).toContainText(feedback);
       if (flow.answer === 'correct') report.privateProjection.push(await observeCorePrivateProjection(fresh, environment,
-        await renewMember(environment, owner), activeLearner, courseId, flow.lesson, flow.submissionId, flow.revisionId, secret, 'released'));
+        owner, activeLearner, courseId, flow.lesson, flow.submissionId, flow.revisionId, secret, 'released'));
       await fresh.page.reload({ waitUntil: 'load' });
       await expect(visible).toContainText(feedback);
       await expect(visible).toContainText(`Score: ${expectedScore / 100} / 100`);
@@ -3116,12 +3119,13 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       }
       await closePage(fresh);
       if (flow.answer === 'correct') {
-        const privacyFresh = await openPage(browser, environment, await renewMember(environment, flow.persona), secret, report, true, pages);
+        const privacyLearner = await renewMember(environment, flow.persona);
+        const privacyFresh = await openPage(browser, environment, privacyLearner, secret, report, true, pages);
         assert.notEqual(privacyFresh.context, fresh.context);
         try {
           await solver(privacyFresh, `${environment.webBaseUrl}/learn/courses/${slug}/activities/assessment-${flow.lesson.assessmentId}`);
           report.privateProjection.push(await observeCorePrivateProjection(privacyFresh, environment,
-            await renewMember(environment, owner), await renewMember(environment, flow.persona), courseId,
+            owner, privacyLearner, courseId,
             flow.lesson, flow.submissionId, flow.revisionId, secret, 'fresh-session'));
         } finally { await closePage(privacyFresh); }
       }
