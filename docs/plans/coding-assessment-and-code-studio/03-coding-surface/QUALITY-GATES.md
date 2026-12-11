@@ -10,8 +10,9 @@ Old specialized proof recipes are retained in the archive, not the default queue
 
 CS-ADR-103 / D-04-20 and the
 [scope map](../GRADING-VALIDATION-SCOPE.md) distinguish essential coding closure
-from the later joint Code + Quiz matrix. Existing 21-case official and eight-case
-practice oracles remain complete required regressions when affected; their
+from the later joint Code + Quiz matrix. Current 24-case official and eight-case
+practice oracles remain complete required regressions when affected, preserving
+all 23 obligations preceding the privacy extension; their
 qualified staff, revocation and concurrency checks are not removed. New broad
 shared cases are not a prerequisite to close 03/04. Initial readiness,
 failed-editor/boot behavior, basic gradebook, privacy and the failed C3 oracle
@@ -118,9 +119,22 @@ SubmitAsync, isolated store readback, no executor/finalization/grade effects on
 rejection and exact per-boundary failures. Keep every original 72/282 row;
 reconcile the new backend total to 316 and require all 34 new names. Old reports
 remain qualified only historically; current incomplete evidence passes neither
-parity nor identity. Eligibility is now 43 cases; seven completion obligations
+parity nor identity. Eligibility at that baseline is 43 cases; seven completion obligations
 remain unmapped (six automated/one human). Browser root entries, C3, remaining
 real transport and final CI stay open. Service tests do not certify HTTP/auth.
+
+CS-ADR-118 / D-04-35 adds the [actual privacy source](../../../testing/coding-grading/private-projection-evidence.md).
+Require all five stages in both families, actual private-owner/public/denied
+reads, frozen identity, complete observed HTTP/DOM/log/storage boundaries and
+unchanged academic state, alongside every original official/practice oracle.
+Both observer suites, strict types, exact unsuppressed lint, original core/
+mapper/catalog and root Coding/Quiz/AGENTS gates must pass before full actual
+source qualification. Current evidence passes 24 official/eight practice cases,
+eight academic flows, twenty gradebook and ten privacy rows, with owned cleanup
+and exact source/candidate/capture audits. Eligibility is 44 cases; six
+completion obligations remain unmapped (five automated/one human). Four
+aborted server headers/eight uncaught labels remain unclassified; no C3,
+error-free host, human, final CI or canonical pass follows automatically.
 
 CS-ADR-111 / D-04-28 qualifies the strict
 [execution controller](../../../testing/coding-grading/orchestration-evidence.md)

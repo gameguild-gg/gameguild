@@ -1,7 +1,8 @@
 # Learner private-projection qualification
 
 Baseline: `270fc92ed1`. Atomic row: 03-C1 / E2E-06.
-Decisions: CS-ADR-118 / D-04-35. Stage: specification / contract.
+Decisions: CS-ADR-118 / D-04-35. Stage: locally qualified actual source;
+human/canonical and whole-03/04 acceptance remain pending.
 
 ## Specification and boundaries
 
@@ -190,3 +191,128 @@ learner observer from the original HTTP reader and trace retained Member API
 ownership; repeated browser/session creation may evict an older API session.
 That hypothesis requires evidence, not an authentication-policy change,
 blanket retry, ignored 401 or relaxed original source oracle.
+
+### Observer ownership repair
+
+Allowed extension: `coding-private-browser-observation.mts` and its separate
+Chrome controls, with the existing response observer/five original controls
+restored unchanged. The learner host consumes the typed composed observer;
+the separate foreign-course HTTP observer must not wrap console methods.
+Update exact source registries and their expected path lists, not case IDs or
+acceptance assertions. Require one owned learner observer per page, a live
+combined pending getter, one thirty-second drain budget, and owned cleanup
+even if draining fails. Strict signatures precede the mixed-observer and
+duplicate-owner REDs; then implement, run all original/new browser controls,
+core/mapper/catalog controls and exact unsuppressed lint before another host.
+
+Strict signatures pass. The two new Chrome REDs are retained at
+`/tmp/coding-private-owned-observer-red-20261211.tap`: the HTTP observer
+incorrectly adds a console listener, and a second learner owner is not
+rejected. Composition now preserves the original HTTP implementation and all
+five original tests byte-for-byte, moves the 21 added controls to their own
+owner, and adds both ownership regressions. All 91 focused controls pass at
+`/tmp/coding-private-composed-observer-controls-20261211.tap`; strict types
+pass. Source registries capture the new composition owner.
+
+### Retained credential diagnosis
+
+The completed source's log establishes the failing call order. At 16:40:43
+and 16:40:44 the added after-practice observer signs the owner and learner in
+again, each with a session-termination event. Both new APIs then read the
+same runtime successfully. At 16:40:45 the very next read, the original
+`rejectInvalidCoreSubmissions` owner's retained API, returns 401. This is not
+an observed permission denial or a gradebook failure. The independent
+[current-policy probe](./editor-failure-contrast-evidence.md#second-replay-retained-session-observation-failure)
+already demonstrates unexpired retained-401/fresh-200 eviction under the
+unchanged five-session policy. The added observer discards each fresh API,
+causing the outer official flow to reuse an evicted owner credential.
+
+Minimal repair: privacy reads reuse their owning flow's already verified API
+pair and do not sign in again. The deliberately independent fresh browser
+stage creates one verified Member API and reuses that same persona for its
+browser and read assertions. Preserve every read/HTTP denial/unchanged-state
+oracle and unexpected 401 as a failure. No authentication, limits, retries,
+grants, data model or product/SDK change is authorized. The complete fresh
+host, not this diagnosis or isolated controls, must qualify the correction.
+
+All nine pre-runtime commands pass at
+`/tmp/coding-private-gates-KXFMCS/report.json`: strict types, exact lint without
+suppression, 689 Coding, 93 adjacent/observer, 66 lab, 171 Quiz and AGENTS
+587/833/8 tests. The receipt correctly remains nonpassing because that first
+post-commit build regenerates 14 captured DLLs. No tracked source changes
+during those commands. Keep this identity failure and recapture a stable
+build at `/tmp/coding-private-gates-NFPHnw/report.json`; do not rewrite old
+digests. The complete actual official/practice source is still pending.
+
+## Qualified complete sources
+
+The stable gate receipt `coding-private-gates-NFPHnw` passes all nine commands
+with **275 unchanged identities**, including the same 689/93/66/171 and
+AGENTS 587/833/8 controls. Exact-path lint has no suppression or warning.
+Source: `3752ae3da2` plus the captured repair worktree; initial restoration is
+committed separately in `53aee9a387` / `3752ae3da2`. No executable source or
+commit changed during the complete actual run.
+
+`/tmp/coding-private-live-maRG6z/receipt.json` passes the actual controller and
+both complete sources, in 45m13s:
+
+- Practice `host-solving-9Xl97w` / `candidate-L8jYlj`: all **eight** cases,
+  44 source hashes, zero reported errors/leaks/cleanup errors/workers or
+  console-snapshot setup fallbacks.
+- Official `host-official-ojPphI` / `candidate-VtQd4b`: all **24** cases,
+  retaining every original 23-case obligation, **eight** academic flows,
+  **20** gradebook stages and **ten** privacy observations. Both families'
+  delivery/after-practice/withheld/released/fresh-session rows pass the strict
+  privacy oracle. All malformed/protected-file, worker/timeout/cancellation,
+  staff/revocation, tenant and result-recovery oracles remain mandatory.
+  The source has 116 hashes and zero reported errors/leaks/cleanup errors/
+  workers or console-snapshot setup fallbacks. No unexpected retained-owner
+  401 recurs; no auth policy or failed assertion was caught/retried.
+- Controller identities before/after each source match. Both exact candidates
+  pass their original whole-source oracles. Owned fixture reset and stack
+  shutdown pass; the manifest is absent and ports 3000/8080 are free. Standard
+  Docker services remain under their existing lifecycle, not globally reset.
+
+Preserved transport-copy SHA-256 values:
+
+```text
+practice 549e0592f95b23d9772f976aaf6cd6d9eb1faeb29fa915c4267d99836985ae8d
+official af26812038704f91186de2b07175c096e0bd54b7d5052f4f8854f5a34932b942
+host log 87d16adb7e30b43601d4204861188c007099e77c7457f302c7ada9c07b2a81f0
+```
+
+### Auditor results and retained diagnostics
+
+The final read-only self-audit at `/tmp/coding-private-audit-0nCuvR/report.json`
+verifies all predecessor assertions, both source identities, exact candidate
+projections, **125** current transport/source identities, all **275** gate
+identities, **286** PNG hashes, original failed receipts, private file modes,
+owned cleanup and unchanged canonical snapshots. The original HTTP module
+and its five controls remain byte-identical to `270fc92ed1`. This is self-
+review, not an independent reviewer or human academic acceptance.
+
+Keep the two auxiliary audit failures: the first incorrectly demands byte-
+equal original/transport JSON despite the transport's missing terminal LF;
+the second mistakes the English word `any` in an existing test title for a
+TypeScript type. Receipts are retained at
+`/tmp/coding-private-audit-newline-failure-20261211.log` and
+`/tmp/coding-private-audit-keyword-failure-20261211.log`. The repair compares
+parsed JSON plus each writer's exact serialization and original SHA, and uses
+the TypeScript syntax tree for loose types. No source/candidate bytes, real
+assertion, lint rule or runtime oracle change to make this audit pass.
+
+The host log also retains **four** `Error: aborted` headers and **eight**
+`uncaughtException` labels, with `ECONNRESET`. They occur around protected-route
+navigation; the first is adjacent to a successful global-preferences action.
+That timing does not prove their cause, harmlessness or identity with older
+startup/C3/action-response findings. Functional source reports record zero
+errors, but this is **not a clean-host qualification**. Preserve these web-host
+diagnostics with their raw receipt and the existing owner follow-up; do not
+waive the unchanged C3/error-free host gate or silently move them to phase 05.
+
+The catalog remains **59** stable cases, with **44** source-eligible cases and
+**six** unmapped completion obligations: five automated access/independent-
+consumer obligations and one human walkthrough. Canonical capability statuses,
+root smoke/full registration, human acceptance, final builds/CI and whole
+03/04 closure remain separate. No product/API/SDK/IDE, authorization, schema
+or migration change was made in this slice.
