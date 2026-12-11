@@ -60,7 +60,7 @@ test('suite and delivery selection retains every matching obligation rather than
   const plan = planCodingValidationExecution({ delivery: 'coding-completion', families: ['function'], suites: ['authoring'] });
   assert.deepEqual(plan.requestedCaseIds, [firstId, 'UX04-C-function-publish', 'UX04-C-conflict-recovery',
     'UX04-C-failed-save', 'UX04-C-context', 'UX04-C-layout', 'CG-AUTHOR-VALIDATE-001', 'CG-AUTHOR-RESET-001']);
-  assert.deepEqual(plan.blockedCaseIds, ['CG-AUTHOR-VALIDATE-001', 'CG-AUTHOR-RESET-001']);
+  assert.deepEqual(plan.blockedCaseIds, ['CG-AUTHOR-RESET-001']);
   assert.throws(() => planCodingValidationExecution({ delivery: 'coding-completion', suites: ['authoring'], ids: [firstId] }), /obligation/i);
 });
 
@@ -78,7 +78,7 @@ test('selection rejects unknown, duplicate, empty and contradictory inputs befor
 });
 
 test('known missing drivers, manual acceptance and full delivery block before any resources are acquired', async () => {
-  for (const input of [{ ids: [firstId, 'CG-AUTHOR-VALIDATE-001'] }, { ids: ['CG-MANUAL-CORE-001'] },
+  for (const input of [{ ids: [firstId, 'CG-AUTHOR-RESET-001'] }, { ids: ['CG-MANUAL-CORE-001'] },
     { delivery: 'coding-completion' }, { delivery: 'phase-05' }, { delivery: 'shared-grading' }]) {
     const f = fixture();
     const result = await executeCodingValidation(input, f.ports);

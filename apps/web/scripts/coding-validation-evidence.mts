@@ -5,6 +5,7 @@ import { CORE_CODING_PROOF_CASE_IDS, CORE_CODING_SUBMISSION_VARIANTS, assertCore
 import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlowEvidence, CoreCodingSubmissionNegativeEvidence, CoreCodingWorkerNegativeEvidence, CoreCodingTimeoutNegativeEvidence, CoreCodingCancellationNegativeEvidence } from './coding-cycle-core-contracts.mts';
 import { CODING_VALIDATION_CASES, assertCodingValidationCatalog } from './coding-validation-catalog.mts';
 import { CODING_VALIDATION_DELIVERIES } from './coding-validation-contracts.mts';
+import { CODING_RUNTIME_SOURCE_PATHS, assertCodingRuntimeValidationEvidence } from './coding-validation-runtime-contracts.mts';
 import type { CodingProofKind, CodingValidationCandidate, CodingValidationDeliverySummary, CodingValidationObservation } from './coding-validation-contracts.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
 import type { CodingResultRecoveryEvidence } from './coding-result-recovery-contracts.mts';
@@ -20,6 +21,7 @@ const hostPaths = [
   'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Assessments.CodeAdapter.dll',
 ];
 export const CODING_VALIDATION_SOURCE_PATHS: Readonly<Record<CodingProofKind, readonly string[]>> = {
+  'actual-runtime-coding-authoring-validation': CODING_RUNTIME_SOURCE_PATHS,
   'actual-host-coding-authoring': [
     ...hostPaths,
     'apps/web/scripts/coding-authoring-browser-contracts.mts',
@@ -177,7 +179,7 @@ function messages(value: unknown): readonly string[] {
   return list(value).map(text);
 }
 function kind(value: unknown): CodingProofKind {
-  if (value !== 'actual-host-coding-authoring' && value !== 'actual-host-coding-solving' && value !== 'actual-host-coding-official-cycle') {
+  if (value !== 'actual-host-coding-authoring' && value !== 'actual-host-coding-solving' && value !== 'actual-host-coding-official-cycle' && value !== 'actual-runtime-coding-authoring-validation') {
     throw new TypeError('Unknown coding source kind.');
   }
   return value;
@@ -606,6 +608,10 @@ function cancellationNegative(value: unknown): CoreCodingCancellationNegativeEvi
 
 /** Reuse the original gate; a row's boolean alone is never an acceptance oracle. */
 function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKind): void {
+  if (sourceKind === 'actual-runtime-coding-authoring-validation') {
+    assertCodingRuntimeValidationEvidence(source);
+    return;
+  }
   flag(source.nextHost, true);
   flag(source.realApi, true);
   const common = { errors: messages(source.errors), cleanupErrors: messages(source.cleanupErrors) };
@@ -680,11 +686,12 @@ function deliverySummaries(observations: readonly CodingValidationObservation[])
     const failedCaseIds: string[] = [];
     for (const id of requiredCaseIds) {
       const observation = byId.get(id);
-      if (!observation || (observation.status === 'pass') !== (observation.evidence === 'passed-host-oracle')) {
+      if (!observation || (observation.status === 'pass') !==
+        (observation.evidence === 'passed-host-oracle' || observation.evidence === 'passed-runtime-oracle')) {
         throw new TypeError('A delivery observation must preserve its status and original source evidence.');
       }
-      if (observation.evidence === 'passed-host-oracle') passedCaseIds.push(id);
-      else if (observation.evidence === 'failed-host-oracle' || observation.status === 'bug') failedCaseIds.push(id);
+      if (observation.evidence === 'passed-host-oracle' || observation.evidence === 'passed-runtime-oracle') passedCaseIds.push(id);
+      else if (observation.evidence === 'failed-host-oracle' || observation.evidence === 'failed-runtime-oracle' || observation.status === 'bug') failedCaseIds.push(id);
       else pendingCaseIds.push(id);
     }
     return { delivery, status: failedCaseIds.length ? 'failed' : pendingCaseIds.length ? 'pending' : 'passed',
@@ -706,12 +713,16 @@ export function createCodingValidationCandidate(value: unknown): CodingValidatio
     catch { sourceFailure = 'source-contract-rejected'; }
   }
   const sourceOraclePassed = sourceFailure === null;
+  const runtime = sourceKind === 'actual-runtime-coding-authoring-validation';
+  const evidence: CodingValidationObservation['evidence'] = runtime
+    ? sourceOraclePassed ? 'passed-runtime-oracle' : 'failed-runtime-oracle'
+    : sourceOraclePassed ? 'passed-host-oracle' : 'failed-host-oracle';
   const cases: readonly CodingValidationObservation[] = CODING_VALIDATION_CASES.map(entry => entry.source?.kind === sourceKind
-    ? { id: entry.id, status: sourceOraclePassed ? 'pass' : 'partial', evidence: sourceOraclePassed ? 'passed-host-oracle' : 'failed-host-oracle' }
+    ? { id: entry.id, status: sourceOraclePassed ? 'pass' : 'partial', evidence }
     : { id: entry.id, status: entry.baseline.status === 'pass' ? 'partial' : entry.baseline.status, evidence: 'not-observed' });
   return {
     kind: 'coding-validation-candidate', schemaVersion: 1, canonicalStatusUpdated: false,
-    sourceKind, sourceOraclePassed, sourceFailure, commit: source.commit,
+    sourceKind, executionLayer: runtime ? 'isolated-runtime' : 'host', sourceOraclePassed, sourceFailure, commit: source.commit,
     environment: { webBaseUrl: origin(environment.webBaseUrl), apiBaseUrl: origin(environment.apiBaseUrl) },
     expectedBinding: {
       basis: 'harness-contract', assessmentType: 'code-assessment-type', assessmentTypeVersion: 1,
