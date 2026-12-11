@@ -14,9 +14,11 @@ export type CodingValidationLayer = 'contract' | 'api' | 'browser' | 'runtime' |
 export type CodingValidationOwner =
   | 'coding' | 'coding-surface' | 'grading-adapter-code' | 'code-adapter'
   | 'assessments' | 'courses' | 'web' | 'harness' | 'emception';
-export type CodingValidationSuite =
-  | 'authoring' | 'solving' | 'submission' | 'review' | 'release'
-  | 'access' | 'failure' | 'gradebook' | 'contract' | 'consumer' | 'capability' | 'ux' | 'manual';
+export const CODING_VALIDATION_SUITES = [
+  'authoring', 'solving', 'submission', 'review', 'release',
+  'access', 'failure', 'gradebook', 'contract', 'consumer', 'capability', 'ux', 'manual',
+] as const;
+export type CodingValidationSuite = (typeof CODING_VALIDATION_SUITES)[number];
 export type CodingProofKind =
   | 'actual-host-coding-authoring' | 'actual-host-coding-solving' | 'actual-host-coding-official-cycle';
 
@@ -52,6 +54,7 @@ export interface CodingValidationCase {
 export interface CodingValidationSelection {
   readonly ids?: readonly string[];
   readonly families?: readonly CodingValidationFamily[];
+  readonly suites?: readonly CodingValidationSuite[];
   readonly scope?: CodingValidationScope;
   readonly delivery?: CodingValidationDelivery;
 }
