@@ -71,10 +71,20 @@ pnpm --filter @game-guild/web typecheck:coding:validation
 pnpm --filter @game-guild/web test:coding:validation:catalog
 ```
 
-These are available package commands. Root `coding:validation:contracts`,
-`coding:validation:smoke` and `coding:validation:full` are still planned.
-Part 04 must implement strict selection, exit propagation and CI integration
-before reporting those commands as available. Catalog selection alone does
+These are available package commands. CS-ADR-113 / D-04-30 adds the root
+contract entry over existing strict TS, catalog, shared corpus and complete
+C# CodeAdapter checks:
+
+```bash
+pnpm coding:validation:contracts
+```
+
+Its [ledger](../../../testing/coding-grading/contract-entry-evidence.md) records
+actual qualification and the eleven still-unmapped completion obligations.
+It starts no application and certifies no browser/human or whole-delivery case.
+Root `coding:validation:smoke` and `coding:validation:full` remain planned.
+Part 04 must qualify their strict selection, exit propagation and CI integration
+before reporting those entries as available. Catalog selection alone does
 not give the current fixed host drivers arbitrary per-case execution.
 
 CS-ADR-111 / D-04-28 qualifies the strict
@@ -91,7 +101,8 @@ errors; exit 1, zero verified/candidate passes and clean owned teardown are
 retained. Shared regressions pass: 171 Quiz contracts, ten browser tests and
 AGENTS 587/833/8. Preserve the current Quiz 20 aborted headers/ten uncaught labels,
 not an error-free host. New-transport practice/official qualification,
-unmapped/manual obligations and root commands remain pending.
+unmapped/manual obligations and browser root commands remain pending. The
+contract-only entry above is a distinct CS-ADR-113 follow-up, not a host pass.
 Selecting one fixed-host case will execute its full original source group,
 explicitly distinguished from the requested IDs, rather than filter an old report.
 

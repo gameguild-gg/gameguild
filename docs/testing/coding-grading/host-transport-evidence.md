@@ -147,6 +147,11 @@ truthfully scoped root entries and integrate the actual CI lane. The current
 C3 source stays failed; independent work does not waive it. No library, human
 CLI, seeder, product, SDK/IDE, platform/auth or schema change is made here.
 
+CS-ADR-113 / D-04-30's [entry ledger](./contract-entry-evidence.md) now records
+the eleven explicit source gaps and registers only the existing contract
+checks. Its actual gate evidence is separate from this dated transport proof;
+new-transport practice/official, browser smoke/full and C3 remain open.
+
 ## Final regression and independent audit
 
 All nine serial gates pass in

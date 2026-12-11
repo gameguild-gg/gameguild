@@ -1,10 +1,26 @@
 # Part-04 implementation state
 
-Updated: 2026-12-10. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-29 / CS-ADR-112. Retained decisions: D-04-11 through 28 and CS-ADR-085 through 111.
+Updated: 2026-12-11. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-30 / CS-ADR-113. Retained decisions: D-04-11 through 29 and CS-ADR-085 through 112.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
+
+**D-04-30 / CS-ADR-113: contract entry locally qualified.**
+The [entry ledger](../../../testing/coding-grading/contract-entry-evidence.md)
+maps all eleven currently unmapped obligations to their retained evidence and
+remaining integration without assigning passing sources. Four RED entry tests
+precede registration of `pnpm coding:validation:contracts`, which reuses the
+existing strict TS/catalog/shared-corpus/full C# CodeAdapter suites. All eight
+commands are serial; every failed position and signal propagates. The actual
+command passes 600 tests; strict types/lint, AGENTS 587/833/8 and the current
+16-hash/342-link audit pass, without failures/skips. No app/data reset occurs.
+Browser smoke/full,
+remaining exact source adapters and new-transport practice/official evidence
+stay pending alongside unchanged C3/startup/action/reset, human/build/CI and
+canonical review. Product/SDK/auth/schema/oracles remain untouched.
+
+### Retained transport qualification
 
 **D-04-29 / CS-ADR-112: actual transport wired, not a passing C3 oracle.**
 The [transport ledger](../../../testing/coding-grading/host-transport-evidence.md)
@@ -452,9 +468,10 @@ No canonical, whole-phase or final safety acceptance is inferred.
    commands after affected shared changes; advanced Quiz/Code matrices stay
    separate and no canonical promotion follows.
 4. D-04-29 connects actual host/source-capture/shared-stack ports, retaining the
-   complete nonpassing authoring source. Next reconcile the eleven unmapped
-   completion obligations with their actual owning proofs, then register and
-   execute declared root scopes and real practice/official transport groups.
+   complete nonpassing authoring source. D-04-30 reconciles the eleven unmapped
+   obligations and qualifies only the existing contract checks. Next bind
+   exact remaining source adapters and register/execute
+   truthful smoke/full scopes and real practice/official transport groups.
    Human acceptance remains separate; no omission or fixture promotion.
 5. Complete the shared-fixture human walkthrough, affected builds and final
    selected CI proof, preserving startup/C3, the older unattributed finding and
@@ -559,8 +576,9 @@ no general logger audit or whole-phase promotion is inferred.
 - Only `authoring-ready` and unanswered enrolled `learner-ready` are currently
   offered by the Code lab. Automatic `review-ready`/`released` preparation and
   interruption/environment-recreation recovery remain pending, not aliases.
-- Root `coding:validation:contracts`, `coding:validation:smoke` and
-  `coding:validation:full`, plus arbitrary case-driver integration, are pending
+- Root `coding:validation:contracts` passes its 600-test actual command and
+  required security/type/lint gates under D-04-30. `coding:validation:smoke`,
+  `coding:validation:full` and remaining case-source integration are pending
   E2E-06 work. The actual CI coding lane still invokes the older cycle.
 - Wider environments/canvas -> 05; broad UI/UX -> 06; languages -> 07;
   Code Studio -> 08. Changed independent consumers still require regressions.

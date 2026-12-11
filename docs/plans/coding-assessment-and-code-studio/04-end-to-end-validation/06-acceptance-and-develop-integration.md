@@ -28,12 +28,13 @@ Studio.
 ## Remaining atomic work
 
 Every row follows Specification -> Contract/schema -> Test -> Minimal
-implementation -> Quality gate. Use the [existing command recipes](../03-coding-surface/QUALITY-GATES.md)
-until the new root commands below are implemented and contract-tested.
+implementation -> Quality gate. Use the [existing command recipes](../03-coding-surface/QUALITY-GATES.md).
+D-04-30 registers only `coding:validation:contracts`; browser smoke/full below
+still need implementation, independent controls and actual qualification.
 
 | Row | Contract and independent test | Minimal action | Gate |
 | --- | --- | --- | --- |
-| Root orchestration / 03-C1 | strict explicit ID/family/suite/delivery-scope selection; complete required coding coverage after E2E-01 reconciliation; unknown, empty, missing and failed sources cannot return success; failure exit propagates | register planned contracts/smoke/full commands over existing suites/drivers, with one shared lifecycle | `G-CATALOG` and new orchestration contract tests must exit 0 before using the commands; then execute each registered command on its declared scope |
+| Root orchestration / 03-C1 | strict explicit ID/family/suite/delivery-scope selection; complete required coding coverage after E2E-01 reconciliation; unknown, empty, missing and failed sources cannot return success; failure exit propagates | retain D-04-30's qualified contracts; implement/qualify smoke/full over existing drivers and one shared lifecycle | `G-CATALOG` and orchestration tests must exit 0 before using browser entries; then execute each registered command on its declared scope |
 | Current coding evidence / 03-C2 | both families, essential negatives, frozen review, release, basic gradebook and G-QUIZ-CORE; source/artifact hashes; no existing assertion silently dropped | fill remaining E2E-03/04 assertions and collect candidates, preserving original failed evidence | relevant `G-API`/actual-host/consumer gates plus registered full; `G-HUMAN` remains a separate recorded decision |
 | Basic Quiz regression / 03-C2 | current Quiz automatic and instructor-review submission, withholding/release and fresh results survive shared changes | execute existing contracts and smoke entries, fix a reproduced regression in its owner; broader Quiz types/policies remain with their programs | `G-QUIZ-CORE`; no inference of complete Quiz/shared-matrix acceptance |
 | Final source/CI / 03-C3 and E2E-00 | integration source, preserved independent consumers and actual coding-lane coverage/provenance | connect the qualified orchestration to the existing lane; do not claim its older entry already runs the new core | `G-REGRESSION`, `G-FINAL`, applicable `G-API` and official CI run ID with the exact selected cases |
@@ -54,16 +55,21 @@ source IDs are distinct. D-04-29 / CS-ADR-112 connects the actual process/source
 capture/shared-stack boundary; its real complete authoring source remains
 nonpassing despite eight completed functional rows, and is not promoted.
 See the [transport ledger](../../../testing/coding-grading/host-transport-evidence.md).
-Next reconcile unmapped obligations and qualify truthful root commands and
-new-transport practice/official groups. Human acceptance is not an automated
-passing case; final host findings and source/CI gates remain separate.
+D-04-30 / CS-ADR-113 [reconciles all eleven source gaps](../../../testing/coding-grading/contract-entry-evidence.md)
+without inventing a passing binding and registers the contract-only root
+entry. Its 600-test actual execution and required security/type/lint gates pass.
+Next: exact remaining source adapters, truthful browser smoke/full and
+new-transport practice/official groups. Human
+acceptance is not an automated passing case; host findings and source/CI gates
+remain separate.
 
 ## Implementacao
 
-1. Registrar e testar os scripts planejados (ainda inexistentes no root)
-   `coding:validation:contracts`, `coding:validation:smoke` e
-   `coding:validation:full` na integracao E2E existente; provar selecao de casos
-   e propagacao de falhas. Depois executar contracts, smoke e
+1. Preserve D-04-30's qualified `coding:validation:contracts` entry using the
+   unchanged existing cross-language suites; rerun when affected. Register and independently
+   test the still-planned `coding:validation:smoke` and
+   `coding:validation:full` entries over the existing E2E integration; prove
+   complete declared selection and nonzero failure propagation. Execute those entries and
    `coding:validation:full` sobre a branch reconciliada com `develop`.
    The full command covers the explicit coding-completion profile and preserves
    its complete source oracles; its report separately lists transferred pending
@@ -117,8 +123,10 @@ part 3/4 requirements. Use simple synthetic exercises and known expectations.
 | review and release | automated and instructor review use real authorized personas; frozen submission/revision and integer score/feedback agree; results stay hidden before release and appear after learner refresh/new session |
 | failure and access negatives | compiler/runtime/infrastructure failures remain distinguishable under the official contract; invalid/missing code cannot pass falsely; private data and other actors/tenants' work remain inaccessible |
 
-Register and contract-test the planned contracts/smoke/full commands before
-using them as executable gates; they do not exist at this planning revision.
+The contract entry is now registered with its direct serial/failure tests;
+its actual qualification is recorded in the linked ledger. Register and
+contract-test the still-planned browser smoke/full entries before using them
+as executable gates. Contracts cannot replace their complete real-host oracles.
 Run them with real pinned runtime assets,
 authorized API execution and isolated persona browsers. Record case IDs, exact
 commands/exits, source/artifact identity and sanitized evidence. Mocks, an IDE

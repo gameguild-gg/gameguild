@@ -1,9 +1,24 @@
 # Coding surface implementation state
 
-Updated: 2026-12-10. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Current scope: CS-ADR-103 / D-04-20. Validation: CS-ADR-112 / D-04-29. Retained decisions: CS-ADR-085 through 111. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Updated: 2026-12-11. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
+Current scope: CS-ADR-103 / D-04-20. Validation: CS-ADR-113 / D-04-30. Retained decisions: CS-ADR-085 through 112. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
+
+**CS-ADR-113 / D-04-30: contract entry locally qualified.**
+The [entry ledger](../../../testing/coding-grading/contract-entry-evidence.md)
+reconciles the eleven unmapped completion cases without inventing a source
+association. Four independent REDs precede the minimal root/package change.
+`pnpm coding:validation:contracts` runs existing strict TS, catalog, shared
+corpus and complete C# CodeAdapter checks serially; independent entry controls
+cover every failed position and a signal. The actual command passes 600 tests;
+strict types/lint, AGENTS 587/833/8 and the 16-hash/342-link audit pass, with
+no failures/skips. Original C3 stays failed; no application/data reset occurs.
+Browser smoke/full registration,
+source adapters, human/host/build/CI and canonical review remain open. No
+product, SDK/IDE, authorization, schema or original oracle changes.
+
+### Retained transport qualification
 
 **CS-ADR-112 / D-04-29: actual host transport wired; C3 failure retained.**
 The [transport ledger](../../../testing/coding-grading/host-transport-evidence.md)
@@ -472,9 +487,10 @@ weighted matrices remain pending with the joint owner. No canonical promotion.
    contracts/smoke. Re-run on affected shared sources; do not expand to full
    Quiz/live-AI or the later advanced matrix.
 4. CS-ADR-112 connects actual host/source-capture/shared-stack ports and retains
-   a nonpassing complete real authoring source. Next reconcile the eleven
-   unmapped coding-completion obligations with their actual owning proofs,
-   then register/execute truthful root scopes and qualify new-transport practice/
+   a nonpassing complete real authoring source. CS-ADR-113 reconciles the eleven
+   unmapped obligations and qualifies only the existing contract checks. Next
+   connect remaining exact source adapters,
+   register/execute truthful smoke/full scopes and qualify new-transport practice/
    official executions. Keep human acceptance separate; neither fixtures,
    unrelated case associations nor old report filtering are case execution.
 5. Finish the same-course human academic walkthrough, affected builds and

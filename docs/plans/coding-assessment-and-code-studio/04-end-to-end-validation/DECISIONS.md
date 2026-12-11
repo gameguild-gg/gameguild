@@ -467,6 +467,23 @@ Current Quiz reset diagnostics remain unclassified, not waived by green
 functional tests. New-transport official/
 practice execution, unmapped/manual coverage and root commands/CI are separate.
 
+### `D-04-30`. Qualify the existing contract entry separately from runtime completion
+
+Recorded: 2026-12-11, paired CS-ADR-113. The root contract command composes
+existing strict types, Coding/adapter tests, catalog controls, shared TS corpus
+and the full C# CodeAdapter suite, serially with real failure exits and bounded
+backend workers. Four independent absent-entry REDs precede registration;
+direct process controls and actual execution/security evidence remain distinct.
+The [entry ledger](../../../testing/coding-grading/contract-entry-evidence.md)
+also reconciles all eleven unmapped completion cases without assigning a
+passing source. Contracts cannot certify HTTP, runtime or human acceptance.
+Actual qualification passes 600 contract tests, strict types/unsuppressed lint,
+AGENTS selections 587/833/8 and the sixteen-source audit; all cases/canonical
+snapshots and the failed C3 source remain unchanged, with no app/data reset.
+No second registry, CLI, lifecycle, source-oracle relaxation, product/SDK/auth/
+schema change or automatic canonical promotion. Exact source adapters, browser
+smoke/full, transport practice/official and final host/human/build/CI remain.
+
 ## Como atualizar
 
 Registrar aqui somente decisoes que alterem fronteiras, oracles, privacidade,

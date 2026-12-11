@@ -10,8 +10,14 @@ The current catalog contains 59 cases: 56 technical core, 50 assigned to
 `coding-completion`, six to `shared-grading` and three later/limitation cases.
 The [delivery scope evidence](./delivery-scope-evidence.md) records the separate
 typed ownership, strict selection and candidate summaries. The two new
-`CG-*-BASIC-GRADEBOOK-001` cases remain unmapped `harness-gap` obligations;
-they do not narrow or pass the original weighted/replay gradebook cases.
+`CG-*-BASIC-GRADEBOOK-001` cases bind only to the complete 23-case official
+oracle under CS-ADR-109; their canonical `harness-gap` baseline remains until
+human review. They do not narrow or pass the original weighted/replay cases.
+
+The [contract entry ledger](./contract-entry-evidence.md) reconciles the eleven
+remaining unmapped completion cases. Existing partial observations are not an
+automatic source mapping. The root contract command runs its actual checks,
+not browser/HTTP or human acceptance; no canonical outcome changes here.
 
 The initial catalog contained 57 cases: 54 in the functional 03/04 core, one
 graphical capability assigned to 05, one expanded UX obligation assigned to 06,
