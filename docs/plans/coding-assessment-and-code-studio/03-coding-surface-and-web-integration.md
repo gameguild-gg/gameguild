@@ -32,7 +32,12 @@ CS-ADR-116 qualifies the complete unchanged TS/C# suites through the actual
 controller as a distinct [contract source](../../testing/coding-grading/parity-source-evidence.md)
 only for `CG-CONTRACT-PARITY-001`. Retain its first failed xUnit-label attempt;
 real test IDs, all original rows and strict no-skip results qualify separately.
-Current eligibility is 42 mapped cases; eight completion obligations remain
+CS-ADR-117 extends that same full source for
+`CG-CONTRACT-IDENTITY-001` with the real backend SubmitAsync boundary: two
+canonical positives and 32 identity negatives, zero grades on rejection.
+The [identity ledger](../../testing/coding-grading/identity-source-evidence.md)
+retains all original rows and reconciles the complete suite to 72 TS/316 C#.
+Current eligibility is 43 mapped cases; seven completion obligations remain
 unmapped, including the human walkthrough. Contracts cannot certify host,
 runtime, privacy storage/logs or academic acceptance.
 Next: qualify remaining exact source adapters, browser smoke/full and actual

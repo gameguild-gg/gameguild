@@ -9,6 +9,24 @@ implementacao que depende dela.
 
 Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
 
+## `CS-ADR-117`. Prove identity rejection at the official service boundary
+
+Recorded: 2026-12-11. Status: aceita. Paired D-04-34.
+
+- Extend the existing full contract source, not a second CLI or a report replay.
+  Require two canonical backend SubmitAsync positives and 32 single-axis
+  negatives across both families, with actual persistence and zero executor,
+  grade-item, result-evidence or finalization effects on rejection.
+- Use real registered adapters/resolvers/handlers and public contracts. Only
+  the external executor/finalization port is recorded in the isolated test;
+  this proves backend service integration, not HTTP/auth or real execution.
+- Keep all original 72/282 rows, reconcile the new backend total to 316 and
+  require all added names plus stable actual IDs. Old reports cannot certify
+  the strengthened oracle. Preserve original gates and canonical statuses.
+- Allowed files, RED sequence and gate commands are in the
+  [identity ledger](../../../testing/coding-grading/identity-source-evidence.md).
+  Product/API/SDK/schema sources and historical failures remain untouched.
+
 ## `CS-ADR-001`. Superficie paralela para grading
 
 - Data: 2026-11-18.

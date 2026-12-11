@@ -34,9 +34,13 @@ host edit-port observations are not API persistence. D-04-33 qualifies only
 `CG-CONTRACT-PARITY-001` through the complete original TS/C# suites and the
 actual controller's distinct [contract source](../../testing/coding-grading/parity-source-evidence.md).
 Preserve the first failed source and original rows; the owning fix uses real
-test IDs instead of truncated display labels. Current eligibility is 42 mapped
-cases and eight unmapped completion obligations. Human acceptance stays
-separate. Next: bind the remaining seven exact automated sources,
+test IDs instead of truncated display labels. D-04-34 extends that complete
+source with `CG-CONTRACT-IDENTITY-001`'s
+[actual backend SubmitAsync proof](../../testing/coding-grading/identity-source-evidence.md):
+two canonical positives and 32 no-grade negatives, retaining every original
+row in the 72/316 suites. This is service integration, not HTTP/auth or runtime.
+Current eligibility is 43 mapped cases and seven unmapped completion
+obligations. Human acceptance stays separate. Next: bind the remaining six exact automated sources,
 qualify truthful smoke/full scopes and real transport groups, then final
 host/human/build/CI. Current runtime qualification is recorded in its ledger.
 

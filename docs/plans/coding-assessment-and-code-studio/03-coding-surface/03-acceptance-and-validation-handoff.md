@@ -86,7 +86,11 @@ and exact confirmed host edit port, not API persistence. CS-ADR-116 adds only
 [contract source](../../../testing/coding-grading/parity-source-evidence.md).
 Keep its first failed xUnit-label attempt; test IDs, original rows, no skips
 and exact hashes qualify separately, without host/runtime or academic claims.
-Eight completion obligations remain unmapped, including the manual walkthrough. Original failed
+CS-ADR-117's [identity extension](../../../testing/coding-grading/identity-source-evidence.md)
+requires the real backend SubmitAsync boundary, two canonical positives and
+32 no-grade negatives in both families, retaining every original row in the
+72/316 complete suites. This is service integration, not HTTP/auth or runtime.
+Seven completion obligations remain unmapped, including the manual walkthrough. Original failed
 sources and every host oracle remain.
 Browser smoke/full remain planned until implemented and tested with strict
 case selection and exit propagation. Contracts cannot sign off the human tasks.

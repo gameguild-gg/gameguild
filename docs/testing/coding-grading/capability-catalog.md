@@ -24,7 +24,12 @@ in that same complete source. CS-ADR-116's
 [parity source](./parity-source-evidence.md) binds only
 `CG-CONTRACT-PARITY-001` to the complete original TS/C# suites through the
 actual controller, with distinct contract labels and no host/runtime claim.
-Current eligibility is 42 mapped cases and eight
+CS-ADR-117's [identity extension](./identity-source-evidence.md) requires the
+same complete source and 34 actual backend SubmitAsync controls: both-family
+canonical positives and single-axis no-grade negatives. Original rows remain;
+current totals are 72 TS/316 C#, not a relabeled historical report. This is
+backend service/contract integration, not HTTP/auth or real-worker acceptance.
+Current eligibility is 43 mapped cases and seven
 unmapped completion obligations; source eligibility is not an
 actual passing report or human review. Existing partial observations are not an
 automatic source mapping. The root contract command runs its actual checks,

@@ -85,8 +85,20 @@ the first failed reader source/zero-pass candidate and the independent REDs.
 The actual controller/owned transport starts no API/web/Docker and contacts no
 configured host for this source. `executionLayer: contract` and contract-oracle
 labels cannot certify HTTP/UI, runtime, academic, human or canonical status;
-no runtime artifact digest is claimed. Identity/private/access/consumer cases
-remain separately unmapped. Current eligibility is 42 cases and eight unmapped
+no runtime artifact digest is claimed.
+
+CS-ADR-117 / D-04-34 adds `CG-CONTRACT-IDENTITY-001` through that same complete
+source, with [actual backend SubmitAsync tests](./identity-source-evidence.md).
+Require both canonical positives and all 32 independent both-family negatives:
+explicit owning errors, zero executor/finalization calls, no tracked or stored
+grades/result evidence, exact round presence per rejection stage and fresh
+store readback. Keep valid immutable hashes; corrupt bytes cannot substitute
+for semantic identity rejection. Preserve every original row and require all
+34 new names, reconciling the complete backend total from 282 to 316. Old
+reports keep their historical scope and fail the strengthened current oracle.
+This is service integration with recorded external ports, not HTTP/auth or real
+compiler execution. Private/access/consumer cases remain separately unmapped.
+Current eligibility is 43 cases and seven unmapped
 completion obligations, including the human walkthrough. No new human CLI or
 scenario lifecycle is introduced; original host/runtime oracles are unchanged.
 
