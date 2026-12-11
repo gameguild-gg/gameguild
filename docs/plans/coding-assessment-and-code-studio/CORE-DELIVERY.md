@@ -12,7 +12,7 @@ The dated evidence below retains its original result and scope.
 This is the delivery map for existing parts 03/04, not another implementation
 phase, capability catalog or replacement for their full acceptance gates.
 
-Current checkpoint, 2026-12-10: CS-ADR-109 qualifies the actual bounded basic
+Current checkpoint, 2026-12-11: CS-ADR-109 qualifies the actual bounded basic
 gradebook; CS-ADR-110 qualifies the
 [functional Quiz regression](../../testing/quiz-grading/core-result-readback-evidence.md).
 Neither closes original C3/startup, unattributed host diagnostics, full human
@@ -20,9 +20,14 @@ walkthrough or final CI. CS-ADR-112 connects [actual host transport](../../testi
 and retains its failed complete authoring source without promotion. CS-ADR-113
 registers only the contract entry and
 [reconciles remaining source gaps](../../testing/coding-grading/contract-entry-evidence.md).
-Its actual 600-test command and required security/type/lint gates pass. Next:
-exact source adapters, truthful browser root scopes and remaining real-host qualification, not a repeated gradebook/
-Quiz or advanced matrix slice.
+Its actual 600-test command and required security/type/lint gates pass.
+CS-ADR-114 connects only `CG-AUTHOR-VALIDATE-001` to the complete six-case
+[isolated runtime proof](../../testing/coding-grading/runtime-source-evidence.md),
+not host/API or grading acceptance. Forty cases have eligible sources; ten
+completion obligations remain unmapped, including the human walkthrough.
+Next: remaining exact source adapters, truthful browser root scopes and
+real-host qualification, not a repeated gradebook/Quiz or advanced matrix
+slice. The current runtime qualification belongs to its evidence ledger.
 
 CS-ADR-085 reconstructs the [part-03 execution plan](./03-coding-surface-and-web-integration.md)
 from current code and evidence. Use its compact state and 03-A/B/C completion

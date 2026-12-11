@@ -15,7 +15,11 @@ oracle under CS-ADR-109; their canonical `harness-gap` baseline remains until
 human review. They do not narrow or pass the original weighted/replay cases.
 
 The [contract entry ledger](./contract-entry-evidence.md) reconciles the eleven
-remaining unmapped completion cases. Existing partial observations are not an
+unmapped completion cases at its baseline. CS-ADR-114's
+[runtime source](./runtime-source-evidence.md) binds only `CG-AUTHOR-VALIDATE-001`
+to all six original actual Monaco/WASM cases. Current eligibility is 40 mapped
+cases and ten unmapped completion obligations; source eligibility is not an
+actual passing report or human review. Existing partial observations are not an
 automatic source mapping. The root contract command runs its actual checks,
 not browser/HTTP or human acceptance; no canonical outcome changes here.
 
@@ -94,7 +98,8 @@ stale/reset and acknowledgement assertions to `CG-AUTHOR-VALIDATE-001`,
 `CG-AUTHOR-RESET-001` and the retained eight C3 IDs. Contract/component and
 native-runtime checks pass, but the fresh complete C3 host attempt fails for
 three uncaught offline fetch errors. Its candidate remains nonpassing; named
-source-driver integration and human canonical review remain separate gates.
+runtime integration uses the distinct runtime-only evidence layer above;
+remaining source integration and human canonical review stay separate gates.
 
 The [technical/recovery evidence](./technical-recovery-evidence.md) records the
 closed student-outcome receipt, six named native compile/runtime/timeout controls,

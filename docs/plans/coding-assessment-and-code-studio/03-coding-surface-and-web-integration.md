@@ -22,10 +22,15 @@ and retains its failed complete authoring source, not a passing C3 gate.
 CS-ADR-113 registers the contract-only root entry and
 [reconciles the eleven unmapped obligations](../../testing/coding-grading/contract-entry-evidence.md)
 without inventing passing sources. Its actual 600-test command, strict/lint
-and required security gates pass. Next: exact remaining source adapters,
-browser smoke/full and actual transport
-qualification, followed by host, human and build/CI acceptance. Preserve startup/C3 and both
-unattributed host findings; do not restart qualified slices or expand groups.
+and required security gates pass. CS-ADR-114 connects only
+`CG-AUTHOR-VALIDATE-001` to the complete original six-case
+[isolated-runtime source](../../testing/coding-grading/runtime-source-evidence.md),
+never host/API persistence or grading. Current eligibility is 40 mapped cases;
+ten completion obligations remain unmapped, including the human walkthrough.
+Next: qualify remaining exact source adapters, browser smoke/full and actual
+transport groups, followed by host, human and build/CI acceptance. Preserve
+startup/C3 and both unattributed host findings; do not restart qualified slices
+or expand groups. The current runtime qualification belongs to its ledger.
 
 ## Invariants first
 

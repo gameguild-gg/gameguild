@@ -51,11 +51,22 @@ pnpm coding:validation:contracts
 ```
 
 CS-ADR-113 / D-04-30's [ledger](./contract-entry-evidence.md) records exact
-scope, actual qualification and eleven remaining unmapped obligations. The
+scope, actual qualification and eleven unmapped obligations at its baseline. The
 entry is serial, stops at the first nonzero exit and bounds the backend worker.
 It starts no web/API stack or scenario lifecycle and cannot certify HTTP,
 runtime, human or canonical acceptance. The narrower catalog recipes below
 remain available for selection/evidence changes.
+
+CS-ADR-114 / D-04-31 integrates the existing six-case real-runtime authoring
+proof under its own source kind. See the [ledger](./runtime-source-evidence.md).
+Only `CG-AUTHOR-VALIDATE-001` may bind to its complete both-family oracle.
+Candidate `executionLayer: isolated-runtime` and runtime-specific evidence
+labels never imply host/API/persistence, official grading or human acceptance.
+Configured host URLs are context only; the actual local runtime origin is
+recorded separately. Runtime-only selection must not start/contact the shared
+host stack. Preserve all three host source oracles, the failed C3 source and
+the ten still-unmapped completion obligations. Root browser smoke/full remain
+unregistered; old reports keep their original source and status.
 
 CS-ADR-108 / D-04-25 adds one owned 10000-unit (100%) grade group to the
 existing Code lab's unanswered learner-ready fixture, with exact placements

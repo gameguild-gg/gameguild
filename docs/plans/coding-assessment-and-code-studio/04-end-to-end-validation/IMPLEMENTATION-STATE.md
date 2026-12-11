@@ -1,10 +1,30 @@
 # Part-04 implementation state
 
-Updated: 2026-12-11. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-30 / CS-ADR-113. Retained decisions: D-04-11 through 29 and CS-ADR-085 through 112.
+Updated: 2026-12-11. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-31 / CS-ADR-114. Retained decisions: D-04-11 through 30 and CS-ADR-085 through 113.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
+
+**D-04-31 / CS-ADR-114: distinct runtime source locally qualified.**
+The [runtime ledger](../../../testing/coding-grading/runtime-source-evidence.md)
+records the single `CG-AUTHOR-VALIDATE-001` binding to the complete original
+six-case real Monaco/WASM proof, not host persistence or academic grading.
+Strict contracts and REDs precede implementation. Nineteen runtime controls
+include no host contact/stack startup and artifact-independent initialization;
+runtime execution still requires its original toolchain verifier/hashes. Retain
+the failed premature-editor read and manifest-bootstrap RED. Only actual mount
+waits and the owning initialization condition change. Final complete source
+`exercise-check-qRPUAx` passes both families/six cases and exact counts, zero
+errors/cleanup/workers and no API/Next/Docker. Final gates pass: 619 Coding
+contracts, 63 neighbors, 171 Quiz contracts, strict types/unsuppressed lint and
+AGENTS 587/833/8. The audit preserves 90 original assertions, 54 gate/51 runtime
+identities and eight captures. Current source eligibility is 40 cases, with
+ten unmapped completion obligations (nine automated/one human). C3/startup/
+action/reset, remaining source integration, human/build/CI and browser root
+entries remain open. No product/SDK/schema/canonical change or whole-phase pass.
+
+### Retained contract entry qualification
 
 **D-04-30 / CS-ADR-113: contract entry locally qualified.**
 The [entry ledger](../../../testing/coding-grading/contract-entry-evidence.md)
@@ -467,10 +487,10 @@ No canonical, whole-phase or final safety acceptance is inferred.
 3. Retain D-04-27's strengthened functional G-QUIZ-CORE proof. Re-run the owning
    commands after affected shared changes; advanced Quiz/Code matrices stay
    separate and no canonical promotion follows.
-4. D-04-29 connects actual host/source-capture/shared-stack ports, retaining the
-   complete nonpassing authoring source. D-04-30 reconciles the eleven unmapped
-   obligations and qualifies only the existing contract checks. Next bind
-   exact remaining source adapters and register/execute
+4. D-04-29 retains the complete nonpassing authoring source; D-04-30 qualifies
+   the contract entry. D-04-31 locally qualifies the complete runtime source
+   for `CG-AUTHOR-VALIDATE-001`. Bind the nine remaining exact automated source
+   adapters, retain the tenth human obligation separately and register/execute
    truthful smoke/full scopes and real practice/official transport groups.
    Human acceptance remains separate; no omission or fixture promotion.
 5. Complete the shared-fixture human walkthrough, affected builds and final
