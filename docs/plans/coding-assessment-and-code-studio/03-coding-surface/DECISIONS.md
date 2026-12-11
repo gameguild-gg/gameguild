@@ -24,10 +24,24 @@ Recorded: 2026-12-11. Status: aceita. Paired D-04-35.
 - Console events shared by page/worker are deduplicated by object identity,
   never text. Distinct identical messages still count independently. Draining
   and owned listener cleanup retain their original failure oracle.
+- Keep the original HTTP-only observer composable. One separate learner
+  observer owns console/storage/document inspection per page, with a live
+  pending-read view and owned cleanup. Private read stages reuse the owning
+  flow's verified API pair, not discarded replacement sign-ins that can evict
+  retained credentials. Independent fresh browser proof renews once. No
+  authentication policy change, automatic 401 retry or waived denial.
 - No new CLI/lifecycle/library, product/API/SDK/auth/schema or canonical change.
   Strict contracts/independent REDs precede behavior. The
   [privacy ledger](../../../testing/coding-grading/private-projection-evidence.md)
-  retains actual failures and gates. Full source/runtime qualification is pending.
+  retains actual failures and gates.
+- Actual `host-official-ojPphI` / `host-solving-9Xl97w` qualify the complete
+  24/eight-case sources, all original obligations, eight academic flows,
+  twenty gradebook stages and ten privacy rows. Nine stable gates and the
+  125-source/275-gate/286-PNG self-audit pass; canonical bytes stay unchanged.
+  Preserve the four aborted server headers/eight uncaught labels as
+  unclassified web-host diagnostics. Functional qualification is not a clean-
+  host, human, final CI or whole-03/04 pass. Five automated source obligations
+  and one human walkthrough remain unmapped; no product/SDK/auth/schema change.
 
 ## `CS-ADR-117`. Prove identity rejection at the official service boundary
 

@@ -16,8 +16,20 @@ protected-file HTTP rejections, absence of a grade and full valid recovery.
 Independent contract/real-Chrome REDs precede implementation; old reports keep
 their original scope and cannot satisfy the strengthened oracle. See the
 [privacy ledger](../../../testing/coding-grading/private-projection-evidence.md).
-No product/SDK/auth/schema or canonical promotion; runtime/final acceptance
-remains pending until actual gates complete.
+No product/SDK/auth/schema or canonical promotion; final acceptance remains
+separate from a locally qualified source.
+Keep the original HTTP reader/five controls unchanged; a separate single-owner
+learner observer composes console/storage/document checks and live pending
+reads. Reuse the owning flow's verified API pair for privacy reads, with one
+renewal for the independent browser stage. Preserve actual retained-session
+401 failures; do not alter platform auth policy or catch/retry them as passes.
+Actual `host-official-ojPphI` and `host-solving-9Xl97w` now pass the full
+24/eight-case oracles, including all predecessor obligations, eight academic
+flows, twenty gradebook stages and ten privacy rows. Nine stable gates and
+the 125-source/275-gate/286-PNG self-audit pass. Preserve four aborted server
+headers/eight uncaught labels as unclassified, without waiving clean-host/C3,
+human or final CI gates. Five automated source obligations and one human
+walkthrough remain unmapped; whole 03/04 is not complete.
 
 ### `D-04-34`. Qualify official identity rejection without claiming HTTP acceptance
 

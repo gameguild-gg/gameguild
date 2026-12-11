@@ -98,9 +98,34 @@ for semantic identity rejection. Preserve every original row and require all
 reports keep their historical scope and fail the strengthened current oracle.
 This is service integration with recorded external ports, not HTTP/auth or real
 compiler execution. Private/access/consumer cases remain separately unmapped.
-Current eligibility is 43 cases and seven unmapped
+At that baseline eligibility is 43 cases and seven unmapped
 completion obligations, including the human walkthrough. No new human CLI or
 scenario lifecycle is introduced; original host/runtime oracles are unchanged.
+
+CS-ADR-118 / D-04-35 adds `CG-PROJECTION-PRIVATE-001` through the complete
+actual official host, not the parity source or row labels. Require both
+families at delivery/after-practice/withheld/released/fresh-session, private-
+owner positive canaries, full-definition learner HTTP 403, actual public
+definition/runtime HTTP 200, frozen identity, exact public source tabs,
+document/completed-response/log/storage inspection and unchanged academic
+snapshots. Delivery persists an empty edit delta, practice one public edit,
+and new read-only contexts no draft; never insert a fabricated draft.
+
+Keep the original HTTP-only observer and its five tests unchanged. A separate
+single-owner learner observer composes console/document/storage checks, live
+pending reads and owned cleanup, with the same bounded drain. Reuse the flow's
+verified API pair; a separate HTTP observer must not instrument console or
+create new logins that evict retained credentials. An unreadable event fails.
+Run both observer suites, original core/mapper/catalog controls, strict types,
+exact unsuppressed lint and the existing root Coding/Quiz/security selections.
+
+The [privacy ledger](./private-projection-evidence.md) records strict/independent
+REDs, all failed sources and the qualified complete 24-case official/eight-case
+practice run, with eight academic flows, twenty gradebook stages and ten
+privacy rows. Eligibility is now 44 cases/six unmapped completion obligations
+(five automated/one human). Four aborted server headers/eight uncaught labels
+remain unclassified; a functional source pass is not error-free host/C3,
+human or final CI acceptance. No canonical status is promoted automatically.
 
 CS-ADR-108 / D-04-25 adds one owned 10000-unit (100%) grade group to the
 existing Code lab's unanswered learner-ready fixture, with exact placements
@@ -129,7 +154,7 @@ Before changing the official driver, also run its pure oracle and owned fault
 control units. These units must work without a private root `.env`:
 
 ```bash
-node --test --test-concurrency=1 apps/web/scripts/coding-cycle-core-contracts.test.mjs apps/web/scripts/coding-cycle-worker-control.test.mjs apps/web/scripts/coding-cycle-cancellation-control.test.mjs apps/web/scripts/coding-cycle-editor-support.test.mjs apps/web/scripts/coding-route-observation.test.mjs apps/web/scripts/coding-result-recovery-contracts.test.mjs
+node --test --test-concurrency=1 apps/web/scripts/coding-response-privacy.test.mjs apps/web/scripts/coding-private-browser-observation.test.mjs apps/web/scripts/coding-cycle-core-contracts.test.mjs apps/web/scripts/coding-cycle-worker-control.test.mjs apps/web/scripts/coding-cycle-cancellation-control.test.mjs apps/web/scripts/coding-cycle-editor-support.test.mjs apps/web/scripts/coding-route-observation.test.mjs apps/web/scripts/coding-result-recovery-contracts.test.mjs
 ```
 
 03-B2 feedback changes also require their strict observations and actual

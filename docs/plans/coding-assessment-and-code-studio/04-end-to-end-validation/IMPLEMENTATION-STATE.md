@@ -1,26 +1,33 @@
 # Part-04 implementation state
 
-Updated: 2026-12-11. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-34 / CS-ADR-117. Retained decisions: D-04-11 through 33 and CS-ADR-085 through 116.
+Updated: 2026-12-11. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-35 / CS-ADR-118. Retained decisions: D-04-11 through 34 and CS-ADR-085 through 117.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
 
-**Active: CS-ADR-118 / D-04-35, private projection implementation/runtime audit.**
-Baseline `270fc92ed1`; use the paired
-[privacy ledger](../../../testing/coding-grading/private-projection-evidence.md).
-Five actual stages per family must cover authorized projections, browser
-channels/storage and unchanged academic state, retaining every existing host
-oracle and tampering recovery. Source qualification is pending, not a pass.
-Keep all failed sources, including latest completed
-`/tmp/coding-private-live-HNCTv8/receipt.json`: practice passes eight rows;
-official stops after four privacy observations on HTTP 401, and an accidental
-pull invalidates its source identity. No official candidate passes. Owned
-cleanup/free ports succeed. Exact stash restoration passes strict types,
-89 focused and 138 catalog controls, not runtime acceptance. Next repair the
-independently reproduced nested-console observer defect with unchanged
-HTTP-only controls, establish the 401 session owner, and rerun both complete
-sources/final gates. No authentication policy change or waived oracle.
+**D-04-35 / CS-ADR-118: actual private-projection source locally qualified.**
+The paired [privacy ledger](../../../testing/coding-grading/private-projection-evidence.md)
+preserves all failed receipts, restoration commits and independent REDs.
+Original HTTP reader/five controls remain byte-identical; the composed learner
+observer and verified flow-owned sessions repair the two harness regressions,
+without auth/product/SDK changes or a 401 retry. Source: `3752ae3da2` plus
+captured worktree. Stable `coding-private-gates-NFPHnw` passes strict types/
+unsuppressed lint, 689/93/66/171 and AGENTS 587/833/8, 275 unchanged hashes.
+Actual `host-official-ojPphI` passes 24 cases, every original 23 obligation,
+eight academic flows, twenty gradebook rows and ten privacy rows. Practice
+`host-solving-9Xl97w` passes eight cases. Both have zero reported errors/leaks/
+cleanup errors/workers/setup fallbacks; owned reset and free ports pass.
+Self-audit `coding-private-audit-0nCuvR` verifies 783 predecessor assertions,
+125 source/transport identities, 286 PNG hashes and exact candidates, retaining
+two failed auxiliary audit attempts and unchanged canonical bytes.
+Four aborted server headers/eight uncaught labels remain unclassified; do not
+equate this functional pass with clean-host acceptance or waive C3.
+Eligibility is 44 cases/six unmapped completion obligations (five automated/
+one human). Next reconcile access/consumer sources and truthful root entries;
+human, final build/CI, original findings and whole 03/04 closure remain open.
+
+### Retained identity qualification
 
 **CS-ADR-117 / D-04-34: official identity boundary locally qualified.**
 The [identity ledger](../../../testing/coding-grading/identity-source-evidence.md)
@@ -548,8 +555,9 @@ No canonical, whole-phase or final safety acceptance is inferred.
    themes; this remains bounded evidence, not whole UI/UX approval.
    C3 remains nonpassing; current source and affected regressions must support
    any later repair. Preserve the existing owner's follow-up and raw failures.
-2. Retain D-04-26's 23-case/20-row official and unchanged eight-case practice
-   qualification. Broader weights/replay stay pending with shared grading;
+2. Retain D-04-35's 24-case/20-row/ten-privacy-row official and unchanged
+   eight-case practice qualification, including all predecessor obligations.
+   Broader weights/replay stay pending with shared grading;
    source changes, not documentation edits, determine affected replays.
 3. Retain D-04-27's strengthened functional G-QUIZ-CORE proof. Re-run the owning
    commands after affected shared changes; advanced Quiz/Code matrices stay
@@ -560,15 +568,17 @@ No canonical, whole-phase or final safety acceptance is inferred.
    extension for `CG-AUTHOR-RESET-001`. D-04-33 qualifies the complete actual
    parity contract source only for `CG-CONTRACT-PARITY-001`. D-04-34 extends
    the same source to `CG-CONTRACT-IDENTITY-001` with actual backend SubmitAsync
-   controls and no-grade readback. Next inventory/qualify
-   `CG-PROJECTION-PRIVATE-001` at its actual boundaries,
-   not by reusing contract-row labels. Bind six remaining exact automated
-   source adapters, retain the seventh human obligation separately and register/execute
+   controls and no-grade readback. D-04-35 qualifies
+   `CG-PROJECTION-PRIVATE-001` through the complete actual official source.
+   Bind five remaining exact automated access/consumer sources, retain the
+   sixth human obligation separately and register/execute
    truthful smoke/full scopes and real practice/official transport groups.
    Human acceptance remains separate; no omission or fixture promotion.
 5. Complete the shared-fixture human walkthrough, affected builds and final
    selected CI proof, preserving startup/C3, the older unattributed finding and
-   the new unclassified authoring reset before error-free host acceptance.
+   the unclassified authoring reset and the current four aborted headers/eight
+   uncaught labels before error-free host acceptance. Similar labels alone
+   do not prove a shared cause.
 
 Existing staff/revocation, concurrent/stale, local-execution and tenant
 observations stay in the complete hosts. Groups, wider contention and advanced
