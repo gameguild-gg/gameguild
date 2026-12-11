@@ -1,6 +1,6 @@
 # Part 04. End-to-end validation and coding grading acceptance
 
-Aligned: 2026-12-11. Scope: D-04-20 / CS-ADR-103. Evidence: D-04-32 / CS-ADR-115.
+Aligned: 2026-12-11. Scope: D-04-20 / CS-ADR-103. Evidence: D-04-33 / CS-ADR-116.
 Status: catalog, bounded official core and shared web lab implemented;
 bounded actual gradebook/functional Quiz regression locally qualified;
 essential host closure, human, orchestration and CI open.
@@ -27,12 +27,16 @@ D-04-30 registers the contract-only root entry and
 without promoting any case. Its 600-test actual command and required security/
 type/lint gates pass. D-04-31 binds only `CG-AUTHOR-VALIDATE-001` to the full
 original six-case [runtime source](../../testing/coding-grading/runtime-source-evidence.md).
-Its distinct layer cannot certify host/API persistence or grading. Current
-eligibility is 41 mapped cases and nine unmapped completion obligations after
+Its distinct layer cannot certify host/API persistence or grading. Retain
 D-04-32's [transaction extension](../../testing/coding-grading/authoring-transactions-evidence.md).
 That same source now requires all six real fresh-check/cancel/confirm rows;
-host edit-port observations are not API persistence. Human acceptance stays
-separate. Next: bind the remaining exact automated sources,
+host edit-port observations are not API persistence. D-04-33 qualifies only
+`CG-CONTRACT-PARITY-001` through the complete original TS/C# suites and the
+actual controller's distinct [contract source](../../testing/coding-grading/parity-source-evidence.md).
+Preserve the first failed source and original rows; the owning fix uses real
+test IDs instead of truncated display labels. Current eligibility is 42 mapped
+cases and eight unmapped completion obligations. Human acceptance stays
+separate. Next: bind the remaining seven exact automated sources,
 qualify truthful smoke/full scopes and real transport groups, then final
 host/human/build/CI. Current runtime qualification is recorded in its ledger.
 

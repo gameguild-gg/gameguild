@@ -28,8 +28,13 @@ and required security gates pass. CS-ADR-114 connects only
 never host/API persistence or grading. CS-ADR-115 extends that same complete
 source with `CG-AUTHOR-RESET-001`'s
 [six real transactions](../../testing/coding-grading/authoring-transactions-evidence.md).
-Current eligibility is 41 mapped cases; nine completion obligations remain
-unmapped, including the human walkthrough.
+CS-ADR-116 qualifies the complete unchanged TS/C# suites through the actual
+controller as a distinct [contract source](../../testing/coding-grading/parity-source-evidence.md)
+only for `CG-CONTRACT-PARITY-001`. Retain its first failed xUnit-label attempt;
+real test IDs, all original rows and strict no-skip results qualify separately.
+Current eligibility is 42 mapped cases; eight completion obligations remain
+unmapped, including the human walkthrough. Contracts cannot certify host,
+runtime, privacy storage/logs or academic acceptance.
 Next: qualify remaining exact source adapters, browser smoke/full and actual
 transport groups, followed by host, human and build/CI acceptance. Preserve
 startup/C3 and both unattributed host findings; do not restart qualified slices

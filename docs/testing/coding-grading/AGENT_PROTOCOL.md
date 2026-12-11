@@ -71,8 +71,24 @@ labels never imply host/API/persistence, official grading or human acceptance.
 Configured host URLs are context only; the actual local runtime origin is
 recorded separately. Runtime-only selection must not start/contact the shared
 host stack. Preserve all three host source oracles, the failed C3 source and
-the nine still-unmapped completion obligations. Root browser smoke/full remain
+the remaining unmapped completion obligations. Root browser smoke/full remain
 unregistered; old reports keep their original source and status.
+
+CS-ADR-116 / D-04-33 integrates only `CG-CONTRACT-PARITY-001` through the
+complete original 72-test TS publication/response corpus and 282-test backend
+CodeAdapter project. See the [parity ledger](./parity-source-evidence.md).
+Vitest JSON/VSTest TRX must retain every test and unique test identity, all
+required shared rows, exact counts, zero failures/skips and source/fixture/
+assembly hashes. xUnit display labels may truncate identically; keep distinct
+real `testId` values rather than dropping rows or fabricating IDs. Preserve
+the first failed reader source/zero-pass candidate and the independent REDs.
+The actual controller/owned transport starts no API/web/Docker and contacts no
+configured host for this source. `executionLayer: contract` and contract-oracle
+labels cannot certify HTTP/UI, runtime, academic, human or canonical status;
+no runtime artifact digest is claimed. Identity/private/access/consumer cases
+remain separately unmapped. Current eligibility is 42 cases and eight unmapped
+completion obligations, including the human walkthrough. No new human CLI or
+scenario lifecycle is introduced; original host/runtime oracles are unchanged.
 
 CS-ADR-108 / D-04-25 adds one owned 10000-unit (100%) grade group to the
 existing Code lab's unanswered learner-ready fixture, with exact placements

@@ -522,6 +522,32 @@ matches, preserving all 94 predecessor assertions. Nine unmapped completion
 obligations and original host/human/CI gates stay open. See the
 [transaction ledger](../../../testing/coding-grading/authoring-transactions-evidence.md).
 
+### `D-04-33`. Qualify shared parity through actual contract suites, not host markers
+
+Recorded: 2026-12-11, paired CS-ADR-116. The existing TS publication/response
+corpus and complete backend CodeAdapter suite own `CG-CONTRACT-PARITY-001`.
+Require strict source contracts, independent REDs and actual unfiltered
+structured results with no missing/failed/skipped required tests and exact
+fixture/source/assembly identity. Contract-only transport must not acquire
+the API/web stack. Separate candidate evidence explicitly from host/runtime/
+academic acceptance; no runtime artifact is executed. Preserve original test
+assertions, sources, failures, remaining unmapped obligations and canonical
+statuses. No new CLI/lifecycle/library or product/SDK/auth/schema changes.
+The first actual source remains failed: xUnit's two identical truncated
+display labels are not duplicate test identities (282 unique IDs, 281 names).
+Require explicit per-test IDs, strict signatures and an independent RED
+before correcting that reader/oracle model. Keep all original tests, exact
+counts, no-skip/failure controls and required shared names. Only a fresh full
+source execution may qualify the repaired model.
+The [parity ledger](../../../testing/coding-grading/parity-source-evidence.md)
+records that fresh actual 72/282 pass, zero configured-host contact/errors/
+cleanup, exact contract-only candidate and 101/110 hashes. All eight final
+gates pass: strict types/twelve-path unsuppressed lint, 649 Coding/63 adjacent/
+171 Quiz contracts and AGENTS 587/833/8, with 114 unchanged gate identities.
+Original source tests/fixtures/product/SDK/API/root/canonical bytes remain.
+Only parity qualifies; eight completion obligations (seven automated/one
+human), original findings and final host/build/CI remain open.
+
 ## Como atualizar
 
 Registrar aqui somente decisoes que alterem fronteiras, oracles, privacidade,

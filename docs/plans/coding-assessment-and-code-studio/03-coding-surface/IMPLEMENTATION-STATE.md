@@ -1,9 +1,30 @@
 # Coding surface implementation state
 
 Updated: 2026-12-11. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Current scope: CS-ADR-103 / D-04-20. Validation: CS-ADR-115 / D-04-32. Retained decisions: CS-ADR-085 through 114. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Current scope: CS-ADR-103 / D-04-20. Validation: CS-ADR-116 / D-04-33. Retained decisions: CS-ADR-085 through 115. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
+
+**CS-ADR-116 / D-04-33: contract-parity source locally qualified.**
+Baseline `f52f8e1dc7` plus captured worktree. The
+[parity ledger](../../../testing/coding-grading/parity-source-evidence.md)
+binds only `CG-CONTRACT-PARITY-001` to complete unchanged 72-test TS and
+282-test C# suites. Strict contracts, thirteen source/four process REDs and
+two later identity REDs precede the respective implementations. Preserve the
+first actual failed source/zero-pass candidate: xUnit display labels truncate,
+but all 282 real test IDs are unique. Correct that identity model, not the
+original tests. Fresh `parity-gacgyD` passes through the actual controller/
+worker with zero configured-host requests, errors or cleanup failures.
+All original test rows, 101 source/110 execution hashes and exact contract-only
+candidate match. Final 649 Coding/63 adjacent/171 Quiz contracts and AGENTS
+587/833/8 pass, with strict types, twelve-path unsuppressed lint and 114
+unchanged gate identities. Self-audit preserves product/SDK/API, original
+host/runtime oracles, root commands, fixtures and canonical snapshots.
+Eligibility is 42 cases; eight completion obligations remain unmapped (seven
+automated/one human). C3/startup/action/reset and final host/human/build/CI
+stay open; this is not HTTP, runtime, academic or whole-03/04 acceptance.
+
+### Retained transaction qualification
 
 **CS-ADR-115 / D-04-32: destructive-change source locally qualified.**
 The [transaction ledger](../../../testing/coding-grading/authoring-transactions-evidence.md)
@@ -529,8 +550,11 @@ weighted matrices remain pending with the joint owner. No canonical promotion.
    CS-ADR-113 qualifies the contract entry. CS-ADR-114 adds only the existing
    locally qualified isolated-runtime source for `CG-AUTHOR-VALIDATE-001`.
    CS-ADR-115 qualifies that same complete source with the six transactions
-   for `CG-AUTHOR-RESET-001`. Connect the eight remaining exact automated source
-   adapters, retaining the ninth, manual obligation separately;
+   for `CG-AUTHOR-RESET-001`. CS-ADR-116 qualifies only the complete actual
+   cross-language contract source for `CG-CONTRACT-PARITY-001`. Next inventory
+   and qualify `CG-CONTRACT-IDENTITY-001` at its declared official boundaries;
+   contract-row names alone cannot satisfy it. Connect the seven remaining
+   exact automated source adapters, retaining the eighth, manual obligation;
    register/execute truthful smoke/full scopes and qualify new-transport practice/
    official executions. Keep human acceptance separate; neither fixtures,
    unrelated case associations nor old report filtering are case execution.
