@@ -19,7 +19,7 @@ const hostPaths = [
   'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.API.dll',
   'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Assessments.CodeAdapter.dll',
 ];
-const sourcePaths: Readonly<Record<CodingProofKind, readonly string[]>> = {
+export const CODING_VALIDATION_SOURCE_PATHS: Readonly<Record<CodingProofKind, readonly string[]>> = {
   'actual-host-coding-authoring': [
     ...hostPaths,
     'apps/web/scripts/coding-authoring-browser-contracts.mts',
@@ -699,7 +699,7 @@ export function createCodingValidationCandidate(value: unknown): CodingValidatio
   if (typeof source.commit !== 'string' || !/^[a-f\d]{40}$/.test(source.commit)) throw new TypeError('Coding evidence requires the full source commit.');
   const environment = object(source.environment);
   const hashes = object(source.hashes);
-  const sourceHashes = Object.fromEntries(sourcePaths[sourceKind].map((path) => [path, hash(hashes[path])]));
+  const sourceHashes = Object.fromEntries(CODING_VALIDATION_SOURCE_PATHS[sourceKind].map((path) => [path, hash(hashes[path])]));
   let sourceFailure: CodingValidationCandidate['sourceFailure'] = source.passed === true ? null : 'source-reported-failure';
   if (sourceFailure === null) {
     try { verifySource(source, sourceKind); }
