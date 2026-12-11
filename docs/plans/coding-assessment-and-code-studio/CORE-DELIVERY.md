@@ -17,9 +17,12 @@ gradebook; CS-ADR-110 qualifies the
 [functional Quiz regression](../../testing/quiz-grading/core-result-readback-evidence.md).
 Neither closes original C3/startup, unattributed host diagnostics, full human
 walkthrough or final CI. CS-ADR-112 connects [actual host transport](../../testing/coding-grading/host-transport-evidence.md)
-and retains its failed complete authoring source without promotion. Next is
-unmapped-obligation reconciliation, truthful root scopes and remaining real-host qualification, not a repeated
-gradebook/Quiz or advanced matrix slice.
+and retains its failed complete authoring source without promotion. CS-ADR-113
+registers only the contract entry and
+[reconciles remaining source gaps](../../testing/coding-grading/contract-entry-evidence.md).
+Its actual 600-test command and required security/type/lint gates pass. Next:
+exact source adapters, truthful browser root scopes and remaining real-host qualification, not a repeated gradebook/
+Quiz or advanced matrix slice.
 
 CS-ADR-085 reconstructs the [part-03 execution plan](./03-coding-surface-and-web-integration.md)
 from current code and evidence. Use its compact state and 03-A/B/C completion
@@ -205,11 +208,13 @@ withholding, release and successful owned cleanup. This is automated test
 infrastructure, not a new human scenario CLI. The human lab and this automation
 already share definitions and lifecycle (CS-ADR-083).
 
-`coding:validation:contracts`, `coding:validation:smoke` and
-`coding:validation:full` are **planned, not currently registered root scripts**.
-E2E integration must register them using the existing test infrastructure,
-contract-test their case selection/exit propagation, then execute them. Until
-then, their terminal gate is pending, not a command reported as passing.
+`coding:validation:contracts` is registered under CS-ADR-113 using the existing
+checks, with independent serial/failure tests and separate actual qualification.
+It does not execute browser or human academic acceptance. Root
+`coding:validation:smoke` and `coding:validation:full` are **planned, not
+registered**. E2E integration must contract-test their full declared case
+selection/exit propagation before registration and actual execution. Until
+then, their terminal gates are pending, not commands reported as passing.
 
 ## What blocks this milestone
 

@@ -73,8 +73,10 @@ PR readiness be claimed. Do not wait for E2E-00 to begin the proofs it needs.
 The existing `PR Verify` coding lane runs the historical cycle. Part 04 must
 show how the newer named core and selected required cases are covered, then
 record the actual official run. A green old cycle or local report alone is
-insufficient. Root validation commands remain planned until implemented and
-tested with strict case selection and exit propagation.
+insufficient. The contract-only root entry is registered under CS-ADR-113;
+see its [ledger](../../../testing/coding-grading/contract-entry-evidence.md).
+Browser smoke/full remain planned until implemented and tested with strict
+case selection and exit propagation. Contracts cannot sign off the human tasks.
 
 ## Closure checklist
 

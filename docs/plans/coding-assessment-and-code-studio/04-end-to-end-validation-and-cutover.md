@@ -22,8 +22,11 @@ cases now bind to D-04-26's complete 23-case/20-row actual source. D-04-27's
 diagnostics remain open. Original 57 IDs/oracles and canonical statuses remain
 intact. D-04-29 connects [actual host transport](../../testing/coding-grading/host-transport-evidence.md)
 and retains a failed complete authoring source, not a passing C3 gate.
-Next: 03-C1/E2E-06 unmapped obligations, truthful root scopes and remaining host qualification,
-then final host/human/build/CI.
+D-04-30 registers the contract-only root entry and
+[reconciles the eleven unmapped obligations](../../testing/coding-grading/contract-entry-evidence.md)
+without promoting any case. Its 600-test actual command and required security/
+type/lint gates pass. Next: bind the missing exact sources and qualify truthful smoke/full scopes and remaining
+transport groups, then final host/human/build/CI.
 
 ## Invariants first
 
@@ -282,10 +285,12 @@ single executable gate reference. Each subplan selects from:
 
 The package commands `typecheck:coding:validation` and
 `test:coding:validation:catalog` already exist. Root
-`coding:validation:contracts`, `coding:validation:smoke` and
-`coding:validation:full` remain **planned**, owned by E2E-06. Contract-test
-selection, complete required coverage, missing/failed sources and nonzero exits
-before registering or claiming those commands. Fixed host drivers do not yet
+`coding:validation:contracts` is registered under D-04-30 with direct serial/
+failure tests and separate actual qualification in its linked ledger. Root
+`coding:validation:smoke` and `coding:validation:full` remain **planned**,
+owned by E2E-06. Contract-test selection, complete required coverage,
+missing/failed sources and nonzero exits before registering or claiming
+those browser commands. Fixed host drivers do not yet
 support arbitrary case execution merely because catalog selection exists.
 
 Final full coverage includes coding, both adapters, surface, owned executor,

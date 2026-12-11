@@ -3532,6 +3532,29 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   Actual new-transport practice/official coverage, unmapped/manual obligations,
   root command execution, host/human/build/CI acceptance remain open.
 
+## `CS-ADR-113`. Register existing contract checks without inventing source coverage
+
+- Recorded: 2026-12-11, paired D-04-30. Reconcile the eleven unmapped
+  coding-completion cases with retained assertion owners and explicit missing
+  integration. Keep their original IDs/oracles/source-null/canonical statuses;
+  related official observations cannot automatically promote a broader case.
+- Register only `coding:validation:contracts`, as the serial existing package
+  types/tests, validation catalog controls, shared TS corpus and full backend
+  CodeAdapter suite. No new runner, human CLI, lifecycle, library or SDK build.
+  Backend checks retain warnings-as-errors and one build/test worker.
+- Strict direct entry tests precede registration and fail while it is absent.
+  Real temporary process executables independently check complete order, every
+  nonzero position and signal propagation. An actual command execution and
+  required AGENTS regressions must qualify separately from these fixtures.
+- See the [entry ledger](../../../testing/coding-grading/contract-entry-evidence.md).
+  Actual qualification passes 600 contract tests, strict types/unsuppressed
+  lint and AGENTS selections 587/833/8. The independent audit preserves sixteen
+  source hashes, all missing IDs and the original failed C3 report; no app or
+  data reset runs. These local results do not promote a catalog case.
+  Browser smoke/full, exact remaining source adapters, actual transport groups,
+  human/host/build/CI and canonical review stay open. No production, API/auth,
+  schema, Emception, original case/oracle or historical evidence changes.
+
 ## Modelo para novas decisoes
 
 ```text
