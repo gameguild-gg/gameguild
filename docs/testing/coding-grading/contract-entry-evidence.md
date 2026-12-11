@@ -35,10 +35,10 @@ driver, capability registry or passing academic candidate.
    existing command strings, exact source hashes and no owned jobs left behind.
    Update both implementation states and paired ADRs with the actual results.
 
-## Eleven unmapped coding-completion obligations
+## Eleven unmapped coding-completion obligations at this baseline
 
 The executable catalog remains the authority. This table reconciles its
-current eleven `source: null` entries with already recorded evidence and the
+then-current eleven `source: null` entries with already recorded evidence and the
 missing integration; it neither changes their oracle nor supplies a pass.
 
 | Existing ID | Retained evidence | Missing automated source / disposition |
@@ -61,6 +61,13 @@ controller must still block before acquisition for unmapped/manual cases.
 `coding:validation:smoke` and `coding:validation:full` remain unregistered in
 this atomic slice. C3's failed authoring source and the owner-scoped global
 preference deferral remain unchanged.
+
+CS-ADR-114 / D-04-31's [runtime source](./runtime-source-evidence.md) subsequently
+binds only `CG-AUTHOR-VALIDATE-001` to its complete six-case runtime oracle.
+That source eligibility reduces current unmapped completion obligations to ten;
+qualification remains tied to that slice's actual reports. The table and 600-
+test count in this ledger retain its original baseline, not a claim that all
+eleven are still source-null or that runtime evidence passes a host gate.
 
 ## Execution
 

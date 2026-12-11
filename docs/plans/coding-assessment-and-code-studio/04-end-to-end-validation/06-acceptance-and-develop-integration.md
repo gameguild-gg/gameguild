@@ -58,10 +58,14 @@ See the [transport ledger](../../../testing/coding-grading/host-transport-eviden
 D-04-30 / CS-ADR-113 [reconciles all eleven source gaps](../../../testing/coding-grading/contract-entry-evidence.md)
 without inventing a passing binding and registers the contract-only root
 entry. Its 600-test actual execution and required security/type/lint gates pass.
-Next: exact remaining source adapters, truthful browser smoke/full and
-new-transport practice/official groups. Human
-acceptance is not an automated passing case; host findings and source/CI gates
-remain separate.
+D-04-31 / CS-ADR-114 connects the full original six-case real Monaco/WASM
+source only to `CG-AUTHOR-VALIDATE-001`; see its
+[runtime ledger](../../../testing/coding-grading/runtime-source-evidence.md).
+Its explicit runtime layer cannot certify host/API persistence or grading.
+Ten completion obligations remain unmapped, including the human walkthrough.
+Next: remaining exact automated source adapters, truthful browser smoke/full
+and new-transport practice/official groups. Human acceptance is not an
+automated passing case; C3, other host findings and source/CI gates stay separate.
 
 ## Implementacao
 

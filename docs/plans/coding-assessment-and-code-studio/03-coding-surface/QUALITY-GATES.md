@@ -80,12 +80,21 @@ pnpm coding:validation:contracts
 ```
 
 Its [ledger](../../../testing/coding-grading/contract-entry-evidence.md) records
-actual qualification and the eleven still-unmapped completion obligations.
+its dated qualification and eleven source gaps at that baseline.
 It starts no application and certifies no browser/human or whole-delivery case.
 Root `coding:validation:smoke` and `coding:validation:full` remain planned.
 Part 04 must qualify their strict selection, exit propagation and CI integration
 before reporting those entries as available. Catalog selection alone does
 not give the current fixed host drivers arbitrary per-case execution.
+
+CS-ADR-114 / D-04-31 adds the [distinct runtime source](../../../testing/coding-grading/runtime-source-evidence.md)
+for `CG-AUTHOR-VALIDATE-001`: one catalog obligation requires all six original
+Monaco/WASM cases in both families, exact reference/incorrect counts, stale
+state, privacy and actual cleanup. Its evidence is explicitly runtime-only,
+not host/API/persistence/grading or human acceptance. The source registry now
+contains 40 mapped cases and ten unmapped completion obligations. Preserve the
+first failed real attempt and unchanged C3. Actual replay and final gate results
+belong to the linked ledger, not the synthetic source fixtures.
 
 CS-ADR-111 / D-04-28 qualifies the strict
 [execution controller](../../../testing/coding-grading/orchestration-evidence.md)

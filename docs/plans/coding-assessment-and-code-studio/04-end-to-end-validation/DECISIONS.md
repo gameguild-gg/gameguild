@@ -484,6 +484,26 @@ No second registry, CLI, lifecycle, source-oracle relaxation, product/SDK/auth/
 schema change or automatic canonical promotion. Exact source adapters, browser
 smoke/full, transport practice/official and final host/human/build/CI remain.
 
+### `D-04-31`. Integrate the complete original runtime proof as runtime-only evidence
+
+Recorded: 2026-12-11, paired CS-ADR-114. The single existing
+`CG-AUTHOR-VALIDATE-001` consumes the full six-case actual Monaco/WASM source,
+not an approximate host case. Strict contracts, independent REDs and current
+hash/lifecycle checks precede integration into the existing controller/worker.
+Runtime-only initialization makes no configured-host request or shared-stack
+acquisition; preserve the original host/official branches. Distinct runtime
+candidate labels cannot certify persistence, host/API, grades or human review.
+The [runtime ledger](../../../testing/coding-grading/runtime-source-evidence.md)
+retains the first actual premature-editor-read failure and exact failed
+candidate. Add actual mount waits, keeping all 90 original assertion calls.
+The independent missing-manifest RED requires artifact-independent transport
+initialization only; actual runtime preflight/hashes remain mandatory. Final
+complete real replay/audit qualifies both families and all six cases, zero
+errors/cleanup/workers and no API/Next/Docker. Final 619 Coding/63 adjacent/
+171 Quiz controls, strict types/lint and AGENTS 587/833/8 pass. Ten unmapped
+completion obligations, C3/startup/action/reset and final host/human/build/CI
+stay open. No product, SDK/IDE, platform/auth, schema or canonical-status change.
+
 ## Como atualizar
 
 Registrar aqui somente decisoes que alterem fronteiras, oracles, privacidade,

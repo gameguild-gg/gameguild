@@ -3555,6 +3555,34 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   human/host/build/CI and canonical review stay open. No production, API/auth,
   schema, Emception, original case/oracle or historical evidence changes.
 
+## `CS-ADR-114`. Keep runtime authoring evidence distinct from host acceptance
+
+- Recorded: 2026-12-11, paired D-04-31. Bind only the existing
+  `CG-AUTHOR-VALIDATE-001` to the complete six-case original Monaco/WASM proof.
+  Preserve both families, solution counts, private/stale/cleanup assertions
+  and original source/build lists. No second runner or new capability ID.
+- Add strict pure source/options/hash contracts before behavior and independent
+  failing controls before implementation. Keep the existing controller/worker;
+  runtime-only acquisition must not start/contact the configured web/API stack.
+  Preserve host-only standard-port, idle-stack and official-worker controls.
+- Reports explicitly label isolated runtime evidence and configured-only host
+  context. Runtime passes cannot qualify C3, persistence, API, academic grading,
+  another catalog case, human acceptance or canonical status.
+- The first actual replay retains its exact failed receipt/candidate: both
+  function solution counts pass, then the old observer inspects models while
+  preview displays **Loading editor...**. Await actual editor mount before the
+  same exact/private-data assertions, without sleeps, weaker checks or UI/SDK
+  changes. Static audit preserves 90 original assertion calls and 23/5/7 paths.
+- See the [runtime ledger](../../../testing/coding-grading/runtime-source-evidence.md).
+  The independent missing-manifest RED justifies removing only the runtime
+  bootstrap artifact dependency; actual execution still requires the original
+  verifier and all source/build identities. Nineteen runtime controls pass.
+  Final real replay passes both families/six cases, exact source/candidate/
+  capture/cleanup audit, 619 Coding/63 adjacent/171 Quiz controls, strict types/
+  lint and AGENTS 587/833/8. All 90 original assertions remain. Ten unmapped
+  completion cases and existing host/human/CI gates remain. Product,
+  platform/auth, schema, SDK/IDE and fixture solutions do not change.
+
 ## Modelo para novas decisoes
 
 ```text

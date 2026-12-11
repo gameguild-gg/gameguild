@@ -1,9 +1,29 @@
 # Coding surface implementation state
 
 Updated: 2026-12-11. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Current scope: CS-ADR-103 / D-04-20. Validation: CS-ADR-113 / D-04-30. Retained decisions: CS-ADR-085 through 112. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Current scope: CS-ADR-103 / D-04-20. Validation: CS-ADR-114 / D-04-31. Retained decisions: CS-ADR-085 through 113. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
+
+**CS-ADR-114 / D-04-31: isolated-runtime source locally qualified.**
+The [runtime ledger](../../../testing/coding-grading/runtime-source-evidence.md)
+binds only `CG-AUTHOR-VALIDATE-001` to the existing complete six-case runtime
+oracle. Strict contracts and independent REDs precede behavior. Nineteen runtime
+controls cover the original full oracle, distinct evidence and transport with
+no configured-host contact, stack startup or ignored-asset bootstrap dependency.
+Retain the first premature-editor-read failure/zero-pass candidate and manifest
+bootstrap RED. Only actual mount waits and the owning initialization condition
+change. Final `exercise-check-qRPUAx` passes both families/six cases, with exact
+reference/incorrect/public-preview counts, zero errors/cleanup/workers and no
+API/Next/Docker. Final gates pass: 619 Coding contracts, 63 neighbors, 171 Quiz
+contracts, strict types/unsuppressed lint and AGENTS 587/833/8. Audit preserves
+90 original assertions, 54 gate/51 runtime identities and eight captures.
+Runtime evidence cannot certify C3, persistence, API or grading. Forty cases
+have source eligibility; ten completion obligations (nine automated/one human),
+host/build/CI and browser root entries remain open. No product/SDK/schema or
+canonical status changes; whole 03/04 is not complete.
+
+### Retained contract entry qualification
 
 **CS-ADR-113 / D-04-30: contract entry locally qualified.**
 The [entry ledger](../../../testing/coding-grading/contract-entry-evidence.md)
@@ -486,10 +506,11 @@ weighted matrices remain pending with the joint owner. No canonical promotion.
 3. Retain CS-ADR-110's actual functional G-QUIZ-CORE qualification and owning
    contracts/smoke. Re-run on affected shared sources; do not expand to full
    Quiz/live-AI or the later advanced matrix.
-4. CS-ADR-112 connects actual host/source-capture/shared-stack ports and retains
-   a nonpassing complete real authoring source. CS-ADR-113 reconciles the eleven
-   unmapped obligations and qualifies only the existing contract checks. Next
-   connect remaining exact source adapters,
+4. CS-ADR-112 retains its nonpassing complete real authoring source;
+   CS-ADR-113 qualifies the contract entry. CS-ADR-114 adds only the existing
+   locally qualified isolated-runtime source for `CG-AUTHOR-VALIDATE-001`.
+   Connect the nine remaining exact automated source adapters, retaining the
+   tenth, manual obligation separately;
    register/execute truthful smoke/full scopes and qualify new-transport practice/
    official executions. Keep human acceptance separate; neither fixtures,
    unrelated case associations nor old report filtering are case execution.
