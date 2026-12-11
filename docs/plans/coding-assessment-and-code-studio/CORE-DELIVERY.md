@@ -26,8 +26,13 @@ CS-ADR-114 connects only `CG-AUTHOR-VALIDATE-001` to the complete six-case
 not host/API or grading acceptance. CS-ADR-115 extends the same full source
 with `CG-AUTHOR-RESET-001`'s
 [six transactions](../../testing/coding-grading/authoring-transactions-evidence.md),
-not a new runner or API claim. Forty-one cases have eligible sources; nine
-completion obligations remain unmapped, including the human walkthrough.
+not a new runner or API claim. CS-ADR-116 qualifies only
+`CG-CONTRACT-PARITY-001` through the complete original TS/C# suites and actual
+controller as a distinct [contract source](../../testing/coding-grading/parity-source-evidence.md),
+not host/runtime or academic evidence. Preserve its first failed reader
+attempt, all original rows and exact test identities. Forty-two cases have
+eligible sources; eight completion obligations remain unmapped, including
+the human walkthrough.
 Next: remaining exact source adapters, truthful browser root scopes and
 real-host qualification, not a repeated gradebook/Quiz or advanced matrix
 slice. The current runtime qualification belongs to its evidence ledger.

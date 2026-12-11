@@ -1,10 +1,27 @@
 # Part-04 implementation state
 
-Updated: 2026-12-11. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-32 / CS-ADR-115. Retained decisions: D-04-11 through 31 and CS-ADR-085 through 114.
+Updated: 2026-12-11. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-33 / CS-ADR-116. Retained decisions: D-04-11 through 32 and CS-ADR-085 through 115.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
+
+**D-04-33 / CS-ADR-116: contract-parity source locally qualified.**
+The [parity ledger](../../../testing/coding-grading/parity-source-evidence.md)
+records strict signatures, thirteen source/four process/two identity REDs,
+the first actual failed source/zero-pass candidate and its owning xUnit
+identity-model repair. Original suites and every row remain unchanged.
+Fresh `parity-gacgyD` passes actual controller/worker execution: 72 TS/282 C#,
+zero failures/skips, no API/Next/Docker, configured-host contact or data reset,
+and verified cleanup. Final 649 Coding/63 adjacent/171 Quiz contracts, types,
+exact twelve-path lint and AGENTS 587/833/8 pass. Audit matches 101 source/
+110 execution/114 gate hashes, original rows and exact contract-only candidate.
+Only `CG-CONTRACT-PARITY-001` qualifies in this source. Eligibility is 42 cases,
+with eight unmapped completion obligations (seven automated/one human).
+No product/SDK/auth/schema/canonical change, host/runtime or academic claim.
+C3/startup/action/reset and final host/human/build/CI remain open.
+
+### Retained transaction qualification
 
 **D-04-32 / CS-ADR-115: destructive-change source locally qualified.**
 The [transaction ledger](../../../testing/coding-grading/authoring-transactions-evidence.md)
@@ -507,8 +524,11 @@ No canonical, whole-phase or final safety acceptance is inferred.
 4. D-04-29 retains the complete nonpassing authoring source; D-04-30 qualifies
    the contract entry. D-04-31 locally qualifies the complete runtime source
    for `CG-AUTHOR-VALIDATE-001`. D-04-32 qualifies its full transaction
-   extension for `CG-AUTHOR-RESET-001`. Bind the eight remaining exact automated
-   source adapters, retain the ninth human obligation separately and register/execute
+   extension for `CG-AUTHOR-RESET-001`. D-04-33 qualifies the complete actual
+   parity contract source only for `CG-CONTRACT-PARITY-001`. Next inventory
+   and qualify `CG-CONTRACT-IDENTITY-001` at its declared official boundaries,
+   not by reusing contract-row labels. Bind seven remaining exact automated
+   source adapters, retain the eighth human obligation separately and register/execute
    truthful smoke/full scopes and real practice/official transport groups.
    Human acceptance remains separate; no omission or fixture promotion.
 5. Complete the shared-fixture human walkthrough, affected builds and final

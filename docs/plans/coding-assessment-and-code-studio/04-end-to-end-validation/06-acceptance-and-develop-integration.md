@@ -65,8 +65,12 @@ Its explicit runtime layer cannot certify host/API persistence or grading.
 The [transaction extension](../../../testing/coding-grading/authoring-transactions-evidence.md)
 under D-04-32 / CS-ADR-115 adds `CG-AUTHOR-RESET-001` only with six complete
 actual fresh-check/cancel/confirm rows and exact host edits; it is not real API
-persistence. Nine completion obligations remain unmapped, including the human
-walkthrough.
+persistence. D-04-33 / CS-ADR-116 adds only `CG-CONTRACT-PARITY-001` through
+the complete actual TS/C# [contract source](../../../testing/coding-grading/parity-source-evidence.md).
+Retain its first failed xUnit-label attempt and all original rows. Real test
+IDs, no skips and exact provenance qualify without host/runtime or academic
+claims. Eight completion obligations remain unmapped, including the human
+walkthrough; seven are automated.
 Next: remaining exact automated source adapters, truthful browser smoke/full
 and new-transport practice/official groups. Human acceptance is not an
 automated passing case; C3, other host findings and source/CI gates stay separate.

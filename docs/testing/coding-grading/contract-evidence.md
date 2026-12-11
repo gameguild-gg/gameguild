@@ -189,3 +189,13 @@ stale results, destructive-change cancellation and exact save/publication
 acknowledgement. Its subsequent [authoring qualification](./authoring-evidence.md)
 and the compact state own the current next action. Broader E2E-03 and all
 human/CI gates remain open; this record promotes no catalog status.
+
+## Subsequent source integration
+
+CS-ADR-116 / D-04-33 later integrates only `CG-CONTRACT-PARITY-001` through
+the complete original suites and actual controller as a distinct contract
+source. The [parity ledger](./parity-source-evidence.md) owns its independent
+REDs, retained failed xUnit-label attempt, fresh actual 72/282 pass, exact
+identities and current remaining obligations. This dated qualification keeps
+its original source, counts and bounded scope; related identity/private rows
+are not automatically broader catalog or HTTP/academic acceptance.

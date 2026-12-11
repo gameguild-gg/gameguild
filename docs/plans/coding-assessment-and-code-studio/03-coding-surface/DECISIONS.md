@@ -3606,6 +3606,44 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   94 predecessor assertions and older scoped reports. Keep nine unmapped
   completion obligations and host/human/build/CI gates open; no canonical pass.
 
+## `CS-ADR-116`. Keep cross-language contract evidence separate from actual host execution
+
+- Recorded: 2026-12-11, paired D-04-33. Only `CG-CONTRACT-PARITY-001`
+  may bind to the existing complete TS shared publication/response tests and
+  complete backend CodeAdapter suite. Do not change their assertions or add
+  an approximate identity/privacy/access/consumer association.
+- Introduce a strict contract-only source with its own evidence labels and
+  no executed runtime-artifact claim. Require actual unfiltered structured
+  reports, complete required test identities, no failures/skips, command exits
+  and exact source/fixture/built-assembly provenance. Reports from process
+  fixtures test the harness only; actual execution qualifies separately.
+- Contract signatures and independent behavioral REDs precede implementation.
+  Reuse the existing controller/owned transport without acquiring/contacting
+  the configured API/web stack for a contract-only selection. Preserve every
+  existing host/runtime branch and its whole oracle. No new human CLI,
+  lifecycle, library, product/SDK/auth/schema or canonical-status change.
+- Remaining cases, C3/startup/action/reset, real transport groups, human,
+  builds and CI stay open. Terminal contracts do not establish HTTP/UI,
+  persistence, compiler execution or an official academic result.
+- Retain the first actual failed source/zero-pass candidate. Both real suites
+  pass, but the reader incorrectly requires unique xUnit display labels:
+  the baseline and current TRX each have 282 unique `testId` values and 281
+  labels because two diagnostics are truncated identically. Add explicit
+  per-test identity to the strict observation contract; preserve all rows,
+  unique IDs, exact totals and one occurrence of each required shared name.
+  An independent duplicate-label/distinct-ID RED must precede the repair.
+  Do not change tests, discard duplicate-looking rows or replay the failed
+  source as a fresh success.
+- The [parity ledger](../../../testing/coding-grading/parity-source-evidence.md)
+  records the fresh actual 72/282 source passing with zero configured-host
+  contact/errors/cleanup, exact candidate and 101/110 hashes. Final strict
+  types, twelve-path unsuppressed lint, 649 Coding/63 adjacent/171 Quiz
+  contracts and AGENTS 587/833/8 pass, with 114 unchanged gate identities.
+  Original tests/fixtures/product/SDK/API/root/canonical bytes remain. Only
+  parity qualifies; 42 cases are eligible and eight completion obligations
+  remain unmapped, including the human walkthrough. Final host/build/CI and
+  original findings stay open. Self-audit is not human acceptance.
+
 ## Modelo para novas decisoes
 
 ```text

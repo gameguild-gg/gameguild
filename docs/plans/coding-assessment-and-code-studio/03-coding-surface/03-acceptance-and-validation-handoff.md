@@ -81,8 +81,12 @@ only to `CG-AUTHOR-VALIDATE-001`; see its
 Runtime-only evidence cannot close C3, host persistence, official grading or
 human acceptance. CS-ADR-115 adds `CG-AUTHOR-RESET-001` only with its complete
 [six real transactions](../../../testing/coding-grading/authoring-transactions-evidence.md)
-and exact confirmed host edit port, not API persistence. Nine completion
-obligations remain unmapped, including the manual walkthrough. Original failed
+and exact confirmed host edit port, not API persistence. CS-ADR-116 adds only
+`CG-CONTRACT-PARITY-001` through the complete actual TS/C#
+[contract source](../../../testing/coding-grading/parity-source-evidence.md).
+Keep its first failed xUnit-label attempt; test IDs, original rows, no skips
+and exact hashes qualify separately, without host/runtime or academic claims.
+Eight completion obligations remain unmapped, including the manual walkthrough. Original failed
 sources and every host oracle remain.
 Browser smoke/full remain planned until implemented and tested with strict
 case selection and exit propagation. Contracts cannot sign off the human tasks.

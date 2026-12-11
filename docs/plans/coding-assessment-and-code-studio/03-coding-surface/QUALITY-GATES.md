@@ -91,8 +91,8 @@ CS-ADR-114 / D-04-31 adds the [distinct runtime source](../../../testing/coding-
 for `CG-AUTHOR-VALIDATE-001`: one catalog obligation requires all six original
 Monaco/WASM cases in both families, exact reference/incorrect counts, stale
 state, privacy and actual cleanup. Its evidence is explicitly runtime-only,
-not host/API/persistence/grading or human acceptance. The source registry now
-contains 41 mapped cases and nine unmapped completion obligations after
+not host/API/persistence/grading or human acceptance. The source registry
+contained 41 mapped cases and nine unmapped completion obligations after
 CS-ADR-115's [transaction extension](../../../testing/coding-grading/authoring-transactions-evidence.md).
 The same source must also prove six fresh-check/cancel/confirm transactions
 with exact impact, unchanged cancellation, one confirmed host edit and stale
@@ -100,6 +100,18 @@ results, plus all three existing draft-owner hashes. This is the actual edit
 port, not persisted API state. Preserve the
 first failed real attempt and unchanged C3. Actual replay and final gate results
 belong to the linked ledger, not the synthetic source fixtures.
+
+CS-ADR-116 / D-04-33 adds the [actual parity contract source](../../../testing/coding-grading/parity-source-evidence.md)
+only for `CG-CONTRACT-PARITY-001`. Existing complete 72-test TS/282-test backend
+suites must preserve every row, unique IDs, required shared names and exact
+no-skip/failure results with source/fixture/assembly provenance. Keep its first
+failed xUnit-label attempt; a fresh complete source qualifies the real-ID fix.
+Use the existing strict validation, catalog/root contracts, unsuppressed lint
+and required AGENTS gates. Contract-only acquisition contacts no configured
+API/web, starts no stack and claims no runtime digest. It cannot close any
+host, private-storage/log, academic or human obligation. Eligibility is now
+42 cases; eight completion obligations remain unmapped (seven automated/one
+human). Browser root entries, C3, remaining real transport and final CI stay open.
 
 CS-ADR-111 / D-04-28 qualifies the strict
 [execution controller](../../../testing/coding-grading/orchestration-evidence.md)

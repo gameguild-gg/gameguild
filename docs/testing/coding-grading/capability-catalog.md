@@ -20,7 +20,11 @@ unmapped completion cases at its baseline. CS-ADR-114's
 to all six original actual Monaco/WASM cases. CS-ADR-115's
 [transaction extension](./authoring-transactions-evidence.md) adds only
 `CG-AUTHOR-RESET-001`, requiring all six real fresh-check/cancel/confirm rows
-in that same complete source. Current eligibility is 41 mapped cases and nine
+in that same complete source. CS-ADR-116's
+[parity source](./parity-source-evidence.md) binds only
+`CG-CONTRACT-PARITY-001` to the complete original TS/C# suites through the
+actual controller, with distinct contract labels and no host/runtime claim.
+Current eligibility is 42 mapped cases and eight
 unmapped completion obligations; source eligibility is not an
 actual passing report or human review. Existing partial observations are not an
 automatic source mapping. The root contract command runs its actual checks,
