@@ -17,8 +17,11 @@ human review. They do not narrow or pass the original weighted/replay cases.
 The [contract entry ledger](./contract-entry-evidence.md) reconciles the eleven
 unmapped completion cases at its baseline. CS-ADR-114's
 [runtime source](./runtime-source-evidence.md) binds only `CG-AUTHOR-VALIDATE-001`
-to all six original actual Monaco/WASM cases. Current eligibility is 40 mapped
-cases and ten unmapped completion obligations; source eligibility is not an
+to all six original actual Monaco/WASM cases. CS-ADR-115's
+[transaction extension](./authoring-transactions-evidence.md) adds only
+`CG-AUTHOR-RESET-001`, requiring all six real fresh-check/cancel/confirm rows
+in that same complete source. Current eligibility is 41 mapped cases and nine
+unmapped completion obligations; source eligibility is not an
 actual passing report or human review. Existing partial observations are not an
 automatic source mapping. The root contract command runs its actual checks,
 not browser/HTTP or human acceptance; no canonical outcome changes here.

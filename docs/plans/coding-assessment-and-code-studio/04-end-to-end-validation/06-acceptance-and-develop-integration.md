@@ -62,7 +62,11 @@ D-04-31 / CS-ADR-114 connects the full original six-case real Monaco/WASM
 source only to `CG-AUTHOR-VALIDATE-001`; see its
 [runtime ledger](../../../testing/coding-grading/runtime-source-evidence.md).
 Its explicit runtime layer cannot certify host/API persistence or grading.
-Ten completion obligations remain unmapped, including the human walkthrough.
+The [transaction extension](../../../testing/coding-grading/authoring-transactions-evidence.md)
+under D-04-32 / CS-ADR-115 adds `CG-AUTHOR-RESET-001` only with six complete
+actual fresh-check/cancel/confirm rows and exact host edits; it is not real API
+persistence. Nine completion obligations remain unmapped, including the human
+walkthrough.
 Next: remaining exact automated source adapters, truthful browser smoke/full
 and new-transport practice/official groups. Human acceptance is not an
 automated passing case; C3, other host findings and source/CI gates stay separate.

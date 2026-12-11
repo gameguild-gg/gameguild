@@ -69,6 +69,13 @@ qualification remains tied to that slice's actual reports. The table and 600-
 test count in this ledger retain its original baseline, not a claim that all
 eleven are still source-null or that runtime evidence passes a host gate.
 
+CS-ADR-115 / D-04-32's [transaction extension](./authoring-transactions-evidence.md)
+subsequently binds `CG-AUTHOR-RESET-001` to the same strengthened full source,
+requiring all six actual fresh-check/cancel/confirm rows and three additional
+existing draft-owner hashes. Current eligibility is 41 mapped cases and nine
+unmapped completion obligations, including the human walkthrough. Original
+contract-entry counts and table remain tied to this ledger's baseline.
+
 ## Execution
 
 The actual command exits 0 at `ddc1dd9938` plus the three captured root/package/

@@ -1,9 +1,28 @@
 # Coding surface implementation state
 
 Updated: 2026-12-11. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Current scope: CS-ADR-103 / D-04-20. Validation: CS-ADR-114 / D-04-31. Retained decisions: CS-ADR-085 through 113. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Current scope: CS-ADR-103 / D-04-20. Validation: CS-ADR-115 / D-04-32. Retained decisions: CS-ADR-085 through 114. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
+
+**CS-ADR-115 / D-04-32: destructive-change source locally qualified.**
+The [transaction ledger](../../../testing/coding-grading/authoring-transactions-evidence.md)
+extends the same runtime source for `CG-AUTHOR-RESET-001`, preserving its
+original six cases. Ten behavioral REDs precede the minimal oracle/mapping;
+112 catalog controls, strict types and scoped unsuppressed lint pass. Actual
+`exercise-check-3IWeq6` passes all original six runtime cases and six fresh real-
+check/cancel/confirm transactions, with exact host edits, unchanged cancellation
+and stale results. Browser/academic/cleanup errors and remaining workers are
+zero; no API/Next/Docker or data reset runs. Final 472 surface/629 Coding/63
+adjacent/four fixture-builder/171 Quiz controls and AGENTS 587/833/8 pass, with
+strict types and unsuppressed lint. Audit preserves 94 predecessor assertions,
+56 gate/54 runtime identities, fourteen captures and exact 44-hash candidate.
+This is the surface-to-host edit boundary, not API persistence or grading.
+Eligibility is 41 cases with nine unmapped completion obligations (eight
+automated/one human); C3/host/build/CI stay open. No product behavior, SDK/IDE,
+schema or canonical change; whole 03/04 is not complete.
+
+### Retained runtime qualification
 
 **CS-ADR-114 / D-04-31: isolated-runtime source locally qualified.**
 The [runtime ledger](../../../testing/coding-grading/runtime-source-evidence.md)
@@ -509,8 +528,9 @@ weighted matrices remain pending with the joint owner. No canonical promotion.
 4. CS-ADR-112 retains its nonpassing complete real authoring source;
    CS-ADR-113 qualifies the contract entry. CS-ADR-114 adds only the existing
    locally qualified isolated-runtime source for `CG-AUTHOR-VALIDATE-001`.
-   Connect the nine remaining exact automated source adapters, retaining the
-   tenth, manual obligation separately;
+   CS-ADR-115 qualifies that same complete source with the six transactions
+   for `CG-AUTHOR-RESET-001`. Connect the eight remaining exact automated source
+   adapters, retaining the ninth, manual obligation separately;
    register/execute truthful smoke/full scopes and qualify new-transport practice/
    official executions. Keep human acceptance separate; neither fixtures,
    unrelated case associations nor old report filtering are case execution.

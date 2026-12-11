@@ -92,7 +92,12 @@ for `CG-AUTHOR-VALIDATE-001`: one catalog obligation requires all six original
 Monaco/WASM cases in both families, exact reference/incorrect counts, stale
 state, privacy and actual cleanup. Its evidence is explicitly runtime-only,
 not host/API/persistence/grading or human acceptance. The source registry now
-contains 40 mapped cases and ten unmapped completion obligations. Preserve the
+contains 41 mapped cases and nine unmapped completion obligations after
+CS-ADR-115's [transaction extension](../../../testing/coding-grading/authoring-transactions-evidence.md).
+The same source must also prove six fresh-check/cancel/confirm transactions
+with exact impact, unchanged cancellation, one confirmed host edit and stale
+results, plus all three existing draft-owner hashes. This is the actual edit
+port, not persisted API state. Preserve the
 first failed real attempt and unchanged C3. Actual replay and final gate results
 belong to the linked ledger, not the synthetic source fixtures.
 

@@ -237,3 +237,10 @@ truthful browser root scopes and actual practice/official groups through the
 existing transport. Keep C3/startup/action/reset findings and final host,
 human, affected build and selected CI gates open. No phase/canonical promotion
 or advanced Code + Quiz matrix expansion follows from this runtime binding.
+
+Subsequent integration: CS-ADR-115 / D-04-32's
+[transaction ledger](./authoring-transactions-evidence.md) adds the reset
+obligation to this same source, with six mandatory real transactions and three
+additional draft-owner identities. Receipts above retain this ledger's original
+single-case/41-identity scope; they are not relabeled to pass the strengthened
+current oracle. Use the newer ledger for current qualification and next work.

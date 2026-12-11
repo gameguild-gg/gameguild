@@ -23,7 +23,10 @@ registers only the contract entry and
 Its actual 600-test command and required security/type/lint gates pass.
 CS-ADR-114 connects only `CG-AUTHOR-VALIDATE-001` to the complete six-case
 [isolated runtime proof](../../testing/coding-grading/runtime-source-evidence.md),
-not host/API or grading acceptance. Forty cases have eligible sources; ten
+not host/API or grading acceptance. CS-ADR-115 extends the same full source
+with `CG-AUTHOR-RESET-001`'s
+[six transactions](../../testing/coding-grading/authoring-transactions-evidence.md),
+not a new runner or API claim. Forty-one cases have eligible sources; nine
 completion obligations remain unmapped, including the human walkthrough.
 Next: remaining exact source adapters, truthful browser root scopes and
 real-host qualification, not a repeated gradebook/Quiz or advanced matrix
