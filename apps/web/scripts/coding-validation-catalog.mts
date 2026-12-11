@@ -1,7 +1,7 @@
 import { AUTHORING_HOST_CASE_IDS } from './coding-authoring-browser-contracts.mts';
 import { LEARNER_HOST_CASE_IDS } from './coding-learner-browser-contracts.mts';
 import { CORE_CODING_PROOF_CASE_IDS, CORE_CODING_TECHNICAL_CASE_IDS, CORE_CODING_SUBMISSION_CASE_IDS, CORE_CODING_WORKER_CASE_IDS, CORE_CODING_TIMEOUT_CASE_IDS, CORE_CODING_CANCELLATION_CASE_IDS } from './coding-cycle-core-contracts.mts';
-import { CODING_VALIDATION_DELIVERIES, CODING_VALIDATION_STATUSES } from './coding-validation-contracts.mts';
+import { CODING_VALIDATION_DELIVERIES, CODING_VALIDATION_STATUSES, CODING_VALIDATION_SUITES } from './coding-validation-contracts.mts';
 import type {
   CodingProofKind, CodingValidationCase, CodingValidationFamily,
   CodingValidationSuite,
@@ -9,7 +9,7 @@ import type {
 
 const both = ['function', 'standard-io'] as const;
 const forbiddenData = ['tokens', 'cookies', 'passwords', 'private cases', 'reference solutions', 'raw authoring/submission payloads'] as const;
-const sourceIds: Readonly<Record<CodingProofKind, readonly string[]>> = {
+export const CODING_VALIDATION_SOURCE_CASE_IDS: Readonly<Record<CodingProofKind, readonly string[]>> = {
   'actual-host-coding-authoring': AUTHORING_HOST_CASE_IDS,
   'actual-host-coding-solving': LEARNER_HOST_CASE_IDS,
   'actual-host-coding-official-cycle': CORE_CODING_PROOF_CASE_IDS,
@@ -239,7 +239,7 @@ export function assertCodingValidationCatalog(cases: readonly CodingValidationCa
       throw new TypeError('Invalid catalog delivery ownership.');
     }
     if (!['coding', 'coding-surface', 'grading-adapter-code', 'code-adapter', 'assessments', 'courses', 'web', 'harness', 'emception'].includes(entry.owner) ||
-      !['authoring', 'solving', 'submission', 'review', 'release', 'access', 'failure', 'gradebook', 'contract', 'consumer', 'capability', 'ux', 'manual'].includes(entry.suite) ||
+      !CODING_VALIDATION_SUITES.includes(entry.suite) ||
       entry.layers.some((layer) => !['contract', 'api', 'browser', 'runtime', 'human', 'architecture'].includes(layer)) ||
       entry.personas.some((persona) => !['instructor', 'learnerA', 'learnerB', 'outsider', 'unreviewed-member', 'other-tenant'].includes(persona))) {
       throw new TypeError('Invalid catalog case owner, suite, layer or persona.');
@@ -255,11 +255,11 @@ export function assertCodingValidationCatalog(cases: readonly CodingValidationCa
         throw new TypeError('A catalog oracle must use an authorized observable contract.');
       }
     }
-    if (entry.source && (entry.source.caseId !== entry.id || !sourceIds[entry.source.kind]?.includes(entry.id))) {
+    if (entry.source && (entry.source.caseId !== entry.id || !CODING_VALIDATION_SOURCE_CASE_IDS[entry.source.kind]?.includes(entry.id))) {
       throw new TypeError('A catalog source must preserve a known original host case.');
     }
   }
-  for (const [kind, ids] of Object.entries(sourceIds)) for (const id of ids) {
+  for (const [kind, ids] of Object.entries(CODING_VALIDATION_SOURCE_CASE_IDS)) for (const id of ids) {
     if (cases.filter((entry) => entry.id === id && entry.source?.kind === kind).length !== 1) {
       throw new TypeError('The catalog must preserve every original host source case.');
     }
@@ -272,13 +272,14 @@ function strings(value: unknown): value is readonly string[] {
 
 export function selectCodingValidationCases(value: unknown = {}): readonly CodingValidationCase[] {
   assertCodingValidationCatalog(CODING_VALIDATION_CASES);
-  if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some((key) => !['ids', 'families', 'scope', 'delivery'].includes(key))) {
+  if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).some((key) => !['ids', 'families', 'suites', 'scope', 'delivery'].includes(key))) {
     throw new TypeError('Invalid coding case selection.');
   }
   const delivery = 'delivery' in value ? value.delivery : undefined;
   if (delivery !== undefined && !CODING_VALIDATION_DELIVERIES.some(known => known === delivery)) throw new TypeError('Unknown coding delivery selection.');
   const scope = 'scope' in value && value.scope !== undefined ? value.scope : delivery === undefined ? 'core' : undefined;
   const families = 'families' in value ? value.families : undefined;
+  const suites = 'suites' in value ? value.suites : undefined;
   const ids = 'ids' in value ? value.ids : undefined;
   if (scope !== undefined && (typeof scope !== 'string' || !['core', 'phase-05', 'phase-06', 'accepted-limitation'].includes(scope))) throw new TypeError('Unknown coding selection scope.');
   if (families !== undefined && (!strings(families) || !nonemptyUnique(families) || families.some((family) => !both.some((known) => known === family)))) {
@@ -287,9 +288,13 @@ export function selectCodingValidationCases(value: unknown = {}): readonly Codin
   if (ids !== undefined && (!strings(ids) || !nonemptyUnique(ids) || ids.some((id) => !CODING_VALIDATION_CASES.some((entry) => entry.id === id)))) {
     throw new TypeError('Select unique known coding case IDs.');
   }
+  if (suites !== undefined && (!strings(suites) || !nonemptyUnique(suites) || suites.some(suite => !CODING_VALIDATION_SUITES.some(known => known === suite)))) {
+    throw new TypeError('Select unique known coding suites.');
+  }
   const required = CODING_VALIDATION_CASES.filter((entry) => (scope === undefined || entry.scope === scope) &&
     (delivery === undefined || entry.delivery === delivery) &&
-    (!families || entry.families.some((family) => families.includes(family))));
+    (!families || entry.families.some((family) => families.includes(family))) &&
+    (!suites || suites.includes(entry.suite)));
   const selected = required.filter(entry => !ids || ids.includes(entry.id));
   if (!selected.length || ids?.some((id) => !selected.some((entry) => entry.id === id))) {
     throw new TypeError('A requested coding case is outside the selected family/scope.');
