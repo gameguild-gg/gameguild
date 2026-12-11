@@ -77,6 +77,16 @@ Part 04 must implement strict selection, exit propagation and CI integration
 before reporting those commands as available. Catalog selection alone does
 not give the current fixed host drivers arbitrary per-case execution.
 
+CS-ADR-111 / D-04-28 qualifies the strict
+[execution controller](../../../testing/coding-grading/orchestration-evidence.md)
+through this same G-CATALOG entry: suite intersections, full-source grouping,
+failed/missing evidence, process exits/signals, identity drift and cleanup.
+Fourteen RED controls precede implementation; 17 final controls are included
+in all 57 catalog tests. These use independent fixtures, not live execution.
+Actual host adapters/shared-stack wiring and root commands remain pending.
+Selecting one fixed-host case will execute its full original source group,
+explicitly distinguished from the requested IDs, rather than filter an old report.
+
 E2E-01's [delivery contract](../../../testing/coding-grading/delivery-scope-evidence.md)
 is locally qualified: 59 cases/56 technical core, 50 coding-completion, six
 shared-grading and three later/limitation obligations. Named delivery selection

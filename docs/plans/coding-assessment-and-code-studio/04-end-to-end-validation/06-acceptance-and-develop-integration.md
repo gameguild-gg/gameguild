@@ -46,6 +46,14 @@ closure. Only then can E2E-06/07 claim complete integration readiness.
 Per-case driver integration is still missing even though catalog selection
 already exists. Do not substitute filtering an old report for executing a case.
 
+D-04-28 / CS-ADR-111 qualifies the controller boundary in the existing
+G-CATALOG commands: 17 execution controls, 57 total catalog tests and strict
+types/lint. See the [ledger](../../../testing/coding-grading/orchestration-evidence.md).
+Fixed hosts remain complete indivisible groups; requested IDs and verified
+source IDs are distinct. Actual host process adapters, source capture, shared
+stack wiring and root registration/execution remain the next atomic work.
+Unmapped/manual required obligations cannot become automated passing cases.
+
 ## Implementacao
 
 1. Registrar e testar os scripts planejados (ainda inexistentes no root)

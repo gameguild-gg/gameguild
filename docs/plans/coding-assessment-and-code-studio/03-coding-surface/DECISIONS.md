@@ -3488,6 +3488,26 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   No product/auth/SDK/schema change or wider grading matrix follows. Until
   actual whole smoke succeeds, this remains a coverage repair, not a pass.
 
+## `CS-ADR-111`. Qualify execution control before registering root commands
+
+- Recorded: 2026-12-10, paired D-04-28. Reuse the catalog and its existing
+  complete source-ID lists. Add strict suite selection, execution planning
+  and a serial controller with explicit acquisition, identity capture,
+  execution and release ports; do not add a second case registry or seeder.
+- A selected fixed-host case requires the whole original host oracle. Keep
+  requested IDs separate from verified source IDs. An unmapped/manual case
+  blocks acquisition rather than disappearing from a full-delivery result.
+- Preserve process failure/signals, complete raw-source validation, exact
+  commit/local-host/hash identity, drift, and cleanup errors as nonzero
+  outcomes. Return sanitized categories only. The controller is a harness
+  boundary, not product, runtime or canonical capability evidence.
+- Strict signatures and 14 independent failing controls precede behavior;
+  three added auditor controls cover serial progression, wrong source kind
+  and in-place capture mutation. The existing G-CATALOG entry owns all tests.
+  See the [execution ledger](../../../testing/coding-grading/orchestration-evidence.md).
+  Actual process adapters, shared-stack integration and registered/executed
+  root commands remain the next step; existing host findings stay open.
+
 ## Modelo para novas decisoes
 
 ```text

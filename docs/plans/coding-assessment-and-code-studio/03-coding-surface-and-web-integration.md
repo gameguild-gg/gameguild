@@ -17,7 +17,8 @@ Current-source scope/report reconciliation and bounded actual basic gradebook
 are locally qualified under CS-ADR-104/109. CS-ADR-110 also qualifies the
 [functional Quiz smoke](../../testing/quiz-grading/core-result-readback-evidence.md),
 without declaring its unclassified authoring reset diagnostics repaired.
-Next: 03-C1 scoped root orchestration over existing drivers/lifecycle, followed
+CS-ADR-111 qualifies the execution controller contracts, not live-host wiring.
+Next: 03-C1 actual driver/source-capture integration and root orchestration, followed
 by remaining host, human and build/CI acceptance. Preserve startup/C3 and both
 unattributed host findings; do not restart qualified slices or expand groups.
 

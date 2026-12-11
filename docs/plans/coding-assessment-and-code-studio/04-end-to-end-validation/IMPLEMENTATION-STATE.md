@@ -1,10 +1,23 @@
 # Part-04 implementation state
 
-Updated: 2026-12-10. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-27 / CS-ADR-110. Retained decisions: D-04-11 through 26 and CS-ADR-085 through 109.
+Updated: 2026-12-10. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-28 / CS-ADR-111. Retained decisions: D-04-11 through 27 and CS-ADR-085 through 110.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
+
+**D-04-28 / CS-ADR-111: execution control contract locally qualified.**
+The [orchestration ledger](../../../testing/coding-grading/orchestration-evidence.md)
+records strict signatures, 14 independent REDs, 17 final controller controls
+and all 57 existing/extended G-CATALOG tests passing. Selection includes
+suite intersections and complete original source groups; missing drivers,
+bad evidence, process failures, identity drift and cleanup cannot pass.
+These are fixture controls, not actual selected host execution. Next:
+connect current-source process adapters and the shared lifecycle, then
+register and execute the root entries. Canonical statuses, human/CI gates
+and startup/C3/host findings remain unchanged.
+
+### Retained functional qualification
 
 **D-04-27 / CS-ADR-110: bounded functional G-QUIZ-CORE locally qualified.**
 The [Quiz ledger](../../../testing/quiz-grading/core-result-readback-evidence.md)
@@ -420,9 +433,10 @@ No canonical, whole-phase or final safety acceptance is inferred.
 3. Retain D-04-27's strengthened functional G-QUIZ-CORE proof. Re-run the owning
    commands after affected shared changes; advanced Quiz/Code matrices stay
    separate and no canonical promotion follows.
-4. Next: scoped 03-C1/E2E-06 root orchestration with strict explicit selection,
-   failed/missing-source and exit-propagation contracts before implementation.
-   Reuse existing actual drivers/lifecycle; filtering a report is not execution.
+4. Next: connect D-04-28's qualified controller to the actual host processes,
+   source capture and shared stack. Independently qualify process failure,
+   signals and cleanup before root registration/execution. Unmapped/manual
+   obligations remain explicit blockers, never omitted or fixture-promoted.
 5. Complete the shared-fixture human walkthrough, affected builds and final
    selected CI proof, preserving startup/C3, the older unattributed finding and
    the new unclassified authoring reset before error-free host acceptance.
@@ -444,7 +458,7 @@ or lab-ownership repair proves its cause or waives its original failed oracle.
 | CODE-E2E-03 | contract/transport/technical/access/privacy and actual bounded basic-gradebook agreement | remaining essential authoring/result access integration |
 | CODE-E2E-04 | complete bounded Code hosts, staff, isolated recovery and actual released-result failure/reload/readability in both themes | startup, C3, human and integrated core evidence |
 | CODE-E2E-05 | protected lab and real prepare/reset replay | human academic acceptance and essential actionable diagnostics |
-| CODE-E2E-06 / CODE-E2E-07 | mappings and bounded functional G-QUIZ-CORE recorded | scoped orchestration, host diagnostics, reviewed reports, human/build/CI and integrated PR readiness |
+| CODE-E2E-06 / CODE-E2E-07 | mappings, bounded G-QUIZ-CORE and controller contracts recorded | actual drivers/root commands, host diagnostics, reviewed reports, human/build/CI and integrated PR readiness |
 | Shared Code + Quiz | planned follow-up | groups, advanced policies/weights/contention, mixed course and shared review UX |
 
 These are delivery checkpoints, not canonical statuses. E2E-00 and 03-C3 share
