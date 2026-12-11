@@ -13,6 +13,7 @@ import { verifyCodingCycleToolchain } from './coding-cycle-toolchain-support.mjs
 import { E2E_ADMIN_TOTP_SECRET } from './sign-in-mfa-support.mjs';
 import { resolveCodingHostEnvironment } from './coding-host-environment.mjs';
 import { CODING_VALIDATION_SOURCE_CASE_IDS } from './coding-validation-catalog.mts';
+import { runCodingExerciseValidationProof } from './coding-surface-exercise-validation-e2e.mjs';
 import type { CodingProofKind } from './coding-validation-contracts.mts';
 import type { CodingValidationHostRequest, CodingValidationHostResponse } from './coding-validation-host-contracts.mts';
 
@@ -26,6 +27,7 @@ let closing: Promise<void> | undefined;
 let ready = false;
 let hostCleanupPassed = true;
 const executed = new Set<CodingProofKind>();
+const runtimeCancellation = new AbortController();
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -57,12 +59,13 @@ function send(value: CodingValidationHostResponse): Promise<void> {
 async function initialize(message: Extract<CodingValidationHostRequest, { type: 'initialize' }>): Promise<void> {
   environment = resolveCodingHostEnvironment({ E2E_RUN: '1',
     PLAYWRIGHT_WEB_BASE_URL: message.environment.webBaseUrl, API_BASE_URL: message.environment.apiBaseUrl });
-  if (environment.webBaseUrl !== 'http://localhost:3000' || environment.apiBaseUrl !== 'http://localhost:8080') {
+  kinds = message.sourceKinds;
+  const hostRequired = kinds.some(kind => kind !== 'actual-runtime-coding-authoring-validation');
+  if (hostRequired && (environment.webBaseUrl !== 'http://localhost:3000' || environment.apiBaseUrl !== 'http://localhost:8080')) {
     throw new TypeError('The existing owned dev-fast stack requires its standard local ports.');
   }
-  kinds = message.sourceKinds;
-  await requireIdleCoreCodingStack(environment);
-  if (kinds.some(kind => kind !== 'actual-host-coding-authoring')) {
+  if (hostRequired) await requireIdleCoreCodingStack(environment);
+  if (kinds.some(kind => kind === 'actual-host-coding-solving' || kind === 'actual-host-coding-official-cycle')) {
     await verifyCodingCycleToolchain(resolve(root, 'apps/web/public/emception/manifest.json'));
   }
   if (kinds.includes('actual-host-coding-official-cycle')) {
@@ -81,7 +84,7 @@ async function initialize(message: Extract<CodingValidationHostRequest, { type: 
       CodeGradingWorker__CdnDirectory: resolve(root, 'apps/web/public/emception'),
     });
   }
-  await startStackSupervisor(value => { stop = value; });
+  if (hostRequired) await startStackSupervisor(value => { stop = value; });
   ready = true;
   await send({ type: 'ready' });
 }
@@ -89,7 +92,9 @@ async function initialize(message: Extract<CodingValidationHostRequest, { type: 
 async function run(kind: CodingProofKind): Promise<void> {
   if (!ready || !environment || !kinds.includes(kind) || executed.has(kind)) throw new Error('Coding host execution is not owned or already ran.');
   executed.add(kind);
-  const source = kind === 'actual-host-coding-authoring'
+  const source = kind === 'actual-runtime-coding-authoring-validation'
+    ? await runCodingExerciseValidationProof({ environment, signal: runtimeCancellation.signal })
+    : kind === 'actual-host-coding-authoring'
     ? await runAuthoringHostProof(environment, assertAuthoringHostEvidence)
     : kind === 'actual-host-coding-solving'
       ? await runLearnerHostProof(environment, assertLearnerHostEvidence)
@@ -102,6 +107,7 @@ async function run(kind: CodingProofKind): Promise<void> {
 function shutdown(code: number): Promise<void> {
   closing ??= (async () => {
     let cleanupPassed = true;
+    runtimeCancellation.abort();
     try { await active; } catch { code ||= 1; }
     cleanupPassed = hostCleanupPassed;
     try { await stop?.(); } catch { cleanupPassed = false; }
@@ -132,6 +138,6 @@ process.on('message', (value: unknown) => {
 // owned stack even if a browser operation no longer settles; never claim that
 // a forced interruption completed the host's fixture/browser cleanup.
 for (const [signal, code] of [['SIGINT', 130], ['SIGTERM', 143]] as const) {
-  process.once(signal, () => { void Promise.resolve().then(() => stop?.()).finally(() => shutdown(code)); });
+  process.once(signal, () => { runtimeCancellation.abort(); void Promise.resolve().then(() => stop?.()).finally(() => shutdown(code)); });
 }
-process.once('disconnect', () => { void Promise.resolve().then(() => stop?.()).finally(() => shutdown(1)); });
+process.once('disconnect', () => { runtimeCancellation.abort(); void Promise.resolve().then(() => stop?.()).finally(() => shutdown(1)); });

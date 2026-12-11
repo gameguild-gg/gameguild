@@ -11,9 +11,11 @@ export async function writeCodingValidationReport(source: unknown,
     '# Coding validation candidate', '',
     'Canonical status is unchanged. Human acceptance and unobserved obligations remain open.', '',
     `Source: ${candidate.sourceKind}`, `Commit: ${candidate.commit}`,
-    `Original host oracle: ${candidate.sourceOraclePassed ? 'passed' : 'failed'}`,
+    `Execution layer: ${candidate.executionLayer}`,
+    `Original source oracle: ${candidate.sourceOraclePassed ? 'passed' : 'failed'}`,
     `Failure category: ${candidate.sourceFailure ?? 'none'}`,
-    `Web: ${candidate.environment.webBaseUrl}`, `API: ${candidate.environment.apiBaseUrl}`, '',
+    `Configured web: ${candidate.environment.webBaseUrl}`, `Configured API: ${candidate.environment.apiBaseUrl}`,
+    ...(candidate.executionLayer === 'isolated-runtime' ? ['Configured host/API are not contacted by this runtime-only proof.'] : []), '',
     'Expected binding (harness contract, not a newly observed API binding):', '',
     '`code-assessment-type@1` / `code-wasm-review@1` / `code-files`',
     `Artifact SHA-256: ${candidate.expectedBinding.artifactSha256 ?? 'not executed by authoring'}`, '',
@@ -26,6 +28,6 @@ export async function writeCodingValidationReport(source: unknown,
   ].join('\n');
   await writeFile(join(directory, 'report.json'), JSON.stringify(candidate, null, 2) + '\n', { mode: 0o600, flag: 'wx' });
   await writeFile(join(directory, 'report.md'), markdown, { mode: 0o600, flag: 'wx' });
-  if (!candidate.sourceOraclePassed) throw new Error(`Coding source host oracle failed; candidate: ${directory}`);
+  if (!candidate.sourceOraclePassed) throw new Error(`Coding source oracle failed; candidate: ${directory}`);
   return directory;
 }

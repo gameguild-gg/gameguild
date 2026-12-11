@@ -13,6 +13,7 @@ export const CODING_VALIDATION_SOURCE_CASE_IDS: Readonly<Record<CodingProofKind,
   'actual-host-coding-authoring': AUTHORING_HOST_CASE_IDS,
   'actual-host-coding-solving': LEARNER_HOST_CASE_IDS,
   'actual-host-coding-official-cycle': CORE_CODING_PROOF_CASE_IDS,
+  'actual-runtime-coding-authoring-validation': ['CG-AUTHOR-VALIDATE-001'],
 };
 
 type CaseInput = Pick<CodingValidationCase, 'id' | 'title' | 'suite' | 'requirements' | 'steps' | 'expected'> &
@@ -158,6 +159,7 @@ const access = (['OUTSIDER', 'UNENROLLED', 'REVIEWER', 'TENANT'] as const).map((
 
 const remaining = [
   defineCase({ id: 'CG-AUTHOR-VALIDATE-001', title: 'Validate the current candidate using reference and incorrect solutions', suite: 'authoring',
+    source: { kind: 'actual-runtime-coding-authoring-validation', caseId: 'CG-AUTHOR-VALIDATE-001' },
     requirements: ['CS-REF-01', 'CS-REF-02', 'CS-REF-05', 'CS-REF-19'], owner: 'coding-surface',
     steps: ['Validate both candidate families using synthetic reference and deliberately incorrect solutions.', 'Edit the candidate and prove the previous validation is stale.'],
     expected: expected('Correct/wrong diagnostics and stale state agree with the candidate.', 'Author test runs remain separate from official submissions.'),
@@ -256,7 +258,7 @@ export function assertCodingValidationCatalog(cases: readonly CodingValidationCa
       }
     }
     if (entry.source && (entry.source.caseId !== entry.id || !CODING_VALIDATION_SOURCE_CASE_IDS[entry.source.kind]?.includes(entry.id))) {
-      throw new TypeError('A catalog source must preserve a known original host case.');
+      throw new TypeError('A catalog source must preserve a known complete source obligation.');
     }
   }
   for (const [kind, ids] of Object.entries(CODING_VALIDATION_SOURCE_CASE_IDS)) for (const id of ids) {
