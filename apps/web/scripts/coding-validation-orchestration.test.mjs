@@ -78,7 +78,7 @@ test('selection rejects unknown, duplicate, empty and contradictory inputs befor
 });
 
 test('known missing drivers, manual acceptance and full delivery block before any resources are acquired', async () => {
-  for (const input of [{ ids: [firstId, 'CG-PROJECTION-PRIVATE-001'] }, { ids: ['CG-MANUAL-CORE-001'] },
+  for (const input of [{ ids: [firstId, 'CG-ACCESS-OUTSIDER-001'] }, { ids: ['CG-MANUAL-CORE-001'] },
     { delivery: 'coding-completion' }, { delivery: 'phase-05' }, { delivery: 'shared-grading' }]) {
     const f = fixture();
     const result = await executeCodingValidation(input, f.ports);

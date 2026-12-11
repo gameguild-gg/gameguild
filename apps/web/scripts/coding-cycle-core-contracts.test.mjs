@@ -26,6 +26,18 @@ const complete = {
   authentication: 'real-browser-credentials-route', officialGrading: true,
   personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
   cases: CORE_CODING_PROOF_CASE_IDS.map((id) => ({ id, passed: true })),
+  privateProjection: /** @type {const} */ (['function', 'standard-io']).flatMap(family =>
+    /** @type {const} */ (['delivery', 'after-practice', 'withheld', 'released', 'fresh-session']).map(stage => ({
+      family, stage, memberSessionVerified: true, sameSubmissionRevision: true,
+      ownerDefinitionStatus: 200, learnerDefinitionStatus: 403, publicDefinitionStatus: 200, runtimeStatus: 200,
+      publicFileCount: 1, publicTestCount: 2, privateTestCount: 0, referenceSolutionCount: 0,
+      ownerPrivateCanariesVerified: true, publicProjectionMatched: true, workspaceTabsMatched: true,
+      documentScanned: true, responseReads: 1, browserLogObserverActive: true, browserLogRecords: 0,
+      storage: { localRecords: stage === 'delivery' || stage === 'after-practice' ? 1 : 0, sessionRecords: 0,
+        ownedWorkspaceRecords: stage === 'delivery' || stage === 'after-practice' ? 1 : 0,
+        publicWorkspaceFiles: stage === 'after-practice' ? 1 : 0,
+        workspaceMatchesScope: true, privateLeaks: 0 }, academicSnapshotsUnchanged: true, privateLeaks: 0,
+    }))),
   basicGradebook: /** @type {const} */ (['function', 'standard-io']).flatMap(family =>
     /** @type {const} */ (['correct', 'incorrect']).flatMap(answer =>
       /** @type {const} */ (['withheld', 'released', 'refreshed', 'fresh-session', 'completed-course']).map(stage => ({
@@ -555,5 +567,48 @@ test('submission fixtures cover malformed envelopes and protected workspace edit
     assert.deepEqual(cases[11].response.payload.files['/home/user/main.cpp'], { encoding: 'text' });
     assert.ok(cases.every((value) => JSON.stringify(value.response.payload) !== '{"files":{}}'),
       'An empty editable delta is valid and must not be treated as a malformed submission.');
+  }
+});
+
+test('private projection requires all five distinct stages for both families, not a historical row flag', () => {
+  assert.doesNotThrow(() => assertCoreCodingEvidence(complete));
+  for (const privateProjection of [undefined, [], complete.privateProjection.slice(1),
+    [...complete.privateProjection, complete.privateProjection[0]]]) {
+    assert.throws(() => assertCoreCodingEvidence({ ...complete, privateProjection }), /private.*projection/i);
+  }
+  for (const row of complete.privateProjection) {
+    assert.throws(() => assertCoreCodingEvidence({ ...complete,
+      privateProjection: complete.privateProjection.map(value => value === row ? { ...value, stage: 'not-observed' } : value),
+    }), /private.*projection/i);
+  }
+});
+
+test('private projection rejects every missing channel, positive boundary, leak and changed snapshot', () => {
+  for (const row of complete.privateProjection) {
+    for (const [key, value] of Object.entries(row)) {
+      if (key === 'storage') continue;
+      const invalid = { ...row, [key]: typeof value === 'boolean' ? false : typeof value === 'number' ? -1 : 'not-observed' };
+      assert.throws(() => assertCoreCodingEvidence({ ...complete,
+        privateProjection: complete.privateProjection.map(entry => entry === row ? invalid : entry),
+      }), /private.*projection/i, key);
+    }
+    for (const [key, value] of Object.entries(row.storage)) {
+      const storage = { ...row.storage, [key]: typeof value === 'boolean' ? false : -1 };
+      assert.throws(() => assertCoreCodingEvidence({ ...complete,
+        privateProjection: complete.privateProjection.map(entry => entry === row ? { ...row, storage } : entry),
+      }), /private.*projection/i, key);
+    }
+    for (const [key, value] of Object.entries({ learnerDefinitionStatus: 200, privateTestCount: 1,
+      referenceSolutionCount: 1, privateLeaks: 1, responseReads: 0 })) {
+      assert.throws(() => assertCoreCodingEvidence({ ...complete,
+        privateProjection: complete.privateProjection.map(entry => entry === row ? { ...row, [key]: value } : entry),
+      }), /private.*projection/i, key);
+    }
+    for (const storage of [{ ...row.storage, privateLeaks: 1 }, { ...row.storage, ownedWorkspaceRecords: row.storage.ownedWorkspaceRecords === 0 ? 1 : 0 },
+      { ...row.storage, ownedWorkspaceRecords: 2 }, { ...row.storage, publicWorkspaceFiles: 2 }]) {
+      assert.throws(() => assertCoreCodingEvidence({ ...complete,
+        privateProjection: complete.privateProjection.map(entry => entry === row ? { ...row, storage } : entry),
+      }), /private.*projection/i);
+    }
   }
 });

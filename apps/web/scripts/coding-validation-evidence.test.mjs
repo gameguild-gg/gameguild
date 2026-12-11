@@ -29,6 +29,14 @@ const hashes = Object.fromEntries([
   'apps/web/scripts/coding-learner-browser-contracts.mts',
   'apps/web/scripts/coding-learner-browser-proof.mts',
   'apps/web/scripts/coding-response-privacy.mts',
+  'apps/web/scripts/coding-console-snapshot.mts',
+  'apps/web/scripts/coding-private-projection-contracts.mts',
+  'packages/features/coding-surface/src/storage.ts',
+  'packages/features/coding-surface/src/workspace.ts',
+  'apps/web/node_modules/playwright/package.json',
+  'apps/web/src/lib/grading-scenarios/adapters/code/fixtures.mjs',
+  'apps/api/Source/Modules/GameGuild.Learning.Courses/Services/CodingAssignmentContentService.cs',
+  'apps/api/Source/Modules/GameGuild.Learning.Assessments.CodeAdapter/CodeAssessmentTypeAdapter.cs',
   'apps/web/scripts/coding-cycle-core-contracts.mts',
   'apps/web/scripts/coding-result-recovery-contracts.mts',
   'apps/web/scripts/coding-basic-gradebook-contracts.mts',
@@ -144,6 +152,18 @@ function official() {
     authentication: 'real-browser-credentials-route', officialGrading: true,
     personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
     cases: CORE_CODING_PROOF_CASE_IDS.map((id) => ({ id, passed: true })),
+    privateProjection: ['function', 'standard-io'].flatMap(family =>
+      ['delivery', 'after-practice', 'withheld', 'released', 'fresh-session'].map(stage => ({
+        family, stage, memberSessionVerified: true, sameSubmissionRevision: true,
+        ownerDefinitionStatus: 200, learnerDefinitionStatus: 403, publicDefinitionStatus: 200, runtimeStatus: 200,
+        publicFileCount: 1, publicTestCount: 2, privateTestCount: 0, referenceSolutionCount: 0,
+        ownerPrivateCanariesVerified: true, publicProjectionMatched: true, workspaceTabsMatched: true,
+        documentScanned: true, responseReads: 1, browserLogObserverActive: true, browserLogRecords: 0,
+        storage: { localRecords: stage === 'delivery' || stage === 'after-practice' ? 1 : 0, sessionRecords: 0,
+          ownedWorkspaceRecords: stage === 'delivery' || stage === 'after-practice' ? 1 : 0,
+          publicWorkspaceFiles: stage === 'after-practice' ? 1 : 0,
+          workspaceMatchesScope: true, privateLeaks: 0 }, academicSnapshotsUnchanged: true, privateLeaks: 0,
+      }))),
     basicGradebook: ['function', 'standard-io'].flatMap(family => ['correct', 'incorrect'].flatMap(answer =>
       ['withheld', 'released', 'refreshed', 'fresh-session', 'completed-course'].map(stage => ({
         family, answer, stage,
@@ -326,7 +346,7 @@ test('basic gradebook cannot certify missing stages, identities, scores, UI or p
 test('released result recovery candidates require every real transport observation and discard private metadata', () => {
   const input = official();
   const passes = (/** @type {unknown} */ value) => createCodingValidationCandidate(value).cases.filter(entry => entry.status === 'pass').length;
-  assert.equal(passes(input), 23);
+  assert.equal(passes(input), 24);
   for (const resultRecovery of [undefined, [], input.resultRecovery.slice(1), [...input.resultRecovery, input.resultRecovery[0]],
     ...Object.keys(input.resultRecovery[0]).map(key => input.resultRecovery.map(row => ({ ...row, [key]: null }))),
     ...Object.entries(input.resultRecovery[0]).filter(([, value]) => value === true)
@@ -339,7 +359,7 @@ test('released result recovery candidates require every real transport observati
     userId: 'recovery-private-user', token: 'recovery-private-token', source: 'recovery-private-source',
     feedback: 'recovery-private-feedback', url: 'recovery-private-url',
   })) };
-  assert.equal(passes(sensitive), 23);
+  assert.equal(passes(sensitive), 24);
   assert.doesNotMatch(JSON.stringify(createCodingValidationCandidate(sensitive)), /recovery-private-/);
 });
 
@@ -358,7 +378,7 @@ test('released result recovery requires the exact transport contract, loader, ob
 test('revoked staff candidates cannot pass without every denial, recovery and retained-resource observation', () => {
   const input = official();
   const passes = (/** @type {unknown} */ value) => createCodingValidationCandidate(value).cases.filter(entry => entry.status === 'pass').length;
-  assert.equal(passes(input), 23);
+  assert.equal(passes(input), 24);
   for (const staffRevocation of [undefined, [], input.staffRevocation.slice(1), [...input.staffRevocation, input.staffRevocation[0]],
     ...Object.keys(input.staffRevocation[0]).map(key => input.staffRevocation.map(row => ({ ...row, [key]: null }))),
     ...Object.entries(input.staffRevocation[0]).filter(([, value]) => value === true)
@@ -369,14 +389,14 @@ test('revoked staff candidates cannot pass without every denial, recovery and re
     api: row.api.map(probe => ({ ...probe, response: 'revoked-private-body' })),
     ui: row.ui.map(probe => ({ ...probe, email: 'revoked-private-email' })),
   })) };
-  assert.equal(passes(sensitive), 23);
+  assert.equal(passes(sensitive), 24);
   assert.doesNotMatch(JSON.stringify(createCodingValidationCandidate(sensitive)), /revoked-private-/);
 });
 
 test('staff review candidates require complete application observations and discard private actor metadata', () => {
   const input = official();
   const passes = (/** @type {unknown} */ value) => createCodingValidationCandidate(value).cases.filter(entry => entry.status === 'pass').length;
-  assert.equal(passes(input), 23);
+  assert.equal(passes(input), 24);
   for (const staffReview of [undefined, [], input.staffReview.slice(1), [...input.staffReview, input.staffReview[0]],
     input.staffReview.map(() => input.staffReview[0]),
     ...Object.keys(input.staffReview[0]).map(key => input.staffReview.map(row => ({ ...row, [key]: null }))),
@@ -388,13 +408,13 @@ test('staff review candidates require complete application observations and disc
   const sensitive = { ...input, staffReview: input.staffReview.map(row => ({ ...row,
     email: 'staff-secret@qgs.test', actorId: 'private-actor-id', token: 'private-bearer', source: 'private-student-code',
   })) };
-  assert.equal(passes(sensitive), 23);
+  assert.equal(passes(sensitive), 24);
   assert.doesNotMatch(JSON.stringify(createCodingValidationCandidate(sensitive)), /staff-secret|private-actor-id|private-bearer|private-student-code/);
 });
 
 test('B3 candidate rejects incomplete competing actions instead of projecting row flags as passes', () => {
   const input = official();
-  assert.equal(createCodingValidationCandidate(input).cases.filter(entry => entry.status === 'pass').length, 23);
+  assert.equal(createCodingValidationCandidate(input).cases.filter(entry => entry.status === 'pass').length, 24);
   for (const reviewerConcurrent of [[], input.reviewerConcurrent.slice(1), [...input.reviewerConcurrent, input.reviewerConcurrent[0]],
     input.reviewerConcurrent.map(() => input.reviewerConcurrent[0]),
     ...Object.keys(input.reviewerConcurrent[0]).map(key => input.reviewerConcurrent.map(entry => ({ ...entry, [key]: null }))),
@@ -413,7 +433,7 @@ test('B3 candidate refuses missing stale-session review evidence', () => {
 
 test('B3 candidate rejects incomplete, duplicate or false stale-session review observations', () => {
   const input = official();
-  assert.equal(createCodingValidationCandidate(input).cases.filter(entry => entry.status === 'pass').length, 23);
+  assert.equal(createCodingValidationCandidate(input).cases.filter(entry => entry.status === 'pass').length, 24);
   for (const reviewerStale of [[], input.reviewerStale.slice(1), [...input.reviewerStale, input.reviewerStale[0]],
     input.reviewerStale.map(() => input.reviewerStale[0]),
     ...Object.keys(input.reviewerStale[0]).map(key => input.reviewerStale.map(entry => ({ ...entry, [key]: null }))),
@@ -517,7 +537,7 @@ test('delivery summaries keep incomplete coding and transferred grading explicit
   assert.equal(completion.status, 'pending');
   assert.equal(completion.requiredCaseIds.length, 50);
   assert.deepEqual([...completion.passedCaseIds].sort(), [...CORE_CODING_PROOF_CASE_IDS].sort());
-  assert.equal(completion.pendingCaseIds.length, 27);
+  assert.equal(completion.pendingCaseIds.length, 26);
   assert.deepEqual(completion.failedCaseIds, []);
   assert.ok(completion.passedCaseIds.includes('CG-FUNCTION-BASIC-GRADEBOOK-001'));
   assert.ok(completion.passedCaseIds.includes('CG-STANDARD-IO-BASIC-GRADEBOOK-001'));
@@ -547,9 +567,9 @@ test('missing, unknown, duplicate or failed original evidence cannot pass its de
     assert.ok(completion);
     assert.equal(completion.status, 'failed');
     assert.equal(completion.requiredCaseIds.length, 50);
-    assert.equal(completion.failedCaseIds.length, 23);
+    assert.equal(completion.failedCaseIds.length, 24);
     assert.deepEqual(completion.passedCaseIds, []);
-    assert.equal(completion.pendingCaseIds.length, 27);
+    assert.equal(completion.pendingCaseIds.length, 26);
     assert.ok(result.deliveryScopes.every(entry => entry.status !== 'passed'));
   }
 });
@@ -738,7 +758,7 @@ test('report writer creates private sanitized candidate artifacts with no canoni
     assert.ok(!json.includes('PRIVATE-DO-NOT-EXPORT') && !markdown.includes('PRIVATE-DO-NOT-EXPORT'));
     assert.match(markdown, /candidate/i);
     assert.match(markdown, /CG-FUNCTION-GRADEBOOK-001.*harness-gap/);
-    assert.match(markdown, /coding-completion.*pending.*23.*27.*0/);
+    assert.match(markdown, /coding-completion.*pending.*24.*26.*0/);
     assert.match(markdown, /shared-grading.*pending.*0.*6.*0/);
     assert.match(markdown, /CG-FUNCTION-BASIC-GRADEBOOK-001.*pass/);
     assert.deepEqual((await readdir(path)).sort(), ['report.json', 'report.md']);
@@ -766,4 +786,23 @@ test('unidentifiable source is rejected before creating report artifacts', async
     await assert.rejects(writeCodingValidationReport({ ...official(), commit: '' }, root), /source commit/);
     assert.deepEqual(await readdir(root), []);
   } finally { await rm(root, { recursive: true, force: true }); }
+});
+
+test('private projection candidate binds only the complete official host, never contract parity', () => {
+  const candidate = createCodingValidationCandidate(official());
+  assert.equal(candidate.sourceOraclePassed, true);
+  assert.equal(candidate.cases.find(row => row.id === 'CG-PROJECTION-PRIVATE-001')?.evidence, 'passed-host-oracle');
+  assert.equal(candidate.canonicalStatusUpdated, false);
+});
+
+test('private projection candidate rejects absent, partial, leaking or unscoped browser evidence', () => {
+  const source = official();
+  for (const privateProjection of [undefined, [], source.privateProjection.slice(1),
+    source.privateProjection.map(row => ({ ...row, privateLeaks: 1 })),
+    source.privateProjection.map(row => ({ ...row, ownerPrivateCanariesVerified: false })),
+    source.privateProjection.map(row => ({ ...row, storage: { ...row.storage, workspaceMatchesScope: false } }))]) {
+    const candidate = createCodingValidationCandidate({ ...source, privateProjection });
+    assert.equal(candidate.sourceOraclePassed, false);
+    assert.equal(candidate.cases.filter(row => row.status === 'pass').length, 0);
+  }
 });

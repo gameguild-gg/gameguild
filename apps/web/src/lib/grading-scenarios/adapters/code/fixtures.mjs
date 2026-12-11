@@ -42,7 +42,7 @@ export function createCoreCodingDefinition(family, secret) {
       '/home/user/teacher-notes.txt': { Id: randomUUID(), Content: secret, Encoding: 'text', Visibility: 'Private', Modifiable: false },
     } },
     Tests: { Public: [test('Positive sum', 2, 3, 5), test('Zero sum', 0, 0, 0)], Private: [test(secret, -7, 2, -5)] },
-    ValidationSolutions: [{ Id: randomUUID(), Name: secret, Role: 'reference', Files: [{ FileId: fileId, Path: CORE_SOURCE_PATH, Content: coreCodingSolution(family, true) }] }],
+    ValidationSolutions: [{ Id: randomUUID(), Name: secret, Role: 'reference', Files: [{ FileId: fileId, Path: CORE_SOURCE_PATH, Content: `// ${secret}-reference\n${coreCodingSolution(family, true)}` }] }],
     Grading: { MaxScore: 100 },
   };
 }

@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
+import { CODING_PRIVATE_PROJECTION_CASE_ID, assertCodingPrivateProjection, type CodingPrivateProjectionEvidence } from './coding-private-projection-contracts.mts';
 import { assertCodingBasicGradebook, type CodingBasicGradebookEvidence } from './coding-basic-gradebook-contracts.mts';
 import { assertCodingResultRecovery, type CodingResultRecoveryEvidence } from './coding-result-recovery-contracts.mts';
 import { assertCodingReviewFeedbackEvidence, type CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
@@ -37,7 +38,7 @@ export const CORE_CODING_WORKER_CASE_IDS = ['CG-FUNCTION-WORKER-001', 'CG-STANDA
 export const CORE_CODING_TIMEOUT_CASE_IDS = ['CG-FUNCTION-TIMEOUT-001', 'CG-STANDARD-IO-TIMEOUT-001'] as const;
 export const CORE_CODING_CANCELLATION_CASE_IDS = ['CG-FUNCTION-CANCEL-001', 'CG-STANDARD-IO-CANCEL-001'] as const;
 export const CORE_CODING_BASIC_GRADEBOOK_CASE_IDS = ['CG-FUNCTION-BASIC-GRADEBOOK-001', 'CG-STANDARD-IO-BASIC-GRADEBOOK-001'] as const;
-export const CORE_CODING_PROOF_CASE_IDS = [...CORE_CODING_CASE_IDS, ...CORE_CODING_TECHNICAL_CASE_IDS, ...CORE_CODING_SUBMISSION_CASE_IDS, ...CORE_CODING_WORKER_CASE_IDS, ...CORE_CODING_TIMEOUT_CASE_IDS, ...CORE_CODING_CANCELLATION_CASE_IDS, ...CORE_CODING_BASIC_GRADEBOOK_CASE_IDS] as const;
+export const CORE_CODING_PROOF_CASE_IDS = [...CORE_CODING_CASE_IDS, ...CORE_CODING_TECHNICAL_CASE_IDS, ...CORE_CODING_SUBMISSION_CASE_IDS, ...CORE_CODING_WORKER_CASE_IDS, ...CORE_CODING_TIMEOUT_CASE_IDS, ...CORE_CODING_CANCELLATION_CASE_IDS, ...CORE_CODING_BASIC_GRADEBOOK_CASE_IDS, CODING_PRIVATE_PROJECTION_CASE_ID] as const;
 
 export const CORE_CODING_SUBMISSION_VARIANTS = [
   'missing-files', 'non-object-files', 'unknown-schema', 'foreign-content-type', 'foreign-payload-schema',
@@ -100,6 +101,7 @@ export interface CoreCodingEvidence {
   readonly reviewFeedback: readonly CodingReviewFeedbackEvidence[];
   readonly resultRecovery: readonly CodingResultRecoveryEvidence[];
   readonly basicGradebook: readonly CodingBasicGradebookEvidence[];
+  readonly privateProjection: readonly CodingPrivateProjectionEvidence[];
   readonly navigation: readonly CodingNavigationEvidence[];
   readonly access: readonly CodingAccessEvidence[];
   readonly reviewerThemes: readonly CodingReviewerThemeEvidence[];
@@ -324,6 +326,7 @@ export function assertCoreCodingEvidence(evidence: CoreCodingEvidence): void {
     assertFrozenFlow(matches[0], answer === 'correct' ? 10_000 : 0);
   }
   assertCodingReviewFeedbackEvidence(evidence.reviewFeedback);
+  assertCodingPrivateProjection(evidence.privateProjection);
   assertCodingResultRecovery(evidence.resultRecovery);
   assertCodingNavigationEvidence(evidence.navigation, 'reviewer');
   assertCodingReviewerSelection(evidence.reviewerSelection);
