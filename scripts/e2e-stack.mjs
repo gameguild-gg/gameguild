@@ -58,7 +58,8 @@ async function waitUntil(fn, what, timeoutMs) {
   }
 }
 
-export async function startStackSupervisor() {
+/** @param {((stop: () => Promise<void>) => void)} [onStop] */
+export async function startStackSupervisor(onStop) {
   const compose = spawnSync(
     "docker",
     ["compose", "-f", "compose.yaml", "up", "-d", "--wait"],
@@ -74,70 +75,94 @@ export async function startStackSupervisor() {
   }
 
   let dev = null;
-  if (!(await stackUp())) {
-    console.log("[e2e-stack] building API once with one MSBuild worker...");
-    const apiBuild = spawnSync(
-      "dotnet",
-      ["build", API_PROJECT, "--no-restore", "-m:1", "-nr:false"],
-      {
+  let stopping;
+  const stop = () => (stopping ??= stopOwnedDev(dev));
+  onStop?.(stop);
+  try {
+    const reusable = await stackUp();
+    if (stopping) throw new Error("[e2e-stack] startup cancelled");
+    if (!reusable) {
+      console.log("[e2e-stack] building API once with one MSBuild worker...");
+      const apiBuild = spawnSync(
+        "dotnet",
+        ["build", API_PROJECT, "--no-restore", "-m:1", "-nr:false"],
+        {
+          cwd: root,
+          stdio: "inherit",
+          env: {
+            ...process.env,
+            DOTNET_CLI_TELEMETRY_OPTOUT: "1",
+            MSBUILDDISABLENODEREUSE: "1",
+          },
+        },
+      );
+      if (apiBuild.status !== 0) {
+        throw new Error(
+          `[e2e-stack] API build failed (exit ${apiBuild.status ?? "unknown"})`,
+        );
+      }
+
+      console.log("[e2e-stack] starting lean dev-fast orchestrator...");
+      // Start the orchestrator itself instead of wrapping it in `pnpm run`.
+      // dev-fast owns its API/web process trees and exits cleanly after SIGTERM;
+      // signalling a pnpm process group makes that expected teardown look like an
+      // ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL even when every Playwright test passed.
+      dev = spawn(process.execPath, ["scripts/dev-fast.mjs"], {
         cwd: root,
         stdio: "inherit",
+        detached: process.platform !== "win32",
         env: {
           ...process.env,
-          DOTNET_CLI_TELEMETRY_OPTOUT: "1",
-          MSBUILDDISABLENODEREUSE: "1",
+          DEV_FAST_SKIP_COMPOSE: "1",
+          DEV_FAST_API_WATCH: "0",
+          DEV_FAST_API_NO_BUILD: "1",
+          DEV_FAST_WEB_BUNDLER: "turbopack",
+          DEV_FAST_WEB_MAX_OLD_SPACE_SIZE_MB: E2E_WEB_HEAP_MB,
+          GRADING_VALIDATION_E2E: "1",
+          Grading__AIReview__ControlledProviderEnabled: "true",
+          NEXT_TELEMETRY_DISABLED: "1",
         },
-      },
-    );
-    if (apiBuild.status !== 0) {
-      throw new Error(
-        `[e2e-stack] API build failed (exit ${apiBuild.status ?? "unknown"})`,
+      });
+      await waitUntil(
+        () => {
+          if (stopping) throw new Error("[e2e-stack] startup cancelled");
+          return stackUp();
+        },
+        `web ${WEB_URL} + api ${API_HEALTH_URL}`,
+        BOOT_TIMEOUT_MS,
       );
     }
 
-    console.log("[e2e-stack] starting lean dev-fast orchestrator...");
-    // Start the orchestrator itself instead of wrapping it in `pnpm run`.
-    // dev-fast owns its API/web process trees and exits cleanly after SIGTERM;
-    // signalling a pnpm process group makes that expected teardown look like an
-    // ERR_PNPM_RECURSIVE_RUN_FIRST_FAIL even when every Playwright test passed.
-    dev = spawn(process.execPath, ["scripts/dev-fast.mjs"], {
-      cwd: root,
-      stdio: "inherit",
-      detached: process.platform !== "win32",
-      env: {
-        ...process.env,
-        DEV_FAST_SKIP_COMPOSE: "1",
-        DEV_FAST_API_WATCH: "0",
-        DEV_FAST_API_NO_BUILD: "1",
-        DEV_FAST_WEB_BUNDLER: "turbopack",
-        DEV_FAST_WEB_MAX_OLD_SPACE_SIZE_MB: E2E_WEB_HEAP_MB,
-        GRADING_VALIDATION_E2E: "1",
-        Grading__AIReview__ControlledProviderEnabled: "true",
-        NEXT_TELEMETRY_DISABLED: "1",
-      },
-    });
-    await waitUntil(
-      stackUp,
-      `web ${WEB_URL} + api ${API_HEALTH_URL}`,
-      BOOT_TIMEOUT_MS,
-    );
+    console.log("[e2e-stack] ready: databases + api + web healthy");
+    return stop;
+  } catch (error) {
+    try {
+      await stop();
+    } catch (cleanup) {
+      throw new AggregateError(
+        [error, cleanup],
+        "[e2e-stack] startup and cleanup failed",
+      );
+    }
+    throw error;
   }
+}
 
-  console.log("[e2e-stack] ready: databases + api + web healthy");
-  return async () => {
-    if (!dev) return;
+async function stopOwnedDev(dev) {
+  if (!dev) return;
 
-    if (dev.exitCode !== null) return;
+  if (dev.exitCode !== null) return;
 
-    const stopped = waitForProcessExit(dev, 30_000);
-    signalProcess(dev, "SIGTERM");
-    if (await stopped) return;
+  const stopped = waitForProcessExit(dev, 30_000);
+  signalProcess(dev, "SIGTERM");
+  if (await stopped) return;
 
-    // Keep a hard fallback for a wedged orchestrator. Under normal operation
-    // dev-fast handles SIGTERM and shuts down its own detached child groups.
-    terminateProcessGroup(dev, "SIGKILL");
-    await waitForProcessExit(dev, 5_000);
-  };
+  // Keep a hard fallback for a wedged orchestrator. Under normal operation
+  // dev-fast handles SIGTERM and shuts down its own detached child groups.
+  terminateProcessGroup(dev, "SIGKILL");
+  if (!(await waitForProcessExit(dev, 5_000))) {
+    throw new Error("[e2e-stack] owned orchestrator did not stop");
+  }
 }
 
 function signalProcess(child, signal) {
