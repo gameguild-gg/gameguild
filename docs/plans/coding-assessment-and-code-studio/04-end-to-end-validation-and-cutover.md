@@ -20,7 +20,9 @@ cases now bind to D-04-26's complete 23-case/20-row actual source. D-04-27's
 [Quiz proof](../../testing/quiz-grading/core-result-readback-evidence.md) passes
 171 contracts and the full ten-test smoke; its unclassified authoring reset
 diagnostics remain open. Original 57 IDs/oracles and canonical statuses remain
-intact. Next: scoped 03-C1/E2E-06 orchestration, then final host/human/build/CI.
+intact. D-04-28 qualifies controller contracts, not new live host executions.
+Next: 03-C1/E2E-06 actual driver/source-capture and root-command integration,
+then final host/human/build/CI.
 
 ## Invariants first
 

@@ -436,6 +436,19 @@ selection, original oracles, owned lab teardown, source identity, failed receipt
 and canonical statuses in the [Quiz ledger](../../../testing/quiz-grading/core-result-readback-evidence.md).
 No shared matrix expansion or product/SDK/authentication change is authorized.
 
+### `D-04-28`. Separate qualified orchestration control from actual host execution
+
+Recorded: 2026-12-10, paired CS-ADR-111. The existing catalog now accepts strict
+suite intersections without changing any case identity, source obligation or
+baseline status. The execution controller groups by existing complete source
+oracles, never silently truncates required delivery coverage, and fails closed
+on unmapped cases, bad/missing evidence, process failure/signals, identity drift
+and cleanup failure. Fourteen independent RED controls precede behavior;
+three added audit controls and the complete 57-test G-CATALOG qualify only
+this boundary. The [execution ledger](../../../testing/coding-grading/orchestration-evidence.md)
+records sources, commands and the real adapter/CI work still required. No
+new root command, live host proof, canonical promotion or new CLI is implied.
+
 ## Como atualizar
 
 Registrar aqui somente decisoes que alterem fronteiras, oracles, privacidade,

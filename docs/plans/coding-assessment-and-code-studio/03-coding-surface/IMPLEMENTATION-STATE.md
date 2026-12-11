@@ -1,9 +1,22 @@
 # Coding surface implementation state
 
 Updated: 2026-12-10. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Current scope: CS-ADR-103 / D-04-20. Validation: CS-ADR-110 / D-04-27. Retained decisions: CS-ADR-085 through 109. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Current scope: CS-ADR-103 / D-04-20. Validation: CS-ADR-111 / D-04-28. Retained decisions: CS-ADR-085 through 110. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
+
+**CS-ADR-111 / D-04-28: execution controller contract locally qualified.**
+The [orchestration ledger](../../../testing/coding-grading/orchestration-evidence.md)
+records strict signatures, 14 independent REDs before behavior, 17 final
+controller controls and the complete 57-test G-CATALOG. Suite selection,
+full original host grouping, failure/identity/drift checks and guaranteed
+cleanup attempts are proved with fixtures, not a new live-host execution.
+Unmapped/manual obligations block before acquisition. Root commands remain
+unregistered. Next: connect actual process adapters and source capture to the
+existing hosts/shared lifecycle, then qualify declared command executions.
+No product, SDK, authentication, schema or canonical status changed.
+
+### Retained functional qualification
 
 **CS-ADR-110 / D-04-27: bounded functional Quiz regression locally qualified.**
 The [Quiz ledger](../../../testing/quiz-grading/core-result-readback-evidence.md)
@@ -438,10 +451,11 @@ weighted matrices remain pending with the joint owner. No canonical promotion.
 3. Retain CS-ADR-110's actual functional G-QUIZ-CORE qualification and owning
    contracts/smoke. Re-run on affected shared sources; do not expand to full
    Quiz/live-AI or the later advanced matrix.
-4. Next atomic slice: 03-C1 / E2E-06 scoped root orchestration over the existing
-   catalog, drivers and shared lifecycle. Independently test strict selection,
-   missing/failed evidence and exit propagation before registering commands.
-   Do not substitute filtered historical reports for actual case execution.
+4. Next atomic slice: connect CS-ADR-111's qualified controller ports to the
+   existing actual drivers/shared stack and current source capture. Qualify
+   process exit/signal/cleanup behavior before registering and executing root
+   commands. Keep unmapped/manual delivery obligations explicit; neither
+   controller fixtures nor filtered historical reports are case execution.
 5. Finish the same-course human academic walkthrough, affected builds and
    actual final CI evidence. Preserve startup/C3, the older unattributed
    finding and the new unclassified authoring reset before clean-host closure.
@@ -461,7 +475,7 @@ attribution explicit; it cannot inherit C3's exception or a claimed SDK cause.
 | --- | --- | --- |
 | 03-A contracts and authoring | contract/component/native-runtime qualified; full host closure failed | unchanged error-free C3 and essential persistence/publication evidence; preserve its owner-scoped investigation |
 | 03-B learner/reviewer/host | core/access/staff, recovery/readability and actual bounded basic-gradebook agreement locally qualified | startup and final mapped core evidence |
-| 03-C acceptance/handoff | bounded functional Quiz regression locally qualified; integration open | scoped orchestration, host-diagnostic investigation, human academic walkthrough, affected final builds and E2E-00 CI |
+| 03-C acceptance/handoff | bounded Quiz regression and orchestration control contracts locally qualified; integration open | actual driver/root-command integration, host diagnostics, human walkthrough, affected builds and E2E-00 CI |
 | Shared grading follow-up | transferred, pending | groups, wider reviewer/release/regrade races, advanced policies/weights and shared review UX in GV-01 through GV-04 |
 
 These are workflow checkpoints, not canonical capability statuses. The typed
