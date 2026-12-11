@@ -26,6 +26,7 @@ import { observeCodingRoute } from './coding-route-observation.mjs';
 import { CODING_RESULT_RECOVERY_FAULTS, selectCodingMonacoTransport, type CodingResultRecoveryEvidence } from './coding-result-recovery-contracts.mts';
 import { assertCodingBasicGradebook, type CodingBasicGradebookEvidence } from './coding-basic-gradebook-contracts.mts';
 import { observeCodingResponsePrivacy, type CodingResponsePrivacyCollector } from './coding-response-privacy.mts';
+import { CODING_PRIVATE_PROJECTION_CASE_ID, assertCodingPrivateProjection, type CodingPrivateProjectionEvidence } from './coding-private-projection-contracts.mts';
 import { createCoreCodingDefinition, coreCodingSolution as coreSolution } from '../src/lib/grading-scenarios/adapters/code/fixtures.mjs';
 import { openCoreCodingLab } from './coding-lab-browser-support.mjs';
 import { assertNoHorizontalOverflow, assertSharedAuthCookie, classifyAppHttpFailure } from './learning-browser-e2e-support.mjs';
@@ -71,6 +72,7 @@ interface HostReport extends LearnerHostEvidence {
   academicMutationsDuringPractice: number;
   authoringMutationsDuringPractice: number;
   privateLeaks: number;
+  consoleSnapshotFallbacks: number;
   activeRuntimeWorkers: number;
   errors: string[];
   cleanupErrors: string[];
@@ -237,6 +239,7 @@ async function openPage(
   const collector = privacy ? observeCodingResponsePrivacy(page, secret, () => { report.privateLeaks++; }, message => report.errors.push(message)) : undefined;
   const owned: OwnedPage = { page, context, workers: new Set(), pending: collector?.pending ?? [], privacy: collector };
   ownedPages.push(owned);
+  await collector?.drain();
   page.setDefaultTimeout(60_000);
   page.setDefaultNavigationTimeout(180_000);
   page.on('pageerror', (error) => {
@@ -385,6 +388,11 @@ export async function runLearnerHostProof(environment: LearnerHostEnvironment, v
     'apps/web/scripts/coding-navigation-contracts.mts',
     'apps/web/scripts/coding-navigation-browser-support.mts',
     'apps/web/scripts/coding-response-privacy.mts',
+    'apps/web/scripts/coding-console-snapshot.mts',
+    'apps/web/scripts/coding-private-projection-contracts.mts',
+    'packages/features/coding-surface/src/storage.ts',
+    'packages/features/coding-surface/src/workspace.ts',
+    'apps/web/node_modules/playwright/package.json',
     'apps/web/scripts/coding-route-observation.mjs',
     'apps/web/src/components/learning/course-learner-nav.tsx',
     'apps/web/src/components/learning/my-courses-list.tsx',
@@ -427,6 +435,7 @@ export async function runLearnerHostProof(environment: LearnerHostEnvironment, v
     academicMutationsDuringPractice: 0,
     authoringMutationsDuringPractice: 0,
     privateLeaks: 0,
+    consoleSnapshotFallbacks: 0,
     activeRuntimeWorkers: 0,
     errors: [],
     cleanupErrors: [],
@@ -645,6 +654,7 @@ export async function runLearnerHostProof(environment: LearnerHostEnvironment, v
     assert.ok(report.runtimeWorkerUrls.length > 0, 'The actual runtime worker was never observed.');
     await Promise.all(pages.flatMap((owned) => owned.pending));
     report.activeRuntimeWorkers = pages.reduce((sum, owned) => sum + runtimeWorkers(owned).length, 0);
+    report.consoleSnapshotFallbacks = pages.reduce((sum, owned) => sum + (owned.privacy?.snapshotInstallFailures ?? 0), 0);
     passed('UX05-A3-runtime-cleanup');
   } catch (error: unknown) {
     report.errors.push(error instanceof Error ? error.message : 'Actual host solving failed.');
@@ -719,6 +729,7 @@ interface CoreHostReport extends CoreCodingEvidence {
   reviewFeedback: CodingReviewFeedbackEvidence[];
   resultRecovery: CodingResultRecoveryEvidence[];
   basicGradebook: CodingBasicGradebookEvidence[];
+  privateProjection: CodingPrivateProjectionEvidence[];
   navigation: CodingNavigationEvidence[];
   access: CodingAccessEvidence[];
   reviewerThemes: CodingReviewerThemeEvidence[];
@@ -735,6 +746,7 @@ interface CoreHostReport extends CoreCodingEvidence {
   otherTenantArchived: boolean;
   apiSessionObservations: { family: Family; retainedStatus: number; retainedTokenUnexpired: boolean; renewedStatus: number; sameActorAndTenant: boolean }[];
   privateLeaks: number;
+  consoleSnapshotFallbacks: number;
   activeRuntimeWorkers: number;
   errors: string[];
   cleanupErrors: string[];
@@ -1007,6 +1019,7 @@ async function observeRevokedStaffAccess(
   await teacher.page.getByLabel('Overall feedback', { exact: true }).fill(feedback);
   const api: CodingStaffRevocationEvidence['api'][number][] = [];
   const ui: CodingStaffRevocationEvidence['ui'][number][] = [];
+  const failures: unknown[] = [];
   try {
     await lab.setStaffReviewAccess(false);
     await assertCapabilities(staff, false);
@@ -1066,20 +1079,20 @@ async function observeRevokedStaffAccess(
     }
   } catch (error) {
     report.errors.push(error instanceof Error ? error.message : 'The revoked staff application proof failed.');
-    throw error;
-  } finally {
-    try {
-      await lab.setStaffReviewAccess(true);
-      const restored = await renewMember(environment, staff);
-      await assertCapabilities(restored, true);
-      assertCoreCodingSnapshotUnchanged('instructor', await request(restored.api, runtime), snapshot.owner);
-      assertCoreCodingSnapshotUnchanged('queue', await request(restored.api, queue), snapshot.queue);
-      await unchanged();
-    } catch (error) {
-      report.cleanupErrors.push('The owned staff Review grant could not be restored and verified.');
-      throw error;
-    }
+    failures.push(error);
   }
+  try {
+    await lab.setStaffReviewAccess(true);
+    const restored = await renewMember(environment, staff);
+    await assertCapabilities(restored, true);
+    assertCoreCodingSnapshotUnchanged('instructor', await request(restored.api, runtime), snapshot.owner);
+    assertCoreCodingSnapshotUnchanged('queue', await request(restored.api, queue), snapshot.queue);
+    await unchanged();
+  } catch (error) {
+    report.cleanupErrors.push('The owned staff Review grant could not be restored and verified.');
+    failures.push(error);
+  }
+  if (failures.length) throw new AggregateError(failures, 'The revoked staff proof or its owned restoration failed.');
   return { family: flow.lesson.family, role: 'Member', sameActorAndTenant: true, courseRetained: true,
     allowedBefore: true, revokedThroughLab: true, staleReviewDenied: true, staleDraftRetained: true,
     academicSnapshotsUnchanged: true, authoringUnchanged: true, independentSubmissionUnchanged: true,
@@ -1533,6 +1546,86 @@ async function pasteCoreSource(page: Page, surface: Locator, source: string): Pr
   await assertRenderedEditorSource(page, editor, source);
 }
 
+async function observeCorePrivateProjection(
+  owned: OwnedPage, environment: LearnerHostEnvironment, owner: Persona, learner: Persona,
+  courseId: string, lesson: Lesson, submissionId: string, frozenRevisionId: string, secret: string, stage: CodingPrivateProjectionEvidence['stage'],
+): Promise<CodingPrivateProjectionEvidence> {
+  const runtimePath = `/v1/assessments/runtime-submissions/${submissionId}`;
+  const beforeOwner = await request(owner.api, runtimePath);
+  const beforeLearner = await request(learner.api, runtimePath);
+  const get = async (actor: Persona, path: string, expected: number) => {
+    const response = await fetch(`${actor.api.baseUrl}${path}`, {
+      redirect: 'error', signal: AbortSignal.timeout(30_000),
+      headers: { Authorization: `Bearer ${text(actor.api.token)}`, 'X-Tenant-Id': text(actor.api.tenantId) },
+    });
+    assert.equal(response.status, expected, 'A private projection read has an unexpected HTTP result.');
+    const body = await response.text();
+    if (actor.userId === learner.userId) assert.ok(!body.includes(secret), 'A learner API read contains private fixture data.');
+    return { status: response.status, body: expected === 403 && !body.trim() ? {} : record(JSON.parse(body)) };
+  };
+  const path = `/v1/courses/${courseId}/content/${lesson.id}/coding-assignment`;
+  const privateMarker = `${secret}-${lesson.family}`;
+  const full = await get(owner, `${path}/full`, 200);
+  const files = record(record(full.body.data).files);
+  assert.ok(record(files['/home/user/teacher-notes.txt']).content === privateMarker, 'The owner must positively observe the private file.');
+  assert.equal(objects(record(full.body.tests).private).length, 1);
+  assert.ok(objects(record(full.body.tests).private)[0]?.name === privateMarker, 'The owner private case must match its family canary.');
+  const references = objects(full.body.validationSolutions);
+  assert.equal(references.length, 1);
+  assert.ok(text(objects(references[0]?.files)[0]?.content).includes(`${privateMarker}-reference`), 'The owner reference-source canary is missing.');
+  const denied = await get(learner, `${path}/full`, 403);
+  assert.ok(!['data', 'tests', 'validationSolutions', 'definition', 'files'].some(key => key in denied.body), 'The denied definition contains protected fields.');
+  const publicRead = await get(learner, path, 200);
+  const publicFiles = record(record(publicRead.body.data).files);
+  assert.deepEqual(Object.keys(publicFiles), [sourcePath]);
+  assert.equal(objects(record(publicRead.body.tests).public).length, 2);
+  assert.equal(objects(record(publicRead.body.tests).private).length, 0);
+  assert.ok(publicRead.body.validationSolutions === null || publicRead.body.validationSolutions === undefined);
+  const runtime = await get(learner, runtimePath, 200);
+  assert.equal(runtime.body.submissionId, submissionId);
+  assert.equal(runtime.body.definitionRevisionId, frozenRevisionId);
+  const execution = record(runtime.body.execution);
+  assert.equal(execution.definitionRevisionId, frozenRevisionId);
+  assert.equal(execution.context, 'official-submission');
+  assert.equal(execution.instructorVisibleContent, null);
+  assert.equal(execution.instructorVisibleResult, null);
+  const item = record(record(record(execution.delivery).items).code);
+  assert.equal(item.adapterKey, 'code-assessment-type');
+  assert.equal(item.adapterVersion, '1');
+  const delivery = record(record(item.learnerPayload).definition);
+  assert.deepEqual(Object.keys(record(record(delivery.Data).Files)), [sourcePath]);
+  assert.equal(objects(record(delivery.Tests).Public).length, 2);
+  const privateTests = objects(record(delivery.Tests).Private);
+  assert.equal(privateTests.length, 0);
+  assert.ok(delivery.ValidationSolutions === null || delivery.ValidationSolutions === undefined);
+  const session = await owned.context.request.get(`${environment.webBaseUrl}/api/auth/session`);
+  assert.equal(session.status(), 200);
+  const identity = record(await session.json());
+  assert.equal(record(identity.user).id, learner.userId);
+  assert.equal(identity.tenantId, learner.api.tenantId);
+  const surface = await readySolver(owned);
+  await view(surface, 'Code');
+  const tabs = surface.getByRole('tablist', { name: 'Source files', exact: true }).getByRole('tab');
+  await expect(tabs).toHaveCount(1);
+  await expect(tabs.first()).toHaveAttribute('title', sourcePath);
+  const collector = owned.privacy;
+  assert.ok(collector, 'The learner privacy observer must be installed before navigation.');
+  await collector.inspectDocument();
+  await collector.drain();
+  const storage = await collector.inspectStorage({ tenantId: text(learner.api.tenantId), userId: learner.userId,
+    revisionId: frozenRevisionId, submissionId, publicPath: sourcePath, workspaceId: 'gameguild-coding-cpp' });
+  assert.ok(isDeepStrictEqual(await request(owner.api, runtimePath), beforeOwner), 'Privacy reads changed the instructor academic snapshot.');
+  assert.ok(isDeepStrictEqual(await request(learner.api, runtimePath), beforeLearner), 'Privacy reads changed the learner academic snapshot.');
+  return { family: lesson.family, stage, memberSessionVerified: true, sameSubmissionRevision: true,
+    ownerDefinitionStatus: full.status, learnerDefinitionStatus: denied.status, publicDefinitionStatus: publicRead.status,
+    runtimeStatus: runtime.status, publicFileCount: Object.keys(publicFiles).length,
+    publicTestCount: objects(record(publicRead.body.tests).public).length, privateTestCount: privateTests.length,
+    referenceSolutionCount: 0, ownerPrivateCanariesVerified: true, publicProjectionMatched: true,
+    workspaceTabsMatched: true, documentScanned: true, responseReads: collector.scannedResponses,
+    browserLogObserverActive: collector.logObserverActive, browserLogRecords: collector.scannedLogs,
+    storage, academicSnapshotsUnchanged: true, privateLeaks: collector.privateLeaks };
+}
+
 async function rejectInvalidCoreSubmissions(
   owner: Persona, learner: Persona, lesson: Lesson, submissionId: string, secret: string,
 ): Promise<Omit<CoreCodingSubmissionNegativeEvidence, 'learnerCanSubmitAfterRejection' | 'validSubmissionRecovered'>> {
@@ -1957,6 +2050,7 @@ async function observeInactiveEnrollment(
     targets.push({ flow, runtimePath, queuePath, ownerBefore, learnerBefore, queueBefore });
   }
   const evidence: CodingInactiveEnrollmentEvidence[] = [];
+  const failures: unknown[] = [];
   try {
     // These two existing public contracts are independent sources of Learn.
     await request(await learnerApi(), `${enrollmentPath}/status/Paused`, 'POST');
@@ -2071,8 +2165,9 @@ async function observeInactiveEnrollment(
     }
   } catch (error) {
     report.errors.push(`Inactive enrollment proof: ${error instanceof Error ? error.message : 'Unknown failure.'}`);
-    throw error;
-  } finally {
+    failures.push(error);
+  }
+  try {
     const errors: unknown[] = [];
     for (const restore of [
       async () => request((await renewMember(environment, owner)).api, membershipPath, 'POST'),
@@ -2090,7 +2185,11 @@ async function observeInactiveEnrollment(
       assert.deepEqual(await request(await learnerApi(), target.runtimePath), target.learnerBefore, 'Recovery changed the learner academic snapshot.');
       assert.deepEqual(await request(await ownerApi(), target.queuePath), target.queueBefore, 'Recovery changed the grading queue.');
     }
+  } catch (error) {
+    report.cleanupErrors.push('The owned inactive enrollment restoration or its verification failed.');
+    failures.push(error);
   }
+  if (failures.length) throw new AggregateError(failures, 'The inactive enrollment proof or its owned restoration failed.');
   return evidence.map(entry => ({ ...entry, restoredActive: true, membershipIdentityPreserved: true }));
 }
 
@@ -2246,6 +2345,14 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     'apps/web/scripts/coding-navigation-contracts.mts',
     'apps/web/scripts/coding-navigation-browser-support.mts',
     'apps/web/scripts/coding-response-privacy.mts',
+    'apps/web/scripts/coding-console-snapshot.mts',
+    'apps/web/scripts/coding-private-projection-contracts.mts',
+    'packages/features/coding-surface/src/storage.ts',
+    'packages/features/coding-surface/src/workspace.ts',
+    'apps/web/node_modules/playwright/package.json',
+    'apps/web/src/lib/grading-scenarios/adapters/code/fixtures.mjs',
+    'apps/api/Source/Modules/GameGuild.Learning.Courses/Services/CodingAssignmentContentService.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Assessments.CodeAdapter/CodeAssessmentTypeAdapter.cs',
     'apps/web/scripts/coding-route-observation.mjs',
     'apps/web/src/components/ui/theme-toggle.tsx',
     'apps/web/src/i18n/routing.ts',
@@ -2342,7 +2449,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     kind: 'actual-host-coding-official-cycle', nextHost: true, realApi: true,
     authentication: 'real-browser-credentials-route', officialGrading: true,
     personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
-    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], reviewFeedback: [], resultRecovery: [], basicGradebook: [], navigation: [], access: [], reviewerThemes: [], reviewerSelection: [], reviewerViewport: [], reviewerLocal: [], reviewerStale: [], reviewerConcurrent: [], staffReview: [], staffRevocation: [], accessUi: [], inactiveEnrollment: [], otherTenant: [], otherTenantArchived: false, apiSessionObservations: [], privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
+    cases: [], flows: [], technicalFlows: [], submissionNegatives: [], workerNegatives: [], timeoutNegatives: [], cancellationNegatives: [], reviewFeedback: [], resultRecovery: [], basicGradebook: [], privateProjection: [], navigation: [], access: [], reviewerThemes: [], reviewerSelection: [], reviewerViewport: [], reviewerLocal: [], reviewerStale: [], reviewerConcurrent: [], staffReview: [], staffRevocation: [], accessUi: [], inactiveEnrollment: [], otherTenant: [], otherTenantArchived: false, apiSessionObservations: [], privateLeaks: 0, consoleSnapshotFallbacks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
     commit: execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim(), environment, hashes,
     runtimeWorkerUrls: [], screenshots: [], accountLifecycle: 'sign-up-only-no-account-deletion',
     ownedFixture: { courseId: null, assessmentGroupId: null, lessonIds: [] }, passed: false,
@@ -2438,7 +2545,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       lessons.push(lesson);
       report.ownedFixture.lessonIds.push(lesson.id);
       await persist();
-      const definition = createCoreCodingDefinition(family, secret);
+      const definition = createCoreCodingDefinition(family, `${secret}-${family}`);
       definitions.set(family, definition);
     }
     assert.equal(lessons.length, 2);
@@ -2462,6 +2569,14 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
         const source = coreCodingSubmissionSource(lesson.family, answer);
         const url = `${environment.webBaseUrl}/learn/courses/${slug}/activities/assessment-${lesson.assessmentId}`;
         const surface = await solver(student, url);
+        if (answer === 'correct') {
+          const existing = objects(await request(learner.api, `/v1/assessments/my-submissions/${text(memberships.get(learner.userId))}`))
+            .filter(value => value.assessmentId === lesson.assessmentId);
+          assert.equal(existing.length, 1);
+          report.privateProjection.push(await observeCorePrivateProjection(student, environment,
+            await renewMember(environment, owner), await renewMember(environment, learner), courseId,
+            lesson, text(existing[0]?.id), lesson.revisionId, secret, 'delivery'));
+        }
         if (answer === 'correct' || answer === 'incorrect') {
           await publicTests(surface, false, 2);
           await drained(student);
@@ -2476,6 +2591,9 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
         assert.equal(baseline.length, 1);
         const submissionId = text(baseline[0]?.id);
         if (answer === 'correct') {
+          report.privateProjection.push(await observeCorePrivateProjection(student, environment,
+            await renewMember(environment, owner), await renewMember(environment, learner), courseId,
+            lesson, submissionId, lesson.revisionId, secret, 'after-practice'));
           const negative = await rejectInvalidCoreSubmissions(owner, learner, lesson, submissionId, secret);
           await assertRenderedEditorSource(student.page, surface.locator('.monaco-editor'), source);
           await expect(student.page.getByRole('button', { name: 'Submit', exact: true })).toBeEnabled();
@@ -2715,7 +2833,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     for (const lesson of lessons) {
       const path = `/v1/courses/${courseId}/content/${lesson.id}/authoring`;
       const draft = record(await request(owner.api, path));
-      const changed = createCoreCodingDefinition(lesson.family, secret);
+      const changed = createCoreCodingDefinition(lesson.family, `${secret}-${lesson.family}`);
       assert.ok(changed.Problem);
       const updated = { ...changed, Problem: { ...changed.Problem, Statement: 'Changed teacher draft after the original submissions.' } };
       const saved = record(await request(owner.api, path, 'PUT', { revision: draft.revision, payload: { ...record(draft.payload), jsonBody: updated } }));
@@ -2899,6 +3017,8 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       await waiting.page.goto(`${environment.webBaseUrl}/learn/courses/${slug}/activities/assessment-${flow.lesson.assessmentId}`, { waitUntil: 'load' });
       await expect(waiting.page.getByRole('status').filter({ hasText: 'Submission received.' })).toContainText('when available');
       await expect(waiting.page.getByText(feedback, { exact: true })).toHaveCount(0);
+      if (flow.answer === 'correct') report.privateProjection.push(await observeCorePrivateProjection(waiting, environment,
+        await renewMember(environment, owner), activeLearner, courseId, flow.lesson, flow.submissionId, flow.revisionId, secret, 'withheld'));
       const gradebookInput = technical ? undefined : { environment, owner, flow, courseId, slug, groupId: gradeGroupId,
         membershipId: text(memberships.get(flow.persona.userId)), canonicalEnrollmentId: text(canonicalMemberships.get(flow.persona.userId)),
         feedback, practiceProjectionUnchanged: localProjectionChecks.has(flow.submissionId) };
@@ -2920,6 +3040,8 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
       const visible = fresh.page.getByRole('status').filter({ hasText: 'Submission received.' });
       await expect(visible).toContainText(`Score: ${expectedScore / 100} / 100`);
       await expect(visible).toContainText(feedback);
+      if (flow.answer === 'correct') report.privateProjection.push(await observeCorePrivateProjection(fresh, environment,
+        await renewMember(environment, owner), activeLearner, courseId, flow.lesson, flow.submissionId, flow.revisionId, secret, 'released'));
       await fresh.page.reload({ waitUntil: 'load' });
       await expect(visible).toContainText(feedback);
       await expect(visible).toContainText(`Score: ${expectedScore / 100} / 100`);
@@ -2993,6 +3115,16 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
         }
       }
       await closePage(fresh);
+      if (flow.answer === 'correct') {
+        const privacyFresh = await openPage(browser, environment, await renewMember(environment, flow.persona), secret, report, true, pages);
+        assert.notEqual(privacyFresh.context, fresh.context);
+        try {
+          await solver(privacyFresh, `${environment.webBaseUrl}/learn/courses/${slug}/activities/assessment-${flow.lesson.assessmentId}`);
+          report.privateProjection.push(await observeCorePrivateProjection(privacyFresh, environment,
+            await renewMember(environment, owner), await renewMember(environment, flow.persona), courseId,
+            flow.lesson, flow.submissionId, flow.revisionId, secret, 'fresh-session'));
+        } finally { await closePage(privacyFresh); }
+      }
       if (gradebookInput) {
         const currentGradebook = await openPage(browser, environment, await renewMember(environment, flow.persona), secret, report, true, pages);
         try {
@@ -3058,6 +3190,8 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     for (const id of CORE_CODING_CANCELLATION_CASE_IDS) passed(id);
     assertCodingBasicGradebook(report.basicGradebook);
     for (const id of CORE_CODING_BASIC_GRADEBOOK_CASE_IDS) passed(id);
+    assertCodingPrivateProjection(report.privateProjection);
+    passed(CODING_PRIVATE_PROJECTION_CASE_ID);
     await Promise.all(pages.flatMap((owned) => owned.pending));
     assert.equal(report.errors.length, 0);
   } catch (error: unknown) {
@@ -3106,6 +3240,7 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     try { await lab?.close(); await browser?.close(); }
     catch { report.cleanupErrors.push('The official proof browser could not close.'); }
     report.activeRuntimeWorkers = pages.reduce((sum, owned) => sum + runtimeWorkers(owned).length, 0);
+    report.consoleSnapshotFallbacks = pages.reduce((sum, owned) => sum + (owned.privacy?.snapshotInstallFailures ?? 0), 0);
     report.ownedFixture = { ...report.ownedFixture, courseId: courseId ?? null, lessonIds: lessons.map((lesson) => lesson.id) };
     if (report.cases.length === CORE_CODING_PROOF_CASE_IDS.length - 1 && report.activeRuntimeWorkers === 0 && report.errors.length === 0 && report.cleanupErrors.length === 0) passed('UX05-BC-cleanup');
     try { verify(report); report.passed = true; }

@@ -187,6 +187,7 @@ const remaining = [
     baseline: { status: 'partial', reason: 'Adapter and frozen-artifact contracts exist; official negative selection remains unqualified.', tracking: 'CODE-E2E-03:identity' },
   }),
   defineCase({ id: 'CG-PROJECTION-PRIVATE-001', title: 'Deny private definitions and protected-file replacement for learners', suite: 'access',
+    source: { kind: 'actual-host-coding-official-cycle', caseId: 'CG-PROJECTION-PRIVATE-001' },
     requirements: ['CS-REF-09', 'CS-REF-19'], owner: 'code-adapter',
     steps: ['Inspect authorized learner delivery, response, workspace and evidence.', 'Attempt a protected-file edit and direct private definition read.'],
     expected: expected('No private case or reference solution enters learner UI, logs or storage.', 'The owner can read the definition; learner access is denied and protected files cannot be replaced.', 'Tampering cannot produce a successful academic result.'),

@@ -11,6 +11,7 @@ import type { CodingProofKind, CodingValidationCandidate, CodingValidationDelive
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
 import type { CodingResultRecoveryEvidence } from './coding-result-recovery-contracts.mts';
 import { CODING_BASIC_GRADEBOOK_STAGES, type CodingBasicGradebookEvidence } from './coding-basic-gradebook-contracts.mts';
+import { CODING_PRIVATE_PROJECTION_STAGES, type CodingPrivateProjectionEvidence } from './coding-private-projection-contracts.mts';
 import type { CodingReviewerStaleEvidence, CodingReviewerConcurrentEvidence } from './coding-navigation-contracts.mts';
 import type { CodingStaffReviewEvidence } from './coding-navigation-contracts.mts';
 import { CODING_STAFF_REVOKED_OPERATIONS, CODING_STAFF_REVOKED_SESSIONS, CODING_STAFF_REVOKED_ROUTES, type CodingStaffRevocationEvidence } from './coding-navigation-contracts.mts';
@@ -36,6 +37,11 @@ export const CODING_VALIDATION_SOURCE_PATHS: Readonly<Record<CodingProofKind, re
     'apps/web/scripts/coding-learner-browser-contracts.mts',
     'apps/web/scripts/coding-learner-browser-proof.mts', artifactPath,
     'apps/web/scripts/coding-response-privacy.mts',
+    'apps/web/scripts/coding-console-snapshot.mts',
+    'apps/web/scripts/coding-private-projection-contracts.mts',
+    'packages/features/coding-surface/src/storage.ts',
+    'packages/features/coding-surface/src/workspace.ts',
+    'apps/web/node_modules/playwright/package.json',
     'apps/web/scripts/coding-feedback-contracts.mts',
     'apps/web/scripts/coding-feedback-browser-support.mts',
     'apps/web/scripts/coding-navigation-contracts.mts',
@@ -99,6 +105,14 @@ export const CODING_VALIDATION_SOURCE_PATHS: Readonly<Record<CodingProofKind, re
     'packages/infrastructure/client/src/runtime/auth/providers/credentials.ts',
     'apps/web/scripts/coding-learner-browser-proof.mts',
     'apps/web/scripts/coding-response-privacy.mts',
+    'apps/web/scripts/coding-console-snapshot.mts',
+    'apps/web/scripts/coding-private-projection-contracts.mts',
+    'packages/features/coding-surface/src/storage.ts',
+    'packages/features/coding-surface/src/workspace.ts',
+    'apps/web/node_modules/playwright/package.json',
+    'apps/web/src/lib/grading-scenarios/adapters/code/fixtures.mjs',
+    'apps/api/Source/Modules/GameGuild.Learning.Courses/Services/CodingAssignmentContentService.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Assessments.CodeAdapter/CodeAssessmentTypeAdapter.cs',
     'apps/web/scripts/coding-feedback-contracts.mts',
     'apps/web/scripts/coding-feedback-browser-support.mts',
     'apps/web/scripts/coding-navigation-contracts.mts',
@@ -608,6 +622,31 @@ function cancellationNegative(value: unknown): CoreCodingCancellationNegativeEvi
   };
 }
 
+function privateProjection(value: unknown): CodingPrivateProjectionEvidence {
+  const entry = object(value);
+  const storage = object(entry.storage);
+  if ((entry.family !== 'function' && entry.family !== 'standard-io') ||
+    (entry.stage !== 'delivery' && entry.stage !== 'after-practice' && entry.stage !== 'withheld' &&
+      entry.stage !== 'released' && entry.stage !== 'fresh-session') || !CODING_PRIVATE_PROJECTION_STAGES.includes(entry.stage)) {
+    throw new TypeError('A private projection requires its actual family and stage.');
+  }
+  return { family: entry.family, stage: entry.stage,
+    memberSessionVerified: boolean(entry.memberSessionVerified), sameSubmissionRevision: boolean(entry.sameSubmissionRevision),
+    ownerDefinitionStatus: integer(entry.ownerDefinitionStatus), learnerDefinitionStatus: integer(entry.learnerDefinitionStatus),
+    publicDefinitionStatus: integer(entry.publicDefinitionStatus), runtimeStatus: integer(entry.runtimeStatus),
+    publicFileCount: integer(entry.publicFileCount), publicTestCount: integer(entry.publicTestCount),
+    privateTestCount: integer(entry.privateTestCount), referenceSolutionCount: integer(entry.referenceSolutionCount),
+    ownerPrivateCanariesVerified: boolean(entry.ownerPrivateCanariesVerified), publicProjectionMatched: boolean(entry.publicProjectionMatched),
+    workspaceTabsMatched: boolean(entry.workspaceTabsMatched), documentScanned: boolean(entry.documentScanned),
+    responseReads: integer(entry.responseReads), browserLogObserverActive: boolean(entry.browserLogObserverActive),
+    browserLogRecords: integer(entry.browserLogRecords), academicSnapshotsUnchanged: boolean(entry.academicSnapshotsUnchanged),
+    privateLeaks: integer(entry.privateLeaks), storage: {
+      localRecords: integer(storage.localRecords), sessionRecords: integer(storage.sessionRecords),
+      ownedWorkspaceRecords: integer(storage.ownedWorkspaceRecords), publicWorkspaceFiles: integer(storage.publicWorkspaceFiles),
+      workspaceMatchesScope: boolean(storage.workspaceMatchesScope), privateLeaks: integer(storage.privateLeaks),
+    } };
+}
+
 /** Reuse the original gate; a row's boolean alone is never an acceptance oracle. */
 function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKind): void {
   if (sourceKind === 'actual-contract-coding-parity') {
@@ -665,6 +704,7 @@ function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKi
     reviewFeedback: list(source.reviewFeedback).map(reviewFeedback),
     resultRecovery: list(source.resultRecovery).map(resultRecovery),
     basicGradebook: list(source.basicGradebook).map(basicGradebook),
+    privateProjection: list(source.privateProjection).map(privateProjection),
     navigation: list(source.navigation).map(navigation), access: list(source.access).map(access),
     reviewerThemes: list(source.reviewerThemes).map(reviewerTheme),
     reviewerSelection: list(source.reviewerSelection).map(reviewerSelection),

@@ -210,7 +210,7 @@ test('failed or incomplete parity source cannot promote a case through a passed 
   assert.equal(candidate.cases.find(row => row.id === id)?.evidence, 'failed-contract-oracle');
 });
 
-test('parity selection preserves the complete parity/identity oracle without unblocking private or manual acceptance', async () => {
+test('parity selection preserves its complete oracle without substituting for private host or manual acceptance', async () => {
   const plan = planCodingValidationExecution({ ids: [id] });
   assert.deepEqual(plan.blockedCaseIds, []);
   assert.deepEqual(plan.groups, [{ sourceKind: kind, requestedCaseIds: [id], requiredSourceCaseIds: [id, identityId] }]);
@@ -227,7 +227,9 @@ test('parity selection preserves the complete parity/identity oracle without unb
   assert.deepEqual(result.groups[0]?.verifiedCaseIds, [id, identityId]);
   const full = planCodingValidationExecution({ delivery: 'coding-completion' });
   assert.ok(!full.blockedCaseIds.includes(identityId));
-  assert.ok(full.blockedCaseIds.includes('CG-PROJECTION-PRIVATE-001'));
+  assert.ok(full.blockedCaseIds.includes('CG-ACCESS-OUTSIDER-001'));
+  const privatePlan = planCodingValidationExecution({ ids: ['CG-PROJECTION-PRIVATE-001'] });
+  assert.equal(privatePlan.groups[0]?.sourceKind, 'actual-host-coding-official-cycle');
 });
 
 test('contract report labels cannot imply host contact or runtime artifact execution', async context => {
