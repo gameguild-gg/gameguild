@@ -83,7 +83,15 @@ through this same G-CATALOG entry: suite intersections, full-source grouping,
 failed/missing evidence, process exits/signals, identity drift and cleanup.
 Fourteen RED controls precede implementation; 17 final controls are included
 in all 57 catalog tests. These use independent fixtures, not live execution.
-Actual host adapters/shared-stack wiring and root commands remain pending.
+CS-ADR-112 / D-04-29 adds the [actual transport](../../../testing/coding-grading/host-transport-evidence.md),
+current identity capture and one owned shared stack. All 79 catalog/transport/
+stack controls and 63 original neighbors pass. The real selected authoring run
+executes its eight rows but fails the unchanged full oracle on browser fetch
+errors; exit 1, zero verified/candidate passes and clean owned teardown are
+retained. Shared regressions pass: 171 Quiz contracts, ten browser tests and
+AGENTS 587/833/8. Preserve the current Quiz 20 aborted headers/ten uncaught labels,
+not an error-free host. New-transport practice/official qualification,
+unmapped/manual obligations and root commands remain pending.
 Selecting one fixed-host case will execute its full original source group,
 explicitly distinguished from the requested IDs, rather than filter an old report.
 

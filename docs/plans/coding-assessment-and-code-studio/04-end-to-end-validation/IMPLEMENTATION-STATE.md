@@ -1,10 +1,28 @@
 # Part-04 implementation state
 
-Updated: 2026-12-10. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-28 / CS-ADR-111. Retained decisions: D-04-11 through 27 and CS-ADR-085 through 110.
+Updated: 2026-12-10. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-29 / CS-ADR-112. Retained decisions: D-04-11 through 28 and CS-ADR-085 through 111.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
+
+**D-04-29 / CS-ADR-112: actual transport wired, not a passing C3 oracle.**
+The [transport ledger](../../../testing/coding-grading/host-transport-evidence.md)
+preserves contract-first REDs, 79 passing catalog/transport/stack controls and
+63 original neighboring controls. The worker uses the original complete hosts,
+shared lifecycle and official fault control; current source capture includes
+the existing path registry and execution owners. Real `host-authoring-vlk3Xc`
+completes eight functional rows but fails its unchanged full oracle on three
+browser fetch errors. Exit 1/zero verified cases and `candidate-r7dyPR`'s zero
+passes are retained alongside successful owned cleanup/free ports. Shared
+regressions pass: 171 Quiz contracts, ten browser tests and AGENTS 587/833/8.
+The 15-hash/eight-capture/exact-candidate audit passes. Preserve the latest Quiz
+20 aborted headers/ten uncaught labels; no clean-host or canonical/phase pass.
+Next reconcile the eleven unmapped completion obligations, then qualify root
+commands and real practice/official use of this transport. Human and final
+host/build/CI gates, startup/C3/action/reset findings remain open.
+
+### Retained controller qualification
 
 **D-04-28 / CS-ADR-111: execution control contract locally qualified.**
 The [orchestration ledger](../../../testing/coding-grading/orchestration-evidence.md)
@@ -433,10 +451,11 @@ No canonical, whole-phase or final safety acceptance is inferred.
 3. Retain D-04-27's strengthened functional G-QUIZ-CORE proof. Re-run the owning
    commands after affected shared changes; advanced Quiz/Code matrices stay
    separate and no canonical promotion follows.
-4. Next: connect D-04-28's qualified controller to the actual host processes,
-   source capture and shared stack. Independently qualify process failure,
-   signals and cleanup before root registration/execution. Unmapped/manual
-   obligations remain explicit blockers, never omitted or fixture-promoted.
+4. D-04-29 connects actual host/source-capture/shared-stack ports, retaining the
+   complete nonpassing authoring source. Next reconcile the eleven unmapped
+   completion obligations with their actual owning proofs, then register and
+   execute declared root scopes and real practice/official transport groups.
+   Human acceptance remains separate; no omission or fixture promotion.
 5. Complete the shared-fixture human walkthrough, affected builds and final
    selected CI proof, preserving startup/C3, the older unattributed finding and
    the new unclassified authoring reset before error-free host acceptance.

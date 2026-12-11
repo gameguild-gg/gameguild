@@ -106,6 +106,11 @@ or changed by that compiler cleanup. No host/scenario was started by this slice.
 
 ## Handoff
 
+This records the handoff at `045789f429`. The following
+[host-transport slice](./host-transport-evidence.md) implements the actual
+process/source-capture boundary and preserves a failed current authoring source;
+use the paired implementation states for the next action.
+
 Connect the actual existing host functions/processes and current source/artifact
 capture to the qualified ports, with independent process failure/signal/cleanup
 controls before command registration. Preserve one shared stack and protected

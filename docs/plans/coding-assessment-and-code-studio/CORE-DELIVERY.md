@@ -16,9 +16,9 @@ Current checkpoint, 2026-12-10: CS-ADR-109 qualifies the actual bounded basic
 gradebook; CS-ADR-110 qualifies the
 [functional Quiz regression](../../testing/quiz-grading/core-result-readback-evidence.md).
 Neither closes original C3/startup, unattributed host diagnostics, full human
-walkthrough or final CI. CS-ADR-111 qualifies strict execution-controller
-contracts, not actual host wiring. Next is current-source process integration
-over existing drivers/lifecycle and tested root commands, not a repeated
+walkthrough or final CI. CS-ADR-112 connects [actual host transport](../../testing/coding-grading/host-transport-evidence.md)
+and retains its failed complete authoring source without promotion. Next is
+unmapped-obligation reconciliation, truthful root scopes and remaining real-host qualification, not a repeated
 gradebook/Quiz or advanced matrix slice.
 
 CS-ADR-085 reconstructs the [part-03 execution plan](./03-coding-surface-and-web-integration.md)

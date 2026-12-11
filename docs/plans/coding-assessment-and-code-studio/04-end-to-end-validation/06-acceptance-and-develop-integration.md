@@ -50,9 +50,13 @@ D-04-28 / CS-ADR-111 qualifies the controller boundary in the existing
 G-CATALOG commands: 17 execution controls, 57 total catalog tests and strict
 types/lint. See the [ledger](../../../testing/coding-grading/orchestration-evidence.md).
 Fixed hosts remain complete indivisible groups; requested IDs and verified
-source IDs are distinct. Actual host process adapters, source capture, shared
-stack wiring and root registration/execution remain the next atomic work.
-Unmapped/manual required obligations cannot become automated passing cases.
+source IDs are distinct. D-04-29 / CS-ADR-112 connects the actual process/source
+capture/shared-stack boundary; its real complete authoring source remains
+nonpassing despite eight completed functional rows, and is not promoted.
+See the [transport ledger](../../../testing/coding-grading/host-transport-evidence.md).
+Next reconcile unmapped obligations and qualify truthful root commands and
+new-transport practice/official groups. Human acceptance is not an automated
+passing case; final host findings and source/CI gates remain separate.
 
 ## Implementacao
 
