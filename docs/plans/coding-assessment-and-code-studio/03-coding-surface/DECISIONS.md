@@ -3583,6 +3583,29 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   completion cases and existing host/human/CI gates remain. Product,
   platform/auth, schema, SDK/IDE and fixture solutions do not change.
 
+## `CS-ADR-115`. Prove destructive changes at the real host edit port
+
+- Recorded: 2026-12-11, paired D-04-32. Extend the existing complete runtime
+  source for `CG-AUTHOR-RESET-001`; preserve all original six cases/assertions.
+  Add family/language/starter transactions independently for both families,
+  each starting with actual reference/incorrect checks, never injected success.
+- Before confirmation and after cancellation, exact draft/current checks and
+  zero host edits remain. Confirmation emits one independently expected full
+  candidate and makes both previous results stale, without compiler startup.
+  Only the existing test fixture records the real `onChange` calls; this does
+  not prove API persistence or change product behavior, SDK/IDE or grading.
+- Strict observation contracts and ten behavioral REDs precede implementation.
+  Include three existing draft-operation/schema/type owners in provenance;
+  retain every previous source/build identity. Both catalog obligations need
+  the same complete strengthened oracle; old-source reports keep their scope.
+- See the [transaction ledger](../../../testing/coding-grading/authoring-transactions-evidence.md).
+  Actual complete replay passes all six original cases and six transactions,
+  zero errors/cleanup/workers, exact source/candidate/capture/port audit.
+  Final 472 surface/629 Coding/63 adjacent/four fixture-builder/171 Quiz
+  controls, strict types/unsuppressed lint and AGENTS 587/833/8 pass. Preserve
+  94 predecessor assertions and older scoped reports. Keep nine unmapped
+  completion obligations and host/human/build/CI gates open; no canonical pass.
+
 ## Modelo para novas decisoes
 
 ```text

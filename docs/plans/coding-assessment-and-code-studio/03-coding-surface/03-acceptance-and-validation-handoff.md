@@ -79,8 +79,11 @@ CS-ADR-114 connects the complete original six-case real Monaco/WASM source
 only to `CG-AUTHOR-VALIDATE-001`; see its
 [runtime ledger](../../../testing/coding-grading/runtime-source-evidence.md).
 Runtime-only evidence cannot close C3, host persistence, official grading or
-human acceptance. Ten completion obligations remain unmapped, including the
-manual walkthrough. Original failed sources and every host oracle remain.
+human acceptance. CS-ADR-115 adds `CG-AUTHOR-RESET-001` only with its complete
+[six real transactions](../../../testing/coding-grading/authoring-transactions-evidence.md)
+and exact confirmed host edit port, not API persistence. Nine completion
+obligations remain unmapped, including the manual walkthrough. Original failed
+sources and every host oracle remain.
 Browser smoke/full remain planned until implemented and tested with strict
 case selection and exit propagation. Contracts cannot sign off the human tasks.
 

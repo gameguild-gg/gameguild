@@ -25,8 +25,11 @@ without inventing passing sources. Its actual 600-test command, strict/lint
 and required security gates pass. CS-ADR-114 connects only
 `CG-AUTHOR-VALIDATE-001` to the complete original six-case
 [isolated-runtime source](../../testing/coding-grading/runtime-source-evidence.md),
-never host/API persistence or grading. Current eligibility is 40 mapped cases;
-ten completion obligations remain unmapped, including the human walkthrough.
+never host/API persistence or grading. CS-ADR-115 extends that same complete
+source with `CG-AUTHOR-RESET-001`'s
+[six real transactions](../../testing/coding-grading/authoring-transactions-evidence.md).
+Current eligibility is 41 mapped cases; nine completion obligations remain
+unmapped, including the human walkthrough.
 Next: qualify remaining exact source adapters, browser smoke/full and actual
 transport groups, followed by host, human and build/CI acceptance. Preserve
 startup/C3 and both unattributed host findings; do not restart qualified slices

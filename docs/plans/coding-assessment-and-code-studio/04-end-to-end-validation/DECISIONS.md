@@ -504,6 +504,24 @@ errors/cleanup/workers and no API/Next/Docker. Final 619 Coding/63 adjacent/
 completion obligations, C3/startup/action/reset and final host/human/build/CI
 stay open. No product, SDK/IDE, platform/auth, schema or canonical-status change.
 
+### `D-04-32`. Keep confirmation evidence distinct from actual API persistence
+
+Recorded: 2026-12-11, paired CS-ADR-115. The existing runtime source gains
+`CG-AUTHOR-RESET-001` only after all six fresh-check/cancel/confirm transactions
+are mandatory. Preserve its original six cases and every original assertion.
+The existing test fixture records the real surface `onChange` boundary; zero
+unconfirmed calls, lossless cancellation, exact one-candidate confirmation and
+stale results must be observed for each family/change pair. No mocked runner,
+injected success, compiler boot during review, product/SDK/API/auth/schema
+change or persistence/academic/human claim. Strict contracts and ten independent
+REDs precede implementation. Actual full-source replay passes six original
+cases/six transactions with zero errors/cleanup/workers and no API/Next/Docker.
+Final 472 surface/629 Coding/63 adjacent/four fixture-builder/171 Quiz controls,
+strict types/lint and AGENTS 587/833/8 pass; source/candidate/capture/port audit
+matches, preserving all 94 predecessor assertions. Nine unmapped completion
+obligations and original host/human/CI gates stay open. See the
+[transaction ledger](../../../testing/coding-grading/authoring-transactions-evidence.md).
+
 ## Como atualizar
 
 Registrar aqui somente decisoes que alterem fronteiras, oracles, privacidade,

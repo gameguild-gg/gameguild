@@ -1,10 +1,27 @@
 # Part-04 implementation state
 
-Updated: 2026-12-11. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-31 / CS-ADR-114. Retained decisions: D-04-11 through 30 and CS-ADR-085 through 113.
+Updated: 2026-12-11. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-32 / CS-ADR-115. Retained decisions: D-04-11 through 31 and CS-ADR-085 through 114.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
+
+**D-04-32 / CS-ADR-115: destructive-change source locally qualified.**
+The [transaction ledger](../../../testing/coding-grading/authoring-transactions-evidence.md)
+requires both families' family/language/starter cancellation and confirmation
+in the existing full runtime proof. Ten behavioral REDs precede the oracle/
+mapping; 112 catalog controls, strict types and exact lint pass. Actual
+`exercise-check-3IWeq6` passes the original six cases plus six fresh real-check/
+cancel/confirm transactions, exact host edits and stale results, with zero
+errors/cleanup/workers and no API/Next/Docker or data reset. Final 472 surface/
+629 Coding/63 adjacent/four fixture-builder/171 Quiz controls, strict types/
+lint and AGENTS 587/833/8 pass. Audit preserves 94 predecessor assertions,
+56 gate/54 runtime identities, fourteen captures and exact 44-hash candidate.
+No API persistence, grading, C3 or canonical pass follows. Eligibility is 41
+cases with nine unmapped completion obligations (eight automated/one human).
+No product behavior/SDK/schema changes; final host/human/build/CI stay open.
+
+### Retained runtime qualification
 
 **D-04-31 / CS-ADR-114: distinct runtime source locally qualified.**
 The [runtime ledger](../../../testing/coding-grading/runtime-source-evidence.md)
@@ -489,8 +506,9 @@ No canonical, whole-phase or final safety acceptance is inferred.
    separate and no canonical promotion follows.
 4. D-04-29 retains the complete nonpassing authoring source; D-04-30 qualifies
    the contract entry. D-04-31 locally qualifies the complete runtime source
-   for `CG-AUTHOR-VALIDATE-001`. Bind the nine remaining exact automated source
-   adapters, retain the tenth human obligation separately and register/execute
+   for `CG-AUTHOR-VALIDATE-001`. D-04-32 qualifies its full transaction
+   extension for `CG-AUTHOR-RESET-001`. Bind the eight remaining exact automated
+   source adapters, retain the ninth human obligation separately and register/execute
    truthful smoke/full scopes and real practice/official transport groups.
    Human acceptance remains separate; no omission or fixture promotion.
 5. Complete the shared-fixture human walkthrough, affected builds and final

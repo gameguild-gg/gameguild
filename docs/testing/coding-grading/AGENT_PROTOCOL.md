@@ -59,13 +59,19 @@ remain available for selection/evidence changes.
 
 CS-ADR-114 / D-04-31 integrates the existing six-case real-runtime authoring
 proof under its own source kind. See the [ledger](./runtime-source-evidence.md).
-Only `CG-AUTHOR-VALIDATE-001` may bind to its complete both-family oracle.
+Initially only `CG-AUTHOR-VALIDATE-001` binds to its complete both-family oracle.
+CS-ADR-115 / D-04-32 adds `CG-AUTHOR-RESET-001` through its
+[transaction ledger](./authoring-transactions-evidence.md): all six actual
+fresh-check/cancel/confirm rows become mandatory, with three additional draft-
+owner hashes. The test fixture observes the actual `onChange` port; it does
+not replace that port with a mock or establish real API persistence. Both
+catalog obligations require the complete strengthened source oracle.
 Candidate `executionLayer: isolated-runtime` and runtime-specific evidence
 labels never imply host/API/persistence, official grading or human acceptance.
 Configured host URLs are context only; the actual local runtime origin is
 recorded separately. Runtime-only selection must not start/contact the shared
 host stack. Preserve all three host source oracles, the failed C3 source and
-the ten still-unmapped completion obligations. Root browser smoke/full remain
+the nine still-unmapped completion obligations. Root browser smoke/full remain
 unregistered; old reports keep their original source and status.
 
 CS-ADR-108 / D-04-25 adds one owned 10000-unit (100%) grade group to the
