@@ -3508,6 +3508,30 @@ Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
   Actual process adapters, shared-stack integration and registered/executed
   root commands remain the next step; existing host findings stay open.
 
+## `CS-ADR-112`. Connect owned host transport without weakening failed sources
+
+- Recorded: 2026-12-10, paired D-04-29. One internal Node worker connects the
+  existing complete authoring, practice and official functions to CS-ADR-111's
+  controller, preserving their original verifiers and official fault control.
+  Source capture reuses the evidence registry and adds execution-owner hashes.
+- Strict contracts and 17 independent REDs precede behavior. Real-child exit,
+  signal, protocol, cancellation, timeout and cleanup controls are not product
+  acceptance. Private IPC/logs preserve raw-source privacy; only allowlisted
+  execution categories leave the controller. No human CLI or second lab.
+- Two independent supervisor failures justify only early idempotent cleanup
+  ownership and cleanup on readiness failure. Existing healthy-stack reuse,
+  build/dev settings and consumers remain unchanged and regress separately.
+- The real selected authoring run completes eight functional rows but its
+  unchanged whole oracle fails on three browser fetch errors. Keep exit 1,
+  zero verified/candidate passes, original source, server reset diagnostics and
+  successful owned teardown. Do not infer a preferences, SDK or grading cause.
+- See the [transport ledger](../../../testing/coding-grading/host-transport-evidence.md).
+  Final shared regressions pass: 171 Quiz contracts, ten browser tests and
+  AGENTS 587/833/8; exact source/candidate/capture audit passes. Keep current
+  Quiz reset diagnostics (20 headers/ten uncaught labels) unclassified.
+  Actual new-transport practice/official coverage, unmapped/manual obligations,
+  root command execution, host/human/build/CI acceptance remain open.
+
 ## Modelo para novas decisoes
 
 ```text

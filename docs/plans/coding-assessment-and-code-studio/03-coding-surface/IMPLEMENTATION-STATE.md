@@ -1,9 +1,29 @@
 # Coding surface implementation state
 
 Updated: 2026-12-10. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Current scope: CS-ADR-103 / D-04-20. Validation: CS-ADR-111 / D-04-28. Retained decisions: CS-ADR-085 through 110. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Current scope: CS-ADR-103 / D-04-20. Validation: CS-ADR-112 / D-04-29. Retained decisions: CS-ADR-085 through 111. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
+
+**CS-ADR-112 / D-04-29: actual host transport wired; C3 failure retained.**
+The [transport ledger](../../../testing/coding-grading/host-transport-evidence.md)
+records 17 independent transport REDs, two original supervisor cleanup REDs,
+79 passing catalog/transport/stack controls and 63 original neighboring controls.
+The new internal worker connects the original hosts and one owned shared stack;
+source capture reuses the existing registry plus execution-owner hashes.
+Actual `host-authoring-vlk3Xc` completes all eight functional rows but fails
+the complete oracle on three browser fetch errors. The controller returns exit
+1/zero verified IDs, and `candidate-r7dyPR` has zero passing cases. Owned reset,
+stack shutdown and free ports are verified; do not promote C3 or infer a cause.
+Shared regressions pass: 171 Quiz contracts, all ten smoke tests and AGENTS
+587/833/8; the 15-hash/eight-capture/exact-candidate audit passes. The latest
+Quiz log retains 20 aborted headers/ten uncaught labels, not a clean-host pass.
+New-transport practice/
+official execution, eleven unmapped/manual obligations, root commands and
+final host/human/build/CI acceptance remain open. No product/SDK/auth/schema
+or canonical-status change is involved.
+
+### Retained controller qualification
 
 **CS-ADR-111 / D-04-28: execution controller contract locally qualified.**
 The [orchestration ledger](../../../testing/coding-grading/orchestration-evidence.md)
@@ -451,14 +471,16 @@ weighted matrices remain pending with the joint owner. No canonical promotion.
 3. Retain CS-ADR-110's actual functional G-QUIZ-CORE qualification and owning
    contracts/smoke. Re-run on affected shared sources; do not expand to full
    Quiz/live-AI or the later advanced matrix.
-4. Next atomic slice: connect CS-ADR-111's qualified controller ports to the
-   existing actual drivers/shared stack and current source capture. Qualify
-   process exit/signal/cleanup behavior before registering and executing root
-   commands. Keep unmapped/manual delivery obligations explicit; neither
-   controller fixtures nor filtered historical reports are case execution.
+4. CS-ADR-112 connects actual host/source-capture/shared-stack ports and retains
+   a nonpassing complete real authoring source. Next reconcile the eleven
+   unmapped coding-completion obligations with their actual owning proofs,
+   then register/execute truthful root scopes and qualify new-transport practice/
+   official executions. Keep human acceptance separate; neither fixtures,
+   unrelated case associations nor old report filtering are case execution.
 5. Finish the same-course human academic walkthrough, affected builds and
    actual final CI evidence. Preserve startup/C3, the older unattributed
-   finding and the new unclassified authoring reset before clean-host closure.
+   finding and the unclassified authoring reset (latest 20 headers/ten uncaught
+   labels) before clean-host closure.
 
 Use [QUALITY-GATES.md](./QUALITY-GATES.md). Retain the qualified distinct staff
 review/release/revocation, ordered/competing sessions, local reviewer execution,
@@ -475,7 +497,7 @@ attribution explicit; it cannot inherit C3's exception or a claimed SDK cause.
 | --- | --- | --- |
 | 03-A contracts and authoring | contract/component/native-runtime qualified; full host closure failed | unchanged error-free C3 and essential persistence/publication evidence; preserve its owner-scoped investigation |
 | 03-B learner/reviewer/host | core/access/staff, recovery/readability and actual bounded basic-gradebook agreement locally qualified | startup and final mapped core evidence |
-| 03-C acceptance/handoff | bounded Quiz regression and orchestration control contracts locally qualified; integration open | actual driver/root-command integration, host diagnostics, human walkthrough, affected builds and E2E-00 CI |
+| 03-C acceptance/handoff | bounded Quiz regression and execution control/transport wired; real authoring source remains nonpassing | source-mapping/root-command qualification, remaining real transport hosts, host diagnostics, human walkthrough, affected builds and E2E-00 CI |
 | Shared grading follow-up | transferred, pending | groups, wider reviewer/release/regrade races, advanced policies/weights and shared review UX in GV-01 through GV-04 |
 
 These are workflow checkpoints, not canonical capability statuses. The typed

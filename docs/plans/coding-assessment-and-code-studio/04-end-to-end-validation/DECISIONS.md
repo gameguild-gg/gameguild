@@ -449,6 +449,24 @@ this boundary. The [execution ledger](../../../testing/coding-grading/orchestrat
 records sources, commands and the real adapter/CI work still required. No
 new root command, live host proof, canonical promotion or new CLI is implied.
 
+### `D-04-29`. Preserve actual process and authoring-oracle failures
+
+Recorded: 2026-12-10, paired CS-ADR-112. The internal worker uses the original
+host functions, one owned shared stack and current source/artifact capture;
+the original source-path initializer and all case/status declarations stay
+unchanged. Seventeen RED transport controls and two shared-startup cleanup
+REDs precede the minimal behavior/repair. Only private IPC carries the raw
+report between processes. The real selected authoring run executes all eight
+rows and cleans up, but three browser fetch errors reject the complete source.
+The controller/candidate keep zero passing cases and exit 1; no canonical
+promotion or inferred SDK/auth/grading fix follows. The
+[transport ledger](../../../testing/coding-grading/host-transport-evidence.md)
+owns exact evidence and passing shared regressions: 171 Quiz contracts, ten
+browser tests and AGENTS 587/833/8, with the source/candidate/capture audit.
+Current Quiz reset diagnostics remain unclassified, not waived by green
+functional tests. New-transport official/
+practice execution, unmapped/manual coverage and root commands/CI are separate.
+
 ## Como atualizar
 
 Registrar aqui somente decisoes que alterem fronteiras, oracles, privacidade,
