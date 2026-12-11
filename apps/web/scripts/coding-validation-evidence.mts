@@ -6,6 +6,7 @@ import type { CoreCodingEvidence, CoreCodingFlowEvidence, CoreCodingTechnicalFlo
 import { CODING_VALIDATION_CASES, assertCodingValidationCatalog } from './coding-validation-catalog.mts';
 import { CODING_VALIDATION_DELIVERIES } from './coding-validation-contracts.mts';
 import { CODING_RUNTIME_SOURCE_PATHS, assertCodingRuntimeValidationEvidence } from './coding-validation-runtime-contracts.mts';
+import { CODING_PARITY_SOURCE_PATHS, assertCodingParityEvidence } from './coding-validation-parity-contracts.mts';
 import type { CodingProofKind, CodingValidationCandidate, CodingValidationDeliverySummary, CodingValidationObservation } from './coding-validation-contracts.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
 import type { CodingResultRecoveryEvidence } from './coding-result-recovery-contracts.mts';
@@ -22,6 +23,7 @@ const hostPaths = [
 ];
 export const CODING_VALIDATION_SOURCE_PATHS: Readonly<Record<CodingProofKind, readonly string[]>> = {
   'actual-runtime-coding-authoring-validation': CODING_RUNTIME_SOURCE_PATHS,
+  'actual-contract-coding-parity': CODING_PARITY_SOURCE_PATHS,
   'actual-host-coding-authoring': [
     ...hostPaths,
     'apps/web/scripts/coding-authoring-browser-contracts.mts',
@@ -179,7 +181,7 @@ function messages(value: unknown): readonly string[] {
   return list(value).map(text);
 }
 function kind(value: unknown): CodingProofKind {
-  if (value !== 'actual-host-coding-authoring' && value !== 'actual-host-coding-solving' && value !== 'actual-host-coding-official-cycle' && value !== 'actual-runtime-coding-authoring-validation') {
+  if (value !== 'actual-host-coding-authoring' && value !== 'actual-host-coding-solving' && value !== 'actual-host-coding-official-cycle' && value !== 'actual-runtime-coding-authoring-validation' && value !== 'actual-contract-coding-parity') {
     throw new TypeError('Unknown coding source kind.');
   }
   return value;
@@ -608,6 +610,10 @@ function cancellationNegative(value: unknown): CoreCodingCancellationNegativeEvi
 
 /** Reuse the original gate; a row's boolean alone is never an acceptance oracle. */
 function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKind): void {
+  if (sourceKind === 'actual-contract-coding-parity') {
+    assertCodingParityEvidence(source);
+    return;
+  }
   if (sourceKind === 'actual-runtime-coding-authoring-validation') {
     assertCodingRuntimeValidationEvidence(source);
     return;
@@ -687,11 +693,11 @@ function deliverySummaries(observations: readonly CodingValidationObservation[])
     for (const id of requiredCaseIds) {
       const observation = byId.get(id);
       if (!observation || (observation.status === 'pass') !==
-        (observation.evidence === 'passed-host-oracle' || observation.evidence === 'passed-runtime-oracle')) {
+        (observation.evidence === 'passed-host-oracle' || observation.evidence === 'passed-runtime-oracle' || observation.evidence === 'passed-contract-oracle')) {
         throw new TypeError('A delivery observation must preserve its status and original source evidence.');
       }
-      if (observation.evidence === 'passed-host-oracle' || observation.evidence === 'passed-runtime-oracle') passedCaseIds.push(id);
-      else if (observation.evidence === 'failed-host-oracle' || observation.evidence === 'failed-runtime-oracle' || observation.status === 'bug') failedCaseIds.push(id);
+      if (observation.evidence === 'passed-host-oracle' || observation.evidence === 'passed-runtime-oracle' || observation.evidence === 'passed-contract-oracle') passedCaseIds.push(id);
+      else if (observation.evidence === 'failed-host-oracle' || observation.evidence === 'failed-runtime-oracle' || observation.evidence === 'failed-contract-oracle' || observation.status === 'bug') failedCaseIds.push(id);
       else pendingCaseIds.push(id);
     }
     return { delivery, status: failedCaseIds.length ? 'failed' : pendingCaseIds.length ? 'pending' : 'passed',
@@ -714,7 +720,10 @@ export function createCodingValidationCandidate(value: unknown): CodingValidatio
   }
   const sourceOraclePassed = sourceFailure === null;
   const runtime = sourceKind === 'actual-runtime-coding-authoring-validation';
-  const evidence: CodingValidationObservation['evidence'] = runtime
+  const contract = sourceKind === 'actual-contract-coding-parity';
+  const evidence: CodingValidationObservation['evidence'] = contract
+    ? sourceOraclePassed ? 'passed-contract-oracle' : 'failed-contract-oracle'
+    : runtime
     ? sourceOraclePassed ? 'passed-runtime-oracle' : 'failed-runtime-oracle'
     : sourceOraclePassed ? 'passed-host-oracle' : 'failed-host-oracle';
   const cases: readonly CodingValidationObservation[] = CODING_VALIDATION_CASES.map(entry => entry.source?.kind === sourceKind
@@ -722,12 +731,12 @@ export function createCodingValidationCandidate(value: unknown): CodingValidatio
     : { id: entry.id, status: entry.baseline.status === 'pass' ? 'partial' : entry.baseline.status, evidence: 'not-observed' });
   return {
     kind: 'coding-validation-candidate', schemaVersion: 1, canonicalStatusUpdated: false,
-    sourceKind, executionLayer: runtime ? 'isolated-runtime' : 'host', sourceOraclePassed, sourceFailure, commit: source.commit,
+    sourceKind, executionLayer: contract ? 'contract' : runtime ? 'isolated-runtime' : 'host', sourceOraclePassed, sourceFailure, commit: source.commit,
     environment: { webBaseUrl: origin(environment.webBaseUrl), apiBaseUrl: origin(environment.apiBaseUrl) },
     expectedBinding: {
       basis: 'harness-contract', assessmentType: 'code-assessment-type', assessmentTypeVersion: 1,
       handlerId: 'code-wasm-review', handlerVersion: 1, payloadSchema: 'code-files',
-      artifactSha256: sourceKind === 'actual-host-coding-authoring' ? null : hash(sourceHashes[artifactPath]),
+      artifactSha256: contract || sourceKind === 'actual-host-coding-authoring' ? null : hash(sourceHashes[artifactPath]),
     },
     sourceHashes,
     cases, deliveryScopes: deliverySummaries(cases),

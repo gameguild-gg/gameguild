@@ -14,6 +14,7 @@ export const CODING_VALIDATION_SOURCE_CASE_IDS: Readonly<Record<CodingProofKind,
   'actual-host-coding-solving': LEARNER_HOST_CASE_IDS,
   'actual-host-coding-official-cycle': CORE_CODING_PROOF_CASE_IDS,
   'actual-runtime-coding-authoring-validation': ['CG-AUTHOR-VALIDATE-001', 'CG-AUTHOR-RESET-001'],
+  'actual-contract-coding-parity': ['CG-CONTRACT-PARITY-001'],
 };
 
 type CaseInput = Pick<CodingValidationCase, 'id' | 'title' | 'suite' | 'requirements' | 'steps' | 'expected'> &
@@ -171,6 +172,7 @@ const remaining = [
     expected: expected('Impact is explained, cancellation is lossless and confirmation is atomic.', 'Persistence receives only the confirmed candidate state.'),
   }),
   defineCase({ id: 'CG-CONTRACT-PARITY-001', title: 'Keep TypeScript/C# canonical definition, publication and response contracts aligned', suite: 'contract',
+    source: { kind: 'actual-contract-coding-parity', caseId: 'CG-CONTRACT-PARITY-001' },
     requirements: ['CS-REF-06', 'CS-REF-22'], owner: 'grading-adapter-code', layers: ['contract', 'api'],
     steps: ['Run shared fixtures for each family in TypeScript and the backend CodeAdapter.', 'Compare normalized publication, response and protected/public projections.'],
     expected: expected('Host representations follow the canonical contract.', 'Definition, delivery and response snapshots preserve their declared identity.',

@@ -66,7 +66,8 @@ async function executeGroup(group: CodingValidationExecutionGroup,
     }
     if (!candidate.sourceOraclePassed) return failed(group,
       candidate.sourceFailure === 'source-reported-failure' ? 'source-oracle-failed' : 'source-contract-rejected');
-    const evidence = candidate.executionLayer === 'isolated-runtime' ? 'passed-runtime-oracle' : 'passed-host-oracle';
+    const evidence = candidate.executionLayer === 'contract' ? 'passed-contract-oracle'
+      : candidate.executionLayer === 'isolated-runtime' ? 'passed-runtime-oracle' : 'passed-host-oracle';
     if (!group.requiredSourceCaseIds.every(id => candidate.cases.some(entry =>
       entry.id === id && entry.status === 'pass' && entry.evidence === evidence))) {
       return failed(group, 'source-contract-rejected');
