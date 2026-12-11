@@ -4,6 +4,21 @@ Atualizado: 2026-12-11.
 
 ## Decisoes vigentes
 
+### `D-04-35`. Keep private-projection acceptance tied to actual browser observations
+
+Recorded: 2026-12-11. Paired CS-ADR-118. Reuse the complete official host and
+all its prior obligations, not contract-row names or a second source runner.
+Both families require five real learner stages with private-owner positives,
+public/denied HTTP reads, immutable identity, scoped workspace/storage,
+document/response/log inspections and unchanged academic snapshots. Read-only
+fresh contexts must not acquire a synthetic local draft. Keep all malformed/
+protected-file HTTP rejections, absence of a grade and full valid recovery.
+Independent contract/real-Chrome REDs precede implementation; old reports keep
+their original scope and cannot satisfy the strengthened oracle. See the
+[privacy ledger](../../../testing/coding-grading/private-projection-evidence.md).
+No product/SDK/auth/schema or canonical promotion; runtime/final acceptance
+remains pending until actual gates complete.
+
 ### `D-04-34`. Qualify official identity rejection without claiming HTTP acceptance
 
 Recorded: 2026-12-11. Paired CS-ADR-117.

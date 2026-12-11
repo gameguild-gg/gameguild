@@ -6,6 +6,22 @@ not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/REA
 
 ## Current checkpoint
 
+**Active: CS-ADR-118 / D-04-35, private projection implementation/runtime audit.**
+Baseline `270fc92ed1`; use the paired
+[privacy ledger](../../../testing/coding-grading/private-projection-evidence.md).
+Five actual stages per family must cover authorized projections, browser
+channels/storage and unchanged academic state, retaining every existing host
+oracle and tampering recovery. Source qualification is pending, not a pass.
+Keep all failed sources, including latest completed
+`/tmp/coding-private-live-HNCTv8/receipt.json`: practice passes eight rows;
+official stops after four privacy observations on HTTP 401, and an accidental
+pull invalidates its source identity. No official candidate passes. Owned
+cleanup/free ports succeed. Exact stash restoration passes strict types,
+89 focused and 138 catalog controls, not runtime acceptance. Next repair the
+independently reproduced nested-console observer defect with unchanged
+HTTP-only controls, establish the 401 session owner, and rerun both complete
+sources/final gates. No authentication policy change or waived oracle.
+
 **CS-ADR-117 / D-04-34: official identity boundary locally qualified.**
 The [identity ledger](../../../testing/coding-grading/identity-source-evidence.md)
 and paired checkpoint retain strict contracts/three REDs and all harness failures.

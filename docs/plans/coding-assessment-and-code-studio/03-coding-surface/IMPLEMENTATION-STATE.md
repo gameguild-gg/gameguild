@@ -5,6 +5,26 @@ Current scope: CS-ADR-103 / D-04-20. Validation: CS-ADR-117 / D-04-34. Retained 
 
 ## Current checkpoint
 
+**Active: CS-ADR-118 / D-04-35, private projection implementation/runtime audit.**
+Baseline `270fc92ed1`; identity is committed separately in `b30fc5df46`.
+The [privacy ledger](../../../testing/coding-grading/private-projection-evidence.md)
+defines five actual stages per family and the allowed observer/official-host/
+mapper/fixture scope. Preserve all original oracles; no product/SDK/auth/schema
+change, private-case pass or broader acceptance is claimed before its gates.
+Strict contracts, four source/four browser REDs, 689 Coding/81 observer-adjacent/
+66 lab/171 Quiz and AGENTS 587/833/8 pass at stable 271 gate identities.
+Preserve every failed actual source in the privacy ledger. Latest completed
+receipt `/tmp/coding-private-live-HNCTv8/receipt.json` passes practice (eight
+rows), but official stops after four privacy observations on HTTP 401. The
+accidental pull also invalidates its captured source identity; no official
+candidate passes. Owned cleanup/free ports succeed. The exact 19-file stash
+restoration passes strict types, 89 focused and 138 catalog controls.
+Next repair the independently reproduced nested-console observer regression,
+preserving the original HTTP-only observer and its five tests. Investigate
+the retained Member API/session ownership behind 401 without changing auth
+policy or ignoring errors. Then repeat complete official/practice sources,
+final gates and exact evidence audit; runtime acceptance remains pending.
+
 **CS-ADR-117 / D-04-34: official identity boundary locally qualified.**
 Baseline `a86f3e2cc4`; the [identity ledger](../../../testing/coding-grading/identity-source-evidence.md)
 records strict contracts, three independent REDs and retained harness failures.

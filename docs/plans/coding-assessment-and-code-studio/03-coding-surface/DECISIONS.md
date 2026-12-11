@@ -9,6 +9,26 @@ implementacao que depende dela.
 
 Status permitidos: `proposta`, `aceita`, `substituida` e `rejeitada`.
 
+## `CS-ADR-118`. Observe learner privacy through the complete official browser host
+
+Recorded: 2026-12-11. Status: aceita. Paired D-04-35.
+
+- The existing complete official source owns `CG-PROJECTION-PRIVATE-001` only
+  with five actual stages per family: delivery, after-practice, withheld,
+  released and an independent fresh Member browser session. Keep all prior
+  cases, academic flows, no-grade tampering and recovery requirements.
+- Require owner/private positive canaries, actual authorized public/denied
+  reads, immutable identity, exact public workspace, HTTP/DOM/log/storage
+  inspection and unchanged academic snapshots. New read-only contexts contain
+  no persisted draft by the existing product contract; do not manufacture one.
+- Console events shared by page/worker are deduplicated by object identity,
+  never text. Distinct identical messages still count independently. Draining
+  and owned listener cleanup retain their original failure oracle.
+- No new CLI/lifecycle/library, product/API/SDK/auth/schema or canonical change.
+  Strict contracts/independent REDs precede behavior. The
+  [privacy ledger](../../../testing/coding-grading/private-projection-evidence.md)
+  retains actual failures and gates. Full source/runtime qualification is pending.
+
 ## `CS-ADR-117`. Prove identity rejection at the official service boundary
 
 Recorded: 2026-12-11. Status: aceita. Paired D-04-34.
