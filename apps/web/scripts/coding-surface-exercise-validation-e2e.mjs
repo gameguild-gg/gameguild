@@ -16,6 +16,7 @@ import {
   CODING_RUNTIME_SURFACE_PATHS,
   CODING_RUNTIME_SDK_BUILT_PATHS,
   CODING_RUNTIME_SDK_SOURCE_PATHS,
+  CODING_RUNTIME_DRAFT_SOURCE_PATHS,
   assertCodingRuntimeValidationEvidence,
   normalizeCodingRuntimeHashes,
 } from './coding-validation-runtime-contracts.mts';
@@ -63,6 +64,7 @@ export async function runCodingExerciseValidationProof(options) {
     cases: [],
     solutionObservations: [],
     draftObservations: [],
+    transactionObservations: [],
     cancellation: null,
     buildFailure: null,
     observations: [],
@@ -83,6 +85,11 @@ export async function runCodingExerciseValidationProof(options) {
     ),
     sdkSourceHashes: Object.fromEntries(
       await Promise.all(CODING_RUNTIME_SDK_SOURCE_PATHS.map(async (path) => [path, hash(await readFile(resolve(repo, 'tools/emception/packages', path)))])),
+    ),
+    codingSourceHashes: Object.fromEntries(
+      await Promise.all(
+        CODING_RUNTIME_DRAFT_SOURCE_PATHS.map(async (path) => [path, hash(await readFile(resolve(repo, 'packages/features/coding/src', path)))]),
+      ),
     ),
     orchestratorBuiltHash: hash(await readFile(resolve(repo, 'tools/emception/packages/core/dist/runtime/worker-orchestrator.js'))),
     sharedComposerHash: hash(await readFile(resolve(repo, 'packages/features/coding/src/native-function-support.ts'))),
@@ -317,6 +324,106 @@ export async function runCodingExerciseValidationProof(options) {
       await expect(page.getByRole('tab', { name: 'Validate exercise', exact: true })).toBeInViewport();
       await page.screenshot({ path: resolve(evidence, `${family}-author-mobile.png`) });
       report.layouts.push({ family, width: 390, preview: false });
+      await page.setViewportSize({ width: 1440, height: 1000 });
+      for (const change of ['family', 'language', 'starter']) {
+        const transactionKey = await page.evaluate((family) => window.exercise.mount(family), family);
+        await expect(page.locator('[data-authoring-context]')).toHaveAttribute('data-authoring-context', transactionKey);
+        const before = await page.evaluate(() => window.exercise.getDraft());
+        const originalBytes = JSON.stringify(before);
+        assert.deepEqual(await page.evaluate(() => window.exercise.getChanges()), []);
+        await page.getByRole('button', { name: 'Check all solutions', exact: true }).click();
+        const checked = page.getByRole('region', { name: 'Exercise check results', exact: true });
+        await expect(checked.locator('article[data-solution-status="reference-passed"]')).toContainText('2 passed / 0 failed / 2 total');
+        await expect(checked.locator('article[data-solution-status="incorrect-detected"]')).toContainText('0 passed / 2 failed / 2 total');
+        await expect(page.getByRole('button', { name: 'Check all solutions', exact: true })).toBeEnabled();
+        await expect(checked.locator('article')).toHaveCount(2);
+        await expect(checked.locator('article[data-stale="true"]')).toHaveCount(0);
+        await expect.poll(() => compilers.size).toBe(0);
+        const beforeReviewRequests = compilerRequests.length;
+        const requestChange = async () => {
+          if (change === 'family') {
+            await page.getByLabel('Exercise type', { exact: true }).selectOption(family === 'function' ? 'standard-io' : 'function');
+          } else if (change === 'language') {
+            await page.getByRole('tab', { name: 'Environment', exact: true }).click();
+            await page.getByLabel('Language', { exact: true }).selectOption('c');
+          } else {
+            await page.getByRole('tab', { name: 'Starter code', exact: true }).click();
+            await page.getByRole('button', { name: 'Generate starter', exact: true }).click();
+          }
+        };
+        const impact =
+          change === 'starter'
+            ? ['Replace source in /home/user/main.cpp', 'Protected solutions remain unchanged']
+            : [`${change === 'family' ? 2 : 0} tests removed`, '0 cases reconciled', '2 files to review'];
+        await requestChange();
+        const dialog = page.getByRole('dialog');
+        await expect(dialog.getByRole('listitem')).toHaveText(impact);
+        assert.equal(JSON.stringify(await page.evaluate(() => window.exercise.getDraft())), originalBytes);
+        const pendingChanges = (await page.evaluate(() => window.exercise.getChanges())).length;
+        assert.equal(pendingChanges, 0);
+        await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+        await expect(dialog).toHaveCount(0);
+        assert.equal(JSON.stringify(await page.evaluate(() => window.exercise.getDraft())), originalBytes);
+        const cancelledChanges = (await page.evaluate(() => window.exercise.getChanges())).length;
+        assert.equal(cancelledChanges, 0);
+        await page.getByRole('tab', { name: 'Validate exercise', exact: true }).click();
+        await expect(checked.locator('article[data-solution-status="reference-passed"]')).toContainText('2 passed / 0 failed / 2 total');
+        await expect(checked.locator('article[data-solution-status="incorrect-detected"]')).toContainText('0 passed / 2 failed / 2 total');
+        await expect(checked.locator('article[data-stale="true"]')).toHaveCount(0);
+        await expect(checked.getByText('Outdated checks. Exercise changed.', { exact: true })).toHaveCount(0);
+        await requestChange();
+        await expect(dialog.getByRole('listitem')).toHaveText(impact);
+        assert.deepEqual(await page.evaluate(() => window.exercise.getChanges()), []);
+        await dialog.getByRole('button', { name: 'Confirm change', exact: true }).click();
+        await expect(dialog).toHaveCount(0);
+        await expect.poll(async () => (await page.evaluate(() => window.exercise.getChanges())).length).toBe(1);
+        const confirmed = await page.evaluate(() => window.exercise.getDraft());
+        const expected = structuredClone(before);
+        if (change === 'family') {
+          expected.exerciseType = family === 'function' ? 'standard-io' : 'function';
+          expected.tests = [];
+          expected.functionSignature = null;
+        } else if (change === 'language') {
+          expected.environment = { language: 'c', runtime: 'wasi' };
+          expected.toolchain = { ...before.toolchain, key: 'c-emception' };
+        } else {
+          assert.ok(expected.files[0]);
+          expected.files[0].content =
+            family === 'function' ? 'int sum(int a, int b) {\n  return 0;\n}\n' : '#include <iostream>\n\nint main() {\n  return 0;\n}\n';
+        }
+        assert.deepEqual(confirmed, expected, 'confirmation must emit only the independently expected candidate');
+        assert.equal(JSON.stringify(before), originalBytes, 'confirmation mutated the source snapshot');
+        const calls = await page.evaluate(() => window.exercise.getChanges());
+        assert.deepEqual(calls, [confirmed], 'only the confirmed candidate may cross the host edit port');
+        await page.getByRole('tab', { name: 'Validate exercise', exact: true }).click();
+        await expect(checked.getByText('Outdated checks. Exercise changed.', { exact: true })).toBeVisible();
+        await expect(checked.locator('article[data-stale="true"]')).toHaveCount(2);
+        assert.equal(compilerRequests.length, beforeReviewRequests, 'candidate review started compilation');
+        assert.equal(compilers.size, 0);
+        report.transactionObservations.push({
+          family,
+          change,
+          impact,
+          reference: { passed: 2, failed: 0, total: 2 },
+          incorrect: { passed: 0, failed: 2, total: 2 },
+          pendingChanges,
+          cancelledChanges,
+          confirmedChanges: calls.length,
+          cancelledDraftUnchanged: true,
+          initialChecksFresh: true,
+          cancelledChecksFresh: true,
+          confirmedChecksStale: true,
+          staleArticles: await checked.locator('article[data-stale="true"]').count(),
+          confirmedPayloadMatches: true,
+          exactConfirmedDraft: true,
+          compilerRequestsDuringReview: compilerRequests.length - beforeReviewRequests,
+          remainingWorkers: compilers.size,
+        });
+        await page.screenshot({ path: resolve(evidence, `${family}-${change}-confirmed.png`) });
+        await persist();
+        console.log(`[exercise-check] ${family} ${change} transaction passed`);
+      }
+      await page.setViewportSize({ width: 390, height: 844 });
       assert.ok(peak <= 1, `observed ${peak} simultaneous compiler workers`);
       report.observations.push({
         family,

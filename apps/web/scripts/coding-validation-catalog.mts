@@ -13,7 +13,7 @@ export const CODING_VALIDATION_SOURCE_CASE_IDS: Readonly<Record<CodingProofKind,
   'actual-host-coding-authoring': AUTHORING_HOST_CASE_IDS,
   'actual-host-coding-solving': LEARNER_HOST_CASE_IDS,
   'actual-host-coding-official-cycle': CORE_CODING_PROOF_CASE_IDS,
-  'actual-runtime-coding-authoring-validation': ['CG-AUTHOR-VALIDATE-001'],
+  'actual-runtime-coding-authoring-validation': ['CG-AUTHOR-VALIDATE-001', 'CG-AUTHOR-RESET-001'],
 };
 
 type CaseInput = Pick<CodingValidationCase, 'id' | 'title' | 'suite' | 'requirements' | 'steps' | 'expected'> &
@@ -165,6 +165,7 @@ const remaining = [
     expected: expected('Correct/wrong diagnostics and stale state agree with the candidate.', 'Author test runs remain separate from official submissions.'),
   }),
   defineCase({ id: 'CG-AUTHOR-RESET-001', title: 'Apply family/environment/reset changes only after confirming their impact', suite: 'authoring',
+    source: { kind: 'actual-runtime-coding-authoring-validation', caseId: 'CG-AUTHOR-RESET-001' },
     requirements: ['CS-REF-08'], owner: 'coding-surface',
     steps: ['Make a destructive candidate change, cancel it and compare the unchanged draft.', 'Confirm it and verify one atomic change with stale success cleared.'],
     expected: expected('Impact is explained, cancellation is lossless and confirmation is atomic.', 'Persistence receives only the confirmed candidate state.'),

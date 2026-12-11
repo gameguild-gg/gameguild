@@ -7,6 +7,26 @@ export interface CodingRuntimeValidationOptions {
   readonly signal?: AbortSignal;
 }
 
+export interface CodingRuntimeTransactionObservation {
+  readonly family: CodingValidationFamily;
+  readonly change: 'family' | 'language' | 'starter';
+  readonly impact: readonly string[];
+  readonly reference: { readonly passed: number; readonly failed: number; readonly total: number };
+  readonly incorrect: { readonly passed: number; readonly failed: number; readonly total: number };
+  readonly pendingChanges: number;
+  readonly cancelledChanges: number;
+  readonly confirmedChanges: number;
+  readonly cancelledDraftUnchanged: boolean;
+  readonly initialChecksFresh: boolean;
+  readonly cancelledChecksFresh: boolean;
+  readonly confirmedChecksStale: boolean;
+  readonly staleArticles: number;
+  readonly confirmedPayloadMatches: boolean;
+  readonly exactConfirmedDraft: boolean;
+  readonly compilerRequestsDuringReview: number;
+  readonly remainingWorkers: number;
+}
+
 export const CODING_RUNTIME_VALIDATION_CASE_IDS = [
   'UX04-B-function', 'UX04-B-standard-io', 'UX04-B-redacted-preview',
   'UX04-B-layout', 'UX04-B-build-failure', 'UX04-B-cancel',
@@ -30,11 +50,15 @@ export const CODING_RUNTIME_SDK_SOURCE_PATHS = [
   'browser/src/createEmception.ts', 'browser/src/worker-client.ts',
   'browser/src/worker-entry.ts', 'browser/src/tool-runner.ts',
 ] as const;
+export const CODING_RUNTIME_DRAFT_SOURCE_PATHS = [
+  'authoring-draft.ts', 'authoring-draft-schema.ts', 'authoring-draft-contracts.ts',
+] as const;
 
 export const CODING_RUNTIME_SOURCE_PATHS = [
   ...CODING_RUNTIME_SURFACE_PATHS.map(path => `packages/features/coding-surface/src/${path}`),
   ...CODING_RUNTIME_SDK_BUILT_PATHS.map(path => `tools/emception/packages/browser/dist/${path}`),
   ...CODING_RUNTIME_SDK_SOURCE_PATHS.map(path => `tools/emception/packages/${path}`),
+  ...CODING_RUNTIME_DRAFT_SOURCE_PATHS.map(path => `packages/features/coding/src/${path}`),
   'tools/emception/packages/core/dist/runtime/worker-orchestrator.js',
   'packages/features/coding/src/native-function-support.ts',
   'apps/web/public/emception/manifest.json',
@@ -93,6 +117,7 @@ export function normalizeCodingRuntimeHashes(value: unknown): Readonly<Record<st
     ['sourceHashes', CODING_RUNTIME_SURFACE_PATHS, 'packages/features/coding-surface/src/'],
     ['sdkBuiltHashes', CODING_RUNTIME_SDK_BUILT_PATHS, 'tools/emception/packages/browser/dist/'],
     ['sdkSourceHashes', CODING_RUNTIME_SDK_SOURCE_PATHS, 'tools/emception/packages/'],
+    ['codingSourceHashes', CODING_RUNTIME_DRAFT_SOURCE_PATHS, 'packages/features/coding/src/'],
   ] as const) {
     const values = object(source[field]);
     for (const path of paths) result[prefix + path] = hash(values[path]);
@@ -131,6 +156,7 @@ export function assertCodingRuntimeValidationEvidence(value: unknown): void {
   const drafts = rows(source.draftObservations, 2);
   const executions = rows(source.observations, 2);
   const layouts = rows(source.layouts, 4);
+  const transactions = rows(source.transactionObservations, 6);
   for (const family of ['function', 'standard-io']) {
     for (const role of ['reference', 'incorrect']) {
       const row = one(solutions, { family, role });
@@ -150,6 +176,26 @@ export function assertCodingRuntimeValidationEvidence(value: unknown): void {
     equal(execution.protectedDataAbsentFromPreview, true);
     equal(execution.storageEntries, 0);
     for (const preview of [true, false]) equal(one(layouts, { family, preview }).width, 390);
+    for (const change of ['family', 'language', 'starter']) {
+      const row = one(transactions, { family, change });
+      const impact = change === 'starter'
+        ? ['Replace source in /home/user/main.cpp', 'Protected solutions remain unchanged']
+        : [`${change === 'family' ? 2 : 0} tests removed`, '0 cases reconciled', '2 files to review'];
+      const observedImpact = list(row.impact);
+      equal(observedImpact.length, impact.length);
+      impact.forEach((text, index) => equal(observedImpact[index], text));
+      for (const role of ['reference', 'incorrect']) {
+        const counts = object(row[role]);
+        equal(counts.passed, role === 'reference' ? 2 : 0);
+        equal(counts.failed, role === 'reference' ? 0 : 2);
+        equal(counts.total, 2);
+      }
+      for (const field of ['cancelledDraftUnchanged', 'initialChecksFresh', 'cancelledChecksFresh',
+        'confirmedChecksStale', 'confirmedPayloadMatches', 'exactConfirmedDraft']) equal(row[field], true);
+      for (const field of ['pendingChanges', 'cancelledChanges', 'compilerRequestsDuringReview', 'remainingWorkers']) equal(row[field], 0);
+      equal(row.confirmedChanges, 1);
+      equal(row.staleArticles, 2);
+    }
   }
   const cancellation = object(source.cancellation);
   equal(cancellation.family, 'function');
