@@ -17,6 +17,10 @@ const id = 'CG-CONTRACT-PARITY-001';
 const environment = { webBaseUrl: 'http://localhost:3000', apiBaseUrl: 'http://localhost:8080' };
 const sha = 'a'.repeat(64);
 const prefix = 'GameGuild.Learning.Assessments.CodeAdapter.Tests.';
+const identityId = 'CG-CONTRACT-IDENTITY-001';
+const identityFields = ['snapshot-schema', 'content-type', 'adapter-key', 'adapter-version', 'handler-key', 'handler-version',
+  'definition-type', 'definition-version', 'definition-family', 'response-schema', 'response-content-type',
+  'payload-schema', 'toolchain-version', 'toolchain-abi', 'toolchain-digest', 'runtime'];
 const rows = /** @type {const} */ ([
   ['accepted', ['canonical-text', 'relative-path', 'workspace-alias', 'empty-delta'], 'CG-CONTRACT-PARITY-001: accepts ', ' with exact canonical text', 'SharedResponse_PreservesExactCanonicalText'],
   ['definitionRejected', ['unknown-definition-type', 'unknown-definition-version', 'unknown-exercise-family'], 'CG-CONTRACT-IDENTITY-001: rejects ', '', 'SharedDefinition_RejectsUnknownIdentity'],
@@ -25,7 +29,7 @@ const rows = /** @type {const} */ ([
 ]);
 
 /** @returns {import('./coding-validation-parity-contracts.mts').CodingParityEvidence} */
-function fixture() {
+function historicalFixture() {
   const ts = [];
   const backend = [];
   for (const family of ['function', 'standard-io']) {
@@ -54,6 +58,61 @@ function fixture() {
         command: { executable: 'dotnet', args: [...CODING_PARITY_BACKEND_ARGS], exitCode: 0, signal: null, interruption: null } },
     ] };
 }
+
+function identityFixture() {
+  const source = historicalFixture();
+  const backend = source.suites.find(suite => suite.runner === 'vstest');
+  assert.ok(backend);
+  const tests = [...backend.tests];
+  for (const family of ['function', 'standard-io']) {
+    const control = `${prefix}CodeOfficialIdentityBoundaryTests.OfficialSubmit_CanonicalIdentityFinalizesExactlyOneResult(family: "${family}")`;
+    tests.push({ id: control, name: control, passed: true });
+    for (const field of identityFields) {
+      const name = `${prefix}CodeOfficialIdentityBoundaryTests.OfficialSubmit_RejectsUnknownIdentityWithoutProducingGrade(family: "${family}", field: "${field}")`;
+      tests.push({ id: name, name, passed: true });
+    }
+  }
+  Reflect.set(backend, 'tests', tests);
+  Reflect.set(backend, 'total', 316);
+  Reflect.set(backend, 'passed', 316);
+  return source;
+}
+
+function fixture() { return identityFixture(); }
+
+test('official identity: complete existing suites plus both-family service negatives and positives satisfy the oracle', () => {
+  assert.doesNotThrow(() => assertCodingParityEvidence(identityFixture()));
+});
+
+test('official identity: the historical passing 72/282 source is insufficient for the stronger current contract', () => {
+  assert.throws(() => assertCodingParityEvidence(historicalFixture()), TypeError);
+});
+
+test('official identity: selection and projection bind only parity plus identity, not private or access gaps', () => {
+  const plan = planCodingValidationExecution({ ids: [identityId] });
+  assert.deepEqual(plan.blockedCaseIds, []);
+  assert.deepEqual(plan.groups.map(group => group.sourceKind), [kind]);
+  const candidate = createCodingValidationCandidate(identityFixture());
+  assert.equal(candidate.sourceOraclePassed, true);
+  assert.deepEqual(candidate.cases.filter(row => row.status === 'pass').map(row => row.id).sort(), [identityId, id]);
+  assert.equal(candidate.executionLayer, 'contract');
+  assert.equal(candidate.expectedBinding.artifactSha256, null);
+  assert.equal(candidate.canonicalStatusUpdated, false);
+  assert.ok(candidate.cases.filter(row => ![id, identityId].includes(row.id)).every(row => row.evidence === 'not-observed'));
+});
+
+test('official identity: no positive control or single-axis family negative may be replaced with an unrelated pass', () => {
+  for (const family of ['function', 'standard-io']) for (const field of [null, ...identityFields]) {
+    const value = identityFixture();
+    const row = value.suites.find(suite => suite.runner === 'vstest')?.tests.find(row =>
+      row.name.includes('CodeOfficialIdentityBoundaryTests.') && row.name.includes(`family: "${family}"`) &&
+      (field === null ? row.name.includes('CanonicalIdentity') : row.name.includes(`field: "${field}"`)));
+    assert.ok(row);
+    Reflect.set(row, 'name', 'synthetic-unrelated-identity-row');
+    assert.throws(() => assertCodingParityEvidence(value), TypeError);
+    assert.equal(createCodingValidationCandidate(value).cases.filter(row => row.status === 'pass').length, 0);
+  }
+});
 
 /** @param {(value: ReturnType<typeof fixture>) => void} mutate */
 function rejects(mutate) {
@@ -129,14 +188,15 @@ test('missing fixture, product, reader or built-assembly provenance and source d
   rejects(value => { const suite = value.suites[0]; assert.ok(suite); Reflect.set(suite, 'reportSha256', 'bad'); });
 });
 
-test('contract mapping passes only PARITY and explicitly retains host, identity, private and canonical gaps', () => {
+test('contract mapping passes only PARITY and IDENTITY and retains host, private, access and canonical gaps', () => {
   const candidate = createCodingValidationCandidate({ ...fixture(), password: 'private-password', rawReport: 'private-reference' });
   assert.equal(candidate.sourceOraclePassed, true);
   assert.equal(candidate.executionLayer, 'contract');
   assert.equal(candidate.expectedBinding.artifactSha256, null);
   assert.equal(candidate.canonicalStatusUpdated, false);
-  assert.deepEqual(candidate.cases.filter(row => row.status === 'pass'), [{ id, status: 'pass', evidence: 'passed-contract-oracle' }]);
-  assert.ok(candidate.cases.filter(row => row.id !== id).every(row => row.evidence === 'not-observed'));
+  assert.deepEqual(candidate.cases.filter(row => row.status === 'pass'), [id, identityId].map(id =>
+    ({ id, status: 'pass', evidence: 'passed-contract-oracle' })));
+  assert.ok(candidate.cases.filter(row => ![id, identityId].includes(row.id)).every(row => row.evidence === 'not-observed'));
   assert.equal(candidate.deliveryScopes.find(row => row.delivery === 'coding-completion')?.status, 'pending');
   assert.doesNotMatch(JSON.stringify(candidate), /private-|SharedResponse_|synthetic-unrelated|"tests":|"command":/);
 });
@@ -150,10 +210,10 @@ test('failed or incomplete parity source cannot promote a case through a passed 
   assert.equal(candidate.cases.find(row => row.id === id)?.evidence, 'failed-contract-oracle');
 });
 
-test('parity selection uses the existing controller without unblocking identity or manual acceptance', async () => {
+test('parity selection preserves the complete parity/identity oracle without unblocking private or manual acceptance', async () => {
   const plan = planCodingValidationExecution({ ids: [id] });
   assert.deepEqual(plan.blockedCaseIds, []);
-  assert.deepEqual(plan.groups, [{ sourceKind: kind, requestedCaseIds: [id], requiredSourceCaseIds: [id] }]);
+  assert.deepEqual(plan.groups, [{ sourceKind: kind, requestedCaseIds: [id], requiredSourceCaseIds: [id, identityId] }]);
   const value = fixture();
   /** @type {string[]} */
   const calls = [];
@@ -164,8 +224,10 @@ test('parity selection uses the existing controller without unblocking identity 
   });
   assert.equal(result.exitCode, 0);
   assert.deepEqual(calls, ['acquire', 'release']);
-  assert.deepEqual(result.groups[0]?.verifiedCaseIds, [id]);
-  assert.ok(planCodingValidationExecution({ delivery: 'coding-completion' }).blockedCaseIds.includes('CG-CONTRACT-IDENTITY-001'));
+  assert.deepEqual(result.groups[0]?.verifiedCaseIds, [id, identityId]);
+  const full = planCodingValidationExecution({ delivery: 'coding-completion' });
+  assert.ok(!full.blockedCaseIds.includes(identityId));
+  assert.ok(full.blockedCaseIds.includes('CG-PROJECTION-PRIVATE-001'));
 });
 
 test('contract report labels cannot imply host contact or runtime artifact execution', async context => {
@@ -231,7 +293,8 @@ test('actual xUnit truncated labels retain both distinct tests and duplicate IDs
   assert.throws(() => readCodingParityTrxReport(xml.replace('testId="b"', 'testId="a"'), sha, command), TypeError);
   const source = structuredClone(fixture());
   const suite = source.suites[1]; assert.ok(suite);
-  const final = suite.tests.at(-1); const preceding = suite.tests.at(-2); assert.ok(final && preceding);
+  const [preceding, final] = suite.tests.filter(row => row.name.startsWith('synthetic-unrelated-backend-'));
+  assert.ok(final && preceding);
   Reflect.set(final, 'name', preceding.name);
   assert.doesNotThrow(() => assertCodingParityEvidence(source));
   Reflect.set(final, 'id', preceding.id);
