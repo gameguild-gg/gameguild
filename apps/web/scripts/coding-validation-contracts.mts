@@ -21,7 +21,7 @@ export const CODING_VALIDATION_SUITES = [
 export type CodingValidationSuite = (typeof CODING_VALIDATION_SUITES)[number];
 export type CodingProofKind =
   | 'actual-host-coding-authoring' | 'actual-host-coding-solving' | 'actual-host-coding-official-cycle'
-  | 'actual-runtime-coding-authoring-validation';
+  | 'actual-runtime-coding-authoring-validation' | 'actual-contract-coding-parity';
 
 export interface CodingValidationCase {
   readonly id: string;
@@ -64,7 +64,8 @@ export interface CodingValidationSelection {
 export interface CodingValidationObservation {
   readonly id: string;
   readonly status: CodingValidationStatus;
-  readonly evidence: 'passed-host-oracle' | 'failed-host-oracle' | 'passed-runtime-oracle' | 'failed-runtime-oracle' | 'not-observed';
+  readonly evidence: 'passed-host-oracle' | 'failed-host-oracle' | 'passed-runtime-oracle' | 'failed-runtime-oracle' |
+    'passed-contract-oracle' | 'failed-contract-oracle' | 'not-observed';
 }
 
 export interface CodingValidationDeliverySummary {
@@ -81,7 +82,7 @@ export interface CodingValidationCandidate {
   readonly schemaVersion: 1;
   readonly canonicalStatusUpdated: false;
   readonly sourceKind: CodingProofKind;
-  readonly executionLayer: 'host' | 'isolated-runtime';
+  readonly executionLayer: 'host' | 'isolated-runtime' | 'contract';
   readonly sourceOraclePassed: boolean;
   readonly sourceFailure: 'source-reported-failure' | 'source-contract-rejected' | null;
   readonly commit: string;
