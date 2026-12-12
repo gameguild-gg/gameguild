@@ -1,25 +1,26 @@
 # Part-04 implementation state
 
-Updated: 2026-12-12. Current scope: D-04-20 / CS-ADR-103. Active: D-04-39 / CS-ADR-122.
+Updated: 2026-12-12. Current scope: D-04-20 / CS-ADR-103. Active: D-04-40 / CS-ADR-123.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
 
-**E2E-06 / 03-C1: registered automatic profiles await actual qualification.**
-The [profile ledger](../../../testing/coding-grading/profile-entry-evidence.md)
-retains intended REDs, strict types, all 31 new controls/187 complete catalog
-tests and exact twelve-path unsuppressed lint. Smoke executes the complete
-36-case practice/official scope; full selects 49 automatic completion cases
-through six whole original sources. Require consistent reviewed provenance
-across groups. Human remains not observed; no whole-plan/canonical approval.
-There is no second lifecycle or SDK/product/auth/schema change. The focused
-diagnostic practice replay passes eight cases at its captured `0188ad3115`
-source, without errors/leaks/workers/cleanup/fallbacks; the prior intermittent
-privacy-finish fault did not recur and remains unexplained. Next freeze/commit,
-qualify actual recipes and final affected gates. Preserve consumer evidence,
-all three failed access invocations, C3/host findings and pending web/human/CI.
-Whole 03/04 is not complete.
+**E2E-06 / 03-C1: actual profiles fail; bounded worker-write repair needs replay.**
+At `0a5cfd8deb`, full solution build and ten local gates pass, 403 stable
+identities. [Actual full](../../../testing/coding-grading/profile-entry-evidence.md)
+fails the unchanged error-free C3 oracle and correctly leaves five groups not
+run. Actual smoke passes eight practice cases but official privacy cleanup
+fails on `worker-snapshot-install`, after three academic flows; zero official
+cases qualify. Owned fixtures/ports are removed, not a passing inspection.
+The [real isolated reproducer](../../../testing/coding-grading/worker-snapshot-lifetime-evidence.md)
+and independent REDs precede a minimal collector-only lifetime repair. Preserve
+strict actual reads/live pending writes, original deadlines/HTTP reader and
+every source oracle. Ten `coding-access-gates-Foke77` gates pass with 403
+stable identities: strict types/lint, 738 Coding/125 adjacent/66 lab/171 Quiz
+and AGENTS 587/833/8. Commit/freeze, then qualify fresh complete sources and
+final web/Quiz gates. No application/SDK/auth/schema change or canonical
+promotion. C3, human and official CI remain open; whole 03/04 is incomplete.
 
 ### Retained consumer checkpoint
 

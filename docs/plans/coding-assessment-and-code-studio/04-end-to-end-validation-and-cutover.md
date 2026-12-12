@@ -1,6 +1,6 @@
 # Part 04. End-to-end validation and coding grading acceptance
 
-Aligned: 2026-12-12. Scope: D-04-20 / CS-ADR-103. Active: D-04-39 / CS-ADR-122.
+Aligned: 2026-12-12. Scope: D-04-20 / CS-ADR-103. Active: D-04-40 / CS-ADR-123.
 Status: catalog, bounded official core and shared web lab implemented;
 bounded actual gradebook/functional Quiz regression locally qualified;
 essential host closure, human, orchestration and CI open.

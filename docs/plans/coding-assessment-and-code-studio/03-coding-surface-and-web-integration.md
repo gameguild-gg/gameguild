@@ -42,9 +42,11 @@ walkthrough alone remains unmapped. This is not passing qualification: the
 complete access host still needs its fresh actual gate. The consumer source
 qualifies locally only at its recorded source.
 CS-ADR-122 registers the strict automatic smoke/full profiles with 31 new /
-187 catalog controls, not actual recipe or whole-plan approval. See the
+187 catalog controls. Their first actual invocations fail, not whole-plan approval. See the
 [profile ledger](../../testing/coding-grading/profile-entry-evidence.md) and
 paired state for current gates, retained failures and repairs.
+CS-ADR-123's isolated worker-lifetime reproducer and collector-only repair
+pass strict local gates; fresh complete-source qualification remains required.
 Contracts cannot certify host,
 runtime, privacy storage/logs or academic acceptance.
 Next: qualify the registered browser profiles and their complete actual source

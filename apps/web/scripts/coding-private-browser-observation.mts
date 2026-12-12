@@ -89,6 +89,15 @@ export function observeCodingLearnerPrivacy(
     if (error.message.includes(marker) || error.stack?.includes(marker)) leak('browser error');
   };
   const workerListeners = new Map<Worker, () => void>();
+  const whileWorkerAlive = async (worker: Worker, operation: () => Promise<unknown>): Promise<boolean> => {
+    const lifetime = Promise.withResolvers<boolean>();
+    const closed = () => { lifetime.resolve(false); };
+    worker.once('close', closed);
+    try {
+      if (!page.workers().includes(worker)) return false;
+      return await Promise.race([operation().then(() => true), lifetime.promise]);
+    } finally { worker.off('close', closed); }
+  };
   const workerCreated = (worker: Worker) => {
     if (workerListeners.has(worker)) return;
     const closed = () => {
@@ -99,7 +108,8 @@ export function observeCodingLearnerPrivacy(
     worker.on('console', consoleMessage);
     worker.once('close', closed);
     // An installation miss retains strict event inspection; no event is waived.
-    pending.push(track('worker-snapshot-install', worker.evaluate(installCodingConsoleSnapshot, options)
+    pending.push(track('worker-snapshot-install', whileWorkerAlive(worker, () => worker.evaluate(installCodingConsoleSnapshot, options))
+      .then(installed => { if (!installed) snapshotInstallFailures++; })
       .catch(() => { snapshotInstallFailures++; })));
   };
   const drain = async (): Promise<void> => {
@@ -184,7 +194,7 @@ export function observeCodingLearnerPrivacy(
         for (const outcome of drained) if (outcome.status === 'rejected') failures.push(outcome.reason);
         const restoration = Promise.allSettled([
           ...workers.map(worker => track('worker-snapshot-restore', (async () => {
-            try { await worker.evaluate(restoreCodingConsoleSnapshot, snapshotKey); }
+            try { await whileWorkerAlive(worker, () => worker.evaluate(restoreCodingConsoleSnapshot, snapshotKey)); }
             catch (error) { if (page.workers().includes(worker)) throw error; }
           })())),
           ...(page.isClosed() ? [] : [track('page-snapshot-restore', page.evaluate(restoreCodingConsoleSnapshot, snapshotKey))]),

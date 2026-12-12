@@ -659,6 +659,18 @@ the existing rejecting writer's behavior. All 31 new controls/187 complete
 catalog tests, strict types and exact lint pass; actual entries, host findings,
 web build, human and official CI acceptance stay open.
 
+## D-04-40. Worker snapshot lifetime does not waive privacy reads
+
+Date: 2026-12-12. Status: repair locally qualified; actual replay pending.
+CS-ADR-123 and the [lifetime ledger](../../../testing/coding-grading/worker-snapshot-lifetime-evidence.md)
+record the actual fixed-phase smoke failure and its real isolated reproducer.
+Snapshot writes may end when their own worker closes; installation misses stay
+counted, strict event fallback and all actual log/body reads stay required.
+Live unfinished writes retain the original deadline/failure. Independent REDs,
+minimal collector-only repair, unchanged HTTP observer and whole affected
+source qualification are mandatory. Keep old failed profiles and human/C3/CI
+gates separate; no SDK, product, authorization, schema or canonical change.
+
 ## Como atualizar
 
 Registrar aqui somente decisoes que alterem fronteiras, oracles, privacidade,
