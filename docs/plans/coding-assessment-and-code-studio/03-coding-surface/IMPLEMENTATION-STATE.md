@@ -1,25 +1,28 @@
 # Coding surface implementation state
 
 Updated: 2026-12-12. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Current scope: CS-ADR-103 / D-04-20. Active: CS-ADR-122 / D-04-39. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Current scope: CS-ADR-103 / D-04-20. Active: CS-ADR-123 / D-04-40. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
 
-**03-C1 / E2E-06: automatic profiles implemented; actual recipes still pending.**
-The [profile ledger](../../../testing/coding-grading/profile-entry-evidence.md)
-records strict contracts, independent REDs, all 31 new controls and the complete
-187-case catalog suite, plus exact twelve-path unsuppressed lint. Root smoke
-requests 36 practice/official cases; full requests all 49 automatic completion
-obligations in six complete sources. One commit/local context/consistent hashes
-must span groups. Human stays not observed; whole-plan/canonical certification
-is false. No second lifecycle, product/SDK/auth/schema change or weakened oracle.
-The diagnostic [practice replay](../../../testing/coding-grading/access-closure-evidence.md)
-passes all eight cases at `0188ad3115` plus captured worktree, zero reported
-errors/cleanup/workers/fallbacks; the earlier intermittent finish fault remains
-unexplained, not repaired. Next freeze/commit, execute the actual registered
-recipes and final affected gates. Preserve qualified consumers below, all
-three access failures, C3/host findings and pending web/human/official-CI gates.
-Whole 03/04 remains open.
+**03-C1 / E2E-06: actual profiles fail; worker-lifetime repair locally qualified.**
+At `0a5cfd8deb`, full solution build and all ten local gates pass with 403
+stable identities. Actual [full and smoke](../../../testing/coding-grading/profile-entry-evidence.md)
+both fail: unchanged authoring C3 records three browser fetch errors; official
+smoke identifies a pending `worker-snapshot-install` after three academic flows.
+Practice passes eight cases, but zero official cases qualify. Both owned
+fixtures/ports clean up; official inspection/protocol cleanup stays failed.
+The [isolated reproducer](../../../testing/coding-grading/worker-snapshot-lifetime-evidence.md)
+needs no application or SDK. Independent REDs precede a collector-only repair:
+snapshot writes follow their own worker lifetime; actual log/body reads and
+live unfinished writes remain strict. All ten `coding-access-gates-Foke77`
+gates pass with 403 unchanged identities, 738 Coding/125 adjacent/66 lab/171
+Quiz and AGENTS 587/833/8, strict types and exact unsuppressed lint.
+Next commit/freeze and execute fresh complete sources plus final web/Quiz
+gates. Preserve every failed source and historical unexplained finish fault;
+this bounded repair is not a claim about all earlier failures. Original C3,
+human and official CI remain open. No SDK/product/auth/schema change, second
+lifecycle or canonical promotion; whole 03/04 remains incomplete.
 
 ### Retained consumer checkpoint
 

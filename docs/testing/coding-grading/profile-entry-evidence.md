@@ -1,8 +1,8 @@
 # Coding validation profile entries
 
 Date: 2026-12-12. Scope: 03-C1 / E2E-06, CS-ADR-122 / D-04-39. Implemented;
-local contracts qualify, but no actual
-profile qualification or complete 03/04 acceptance is claimed here.
+local contracts qualify; first actual full and smoke invocations fail.
+No complete 03/04 acceptance is claimed here.
 
 ## Specification and boundaries
 
@@ -72,9 +72,41 @@ directories. The profile's `report.json` and `candidate-*/report.json` /
 reset, fresh or human-lifecycle flags. Human scenario manipulation stays at
 `/workspace/learning/grading-validation`.
 
-## Pending actual gates
+## First actual invocations, source `0a5cfd8deb`
 
-Actual recipe execution remains required; unit process fixtures are not
-application acceptance. Final same-source gates must follow the last commit.
-Preserve consumer/access qualification in their separate ledgers, plus final
-Quiz, builds, human and official CI acceptance. No canonical status changes.
+The full solution builds warning-clean in
+`/tmp/coding-final-prepare-Apq2E8/report.json`. All ten gates in
+`/tmp/coding-access-gates-C90Ocz/report.json` pass with 403 stable identities:
+strict validation/learner types, exact 32-path unsuppressed lint, 738 Coding,
+121 adjacent, 66 lab, 171 Quiz and AGENTS security selections 587/833/8.
+These local contracts do not establish application acceptance.
+
+`pnpm coding:validation:full` exits 1 in 107,023 ms. Preserve
+`/tmp/coding-profile-live-full-2tSXbU/receipt.json` and
+`profile-full-77YIPj/report.json`. Original `host-authoring-n0sLJy` completes
+all eight functional authoring rows but records three browser `Failed to fetch`
+errors and the consequential whole-oracle error. Zero cases are verified;
+the other five groups are explicitly not run. Owned cleanup succeeds. The
+unchanged error-free C3 gate remains failed. A generic Server Action stack
+alone does not identify each current failing action or prove a new root cause.
+Keep the existing user-deferred global-preference investigation separate.
+
+Read-only `/tmp/coding-full-failure-audit-L6iICj/report.json` verifies nonzero
+propagation, exact failed source/candidate, zero passing rows, reviewed hashes,
+private permissions, canonical bytes and owned cleanup. This is a passing
+failure-propagation audit, **not** a passing full profile.
+
+`pnpm coding:validation:smoke` also exits 1, in 2,158,872 ms. Preserve
+`/tmp/coding-profile-live-smoke-UtdNuF/receipt.json` and
+`profile-smoke-Ti6tRG/report.json`. Practice `host-solving-Qb2TjW` passes all
+eight cases. Official `host-official-gLX2vq` fails after three academic flows
+and nine gradebook observations: `worker-snapshot-install` remains unfinished.
+The candidate verifies zero official cases. No private leak or surviving
+worker is reported and owned fixture/port cleanup succeeds, but privacy
+inspection/protocol cleanup is correctly failed.
+
+CS-ADR-123 / D-04-40's [lifetime repair](./worker-snapshot-lifetime-evidence.md)
+has a real isolated reproducer and independent REDs. Its minimal observer-only
+change passes all ten local gates; fresh whole-source qualification is pending.
+Preserve all failed sources. Final isolated sources, Quiz, web build, human
+and official CI remain separate; no canonical status changes.

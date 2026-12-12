@@ -3788,6 +3788,23 @@ Recorded: 2026-12-11. Status: aceita. Paired D-04-34.
   unqualified until executed. Paired decision: D-04-39.
 - Evidence: [profile ledger](../../../testing/coding-grading/profile-entry-evidence.md).
 
+## `CS-ADR-123`. Worker snapshot writes follow their owner's lifetime
+
+- Date: 2026-12-12. Status: repair locally qualified; actual replay pending.
+- Actual smoke identifies `worker-snapshot-install` as the unfinished operation.
+  A real module-worker probe reproduces it without application/SDK/compiler:
+  the worker closes during dependency loading but its queued evaluation stays
+  pending. This is an observer setup-lifetime defect, not an academic failure.
+- Bind only optional snapshot installation/restoration writes to their own
+  worker's close event. Count missed installation using the existing diagnostic;
+  preserve strict event fallback, all actual log/body reads and the original
+  30-second live-operation deadline. No other worker/read may be waived.
+- Strict existing contract and independent real-Chrome REDs precede the minimal
+  collector change, full affected gates and a fresh whole-source run. Preserve
+  both failed root profiles, C3, historical failures and separate human/CI gates.
+  No SDK/library/product/auth/schema or canonical change. Paired D-04-40.
+- Evidence: [lifetime ledger](../../../testing/coding-grading/worker-snapshot-lifetime-evidence.md).
+
 ## Modelo para novas decisoes
 
 ```text
