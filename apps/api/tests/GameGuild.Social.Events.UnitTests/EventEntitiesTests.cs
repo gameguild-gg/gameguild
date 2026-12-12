@@ -27,6 +27,14 @@ public sealed class EventSeriesTests
             options.Description);
     }
 
+    private static EventSeries CreateWithWindows(int horizonWeeks, int proposalWindowDays, int voteWindowDays) =>
+        Create(options =>
+        {
+            options.HorizonWeeks = horizonWeeks;
+            options.ProposalWindowDays = proposalWindowDays;
+            options.VoteWindowDays = voteWindowDays;
+        });
+
     [Fact]
     public void Create_StoresTheSettingsOfTheCast()
     {
@@ -82,35 +90,35 @@ public sealed class EventSeriesTests
     [Theory]
     [InlineData(0, 10, 7)]
     [InlineData(27, 10, 7)]
-    [InlineData(2, 10, 7)]
     public void Create_RejectsAHorizonThatIsTooShortOrTooLong(int horizonWeeks, int proposalWindowDays, int voteWindowDays)
     {
-        var act = () => Create(options =>
-        {
-            options.HorizonWeeks = horizonWeeks;
-            options.ProposalWindowDays = proposalWindowDays;
-            options.VoteWindowDays = voteWindowDays;
-        });
+        var act = () => CreateWithWindows(horizonWeeks, proposalWindowDays, voteWindowDays);
 
-        act.Should().Throw<ArgumentException>();
+        act.Should().Throw<ArgumentOutOfRangeException>()
+            .Which.ParamName.Should().Be("horizonWeeks");
+    }
+
+    [Fact]
+    public void Create_RejectsAHorizonThatLeavesNoWeekBeyondTheProposalWindow()
+    {
+        var act = () => CreateWithWindows(horizonWeeks: 2, proposalWindowDays: 10, voteWindowDays: 7);
+
+        act.Should().Throw<ArgumentException>()
+            .WithMessage("The horizon must leave a week beyond the proposal window, or cycles would open late.*");
     }
 
     [Theory]
-    [InlineData(8, 0, 4)]
-    [InlineData(8, 29, 7)]
-    [InlineData(8, 10, 3)]
-    [InlineData(8, 10, 10)]
-    [InlineData(8, 10, 11)]
-    public void Create_RejectsWindowsThatCouldNeverRun(int horizonWeeks, int proposalWindowDays, int voteWindowDays)
+    [InlineData(8, 0, 4, "proposalWindowDays")]
+    [InlineData(8, 29, 7, "proposalWindowDays")]
+    [InlineData(8, 10, 3, "voteWindowDays")]
+    [InlineData(8, 10, 10, "voteWindowDays")]
+    [InlineData(8, 10, 11, "voteWindowDays")]
+    public void Create_RejectsWindowsThatCouldNeverRun(int horizonWeeks, int proposalWindowDays, int voteWindowDays, string rejectedParameter)
     {
-        var act = () => Create(options =>
-        {
-            options.HorizonWeeks = horizonWeeks;
-            options.ProposalWindowDays = proposalWindowDays;
-            options.VoteWindowDays = voteWindowDays;
-        });
+        var act = () => CreateWithWindows(horizonWeeks, proposalWindowDays, voteWindowDays);
 
-        act.Should().Throw<ArgumentException>();
+        act.Should().Throw<ArgumentOutOfRangeException>()
+            .Which.ParamName.Should().Be(rejectedParameter);
     }
 
     [Fact]
