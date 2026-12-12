@@ -9,7 +9,11 @@ import type { CodingProofKind } from './coding-validation-contracts.mts';
 import type { CodingValidationExecutionIdentity, CodingValidationExecutionPorts } from './coding-validation-orchestration-contracts.mts';
 
 export const CODING_VALIDATION_HOST_SOURCE_PATHS = [
-  'apps/web/package.json', 'scripts/e2e-stack.mjs',
+  'package.json', 'apps/web/package.json', 'scripts/e2e-stack.mjs',
+  'apps/web/scripts/coding-validation-profile-contracts.mts',
+  'apps/web/scripts/coding-validation-profiles.mts',
+  'apps/web/scripts/coding-validation-profile-entry.mts',
+  'apps/web/scripts/coding-validation-report.mts',
   'apps/web/scripts/coding-validation-contracts.mts',
   'apps/web/scripts/coding-validation-catalog.mts',
   'apps/web/scripts/coding-validation-evidence.mts',
