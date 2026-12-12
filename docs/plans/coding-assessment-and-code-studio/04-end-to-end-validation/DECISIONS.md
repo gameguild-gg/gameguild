@@ -643,6 +643,22 @@ exact lint pass; actual qualification remains required. Eligibility is 49
 cases, with human alone unmapped. Preserve both failed access sources and
 pending full-host/root-profile/C3/human/build/CI acceptance.
 
+## D-04-39. Automatic profiles are not human or whole-plan approval
+
+Date: 2026-12-12. Status: implemented; actual qualification pending.
+CS-ADR-122 and the [profile ledger](../../../testing/coding-grading/profile-entry-evidence.md)
+register the existing controller's 36-case smoke and 49-case automatic full.
+Keep complete original source oracles, unmapped-source rejection and nonzero
+failure/signal/cleanup propagation. The manual case remains explicitly not
+observed, with no whole-plan/canonical certification. Full-delivery selection
+itself still blocks on that human obligation. No second scenario lifecycle,
+SDK/IDE edit, platform/schema change or silent C3 exclusion is introduced.
+Allowlisted profile/source provenance must retain one commit/local context
+and consistent hashes across groups. Structured failed candidates preserve
+the existing rejecting writer's behavior. All 31 new controls/187 complete
+catalog tests, strict types and exact lint pass; actual entries, host findings,
+web build, human and official CI acceptance stay open.
+
 ## Como atualizar
 
 Registrar aqui somente decisoes que alterem fronteiras, oracles, privacidade,

@@ -1,6 +1,6 @@
 # Part 04. End-to-end validation and coding grading acceptance
 
-Aligned: 2026-12-12. Scope: D-04-20 / CS-ADR-103. Active: D-04-38 / CS-ADR-121.
+Aligned: 2026-12-12. Scope: D-04-20 / CS-ADR-103. Active: D-04-39 / CS-ADR-122.
 Status: catalog, bounded official core and shared web lab implemented;
 bounded actual gradebook/functional Quiz regression locally qualified;
 essential host closure, human, orchestration and CI open.
@@ -40,10 +40,13 @@ source with `CG-CONTRACT-IDENTITY-001`'s
 two canonical positives and 32 no-grade negatives, retaining every original
 row in the 72/316 suites. This is service integration, not HTTP/auth or runtime.
 Current source eligibility is 49 mapped cases, with human alone unmapped.
-The new access/consumer sources still require complete actual qualification;
-the paired state retains both failed host invocations and bounded harness
-repairs. Human acceptance stays separate. Next: qualify the remaining sources,
-qualify truthful smoke/full scopes and real transport groups, then final
+The new access source still requires complete actual qualification;
+the paired state retains all failed host invocations and bounded harness
+repairs. The consumer source now qualifies locally at its recorded source.
+D-04-39 registers strict automatic smoke/full profiles with 31 new / 187 whole
+catalog controls; actual recipe qualification remains pending in its
+[ledger](../../testing/coding-grading/profile-entry-evidence.md). Human acceptance
+stays separate. Next: qualify actual recipes and their complete sources, then final
 host/human/build/CI. Current runtime qualification is recorded in its ledger.
 
 ## Invariants first

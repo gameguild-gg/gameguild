@@ -83,10 +83,14 @@ pnpm coding:validation:contracts
 Its [ledger](../../../testing/coding-grading/contract-entry-evidence.md) records
 its dated qualification and eleven source gaps at that baseline.
 It starts no application and certifies no browser/human or whole-delivery case.
-Root `coding:validation:smoke` and `coding:validation:full` remain planned.
-Part 04 must qualify their strict selection, exit propagation and CI integration
-before reporting those entries as available. Catalog selection alone does
-not give the current fixed host drivers arbitrary per-case execution.
+CS-ADR-122 / D-04-39 registers `coding:validation:smoke` and
+`coding:validation:full` with 31 direct controls/187 catalog tests. See the
+[profile ledger](../../../testing/coding-grading/profile-entry-evidence.md).
+Smoke retains both complete practice/official sources; full selects all 49
+automatic completion cases and separately reports human acceptance not observed.
+Neither certifies whole-plan completion. Actual recipe and CI qualification
+remain required; known source failures stay nonzero. Catalog selection does
+not give the fixed host drivers arbitrary per-case execution.
 
 CS-ADR-114 / D-04-31 adds the [distinct runtime source](../../../testing/coding-grading/runtime-source-evidence.md)
 for `CG-AUTHOR-VALIDATE-001`: one catalog obligation requires all six original

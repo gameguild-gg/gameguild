@@ -29,8 +29,10 @@ Studio.
 
 Every row follows Specification -> Contract/schema -> Test -> Minimal
 implementation -> Quality gate. Use the [existing command recipes](../03-coding-surface/QUALITY-GATES.md).
-D-04-30 registers only `coding:validation:contracts`; browser smoke/full below
-still need implementation, independent controls and actual qualification.
+D-04-30 registers `coding:validation:contracts`. D-04-39 now registers browser
+smoke/full with strict selection/process/provenance controls and 187 complete
+catalog tests. Actual recipe and CI qualification remain required; use the
+[profile ledger](../../../testing/coding-grading/profile-entry-evidence.md).
 
 | Row | Contract and independent test | Minimal action | Gate |
 | --- | --- | --- | --- |
@@ -44,8 +46,9 @@ Orchestration contracts may be prepared alongside 03-A/B and E2E-03/04; they
 are not blocked waiting for final CI to run the very commands CI needs.
 03-C1/C2 supplies local/human evidence; E2E-00 and 03-C3 share one final CI
 closure. Only then can E2E-06/07 claim complete integration readiness.
-Per-case driver integration is still missing even though catalog selection
-already exists. Do not substitute filtering an old report for executing a case.
+All 49 automatic completion obligations now have source associations; human
+acceptance remains separate and unobserved. Association is not actual passing
+qualification. Do not substitute filtering an old report for executing a case.
 
 D-04-28 / CS-ADR-111 qualifies the controller boundary in the existing
 G-CATALOG commands: 17 execution controls, 57 total catalog tests and strict
@@ -140,10 +143,11 @@ part 3/4 requirements. Use simple synthetic exercises and known expectations.
 | review and release | automated and instructor review use real authorized personas; frozen submission/revision and integer score/feedback agree; results stay hidden before release and appear after learner refresh/new session |
 | failure and access negatives | compiler/runtime/infrastructure failures remain distinguishable under the official contract; invalid/missing code cannot pass falsely; private data and other actors/tenants' work remain inaccessible |
 
-The contract entry is now registered with its direct serial/failure tests;
-its actual qualification is recorded in the linked ledger. Register and
-contract-test the still-planned browser smoke/full entries before using them
-as executable gates. Contracts cannot replace their complete real-host oracles.
+The contract and browser entries are registered with their direct failure /
+selection / process / provenance tests. Their separate ledgers retain actual
+qualification or pending status; contracts cannot replace complete actual
+source oracles. Full explicitly runs the 49 automatic obligations and reports
+the manual case not observed, never whole-plan approval.
 Run them with real pinned runtime assets,
 authorized API execution and isolated persona browsers. Record case IDs, exact
 commands/exits, source/artifact identity and sanitized evidence. Mocks, an IDE

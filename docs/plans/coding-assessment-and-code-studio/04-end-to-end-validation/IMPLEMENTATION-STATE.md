@@ -1,10 +1,27 @@
 # Part-04 implementation state
 
-Updated: 2026-12-12. Current scope: D-04-20 / CS-ADR-103. Active: D-04-38 / CS-ADR-121.
+Updated: 2026-12-12. Current scope: D-04-20 / CS-ADR-103. Active: D-04-39 / CS-ADR-122.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
+
+**E2E-06 / 03-C1: registered automatic profiles await actual qualification.**
+The [profile ledger](../../../testing/coding-grading/profile-entry-evidence.md)
+retains intended REDs, strict types, all 31 new controls/187 complete catalog
+tests and exact twelve-path unsuppressed lint. Smoke executes the complete
+36-case practice/official scope; full selects 49 automatic completion cases
+through six whole original sources. Require consistent reviewed provenance
+across groups. Human remains not observed; no whole-plan/canonical approval.
+There is no second lifecycle or SDK/product/auth/schema change. The focused
+diagnostic practice replay passes eight cases at its captured `0188ad3115`
+source, without errors/leaks/workers/cleanup/fallbacks; the prior intermittent
+privacy-finish fault did not recur and remains unexplained. Next freeze/commit,
+qualify actual recipes and final affected gates. Preserve consumer evidence,
+all three failed access invocations, C3/host findings and pending web/human/CI.
+Whole 03/04 is not complete.
+
+### Retained consumer checkpoint
 
 **E2E-06 / 03-C1/C3: consumer source locally qualified; access replay failed.**
 The [paired ledger](../../../testing/coding-grading/consumer-source-evidence.md)

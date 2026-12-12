@@ -44,6 +44,19 @@ program changes neither boundary and introduces no scenario lifecycle CLI.
 
 ## Start with contracts
 
+The current root browser test recipes are registered under CS-ADR-122 /
+D-04-39; [their ledger](./profile-entry-evidence.md) separates local contract
+proof from actual execution. Smoke executes complete practice/official sources
+(36 cases), while full selects all 49 automatic completion obligations across
+six sources. Human acceptance remains explicitly not observed and whole-plan
+certification false. Neither is a scenario lifecycle CLI; humans keep using
+the protected web lab. All original source oracles and required failures remain.
+
+```bash
+pnpm coding:validation:smoke
+pnpm coding:validation:full
+```
+
 Run the existing cross-language contract checks through the root entry:
 
 ```bash
@@ -71,8 +84,9 @@ labels never imply host/API/persistence, official grading or human acceptance.
 Configured host URLs are context only; the actual local runtime origin is
 recorded separately. Runtime-only selection must not start/contact the shared
 host stack. Preserve all three host source oracles, the failed C3 source and
-the remaining unmapped completion obligations. Root browser smoke/full remain
-unregistered; old reports keep their original source and status.
+the remaining unmapped completion obligations. At that historical checkpoint
+browser smoke/full were unregistered; use the current profile entry above.
+Old reports keep their original source and status.
 
 CS-ADR-116 / D-04-33 integrates only `CG-CONTRACT-PARITY-001` through the
 complete original 72-test TS publication/response corpus and 282-test backend

@@ -39,12 +39,16 @@ The [identity ledger](../../testing/coding-grading/identity-source-evidence.md)
 retains all original rows and reconciles the complete suite to 72 TS/316 C#.
 Current CS-ADR-120/121 source eligibility is 49 mapped cases; the human
 walkthrough alone remains unmapped. This is not passing qualification: the
-complete access host and new consumer source still need their fresh actual
-gates. See the paired state and ledgers for retained failures and repairs.
+complete access host still needs its fresh actual gate. The consumer source
+qualifies locally only at its recorded source.
+CS-ADR-122 registers the strict automatic smoke/full profiles with 31 new /
+187 catalog controls, not actual recipe or whole-plan approval. See the
+[profile ledger](../../testing/coding-grading/profile-entry-evidence.md) and
+paired state for current gates, retained failures and repairs.
 Contracts cannot certify host,
 runtime, privacy storage/logs or academic acceptance.
-Next: qualify remaining exact source adapters, browser smoke/full and actual
-transport groups, followed by host, human and build/CI acceptance. Preserve
+Next: qualify the registered browser profiles and their complete actual source
+groups, followed by host, human and build/CI acceptance. Preserve
 startup/C3 and both unattributed host findings; do not restart qualified slices
 or expand groups. The current runtime qualification belongs to its ledger.
 

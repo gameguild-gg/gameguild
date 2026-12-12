@@ -3766,6 +3766,28 @@ Recorded: 2026-12-11. Status: aceita. Paired D-04-34.
   Eligibility is 49 cases, not qualification. Paired decision: D-04-38.
 - Evidence: [consumer ledger](../../../testing/coding-grading/consumer-source-evidence.md).
 
+## `CS-ADR-122`. Automatic test profiles retain separate human acceptance
+
+- Date: 2026-12-12. Status: implemented; actual profile qualification pending.
+- Reuse the catalog/controller/owned transport/shared web lab. Register only
+  test recipes, not another scenario lifecycle CLI. Smoke executes both complete
+  practice/official sources (36 cases); full executes every automatic completion
+  obligation (49 cases/six sources), stopping at the first required failure.
+- Keep `CG-MANUAL-CORE-001` explicitly not observed, whole-plan certification
+  false and canonical status unchanged. Full-delivery selection still blocks
+  on manual acceptance; the recipes explicitly select automation. This follows
+  the existing separate G-HUMAN gate, not an inferred human approval.
+- Preserve original complete sources and C3/host failures. One failed source
+  cannot pass its rows; later sources remain not run. Keep raw evidence private
+  and return structured failed candidates without relaxing the original writer.
+- Add reviewed root/profile source provenance and require one commit/local
+  context/consistent hashes across groups. Signals, missing sources, publication
+  or cleanup failures remain nonzero. No SDK/IDE/product/auth/schema change.
+- All 31 new controls and the complete 187-case catalog suite pass, strict
+  types and twelve-path unsuppressed lint. Actual commands and final CI remain
+  unqualified until executed. Paired decision: D-04-39.
+- Evidence: [profile ledger](../../../testing/coding-grading/profile-entry-evidence.md).
+
 ## Modelo para novas decisoes
 
 ```text
