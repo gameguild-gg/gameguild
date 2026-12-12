@@ -151,3 +151,21 @@ assertions. `coding-gradebook-segment-green-20261212.tap` passes all five
 controls, with strict learner types and unsuppressed two-path lint. A hidden
 expected score still cannot pass, and two visible indicators still fail.
 This is a qualified selector repair, not a passing actual 28-case source.
+
+The third whole invocation, `/tmp/coding-access-live-BNcy31/receipt.json`,
+fails in practice before the official source runs. Six practice rows complete;
+the learner privacy observer's finish rejects after a pending operation does
+not settle. The current outer AggregateError hides which nested operation
+failed, so do not infer a worker, SDK, response or authorization root cause.
+Required inspection/cleanup remains failed. Owned workers reach zero, ports
+are free and the owned fixture is removed, but protocol cleanup is nonpassing.
+Retain raw `host-solving-98j488`, its failed candidate and source SHA-256
+`f46d1f502375410760c0c916e77f404270396192dfe69cee437acb54e39162ca`.
+
+Next instrument only the owned observer's pending operation categories. Use
+fixed allowlisted phase names, never raw browser arguments, URLs, payloads or
+error details. Independent held-page/worker/log controls must identify their
+operation before another focused actual practice replay. Keep the same
+30-second observation limit, strict unreadable-read failure and original HTTP
+observer/tests. Diagnose before changing lifecycle behavior; do not retry the
+unchanged whole source blindly or convert optional setup into inspected data.

@@ -6,17 +6,20 @@ not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/REA
 
 ## Current checkpoint
 
-**E2E-06 / 03-C1/C3: consumer source integrated; actual qualification pending.**
+**E2E-06 / 03-C1/C3: consumer source locally qualified; access replay failed.**
 The [paired ledger](../../../testing/coding-grading/consumer-source-evidence.md)
-records strict contracts/REDs, eleven consumer controls and the whole 156-case
-catalog/transport suite passing without filtering/skips, plus exact thirteen-
-path unsuppressed lint. Keep the independent runtime-only source and seven
-serial original suites, with twelve native controls and no application/data
-lifecycle. The SDK's separate browser-only opt-in remains explicitly not run,
-not waived or counted as passed. Eligibility is 49 associations; human remains
-unmapped. Next: actual consumer proof, complete repaired access hosts, truthful
-root profiles and final acceptance. Both failed host invocations, original
-C3/host findings and human/build/CI remain open; no canonical promotion.
+records the actual `d0d98c1c02` source: seven original suites/813 selected tests
+pass, including twelve native controls, zero failures/skips/host requests or
+cleanup errors. Exact source/candidate, 162/171 hashes and private reports pass
+self-audit. All ten local gates have 395 stable identities; API/full solution
+build warning-clean. The separate SDK browser opt-in remains not run. No
+application/data lifecycle or SDK/IDE edits. The third access replay fails in
+practice before official execution: six rows, an unresolved privacy-finish
+operation and failed inspection/protocol cleanup, despite zero workers and
+successful owned reset/free ports. Preserve all three attempts; improve only
+allowlisted operation diagnostics, then run focused practice. Eligibility is
+49 associations, human alone unmapped. Root profiles, C3/host findings, final
+web build, human/CI and whole 03/04 stay open; no canonical promotion.
 
 ### Retained access-closure checkpoint
 
