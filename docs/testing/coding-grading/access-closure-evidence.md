@@ -123,3 +123,31 @@ ports without loose types. `/tmp/coding-access-gates-sOiwM8/report.json`
 passes all ten gates with 281 stable identities: 696 Coding, 118 adjacent,
 66 lab, 171 Quiz and AGENTS 587/833/8; no selected failures/skips. These results
 qualify the harness repair only. Actual access/whole-host acceptance is pending.
+
+The second actual invocation, `coding-access-live-tbzUBm`, terminates normally
+as failed, with zero cleanup errors/workers/leaks/fallbacks and verified owned
+reset/free ports. Practice passes eight cases. The official source's persisted
+first error is a strict selector ambiguity in the withheld standard-I/O wrong-
+answer gradebook: two CSS `card-content` matches. The inspected capture shows
+one visible Current score card; the component source renders one, and the
+diagnostic identifies one match outside the active `learning-content` subtree.
+The exact retained-segment mechanism is not inferred as a framework defect.
+Its complete 28-case oracle remains failed; three academic flows, twelve
+gradebook stages and six new authoring contexts do not certify the remainder.
+
+Repair only the score locator in the existing driver and extend the existing
+two gradebook browser controls. Independent hidden-segment counterexamples
+must fail first. Observe exactly one active visible summary, never `.first()`;
+two genuinely visible summaries must still fail and a hidden expected value
+cannot certify a wrong visible score. Keep every original score/release/API/
+privacy assertion and inspect the next real DOM if ambiguity persists. No
+course/grading UI, backend, SDK or academic rule is changed by this repair.
+
+`coding-gradebook-segment-red-20261212.tap` reproduces both hidden-segment
+ambiguities while the two original navigation controls and real-visible-
+duplicate control pass. The locator now scopes to the active main region and
+visible cards, explicitly requiring exactly one before the unchanged value
+assertions. `coding-gradebook-segment-green-20261212.tap` passes all five
+controls, with strict learner types and unsuppressed two-path lint. A hidden
+expected score still cannot pass, and two visible indicators still fail.
+This is a qualified selector repair, not a passing actual 28-case source.

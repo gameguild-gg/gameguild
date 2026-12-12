@@ -16,6 +16,10 @@ bounded observer/driver cleanup repair in `e86b2bbc69` retains failures and
 saves the first diagnostic before teardown. All ten local gates pass with
 281 stable identities; a new whole actual source remains required.
 Eligibility is 48 cases; consumer/human are the two unmapped obligations.
+The second actual source terminates with verified owned reset/free ports but
+fails on a gradebook CSS ambiguity. Its active/visible locator repair passes
+five independent Chrome controls, strict types and exact lint; no actual
+whole-source pass is inferred. Preserve the primary error and both failures.
 Fresh whole-host qualification, consumers/root profiles, original host/C3
 findings, human/build/CI and whole 03/04 remain open. No canonical status changes.
 
