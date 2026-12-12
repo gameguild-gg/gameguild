@@ -3725,6 +3725,26 @@ Recorded: 2026-12-11. Status: aceita. Paired D-04-34.
   request errors stay unclassified. No final host/C3/human/build/CI/root-profile
   or whole-03/04 acceptance is implied; no product/API/SDK/auth/schema changes.
 
+## `CS-ADR-120`. Same-tenant source closure and fail-closed teardown
+
+- Date: 2026-12-12. Status: accepted contract; actual qualification pending.
+- Bind outsider, inactive-enrollment and ungranted-reviewer obligations only
+  through the complete original official source. Require twelve real Member
+  authoring contexts, exact HTTP-200 positives/HTTP-403 denials, no staff grants
+  and unchanged owner/academic state before/after actual release. Preserve
+  every earlier API/UI/inactive/privacy/academic observation and repeat the
+  relevant original access checks after release.
+- The first actual source fails before the new probes and hangs during
+  teardown. Preserve it as failed. Bound observer restoration, close owned
+  contexts even on inspection failure and persist the first diagnostic before
+  screenshot/cleanup. Do not accept unreadable logs, increase runtime budgets,
+  modify authentication or weaken the original HTTP observer/five controls.
+- Strict gates and independent real-Chrome held-operation controls must pass
+  before a fresh whole-source run. Eligibility is 48 associations, not passing
+  evidence; consumer/human and final acceptance remain separate.
+- Evidence and allowed files: [active ledger](../../../testing/coding-grading/access-closure-evidence.md).
+  Paired decision: D-04-37. No product/API/SDK/schema or canonical change.
+
 ## Modelo para novas decisoes
 
 ```text

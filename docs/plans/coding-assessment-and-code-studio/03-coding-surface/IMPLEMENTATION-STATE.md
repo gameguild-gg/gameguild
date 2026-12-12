@@ -1,9 +1,28 @@
 # Coding surface implementation state
 
-Updated: 2026-12-11. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Current scope: CS-ADR-103 / D-04-20. Validation: CS-ADR-119 / D-04-36. Retained decisions: CS-ADR-085 through 118. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Updated: 2026-12-12. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
+Current scope: CS-ADR-103 / D-04-20. Active: CS-ADR-120 / D-04-37. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
+
+**03-C1 / E2E-06: same-tenant closure contracts implemented; actual proof pending.**
+Baseline `e77d1d216c` plus captured worktree. The
+[active ledger](../../../testing/coding-grading/access-closure-evidence.md)
+retains all REDs, stable local gates and the failed actual invocation.
+Required additions: twelve before/after-release authoring contexts plus the
+original API/UI/inactive checks repeated after release, retaining all prior
+oracles. The first run fails before these probes and exposes an unbounded
+harness teardown; owned recovery succeeds through the protected web lab.
+Commit `e86b2bbc69` repairs only that observer/driver boundary; all ten local
+gates pass with 281 stable identities, including four real-Chrome cleanup
+controls. Unfinished inspection remains failure and diagnostics persist before
+teardown. Eligibility is 48 cases,
+with consumer/human still unmapped; eligibility is not qualification.
+Next: stable repair gates, fresh whole hosts, consumer source/root profiles,
+host/C3 diagnostics and final build/human/CI acceptance. No canonical promotion,
+product/API/SDK/auth/schema change or whole-03/04 approval.
+
+### Retained tenant-access qualification
 
 **CS-ADR-119 / D-04-36: complete tenant-access source locally qualified.**
 The [tenant-source ledger](../../../testing/coding-grading/tenant-access-source-evidence.md)
