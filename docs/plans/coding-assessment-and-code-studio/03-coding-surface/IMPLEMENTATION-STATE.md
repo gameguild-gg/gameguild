@@ -1,9 +1,27 @@
 # Coding surface implementation state
 
 Updated: 2026-12-12. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Current scope: CS-ADR-103 / D-04-20. Active: CS-ADR-121 / D-04-38. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Current scope: CS-ADR-103 / D-04-20. Active: CS-ADR-122 / D-04-39. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
+
+**03-C1 / E2E-06: automatic profiles implemented; actual recipes still pending.**
+The [profile ledger](../../../testing/coding-grading/profile-entry-evidence.md)
+records strict contracts, independent REDs, all 31 new controls and the complete
+187-case catalog suite, plus exact twelve-path unsuppressed lint. Root smoke
+requests 36 practice/official cases; full requests all 49 automatic completion
+obligations in six complete sources. One commit/local context/consistent hashes
+must span groups. Human stays not observed; whole-plan/canonical certification
+is false. No second lifecycle, product/SDK/auth/schema change or weakened oracle.
+The diagnostic [practice replay](../../../testing/coding-grading/access-closure-evidence.md)
+passes all eight cases at `0188ad3115` plus captured worktree, zero reported
+errors/cleanup/workers/fallbacks; the earlier intermittent finish fault remains
+unexplained, not repaired. Next freeze/commit, execute the actual registered
+recipes and final affected gates. Preserve qualified consumers below, all
+three access failures, C3/host findings and pending web/human/official-CI gates.
+Whole 03/04 remains open.
+
+### Retained consumer checkpoint
 
 **03-C1/C3 / E2E-06: preserved-consumer source locally qualified; access replay failed.**
 See the [consumer ledger](../../../testing/coding-grading/consumer-source-evidence.md).
