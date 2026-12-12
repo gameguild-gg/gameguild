@@ -15,6 +15,7 @@ const items = [
   { href: '/workspace/economy/bounties', label: 'bounties' },
   { href: '/workspace/economy/ad-rewards', label: 'adRewards' },
   { href: '/workspace/economy/orders', label: 'orders' },
+  { href: '/workspace/economy/subscriptions', label: 'subscriptions' },
   { href: '/workspace/economy/marketplace/seller', label: 'seller' },
 ] as const;
 

@@ -40,7 +40,7 @@ export function TestingLocationFields({
         >
           <Label
             htmlFor={idPrefix + "-physical"}
-            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md border px-3 py-2 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5"
+            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md border px-3 py-2 has-data-checked:border-primary has-data-checked:bg-primary/5"
           >
             <RadioGroupItem id={idPrefix + "-physical"} value="false" />
             <MapPin aria-hidden="true" className="size-4" />
@@ -53,7 +53,7 @@ export function TestingLocationFields({
           </Label>
           <Label
             htmlFor={idPrefix + "-remote"}
-            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md border px-3 py-2 has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5"
+            className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md border px-3 py-2 has-data-checked:border-primary has-data-checked:bg-primary/5"
           >
             <RadioGroupItem id={idPrefix + "-remote"} value="true" />
             <Globe2 aria-hidden="true" className="size-4" />

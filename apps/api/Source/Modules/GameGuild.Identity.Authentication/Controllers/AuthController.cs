@@ -1079,6 +1079,98 @@ public sealed class AuthController(ISender sender) : BaseApiController
         return Ok(result);
     }
 
+    /// <summary>
+    ///     Request a change of the signed-in user's email
+    /// </summary>
+    /// <param name="body">The new address and the current password</param>
+    /// <param name="ct">Cancellation token</param>
+    /// <returns>Where the code was sent, masked, and for how long it stays live</returns>
+    [Authorize]
+    [HttpPost("v{version:apiVersion}/auth/email:change")]
+    [EndpointSummary("Request email change")]
+    [EndpointDescription("Sends a confirmation code to the new sign-in email address and a notice to the current one. Nothing changes until the code is confirmed with email:change:confirm.")]
+    [ProducesResponseType<EmailChangeResponse>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    public async Task<IActionResult> RequestEmailChange([FromBody] EmailChangeRequest body, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        if (!TryGetCallerId(out var userId))
+        {
+            return Unauthorized("Invalid user context");
+        }
+
+        try
+        {
+            return Ok(await sender.Send(new RequestEmailChangeCommand(userId, body.NewEmail, body.CurrentPassword), ct).ConfigureAwait(false));
+        }
+        catch (EmailChangeRejectedException exception)
+        {
+            return EmailChangeProblem(exception);
+        }
+        catch (EmailChangeThrottledException exception)
+        {
+            // The resend window is the wait; tell the client rather than make it guess.
+            Response.Headers.RetryAfter = ((int)DistributedEmailChangeStore.ResendThrottleWindow.TotalSeconds).ToString(
+                System.Globalization.CultureInfo.InvariantCulture);
+            return Problem(
+                statusCode: StatusCodes.Status429TooManyRequests,
+                title: "A confirmation code was sent recently",
+                detail: exception.Message);
+        }
+    }
+
+    /// <summary>
+    ///     Confirm a requested email change
+    /// </summary>
+    /// <param name="body">The code that was sent to the new address</param>
+    /// <param name="ct">Cancellation token</param>
+    /// <returns>The new sign-in email, masked</returns>
+    [Authorize]
+    [HttpPost("v{version:apiVersion}/auth/email:change:confirm")]
+    [EndpointSummary("Confirm email change")]
+    [EndpointDescription("Commits the sign-in email change with the code that was sent to the new address. The new address counts as verified.")]
+    [ProducesResponseType<EmailChangeConfirmation>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    public async Task<IActionResult> ConfirmEmailChange([FromBody] EmailChangeConfirmRequest body, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+        if (!TryGetCallerId(out var userId))
+        {
+            return Unauthorized("Invalid user context");
+        }
+
+        try
+        {
+            return Ok(await sender.Send(new ConfirmEmailChangeCommand(userId, body.Code), ct).ConfigureAwait(false));
+        }
+        catch (EmailChangeRejectedException exception)
+        {
+            return EmailChangeProblem(exception);
+        }
+    }
+
+    private bool TryGetCallerId(out Guid userId)
+    {
+        // Get user ID from claims
+        var userIdClaim = User.FindFirst(ClaimTypes.NameIdentifier)?.Value
+            ?? User.FindFirst("sub")?.Value
+            ?? User.FindFirst("user_id")?.Value;
+        return Guid.TryParse(userIdClaim, out userId);
+    }
+
+    // The reason is the user's to read: it never names another account.
+    private ObjectResult EmailChangeProblem(EmailChangeRejectedException exception) => Problem(
+        statusCode: exception.StatusCode,
+        title: exception.StatusCode == StatusCodes.Status409Conflict
+            ? "That email address cannot be used"
+            : "Email change was refused",
+        detail: exception.Message);
+
     #endregion
 
     #region GitHub OAuth - /v1/auth/github

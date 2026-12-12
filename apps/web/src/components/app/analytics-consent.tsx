@@ -3,6 +3,7 @@ import { getRecordedPrivacyConsent } from '@/lib/user-settings/queries';
 import { ConsentBanner } from './consent-banner';
 import { GoogleAnalytics } from './google-analytics';
 import { GoogleTagManager } from './google-tag-manager';
+import { MetaPixel } from './meta-pixel';
 import { WebVitalsReporter } from './web-vitals-reporter';
 
 /**
@@ -29,7 +30,8 @@ import { WebVitalsReporter } from './web-vitals-reporter';
 export async function AnalyticsConsent() {
   const gtmContainerId = process.env.NEXT_PUBLIC_GTM_CONTAINER_ID?.trim() || undefined;
   const gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || undefined;
-  if (!gtmContainerId && !gaMeasurementId) return null;
+  const metaPixelId = process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim() || undefined;
+  if (!gtmContainerId && !gaMeasurementId && !metaPixelId) return null;
 
   const userId = await getAuthenticatedUserId().catch(() => null);
   let serverAnalyticsConsent: boolean | undefined;
@@ -48,6 +50,7 @@ export async function AnalyticsConsent() {
     <>
       {gtmContainerId ? <GoogleTagManager containerId={gtmContainerId} /> : null}
       {gaMeasurementId ? <GoogleAnalytics measurementId={gaMeasurementId} /> : null}
+      {metaPixelId ? <MetaPixel pixelId={metaPixelId} /> : null}
       <ConsentBanner serverAnalyticsConsent={serverAnalyticsConsent} />
       {/* #1210: Web Vitals + page-load timing → GA4/Firebase, consent-gated. */}
       <WebVitalsReporter />

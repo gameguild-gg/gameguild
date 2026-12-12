@@ -75,14 +75,14 @@
   },
   "packageManager": "pnpm@10.34.6",
   "engines": {
-    "node": ">=20.0.0",
+    "node": ">=22.0.0",
     "pnpm": ">=10.34.6 <11"
   },
   "devDependencies": {
     "@changesets/changelog-github": "^1.0.0",
     "@changesets/cli": "^3.0.3",
     "@dbml/cli": "^11.0.0",
-    "@dbml/core": "^10.2.0",
+    "@dbml/core": "^12.1.0",
     "@game-guild/eslint-config": "workspace:*",
     "@game-guild/prettier-config": "workspace:*",
     "@game-guild/typescript-config": "workspace:*",

@@ -1,4 +1,6 @@
+using System.Security.Claims;
 using Asp.Versioning;
+using GameGuild.Commerce;
 using GameGuild.Configuration.PresentationLayer.RateLimiting;
 using GameGuild.CQRS;
 using GameGuild.Identity.Authorization;
@@ -33,9 +35,16 @@ public sealed class SubscriptionsController(ISender sender, IActorContextAccesso
     /// <param name="body">Subscription creation request</param>
     /// <param name="ct">Cancellation token</param>
     /// <returns>Created subscription</returns>
+    /// <remarks>
+    ///     Creates a new subscription with the provided information. A back-office operation
+    ///     until the authoritative subscription checkout exists (issue #1434): nothing here
+    ///     checks that an order was fulfilled, so it is limited to callers who configure
+    ///     monetization. A buyer gets a subscription through checkout only.
+    /// </remarks>
     [HttpPost("v{version:apiVersion}/subscriptions")]
     [EndpointSummary("Create a new subscription")]
     [EndpointDescription("Creates a new subscription with the provided information.")]
+    [RequirePermission(MonetizationPermission.Keys.Configure)]
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
@@ -74,6 +83,85 @@ public sealed class SubscriptionsController(ISender sender, IActorContextAccesso
             FraudClientTimezone: string.IsNullOrWhiteSpace(clientTimezone) ? null : clientTimezone.Trim()), ct).ConfigureAwait(false);
 
         return CreatedAtAction(nameof(GetSubscriptionById), new { subscriptionId = id }, new { id });
+    }
+
+    /// <summary>
+    ///     Starts a buyer-facing composite subscription checkout for an active platform plan.
+    /// </summary>
+    /// <param name="body">Composite subscription checkout request</param>
+    /// <param name="ct">Cancellation token</param>
+    /// <returns>Checkout outcome with Stripe SetupIntent client secret when a card on file is required</returns>
+    /// <remarks>
+    ///     Starts a buyer-facing composite subscription checkout for an active platform plan (issue #1298 J3).
+    ///     Derives tenant and user identity from the authenticated actor context, enforces one active
+    ///     subscription per plan family per tenant, validates and applies any supplied promo code on the
+    ///     server, and initializes a Stripe SetupIntent for paid or trial plans so a card is saved on file
+    ///     before activation or trial start.
+    /// </remarks>
+    [HttpPost("v{version:apiVersion}/subscriptions:checkout")]
+    [EndpointSummary("Start composite subscription checkout")]
+    [EndpointDescription("Starts a buyer-facing composite subscription checkout for an active platform plan.")]
+    [ProducesResponseType<StartSubscriptionCheckoutResult>(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status403Forbidden)]
+    [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
+    public async Task<IActionResult> Checkout([FromBody] StartSubscriptionCheckoutRequest body, CancellationToken ct)
+    {
+        ArgumentNullException.ThrowIfNull(body);
+
+        var actor = actorContextAccessor.ActorContext;
+        if (!actor.IsAuthenticated || !actor.TenantId.HasValue || actor.SubjectIdAsGuid is not { } userId || userId == Guid.Empty)
+        {
+            return Forbid();
+        }
+
+        var customerEmail = !string.IsNullOrWhiteSpace(body.CustomerEmail)
+            ? body.CustomerEmail.Trim()
+            : User.FindFirstValue(ClaimTypes.Email) ?? User.FindFirstValue("email");
+        var customerName = !string.IsNullOrWhiteSpace(body.CustomerName)
+            ? body.CustomerName.Trim()
+            : User.FindFirstValue(ClaimTypes.Name) ?? User.FindFirstValue("name");
+
+        var sourceIpAddress = HttpContext.Connection.RemoteIpAddress?.ToString();
+        var deviceFingerprint = Request.Headers["X-Device-Fingerprint"].ToString();
+        var clientTimezone = Request.Headers["X-Client-Timezone"].ToString();
+
+        try
+        {
+            var result = await sender.Send(new StartSubscriptionCheckoutCommand(
+                actor.TenantId.Value,
+                userId,
+                body.PlanId,
+                body.BillingCycle,
+                PromoCode: body.PromoCode,
+                CustomerEmail: customerEmail,
+                CustomerName: customerName,
+                IdempotencyKey: body.IdempotencyKey,
+                FraudCountry: body.Country,
+                FraudSourceIpAddress: string.IsNullOrWhiteSpace(sourceIpAddress) ? null : sourceIpAddress,
+                FraudDeviceFingerprint: string.IsNullOrWhiteSpace(deviceFingerprint) ? null : deviceFingerprint.Trim(),
+                FraudCardBin: body.CardBin,
+                FraudClientTimezone: string.IsNullOrWhiteSpace(clientTimezone) ? null : clientTimezone.Trim(),
+                ProductId: body.ProductId), ct).ConfigureAwait(false);
+
+            return Ok(result);
+        }
+        catch (SubscriptionPlanFamilyConflictException conflict)
+        {
+            return Conflict(new
+            {
+                code = SubscriptionPlanFamilyConflictException.ErrorCode,
+                error = conflict.Message,
+                planFamily = conflict.PlanFamilyKey,
+                conflictingSubscriptionId = conflict.ConflictingSubscriptionId
+            });
+        }
+        catch (ArgumentException argumentException)
+        {
+            return BadRequest(new { error = argumentException.Message });
+        }
     }
 
     /// <summary>
@@ -131,7 +219,10 @@ public sealed class SubscriptionsController(ISender sender, IActorContextAccesso
         if (expiring == true)
         {
             var expiringResult = await sender.Send(new GetExpiringSubscriptionsQuery(expiringDays), ct).ConfigureAwait(false);
-            return Ok(expiringResult);
+            // #1298 J3: the query spans every tenant. The tenant was resolved above, where
+            // a caller without one was already refused; only a system administrator may
+            // still have none, and every tenant is theirs.
+            return Ok(expiringResult.Where(subscription => tenantId is null || subscription.TenantId == tenantId));
         }
 
         var result = await sender.Send(new GetPagedSubscriptionsQuery(page, pageSize, status, tenantId, planId), ct).ConfigureAwait(false);
@@ -319,6 +410,18 @@ public sealed class SubscriptionsController(ISender sender, IActorContextAccesso
         string? Country = null,
         string? PayerEmail = null,
         string? CardBin = null);
+
+    /// <summary>Buyer-facing request to start composite subscription checkout (#1298 J3)</summary>
+    public sealed record StartSubscriptionCheckoutRequest(
+        Guid PlanId,
+        BillingCycle BillingCycle,
+        string? PromoCode = null,
+        string? CustomerEmail = null,
+        string? CustomerName = null,
+        string? IdempotencyKey = null,
+        string? Country = null,
+        string? CardBin = null,
+        Guid? ProductId = null);
 
     /// <summary>Request to partially update a subscription</summary>
     public sealed record PatchSubscriptionRequest(

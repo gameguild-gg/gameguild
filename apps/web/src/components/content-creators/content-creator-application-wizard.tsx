@@ -9,6 +9,7 @@ import { cn } from '@game-guild/ui/lib/utils';
 import { usePathname } from 'next/navigation';
 import React, { type FormEvent, useState, useTransition } from 'react';
 import { submitContentCreatorApplicationAction } from '@/lib/content-creators/actions';
+import { trackVerifiedConversion } from '@/lib/analytics/track-conversion';
 import {
     validateContentCreatorApplicationStep,
     type ContentCreatorApplicationInput,
@@ -105,6 +106,17 @@ export function ContentCreatorApplicationWizard(): React.JSX.Element {
             if (!result.success) {
                 setFeedback({ type: 'error', message: result.error });
                 return;
+            }
+
+            // Verified application_submitted conversion (#1222): only when the
+            // backend returned the authoritative proposal id. Consent gating
+            // and dedupe happen inside the tracker, which never throws.
+            if (result.applicationId) {
+                trackVerifiedConversion({
+                    milestone: 'application_submitted',
+                    status: 'completed',
+                    authoritativeId: result.applicationId,
+                });
             }
 
             setFeedback({ type: 'success', message: result.message });

@@ -1796,8 +1796,17 @@ Table "economy_ad_provider_reports" {
   "ReceivedAt" timestamp [not null]
   "ProcessedAt" timestamp
   "ProcessingError" "character varying(256)"
+  "EstimatedRevenueUsdNanos" bigint
+  "PreviousActualRevenueUsdNanos" bigint
+  "ActualDeltaUsdNanos" bigint
+  "VarianceUsdNanos" bigint
+  "HistoricalRewardSoftUnits" bigint
+  "ReconciledAt" timestamp
 
   Checks {
+    `"ActualDeltaUsdNanos" = "ActualRevenueUsdNanos" - "PreviousActualRevenueUsdNanos" AND "VarianceUsdNanos" = "ActualRevenueUsdNanos" - "EstimatedRevenueUsdNanos"` [name: 'ck_economy_ad_provider_reports_reconciliation_conservation']
+    `"EstimatedRevenueUsdNanos" >= 0 AND "PreviousActualRevenueUsdNanos" >= 0 AND "HistoricalRewardSoftUnits" >= 0` [name: 'ck_economy_ad_provider_reports_reconciliation_nonnegative']
+    `("EstimatedRevenueUsdNanos" IS NULL) = ("ReconciledAt" IS NULL) AND ("PreviousActualRevenueUsdNanos" IS NULL) = ("ReconciledAt" IS NULL) AND ("ActualDeltaUsdNanos" IS NULL) = ("ReconciledAt" IS NULL) AND ("VarianceUsdNanos" IS NULL) = ("ReconciledAt" IS NULL) AND ("HistoricalRewardSoftUnits" IS NULL) = ("ReconciledAt" IS NULL)` [name: 'ck_economy_ad_provider_reports_reconciliation_shape']
     `"ActualRevenueUsdNanos" >= 0` [name: 'ck_economy_ad_provider_reports_revenue']
     `"Version" > 0` [name: 'ck_economy_ad_provider_reports_version']
     `"PeriodEnd" > "PeriodStart" AND "ImportedAt" >= "PeriodEnd"` [name: 'ck_economy_ad_provider_reports_window']
@@ -1847,47 +1856,6 @@ Table "economy_ad_reward_attributions" {
   Indexes {
     SessionId [pk, name: "PK_economy_ad_reward_attributions"]
     (Network, ProviderBatchId, CompletedAt) [name: "IX_economy_ad_reward_attributions_Network_ProviderBatchId_Comp~"]
-  }
-}
-
-Table "economy_ad_reward_completions" {
-  "SessionId" uuid [not null]
-  "TenantId" uuid [not null]
-  "UserId" uuid [not null]
-  "WalletId" uuid [not null]
-  "Network" "character varying(100)" [not null]
-  "PolicyVersion" bigint [not null]
-  "IdempotencyKey" "character varying(256)" [not null]
-  "State" integer [not null]
-  "RewardSoftUnits" bigint [not null]
-  "SourceStampId" uuid
-  "PostingId" uuid
-  "OutputLotId" uuid
-  "ProviderEventId" "character varying(256)"
-  "CapabilityReceiptId" uuid
-  "CapabilityReceiptHash" "character varying(128)"
-  "ReserveVersion" bigint
-  "RiskDecisionId" uuid
-  "KillSwitchEpoch" bigint
-  "JurisdictionCode" "character varying(16)"
-  "ProviderHash" "character varying(128)"
-  "DestinationHash" "character varying(128)"
-  "EvidenceHashes" jsonb [not null]
-  "CompletedAt" timestamp [not null]
-  "Version" bigint [not null]
-
-  Checks {
-    `"State" <> 1 OR ("RewardSoftUnits" > 0 AND "SourceStampId" IS NOT NULL AND "PostingId" IS NOT NULL AND "OutputLotId" IS NOT NULL)` [name: 'ck_economy_ad_reward_completions_issued_binding']
-    `"RewardSoftUnits" >= 0` [name: 'ck_economy_ad_reward_completions_reward_nonnegative']
-    `"State" BETWEEN 1 AND 3` [name: 'ck_economy_ad_reward_completions_state']
-  }
-
-  Indexes {
-    SessionId [pk, name: "PK_economy_ad_reward_completions"]
-    IdempotencyKey [unique, name: "IX_economy_ad_reward_completions_IdempotencyKey"]
-    (Network, PolicyVersion) [name: "IX_economy_ad_reward_completions_Network_PolicyVersion"]
-    ProviderEventId [unique, name: "IX_economy_ad_reward_completions_ProviderEventId"]
-    (UserId, CompletedAt) [name: "IX_economy_ad_reward_completions_UserId_CompletedAt"]
   }
 }
 
@@ -2254,42 +2222,6 @@ Table "economy_kill_switches" {
     ScopeKey [unique, name: "ux_economy_kill_switches_active_scope"]
     RequestHash [unique, name: "ux_economy_kill_switches_request_hash"]
     (ScopeKey, Epoch) [unique, name: "ux_economy_kill_switches_scope_epoch"]
-  }
-}
-
-Table "economy_legacy_shadow_batches" {
-  "Id" uuid [not null]
-  "TenantId" uuid [not null]
-  "RequestedBy" uuid [not null]
-  "JurisdictionCode" "character varying(16)" [not null]
-  "PolicyVersion" bigint [not null]
-  "State" integer [not null]
-  "WalletCount" integer [not null]
-  "TransactionCount" integer [not null]
-  "FinancialLedgerEntryCount" integer [not null]
-  "ExpectedHardUnits" bigint [not null]
-  "BackfilledHardUnits" bigint [not null]
-  "ReconciledHardUnits" bigint [not null]
-  "WalletSnapshotHash" "character varying(128)" [not null]
-  "TransactionSnapshotHash" "character varying(128)" [not null]
-  "FinancialLedgerSnapshotHash" "character varying(128)" [not null]
-  "RequestHash" "character varying(128)" [not null]
-  "FailureCode" "character varying(128)"
-  "CapturedAt" timestamp [not null]
-  "UpdatedAt" timestamp [not null]
-  "Version" bigint [not null]
-
-  Checks {
-    `"WalletCount" >= 0 AND "TransactionCount" >= 0 AND "FinancialLedgerEntryCount" >= 0` [name: 'ck_economy_legacy_shadow_batches_counts']
-    `"State" BETWEEN 1 AND 8` [name: 'ck_economy_legacy_shadow_batches_state']
-    `"ExpectedHardUnits" >= 0 AND "BackfilledHardUnits" >= 0 AND "ReconciledHardUnits" >= 0` [name: 'ck_economy_legacy_shadow_batches_units']
-    `"Version" > 0` [name: 'ck_economy_legacy_shadow_batches_version']
-  }
-
-  Indexes {
-    Id [pk, name: "PK_economy_legacy_shadow_batches"]
-    RequestHash [unique, name: "IX_economy_legacy_shadow_batches_RequestHash"]
-    (TenantId, State) [name: "IX_economy_legacy_shadow_batches_TenantId_State"]
   }
 }
 
@@ -6066,6 +5998,42 @@ Table "social_blog_slug_history" {
   }
 }
 
+Table "social_event_series" {
+  "Id" uuid [not null]
+  "TenantId" uuid
+  "HostUserId" uuid [not null]
+  "Slug" "character varying(160)" [not null]
+  "Title" "character varying(160)" [not null]
+  "Description" "character varying(2000)"
+  "TimeZoneId" "character varying(100)" [not null]
+  "IntervalWeeks" integer [not null]
+  "DaysOfWeek" "character varying(60)" [not null]
+  "StartsAtLocalTime" time [not null]
+  "DurationMinutes" integer [not null]
+  "FirstStartsAtUtc" timestamp [not null]
+  "HorizonWeeks" integer [not null]
+  "LastOccurrenceNo" integer [not null]
+  "GeneratedUntilUtc" timestamp
+  "ProposalWindowDays" integer [not null]
+  "VoteWindowDays" integer [not null]
+  "MinProposals" integer [not null]
+  "MaxProposalsPerMember" integer [not null]
+  "Status" "character varying(40)" [not null]
+  "PublishedAt" timestamp
+  "ConcludedAt" timestamp
+  "Version" integer [not null]
+  "CreatedAt" timestamp [not null]
+  "UpdatedAt" timestamp [not null]
+  "DeletedAt" timestamp
+
+  Indexes {
+    Id [pk, name: "PK_social_event_series"]
+    (Status, GeneratedUntilUtc) [name: "IX_social_event_series_Status_GeneratedUntilUtc"]
+    (TenantId, Slug) [unique, name: "IX_social_event_series_TenantId_Slug"]
+    (TenantId, Status) [name: "IX_social_event_series_TenantId_Status"]
+  }
+}
+
 Table "social_feed_items" {
   "Id" uuid [not null]
   "UserId" uuid [not null]
@@ -6332,6 +6300,8 @@ Table "SubscriptionPlans" {
   "Features" "character varying(2000)"
   "Metadata" "character varying(4000)"
   "TrialPeriodDays" integer [not null]
+  "PlanFamily" "character varying(100)"
+  "ProductId" uuid
   "Name" "character varying(255)" [not null]
   "Slug" "character varying(255)" [not null]
   "Description" "character varying(2000)"
@@ -6356,6 +6326,8 @@ Table "SubscriptionPlans" {
     IsActive [name: "ix_subscription_plans_is_active"]
     IsFeatured [name: "ix_subscription_plans_is_featured"]
     Name [unique, name: "ix_subscription_plans_name"]
+    PlanFamily [name: "ix_subscription_plans_plan_family"]
+    ProductId [name: "ix_subscription_plans_product_id"]
     Slug [unique, name: "ix_subscription_plans_slug"]
     SortOrder [name: "ix_subscription_plans_sort_order"]
   }
@@ -7497,89 +7469,54 @@ Table "DynamicRoleAssignment" {
   }
 }
 
-Table "economy_ad_reward_reconciliations" {
-  "Id" uuid [not null]
-  "TenantId" uuid [not null]
-  "ProviderReportId" uuid [not null]
-  "Network" "character varying(100)" [not null]
-  "ReportId" "character varying(256)" [not null]
-  "Version" integer [not null]
-  "BatchId" "character varying(256)" [not null]
-  "EstimatedRevenueUsdNanos" bigint [not null]
-  "PreviousActualRevenueUsdNanos" bigint [not null]
-  "ActualRevenueUsdNanos" bigint [not null]
-  "ActualDeltaUsdNanos" bigint [not null]
-  "VarianceUsdNanos" bigint [not null]
-  "HistoricalRewardSoftUnits" bigint [not null]
-  "ReconciledAt" timestamp [not null]
-
-  Checks {
-    `"ActualDeltaUsdNanos" = "ActualRevenueUsdNanos" - "PreviousActualRevenueUsdNanos" AND "VarianceUsdNanos" = "ActualRevenueUsdNanos" - "EstimatedRevenueUsdNanos"` [name: 'ck_economy_ad_reward_reconciliations_conservation']
-    `"EstimatedRevenueUsdNanos" >= 0 AND "PreviousActualRevenueUsdNanos" >= 0 AND "ActualRevenueUsdNanos" >= 0 AND "HistoricalRewardSoftUnits" >= 0` [name: 'ck_economy_ad_reward_reconciliations_nonnegative']
-    `"Version" > 0` [name: 'ck_economy_ad_reward_reconciliations_version']
-  }
-
-  Indexes {
-    Id [pk, name: "PK_economy_ad_reward_reconciliations"]
-    ProviderReportId [unique, name: "IX_economy_ad_reward_reconciliations_ProviderReportId"]
-    (TenantId, Network, ReportId, Version) [unique, name: "IX_economy_ad_reward_reconciliations_TenantId_Network_ReportId~"]
-  }
-}
-
-Table "economy_ad_reward_pending_claims" {
+Table "economy_ad_reward_completions" {
   "SessionId" uuid [not null]
   "TenantId" uuid [not null]
-  "SourceStampId" uuid [not null]
-  "CompletionIdempotencyKeyHash" "character varying(128)" [not null]
-  "CompletionRequestHash" "character varying(128)" [not null]
-  "DeferredAt" timestamp [not null]
+  "UserId" uuid [not null]
+  "WalletId" uuid [not null]
+  "Network" "character varying(100)" [not null]
+  "PolicyVersion" bigint [not null]
+  "IdempotencyKey" "character varying(256)" [not null]
+  "State" integer [not null]
+  "RewardSoftUnits" bigint [not null]
+  "SourceStampId" uuid
+  "PostingId" uuid
+  "OutputLotId" uuid
+  "ProviderEventId" "character varying(256)"
+  "CapabilityReceiptId" uuid
+  "CapabilityReceiptHash" "character varying(128)"
+  "ReserveVersion" bigint
+  "RiskDecisionId" uuid
+  "KillSwitchEpoch" bigint
+  "JurisdictionCode" "character varying(16)"
+  "ProviderHash" "character varying(128)"
+  "DestinationHash" "character varying(128)"
+  "EvidenceHashes" jsonb [not null]
+  "CompletedAt" timestamp [not null]
+  "Version" bigint [not null]
+  "CompletionRequestHash" "character varying(128)"
+  "DeferredAt" timestamp
   "ProviderReportId" uuid
   "ConfirmedAt" timestamp
   "ConfirmationIdempotencyKeyHash" "character varying(128)"
   "ConfirmationRequestHash" "character varying(128)"
 
-  Indexes {
-    SessionId [pk, name: "PK_economy_ad_reward_pending_claims"]
-    ProviderReportId [name: "IX_economy_ad_reward_pending_claims_ProviderReportId"]
-    (TenantId, CompletionIdempotencyKeyHash) [unique, name: "IX_economy_ad_reward_pending_claims_TenantId_CompletionIdempot~"]
-    (TenantId, ConfirmationIdempotencyKeyHash) [unique, name: "IX_economy_ad_reward_pending_claims_TenantId_ConfirmationIdemp~"]
-  }
-}
-
-Table "economy_ad_reward_provider_batch_claims" {
-  "Id" uuid [not null]
-  "TenantId" uuid [not null]
-  "ProviderReportId" uuid [not null]
-  "SessionId" uuid [not null]
-  "BatchId" "character varying(256)" [not null]
-  "ClaimedAt" timestamp [not null]
-
-  Indexes {
-    Id [pk, name: "PK_economy_ad_reward_provider_batch_claims"]
-    (ProviderReportId, SessionId) [unique, name: "IX_economy_ad_reward_provider_batch_claims_ProviderReportId_Se~"]
-    SessionId [name: "IX_economy_ad_reward_provider_batch_claims_SessionId"]
-  }
-}
-
-Table "economy_ad_reward_session_timeline" {
-  "Id" uuid [not null]
-  "TimelineKind" integer [not null]
-  "SessionId" uuid [not null]
-  "Sequence" bigint [not null]
-  "State" integer
-  "Percentage" integer
-  "EvidenceHash" "character varying(128)" [not null]
-  "OccurredAt" timestamp [not null]
-
   Checks {
-    `("TimelineKind" = 1 AND "State" BETWEEN 1 AND 7 AND "Percentage" IS NULL) OR ("TimelineKind" = 2 AND "Percentage" BETWEEN 0 AND 100 AND "State" IS NULL)` [name: 'ck_economy_ad_reward_session_timeline_kind']
-    `"Sequence" > 0` [name: 'ck_economy_ad_reward_session_timeline_sequence']
+    `("ConfirmedAt" IS NULL OR "CompletionRequestHash" IS NOT NULL) AND (("CompletionRequestHash" IS NULL) = ("DeferredAt" IS NULL)) AND ("ConfirmationIdempotencyKeyHash" IS NULL OR ("ConfirmedAt" IS NOT NULL AND "ProviderReportId" IS NOT NULL)) AND (("ConfirmationIdempotencyKeyHash" IS NULL) = ("ConfirmationRequestHash" IS NULL))` [name: 'ck_economy_ad_reward_completions_deferred_claim']
+    `"State" <> 1 OR ("RewardSoftUnits" > 0 AND "SourceStampId" IS NOT NULL AND "PostingId" IS NOT NULL AND "OutputLotId" IS NOT NULL)` [name: 'ck_economy_ad_reward_completions_issued_binding']
+    `"RewardSoftUnits" >= 0` [name: 'ck_economy_ad_reward_completions_reward_nonnegative']
+    `"State" BETWEEN 1 AND 3` [name: 'ck_economy_ad_reward_completions_state']
   }
 
   Indexes {
-    Id [pk, name: "PK_economy_ad_reward_session_timeline"]
-    SessionId [name: "IX_economy_ad_reward_session_timeline_SessionId"]
-    (TimelineKind, SessionId, Sequence) [unique, name: "ux_economy_ad_reward_session_timeline_kind_session_sequence"]
+    SessionId [pk, name: "PK_economy_ad_reward_completions"]
+    (TenantId, DeferredAt) [name: "ix_economy_ad_reward_completions_deferred_by_tenant"]
+    IdempotencyKey [unique, name: "IX_economy_ad_reward_completions_IdempotencyKey"]
+    (Network, PolicyVersion) [name: "IX_economy_ad_reward_completions_Network_PolicyVersion"]
+    ProviderEventId [unique, name: "IX_economy_ad_reward_completions_ProviderEventId"]
+    ProviderReportId [name: "IX_economy_ad_reward_completions_ProviderReportId"]
+    (TenantId, ConfirmationIdempotencyKeyHash) [unique, name: "IX_economy_ad_reward_completions_TenantId_ConfirmationIdempote~"]
+    (UserId, CompletedAt) [name: "IX_economy_ad_reward_completions_UserId_CompletedAt"]
   }
 }
 
@@ -7604,25 +7541,6 @@ Table "economy_bounty_escrow_fragments" {
     Id [pk, name: "PK_economy_bounty_escrow_fragments"]
     (BountyId, ParentLotId) [unique, name: "IX_economy_bounty_escrow_fragments_BountyId_ParentLotId"]
     (BountyId, EscrowLotId) [unique, name: "ux_economy_bounty_escrow_fragments_bounty_escrow_lot"]
-  }
-}
-
-Table "economy_bounty_expiration_events" {
-  "Id" uuid [not null]
-  "BountyId" uuid [not null]
-  "ExpiresAt" timestamp [not null]
-  "RecordedAt" timestamp [not null]
-  "BountyVersion" bigint [not null]
-
-  Checks {
-    `"RecordedAt" >= "ExpiresAt"` [name: 'ck_economy_bounty_expiration_events_time']
-    `"BountyVersion" > 1` [name: 'ck_economy_bounty_expiration_events_version']
-  }
-
-  Indexes {
-    Id [pk, name: "PK_economy_bounty_expiration_events"]
-    BountyId [unique, name: "IX_economy_bounty_expiration_events_BountyId"]
-    (RecordedAt, Id) [name: "IX_economy_bounty_expiration_events_RecordedAt_Id"]
   }
 }
 
@@ -7656,26 +7574,6 @@ Table "economy_bounty_terminal_events" {
   }
 }
 
-Table "economy_compliance_hold_events" {
-  "Id" uuid [not null]
-  "HoldId" uuid [not null]
-  "Sequence" integer [not null]
-  "Kind" "character varying(50)" [not null]
-  "ActorId" uuid [not null]
-  "EvidenceHash" "character varying(128)" [not null]
-  "OccurredAt" timestamp [not null]
-
-  Checks {
-    `"Sequence" > 0` [name: 'ck_economy_compliance_hold_events_sequence']
-  }
-
-  Indexes {
-    Id [pk, name: "PK_economy_compliance_hold_events"]
-    (HoldId, Kind, ActorId) [unique, name: "IX_economy_compliance_hold_events_HoldId_Kind_ActorId"]
-    (HoldId, Sequence) [unique, name: "IX_economy_compliance_hold_events_HoldId_Sequence"]
-  }
-}
-
 Table "economy_entity_graph_edges" {
   "Id" uuid [not null]
   "TenantId" uuid [not null]
@@ -7697,71 +7595,6 @@ Table "economy_entity_graph_edges" {
     LeftNodeId [name: "IX_economy_entity_graph_edges_LeftNodeId"]
     RightNodeId [name: "IX_economy_entity_graph_edges_RightNodeId"]
     (TenantId, LeftNodeId, RightNodeId, Version) [unique, name: "ux_economy_entity_graph_edges_pair_version"]
-  }
-}
-
-Table "economy_anchor_verifications" {
-  "Id" uuid [not null]
-  "ExternalAnchorId" uuid [not null]
-  "KeyId" "character varying(256)" [not null]
-  "ObjectVersion" "character varying(256)" [not null]
-  "ETag" "character varying(256)" [not null]
-  "RetainUntil" timestamp [not null]
-  "ObjectHash" "character varying(128)" [not null]
-  "SignatureValid" boolean [not null]
-  "ObjectMatches" boolean [not null]
-  "VerifiedAt" timestamp [not null]
-
-  Indexes {
-    Id [pk, name: "PK_economy_anchor_verifications"]
-    (ExternalAnchorId, VerifiedAt) [name: "IX_economy_anchor_verifications_ExternalAnchorId_VerifiedAt"]
-  }
-}
-
-Table "economy_legacy_cutovers" {
-  "TenantId" uuid [not null]
-  "BatchId" uuid [not null]
-  "State" integer [not null]
-  "ProposedBy" uuid [not null]
-  "FirstApprovedBy" uuid
-  "SecondApprovedBy" uuid
-  "RolledBackBy" uuid
-  "ReauthenticationHash" "character varying(128)" [not null]
-  "Reason" "character varying(500)" [not null]
-  "ProposedAt" timestamp [not null]
-  "FirstApprovedAt" timestamp
-  "ActivatedAt" timestamp
-  "RolledBackAt" timestamp
-  "Epoch" bigint [not null]
-  "Version" bigint [not null]
-
-  Checks {
-    `"Epoch" > 0 AND "Version" > 0` [name: 'ck_economy_legacy_cutovers_epoch']
-    `"State" BETWEEN 1 AND 4` [name: 'ck_economy_legacy_cutovers_state']
-  }
-
-  Indexes {
-    TenantId [pk, name: "PK_economy_legacy_cutovers"]
-    BatchId [unique, name: "IX_economy_legacy_cutovers_BatchId"]
-  }
-}
-
-Table "economy_marketplace_events" {
-  "Id" uuid [not null]
-  "TenantId" uuid [not null]
-  "SettlementId" uuid [not null]
-  "Sequence" bigint [not null]
-  "EventKind" "character varying(100)" [not null]
-  "EvidenceHash" "character varying(128)" [not null]
-  "OccurredAt" timestamp [not null]
-
-  Checks {
-    `"Sequence" > 0` [name: 'ck_economy_marketplace_events_sequence']
-  }
-
-  Indexes {
-    Id [pk, name: "PK_economy_marketplace_events"]
-    (SettlementId, Sequence) [unique, name: "IX_economy_marketplace_events_SettlementId_Sequence"]
   }
 }
 
@@ -7851,27 +7684,6 @@ Table "economy_marketplace_settlement_credits" {
     CreditLotId [unique, name: "IX_economy_marketplace_settlement_credits_CreditLotId"]
     SettlementId [name: "IX_economy_marketplace_settlement_credits_SettlementId"]
     SourceStampId [unique, name: "IX_economy_marketplace_settlement_credits_SourceStampId"]
-  }
-}
-
-Table "economy_admin_withdrawal_audit_events" {
-  "RunId" uuid [not null]
-  "Sequence" bigint [not null]
-  "TenantId" uuid [not null]
-  "Kind" "character varying(100)" [not null]
-  "ActorId" uuid
-  "Evidence" text [not null]
-  "OccurredAt" timestamp [not null]
-  "PreviousHash" "character varying(128)" [not null]
-  "Hash" "character varying(128)" [not null]
-
-  Checks {
-    `"Sequence" > 0` [name: 'ck_economy_admin_withdrawal_audit_events_sequence']
-  }
-
-  Indexes {
-    (RunId, Sequence) [pk, name: "PK_economy_admin_withdrawal_audit_events"]
-    Hash [unique, name: "ux_economy_admin_withdrawal_audit_events_hash"]
   }
 }
 
@@ -7987,24 +7799,6 @@ Table "economy_root_reversal_states" {
   }
 }
 
-Table "economy_source_stamp_events" {
-  "Id" uuid [not null]
-  "SourceStampId" uuid [not null]
-  "Sequence" bigint [not null]
-  "State" integer [not null]
-  "EvidenceHash" "character varying(128)" [not null]
-  "OccurredAt" timestamp [not null]
-
-  Checks {
-    `"Sequence" > 0` [name: 'ck_economy_source_stamp_events_sequence_positive']
-  }
-
-  Indexes {
-    Id [pk, name: "PK_economy_source_stamp_events"]
-    (SourceStampId, Sequence) [unique, name: "ux_economy_source_stamp_events_source_sequence"]
-  }
-}
-
 Table "economy_accounts" {
   "Id" uuid [not null]
   "WalletId" uuid
@@ -8069,67 +7863,6 @@ Table "economy_holds" {
   Indexes {
     Id [pk, name: "PK_economy_holds"]
     (WalletId, Status) [name: "ix_economy_holds_wallet_status"]
-  }
-}
-
-Table "economy_legacy_shadow_wallets" {
-  "Id" uuid [not null]
-  "BatchId" uuid [not null]
-  "TenantId" uuid [not null]
-  "LegacyWalletId" uuid [not null]
-  "EconomyWalletId" uuid
-  "OwnerId" uuid [not null]
-  "LegacyBalanceMinorUnits" bigint [not null]
-  "CompletedCreditsMinorUnits" bigint [not null]
-  "CompletedDebitsMinorUnits" bigint [not null]
-  "TransactionCount" integer [not null]
-  "SnapshotHash" "character varying(128)" [not null]
-  "SourceStampId" uuid [not null]
-  "PostingId" uuid [not null]
-  "CreditLotId" uuid [not null]
-  "State" integer [not null]
-  "JournalSequence" bigint
-  "JournalHash" "character varying(128)"
-  "ReconciliationHash" "character varying(128)"
-  "FailureCode" "character varying(128)"
-  "CapturedAt" timestamp [not null]
-  "ObservedAt" timestamp
-  "PostedAt" timestamp
-  "ReconciledAt" timestamp
-  "Version" bigint [not null]
-
-  Checks {
-    `"State" BETWEEN 1 AND 5` [name: 'ck_economy_legacy_shadow_wallets_state']
-    `"TransactionCount" >= 0` [name: 'ck_economy_legacy_shadow_wallets_transactions']
-    `"LegacyBalanceMinorUnits" >= 0 AND "CompletedCreditsMinorUnits" >= 0 AND "CompletedDebitsMinorUnits" >= 0` [name: 'ck_economy_legacy_shadow_wallets_units']
-    `"Version" > 0` [name: 'ck_economy_legacy_shadow_wallets_version']
-  }
-
-  Indexes {
-    Id [pk, name: "PK_economy_legacy_shadow_wallets"]
-    (BatchId, LegacyWalletId) [unique, name: "IX_economy_legacy_shadow_wallets_BatchId_LegacyWalletId"]
-    CreditLotId [unique, name: "IX_economy_legacy_shadow_wallets_CreditLotId"]
-    EconomyWalletId [name: "IX_economy_legacy_shadow_wallets_EconomyWalletId"]
-    PostingId [unique, name: "IX_economy_legacy_shadow_wallets_PostingId"]
-    SourceStampId [unique, name: "IX_economy_legacy_shadow_wallets_SourceStampId"]
-  }
-}
-
-Table "economy_projection_reconciliation_events" {
-  "Id" uuid [not null]
-  "WalletId" uuid [not null]
-  "PreviousHash" "character varying(128)" [not null]
-  "RebuiltHash" "character varying(128)" [not null]
-  "SourceJournalSequence" bigint [not null]
-  "DetectedAt" timestamp [not null]
-
-  Checks {
-    `"SourceJournalSequence" >= 0` [name: 'ck_economy_projection_events_sequence_nonnegative']
-  }
-
-  Indexes {
-    Id [pk, name: "PK_economy_projection_reconciliation_events"]
-    (WalletId, DetectedAt) [name: "ix_economy_projection_reconciliation_events_wallet_detected"]
   }
 }
 
@@ -8874,6 +8607,35 @@ Table "AuditExportHistories" {
   }
 }
 
+Table "social_event_occurrences" {
+  "Id" uuid [not null]
+  "TenantId" uuid
+  "SeriesId" uuid [not null]
+  "OccurrenceNo" integer [not null]
+  "StartsAtUtc" timestamp [not null]
+  "EndsAtUtc" timestamp [not null]
+  "LocalStartDate" date [not null]
+  "DstAdjusted" boolean [not null]
+  "Status" "character varying(40)" [not null]
+  "Title" "character varying(160)"
+  "Description" "character varying(2000)"
+  "AdoptedProposalId" uuid
+  "CancellationReason" "character varying(500)"
+  "CancelledAt" timestamp
+  "CompletedAt" timestamp
+  "Version" integer [not null]
+  "CreatedAt" timestamp [not null]
+  "UpdatedAt" timestamp [not null]
+  "DeletedAt" timestamp
+
+  Indexes {
+    Id [pk, name: "PK_social_event_occurrences"]
+    (SeriesId, OccurrenceNo) [unique, name: "IX_social_event_occurrences_SeriesId_OccurrenceNo"]
+    (SeriesId, StartsAtUtc) [name: "IX_social_event_occurrences_SeriesId_StartsAtUtc"]
+    (StartsAtUtc, Status) [name: "IX_social_event_occurrences_StartsAtUtc_Status"]
+  }
+}
+
 Table "social_group_members" {
   "Id" uuid [not null]
   "GroupId" uuid [not null]
@@ -9058,6 +8820,7 @@ Table "Subscriptions" {
   "LockedPriceVersionId" uuid
   "LastProcessedBillingCycle" integer [not null]
   "TrialEndDate" timestamp
+  "PendingTrialDays" integer [not null, default: 0]
   "CancellationReason" text
   "CancellationNote" "character varying(1000)"
   "CancelledAt" timestamp
@@ -10094,52 +9857,6 @@ Table "CollectiveAttemptDraftChanges" {
   }
 }
 
-Table "economy_legacy_cutover_audit" {
-  "Id" uuid [not null]
-  "TenantId" uuid [not null]
-  "BatchId" uuid [not null]
-  "Sequence" bigint [not null]
-  "State" integer [not null]
-  "ActorId" uuid [not null]
-  "Reason" "character varying(500)" [not null]
-  "ReauthenticationHash" "character varying(128)" [not null]
-  "EvidenceHash" "character varying(128)" [not null]
-  "RecordedAt" timestamp [not null]
-
-  Checks {
-    `"Sequence" > 0` [name: 'ck_economy_legacy_cutover_audit_sequence']
-    `"State" BETWEEN 1 AND 4` [name: 'ck_economy_legacy_cutover_audit_state']
-  }
-
-  Indexes {
-    Id [pk, name: "PK_economy_legacy_cutover_audit"]
-    (TenantId, Sequence) [unique, name: "IX_economy_legacy_cutover_audit_TenantId_Sequence"]
-  }
-}
-
-Table "economy_marketplace_refund_debts" {
-  "Id" uuid [not null]
-  "TenantId" uuid [not null]
-  "RefundId" uuid [not null]
-  "SettlementId" uuid [not null]
-  "ResponsibleWalletId" uuid [not null]
-  "Currency" integer [not null]
-  "AmountUnits" bigint [not null]
-  "EvidenceHash" "character varying(128)" [not null]
-  "RecordedAt" timestamp [not null]
-
-  Checks {
-    `"AmountUnits" > 0` [name: 'ck_economy_marketplace_refund_debts_amount']
-  }
-
-  Indexes {
-    Id [pk, name: "PK_economy_marketplace_refund_debts"]
-    RefundId [name: "IX_economy_marketplace_refund_debts_RefundId"]
-    SettlementId [name: "IX_economy_marketplace_refund_debts_SettlementId"]
-    (TenantId, ResponsibleWalletId, RecordedAt) [name: "IX_economy_marketplace_refund_debts_TenantId_ResponsibleWallet~"]
-  }
-}
-
 Table "economy_marketplace_value_legs" {
   "Id" uuid [not null, default: `gen_random_uuid()`]
   "LegKind" integer [not null]
@@ -10369,25 +10086,6 @@ Table "economy_lot_lineage_edges" {
   }
 }
 
-Table "economy_hold_events" {
-  "Id" uuid [not null]
-  "HoldId" uuid [not null]
-  "Sequence" bigint [not null]
-  "Kind" integer [not null]
-  "ActorId" uuid [not null]
-  "EvidenceHash" "character varying(128)" [not null]
-  "OccurredAt" timestamp [not null]
-
-  Checks {
-    `"Sequence" > 0` [name: 'ck_economy_hold_events_sequence_positive']
-  }
-
-  Indexes {
-    Id [pk, name: "PK_economy_hold_events"]
-    (HoldId, Sequence) [unique, name: "ux_economy_hold_events_hold_sequence"]
-  }
-}
-
 Table "economy_dispute_fragment_freezes" {
   "Id" uuid [not null]
   "ProviderDisputeReference" "character varying(256)" [not null]
@@ -10411,28 +10109,6 @@ Table "economy_dispute_fragment_freezes" {
     ProviderDisputeReference [name: "IX_economy_dispute_fragment_freezes_ProviderDisputeReference"]
     (RootSourceStampId, Status) [name: "ix_economy_dispute_fragment_freezes_root_status"]
     WalletId [name: "IX_economy_dispute_fragment_freezes_WalletId"]
-  }
-}
-
-Table "economy_provider_dispute_events" {
-  "ProviderEventId" "character varying(256)" [not null]
-  "ProviderDisputeReference" "character varying(256)" [not null]
-  "SourceStampId" uuid [not null]
-  "ProviderSequence" bigint [not null]
-  "Status" integer [not null]
-  "CumulativeDisputedHardUnits" bigint [not null]
-  "RequestHash" "character varying(128)" [not null]
-  "OccurredAt" timestamp [not null]
-
-  Checks {
-    `"CumulativeDisputedHardUnits" > 0` [name: 'ck_economy_provider_dispute_events_amount_positive']
-    `"ProviderSequence" > 0` [name: 'ck_economy_provider_dispute_events_sequence_positive']
-  }
-
-  Indexes {
-    ProviderEventId [pk, name: "PK_economy_provider_dispute_events"]
-    SourceStampId [name: "IX_economy_provider_dispute_events_SourceStampId"]
-    (ProviderDisputeReference, ProviderSequence) [unique, name: "ux_economy_provider_dispute_events_dispute_sequence"]
   }
 }
 
@@ -10468,21 +10144,6 @@ Table "economy_capability_receipts" {
     RiskDecisionId [name: "IX_economy_capability_receipts_RiskDecisionId"]
     ReceiptHash [unique, name: "ux_economy_capability_receipts_hash"]
     (TenantId, OperationFingerprint) [unique, name: "ux_economy_capability_receipts_tenant_operation"]
-  }
-}
-
-Table "economy_risk_audit_evidence" {
-  "Id" uuid [not null]
-  "RiskDecisionId" uuid [not null]
-  "EventKind" "character varying(100)" [not null]
-  "OperationFingerprint" "character varying(128)" [not null]
-  "EvidenceHash" "character varying(128)" [not null]
-  "Payload" jsonb [not null]
-  "RecordedAt" timestamp [not null]
-
-  Indexes {
-    Id [pk, name: "PK_economy_risk_audit_evidence"]
-    (RiskDecisionId, EvidenceHash) [unique, name: "ux_economy_risk_audit_evidence_decision_hash"]
   }
 }
 
@@ -10536,27 +10197,6 @@ Table "economy_risk_review_cases" {
     AppealOf [name: "IX_economy_risk_review_cases_AppealOf"]
     RiskDecisionId [name: "IX_economy_risk_review_cases_RiskDecisionId"]
     (TenantId, RiskDecisionId) [unique, name: "ux_economy_risk_review_cases_tenant_decision"]
-  }
-}
-
-Table "economy_wallet_debt_events" {
-  "Id" uuid [not null]
-  "WalletId" uuid [not null]
-  "SourceStampId" uuid [not null]
-  "Sequence" bigint [not null]
-  "DeltaHardUnits" bigint [not null]
-  "OutstandingHardUnits" bigint [not null]
-  "OccurredAt" timestamp [not null]
-
-  Checks {
-    `"DeltaHardUnits" <> 0 AND "OutstandingHardUnits" >= 0` [name: 'ck_economy_wallet_debt_events_delta_nonzero']
-    `"Sequence" > 0` [name: 'ck_economy_wallet_debt_events_sequence_positive']
-  }
-
-  Indexes {
-    Id [pk, name: "PK_economy_wallet_debt_events"]
-    SourceStampId [name: "IX_economy_wallet_debt_events_SourceStampId"]
-    (WalletId, Sequence) [unique, name: "ux_economy_wallet_debt_events_wallet_sequence"]
   }
 }
 
@@ -10710,6 +10350,32 @@ Table "program_content_drafts" {
     Id [pk, name: "PK_program_content_drafts"]
     ContentId [unique, name: "IX_program_content_drafts_ContentId"]
     (TenantId, ProgramId) [name: "IX_program_content_drafts_TenantId_ProgramId"]
+  }
+}
+
+Table "social_event_choice_cycles" {
+  "Id" uuid [not null]
+  "TenantId" uuid
+  "SeriesId" uuid [not null]
+  "OccurrenceId" uuid [not null]
+  "Status" "character varying(40)" [not null]
+  "ProposalsOpenAt" timestamp [not null]
+  "VotingOpensAt" timestamp [not null]
+  "VotingClosesAt" timestamp [not null]
+  "WinningProposalId" uuid
+  "ResolvedAt" timestamp
+  "ResolutionNote" "character varying(500)"
+  "Version" integer [not null]
+  "CreatedAt" timestamp [not null]
+  "UpdatedAt" timestamp [not null]
+  "DeletedAt" timestamp
+
+  Indexes {
+    Id [pk, name: "PK_social_event_choice_cycles"]
+    OccurrenceId [unique, name: "IX_social_event_choice_cycles_OccurrenceId"]
+    SeriesId [name: "IX_social_event_choice_cycles_SeriesId"]
+    (Status, VotingClosesAt) [name: "IX_social_event_choice_cycles_Status_VotingClosesAt"]
+    WinningProposalId [name: "IX_social_event_choice_cycles_WinningProposalId"]
   }
 }
 
@@ -10948,6 +10614,7 @@ Table "product_programs" {
 Table "product_subscription_plans" {
   "Id" uuid [not null]
   "ProductId" uuid [not null]
+  "SubscriptionPlanId" uuid
   "Name" "character varying(100)" [not null]
   "Description" "character varying(1000)"
   "Price" numeric(10,2) [not null]
@@ -10971,6 +10638,7 @@ Table "product_subscription_plans" {
     Name [name: "IX_product_subscription_plans_Name"]
     Price [name: "IX_product_subscription_plans_Price"]
     ProductId [name: "IX_product_subscription_plans_ProductId"]
+    SubscriptionPlanId [name: "IX_product_subscription_plans_SubscriptionPlanId"]
   }
 }
 
@@ -11658,24 +11326,118 @@ Table "economy_unit_consumptions" {
   }
 }
 
-Table "economy_risk_review_events" {
+Table "economy_events" {
   "Id" uuid [not null]
-  "RiskReviewCaseId" uuid [not null]
+  "StreamKind" integer [not null]
   "Sequence" bigint [not null]
-  "Kind" integer [not null]
-  "ActorId" uuid [not null]
-  "EvidenceHashes" jsonb [not null]
+  "TenantId" uuid
+  "Kind" integer
+  "KindText" "character varying(100)"
+  "ActorId" uuid
+  "EvidenceHash" "character varying(128)"
+  "OccurredAt" timestamp [not null]
+  "SourceStampId" uuid
+  "ProviderEventId" "character varying(256)"
+  "ProviderDisputeReference" "character varying(256)"
+  "Status" integer
+  "CumulativeDisputedHardUnits" bigint
+  "RequestHash" "character varying(128)"
+  "DebtWalletId" uuid
+  "DeltaHardUnits" bigint
+  "OutstandingHardUnits" bigint
+  "HoldId" uuid
+  "RiskReviewCaseId" uuid
+  "EvidenceHashes" jsonb
   "Resolution" text
   "DecisionCode" integer
-  "OccurredAt" timestamp [not null]
+  "ComplianceHoldId" uuid
+  "LegacyCutoverTenantId" uuid
+  "BatchId" uuid
+  "Reason" "character varying(500)"
+  "ReauthenticationHash" "character varying(128)"
+  "SettlementId" uuid
+  "SessionId" uuid
+  "Percentage" integer
+  "RunId" uuid
+  "Evidence" text
+  "PreviousHash" "character varying(128)"
+  "Hash" "character varying(128)"
+  "BountyId" uuid
+  "ExpiresAt" timestamp
+  "BountyVersion" bigint
+  "ProjectionWalletId" uuid
+  "RebuiltHash" "character varying(128)"
+  "SourceJournalSequence" bigint
+  "ExternalAnchorId" uuid
+  "KeyId" "character varying(256)"
+  "ObjectVersion" "character varying(256)"
+  "ETag" "character varying(256)"
+  "SignatureValid" boolean
+  "ObjectMatches" boolean
+  "RiskDecisionId" uuid
+  "OperationFingerprint" "character varying(128)"
+  "Payload" jsonb
+  "RefundId" uuid
+  "ResponsibleWalletId" uuid
+  "DebtCurrency" integer
+  "DebtAmountUnits" bigint
 
   Checks {
-    `"Sequence" > 0` [name: 'ck_economy_risk_review_events_sequence_positive']
+    `("StreamKind" = 16 AND "RefundId" IS NOT NULL AND "SettlementId" IS NOT NULL AND "TenantId" IS NOT NULL AND "ResponsibleWalletId" IS NOT NULL AND "DebtCurrency" IS NOT NULL AND "DebtAmountUnits" IS NOT NULL AND "EvidenceHash" IS NOT NULL AND "Sequence" = 0 AND "Kind" IS NULL AND "KindText" IS NULL AND "ActorId" IS NULL AND "SourceStampId" IS NULL AND "ProviderEventId" IS NULL AND "ProviderDisputeReference" IS NULL AND "Status" IS NULL AND "CumulativeDisputedHardUnits" IS NULL AND "RequestHash" IS NULL AND "DebtWalletId" IS NULL AND "DeltaHardUnits" IS NULL AND "OutstandingHardUnits" IS NULL AND "HoldId" IS NULL AND "RiskReviewCaseId" IS NULL AND "EvidenceHashes" IS NULL AND "Resolution" IS NULL AND "DecisionCode" IS NULL AND "ComplianceHoldId" IS NULL AND "LegacyCutoverTenantId" IS NULL AND "BatchId" IS NULL AND "Reason" IS NULL AND "ReauthenticationHash" IS NULL AND "SessionId" IS NULL AND "Percentage" IS NULL AND "RunId" IS NULL AND "Evidence" IS NULL AND "PreviousHash" IS NULL AND "Hash" IS NULL AND "BountyId" IS NULL AND "ExpiresAt" IS NULL AND "BountyVersion" IS NULL AND "ProjectionWalletId" IS NULL AND "RebuiltHash" IS NULL AND "SourceJournalSequence" IS NULL AND "ETag" IS NULL AND "ExternalAnchorId" IS NULL AND "KeyId" IS NULL AND "ObjectVersion" IS NULL AND "SignatureValid" IS NULL AND "ObjectMatches" IS NULL AND "RiskDecisionId" IS NULL AND "OperationFingerprint" IS NULL AND "Payload" IS NULL) OR ("StreamKind" <> 16 AND "RefundId" IS NULL AND "ResponsibleWalletId" IS NULL AND "DebtCurrency" IS NULL AND "DebtAmountUnits" IS NULL)` [name: 'ck_economy_events_refund_shortfall_shape']
+    `("StreamKind" = 15 AND "RiskDecisionId" IS NOT NULL AND "OperationFingerprint" IS NOT NULL AND "KindText" IS NOT NULL AND "EvidenceHash" IS NOT NULL AND "Payload" IS NOT NULL AND "Sequence" = 0 AND "TenantId" IS NULL AND "Kind" IS NULL AND "ActorId" IS NULL AND "SourceStampId" IS NULL AND "ProviderEventId" IS NULL AND "ProviderDisputeReference" IS NULL AND "Status" IS NULL AND "CumulativeDisputedHardUnits" IS NULL AND "RequestHash" IS NULL AND "DebtWalletId" IS NULL AND "DeltaHardUnits" IS NULL AND "OutstandingHardUnits" IS NULL AND "HoldId" IS NULL AND "RiskReviewCaseId" IS NULL AND "EvidenceHashes" IS NULL AND "Resolution" IS NULL AND "DecisionCode" IS NULL AND "ComplianceHoldId" IS NULL AND "LegacyCutoverTenantId" IS NULL AND "BatchId" IS NULL AND "Reason" IS NULL AND "ReauthenticationHash" IS NULL AND "SettlementId" IS NULL AND "SessionId" IS NULL AND "Percentage" IS NULL AND "RunId" IS NULL AND "Evidence" IS NULL AND "PreviousHash" IS NULL AND "Hash" IS NULL AND "BountyId" IS NULL AND "ExpiresAt" IS NULL AND "BountyVersion" IS NULL AND "ProjectionWalletId" IS NULL AND "RebuiltHash" IS NULL AND "SourceJournalSequence" IS NULL AND "ETag" IS NULL AND "ExternalAnchorId" IS NULL AND "KeyId" IS NULL AND "ObjectVersion" IS NULL AND "SignatureValid" IS NULL AND "ObjectMatches" IS NULL) OR ("StreamKind" <> 15 AND "RiskDecisionId" IS NULL AND "OperationFingerprint" IS NULL AND "Payload" IS NULL)` [name: 'ck_economy_events_risk_evidence_shape']
+    `"StreamKind" IN (13, 14, 15, 16) OR "Sequence" > 0` [name: 'ck_economy_events_sequence']
+    `("StreamKind" = 1 AND "SourceStampId" IS NOT NULL AND "Kind" IS NOT NULL AND "EvidenceHash" IS NOT NULL AND "TenantId" IS NULL AND "KindText" IS NULL AND "ActorId" IS NULL AND "ProviderEventId" IS NULL AND "ProviderDisputeReference" IS NULL AND "Status" IS NULL AND "CumulativeDisputedHardUnits" IS NULL AND "RequestHash" IS NULL AND "DebtWalletId" IS NULL AND "DeltaHardUnits" IS NULL AND "OutstandingHardUnits" IS NULL AND "HoldId" IS NULL AND "RiskReviewCaseId" IS NULL AND "EvidenceHashes" IS NULL AND "Resolution" IS NULL AND "DecisionCode" IS NULL AND "ComplianceHoldId" IS NULL AND "LegacyCutoverTenantId" IS NULL AND "BatchId" IS NULL AND "Reason" IS NULL AND "ReauthenticationHash" IS NULL AND "SettlementId" IS NULL AND "SessionId" IS NULL AND "Percentage" IS NULL AND "RunId" IS NULL AND "Evidence" IS NULL AND "PreviousHash" IS NULL AND "Hash" IS NULL AND "BountyId" IS NULL AND "ExpiresAt" IS NULL AND "BountyVersion" IS NULL AND "ProjectionWalletId" IS NULL AND "RebuiltHash" IS NULL AND "SourceJournalSequence" IS NULL AND "ExternalAnchorId" IS NULL AND "KeyId" IS NULL AND "ObjectVersion" IS NULL AND "ETag" IS NULL AND "SignatureValid" IS NULL AND "ObjectMatches" IS NULL) OR ("StreamKind" = 2 AND "ProviderEventId" IS NOT NULL AND "ProviderDisputeReference" IS NOT NULL AND "SourceStampId" IS NOT NULL AND "Status" IS NOT NULL AND "CumulativeDisputedHardUnits" IS NOT NULL AND "RequestHash" IS NOT NULL AND "TenantId" IS NULL AND "Kind" IS NULL AND "KindText" IS NULL AND "ActorId" IS NULL AND "EvidenceHash" IS NULL AND "DebtWalletId" IS NULL AND "DeltaHardUnits" IS NULL AND "OutstandingHardUnits" IS NULL AND "HoldId" IS NULL AND "RiskReviewCaseId" IS NULL AND "EvidenceHashes" IS NULL AND "Resolution" IS NULL AND "DecisionCode" IS NULL AND "ComplianceHoldId" IS NULL AND "LegacyCutoverTenantId" IS NULL AND "BatchId" IS NULL AND "Reason" IS NULL AND "ReauthenticationHash" IS NULL AND "SettlementId" IS NULL AND "SessionId" IS NULL AND "Percentage" IS NULL AND "RunId" IS NULL AND "Evidence" IS NULL AND "PreviousHash" IS NULL AND "Hash" IS NULL AND "BountyId" IS NULL AND "ExpiresAt" IS NULL AND "BountyVersion" IS NULL AND "ProjectionWalletId" IS NULL AND "RebuiltHash" IS NULL AND "SourceJournalSequence" IS NULL AND "ExternalAnchorId" IS NULL AND "KeyId" IS NULL AND "ObjectVersion" IS NULL AND "ETag" IS NULL AND "SignatureValid" IS NULL AND "ObjectMatches" IS NULL) OR ("StreamKind" = 3 AND "DebtWalletId" IS NOT NULL AND "SourceStampId" IS NOT NULL AND "DeltaHardUnits" IS NOT NULL AND "OutstandingHardUnits" IS NOT NULL AND "TenantId" IS NULL AND "Kind" IS NULL AND "KindText" IS NULL AND "ActorId" IS NULL AND "EvidenceHash" IS NULL AND "ProviderEventId" IS NULL AND "ProviderDisputeReference" IS NULL AND "Status" IS NULL AND "CumulativeDisputedHardUnits" IS NULL AND "RequestHash" IS NULL AND "HoldId" IS NULL AND "RiskReviewCaseId" IS NULL AND "EvidenceHashes" IS NULL AND "Resolution" IS NULL AND "DecisionCode" IS NULL AND "ComplianceHoldId" IS NULL AND "LegacyCutoverTenantId" IS NULL AND "BatchId" IS NULL AND "Reason" IS NULL AND "ReauthenticationHash" IS NULL AND "SettlementId" IS NULL AND "SessionId" IS NULL AND "Percentage" IS NULL AND "RunId" IS NULL AND "Evidence" IS NULL AND "PreviousHash" IS NULL AND "Hash" IS NULL AND "BountyId" IS NULL AND "ExpiresAt" IS NULL AND "BountyVersion" IS NULL AND "ProjectionWalletId" IS NULL AND "RebuiltHash" IS NULL AND "SourceJournalSequence" IS NULL AND "ExternalAnchorId" IS NULL AND "KeyId" IS NULL AND "ObjectVersion" IS NULL AND "ETag" IS NULL AND "SignatureValid" IS NULL AND "ObjectMatches" IS NULL) OR ("StreamKind" = 4 AND "HoldId" IS NOT NULL AND "Kind" IS NOT NULL AND "ActorId" IS NOT NULL AND "EvidenceHash" IS NOT NULL AND "TenantId" IS NULL AND "KindText" IS NULL AND "SourceStampId" IS NULL AND "ProviderEventId" IS NULL AND "ProviderDisputeReference" IS NULL AND "Status" IS NULL AND "CumulativeDisputedHardUnits" IS NULL AND "RequestHash" IS NULL AND "DebtWalletId" IS NULL AND "DeltaHardUnits" IS NULL AND "OutstandingHardUnits" IS NULL AND "RiskReviewCaseId" IS NULL AND "EvidenceHashes" IS NULL AND "Resolution" IS NULL AND "DecisionCode" IS NULL AND "ComplianceHoldId" IS NULL AND "LegacyCutoverTenantId" IS NULL AND "BatchId" IS NULL AND "Reason" IS NULL AND "ReauthenticationHash" IS NULL AND "SettlementId" IS NULL AND "SessionId" IS NULL AND "Percentage" IS NULL AND "RunId" IS NULL AND "Evidence" IS NULL AND "PreviousHash" IS NULL AND "Hash" IS NULL AND "BountyId" IS NULL AND "ExpiresAt" IS NULL AND "BountyVersion" IS NULL AND "ProjectionWalletId" IS NULL AND "RebuiltHash" IS NULL AND "SourceJournalSequence" IS NULL AND "ExternalAnchorId" IS NULL AND "KeyId" IS NULL AND "ObjectVersion" IS NULL AND "ETag" IS NULL AND "SignatureValid" IS NULL AND "ObjectMatches" IS NULL) OR ("StreamKind" = 5 AND "RiskReviewCaseId" IS NOT NULL AND "Kind" IS NOT NULL AND "ActorId" IS NOT NULL AND "EvidenceHashes" IS NOT NULL AND "TenantId" IS NULL AND "KindText" IS NULL AND "EvidenceHash" IS NULL AND "SourceStampId" IS NULL AND "ProviderEventId" IS NULL AND "ProviderDisputeReference" IS NULL AND "Status" IS NULL AND "CumulativeDisputedHardUnits" IS NULL AND "RequestHash" IS NULL AND "DebtWalletId" IS NULL AND "DeltaHardUnits" IS NULL AND "OutstandingHardUnits" IS NULL AND "HoldId" IS NULL AND "ComplianceHoldId" IS NULL AND "LegacyCutoverTenantId" IS NULL AND "BatchId" IS NULL AND "Reason" IS NULL AND "ReauthenticationHash" IS NULL AND "SettlementId" IS NULL AND "SessionId" IS NULL AND "Percentage" IS NULL AND "RunId" IS NULL AND "Evidence" IS NULL AND "PreviousHash" IS NULL AND "Hash" IS NULL AND "BountyId" IS NULL AND "ExpiresAt" IS NULL AND "BountyVersion" IS NULL AND "ProjectionWalletId" IS NULL AND "RebuiltHash" IS NULL AND "SourceJournalSequence" IS NULL AND "ExternalAnchorId" IS NULL AND "KeyId" IS NULL AND "ObjectVersion" IS NULL AND "ETag" IS NULL AND "SignatureValid" IS NULL AND "ObjectMatches" IS NULL) OR ("StreamKind" = 6 AND "ComplianceHoldId" IS NOT NULL AND "KindText" IS NOT NULL AND "ActorId" IS NOT NULL AND "EvidenceHash" IS NOT NULL AND "TenantId" IS NULL AND "Kind" IS NULL AND "SourceStampId" IS NULL AND "ProviderEventId" IS NULL AND "ProviderDisputeReference" IS NULL AND "Status" IS NULL AND "CumulativeDisputedHardUnits" IS NULL AND "RequestHash" IS NULL AND "DebtWalletId" IS NULL AND "DeltaHardUnits" IS NULL AND "OutstandingHardUnits" IS NULL AND "HoldId" IS NULL AND "RiskReviewCaseId" IS NULL AND "EvidenceHashes" IS NULL AND "Resolution" IS NULL AND "DecisionCode" IS NULL AND "LegacyCutoverTenantId" IS NULL AND "BatchId" IS NULL AND "Reason" IS NULL AND "ReauthenticationHash" IS NULL AND "SettlementId" IS NULL AND "SessionId" IS NULL AND "Percentage" IS NULL AND "RunId" IS NULL AND "Evidence" IS NULL AND "PreviousHash" IS NULL AND "Hash" IS NULL AND "BountyId" IS NULL AND "ExpiresAt" IS NULL AND "BountyVersion" IS NULL AND "ProjectionWalletId" IS NULL AND "RebuiltHash" IS NULL AND "SourceJournalSequence" IS NULL AND "ExternalAnchorId" IS NULL AND "KeyId" IS NULL AND "ObjectVersion" IS NULL AND "ETag" IS NULL AND "SignatureValid" IS NULL AND "ObjectMatches" IS NULL) OR ("StreamKind" = 7 AND "LegacyCutoverTenantId" IS NOT NULL AND "BatchId" IS NOT NULL AND "Kind" IS NOT NULL AND "ActorId" IS NOT NULL AND "Reason" IS NOT NULL AND "ReauthenticationHash" IS NOT NULL AND "EvidenceHash" IS NOT NULL AND "TenantId" IS NULL AND "KindText" IS NULL AND "SourceStampId" IS NULL AND "ProviderEventId" IS NULL AND "ProviderDisputeReference" IS NULL AND "Status" IS NULL AND "CumulativeDisputedHardUnits" IS NULL AND "RequestHash" IS NULL AND "DebtWalletId" IS NULL AND "DeltaHardUnits" IS NULL AND "OutstandingHardUnits" IS NULL AND "HoldId" IS NULL AND "RiskReviewCaseId" IS NULL AND "EvidenceHashes" IS NULL AND "Resolution" IS NULL AND "DecisionCode" IS NULL AND "ComplianceHoldId" IS NULL AND "SettlementId" IS NULL AND "SessionId" IS NULL AND "Percentage" IS NULL AND "RunId" IS NULL AND "Evidence" IS NULL AND "PreviousHash" IS NULL AND "Hash" IS NULL AND "BountyId" IS NULL AND "ExpiresAt" IS NULL AND "BountyVersion" IS NULL AND "ProjectionWalletId" IS NULL AND "RebuiltHash" IS NULL AND "SourceJournalSequence" IS NULL AND "ExternalAnchorId" IS NULL AND "KeyId" IS NULL AND "ObjectVersion" IS NULL AND "ETag" IS NULL AND "SignatureValid" IS NULL AND "ObjectMatches" IS NULL) OR ("StreamKind" = 8 AND "TenantId" IS NOT NULL AND "SettlementId" IS NOT NULL AND "KindText" IS NOT NULL AND "EvidenceHash" IS NOT NULL AND "Kind" IS NULL AND "ActorId" IS NULL AND "SourceStampId" IS NULL AND "ProviderEventId" IS NULL AND "ProviderDisputeReference" IS NULL AND "Status" IS NULL AND "CumulativeDisputedHardUnits" IS NULL AND "RequestHash" IS NULL AND "DebtWalletId" IS NULL AND "DeltaHardUnits" IS NULL AND "OutstandingHardUnits" IS NULL AND "HoldId" IS NULL AND "RiskReviewCaseId" IS NULL AND "EvidenceHashes" IS NULL AND "Resolution" IS NULL AND "DecisionCode" IS NULL AND "ComplianceHoldId" IS NULL AND "LegacyCutoverTenantId" IS NULL AND "BatchId" IS NULL AND "Reason" IS NULL AND "ReauthenticationHash" IS NULL AND "SessionId" IS NULL AND "Percentage" IS NULL AND "RunId" IS NULL AND "Evidence" IS NULL AND "PreviousHash" IS NULL AND "Hash" IS NULL AND "BountyId" IS NULL AND "ExpiresAt" IS NULL AND "BountyVersion" IS NULL AND "ProjectionWalletId" IS NULL AND "RebuiltHash" IS NULL AND "SourceJournalSequence" IS NULL AND "ExternalAnchorId" IS NULL AND "KeyId" IS NULL AND "ObjectVersion" IS NULL AND "ETag" IS NULL AND "SignatureValid" IS NULL AND "ObjectMatches" IS NULL) OR ("StreamKind" = 9 AND "SessionId" IS NOT NULL AND "Kind" IS NOT NULL AND "EvidenceHash" IS NOT NULL AND "TenantId" IS NULL AND "KindText" IS NULL AND "ActorId" IS NULL AND "SourceStampId" IS NULL AND "ProviderEventId" IS NULL AND "ProviderDisputeReference" IS NULL AND "Status" IS NULL AND "CumulativeDisputedHardUnits" IS NULL AND "RequestHash" IS NULL AND "DebtWalletId" IS NULL AND "DeltaHardUnits" IS NULL AND "OutstandingHardUnits" IS NULL AND "HoldId" IS NULL AND "RiskReviewCaseId" IS NULL AND "EvidenceHashes" IS NULL AND "Resolution" IS NULL AND "DecisionCode" IS NULL AND "ComplianceHoldId" IS NULL AND "LegacyCutoverTenantId" IS NULL AND "BatchId" IS NULL AND "Reason" IS NULL AND "ReauthenticationHash" IS NULL AND "SettlementId" IS NULL AND "Percentage" IS NULL AND "RunId" IS NULL AND "Evidence" IS NULL AND "PreviousHash" IS NULL AND "Hash" IS NULL AND "BountyId" IS NULL AND "ExpiresAt" IS NULL AND "BountyVersion" IS NULL AND "ProjectionWalletId" IS NULL AND "RebuiltHash" IS NULL AND "SourceJournalSequence" IS NULL AND "ExternalAnchorId" IS NULL AND "KeyId" IS NULL AND "ObjectVersion" IS NULL AND "ETag" IS NULL AND "SignatureValid" IS NULL AND "ObjectMatches" IS NULL) OR ("StreamKind" = 10 AND "SessionId" IS NOT NULL AND "Percentage" IS NOT NULL AND "EvidenceHash" IS NOT NULL AND "TenantId" IS NULL AND "Kind" IS NULL AND "KindText" IS NULL AND "ActorId" IS NULL AND "SourceStampId" IS NULL AND "ProviderEventId" IS NULL AND "ProviderDisputeReference" IS NULL AND "Status" IS NULL AND "CumulativeDisputedHardUnits" IS NULL AND "RequestHash" IS NULL AND "DebtWalletId" IS NULL AND "DeltaHardUnits" IS NULL AND "OutstandingHardUnits" IS NULL AND "HoldId" IS NULL AND "RiskReviewCaseId" IS NULL AND "EvidenceHashes" IS NULL AND "Resolution" IS NULL AND "DecisionCode" IS NULL AND "ComplianceHoldId" IS NULL AND "LegacyCutoverTenantId" IS NULL AND "BatchId" IS NULL AND "Reason" IS NULL AND "ReauthenticationHash" IS NULL AND "SettlementId" IS NULL AND "RunId" IS NULL AND "Evidence" IS NULL AND "PreviousHash" IS NULL AND "Hash" IS NULL AND "BountyId" IS NULL AND "ExpiresAt" IS NULL AND "BountyVersion" IS NULL AND "ProjectionWalletId" IS NULL AND "RebuiltHash" IS NULL AND "SourceJournalSequence" IS NULL AND "ExternalAnchorId" IS NULL AND "KeyId" IS NULL AND "ObjectVersion" IS NULL AND "ETag" IS NULL AND "SignatureValid" IS NULL AND "ObjectMatches" IS NULL) OR ("StreamKind" = 11 AND "TenantId" IS NOT NULL AND "RunId" IS NOT NULL AND "KindText" IS NOT NULL AND "Evidence" IS NOT NULL AND "PreviousHash" IS NOT NULL AND "Hash" IS NOT NULL AND "Kind" IS NULL AND "EvidenceHash" IS NULL AND "SourceStampId" IS NULL AND "ProviderEventId" IS NULL AND "ProviderDisputeReference" IS NULL AND "Status" IS NULL AND "CumulativeDisputedHardUnits" IS NULL AND "RequestHash" IS NULL AND "DebtWalletId" IS NULL AND "DeltaHardUnits" IS NULL AND "OutstandingHardUnits" IS NULL AND "HoldId" IS NULL AND "RiskReviewCaseId" IS NULL AND "EvidenceHashes" IS NULL AND "Resolution" IS NULL AND "DecisionCode" IS NULL AND "ComplianceHoldId" IS NULL AND "LegacyCutoverTenantId" IS NULL AND "BatchId" IS NULL AND "Reason" IS NULL AND "ReauthenticationHash" IS NULL AND "SettlementId" IS NULL AND "SessionId" IS NULL AND "Percentage" IS NULL AND "BountyId" IS NULL AND "ExpiresAt" IS NULL AND "BountyVersion" IS NULL AND "ProjectionWalletId" IS NULL AND "RebuiltHash" IS NULL AND "SourceJournalSequence" IS NULL AND "ExternalAnchorId" IS NULL AND "KeyId" IS NULL AND "ObjectVersion" IS NULL AND "ETag" IS NULL AND "SignatureValid" IS NULL AND "ObjectMatches" IS NULL) OR ("StreamKind" = 12 AND "BountyId" IS NOT NULL AND "ExpiresAt" IS NOT NULL AND "BountyVersion" IS NOT NULL AND "TenantId" IS NULL AND "Kind" IS NULL AND "KindText" IS NULL AND "ActorId" IS NULL AND "EvidenceHash" IS NULL AND "SourceStampId" IS NULL AND "ProviderEventId" IS NULL AND "ProviderDisputeReference" IS NULL AND "Status" IS NULL AND "CumulativeDisputedHardUnits" IS NULL AND "RequestHash" IS NULL AND "DebtWalletId" IS NULL AND "DeltaHardUnits" IS NULL AND "OutstandingHardUnits" IS NULL AND "HoldId" IS NULL AND "RiskReviewCaseId" IS NULL AND "EvidenceHashes" IS NULL AND "Resolution" IS NULL AND "DecisionCode" IS NULL AND "ComplianceHoldId" IS NULL AND "LegacyCutoverTenantId" IS NULL AND "BatchId" IS NULL AND "Reason" IS NULL AND "ReauthenticationHash" IS NULL AND "SettlementId" IS NULL AND "SessionId" IS NULL AND "Percentage" IS NULL AND "RunId" IS NULL AND "Evidence" IS NULL AND "PreviousHash" IS NULL AND "Hash" IS NULL AND "ProjectionWalletId" IS NULL AND "RebuiltHash" IS NULL AND "SourceJournalSequence" IS NULL AND "ExternalAnchorId" IS NULL AND "KeyId" IS NULL AND "ObjectVersion" IS NULL AND "ETag" IS NULL AND "SignatureValid" IS NULL AND "ObjectMatches" IS NULL) OR ("StreamKind" = 13 AND "ProjectionWalletId" IS NOT NULL AND "PreviousHash" IS NOT NULL AND "RebuiltHash" IS NOT NULL AND "SourceJournalSequence" IS NOT NULL AND "TenantId" IS NULL AND "Kind" IS NULL AND "KindText" IS NULL AND "ActorId" IS NULL AND "EvidenceHash" IS NULL AND "SourceStampId" IS NULL AND "ProviderEventId" IS NULL AND "ProviderDisputeReference" IS NULL AND "Status" IS NULL AND "CumulativeDisputedHardUnits" IS NULL AND "RequestHash" IS NULL AND "DebtWalletId" IS NULL AND "DeltaHardUnits" IS NULL AND "OutstandingHardUnits" IS NULL AND "HoldId" IS NULL AND "RiskReviewCaseId" IS NULL AND "EvidenceHashes" IS NULL AND "Resolution" IS NULL AND "DecisionCode" IS NULL AND "ComplianceHoldId" IS NULL AND "LegacyCutoverTenantId" IS NULL AND "BatchId" IS NULL AND "Reason" IS NULL AND "ReauthenticationHash" IS NULL AND "SettlementId" IS NULL AND "SessionId" IS NULL AND "Percentage" IS NULL AND "RunId" IS NULL AND "Evidence" IS NULL AND "Hash" IS NULL AND "BountyId" IS NULL AND "ExpiresAt" IS NULL AND "BountyVersion" IS NULL AND "ExternalAnchorId" IS NULL AND "KeyId" IS NULL AND "ObjectVersion" IS NULL AND "ETag" IS NULL AND "SignatureValid" IS NULL AND "ObjectMatches" IS NULL) OR ("StreamKind" = 14 AND "ExternalAnchorId" IS NOT NULL AND "EvidenceHash" IS NOT NULL AND "ExpiresAt" IS NOT NULL AND "KeyId" IS NOT NULL AND "ObjectVersion" IS NOT NULL AND "ETag" IS NOT NULL AND "SignatureValid" IS NOT NULL AND "ObjectMatches" IS NOT NULL AND "TenantId" IS NULL AND "Kind" IS NULL AND "KindText" IS NULL AND "ActorId" IS NULL AND "SourceStampId" IS NULL AND "ProviderEventId" IS NULL AND "ProviderDisputeReference" IS NULL AND "Status" IS NULL AND "CumulativeDisputedHardUnits" IS NULL AND "RequestHash" IS NULL AND "DebtWalletId" IS NULL AND "DeltaHardUnits" IS NULL AND "OutstandingHardUnits" IS NULL AND "HoldId" IS NULL AND "RiskReviewCaseId" IS NULL AND "EvidenceHashes" IS NULL AND "Resolution" IS NULL AND "DecisionCode" IS NULL AND "ComplianceHoldId" IS NULL AND "LegacyCutoverTenantId" IS NULL AND "BatchId" IS NULL AND "Reason" IS NULL AND "ReauthenticationHash" IS NULL AND "SettlementId" IS NULL AND "SessionId" IS NULL AND "Percentage" IS NULL AND "RunId" IS NULL AND "Evidence" IS NULL AND "PreviousHash" IS NULL AND "Hash" IS NULL AND "BountyId" IS NULL AND "BountyVersion" IS NULL AND "ProjectionWalletId" IS NULL AND "RebuiltHash" IS NULL AND "SourceJournalSequence" IS NULL) OR ("StreamKind" = 15 AND "RiskDecisionId" IS NOT NULL) OR ("StreamKind" = 16 AND "RefundId" IS NOT NULL)` [name: 'ck_economy_events_stream_shape']
+    `("StreamKind" <> 2 OR "CumulativeDisputedHardUnits" > 0) AND ("StreamKind" <> 3 OR ("DeltaHardUnits" <> 0 AND "OutstandingHardUnits" >= 0)) AND ("StreamKind" <> 7 OR "Kind" BETWEEN 1 AND 4) AND ("StreamKind" <> 9 OR "Kind" BETWEEN 1 AND 7) AND ("StreamKind" <> 10 OR "Percentage" BETWEEN 0 AND 100) AND ("StreamKind" <> 12 OR ("BountyVersion" > 1 AND "OccurredAt" >= "ExpiresAt")) AND ("StreamKind" <> 13 OR "SourceJournalSequence" >= 0) AND ("StreamKind" <> 16 OR "DebtAmountUnits" > 0)` [name: 'ck_economy_events_values']
   }
 
   Indexes {
-    Id [pk, name: "PK_economy_risk_review_events"]
-    (RiskReviewCaseId, Sequence) [unique, name: "ux_economy_risk_review_events_case_sequence"]
+    Id [pk, name: "PK_economy_events"]
+    (ExternalAnchorId, OccurredAt) [name: "ix_economy_events_anchor_verification"]
+    (OccurredAt, Id) [name: "ix_economy_events_bounty_expiration_recorded"]
+    (ProjectionWalletId, OccurredAt) [name: "ix_economy_events_projection_wallet_detected"]
+    (RefundId, OccurredAt) [name: "ix_economy_events_refund_shortfall_refund"]
+    (TenantId, ResponsibleWalletId, OccurredAt) [name: "ix_economy_events_refund_shortfall_wallet"]
+    SessionId [name: "ix_economy_events_session"]
+    SourceStampId [name: "ix_economy_events_source_stamp"]
+    (SessionId, Sequence) [unique, name: "ux_economy_events_ad_reward_milestone_sequence"]
+    (SessionId, Sequence) [unique, name: "ux_economy_events_ad_reward_session_sequence"]
+    Hash [unique, name: "ux_economy_events_admin_withdrawal_hash"]
+    (RunId, Sequence) [unique, name: "ux_economy_events_admin_withdrawal_sequence"]
+    BountyId [unique, name: "ux_economy_events_bounty_expiration"]
+    (ComplianceHoldId, KindText, ActorId) [unique, name: "ux_economy_events_compliance_hold_kind_actor"]
+    (ComplianceHoldId, Sequence) [unique, name: "ux_economy_events_compliance_hold_sequence"]
+    (DebtWalletId, Sequence) [unique, name: "ux_economy_events_debt_sequence"]
+    (ProviderDisputeReference, Sequence) [unique, name: "ux_economy_events_dispute_sequence"]
+    (HoldId, Sequence) [unique, name: "ux_economy_events_hold_sequence"]
+    (LegacyCutoverTenantId, Sequence) [unique, name: "ux_economy_events_legacy_cutover_sequence"]
+    ProviderEventId [unique, name: "ux_economy_events_provider_event"]
+    (RiskReviewCaseId, Sequence) [unique, name: "ux_economy_events_review_case_sequence"]
+    (RiskDecisionId, EvidenceHash) [unique, name: "ux_economy_events_risk_evidence"]
+    (SettlementId, Sequence) [unique, name: "ux_economy_events_settlement_sequence"]
+    (SourceStampId, Sequence) [unique, name: "ux_economy_events_source_stamp_sequence"]
+  }
+}
+
+Table "social_event_proposals" {
+  "Id" uuid [not null]
+  "TenantId" uuid
+  "CycleId" uuid [not null]
+  "AuthorUserId" uuid [not null]
+  "Title" "character varying(160)" [not null]
+  "Description" "character varying(2000)"
+  "Format" "character varying(40)"
+  "EstimatedMinutes" integer
+  "Status" "character varying(40)" [not null]
+  "SubmittedAt" timestamp [not null]
+  "Version" integer [not null]
+  "CreatedAt" timestamp [not null]
+  "UpdatedAt" timestamp [not null]
+  "DeletedAt" timestamp
+
+  Indexes {
+    Id [pk, name: "PK_social_event_proposals"]
+    AuthorUserId [name: "IX_social_event_proposals_AuthorUserId"]
+    (CycleId, Status) [name: "IX_social_event_proposals_CycleId_Status"]
   }
 }
 
@@ -12086,6 +11848,24 @@ Table "economy_provider_fact_allocations" {
     JournalLineId [name: "IX_economy_provider_fact_allocations_JournalLineId"]
     SourceStampId [name: "IX_economy_provider_fact_allocations_SourceStampId"]
     (Provider, Environment, ConnectedAccount, ProviderObject, ProviderMonetaryLeg) [unique, name: "ux_economy_provider_fact_allocations_provider_leg"]
+  }
+}
+
+Table "social_event_proposal_votes" {
+  "Id" uuid [not null]
+  "TenantId" uuid
+  "CycleId" uuid [not null]
+  "UserId" uuid [not null]
+  "ProposalId" uuid [not null]
+  "Version" integer [not null]
+  "CreatedAt" timestamp [not null]
+  "UpdatedAt" timestamp [not null]
+  "DeletedAt" timestamp
+
+  Indexes {
+    Id [pk, name: "PK_social_event_proposal_votes"]
+    (CycleId, UserId) [unique, name: "IX_social_event_proposal_votes_CycleId_UserId"]
+    ProposalId [name: "IX_social_event_proposal_votes_ProposalId"]
   }
 }
 
@@ -12950,43 +12730,21 @@ Ref "FK_AssessmentSubmissions_CourseGroups_CourseGroupId":"CourseGroups"."Id" ?<
 
 Ref "FK_DynamicRoleAssignment_DynamicRole_RoleId":"DynamicRole"."Id" <? "DynamicRoleAssignment"."RoleId" [delete: cascade]
 
-Ref "FK_economy_ad_reward_reconciliations_economy_ad_provider_repor~":"economy_ad_provider_reports"."Id" <? "economy_ad_reward_reconciliations"."ProviderReportId" [delete: restrict]
-
-Ref "FK_economy_ad_reward_pending_claims_economy_ad_provider_report~":"economy_ad_provider_reports"."Id" ?<? "economy_ad_reward_pending_claims"."ProviderReportId" [delete: restrict]
-
-Ref "FK_economy_ad_reward_pending_claims_economy_ad_reward_sessions~":"economy_ad_reward_sessions"."Id" <? "economy_ad_reward_pending_claims"."SessionId" [delete: restrict]
-
-Ref "FK_economy_ad_reward_provider_batch_claims_economy_ad_provider~":"economy_ad_provider_reports"."Id" <? "economy_ad_reward_provider_batch_claims"."ProviderReportId" [delete: restrict]
-
-Ref "FK_economy_ad_reward_provider_batch_claims_economy_ad_reward_s~":"economy_ad_reward_sessions"."Id" <? "economy_ad_reward_provider_batch_claims"."SessionId" [delete: restrict]
-
-Ref "FK_economy_ad_reward_session_timeline_economy_ad_reward_sessio~":"economy_ad_reward_sessions"."Id" <? "economy_ad_reward_session_timeline"."SessionId" [delete: restrict]
+Ref "FK_economy_ad_reward_completions_economy_ad_provider_reports_P~":"economy_ad_provider_reports"."Id" ?<? "economy_ad_reward_completions"."ProviderReportId" [delete: restrict]
 
 Ref "FK_economy_bounty_escrow_fragments_economy_bounties_BountyId":"economy_bounties"."Id" <? "economy_bounty_escrow_fragments"."BountyId" [delete: restrict]
 
-Ref "FK_economy_bounty_expiration_events_economy_bounties_BountyId":"economy_bounties"."Id" <? "economy_bounty_expiration_events"."BountyId" [delete: restrict]
-
 Ref "FK_economy_bounty_terminal_events_economy_bounties_BountyId":"economy_bounties"."Id" <? "economy_bounty_terminal_events"."BountyId" [delete: restrict]
-
-Ref "FK_economy_compliance_hold_events_economy_compliance_holds_Hol~":"economy_compliance_holds"."Id" <? "economy_compliance_hold_events"."HoldId" [delete: restrict]
 
 Ref "FK_economy_entity_graph_edges_economy_entity_graph_nodes_LeftN~":"economy_entity_graph_nodes"."Id" <? "economy_entity_graph_edges"."LeftNodeId" [delete: restrict]
 
 Ref "FK_economy_entity_graph_edges_economy_entity_graph_nodes_Right~":"economy_entity_graph_nodes"."Id" <? "economy_entity_graph_edges"."RightNodeId" [delete: restrict]
-
-Ref "FK_economy_anchor_verifications_economy_external_anchors_Exter~":"economy_external_anchors"."Id" <? "economy_anchor_verifications"."ExternalAnchorId" [delete: restrict]
-
-Ref "FK_economy_legacy_cutovers_economy_legacy_shadow_batches_Batch~":"economy_legacy_shadow_batches"."Id" <? "economy_legacy_cutovers"."BatchId" [delete: restrict]
-
-Ref "FK_economy_marketplace_events_economy_marketplace_settlements_~":"economy_marketplace_settlements"."Id" <? "economy_marketplace_events"."SettlementId" [delete: restrict]
 
 Ref "FK_economy_marketplace_funding_fragments_economy_marketplace_s~":"economy_marketplace_settlements"."Id" <? "economy_marketplace_funding_fragments"."SettlementId" [delete: restrict]
 
 Ref "FK_economy_marketplace_refunds_economy_marketplace_settlements~":"economy_marketplace_settlements"."Id" <? "economy_marketplace_refunds"."SettlementId" [delete: restrict]
 
 Ref "FK_economy_marketplace_settlement_credits_economy_marketplace_~":"economy_marketplace_settlements"."Id" <? "economy_marketplace_settlement_credits"."SettlementId" [delete: restrict]
-
-Ref "FK_economy_admin_withdrawal_audit_events_economy_operations_Ru~":"economy_operations"."Id" <? "economy_admin_withdrawal_audit_events"."RunId" [delete: restrict]
 
 Ref "FK_economy_payout_authorization_evidence_economy_operations_Op~":"economy_operations"."Id" <? "economy_payout_authorization_evidence"."OperationId" [delete: restrict]
 
@@ -13000,8 +12758,6 @@ Ref "FK_economy_posting_groups_economy_source_stamps_SourceStampId":"economy_sou
 
 Ref "FK_economy_root_reversal_states_economy_source_stamps_RootSour~":"economy_source_stamps"."Id" <? "economy_root_reversal_states"."RootSourceStampId" [delete: restrict]
 
-Ref "FK_economy_source_stamp_events_economy_source_stamps_SourceSta~":"economy_source_stamps"."Id" <? "economy_source_stamp_events"."SourceStampId" [delete: restrict]
-
 Ref "FK_economy_accounts_economy_wallets_WalletId":"economy_wallets"."Id" ?<? "economy_accounts"."WalletId" [delete: restrict]
 
 Ref "FK_economy_credit_lots_economy_source_stamps_RootSourceStampId":"economy_source_stamps"."Id" <? "economy_credit_lots"."RootSourceStampId" [delete: restrict]
@@ -13009,12 +12765,6 @@ Ref "FK_economy_credit_lots_economy_source_stamps_RootSourceStampId":"economy_so
 Ref "FK_economy_credit_lots_economy_wallets_WalletId":"economy_wallets"."Id" <? "economy_credit_lots"."WalletId" [delete: restrict]
 
 Ref "FK_economy_holds_economy_wallets_WalletId":"economy_wallets"."Id" <? "economy_holds"."WalletId" [delete: restrict]
-
-Ref "FK_economy_legacy_shadow_wallets_economy_legacy_shadow_batches~":"economy_legacy_shadow_batches"."Id" <? "economy_legacy_shadow_wallets"."BatchId" [delete: restrict]
-
-Ref "FK_economy_legacy_shadow_wallets_economy_wallets_EconomyWallet~":"economy_wallets"."Id" ?<? "economy_legacy_shadow_wallets"."EconomyWalletId" [delete: restrict]
-
-Ref "FK_economy_projection_reconciliation_events_economy_wallets_Wa~":"economy_wallets"."Id" <? "economy_projection_reconciliation_events"."WalletId" [delete: restrict]
 
 Ref "FK_economy_provider_disputes_economy_source_stamps_SourceStamp~":"economy_source_stamps"."Id" <? "economy_provider_disputes"."SourceStampId" [delete: restrict]
 
@@ -13101,6 +12851,8 @@ Ref "FK_AuditExportHistories_ScheduledAuditExports_ScheduledExportId":"Scheduled
 Ref "FK_service_level_indicators_service_level_objectives_ServiceLe~":"gameguild.sla"."service_level_objectives"."Id" <? "gameguild.sla"."service_level_indicators"."ServiceLevelObjectiveId" [delete: cascade]
 
 Ref "FK_slo_violations_service_level_objectives_ServiceLevelObjecti~":"gameguild.sla"."service_level_objectives"."Id" <? "gameguild.sla"."slo_violations"."ServiceLevelObjectiveId" [delete: cascade]
+
+Ref "FK_social_event_occurrences_social_event_series_SeriesId":"social_event_series"."Id" <? "social_event_occurrences"."SeriesId" [delete: cascade]
 
 Ref "FK_social_group_members_social_groups_GroupId":"social_groups"."Id" <? "social_group_members"."GroupId" [delete: cascade]
 
@@ -13248,12 +13000,6 @@ Ref "FK_AssessmentSubmissionParticipants_AssessmentSubmissions_Subm~":"Assessmen
 
 Ref "FK_CollectiveAttemptDraftChanges_AssessmentSubmissions_Submiss~":"AssessmentSubmissions"."Id" <? "CollectiveAttemptDraftChanges"."SubmissionId" [delete: cascade]
 
-Ref "FK_economy_legacy_cutover_audit_economy_legacy_cutovers_Tenant~":"economy_legacy_cutovers"."TenantId" <? "economy_legacy_cutover_audit"."TenantId" [delete: restrict]
-
-Ref "FK_economy_marketplace_refund_debts_economy_marketplace_refund~":"economy_marketplace_refunds"."Id" <? "economy_marketplace_refund_debts"."RefundId" [delete: restrict]
-
-Ref "FK_economy_marketplace_refund_debts_economy_marketplace_settle~":"economy_marketplace_settlements"."Id" <? "economy_marketplace_refund_debts"."SettlementId" [delete: restrict]
-
 Ref "FK_economy_marketplace_value_legs_economy_marketplace_refunds_~":"economy_marketplace_refunds"."Id" ?<? "economy_marketplace_value_legs"."RefundId" [delete: restrict]
 
 Ref "FK_economy_marketplace_value_legs_economy_marketplace_settleme~":"economy_marketplace_settlements"."Id" <? "economy_marketplace_value_legs"."SettlementId" [delete: restrict]
@@ -13290,8 +13036,6 @@ Ref "FK_economy_lot_lineage_edges_economy_credit_lots_ChildLotId":"economy_credi
 
 Ref "FK_economy_lot_lineage_edges_economy_credit_lots_ParentLotId":"economy_credit_lots"."Id" <? "economy_lot_lineage_edges"."ParentLotId" [delete: restrict]
 
-Ref "FK_economy_hold_events_economy_holds_HoldId":"economy_holds"."Id" <? "economy_hold_events"."HoldId" [delete: restrict]
-
 Ref "FK_economy_dispute_fragment_freezes_economy_credit_lots_Credit~":"economy_credit_lots"."Id" <? "economy_dispute_fragment_freezes"."CreditLotId" [delete: restrict]
 
 Ref "FK_economy_dispute_fragment_freezes_economy_provider_disputes_~":"economy_provider_disputes"."ProviderDisputeReference" <? "economy_dispute_fragment_freezes"."ProviderDisputeReference" [delete: restrict]
@@ -13300,13 +13044,7 @@ Ref "FK_economy_dispute_fragment_freezes_economy_source_stamps_Root~":"economy_s
 
 Ref "FK_economy_dispute_fragment_freezes_economy_wallets_WalletId":"economy_wallets"."Id" <? "economy_dispute_fragment_freezes"."WalletId" [delete: restrict]
 
-Ref "FK_economy_provider_dispute_events_economy_provider_disputes_P~":"economy_provider_disputes"."ProviderDisputeReference" <? "economy_provider_dispute_events"."ProviderDisputeReference" [delete: restrict]
-
-Ref "FK_economy_provider_dispute_events_economy_source_stamps_Sourc~":"economy_source_stamps"."Id" <? "economy_provider_dispute_events"."SourceStampId" [delete: restrict]
-
 Ref "FK_economy_capability_receipts_economy_risk_decisions_RiskDeci~":"economy_risk_decisions"."Id" <? "economy_capability_receipts"."RiskDecisionId" [delete: restrict]
-
-Ref "FK_economy_risk_audit_evidence_economy_risk_decisions_RiskDeci~":"economy_risk_decisions"."Id" <? "economy_risk_audit_evidence"."RiskDecisionId" [delete: restrict]
 
 Ref "FK_economy_risk_counter_reservations_economy_risk_counters_Ris~":"economy_risk_counters"."Id" <? "economy_risk_counter_reservations"."RiskCounterId" [delete: restrict]
 
@@ -13315,10 +13053,6 @@ Ref "FK_economy_risk_counter_reservations_economy_risk_decisions_Ri~":"economy_r
 Ref "FK_economy_risk_review_cases_economy_risk_decisions_RiskDecisi~":"economy_risk_decisions"."Id" <? "economy_risk_review_cases"."RiskDecisionId" [delete: restrict]
 
 Ref "FK_economy_risk_review_cases_economy_risk_review_cases_AppealOf":"economy_risk_review_cases"."Id" ?<? "economy_risk_review_cases"."AppealOf" [delete: restrict]
-
-Ref "FK_economy_wallet_debt_events_economy_source_stamps_SourceStam~":"economy_source_stamps"."Id" <? "economy_wallet_debt_events"."SourceStampId" [delete: restrict]
-
-Ref "FK_economy_wallet_debt_events_economy_wallet_debts_WalletId":"economy_wallet_debts"."WalletId" <? "economy_wallet_debt_events"."WalletId" [delete: restrict]
 
 Ref "FK_launch_pad_participant_registrations_Users_UserId":"Users"."Id" <? "launch_pad_participant_registrations"."UserId" [delete: restrict]
 
@@ -13339,6 +13073,10 @@ Ref "FK_learning_cohort_schedule_items_learning_cohort_schedules_Co~":"learning_
 Ref "FK_learning_cohort_schedule_items_program_contents_ProgramCont~":"program_contents"."Id" ?<? "learning_cohort_schedule_items"."ProgramContentId" [delete: restrict]
 
 Ref "FK_program_content_drafts_program_contents_ContentId":"program_contents"."Id" <? "program_content_drafts"."ContentId" [delete: cascade]
+
+Ref "FK_social_event_choice_cycles_social_event_occurrences_Occurre~":"social_event_occurrences"."Id" <? "social_event_choice_cycles"."OccurrenceId" [delete: cascade]
+
+Ref "FK_social_event_choice_cycles_social_event_series_SeriesId":"social_event_series"."Id" <? "social_event_choice_cycles"."SeriesId" [delete: cascade]
 
 Ref "FK_social_mentorship_sessions_social_mentor_availability_slots~":"social_mentor_availability_slots"."Id" ?<? "social_mentorship_sessions"."SlotId" [delete: set null]
 
@@ -13482,7 +13220,35 @@ Ref "FK_economy_unit_consumptions_economy_posting_groups_PostingGro~":"economy_p
 
 Ref "FK_economy_unit_consumptions_economy_risk_decisions_RiskDecisi~":"economy_risk_decisions"."Id" ?<? "economy_unit_consumptions"."RiskDecisionId" [delete: restrict]
 
-Ref "FK_economy_risk_review_events_economy_risk_review_cases_RiskRe~":"economy_risk_review_cases"."Id" <? "economy_risk_review_events"."RiskReviewCaseId" [delete: restrict]
+Ref "FK_economy_events_economy_ad_reward_sessions_SessionId":"economy_ad_reward_sessions"."Id" ?<? "economy_events"."SessionId" [delete: restrict]
+
+Ref "FK_economy_events_economy_bounties_BountyId":"economy_bounties"."Id" ?<? "economy_events"."BountyId" [delete: restrict]
+
+Ref "FK_economy_events_economy_compliance_holds_ComplianceHoldId":"economy_compliance_holds"."Id" ?<? "economy_events"."ComplianceHoldId" [delete: restrict]
+
+Ref "FK_economy_events_economy_external_anchors_ExternalAnchorId":"economy_external_anchors"."Id" ?<? "economy_events"."ExternalAnchorId" [delete: restrict]
+
+Ref "FK_economy_events_economy_holds_HoldId":"economy_holds"."Id" ?<? "economy_events"."HoldId" [delete: restrict]
+
+Ref "FK_economy_events_economy_marketplace_refunds_RefundId":"economy_marketplace_refunds"."Id" ?<? "economy_events"."RefundId" [delete: restrict]
+
+Ref "FK_economy_events_economy_marketplace_settlements_SettlementId":"economy_marketplace_settlements"."Id" ?<? "economy_events"."SettlementId" [delete: restrict]
+
+Ref "FK_economy_events_economy_operations_RunId":"economy_operations"."Id" ?<? "economy_events"."RunId" [delete: restrict]
+
+Ref "FK_economy_events_economy_provider_disputes_ProviderDisputeRef~":"economy_provider_disputes"."ProviderDisputeReference" ?<? "economy_events"."ProviderDisputeReference" [delete: restrict]
+
+Ref "FK_economy_events_economy_risk_decisions_RiskDecisionId":"economy_risk_decisions"."Id" ?<? "economy_events"."RiskDecisionId" [delete: restrict]
+
+Ref "FK_economy_events_economy_risk_review_cases_RiskReviewCaseId":"economy_risk_review_cases"."Id" ?<? "economy_events"."RiskReviewCaseId" [delete: restrict]
+
+Ref "FK_economy_events_economy_source_stamps_SourceStampId":"economy_source_stamps"."Id" ?<? "economy_events"."SourceStampId" [delete: restrict]
+
+Ref "FK_economy_events_economy_wallet_debts_DebtWalletId":"economy_wallet_debts"."WalletId" ?<? "economy_events"."DebtWalletId" [delete: restrict]
+
+Ref "FK_economy_events_economy_wallets_ProjectionWalletId":"economy_wallets"."Id" ?<? "economy_events"."ProjectionWalletId" [delete: restrict]
+
+Ref "FK_social_event_proposals_social_event_choice_cycles_CycleId":"social_event_choice_cycles"."Id" <? "social_event_proposals"."CycleId" [delete: cascade]
 
 Ref "FK_product_pricing_versions_product_pricing_ProductPricingId":"product_pricing"."Id" <? "product_pricing_versions"."ProductPricingId" [delete: cascade]
 
@@ -13555,6 +13321,10 @@ Ref "FK_economy_entry_allocations_economy_journal_lines_JournalLine~":"economy_j
 Ref "FK_economy_provider_fact_allocations_economy_journal_lines_Jou~":"economy_journal_lines"."Id" <? "economy_provider_fact_allocations"."JournalLineId" [delete: restrict]
 
 Ref "FK_economy_provider_fact_allocations_economy_source_stamps_Sou~":"economy_source_stamps"."Id" <? "economy_provider_fact_allocations"."SourceStampId" [delete: restrict]
+
+Ref "FK_social_event_proposal_votes_social_event_choice_cycles_Cycl~":"social_event_choice_cycles"."Id" <? "social_event_proposal_votes"."CycleId" [delete: cascade]
+
+Ref "FK_social_event_proposal_votes_social_event_proposals_Proposal~":"social_event_proposals"."Id" <? "social_event_proposal_votes"."ProposalId" [delete: cascade]
 
 Ref "FK_launch_plans_launch_pad_applications_LaunchPadApplicationId":"launch_pad_applications"."Id" ?<? "launch_plans"."LaunchPadApplicationId" [delete: restrict]
 

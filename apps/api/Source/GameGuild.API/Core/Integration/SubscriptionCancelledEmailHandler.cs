@@ -34,10 +34,12 @@ public sealed class SubscriptionCancelledEmailHandler(
         }
 
         var title = "Your subscription has been cancelled";
+        // Cancelling is immediate and terminal (issue #1429): the features stop with the status
+        // and a cancelled subscription cannot be reactivated, so the mail promises neither.
         var message =
             $"Your subscription was cancelled (reason: {notification.Reason}). " +
-            "You will retain access until the end of your current billing period. " +
-            "If this was a mistake, you can reactivate your subscription from the billing dashboard.";
+            "The plan's features have stopped and automatic renewal is off. " +
+            "A cancelled subscription cannot be restored: to get the plan again, buy it again from the store.";
 
         var result = await notificationService.SendAsync(
             recipientId: subscription.CreatedByUserId,

@@ -10,4 +10,8 @@ public sealed class AllowAllTenantAdministrationGuard : ITenantAdministrationGua
     public Task EnsureCanMutateAsync(Guid tenantId, CancellationToken cancellationToken = default) => Task.CompletedTask;
 
     public Task EnsureCanPurgeAsync(Guid tenantId, CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+    public Task EnsureCanManageMembersAsync(Guid tenantId, string? assignedRole = null, CancellationToken cancellationToken = default) => Task.CompletedTask;
+
+    public Task EnsureCanManageInviteAsync(Guid tenantId, Guid inviteeUserId, TenantMemberInviteAction action, CancellationToken cancellationToken = default) => Task.CompletedTask;
 }

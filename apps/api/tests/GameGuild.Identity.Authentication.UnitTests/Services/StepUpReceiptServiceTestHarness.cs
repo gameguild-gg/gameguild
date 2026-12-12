@@ -19,27 +19,30 @@ internal static class StepUpReceiptServiceTestHarness
         Guid sessionId,
         RecordingStepUpChallengeStore store,
         IMfaService? mfa = null,
-        IWebAuthnAuthenticationService? webAuthn = null)
+        IWebAuthnAuthenticationService? webAuthn = null,
+        IStepUpEmailCodeStore? emailCodes = null)
     {
         var accessor = new ActorContextAccessor();
         accessor.SetActorContext(ActorContextBuilder.ForUser(actorId)
             .WithTenantId(tenantId)
             .WithAttribute("session_id", sessionId.ToString())
             .Build());
-        return CreateService(accessor, store, mfa, webAuthn);
+        return CreateService(accessor, store, mfa, webAuthn, emailCodes);
     }
 
     internal static StepUpReceiptService CreateService(
         IActorContextAccessor accessor,
         RecordingStepUpChallengeStore store,
         IMfaService? mfa = null,
-        IWebAuthnAuthenticationService? webAuthn = null)
+        IWebAuthnAuthenticationService? webAuthn = null,
+        IStepUpEmailCodeStore? emailCodes = null)
     {
         return new StepUpReceiptService(
             accessor,
             store,
             mfa ?? Mock.Of<IMfaService>(),
             webAuthn ?? Mock.Of<IWebAuthnAuthenticationService>(),
+            emailCodes ?? Mock.Of<IStepUpEmailCodeStore>(),
             new FixedTimeProvider(Now));
     }
 

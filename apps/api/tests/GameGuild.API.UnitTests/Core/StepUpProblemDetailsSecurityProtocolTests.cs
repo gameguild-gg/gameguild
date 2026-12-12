@@ -70,26 +70,33 @@ public sealed class StepUpProblemDetailsSecurityProtocolTests
 
 
     [Theory]
+    // An account without the email factor is offered exactly what it was before #1380.
+    // SMS is set on every account here and is never a step-up factor.
     [InlineData("disabled-option", "")]
     [InlineData("disabled-enrollment", "")]
-    [InlineData("incomplete-enrollment", "")]
-    [InlineData("sms-email-only", "")]
+    [InlineData("sms-only", "")]
     [InlineData("empty-backup-set", "")]
     [InlineData("spent-versioned-backup-set", "")]
     [InlineData("remaining-versioned-backup-code", "BackupCode")]
     [InlineData("remaining-legacy-backup-code", "BackupCode")]
     [InlineData("enrolled-totp", "Totp")]
     [InlineData("active-webauthn", "WebAuthn")]
-    public async Task AdvertisedFactorsFollowTheStrictStepUpVerifier(string boundary, string expectedMethod)
+    // #1380: the enrolled email-MFA address is a step-up factor — once setup is complete.
+    [InlineData("incomplete-enrollment", "")]
+    [InlineData("email-only", "Email")]
+    [InlineData("email-and-totp", "Totp,Email")]
+    [InlineData("email-and-webauthn", "Email,WebAuthn")]
+    public async Task AdvertisedFactorsFollowTheStrictStepUpVerifier(string boundary, string expectedMethods)
     {
         var configuration = new UserMfaConfiguration
         {
             IsEnabled = boundary != "disabled-enrollment",
             IsSetupComplete = boundary != "incomplete-enrollment",
-            TotpSecretKey = boundary is "disabled-option" or "disabled-enrollment" or
-                "incomplete-enrollment" or "enrolled-totp" ? "synthetic-enrollment" : null,
+            TotpSecretKey = boundary is "disabled-option" or "disabled-enrollment" or "incomplete-enrollment" or
+                "enrolled-totp" or "email-and-totp" ? "synthetic-enrollment" : null,
             SmsPhoneNumber = "+15555550123",
-            EmailMfaAddress = "synthetic@example.test",
+            EmailMfaAddress = boundary is "incomplete-enrollment" or "email-only" or "email-and-totp" or
+                "email-and-webauthn" ? "synthetic@example.test" : null,
             // Persisted backup sets are versioned or comma-separated, never JSON arrays.
             BackupCodes = boundary switch
             {
@@ -104,11 +111,11 @@ public sealed class StepUpProblemDetailsSecurityProtocolTests
             .ReturnsAsync(configuration);
         var credentials = new Mock<IWebAuthnCredentialRepository>();
         credentials.Setup(repository => repository.HasActiveCredentialsAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
-            .ReturnsAsync(boundary == "active-webauthn");
+            .ReturnsAsync(boundary is "active-webauthn" or "email-and-webauthn");
         var responder = new StepUpRequiredResponder(configurations.Object, credentials.Object,
             new MfaOptions { Enabled = boundary != "disabled-option" }, NullLogger<StepUpRequiredResponder>.Instance);
         var payload = await responder.BuildAsync(Guid.NewGuid(), "trust-device", "current-session", "Fresh proof required.");
-        string[] expected = expectedMethod.Length == 0 ? [] : [expectedMethod];
+        string[] expected = expectedMethods.Length == 0 ? [] : expectedMethods.Split(',');
         Assert.Equal(expected, payload.AvailableMethods);
         Assert.Equal(StatusCodes.Status423Locked, payload.Status);
     }

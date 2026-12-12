@@ -1,6 +1,64 @@
+using GameGuild.Commerce.Subscriptions;
 using GameGuild.CQRS;
 
 namespace GameGuild.Commerce.Products;
+
+internal static class ProductSubscriptionBackingPlanSync
+{
+    public static async Task SyncForProductAsync(
+        Product product,
+        IProductSubscriptionPlanRepository? productPlanRepository,
+        ISubscriptionPlanRepository? subscriptionPlanRepository,
+        ISubscriptionPlanListCache? planListCache,
+        CancellationToken cancellationToken)
+    {
+        if (product.Type != ProductType.Subscription
+            || productPlanRepository is null
+            || subscriptionPlanRepository is null)
+        {
+            return;
+        }
+
+        var tiers = await productPlanRepository
+            .GetByProductIdAsync(product.Id, includeInactive: true, cancellationToken)
+            .ConfigureAwait(false);
+        var planIds = tiers
+            .Where(t => t.SubscriptionPlanId.HasValue)
+            .Select(t => t.SubscriptionPlanId!.Value)
+            .Distinct()
+            .ToList();
+        if (planIds.Count == 0)
+        {
+            return;
+        }
+
+        var backingPlans = await subscriptionPlanRepository
+            .GetByIdsAsync(planIds, cancellationToken)
+            .ConfigureAwait(false);
+        var plansById = backingPlans.ToDictionary(p => p.Id);
+        var productSellable = product.IsPublished && !product.IsDeleted;
+        var changed = false;
+
+        foreach (var tier in tiers)
+        {
+            if (tier.SubscriptionPlanId is { } planId && plansById.TryGetValue(planId, out var backing))
+            {
+                var desiredActive = tier.IsActive && productSellable;
+                if (backing.IsActive != desiredActive)
+                {
+                    backing.IsActive = desiredActive;
+                    await subscriptionPlanRepository.UpdateAsync(backing, cancellationToken).ConfigureAwait(false);
+                    changed = true;
+                }
+            }
+        }
+
+        if (changed)
+        {
+            planListCache?.Invalidate();
+        }
+    }
+}
 
 /// <summary>
 /// Command to activate a product
@@ -11,7 +69,11 @@ public sealed record ActivateProductCommand(Guid ProductId) : ICommand<ProductDt
 /// <summary>
 /// Handler for ActivateProductCommand
 /// </summary>
-public sealed class ActivateProductHandler(IProductRepository repository) : ICommandHandler<ActivateProductCommand, ProductDto>
+public sealed class ActivateProductHandler(
+    IProductRepository repository,
+    IProductSubscriptionPlanRepository? productPlanRepository = null,
+    ISubscriptionPlanRepository? subscriptionPlanRepository = null,
+    ISubscriptionPlanListCache? planListCache = null) : ICommandHandler<ActivateProductCommand, ProductDto>
 {
     public async Task<ProductDto> Handle(ActivateProductCommand request, CancellationToken cancellationToken)
     {
@@ -25,6 +87,9 @@ public sealed class ActivateProductHandler(IProductRepository repository) : ICom
         product.Touch();
 
         await repository.UpdateAsync(product, cancellationToken).ConfigureAwait(false);
+        await ProductSubscriptionBackingPlanSync
+            .SyncForProductAsync(product, productPlanRepository, subscriptionPlanRepository, planListCache, cancellationToken)
+            .ConfigureAwait(false);
         return product.ToDto();
     }
 }
@@ -38,7 +103,11 @@ public sealed record DeactivateProductCommand(Guid ProductId) : ICommand<Product
 /// <summary>
 /// Handler for DeactivateProductCommand
 /// </summary>
-public sealed class DeactivateProductHandler(IProductRepository repository) : ICommandHandler<DeactivateProductCommand, ProductDto>
+public sealed class DeactivateProductHandler(
+    IProductRepository repository,
+    IProductSubscriptionPlanRepository? productPlanRepository = null,
+    ISubscriptionPlanRepository? subscriptionPlanRepository = null,
+    ISubscriptionPlanListCache? planListCache = null) : ICommandHandler<DeactivateProductCommand, ProductDto>
 {
     public async Task<ProductDto> Handle(DeactivateProductCommand request, CancellationToken cancellationToken)
     {
@@ -52,6 +121,9 @@ public sealed class DeactivateProductHandler(IProductRepository repository) : IC
         product.Touch();
 
         await repository.UpdateAsync(product, cancellationToken).ConfigureAwait(false);
+        await ProductSubscriptionBackingPlanSync
+            .SyncForProductAsync(product, productPlanRepository, subscriptionPlanRepository, planListCache, cancellationToken)
+            .ConfigureAwait(false);
         return product.ToDto();
     }
 }
@@ -65,7 +137,11 @@ public sealed record ArchiveProductCommand(Guid ProductId) : ICommand<ProductDto
 /// <summary>
 /// Handler for ArchiveProductCommand
 /// </summary>
-public sealed class ArchiveProductHandler(IProductRepository repository) : ICommandHandler<ArchiveProductCommand, ProductDto>
+public sealed class ArchiveProductHandler(
+    IProductRepository repository,
+    IProductSubscriptionPlanRepository? productPlanRepository = null,
+    ISubscriptionPlanRepository? subscriptionPlanRepository = null,
+    ISubscriptionPlanListCache? planListCache = null) : ICommandHandler<ArchiveProductCommand, ProductDto>
 {
     public async Task<ProductDto> Handle(ArchiveProductCommand request, CancellationToken cancellationToken)
     {
@@ -79,6 +155,9 @@ public sealed class ArchiveProductHandler(IProductRepository repository) : IComm
         product.SoftDelete();
 
         await repository.UpdateAsync(product, cancellationToken).ConfigureAwait(false);
+        await ProductSubscriptionBackingPlanSync
+            .SyncForProductAsync(product, productPlanRepository, subscriptionPlanRepository, planListCache, cancellationToken)
+            .ConfigureAwait(false);
         return product.ToDto();
     }
 }

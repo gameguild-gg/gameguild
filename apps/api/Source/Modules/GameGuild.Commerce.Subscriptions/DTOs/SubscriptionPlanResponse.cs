@@ -30,4 +30,6 @@ public class SubscriptionPlanResponse
     public bool HasAdvancedFeatures { get; set; }
 
     public bool HasPrioritySupport { get; set; }
+
+    public string? PlanFamily { get; set; }
 }

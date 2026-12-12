@@ -7,14 +7,23 @@ namespace GameGuild.Identity.Tenants;
 /// <summary>
 ///     Handler for updating a tenant member's role
 /// </summary>
+/// <remarks>
+///     Role changes are gated inside the handler (parity with the
+///     <see cref="UserMembershipsController"/> checks): the caller must be a manager of
+///     the target tenant (issue #294 members:manage tier), and only platform
+///     administration may assign the SystemAdmin membership role.
+/// </remarks>
 public sealed class UpdateTenantMemberRoleCommandHandler(
     ITenantMemberRepository memberRepository,
     ITenantRepository tenantRepository,
     ICacheInvalidationService cacheInvalidationService,
-    IUserAuthorizationTokenVersionService tokenVersionService) : ICommandHandler<UpdateTenantMemberRoleCommand, UpdateTenantMemberRoleResponse>
+    IUserAuthorizationTokenVersionService tokenVersionService,
+    ITenantAdministrationGuard administrationGuard) : ICommandHandler<UpdateTenantMemberRoleCommand, UpdateTenantMemberRoleResponse>
 {
     public async Task<UpdateTenantMemberRoleResponse> Handle(UpdateTenantMemberRoleCommand request, CancellationToken cancellationToken)
     {
+        await administrationGuard.EnsureCanManageMembersAsync(request.TenantId, request.NewRole, cancellationToken).ConfigureAwait(false);
+
         var member = await memberRepository.GetByUserAndTenantAsync(request.UserId, request.TenantId, cancellationToken).ConfigureAwait(false);
 
         if (IsSystemAdminRole(request.NewRole))

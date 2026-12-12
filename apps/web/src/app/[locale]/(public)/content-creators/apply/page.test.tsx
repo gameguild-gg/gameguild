@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   submitContentCreatorApplication: vi.fn(),
+  trackConversion: vi.fn(),
 }));
 
 vi.mock('@/lib/content-creators/actions', async (importOriginal) => {
@@ -14,6 +15,10 @@ vi.mock('@/lib/content-creators/actions', async (importOriginal) => {
     submitContentCreatorApplicationAction: mocks.submitContentCreatorApplication,
   };
 });
+
+vi.mock('@/lib/analytics/track-conversion', () => ({
+  trackVerifiedConversion: mocks.trackConversion,
+}));
 
 vi.mock('next/navigation', () => ({
   usePathname: vi.fn(() => '/content-creators/apply'),
@@ -31,6 +36,7 @@ describe('/content-creators/apply wizard (issue #105)', () => {
     mocks.submitContentCreatorApplication.mockResolvedValue({
       success: true,
       message: 'Application received! Our team will review it and reach out with next steps.',
+      applicationId: 'proposal-1',
     });
   });
 
@@ -90,6 +96,84 @@ describe('/content-creators/apply wizard (issue #105)', () => {
     expect(payload.creatorHandle).toBe('shaderwizard');
     expect(payload.preferredFormats).toEqual(['Written courses']);
     expect(payload.courseTitle).toBe('Shader Basics for Game Developers');
+
+    // Verified application_submitted conversion (#1222): exactly one, with the
+    // authoritative proposal id returned by the backend.
+    expect(mocks.trackConversion).toHaveBeenCalledTimes(1);
+    expect(mocks.trackConversion).toHaveBeenCalledWith({
+      milestone: 'application_submitted',
+      status: 'completed',
+      authoritativeId: 'proposal-1',
+    });
+  });
+
+  it('does not track a conversion when the submission fails', async () => {
+    mocks.submitContentCreatorApplication.mockResolvedValue({ success: false, error: 'Submission failed.' });
+    const user = userEvent.setup();
+    render(<ApplyPage />);
+
+    await user.type(screen.getByLabelText('Full name'), 'Ada Lovelace');
+    await user.type(screen.getByLabelText('Email'), 'ada@example.com');
+    await user.selectOptions(screen.getByLabelText('Content area'), 'Game programming');
+    await user.type(
+      screen.getByLabelText('Why do you want to create with us?'),
+      'I have shipped three games and want to teach shader fundamentals.',
+    );
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await user.type(screen.getByLabelText('Creator handle'), 'shaderwizard');
+    await user.type(
+      screen.getByLabelText('Creator bio'),
+      'Graphics programmer with eight years of experience across indie and AAA teams.',
+    );
+    await user.click(screen.getByText('Written courses'));
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await user.type(screen.getByLabelText('First course working title'), 'Shader Basics for Game Developers');
+    await user.type(screen.getByLabelText('Who is it for?'), 'Intermediate Unity developers new to shaders');
+    await user.type(
+      screen.getByLabelText('Course outline sketch'),
+      'Week 1: pipeline basics. Week 2: first shader. Week 3: lighting. Final: stylized water.',
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Submit application' }));
+
+    expect(await screen.findByText('Submission failed.')).toBeInTheDocument();
+    expect(mocks.trackConversion).not.toHaveBeenCalled();
+  });
+
+  it('does not track a conversion when the confirmation carries no application id', async () => {
+    mocks.submitContentCreatorApplication.mockResolvedValue({
+      success: true,
+      message: 'Application received! Our team will review it and reach out with next steps.',
+    });
+    const user = userEvent.setup();
+    render(<ApplyPage />);
+
+    await user.type(screen.getByLabelText('Full name'), 'Ada Lovelace');
+    await user.type(screen.getByLabelText('Email'), 'ada@example.com');
+    await user.selectOptions(screen.getByLabelText('Content area'), 'Game programming');
+    await user.type(
+      screen.getByLabelText('Why do you want to create with us?'),
+      'I have shipped three games and want to teach shader fundamentals.',
+    );
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await user.type(screen.getByLabelText('Creator handle'), 'shaderwizard');
+    await user.type(
+      screen.getByLabelText('Creator bio'),
+      'Graphics programmer with eight years of experience across indie and AAA teams.',
+    );
+    await user.click(screen.getByText('Written courses'));
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await user.type(screen.getByLabelText('First course working title'), 'Shader Basics for Game Developers');
+    await user.type(screen.getByLabelText('Who is it for?'), 'Intermediate Unity developers new to shaders');
+    await user.type(
+      screen.getByLabelText('Course outline sketch'),
+      'Week 1: pipeline basics. Week 2: first shader. Week 3: lighting. Final: stylized water.',
+    );
+
+    await user.click(screen.getByRole('button', { name: 'Submit application' }));
+
+    await waitFor(() => expect(screen.getByText(/Application received!/i)).toBeInTheDocument());
+    expect(mocks.trackConversion).not.toHaveBeenCalled();
   });
 
   it('blocks continuing past step 1 with incomplete data', async () => {

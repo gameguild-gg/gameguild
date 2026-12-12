@@ -130,6 +130,62 @@ export class AuthModule {
   }
 
   /**
+   * Request a change of the signed-in user's email
+   *
+   * Sends a confirmation code to the new sign-in email address and a notice to the current one. Nothing changes until the code is confirmed with email:change:confirm.
+   */
+  async postAuthEmailChange(body: Types.IdentityAuthenticationEmailChangeInput): Promise<Result<Types.IdentityAuthenticationEmailChangeOutput, ApiError>> {
+    const url = '/v1/auth/email:change';
+
+    // Validate request body
+    const validatedBody = safeParse(Types.IdentityAuthenticationEmailChangeInputSchema, body, 'request');
+
+    const result = await this.client.request({
+      method: 'POST',
+      path: url,
+      body: validatedBody,
+      requiresAuth: true,
+    });
+
+    // Validate response
+    if (result.ok) {
+      const validatedData = safeParse(Types.IdentityAuthenticationEmailChangeOutputSchema, result.data, 'response');
+      return { ok: true, data: validatedData };
+    }
+
+    return result;
+  }
+
+  /**
+   * Confirm a requested email change
+   *
+   * Commits the sign-in email change with the code that was sent to the new address. The new address counts as verified.
+   */
+  async postAuthEmailChangeConfirm(
+    body: Types.IdentityAuthenticationEmailChangeConfirmInput,
+  ): Promise<Result<Types.IdentityAuthenticationEmailChangeConfirmation, ApiError>> {
+    const url = '/v1/auth/email:change:confirm';
+
+    // Validate request body
+    const validatedBody = safeParse(Types.IdentityAuthenticationEmailChangeConfirmInputSchema, body, 'request');
+
+    const result = await this.client.request({
+      method: 'POST',
+      path: url,
+      body: validatedBody,
+      requiresAuth: true,
+    });
+
+    // Validate response
+    if (result.ok) {
+      const validatedData = safeParse(Types.IdentityAuthenticationEmailChangeConfirmationSchema, result.data, 'response');
+      return { ok: true, data: validatedData };
+    }
+
+    return result;
+  }
+
+  /**
    * Send email verification to user
    *
    * Sends a verification email to the specified email address to confirm ownership.

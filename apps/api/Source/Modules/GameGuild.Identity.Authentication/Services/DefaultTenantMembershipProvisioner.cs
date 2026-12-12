@@ -8,7 +8,6 @@ namespace GameGuild.Identity.Authentication;
 /// </summary>
 internal static class DefaultTenantMembershipProvisioner
 {
-    private const string MemberRole = "Member";
     private const string ExistingMembershipMessage = "User is already a member of this tenant";
 
     public static async Task EnsureAsync(ISender sender, Guid userId, CancellationToken cancellationToken)
@@ -37,14 +36,13 @@ internal static class DefaultTenantMembershipProvisioner
             return;
         }
 
-        // AddTenantMemberCommand reactivates inactive memberships. Preserve the existing
-        // role so a cancelled SystemAdmin is never silently downgraded to Member.
-        var role = string.IsNullOrWhiteSpace(existingMembership?.Role)
-            ? MemberRole
-            : existingMembership.Role.Trim();
-
+        // The dedicated default-tenant seam (not the manager-gated AddTenantMemberCommand):
+        // self-service provisioning runs without a privileged actor and joins only the
+        // public default tenant. It carries no role: the seam gives a new membership the
+        // base member role and keeps the role a lapsed membership already had, so a
+        // cancelled SystemAdmin is never silently downgraded.
         var result = await sender
-            .Send(new AddTenantMemberCommand(defaultTenant.Id, userId, role), cancellationToken)
+            .Send(new AddDefaultTenantMemberCommand(defaultTenant.Id, userId), cancellationToken)
             .ConfigureAwait(false);
 
         if (!result.Success && !string.Equals(result.Message, ExistingMembershipMessage, StringComparison.Ordinal))

@@ -18,9 +18,9 @@ public sealed class PostgreSqlDurableAdRewardReportReaderTests
         await using var database = await EconomyPostgreSqlTestDatabase.CreateAsync("ad_report_reader");
         await using var context = CreateContext(database.ConnectionString);
         await context.Database.EnsureCreatedAsync();
-        var reportId = Seed(context, TenantId, "network-a", "report-a");
-        Seed(context, Guid.NewGuid(), "network-a", "foreign");
-        Seed(context, TenantId, "network-b", "other-network");
+        var reportId = Seed(context, TenantId, "network-a", "report-a", reconciled: true);
+        Seed(context, Guid.NewGuid(), "network-a", "foreign", reconciled: true);
+        Seed(context, TenantId, "network-b", "other-network", reconciled: true);
         await context.SaveChangesAsync();
         var reader = new PostgreSqlDurableAdRewardReportReader(context);
 
@@ -58,10 +58,8 @@ public sealed class PostgreSqlDurableAdRewardReportReaderTests
         await using var database = await EconomyPostgreSqlTestDatabase.CreateAsync("ad_report_reader_all");
         await using var context = CreateContext(database.ConnectionString);
         await context.Database.EnsureCreatedAsync();
-        Seed(context, TenantId, "network-a", "report-a");
-        var reportWithoutReconciliation = Seed(context, TenantId, "network-b", "report-b");
-        context.Remove(context.Set<AdRewardReconciliationRow>().Local
-            .Single(row => row.ProviderReportId == reportWithoutReconciliation));
+        Seed(context, TenantId, "network-a", "report-a", reconciled: true);
+        var reportWithoutReconciliation = Seed(context, TenantId, "network-b", "report-b", reconciled: false);
         await context.SaveChangesAsync();
         var reader = new PostgreSqlDurableAdRewardReportReader(context);
 
@@ -81,7 +79,10 @@ public sealed class PostgreSqlDurableAdRewardReportReaderTests
             .Should().Throw<InvalidOperationException>();
     }
 
-    private static Guid Seed(ReportDbContext context, Guid tenantId, string network, string externalReportId)
+    // #1092 Tier 3: the reconciliation is part of the report. A report without one
+    // keeps all six columns null, where it used to have no reconciliation row.
+    private static Guid Seed(
+        ReportDbContext context, Guid tenantId, string network, string externalReportId, bool reconciled)
     {
         var id = Guid.NewGuid();
         context.Set<AdProviderReportRow>().Add(new AdProviderReportRow
@@ -91,15 +92,13 @@ public sealed class PostgreSqlDurableAdRewardReportReaderTests
             PeriodEnd = Now.AddHours(-1), ActualRevenueUsdNanos = 125,
             VerifiedSessionIds = "[]", EvidenceHash = "evidence", ImportedAt = Now.AddMinutes(-30),
             Signature = "signature", PayloadHash = "payload", SignatureVerified = true,
-            ReceivedAt = Now.AddMinutes(-20), ProcessedAt = Now.AddMinutes(-20)
-        });
-        context.Set<AdRewardReconciliationRow>().Add(new AdRewardReconciliationRow
-        {
-            Id = Guid.NewGuid(), TenantId = tenantId, ProviderReportId = id, Network = network,
-            ReportId = externalReportId, Version = 1, BatchId = $"batch-{externalReportId}",
-            EstimatedRevenueUsdNanos = 100, PreviousActualRevenueUsdNanos = 0,
-            ActualRevenueUsdNanos = 125, ActualDeltaUsdNanos = 125, VarianceUsdNanos = 25,
-            HistoricalRewardSoftUnits = 10, ReconciledAt = Now.AddMinutes(-20)
+            ReceivedAt = Now.AddMinutes(-20), ProcessedAt = Now.AddMinutes(-20),
+            EstimatedRevenueUsdNanos = reconciled ? 100 : null,
+            PreviousActualRevenueUsdNanos = reconciled ? 0 : null,
+            ActualDeltaUsdNanos = reconciled ? 125 : null,
+            VarianceUsdNanos = reconciled ? 25 : null,
+            HistoricalRewardSoftUnits = reconciled ? 10 : null,
+            ReconciledAt = reconciled ? Now.AddMinutes(-20) : null
         });
         return id;
     }

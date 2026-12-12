@@ -73,7 +73,7 @@ const webRequire = createRequire(join(repositoryRoot, "apps/web/package.json"));
 const { JSDOM } = webRequire("jsdom");
 for (const packageRoot of installedConsumers("dompurify")) {
   test(`${packageRoot}: reviewed sanitizer retains ordinary content and removes executable attributes`, context => {
-    assert.equal(require(join(packageRoot, "package.json")).version, "3.4.17");
+    assert.equal(require(join(packageRoot, "package.json")).version, "3.5.0");
     // Default jsdom settings do not execute scripts or load external resources.
     const dom = new JSDOM("");
     context.after(() => dom.window.close());
@@ -87,6 +87,33 @@ for (const packageRoot of installedConsumers("dompurify")) {
     const template = purify.sanitize("<p>{{ fixture }}</p>", { SAFE_FOR_TEMPLATES: true, RETURN_DOM_FRAGMENT: true });
     assert.equal(template.textContent.includes("{{"), false);
   });
+}
+
+// GHSA-qm7q-q8h9-jg8q (CVE-2026-140391, fixed in 3.4.18) and GHSA-hrxw-jjj6-2g2j
+// (CVE-2026-144292, fixed in 3.5.0): with SAFE_FOR_TEMPLATES, 3.4.17 and 3.4.18
+// returned strings free of any expression that turned into one as soon as the
+// consumer assigned them to innerHTML. The guarantee is about the output after it
+// is parsed again, so every case reparses the sanitized string before asserting.
+// The last two cases are the controls the advisories list as correctly scrubbed.
+for (const packageRoot of installedConsumers("dompurify")) {
+  for (const [caseName, input] of [
+    ["nested form", "<form><div>{</form><form>{constructor.constructor('fixture')()}</form>}"],
+    ["orphaned end tags", "<b><i>}<x></x>}{</i>{constructor.constructor('fixture')()}</b>}"],
+    ["plain mustache", "<p>{{constructor.constructor('fixture')()}}</p>"],
+    ["expression split by a removed element", "<div>{<foo></foo>{constructor.constructor('fixture')()}<foo></foo>}</div>"],
+  ]) {
+    test(`${packageRoot}: SAFE_FOR_TEMPLATES leaves no expression after a reparse (${caseName})`, context => {
+      // Default jsdom settings do not execute scripts or load external resources.
+      const dom = new JSDOM("");
+      context.after(() => dom.window.close());
+      const purify = require(packageRoot)(dom.window);
+      const clean = purify.sanitize(input, { SAFE_FOR_TEMPLATES: true });
+      // Parsing into an inert document is the same reparse, without assigning to innerHTML.
+      const reparsed = new dom.window.DOMParser().parseFromString(clean, "text/html");
+      assert.equal(clean.includes("constructor"), false);
+      assert.equal(/\{\{[\s\S]*\}\}/.test(reparsed.body.textContent), false);
+    });
+  }
 }
 
 for (const packageRoot of installedConsumers("ip-address")) {
@@ -109,7 +136,7 @@ function createSanitizerFixture(context, packageRoot) {
   const window = new JSDOM("<!doctype html><body></body>").window;
   context.after(() => window.close());
   const sanitizer = require(packageRoot)(window);
-  assert.equal(sanitizer.version, "3.4.17");
+  assert.equal(sanitizer.version, "3.5.0");
   assert.equal(sanitizer.isSupported, true);
   return { window, sanitizer };
 }
