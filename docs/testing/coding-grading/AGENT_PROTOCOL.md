@@ -122,10 +122,30 @@ exact unsuppressed lint and the existing root Coding/Quiz/security selections.
 The [privacy ledger](./private-projection-evidence.md) records strict/independent
 REDs, all failed sources and the qualified complete 24-case official/eight-case
 practice run, with eight academic flows, twenty gradebook stages and ten
-privacy rows. Eligibility is now 44 cases/six unmapped completion obligations
+privacy rows. At that baseline eligibility is 44 cases/six unmapped completion obligations
 (five automated/one human). Four aborted server headers/eight uncaught labels
 remain unclassified; a functional source pass is not error-free host/C3,
 human or final CI acceptance. No canonical status is promoted automatically.
+
+CS-ADR-119 / D-04-36 adds only `CG-ACCESS-TENANT-001` through the complete
+official source; see the [tenant-source ledger](./tenant-access-source-evidence.md).
+Retain every previous case and all original tenant identity/API/UI/aggregate/
+release/archive observations. Both families before/after actual release must
+also deny valid draft read/edit/publish requests with HTTP 403, redacted bodies
+and unchanged real owner draft/full definition plus authorized academic state.
+Require every distinct operation/moment, strict sanitized parsing and the real
+authoring controller, capability gate and persistence owner hashes. Oracle,
+mapper, binding and provenance REDs precede behavior; no 401/404, malformed
+body, row label or incomplete old report can certify access.
+
+The ledger records all nine stable gates and complete actual 25-case official/
+eight-case practice qualification, eight academic flows, twenty gradebook/ten
+privacy stages and twelve new authoring denials, with exact source/candidate/
+capture/cleanup audits. Eligibility is 45 cases; five completion obligations
+remain unmapped (four automated/one human). Preserve three aborted host headers,
+six uncaught labels and two allowlisted request-error events as unclassified,
+not clean-host/C3 approval. Original findings and human/build/CI/root-profile
+acceptance remain separate; canonical status does not change.
 
 CS-ADR-108 / D-04-25 adds one owned 10000-unit (100%) grade group to the
 existing Code lab's unanswered learner-ready fixture, with exact placements

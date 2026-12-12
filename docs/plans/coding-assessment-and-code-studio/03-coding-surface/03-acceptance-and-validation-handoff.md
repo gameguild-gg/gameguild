@@ -22,7 +22,7 @@ register owns defects. Keep those responsibilities distinct.
 
 | Row | Specification and contract | Test before implementation | Minimal change if needed | Terminal gate |
 | --- | --- | --- | --- | --- |
-| **03-C1: reconcile evidence** | current coding requirements and transferred shared obligations have explicit case/oracle, source identity, result and owner; basic gradebook is not a false pass of the broad weighted case | strict catalog/source mapper/legacy assertion tests; current 59-case inventory preserves the original 57 cases/25 host IDs and extends official proof to 24 source cases; reject incomplete, wrong-identity or failed-source promotion | retain CS-ADR-112's actual transport and failed authoring source; reconcile unmapped obligations, qualify remaining actual groups and truthful root commands; never fabricate passes | `G-CATALOG`, `G-DOC`; applicable 03-A/B source gates |
+| **03-C1: reconcile evidence** | current coding requirements and transferred shared obligations have explicit case/oracle, source identity, result and owner; basic gradebook is not a false pass of the broad weighted case | strict catalog/source mapper/legacy assertion tests; current 59-case inventory preserves the original 57 cases/25 host IDs and extends official proof to 25 source cases; reject incomplete, wrong-identity or failed-source promotion | retain CS-ADR-112's actual transport and failed authoring source; reconcile unmapped obligations, qualify remaining actual groups and truthful root commands; never fabricate passes | `G-CATALOG`, `G-DOC`; applicable 03-A/B source gates |
 | **03-C2: integrated human acceptance** | instructor creates/reopens/validates/publishes; separate learners submit correct/wrong work; instructor reviews/releases; refreshed/new sessions and basic gradebook agree | essential official/negative/access/gradebook checks, G-QUIZ-CORE and the existing manual walkthrough, both families, wide/narrow layout and recovery | fix the first demonstrated core blocker and rerun affected tests; retain broader UX proposals for 06 | `G-OFFICIAL-HOST`, `G-WEB`, `G-HUMAN`; failures or missing human review remain open |
 | **03-C3: final branch and CI** | exact integration source, frozen assets and affected independent consumers; no mismatch between local core and selected CI coverage | existing classifier/preflight/required-gate tests; part-04 E2E-00 verifies the actual coding lane and required evidence | reconcile necessary CI/orchestration coverage in part 04, retaining legacy assertion obligations; no mandatory IDE publication for a UI-only change | `G-REGRESSION`, `G-FINAL`, E2E-00 official lane with run ID/source/artifact identity |
 
@@ -94,10 +94,16 @@ CS-ADR-118's [privacy extension](../../../testing/coding-grading/private-project
 qualifies the complete 24-case official/eight-case practice sources, preserving
 every prior obligation and requiring ten actual private-projection stages.
 The independent HTTP/learner observers and owning verified sessions retain
-their original error oracle. Six completion obligations remain unmapped: five
-automated access/consumer sources and the manual walkthrough. Preserve the
-four aborted server headers/eight uncaught labels as unclassified, alongside
-all original failed sources; this is not an error-free host or whole-plan pass.
+their original error oracle. Its four aborted server headers/eight uncaught
+labels remain unclassified. CS-ADR-119's
+[tenant-source extension](../../../testing/coding-grading/tenant-access-source-evidence.md)
+qualifies the complete 25-case official/eight-case practice sources, every
+original 24 obligation and twelve actual draft read/edit/publish HTTP-403
+denials across both families before/after release, with exact owner/academic
+snapshots and provenance. Five completion obligations remain unmapped: four
+automated access/consumer sources and the manual walkthrough. Preserve its
+three aborted headers/six uncaught labels/two sanitized request-error events
+alongside the original findings; this is not clean-host/C3 or whole-plan approval.
 Browser smoke/full remain planned until implemented and tested with strict
 case selection and exit propagation. Contracts cannot sign off the human tasks.
 
