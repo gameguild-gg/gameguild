@@ -627,6 +627,22 @@ operation controls, strict gates and a new complete actual source are required.
 The 48 source associations are eligibility only; consumer/human, root profiles,
 host/C3, final builds/CI and whole 03/04 acceptance remain pending.
 
+## D-04-38. Preserved-consumer source with independent runtime scope
+
+Date: 2026-12-12. Status: accepted contract, actual qualification pending.
+CS-ADR-121 and the [consumer ledger](../../../testing/coding-grading/consumer-source-evidence.md)
+bind only the consumer obligation through the existing controller/worker.
+Require serial SDK/executor preparation, seven complete selected original
+Node/Jest/native suites, twelve native controls, structured unique results,
+zero required skips/failures and per-process/source/artifact/cleanup identity.
+The independent SDK browser-only opt-in stays explicitly not run, never a
+passing environment. No application stack, scenario/auth/academic mutation,
+SDK/IDE source edit or canonical promotion is authorized or claimed.
+Eleven consumer and 156 complete catalog/transport controls, strict types and
+exact lint pass; actual qualification remains required. Eligibility is 49
+cases, with human alone unmapped. Preserve both failed access sources and
+pending full-host/root-profile/C3/human/build/CI acceptance.
+
 ## Como atualizar
 
 Registrar aqui somente decisoes que alterem fronteiras, oracles, privacidade,

@@ -3745,6 +3745,27 @@ Recorded: 2026-12-11. Status: aceita. Paired D-04-34.
 - Evidence and allowed files: [active ledger](../../../testing/coding-grading/access-closure-evidence.md).
   Paired decision: D-04-37. No product/API/SDK/schema or canonical change.
 
+## `CS-ADR-121`. Independent preserved-consumer source
+
+- Date: 2026-12-12. Status: accepted contract; actual qualification pending.
+- Bind only `CG-EMCEPTION-CONSUMERS-001` to a distinct runtime-only source in
+  the existing controller/worker. Run the original SDK Node units, retained
+  UI Jest suite, executor import and five G-REGRESSION neighbors, plus all
+  twelve frozen native extraction controls. SDK/executor builds are serial
+  preparation, not a CDN/native rebuild or upstream release.
+- Preserve the SDK's separate opt-in browser smoke unchanged and explicitly
+  not run; it is outside the Node-unit/core consumer gate. All selected rows
+  must pass without skips/cancellation, with complete structured results,
+  exact commands, verified per-process cleanup and matching source/manifests.
+  No blanket independent SDK/environment acceptance is implied.
+- Keep the source isolated from configured application hosts, credentials,
+  scenarios and academic writes. Only sanitized candidate observations leave
+  private raw reports; human/C3/CI and canonical status remain separate.
+- Strict contracts/REDs, eleven consumer controls and the full 156-case
+  catalog/transport suite pass. Actual seven-suite execution is still required.
+  Eligibility is 49 cases, not qualification. Paired decision: D-04-38.
+- Evidence: [consumer ledger](../../../testing/coding-grading/consumer-source-evidence.md).
+
 ## Modelo para novas decisoes
 
 ```text

@@ -1,10 +1,24 @@
 # Part-04 implementation state
 
-Updated: 2026-12-12. Current scope: D-04-20 / CS-ADR-103. Active: D-04-37 / CS-ADR-120.
+Updated: 2026-12-12. Current scope: D-04-20 / CS-ADR-103. Active: D-04-38 / CS-ADR-121.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
+
+**E2E-06 / 03-C1/C3: consumer source integrated; actual qualification pending.**
+The [paired ledger](../../../testing/coding-grading/consumer-source-evidence.md)
+records strict contracts/REDs, eleven consumer controls and the whole 156-case
+catalog/transport suite passing without filtering/skips, plus exact thirteen-
+path unsuppressed lint. Keep the independent runtime-only source and seven
+serial original suites, with twelve native controls and no application/data
+lifecycle. The SDK's separate browser-only opt-in remains explicitly not run,
+not waived or counted as passed. Eligibility is 49 associations; human remains
+unmapped. Next: actual consumer proof, complete repaired access hosts, truthful
+root profiles and final acceptance. Both failed host invocations, original
+C3/host findings and human/build/CI remain open; no canonical promotion.
+
+### Retained access-closure checkpoint
 
 **E2E-06 / 03-C1: same-tenant closure implemented; actual proof not qualified.**
 The [paired ledger](../../../testing/coding-grading/access-closure-evidence.md)

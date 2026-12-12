@@ -1,6 +1,6 @@
 # Part 03. Complete the coding surface and web integration
 
-Rebuilt: 2026-12-04. Scope updated: 2026-12-09, CS-ADR-103 / D-04-20.
+Rebuilt: 2026-12-04. Scope: CS-ADR-103 / D-04-20. Checkpoint: 2026-12-12.
 Status: core implemented with bounded local evidence; essential acceptance open.
 
 ## Current delivery boundary
@@ -37,8 +37,11 @@ CS-ADR-117 extends that same full source for
 canonical positives and 32 identity negatives, zero grades on rejection.
 The [identity ledger](../../testing/coding-grading/identity-source-evidence.md)
 retains all original rows and reconciles the complete suite to 72 TS/316 C#.
-Current eligibility is 43 mapped cases; seven completion obligations remain
-unmapped, including the human walkthrough. Contracts cannot certify host,
+Current CS-ADR-120/121 source eligibility is 49 mapped cases; the human
+walkthrough alone remains unmapped. This is not passing qualification: the
+complete access host and new consumer source still need their fresh actual
+gates. See the paired state and ledgers for retained failures and repairs.
+Contracts cannot certify host,
 runtime, privacy storage/logs or academic acceptance.
 Next: qualify remaining exact source adapters, browser smoke/full and actual
 transport groups, followed by host, human and build/CI acceptance. Preserve
