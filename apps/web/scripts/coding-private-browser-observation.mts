@@ -173,7 +173,7 @@ export function observeCodingLearnerPrivacy(
         const failures: unknown[] = [];
         const drained = await Promise.allSettled([responses.finish(), drain()]);
         for (const outcome of drained) if (outcome.status === 'rejected') failures.push(outcome.reason);
-        const restored = await Promise.allSettled([
+        const restoration = Promise.allSettled([
           ...workers.map(async worker => {
             try { await worker.evaluate(restoreCodingConsoleSnapshot, snapshotKey); }
             catch (error) { if (page.workers().includes(worker)) throw error; }
@@ -181,8 +181,20 @@ export function observeCodingLearnerPrivacy(
           ...(page.isClosed() ? [] : [page.evaluate(restoreCodingConsoleSnapshot, snapshotKey)]),
           setup.then(script => script.dispose()),
         ]);
-        observedPages.delete(page);
-        for (const outcome of restored) if (outcome.status === 'rejected') failures.push(outcome.reason);
+        let timer: ReturnType<typeof setTimeout> | undefined;
+        try {
+          const restored = await Promise.race([
+            restoration,
+            new Promise<never>((_resolve, reject) => {
+              timer = setTimeout(() => reject(new Error('Privacy observer restoration still has an unfinished browser operation.')), 30_000);
+            }),
+          ]);
+          for (const outcome of restored) if (outcome.status === 'rejected') failures.push(outcome.reason);
+        } catch (error: unknown) { failures.push(error); }
+        finally {
+          if (timer) clearTimeout(timer);
+          observedPages.delete(page);
+        }
         if (failures.length) throw new AggregateError(failures, 'The learner privacy observer could not finish cleanly.');
       })();
       return closing;

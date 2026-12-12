@@ -227,7 +227,8 @@ test('parity selection preserves its complete oracle without substituting for pr
   assert.deepEqual(result.groups[0]?.verifiedCaseIds, [id, identityId]);
   const full = planCodingValidationExecution({ delivery: 'coding-completion' });
   assert.ok(!full.blockedCaseIds.includes(identityId));
-  assert.ok(full.blockedCaseIds.includes('CG-ACCESS-OUTSIDER-001'));
+  assert.ok(!full.blockedCaseIds.includes('CG-ACCESS-OUTSIDER-001'));
+  assert.ok(full.blockedCaseIds.includes('CG-EMCEPTION-CONSUMERS-001'));
   const privatePlan = planCodingValidationExecution({ ids: ['CG-PROJECTION-PRIVATE-001'] });
   assert.equal(privatePlan.groups[0]?.sourceKind, 'actual-host-coding-official-cycle');
 });

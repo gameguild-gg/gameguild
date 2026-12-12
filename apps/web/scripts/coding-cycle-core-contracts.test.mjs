@@ -1,6 +1,7 @@
 // @ts-check
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { CODING_ACCESS_PHASES, CODING_COURSE_ACCESS_ACTORS } from './coding-access-closure-contracts.mts';
 import { CODING_TENANT_AUTHORING_OPERATIONS } from './coding-navigation-contracts.mts';
 import { CORE_CODING_CASE_IDS, CORE_CODING_PROOF_CASE_IDS, CORE_CODING_SUBMISSION_VARIANTS, assertCoreCodingEvidence, assertCoreCodingSnapshotUnchanged, invalidCoreCodingResponses } from './coding-cycle-core-contracts.mts';
 import { coreCodingSubmissionSource, createCoreCodingDefinition } from './coding-learner-browser-proof.mts';
@@ -23,8 +24,8 @@ function tenantAccessFixture() {
   };
 }
 
-/** @type {import('./coding-cycle-core-contracts.mts').CoreCodingEvidence} */
-const complete = {
+/** @type {Omit<import('./coding-cycle-core-contracts.mts').CoreCodingEvidence, 'authoringAccess' | 'accessAfterRelease' | 'accessUiAfterRelease' | 'inactiveAfterRelease'>} */
+const prior = {
   kind: 'actual-host-coding-official-cycle', nextHost: true, realApi: true,
   authentication: 'real-browser-credentials-route', officialGrading: true,
   personas: ['non-admin-course-owner', 'enrolled-member', 'independent-enrolled-member'],
@@ -213,6 +214,17 @@ const complete = {
   privateLeaks: 0, activeRuntimeWorkers: 0, errors: [], cleanupErrors: [],
 };
 
+const complete = {
+  ...prior, accessAfterRelease: structuredClone(prior.access), accessUiAfterRelease: structuredClone(prior.accessUi),
+  inactiveAfterRelease: structuredClone(prior.inactiveEnrollment),
+  authoringAccess: /** @type {const} */ (['function', 'standard-io']).flatMap(family => CODING_COURSE_ACCESS_ACTORS.flatMap(actor =>
+    CODING_ACCESS_PHASES.map(phase => ({ family, actor, phase, role: /** @type {const} */ ('Member'),
+      sameActorAndTenant: true, independentOfOwner: true, membershipStatus: 200, capabilityStatus: 200,
+      learningAllowed: actor === 'independent-learner', noStaffGrants: true, resultPhaseVerified: true,
+      authoring: tenantAccessFixture().authoring,
+    })))),
+};
+
 test('official released result recovery cannot be missing, partial, duplicated or false', () => {
   const absent = structuredClone(complete); Reflect.deleteProperty(absent, 'resultRecovery');
   assert.throws(() => assertCoreCodingEvidence(absent), /result recovery/i);
@@ -312,6 +324,14 @@ test('B3 official oracle cannot certify a missing stale-session review observati
   const missing = structuredClone(complete);
   Reflect.deleteProperty(missing, 'reviewerStale');
   assert.throws(() => assertCoreCodingEvidence(missing), /reviewer stale/i);
+});
+
+test('same-tenant closure requires authoring and all post-release denials', () => {
+  for (const field of ['authoringAccess', 'accessAfterRelease', 'accessUiAfterRelease', 'inactiveAfterRelease']) {
+    const missing = structuredClone(complete);
+    Reflect.deleteProperty(missing, field);
+    assert.throws(() => assertCoreCodingEvidence(missing), /access|inactive|authoring|same-tenant UI denial/i);
+  }
 });
 
 test('official core oracle requires every named case exactly once', () => {
@@ -577,12 +597,13 @@ test('private projection requires all five distinct stages for both families, no
   assert.doesNotThrow(() => assertCoreCodingEvidence(complete));
   for (const privateProjection of [undefined, [], complete.privateProjection.slice(1),
     [...complete.privateProjection, complete.privateProjection[0]]]) {
-    assert.throws(() => assertCoreCodingEvidence({ ...complete, privateProjection }), /private.*projection/i);
+    const invalid = structuredClone(complete); Reflect.set(invalid, 'privateProjection', privateProjection);
+    assert.throws(() => assertCoreCodingEvidence(invalid), /private.*projection/i);
   }
   for (const row of complete.privateProjection) {
-    assert.throws(() => assertCoreCodingEvidence({ ...complete,
-      privateProjection: complete.privateProjection.map(value => value === row ? { ...value, stage: 'not-observed' } : value),
-    }), /private.*projection/i);
+    const invalid = structuredClone(complete);
+    Reflect.set(invalid, 'privateProjection', complete.privateProjection.map(value => value === row ? { ...value, stage: 'not-observed' } : value));
+    assert.throws(() => assertCoreCodingEvidence(invalid), /private.*projection/i);
   }
 });
 
