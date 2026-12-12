@@ -795,6 +795,12 @@ export async function navigateCodingGradebook(
   await owned.privacy.drain();
 }
 
+export function codingGradebookTotal(page: Page): Locator {
+  return page.getByRole('main').locator('[data-slot="card"]').filter({
+    visible: true, has: page.getByText('Current score', { exact: true }),
+  });
+}
+
 async function observeBasicCodingGradebook(owned: OwnedPage, input: {
   environment: LearnerHostEnvironment; owner: Persona; flow: SubmittedCoreFlow;
   courseId: string; slug: string; groupId: string; membershipId: string;
@@ -886,7 +892,8 @@ async function observeBasicCodingGradebook(owned: OwnedPage, input: {
     const article = owned.page.locator('article').filter({ has: owned.page.getByRole('heading', { name: text(assessment.title), exact: true }) });
     await expect(article).toHaveCount(1);
     const weighted = owned.page.getByRole('region', { name: 'Weighted grade groups' });
-    const total = owned.page.locator('[data-slot="card"]').filter({ has: owned.page.getByText('Current score', { exact: true }) });
+    const total = codingGradebookTotal(owned.page);
+    await expect(total).toHaveCount(1);
     if (withheld) {
       await expect(article).toContainText('Graded, awaiting release');
       await expect(owned.page.getByText(input.feedback, { exact: true })).toHaveCount(0);

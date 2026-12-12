@@ -18,7 +18,11 @@ gates pass with 281 stable identities, including four real-Chrome cleanup
 controls. Unfinished inspection remains failure and diagnostics persist before
 teardown. Eligibility is 48 cases,
 with consumer/human still unmapped; eligibility is not qualification.
-Next: stable repair gates, fresh whole hosts, consumer source/root profiles,
+The second whole invocation also fails, now with normal verified cleanup and
+a persisted gradebook CSS ambiguity. Its visible capture shows one summary;
+the scoped active/visible locator passes independent hidden/duplicate/wrong-
+score controls, strict types and exact lint. Preserve both failed sources.
+Next: fresh whole hosts after that repair, consumer source/root profiles,
 host/C3 diagnostics and final build/human/CI acceptance. No canonical promotion,
 product/API/SDK/auth/schema change or whole-03/04 approval.
 
