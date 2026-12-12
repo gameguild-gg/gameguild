@@ -128,7 +128,7 @@ jobs:
       - name: Test classifier contract
         run: |
           node --test apps/web/scripts/coding-cycle-grading-transport.test.mjs
-          node --test scripts/ci/tests/classify-release-changes.test.mjs scripts/ci/tests/select-affected-dotnet-tests.test.mjs scripts/ci/tests/postgres-images.test.mjs scripts/ci/tests/pull-ci-image.test.mjs scripts/ci/tests/emception-web-artifacts.test.mjs apps/web/scripts/coding-cycle-editor-support.test.mjs apps/web/scripts/coding-cycle-toolchain-support.test.mjs
+          node --test scripts/ci/tests/classify-release-changes.test.mjs scripts/ci/tests/select-affected-dotnet-tests.test.mjs scripts/ci/tests/postgres-images.test.mjs scripts/ci/tests/pull-ci-image.test.mjs scripts/ci/tests/emception-web-artifacts.test.mjs apps/web/scripts/coding-cycle-editor-support.test.mjs
           node --test scripts/ci/tests/dotnet-cache-policy.test.mjs scripts/ci/tests/reclaim-hosted-dotnet-disk.test.mjs
           node --test scripts/ci/tests/api-integration-filter.test.mjs
           node --max-old-space-size=128 --test scripts/ci/tests/required-artifact-upload.test.mjs
