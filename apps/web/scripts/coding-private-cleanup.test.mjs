@@ -33,6 +33,8 @@ for (const channel of ['page', 'worker']) {
       const rejected = assert.rejects(closing, error => {
         assert.ok(error instanceof AggregateError);
         assert.ok(error.errors.some(value => value instanceof Error && /restoration.*unfinished/.test(value.message)));
+        assert.match(error.message, new RegExp(`${channel}-snapshot-restore`));
+        assert.doesNotMatch(error.message, /PRIVATE-CLEANUP-HELD/);
         return true;
       });
       await attempted.promise;
@@ -66,6 +68,8 @@ test('privacy cleanup rejects an unfinished log read without hanging on it again
     const rejected = assert.rejects(collector.finish(), error => {
       assert.ok(error instanceof AggregateError);
       assert.ok(error.errors.some(value => value instanceof Error && /unfinished browser read/.test(value.message)));
+      assert.match(error.message, /console-argument-read/);
+      assert.doesNotMatch(error.message, /PRIVATE-HELD-LOG/);
       return true;
     });
     t.mock.timers.tick(30_000);

@@ -169,3 +169,18 @@ operation before another focused actual practice replay. Keep the same
 30-second observation limit, strict unreadable-read failure and original HTTP
 observer/tests. Diagnose before changing lifecycle behavior; do not retry the
 unchanged whole source blindly or convert optional setup into inspected data.
+
+Three fixed-phase diagnostic REDs precede the observer change in
+`/tmp/coding-privacy-phase-red-20261212.tap`; all 32 observer/HTTP/cleanup
+controls then pass, together with strict learner types and exact unsuppressed
+lint. Track only known operation names, not URLs, arguments or raw errors.
+The focused original practice replay in
+`/tmp/coding-privacy-practice-U82d8A/receipt.json` passes all eight rows, zero
+errors/leaks/workers/cleanup errors/setup fallbacks and free owned ports.
+Source: `0188ad3115` plus the captured diagnostic worktree; SHA-256
+`b594d777ae57c542d17fbf64c587eea111b1e1872cf354cea361e4e3d254f1a0`.
+Keep its 44 raw-source and 32 transport hashes, exact private candidate and
+`host-solving-NnOvca` report. This is a passing diagnostic replay, **not** a
+demonstrated root-cause repair: the earlier intermittent finish failure did
+not recur. Keep that finding open, with the improved diagnostics in later
+executions. No lifecycle timeout, inspected-read rule or SDK behavior changed.
