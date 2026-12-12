@@ -613,6 +613,20 @@ Three aborted host headers/six uncaught labels and two sanitized request-error
 events remain unclassified. Remaining access/consumer/human, root profiles,
 C3/host diagnostics, final builds/CI and whole-plan closure stay pending.
 
+## D-04-37. Same-tenant source closure and bounded failure cleanup
+
+Date: 2026-12-12. Status: accepted contract, actual qualification pending.
+CS-ADR-120 and the [active ledger](../../../testing/coding-grading/access-closure-evidence.md)
+own the three remaining same-tenant bindings. Require real positive membership/
+capability reads, twelve before/after-release authoring contexts, exact denials,
+unchanged owner/academic state and every original whole-source assertion.
+Keep the failed actual invocation/intervention and verified protected-lab reset.
+The harness must persist its first error and finish owned cleanup within the
+observation budget without waiving incomplete inspection. Independent held-
+operation controls, strict gates and a new complete actual source are required.
+The 48 source associations are eligibility only; consumer/human, root profiles,
+host/C3, final builds/CI and whole 03/04 acceptance remain pending.
+
 ## Como atualizar
 
 Registrar aqui somente decisoes que alterem fronteiras, oracles, privacidade,

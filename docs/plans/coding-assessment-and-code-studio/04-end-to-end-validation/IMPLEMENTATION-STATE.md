@@ -1,10 +1,25 @@
 # Part-04 implementation state
 
-Updated: 2026-12-11. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-36 / CS-ADR-119. Retained decisions: D-04-11 through 35 and CS-ADR-085 through 118.
+Updated: 2026-12-12. Current scope: D-04-20 / CS-ADR-103. Active: D-04-37 / CS-ADR-120.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
+
+**E2E-06 / 03-C1: same-tenant closure implemented; actual proof not qualified.**
+The [paired ledger](../../../testing/coding-grading/access-closure-evidence.md)
+records the twelve new authoring contexts, after-release original access/
+inactive observations, strict contracts/REDs and stable local gates. Baseline:
+`e77d1d216c` plus captured worktree. Preserve the failed whole invocation and
+its forced owned intervention; protected-lab recovery/reset succeeds. A
+bounded observer/driver cleanup repair in `e86b2bbc69` retains failures and
+saves the first diagnostic before teardown. All ten local gates pass with
+281 stable identities; a new whole actual source remains required.
+Eligibility is 48 cases; consumer/human are the two unmapped obligations.
+Fresh whole-host qualification, consumers/root profiles, original host/C3
+findings, human/build/CI and whole 03/04 remain open. No canonical status changes.
+
+### Retained tenant-access qualification
 
 **D-04-36 / CS-ADR-119: complete tenant-access source locally qualified.**
 See the [paired source ledger](../../../testing/coding-grading/tenant-access-source-evidence.md).
