@@ -28,7 +28,14 @@ test('tenant source selection requires the complete official host and no other a
   assert.ok(entry);
   assert.deepEqual(entry.source, { kind: 'actual-host-coding-official-cycle', caseId: entry.id });
   for (const id of ['CG-ACCESS-OUTSIDER-001', 'CG-ACCESS-UNENROLLED-001', 'CG-ACCESS-REVIEWER-001']) {
-    assert.equal(CODING_VALIDATION_CASES.find(row => row.id === id)?.source, null);
+    assert.deepEqual(CODING_VALIDATION_CASES.find(row => row.id === id)?.source, { kind: 'actual-host-coding-official-cycle', caseId: id });
+  }
+});
+
+test('same-tenant access binds only to the complete official source', () => {
+  for (const id of ['CG-ACCESS-OUTSIDER-001', 'CG-ACCESS-UNENROLLED-001', 'CG-ACCESS-REVIEWER-001']) {
+    assert.deepEqual(CODING_VALIDATION_CASES.find(row => row.id === id)?.source,
+      { kind: 'actual-host-coding-official-cycle', caseId: id });
   }
 });
 
@@ -63,7 +70,7 @@ test('both families have explicit technical, regrade, override and gradebook ora
     assert.ok(entry);
     assert.equal(entry.suite, 'access');
     assert.equal(entry.scope, 'core');
-    assert.deepEqual(entry.source, suffix === 'TENANT' ? { kind: 'actual-host-coding-official-cycle', caseId: entry.id } : null);
+    assert.deepEqual(entry.source, { kind: 'actual-host-coding-official-cycle', caseId: entry.id });
   }
 });
 

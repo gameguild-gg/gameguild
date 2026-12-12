@@ -150,7 +150,7 @@ const basicGradebook = both.map(family => defineCase({
 
 const access = (['OUTSIDER', 'UNENROLLED', 'REVIEWER', 'TENANT'] as const).map((key) => defineCase({
   id: `CG-ACCESS-${key}-001`, title: `Deny ${key.toLowerCase()} access through known direct URLs`, suite: 'access',
-  source: key === 'TENANT' ? { kind: 'actual-host-coding-official-cycle', caseId: 'CG-ACCESS-TENANT-001' } : null,
+  source: { kind: 'actual-host-coding-official-cycle', caseId: `CG-ACCESS-${key}-001` },
   requirements: ['CS-REF-09', 'CS-REF-16'], owner: 'assessments',
   personas: key === 'TENANT' ? ['other-tenant'] : key === 'REVIEWER' ? ['unreviewed-member'] : ['outsider'],
   preconditions: [key === 'UNENROLLED' ? 'The Member has no active enrollment, including the inactive-enrollment case.' : 'Use an independent Member with no applicable access to the target course/submission.'],

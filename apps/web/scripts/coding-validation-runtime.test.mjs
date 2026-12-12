@@ -224,7 +224,7 @@ test('execution planning distinguishes the original runtime source from complete
   assert.deepEqual(plan.groups, [{ sourceKind, requestedCaseIds: [caseId], requiredSourceCaseIds: [caseId, 'CG-AUTHOR-RESET-001'] }]);
   const full = planCodingValidationExecution({ delivery: 'coding-completion' });
   assert.equal(full.requestedCaseIds.length, 50);
-  assert.equal(full.blockedCaseIds.length, 5);
+  assert.equal(full.blockedCaseIds.length, 2);
   assert.ok(!full.blockedCaseIds.includes('CG-CONTRACT-PARITY-001'));
   assert.ok(full.blockedCaseIds.includes('CG-MANUAL-CORE-001'));
   assert.ok(!full.blockedCaseIds.includes('CG-AUTHOR-RESET-001'));
@@ -375,10 +375,11 @@ test('reset binds only to the complete runtime source with its original validati
   assert.equal(candidate.canonicalStatusUpdated, false);
 });
 
-test('complete selection retains all fifty obligations and blocks the five remaining gaps', () => {
+test('complete selection retains all fifty obligations and blocks the consumer and human gaps', () => {
   const plan = planCodingValidationExecution({ delivery: 'coding-completion' });
   assert.equal(plan.requestedCaseIds.length, 50);
-  assert.equal(plan.blockedCaseIds.length, 5);
+  assert.equal(plan.blockedCaseIds.length, 2);
+  for (const id of ['CG-ACCESS-OUTSIDER-001', 'CG-ACCESS-UNENROLLED-001', 'CG-ACCESS-REVIEWER-001']) assert.ok(!plan.blockedCaseIds.includes(id));
   assert.ok(!plan.blockedCaseIds.includes('CG-ACCESS-TENANT-001'));
   assert.ok(!plan.blockedCaseIds.includes('CG-CONTRACT-PARITY-001'));
   assert.ok(plan.blockedCaseIds.includes('CG-MANUAL-CORE-001'));

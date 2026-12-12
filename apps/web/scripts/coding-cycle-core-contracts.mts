@@ -1,4 +1,5 @@
 import { isDeepStrictEqual } from 'node:util';
+import { assertCodingAuthoringAccess, CODING_SAME_TENANT_ACCESS_CASE_IDS, type CodingAuthoringAccessEvidence } from './coding-access-closure-contracts.mts';
 import { CODING_PRIVATE_PROJECTION_CASE_ID, assertCodingPrivateProjection, type CodingPrivateProjectionEvidence } from './coding-private-projection-contracts.mts';
 import { assertCodingBasicGradebook, type CodingBasicGradebookEvidence } from './coding-basic-gradebook-contracts.mts';
 import { assertCodingResultRecovery, type CodingResultRecoveryEvidence } from './coding-result-recovery-contracts.mts';
@@ -39,7 +40,7 @@ export const CORE_CODING_TIMEOUT_CASE_IDS = ['CG-FUNCTION-TIMEOUT-001', 'CG-STAN
 export const CORE_CODING_CANCELLATION_CASE_IDS = ['CG-FUNCTION-CANCEL-001', 'CG-STANDARD-IO-CANCEL-001'] as const;
 export const CORE_CODING_BASIC_GRADEBOOK_CASE_IDS = ['CG-FUNCTION-BASIC-GRADEBOOK-001', 'CG-STANDARD-IO-BASIC-GRADEBOOK-001'] as const;
 export const CORE_CODING_TENANT_ACCESS_CASE_ID = 'CG-ACCESS-TENANT-001';
-export const CORE_CODING_PROOF_CASE_IDS = [...CORE_CODING_CASE_IDS, ...CORE_CODING_TECHNICAL_CASE_IDS, ...CORE_CODING_SUBMISSION_CASE_IDS, ...CORE_CODING_WORKER_CASE_IDS, ...CORE_CODING_TIMEOUT_CASE_IDS, ...CORE_CODING_CANCELLATION_CASE_IDS, ...CORE_CODING_BASIC_GRADEBOOK_CASE_IDS, CODING_PRIVATE_PROJECTION_CASE_ID, CORE_CODING_TENANT_ACCESS_CASE_ID] as const;
+export const CORE_CODING_PROOF_CASE_IDS = [...CORE_CODING_CASE_IDS, ...CORE_CODING_TECHNICAL_CASE_IDS, ...CORE_CODING_SUBMISSION_CASE_IDS, ...CORE_CODING_WORKER_CASE_IDS, ...CORE_CODING_TIMEOUT_CASE_IDS, ...CORE_CODING_CANCELLATION_CASE_IDS, ...CORE_CODING_BASIC_GRADEBOOK_CASE_IDS, CODING_PRIVATE_PROJECTION_CASE_ID, CORE_CODING_TENANT_ACCESS_CASE_ID, ...CODING_SAME_TENANT_ACCESS_CASE_IDS] as const;
 
 export const CORE_CODING_SUBMISSION_VARIANTS = [
   'missing-files', 'non-object-files', 'unknown-schema', 'foreign-content-type', 'foreign-payload-schema',
@@ -115,6 +116,10 @@ export interface CoreCodingEvidence {
   readonly staffRevocation: readonly CodingStaffRevocationEvidence[];
   readonly accessUi: readonly CodingAccessUiEvidence[];
   readonly inactiveEnrollment: readonly CodingInactiveEnrollmentEvidence[];
+  readonly authoringAccess: readonly CodingAuthoringAccessEvidence[];
+  readonly accessAfterRelease: readonly CodingAccessEvidence[];
+  readonly accessUiAfterRelease: readonly CodingAccessUiEvidence[];
+  readonly inactiveAfterRelease: readonly CodingInactiveEnrollmentEvidence[];
   readonly otherTenant: readonly CodingOtherTenantEvidence[];
   readonly otherTenantArchived: boolean;
   readonly privateLeaks: number;
@@ -340,6 +345,10 @@ export function assertCoreCodingEvidence(evidence: CoreCodingEvidence): void {
   assertCodingAccessEvidence(evidence.access);
   assertCodingAccessUiEvidence(evidence.accessUi);
   assertCodingInactiveEnrollment(evidence.inactiveEnrollment);
+  assertCodingAuthoringAccess(evidence.authoringAccess);
+  assertCodingAccessEvidence(evidence.accessAfterRelease);
+  assertCodingAccessUiEvidence(evidence.accessUiAfterRelease);
+  assertCodingInactiveEnrollment(evidence.inactiveAfterRelease);
   assertCodingOtherTenant(evidence.otherTenant);
   if (evidence.otherTenantArchived !== true) throw new TypeError('Other-tenant cleanup must verify the owned tenant archive.');
   assertCodingReviewerThemes(evidence.reviewerThemes);

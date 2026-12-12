@@ -13,6 +13,7 @@ import type { CodingResultRecoveryEvidence } from './coding-result-recovery-cont
 import { CODING_BASIC_GRADEBOOK_STAGES, type CodingBasicGradebookEvidence } from './coding-basic-gradebook-contracts.mts';
 import { CODING_PRIVATE_PROJECTION_STAGES, type CodingPrivateProjectionEvidence } from './coding-private-projection-contracts.mts';
 import { CODING_TENANT_AUTHORING_OPERATIONS } from './coding-navigation-contracts.mts';
+import { CODING_ACCESS_PHASES, CODING_COURSE_ACCESS_ACTORS, type CodingAuthoringAccessEvidence } from './coding-access-closure-contracts.mts';
 import type { CodingReviewerStaleEvidence, CodingReviewerConcurrentEvidence } from './coding-navigation-contracts.mts';
 import type { CodingStaffReviewEvidence } from './coding-navigation-contracts.mts';
 import { CODING_STAFF_REVOKED_OPERATIONS, CODING_STAFF_REVOKED_SESSIONS, CODING_STAFF_REVOKED_ROUTES, type CodingStaffRevocationEvidence } from './coding-navigation-contracts.mts';
@@ -54,6 +55,7 @@ export const CODING_VALIDATION_SOURCE_PATHS: Readonly<Record<CodingProofKind, re
     'packages/ui/src/styles/globals.css',
   ],
   'actual-host-coding-official-cycle': [
+    'apps/web/scripts/coding-access-closure-contracts.mts',
     ...hostPaths,
     'apps/web/src/instrumentation.ts',
     'apps/web/src/lib/server/request-error-report.ts',
@@ -522,6 +524,25 @@ function reviewerLocal(value: unknown): CodingReviewerLocalEvidence {
       stderrEmpty: boolean(console.stderrEmpty), channelsReachable: boolean(console.channelsReachable) },
   };
 }
+function authoringAccess(value: unknown): CodingAuthoringAccessEvidence {
+  const entry = object(value);
+  if ((entry.family !== 'function' && entry.family !== 'standard-io') || entry.role !== 'Member') {
+    throw new TypeError('Authoring access requires a known family and ordinary Member.');
+  }
+  return { family: entry.family, role: entry.role, actor: choice(entry.actor, CODING_COURSE_ACCESS_ACTORS),
+    phase: choice(entry.phase, CODING_ACCESS_PHASES), sameActorAndTenant: boolean(entry.sameActorAndTenant),
+    independentOfOwner: boolean(entry.independentOfOwner), membershipStatus: integer(entry.membershipStatus),
+    capabilityStatus: integer(entry.capabilityStatus), learningAllowed: boolean(entry.learningAllowed),
+    noStaffGrants: boolean(entry.noStaffGrants), resultPhaseVerified: boolean(entry.resultPhaseVerified),
+    authoring: list(entry.authoring).map(value => {
+      const probe = object(value);
+      return { operation: choice(probe.operation, CODING_TENANT_AUTHORING_OPERATIONS), status: integer(probe.status),
+        redactedDenial: boolean(probe.redactedDenial), authoringUnchanged: boolean(probe.authoringUnchanged),
+        academicSnapshotsUnchanged: boolean(probe.academicSnapshotsUnchanged) };
+    }),
+  };
+}
+
 function accessUi(value: unknown): CodingAccessUiEvidence {
   const entry = object(value);
   if ((entry.family !== 'function' && entry.family !== 'standard-io') || (entry.locale !== 'en-US' && entry.locale !== 'pt-BR') ||
@@ -729,6 +750,10 @@ function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKi
     staffRevocation: list(source.staffRevocation).map(staffRevocation),
     accessUi: list(source.accessUi).map(accessUi),
     inactiveEnrollment: list(source.inactiveEnrollment).map(inactiveEnrollment),
+    authoringAccess: list(source.authoringAccess).map(authoringAccess),
+    accessAfterRelease: list(source.accessAfterRelease).map(access),
+    accessUiAfterRelease: list(source.accessUiAfterRelease).map(accessUi),
+    inactiveAfterRelease: list(source.inactiveAfterRelease).map(inactiveEnrollment),
     otherTenant: list(source.otherTenant).map(otherTenant), otherTenantArchived: boolean(source.otherTenantArchived),
   });
 }
