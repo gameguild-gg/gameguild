@@ -5,19 +5,21 @@ Current scope: CS-ADR-103 / D-04-20. Active: CS-ADR-121 / D-04-38. Historical ex
 
 ## Current checkpoint
 
-**03-C1/C3 / E2E-06: preserved-consumer source integrated, not yet qualified.**
+**03-C1/C3 / E2E-06: preserved-consumer source locally qualified; access replay failed.**
 See the [consumer ledger](../../../testing/coding-grading/consumer-source-evidence.md).
-Strict contracts, independent REDs, eleven consumer controls and the complete
-156-case catalog/transport suite pass; exact thirteen-path lint passes. The
-existing controller owns this independent runtime source, serial SDK/executor
-builds, Node/Jest reports and twelve original native extraction controls.
-One pre-existing SDK browser-only opt-in stays explicitly not run, not passed;
-all selected rows remain unskipped. No application/data lifecycle or SDK/IDE
-source changes. Eligibility is 49 cases; human is the sole unmapped obligation.
-Actual seven-suite qualification and a fresh complete 28-case official/eight-
-case practice proof remain next. Preserve both failed access invocations,
-qualified teardown and selector repairs, original C3/host findings and pending
-root-profile decision, human/build/CI acceptance. Whole 03/04 is still open.
+At `d0d98c1c02`, all ten local gates pass with 395 stable identities and both
+API/full-solution builds are warning-clean. Actual `consumers-ztykx4` passes
+all seven original suites: 813 tests including twelve native controls, zero
+failures/skips/configured-host requests/cleanup errors. Exact private source,
+162/171 hashes and candidate match the self-audit; the SDK-only browser opt-in
+remains explicitly not run. No application/data lifecycle or SDK/IDE edits.
+The third access invocation fails in practice (six rows), before official
+execution, on an unresolved privacy-finish operation. Worker/fixture/port
+cleanup completes, but inspection/protocol cleanup stays failed. Preserve
+all three attempts and add allowlisted operation diagnostics before a focused
+replay, not another blind whole run. Eligibility is 49; human remains unmapped.
+Root profile work, C3/host findings, final web build, human and CI remain open.
+Whole 03/04 is not complete.
 
 ### Retained access-closure checkpoint
 

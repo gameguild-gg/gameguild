@@ -1,7 +1,7 @@
 # Preserved-consumer source
 
 Active row: 03-C1/C3 and E2E-06, CS-ADR-121 / D-04-38.
-Status: integrated in `1d3da0283f`; actual qualification pending.
+Status: integrated in `1d3da0283f`; actual bounded source locally qualified at `d0d98c1c02`.
 
 ## Invariants and specification
 
@@ -85,3 +85,39 @@ and exact unsuppressed thirteen-path lint pass. Human remains the sole unmapped
 completion obligation; 49 associations are eligibility, not passing sources.
 Next freeze and qualify all seven actual suites through the controller. No
 actual consumer-source, human, C3 or final CI approval is claimed yet.
+
+## Actual qualification, 2026-12-12
+
+The prior checkpoint above is historical. At `d0d98c1c02`, all ten local gates
+pass with 395 unchanged source/output identities in
+`/tmp/coding-access-gates-h4ZhBZ/report.json`: strict validation/learner types,
+exact unsuppressed lint, 707 Coding contracts, 121 adjacent controls, 66 lab,
+171 Quiz and AGENTS security selections 587/833/8. Both the API host and full
+solution also build warning-clean, one MSBuild worker, without a fixed RAM cap.
+
+The actual existing controller/transport source in
+`/tmp/coding-consumers-live-Fwpvlu/receipt.json` passes all seven suites:
+
+| Suite | Passed / selected |
+| --- | --- |
+| Core SDK | 339 / 339 |
+| Browser SDK Node units | 243 / 243 |
+| IDE SDK | 47 / 47 |
+| Preserved UI | 27 / 27 |
+| Executor imports/contracts | 19 / 19 |
+| Original neighbor/classifier controls | 126 / 126 |
+| Frozen native extraction | 12 / 12 |
+| Total | **813 / 813** |
+
+No selected failures/skips, configured-host requests, source/cleanup errors or
+canonical changes occur. The independent SDK-only browser opt-in remains
+explicitly not run, never counted as passed. Four original preparation builds
+finish before identity capture; no application or scenario lifecycle is used.
+
+Read-only self-audit `/tmp/coding-consumers-audit-GfZUmf/report.json` matches
+162 source/output and 171 transport hashes, 395 gate identities, every actual
+structured test/process report, original unchanged tests and the exact private
+candidate. Source SHA-256:
+`04aabe9255f414dfca5dc3691911f7668354df96e3664edd8332a7070e66bc7e`.
+This qualifies only the preserved-consumer case at its recorded source; it is
+not C3, academic, human, CI or whole-plan acceptance.
