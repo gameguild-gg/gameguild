@@ -1,9 +1,25 @@
 # Coding surface implementation state
 
 Updated: 2026-12-12. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Current scope: CS-ADR-103 / D-04-20. Active: CS-ADR-120 / D-04-37. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Current scope: CS-ADR-103 / D-04-20. Active: CS-ADR-121 / D-04-38. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
+
+**03-C1/C3 / E2E-06: preserved-consumer source integrated, not yet qualified.**
+See the [consumer ledger](../../../testing/coding-grading/consumer-source-evidence.md).
+Strict contracts, independent REDs, eleven consumer controls and the complete
+156-case catalog/transport suite pass; exact thirteen-path lint passes. The
+existing controller owns this independent runtime source, serial SDK/executor
+builds, Node/Jest reports and twelve original native extraction controls.
+One pre-existing SDK browser-only opt-in stays explicitly not run, not passed;
+all selected rows remain unskipped. No application/data lifecycle or SDK/IDE
+source changes. Eligibility is 49 cases; human is the sole unmapped obligation.
+Actual seven-suite qualification and a fresh complete 28-case official/eight-
+case practice proof remain next. Preserve both failed access invocations,
+qualified teardown and selector repairs, original C3/host findings and pending
+root-profile decision, human/build/CI acceptance. Whole 03/04 is still open.
+
+### Retained access-closure checkpoint
 
 **03-C1 / E2E-06: same-tenant closure contracts implemented; actual proof pending.**
 Baseline `e77d1d216c` plus captured worktree. The
