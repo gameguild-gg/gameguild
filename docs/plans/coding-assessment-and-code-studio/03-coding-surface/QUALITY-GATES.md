@@ -10,9 +10,9 @@ Old specialized proof recipes are retained in the archive, not the default queue
 
 CS-ADR-103 / D-04-20 and the
 [scope map](../GRADING-VALIDATION-SCOPE.md) distinguish essential coding closure
-from the later joint Code + Quiz matrix. Current 24-case official and eight-case
+from the later joint Code + Quiz matrix. Current 25-case official and eight-case
 practice oracles remain complete required regressions when affected, preserving
-all 23 obligations preceding the privacy extension; their
+all 24 obligations preceding the tenant-source extension; their
 qualified staff, revocation and concurrency checks are not removed. New broad
 shared cases are not a prerequisite to close 03/04. Initial readiness,
 failed-editor/boot behavior, basic gradebook, privacy and the failed C3 oracle
@@ -129,12 +129,27 @@ reads, frozen identity, complete observed HTTP/DOM/log/storage boundaries and
 unchanged academic state, alongside every original official/practice oracle.
 Both observer suites, strict types, exact unsuppressed lint, original core/
 mapper/catalog and root Coding/Quiz/AGENTS gates must pass before full actual
-source qualification. Current evidence passes 24 official/eight practice cases,
+source qualification. Its evidence passes 24 official/eight practice cases,
 eight academic flows, twenty gradebook and ten privacy rows, with owned cleanup
-and exact source/candidate/capture audits. Eligibility is 44 cases; six
+and exact source/candidate/capture audits. At that baseline eligibility is 44 cases; six
 completion obligations remain unmapped (five automated/one human). Four
 aborted server headers/eight uncaught labels remain unclassified; no C3,
 error-free host, human, final CI or canonical pass follows automatically.
+
+CS-ADR-119 / D-04-36 adds the [complete tenant-access source](../../../testing/coding-grading/tenant-access-source-evidence.md).
+All original official/practice assertions remain, plus both families' draft
+read/edit/publish HTTP-403 denials before/after actual release, redacted bodies,
+unchanged owner draft/full definition/academic state and exact endpoint owners.
+Strict types, exact unsuppressed lint, independent oracle/mapper/binding/hash
+REDs and complete navigation/core/catalog tests precede the actual source.
+All nine stable gates pass; the initial command-green/DLL-drift receipt stays
+failed. The actual 25-case official/eight-case practice source passes eight
+academic flows, twenty gradebook/ten privacy stages and twelve new denials;
+exact candidate, 128 source/transport/276 gate/286 capture hashes and owned
+cleanup pass audit. Eligibility is 45 cases with five unmapped completion
+obligations (four automated/one human). Three aborted host headers/six uncaught
+labels and two sanitized request-error events remain unclassified; final C3,
+host/human/build/CI and root browser profile acceptance are not inferred.
 
 CS-ADR-111 / D-04-28 qualifies the strict
 [execution controller](../../../testing/coding-grading/orchestration-evidence.md)

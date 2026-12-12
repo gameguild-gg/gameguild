@@ -589,6 +589,30 @@ Original source tests/fixtures/product/SDK/API/root/canonical bytes remain.
 Only parity qualifies; eight completion obligations (seven automated/one
 human), original findings and final host/build/CI remain open.
 
+## D-04-36: Complete tenant source, not label-based access acceptance
+
+Recorded: 2026-12-11, paired CS-ADR-119. Only `CG-ACCESS-TENANT-001` is
+integrated through the complete current official host, including both-family
+before/after-release authorization contrasts and the added valid draft read/
+edit/publish HTTP-403 probes. Strict observation types and independent oracle,
+mapper, source-binding and provenance REDs precede implementation. Preserve
+every original case/flow/assertion and canonical status. No source label,
+unit-only check, partial host or old report becomes current acceptance.
+See the [source ledger](../../../testing/coding-grading/tenant-access-source-evidence.md).
+Stable `coding-tenant-gates-yWhDTr` passes strict types/unsuppressed lint,
+693/109/66/171 and AGENTS 587/833/8, 276 identities. The first all-command-green/
+DLL-drift receipt stays failed. Actual `host-official-S9VX7e` passes all 25
+cases/every original 24, eight academic flows, twenty gradebook/ten privacy
+stages and twelve new draft denials; whole practice `host-solving-zadmvX`
+passes eight cases. Source remains `cb198ecf24` plus captured worktree.
+Errors/leaks/cleanup/workers/fallbacks are zero in both source reports, with
+owned reset/free ports. Audit preserves 819 predecessor assertions, 128 source/
+transport and 286 PNG hashes, exact candidates and canonical bytes. Eligibility
+is 45 cases; five completion sources (four automated/one human) remain unmapped.
+Three aborted host headers/six uncaught labels and two sanitized request-error
+events remain unclassified. Remaining access/consumer/human, root profiles,
+C3/host diagnostics, final builds/CI and whole-plan closure stay pending.
+
 ## Como atualizar
 
 Registrar aqui somente decisoes que alterem fronteiras, oracles, privacidade,

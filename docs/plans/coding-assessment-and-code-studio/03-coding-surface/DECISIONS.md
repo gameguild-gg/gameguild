@@ -3696,6 +3696,35 @@ Recorded: 2026-12-11. Status: aceita. Paired D-04-34.
   remain unmapped, including the human walkthrough. Final host/build/CI and
   original findings stay open. Self-audit is not human acceptance.
 
+## `CS-ADR-119`. Qualify the complete tenant-access source
+
+- Date: 2026-12-11. Status: accepted; locally qualified at the captured source.
+- Pair: D-04-36. Only `CG-ACCESS-TENANT-001` joins the complete official
+  source after contract-first oracle, mapper, binding and owner-hash REDs.
+- Preserve every prior official/practice assertion, Member/JWT/browser and
+  enrollment identity, before/after-release contrast, valid current request
+  bodies, owned reset/archive and canonical status. Add draft read/edit/publish
+  HTTP-403 probes with unchanged owner draft/full definition and academic
+  snapshots. No 401/404, binding error, label-only or historical-source pass.
+- Dependencies remain driver/mapper -> existing observation contract/full
+  oracle; catalog/controller -> exact named source. No platform/product/SDK/
+  IDE/auth/schema/CLI changes. Remaining access/consumer/human and host/CI
+  gates stay separate. Evidence and final disposition belong in the
+  [source ledger](../../../testing/coding-grading/tenant-access-source-evidence.md).
+- Stable `coding-tenant-gates-yWhDTr` passes strict types/exact unsuppressed
+  lint, 693/109/66/171 and AGENTS 587/833/8, 276 identities. Preserve the first
+  all-command-green/DLL-drift receipt as failed. Actual `host-official-S9VX7e`
+  passes all 25 cases/every original 24, eight academic flows, twenty gradebook/
+  ten privacy stages and twelve new draft denials; whole practice
+  `host-solving-zadmvX` passes eight cases. Source is `cb198ecf24` plus captured
+  worktree. Reported errors/leaks/cleanup/workers/fallbacks are zero; owned
+  manifest/ports are released. Audit preserves 819 predecessor assertions,
+  128 source/transport and 286 capture hashes, exact candidates/canonical bytes.
+- Eligibility is 45 cases/five unmapped completion obligations (four automated/
+  one human). Three aborted host headers/six uncaught labels and two sanitized
+  request errors stay unclassified. No final host/C3/human/build/CI/root-profile
+  or whole-03/04 acceptance is implied; no product/API/SDK/auth/schema changes.
+
 ## Modelo para novas decisoes
 
 ```text

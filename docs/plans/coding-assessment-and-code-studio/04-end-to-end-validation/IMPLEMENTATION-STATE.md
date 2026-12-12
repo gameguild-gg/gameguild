@@ -1,10 +1,31 @@
 # Part-04 implementation state
 
-Updated: 2026-12-11. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-35 / CS-ADR-118. Retained decisions: D-04-11 through 34 and CS-ADR-085 through 117.
+Updated: 2026-12-11. Current scope: D-04-20 / CS-ADR-103. Validation: D-04-36 / CS-ADR-119. Retained decisions: D-04-11 through 35 and CS-ADR-085 through 118.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
+
+**D-04-36 / CS-ADR-119: complete tenant-access source locally qualified.**
+See the [paired source ledger](../../../testing/coding-grading/tenant-access-source-evidence.md).
+Source: `cb198ecf24` plus captured worktree. Strict contracts and independent
+oracle/mapper/binding/provenance REDs precede behavior; all failed receipts
+remain. Stable `coding-tenant-gates-yWhDTr` passes nine gates, strict types/
+unsuppressed lint, 693/109/66/171 and AGENTS 587/833/8, 276 stable identities.
+Actual `host-official-S9VX7e` passes all 25 cases/every original 24, eight
+academic flows, twenty gradebook/ten privacy stages and twelve actual draft
+read/edit/publish HTTP-403 denials across both families before/after release.
+Whole practice `host-solving-zadmvX` passes eight cases; both have zero
+reported errors/leaks/cleanup/workers/fallbacks, owned reset and free ports.
+Audit `coding-tenant-audit-62kp1z` preserves 819 predecessor assertions,
+128 source/transport identities, 286 PNG hashes, exact candidates and canonical
+bytes. Three aborted headers/six uncaught labels and two sanitized request
+errors remain unclassified, not clean-host/C3 acceptance. Eligibility is now
+45 cases/five unmapped completion obligations (four automated/one human).
+Other access/consumer sources, root profiles, human, final build/CI, original
+findings and whole 03/04 stay open; no product/API/SDK/auth/schema change occurs.
+
+### Retained private-projection qualification
 
 **D-04-35 / CS-ADR-118: actual private-projection source locally qualified.**
 The paired [privacy ledger](../../../testing/coding-grading/private-projection-evidence.md)
@@ -555,7 +576,7 @@ No canonical, whole-phase or final safety acceptance is inferred.
    themes; this remains bounded evidence, not whole UI/UX approval.
    C3 remains nonpassing; current source and affected regressions must support
    any later repair. Preserve the existing owner's follow-up and raw failures.
-2. Retain D-04-35's 24-case/20-row/ten-privacy-row official and unchanged
+2. Retain D-04-36's 25-case/20-row/ten-privacy-row/twelve-tenant-probe official and unchanged
    eight-case practice qualification, including all predecessor obligations.
    Broader weights/replay stay pending with shared grading;
    source changes, not documentation edits, determine affected replays.
@@ -570,14 +591,17 @@ No canonical, whole-phase or final safety acceptance is inferred.
    the same source to `CG-CONTRACT-IDENTITY-001` with actual backend SubmitAsync
    controls and no-grade readback. D-04-35 qualifies
    `CG-PROJECTION-PRIVATE-001` through the complete actual official source.
-   Bind five remaining exact automated access/consumer sources, retain the
-   sixth human obligation separately and register/execute
+   D-04-36 adds only `CG-ACCESS-TENANT-001` through complete before/after-
+   release draft read/edit/publish denials. Bind four remaining exact
+   automated access/consumer sources, retain the fifth human obligation
+   separately and register/execute
    truthful smoke/full scopes and real practice/official transport groups.
    Human acceptance remains separate; no omission or fixture promotion.
 5. Complete the shared-fixture human walkthrough, affected builds and final
    selected CI proof, preserving startup/C3, the older unattributed finding and
-   the unclassified authoring reset and the current four aborted headers/eight
-   uncaught labels before error-free host acceptance. Similar labels alone
+   the unclassified authoring reset, prior four aborted headers/eight uncaught
+   labels and current three aborted headers/six uncaught labels/two sanitized
+   request errors before error-free host acceptance. Similar labels alone
    do not prove a shared cause.
 
 Existing staff/revocation, concurrent/stale, local-execution and tenant

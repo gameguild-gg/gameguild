@@ -1,9 +1,32 @@
 # Coding surface implementation state
 
 Updated: 2026-12-11. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Current scope: CS-ADR-103 / D-04-20. Validation: CS-ADR-118 / D-04-35. Retained decisions: CS-ADR-085 through 117. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Current scope: CS-ADR-103 / D-04-20. Validation: CS-ADR-119 / D-04-36. Retained decisions: CS-ADR-085 through 118. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
+
+**CS-ADR-119 / D-04-36: complete tenant-access source locally qualified.**
+The [tenant-source ledger](../../../testing/coding-grading/tenant-access-source-evidence.md)
+records strict types, independent oracle/mapper/binding/provenance REDs and
+retained harness failures. Source: `cb198ecf24` plus captured worktree.
+Stable `coding-tenant-gates-yWhDTr` passes all nine gates: strict types/exact
+unsuppressed lint, 693 Coding/109 adjacent/66 lab/171 Quiz and AGENTS 587/833/8,
+276 unchanged identities. The first all-command-green/DLL-drift receipt stays
+nonpassing. Actual `host-official-S9VX7e` passes 25 cases, every original 24,
+eight academic flows, twenty gradebook/ten privacy stages and twelve actual
+draft read/edit/publish HTTP-403 denials across both families before/after
+release. Whole practice `host-solving-zadmvX` passes eight cases; reported
+errors/leaks/cleanup/workers/fallbacks are zero and owned reset/free ports pass.
+Audit `coding-tenant-audit-62kp1z` preserves 819 predecessor assertions, 128
+source/transport and 286 PNG hashes, exact candidates and canonical bytes.
+Three aborted headers/six uncaught labels and two sanitized request-error
+events remain unclassified; this functional pass is not clean-host/C3 approval.
+Only tenant gains source eligibility: 45 associated cases, five unmapped
+completion obligations (four automated/one human). Next reconcile the other
+access/consumer sources and truthful root profiles; final host/human/build/CI
+and whole 03/04 remain open. No product/API/SDK/auth/schema changes occurred.
+
+### Retained private-projection qualification
 
 **CS-ADR-118 / D-04-35: actual private-projection source locally qualified.**
 Source `3752ae3da2` plus captured worktree; restoration is committed separately
@@ -585,7 +608,7 @@ weighted matrices remain pending with the joint owner. No canonical promotion.
    under both supported themes; retain its exact sources and failed receipts.
    Keep original startup causality and C3's failed oracle/owner follow-up;
    a warm replay or color repair does not resolve them.
-2. Retain CS-ADR-118's complete 24-case/20-row/ten-privacy-row official and
+2. Retain CS-ADR-119's complete 25-case/20-row/ten-privacy-row/twelve-tenant-probe official and
    unchanged eight-case practice qualification, including all predecessor
    obligations. Broader weights/replay remain with shared grading;
    do not repeat or expand the basic slice without an affected source change.
@@ -601,15 +624,18 @@ weighted matrices remain pending with the joint owner. No canonical promotion.
    extends the same source to `CG-CONTRACT-IDENTITY-001` with actual backend
    SubmitAsync controls and no-grade readback. CS-ADR-118 qualifies
    `CG-PROJECTION-PRIVATE-001` through the complete actual official source,
-   not contract-row names. Connect the five remaining exact automated
-   access/consumer sources, retaining the sixth, manual obligation;
+   not contract-row names. CS-ADR-119 adds only `CG-ACCESS-TENANT-001` with
+   the complete before/after-release draft read/edit/publish denials.
+   Connect the four remaining exact automated access/consumer sources,
+   retaining the fifth, manual obligation;
    register/execute truthful smoke/full scopes and qualify new-transport practice/
    official executions. Keep human acceptance separate; neither fixtures,
    unrelated case associations nor old report filtering are case execution.
 5. Finish the same-course human academic walkthrough, affected builds and
    actual final CI evidence. Preserve startup/C3, the older unattributed
    finding and the unclassified authoring reset (latest 20 headers/ten uncaught
-   labels), plus the current four aborted headers/eight uncaught labels,
+   labels), the prior four aborted headers/eight uncaught labels and the
+   latest three aborted headers/six uncaught labels/two sanitized request errors,
    before clean-host closure. Matching labels do not establish a shared cause.
 
 Use [QUALITY-GATES.md](./QUALITY-GATES.md). Retain the qualified distinct staff
