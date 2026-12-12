@@ -28,6 +28,8 @@ import { assertCodingBasicGradebook, type CodingBasicGradebookEvidence } from '.
 import { observeCodingResponsePrivacy } from './coding-response-privacy.mts';
 import { observeCodingLearnerPrivacy, type CodingLearnerPrivacyCollector } from './coding-private-browser-observation.mts';
 import { CODING_PRIVATE_PROJECTION_CASE_ID, assertCodingPrivateProjection, type CodingPrivateProjectionEvidence } from './coding-private-projection-contracts.mts';
+import { CORE_CODING_TENANT_ACCESS_CASE_ID } from './coding-cycle-core-contracts.mts';
+import { CODING_TENANT_AUTHORING_OPERATIONS, assertCodingOtherTenant } from './coding-navigation-contracts.mts';
 import { createCoreCodingDefinition, coreCodingSolution as coreSolution } from '../src/lib/grading-scenarios/adapters/code/fixtures.mjs';
 import { openCoreCodingLab } from './coding-lab-browser-support.mjs';
 import { assertNoHorizontalOverflow, assertSharedAuthCookie, classifyAppHttpFailure } from './learning-browser-e2e-support.mjs';
@@ -1948,12 +1950,16 @@ async function observeOtherTenantProtectedAccess(
   courseId: string, slug: string, enrollmentId: string, lesson: Lesson, submissionId: string, secret: string,
   report: CoreHostReport, pages: OwnedPage[], capture: (page: Page, name: string) => Promise<void>,
   phase: 'before-release' | 'after-release', feedback?: string,
-): Promise<Pick<CodingOtherTenantAccessEvidence, 'learnerDefinition' | 'api' | 'ui'>> {
+): Promise<Pick<CodingOtherTenantAccessEvidence, 'learnerDefinition' | 'api' | 'ui' | 'authoring'>> {
   const runtimePath = `/v1/assessments/runtime-submissions/${submissionId}`;
   const queuePath = `/v1/assessments/${lesson.assessmentId}/grading-queue`;
   const beforeOwner = await request(owner.api, runtimePath);
   const beforeLearner = await request(original.api, runtimePath);
   const beforeQueue = await request(owner.api, queuePath);
+  const contentPath = `/v1/courses/${courseId}/content/${lesson.id}`;
+  const authoringPath = `${contentPath}/authoring`;
+  const beforeAuthoring = record(await request(owner.api, authoringPath));
+  const beforeDefinition = await request(owner.api, `${contentPath}/coding-assignment/full`);
   const unchanged = async () => {
     const activeOwner = await renewMember(environment, owner);
     const activeLearner = await renewMember(environment, original);
@@ -1975,6 +1981,35 @@ async function observeOtherTenantProtectedAccess(
   await unchanged();
   const denials = await observeCoreAccess(await renewMember(environment, owner), await renewMember(environment, original),
     [{ actor: 'other-tenant', persona: await renewMember(environment, foreign) }], courseId, enrollmentId, lesson, submissionId, secret);
+  const authoring: CodingOtherTenantAccessEvidence['authoring'][number][] = [];
+  const authoringProbes = {
+    'read-draft': { method: 'GET', path: authoringPath, body: undefined },
+    'edit-draft': { method: 'PUT', path: authoringPath, body: { revision: beforeAuthoring.revision, payload: beforeAuthoring.payload } },
+    publish: { method: 'POST', path: `${authoringPath}/publish`, body: { revision: beforeAuthoring.revision } },
+  } as const;
+  for (const operation of CODING_TENANT_AUTHORING_OPERATIONS) {
+    const actor = await renewMember(environment, foreign);
+    assert.equal(actor.userId, original.userId);
+    assert.equal(actor.api.tenantId, foreign.api.tenantId);
+    const probe = authoringProbes[operation];
+    const denied = await fetch(`${actor.api.baseUrl}${probe.path}`, {
+      method: probe.method, redirect: 'error', signal: AbortSignal.timeout(30_000),
+      headers: { Authorization: `Bearer ${text(actor.api.token)}`, 'X-Tenant-Id': text(actor.api.tenantId),
+        ...(probe.body === undefined ? {} : { 'Content-Type': 'application/json' }) },
+      ...(probe.body === undefined ? {} : { body: JSON.stringify(probe.body) }),
+    });
+    const body = await denied.text();
+    assert.equal(denied.status, 403, 'Other-tenant authoring must deny a valid request, not fail binding or infrastructure.');
+    const problem = body.trim() ? record(JSON.parse(body)) : {};
+    assert.ok(!body.includes(secret) && !body.includes('teacher-notes.txt') && (!feedback || !body.includes(feedback)) &&
+      !['payload', 'definition', 'data', 'files', 'validationSolutions', 'tests', 'execution', 'accessToken'].some(key => key in problem),
+    'Other-tenant authoring disclosed protected material.');
+    const activeOwner = await renewMember(environment, owner);
+    assert.ok(isDeepStrictEqual(await request(activeOwner.api, authoringPath), beforeAuthoring), 'Other-tenant authoring changed the owner draft.');
+    assert.ok(isDeepStrictEqual(await request(activeOwner.api, `${contentPath}/coding-assignment/full`), beforeDefinition), 'Other-tenant authoring changed the published definition.');
+    await unchanged();
+    authoring.push({ operation, status: denied.status, redactedDenial: true, authoringUnchanged: true, academicSnapshotsUnchanged: true });
+  }
   const staff = `/workspace/learning/courses/${slug}/assessments/${lesson.assessmentId}`;
   const paths = {
     activity: `/learn/courses/${slug}/activities/assessment-${lesson.assessmentId}`,
@@ -2001,7 +2036,7 @@ async function observeOtherTenantProtectedAccess(
       } finally { await closePage(denied); }
     }
   }
-  return { learnerDefinition: { status: definition.status, redactedDenial: true, academicSnapshotsUnchanged: true }, ui,
+  return { learnerDefinition: { status: definition.status, redactedDenial: true, academicSnapshotsUnchanged: true }, ui, authoring,
     api: denials.map(({ operation, status, redactedDenial, instructorSnapshotUnchanged, learnerSnapshotUnchanged, queueSnapshotUnchanged }) =>
       ({ operation, status, redactedDenial, instructorSnapshotUnchanged, learnerSnapshotUnchanged, queueSnapshotUnchanged })),
   };
@@ -2355,6 +2390,9 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     'apps/web/node_modules/playwright/package.json',
     'apps/web/src/lib/grading-scenarios/adapters/code/fixtures.mjs',
     'apps/api/Source/Modules/GameGuild.Learning.Courses/Services/CodingAssignmentContentService.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Courses/Controllers/ProgramContentAuthoringController.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Courses/Authorization/RequireCourseCapabilityAttribute.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Courses/Authoring/ProgramContentAuthoringService.cs',
     'apps/api/Source/Modules/GameGuild.Learning.Assessments.CodeAdapter/CodeAssessmentTypeAdapter.cs',
     'apps/web/scripts/coding-route-observation.mjs',
     'apps/web/src/components/ui/theme-toggle.tsx',
@@ -3196,6 +3234,8 @@ export async function runCoreCodingProof(environment: LearnerHostEnvironment, ve
     for (const id of CORE_CODING_BASIC_GRADEBOOK_CASE_IDS) passed(id);
     assertCodingPrivateProjection(report.privateProjection);
     passed(CODING_PRIVATE_PROJECTION_CASE_ID);
+    assertCodingOtherTenant(report.otherTenant);
+    passed(CORE_CODING_TENANT_ACCESS_CASE_ID);
     await Promise.all(pages.flatMap((owned) => owned.pending));
     assert.equal(report.errors.length, 0);
   } catch (error: unknown) {

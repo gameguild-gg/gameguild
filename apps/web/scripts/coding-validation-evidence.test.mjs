@@ -123,6 +123,9 @@ const hashes = Object.fromEntries([
   'apps/api/Source/Modules/GameGuild.Learning.Assessments/Services/TasksService.cs',
   'apps/api/Source/Modules/GameGuild.Learning.Courses/Controllers/ProgramCrudController.cs',
   'apps/api/Source/Modules/GameGuild.Learning.Courses/Controllers/ProgramContentController.cs',
+  'apps/api/Source/Modules/GameGuild.Learning.Courses/Controllers/ProgramContentAuthoringController.cs',
+  'apps/api/Source/Modules/GameGuild.Learning.Courses/Authorization/RequireCourseCapabilityAttribute.cs',
+  'apps/api/Source/Modules/GameGuild.Learning.Courses/Authoring/ProgramContentAuthoringService.cs',
   'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Workspaces.dll',
   'apps/web/src/lib/learning/queries/tasks.ts',
   'apps/web/src/app/[locale]/learn/page.tsx',
@@ -137,6 +140,8 @@ function tenantAccessFixture() {
     role: 'Member', tenantDiffers: true, tokenTenantMatches: true, browserSessionMatches: true,
     membershipIdentityMatches: true, positiveApiStatus: 200, originalRuntimeStatus: 200, academicSnapshotsUnchanged: true,
     learnerDefinition: { status: 403, redactedDenial: true, academicSnapshotsUnchanged: true },
+    authoring: ['read-draft', 'edit-draft', 'publish'].map(operation => ({ operation, status: 403,
+      redactedDenial: true, authoringUnchanged: true, academicSnapshotsUnchanged: true })),
     api: CODING_ACCESS_OPERATIONS.map(operation => ({ operation, status: 403, redactedDenial: true, instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, queueSnapshotUnchanged: true })),
     ui: CODING_NAVIGATION_LOCALES.flatMap(locale => ['activity', ...CODING_ACCESS_UI_ROUTES].map(route => ({
       locale, route, status: route === 'activity' ? 200 : 403,
@@ -184,7 +189,7 @@ function official() {
       tokenTenantMatches: true, browserSessionMatches: true, membershipIdentityMatches: true, positiveApiStatus: 200, originalRuntimeStatus: 200, academicSnapshotsUnchanged: true,
       aggregates: ['dashboard', 'workspace', 'course-progress', 'search', 'tasks'].map(operation => ({ operation, status: operation === 'workspace' || operation === 'course-progress' ? 404 : 200, scoped: true })),
       homeEmptyStateVisible: true, homeDocumentRedacted: true, courseContentGated: true,
-      learnerDefinition: tenantAccessFixture().learnerDefinition, ui: tenantAccessFixture().ui,
+      learnerDefinition: tenantAccessFixture().learnerDefinition, ui: tenantAccessFixture().ui, authoring: tenantAccessFixture().authoring,
       postRelease: [{ ...tenantAccessFixture(), originalResultReleased: true }],
       api: CODING_ACCESS_OPERATIONS.map(operation => ({ operation, status: 403, redactedDenial: true, instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, queueSnapshotUnchanged: true })),
     })),
@@ -347,7 +352,7 @@ test('basic gradebook cannot certify missing stages, identities, scores, UI or p
 test('released result recovery candidates require every real transport observation and discard private metadata', () => {
   const input = official();
   const passes = (/** @type {unknown} */ value) => createCodingValidationCandidate(value).cases.filter(entry => entry.status === 'pass').length;
-  assert.equal(passes(input), 24);
+  assert.equal(passes(input), 25);
   for (const resultRecovery of [undefined, [], input.resultRecovery.slice(1), [...input.resultRecovery, input.resultRecovery[0]],
     ...Object.keys(input.resultRecovery[0]).map(key => input.resultRecovery.map(row => ({ ...row, [key]: null }))),
     ...Object.entries(input.resultRecovery[0]).filter(([, value]) => value === true)
@@ -360,7 +365,7 @@ test('released result recovery candidates require every real transport observati
     userId: 'recovery-private-user', token: 'recovery-private-token', source: 'recovery-private-source',
     feedback: 'recovery-private-feedback', url: 'recovery-private-url',
   })) };
-  assert.equal(passes(sensitive), 24);
+  assert.equal(passes(sensitive), 25);
   assert.doesNotMatch(JSON.stringify(createCodingValidationCandidate(sensitive)), /recovery-private-/);
 });
 
@@ -379,7 +384,7 @@ test('released result recovery requires the exact transport contract, loader, ob
 test('revoked staff candidates cannot pass without every denial, recovery and retained-resource observation', () => {
   const input = official();
   const passes = (/** @type {unknown} */ value) => createCodingValidationCandidate(value).cases.filter(entry => entry.status === 'pass').length;
-  assert.equal(passes(input), 24);
+  assert.equal(passes(input), 25);
   for (const staffRevocation of [undefined, [], input.staffRevocation.slice(1), [...input.staffRevocation, input.staffRevocation[0]],
     ...Object.keys(input.staffRevocation[0]).map(key => input.staffRevocation.map(row => ({ ...row, [key]: null }))),
     ...Object.entries(input.staffRevocation[0]).filter(([, value]) => value === true)
@@ -390,14 +395,14 @@ test('revoked staff candidates cannot pass without every denial, recovery and re
     api: row.api.map(probe => ({ ...probe, response: 'revoked-private-body' })),
     ui: row.ui.map(probe => ({ ...probe, email: 'revoked-private-email' })),
   })) };
-  assert.equal(passes(sensitive), 24);
+  assert.equal(passes(sensitive), 25);
   assert.doesNotMatch(JSON.stringify(createCodingValidationCandidate(sensitive)), /revoked-private-/);
 });
 
 test('staff review candidates require complete application observations and discard private actor metadata', () => {
   const input = official();
   const passes = (/** @type {unknown} */ value) => createCodingValidationCandidate(value).cases.filter(entry => entry.status === 'pass').length;
-  assert.equal(passes(input), 24);
+  assert.equal(passes(input), 25);
   for (const staffReview of [undefined, [], input.staffReview.slice(1), [...input.staffReview, input.staffReview[0]],
     input.staffReview.map(() => input.staffReview[0]),
     ...Object.keys(input.staffReview[0]).map(key => input.staffReview.map(row => ({ ...row, [key]: null }))),
@@ -409,13 +414,13 @@ test('staff review candidates require complete application observations and disc
   const sensitive = { ...input, staffReview: input.staffReview.map(row => ({ ...row,
     email: 'staff-secret@qgs.test', actorId: 'private-actor-id', token: 'private-bearer', source: 'private-student-code',
   })) };
-  assert.equal(passes(sensitive), 24);
+  assert.equal(passes(sensitive), 25);
   assert.doesNotMatch(JSON.stringify(createCodingValidationCandidate(sensitive)), /staff-secret|private-actor-id|private-bearer|private-student-code/);
 });
 
 test('B3 candidate rejects incomplete competing actions instead of projecting row flags as passes', () => {
   const input = official();
-  assert.equal(createCodingValidationCandidate(input).cases.filter(entry => entry.status === 'pass').length, 24);
+  assert.equal(createCodingValidationCandidate(input).cases.filter(entry => entry.status === 'pass').length, 25);
   for (const reviewerConcurrent of [[], input.reviewerConcurrent.slice(1), [...input.reviewerConcurrent, input.reviewerConcurrent[0]],
     input.reviewerConcurrent.map(() => input.reviewerConcurrent[0]),
     ...Object.keys(input.reviewerConcurrent[0]).map(key => input.reviewerConcurrent.map(entry => ({ ...entry, [key]: null }))),
@@ -434,7 +439,7 @@ test('B3 candidate refuses missing stale-session review evidence', () => {
 
 test('B3 candidate rejects incomplete, duplicate or false stale-session review observations', () => {
   const input = official();
-  assert.equal(createCodingValidationCandidate(input).cases.filter(entry => entry.status === 'pass').length, 24);
+  assert.equal(createCodingValidationCandidate(input).cases.filter(entry => entry.status === 'pass').length, 25);
   for (const reviewerStale of [[], input.reviewerStale.slice(1), [...input.reviewerStale, input.reviewerStale[0]],
     input.reviewerStale.map(() => input.reviewerStale[0]),
     ...Object.keys(input.reviewerStale[0]).map(key => input.reviewerStale.map(entry => ({ ...entry, [key]: null }))),
@@ -538,7 +543,7 @@ test('delivery summaries keep incomplete coding and transferred grading explicit
   assert.equal(completion.status, 'pending');
   assert.equal(completion.requiredCaseIds.length, 50);
   assert.deepEqual([...completion.passedCaseIds].sort(), [...CORE_CODING_PROOF_CASE_IDS].sort());
-  assert.equal(completion.pendingCaseIds.length, 26);
+  assert.equal(completion.pendingCaseIds.length, 25);
   assert.deepEqual(completion.failedCaseIds, []);
   assert.ok(completion.passedCaseIds.includes('CG-FUNCTION-BASIC-GRADEBOOK-001'));
   assert.ok(completion.passedCaseIds.includes('CG-STANDARD-IO-BASIC-GRADEBOOK-001'));
@@ -568,9 +573,9 @@ test('missing, unknown, duplicate or failed original evidence cannot pass its de
     assert.ok(completion);
     assert.equal(completion.status, 'failed');
     assert.equal(completion.requiredCaseIds.length, 50);
-    assert.equal(completion.failedCaseIds.length, 24);
+    assert.equal(completion.failedCaseIds.length, 25);
     assert.deepEqual(completion.passedCaseIds, []);
-    assert.equal(completion.pendingCaseIds.length, 26);
+    assert.equal(completion.pendingCaseIds.length, 25);
     assert.ok(result.deliveryScopes.every(entry => entry.status !== 'passed'));
   }
 });
@@ -759,7 +764,7 @@ test('report writer creates private sanitized candidate artifacts with no canoni
     assert.ok(!json.includes('PRIVATE-DO-NOT-EXPORT') && !markdown.includes('PRIVATE-DO-NOT-EXPORT'));
     assert.match(markdown, /candidate/i);
     assert.match(markdown, /CG-FUNCTION-GRADEBOOK-001.*harness-gap/);
-    assert.match(markdown, /coding-completion.*pending.*24.*26.*0/);
+    assert.match(markdown, /coding-completion.*pending.*25.*25.*0/);
     assert.match(markdown, /shared-grading.*pending.*0.*6.*0/);
     assert.match(markdown, /CG-FUNCTION-BASIC-GRADEBOOK-001.*pass/);
     assert.deepEqual((await readdir(path)).sort(), ['report.json', 'report.md']);
@@ -794,6 +799,58 @@ test('private projection candidate binds only the complete official host, never 
   assert.equal(candidate.sourceOraclePassed, true);
   assert.equal(candidate.cases.find(row => row.id === 'CG-PROJECTION-PRIVATE-001')?.evidence, 'passed-host-oracle');
   assert.equal(candidate.canonicalStatusUpdated, false);
+});
+
+test('tenant source candidate cannot certify a source without both authoring phases', () => {
+  for (const released of [false, true]) {
+    const input = official();
+    for (const row of input.otherTenant) Reflect.deleteProperty(released ? row.postRelease[0] : row, 'authoring');
+    const candidate = createCodingValidationCandidate(input);
+    assert.equal(candidate.sourceOraclePassed, false);
+    assert.equal(candidate.cases.filter(row => row.status === 'pass').length, 0);
+  }
+});
+
+test('tenant source requires the actual authoring controller, scoped gate and persistence owner hashes', () => {
+  for (const path of [
+    'apps/api/Source/Modules/GameGuild.Learning.Courses/Controllers/ProgramContentAuthoringController.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Courses/Authorization/RequireCourseCapabilityAttribute.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Courses/Authoring/ProgramContentAuthoringService.cs',
+  ]) {
+    const input = official();
+    const incomplete = { ...input.hashes };
+    delete incomplete[path];
+    assert.throws(() => createCodingValidationCandidate({ ...input, hashes: incomplete }), /hash/i);
+  }
+});
+
+test('tenant source mapper rejects incomplete authoring rows and drops private nested metadata', () => {
+  for (const released of [false, true]) {
+    for (const patch of [
+      { authoring: [] },
+      { authoring: tenantAccessFixture().authoring.slice(1) },
+      { authoring: [...tenantAccessFixture().authoring, tenantAccessFixture().authoring[0]] },
+      ...['operation', 'status', 'redactedDenial', 'authoringUnchanged', 'academicSnapshotsUnchanged'].map(key => ({
+        authoring: tenantAccessFixture().authoring.map(row => ({ ...row, [key]: null })),
+      })),
+      ...[200, 400, 401, 404, 409, 500].map(status => ({ authoring: tenantAccessFixture().authoring.map(row => ({ ...row, status })) })),
+    ]) {
+      const input = official();
+      for (const row of input.otherTenant) Object.assign(released ? row.postRelease[0] : row, patch);
+      const candidate = createCodingValidationCandidate(input);
+      assert.equal(candidate.sourceOraclePassed, false);
+      assert.equal(candidate.cases.filter(row => row.status === 'pass').length, 0);
+    }
+    const input = official();
+    for (const row of input.otherTenant) for (const probe of (released ? row.postRelease[0] : row).authoring) {
+      Object.assign(probe, { payload: 'PRIVATE_TENANT_AUTHORING', token: 'PRIVATE_TENANT_AUTHORING', response: 'PRIVATE_TENANT_AUTHORING' });
+    }
+    const candidate = createCodingValidationCandidate(input);
+    assert.equal(candidate.sourceOraclePassed, true);
+    assert.equal(candidate.cases.find(row => row.id === 'CG-ACCESS-TENANT-001')?.evidence, 'passed-host-oracle');
+    assert.doesNotMatch(JSON.stringify(candidate), /PRIVATE_TENANT_AUTHORING/);
+    assert.equal(candidate.canonicalStatusUpdated, false);
+  }
 });
 
 test('private projection candidate rejects absent, partial, leaking or unscoped browser evidence', () => {

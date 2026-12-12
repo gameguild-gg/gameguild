@@ -12,6 +12,7 @@ import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './c
 import type { CodingResultRecoveryEvidence } from './coding-result-recovery-contracts.mts';
 import { CODING_BASIC_GRADEBOOK_STAGES, type CodingBasicGradebookEvidence } from './coding-basic-gradebook-contracts.mts';
 import { CODING_PRIVATE_PROJECTION_STAGES, type CodingPrivateProjectionEvidence } from './coding-private-projection-contracts.mts';
+import { CODING_TENANT_AUTHORING_OPERATIONS } from './coding-navigation-contracts.mts';
 import type { CodingReviewerStaleEvidence, CodingReviewerConcurrentEvidence } from './coding-navigation-contracts.mts';
 import type { CodingStaffReviewEvidence } from './coding-navigation-contracts.mts';
 import { CODING_STAFF_REVOKED_OPERATIONS, CODING_STAFF_REVOKED_SESSIONS, CODING_STAFF_REVOKED_ROUTES, type CodingStaffRevocationEvidence } from './coding-navigation-contracts.mts';
@@ -100,6 +101,9 @@ export const CODING_VALIDATION_SOURCE_PATHS: Readonly<Record<CodingProofKind, re
     'apps/api/Source/Modules/GameGuild.Learning.Assessments/Services/TasksService.cs',
     'apps/api/Source/Modules/GameGuild.Learning.Courses/Controllers/ProgramCrudController.cs',
     'apps/api/Source/Modules/GameGuild.Learning.Courses/Controllers/ProgramContentController.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Courses/Controllers/ProgramContentAuthoringController.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Courses/Authorization/RequireCourseCapabilityAttribute.cs',
+    'apps/api/Source/Modules/GameGuild.Learning.Courses/Authoring/ProgramContentAuthoringService.cs',
     'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Workspaces.dll',
     'apps/web/src/lib/learning/queries/tasks.ts',
     'apps/web/src/app/[locale]/learn/page.tsx',
@@ -261,6 +265,13 @@ function otherTenantAccess(value: unknown): CodingOtherTenantAccessEvidence {
   return { role: entry.role, tenantDiffers: boolean(entry.tenantDiffers), tokenTenantMatches: boolean(entry.tokenTenantMatches),
     browserSessionMatches: boolean(entry.browserSessionMatches), membershipIdentityMatches: boolean(entry.membershipIdentityMatches),
     positiveApiStatus: integer(entry.positiveApiStatus), originalRuntimeStatus: integer(entry.originalRuntimeStatus), academicSnapshotsUnchanged: boolean(entry.academicSnapshotsUnchanged),
+    authoring: list(entry.authoring).map(raw => {
+      const probe = object(raw);
+      const operation = CODING_TENANT_AUTHORING_OPERATIONS.find(value => value === probe.operation);
+      if (!operation) throw new TypeError('Other-tenant authoring requires a known operation.');
+      return { operation, status: integer(probe.status), redactedDenial: boolean(probe.redactedDenial),
+        authoringUnchanged: boolean(probe.authoringUnchanged), academicSnapshotsUnchanged: boolean(probe.academicSnapshotsUnchanged) };
+    }),
     learnerDefinition: { status: integer(definition.status), redactedDenial: boolean(definition.redactedDenial), academicSnapshotsUnchanged: boolean(definition.academicSnapshotsUnchanged) },
     ui: list(entry.ui).map(raw => {
       const denial = object(raw);

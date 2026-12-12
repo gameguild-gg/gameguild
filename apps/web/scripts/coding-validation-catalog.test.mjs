@@ -23,6 +23,15 @@ test('catalog preserves every existing host ID and original evidence owner exact
   assert.doesNotThrow(() => assertCodingValidationCatalog(CODING_VALIDATION_CASES));
 });
 
+test('tenant source selection requires the complete official host and no other access shortcut', () => {
+  const entry = CODING_VALIDATION_CASES.find(row => row.id === 'CG-ACCESS-TENANT-001');
+  assert.ok(entry);
+  assert.deepEqual(entry.source, { kind: 'actual-host-coding-official-cycle', caseId: entry.id });
+  for (const id of ['CG-ACCESS-OUTSIDER-001', 'CG-ACCESS-UNENROLLED-001', 'CG-ACCESS-REVIEWER-001']) {
+    assert.equal(CODING_VALIDATION_CASES.find(row => row.id === id)?.source, null);
+  }
+});
+
 test('every requirement retains a mapped obligation without promoting broader scope', () => {
   for (let index = 1; index <= 22; index++) {
     const id = `CS-REF-${String(index).padStart(2, '0')}`;
@@ -54,7 +63,7 @@ test('both families have explicit technical, regrade, override and gradebook ora
     assert.ok(entry);
     assert.equal(entry.suite, 'access');
     assert.equal(entry.scope, 'core');
-    assert.equal(entry.source, null);
+    assert.deepEqual(entry.source, suffix === 'TENANT' ? { kind: 'actual-host-coding-official-cycle', caseId: entry.id } : null);
   }
 });
 
