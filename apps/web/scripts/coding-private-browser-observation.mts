@@ -28,10 +28,18 @@ export function observeCodingLearnerPrivacy(
   let snapshotInstallFailures = 0;
   let observingLogs = true;
   let closing: Promise<void> | undefined;
+  type Operation = 'init-script-register' | 'console-argument-read' | 'worker-snapshot-install' |
+    'page-snapshot-install' | 'worker-snapshot-restore' | 'page-snapshot-restore' | 'init-script-dispose';
+  const operations = new Map<symbol, Operation>();
+  function track<T>(kind: Operation, operation: Promise<T>): Promise<T> {
+    const id = Symbol(kind);
+    operations.set(id, kind);
+    return operation.finally(() => { operations.delete(id); });
+  }
   const observedLogs = new WeakSet<ConsoleMessage>();
   const snapshotKey = `__coding_console_${randomUUID().replaceAll('-', '')}`;
   const options = { key: snapshotKey, marker };
-  const setup = page.addInitScript(installCodingConsoleSnapshot, options);
+  const setup = track('init-script-register', page.addInitScript(installCodingConsoleSnapshot, options));
   pending.push(setup.then(() => undefined).catch(() => onError('Browser console snapshot setup failed.')));
   const recordLeak = () => { leaks++; onLeak(); };
   const responses = observeCodingResponsePrivacy(page, marker, recordLeak, onError);
@@ -74,7 +82,7 @@ export function observeCodingLearnerPrivacy(
         ? 'context-closed' : 'unreadable-value';
       onError(`Browser log privacy observation failed (${kind}).`);
     });
-    pending.push(scan);
+    pending.push(track('console-argument-read', scan));
   };
   const pageError = (error: Error) => {
     logs++;
@@ -91,7 +99,8 @@ export function observeCodingLearnerPrivacy(
     worker.on('console', consoleMessage);
     worker.once('close', closed);
     // An installation miss retains strict event inspection; no event is waived.
-    pending.push(worker.evaluate(installCodingConsoleSnapshot, options).catch(() => { snapshotInstallFailures++; }));
+    pending.push(track('worker-snapshot-install', worker.evaluate(installCodingConsoleSnapshot, options)
+      .catch(() => { snapshotInstallFailures++; })));
   };
   const drain = async (): Promise<void> => {
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -99,7 +108,7 @@ export function observeCodingLearnerPrivacy(
       await Promise.race([
         (async () => {
           await setup;
-          if (observingLogs) await page.evaluate(installCodingConsoleSnapshot, options);
+          if (observingLogs) await track('page-snapshot-install', page.evaluate(installCodingConsoleSnapshot, options));
           let observed: number;
           do {
             observed = responses.pending.length + pending.length;
@@ -174,12 +183,12 @@ export function observeCodingLearnerPrivacy(
         const drained = await Promise.allSettled([responses.finish(), drain()]);
         for (const outcome of drained) if (outcome.status === 'rejected') failures.push(outcome.reason);
         const restoration = Promise.allSettled([
-          ...workers.map(async worker => {
+          ...workers.map(worker => track('worker-snapshot-restore', (async () => {
             try { await worker.evaluate(restoreCodingConsoleSnapshot, snapshotKey); }
             catch (error) { if (page.workers().includes(worker)) throw error; }
-          }),
-          ...(page.isClosed() ? [] : [page.evaluate(restoreCodingConsoleSnapshot, snapshotKey)]),
-          setup.then(script => script.dispose()),
+          })())),
+          ...(page.isClosed() ? [] : [track('page-snapshot-restore', page.evaluate(restoreCodingConsoleSnapshot, snapshotKey))]),
+          track('init-script-dispose', setup.then(script => script.dispose())),
         ]);
         let timer: ReturnType<typeof setTimeout> | undefined;
         try {
@@ -195,7 +204,11 @@ export function observeCodingLearnerPrivacy(
           if (timer) clearTimeout(timer);
           observedPages.delete(page);
         }
-        if (failures.length) throw new AggregateError(failures, 'The learner privacy observer could not finish cleanly.');
+        if (failures.length) {
+          const unfinished = [...new Set([...operations.values(), ...(responses.pendingReads ? ['response-body-read'] : [])])].sort();
+          throw new AggregateError(failures,
+            `The learner privacy observer could not finish cleanly (unfinished: ${unfinished.join(', ') || 'none'}; rejected: ${failures.length}).`);
+        }
       })();
       return closing;
     },
