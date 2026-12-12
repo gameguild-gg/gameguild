@@ -1,6 +1,7 @@
 // @ts-check
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { CODING_TENANT_AUTHORING_OPERATIONS } from './coding-navigation-contracts.mts';
 import { CORE_CODING_CASE_IDS, CORE_CODING_PROOF_CASE_IDS, CORE_CODING_SUBMISSION_VARIANTS, assertCoreCodingEvidence, assertCoreCodingSnapshotUnchanged, invalidCoreCodingResponses } from './coding-cycle-core-contracts.mts';
 import { coreCodingSubmissionSource, createCoreCodingDefinition } from './coding-learner-browser-proof.mts';
 import { CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_NAVIGATION_LOCALES, CODING_INACTIVE_ACCESS_OPERATIONS } from './coding-navigation-contracts.mts';
@@ -10,6 +11,8 @@ function tenantAccessFixture() {
     role: /** @type {const} */ ('Member'), tenantDiffers: true, tokenTenantMatches: true,
     browserSessionMatches: true, membershipIdentityMatches: true, positiveApiStatus: 200, originalRuntimeStatus: 200, academicSnapshotsUnchanged: true,
     learnerDefinition: { status: 403, redactedDenial: true, academicSnapshotsUnchanged: true },
+    authoring: CODING_TENANT_AUTHORING_OPERATIONS.map(operation => ({ operation, status: 403,
+      redactedDenial: true, authoringUnchanged: true, academicSnapshotsUnchanged: true })),
     api: CODING_ACCESS_OPERATIONS.map(operation => ({ operation, status: 403, redactedDenial: true, instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, queueSnapshotUnchanged: true })),
     ui: CODING_NAVIGATION_LOCALES.flatMap(locale => [/** @type {const} */ ('activity'), ...CODING_ACCESS_UI_ROUTES].map(route => ({
       locale, route, status: route === 'activity' ? 200 : 403,
@@ -157,7 +160,7 @@ const complete = {
     browserSessionMatches: true, membershipIdentityMatches: true, positiveApiStatus: 200, originalRuntimeStatus: 200, academicSnapshotsUnchanged: true,
     aggregates: /** @type {const} */ (['dashboard', 'workspace', 'course-progress', 'search', 'tasks']).map(operation => ({ operation, status: operation === 'workspace' || operation === 'course-progress' ? 404 : 200, scoped: true })),
     homeEmptyStateVisible: true, homeDocumentRedacted: true, courseContentGated: true,
-    learnerDefinition: tenantAccessFixture().learnerDefinition, ui: tenantAccessFixture().ui,
+    learnerDefinition: tenantAccessFixture().learnerDefinition, ui: tenantAccessFixture().ui, authoring: tenantAccessFixture().authoring,
     postRelease: [{ ...tenantAccessFixture(), originalResultReleased: true }],
     api: /** @type {const} */ (['private-definition', 'foreign-runtime', 'foreign-start', 'foreign-submit', 'grading-queue', 'instructor-review', 'release']).map(operation => ({
       operation, status: 403, redactedDenial: true, instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, queueSnapshotUnchanged: true,

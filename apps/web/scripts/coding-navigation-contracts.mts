@@ -3,6 +3,7 @@ export const CODING_ACCESS_ACTORS = ['outsider', 'independent-learner'] as const
 export const CODING_ACCESS_OPERATIONS = ['private-definition', 'foreign-runtime', 'foreign-start', 'foreign-submit', 'grading-queue', 'instructor-review', 'release'] as const;
 export const CODING_ACCESS_UI_ROUTES = ['private-definition', 'submission-list', 'grading-redirect', 'speedgrader'] as const;
 export const CODING_INACTIVE_ACCESS_OPERATIONS = ['learner-definition', 'private-definition', 'own-runtime', 'own-start', 'own-submit', 'grading-queue', 'instructor-review', 'release'] as const;
+export const CODING_TENANT_AUTHORING_OPERATIONS = ['read-draft', 'edit-draft', 'publish'] as const;
 
 export interface CodingNavigationEvidence {
   readonly family: 'function' | 'standard-io';
@@ -347,6 +348,13 @@ export interface CodingOtherTenantAccessEvidence {
   readonly positiveApiStatus: number;
   readonly originalRuntimeStatus: number;
   readonly academicSnapshotsUnchanged: boolean;
+  readonly authoring: readonly {
+    readonly operation: (typeof CODING_TENANT_AUTHORING_OPERATIONS)[number];
+    readonly status: number;
+    readonly redactedDenial: boolean;
+    readonly authoringUnchanged: boolean;
+    readonly academicSnapshotsUnchanged: boolean;
+  }[];
   readonly learnerDefinition: {
     readonly status: number;
     readonly redactedDenial: boolean;
@@ -383,6 +391,17 @@ function assertOtherTenantAccess(entry: CodingOtherTenantAccessEvidence): void {
       entry.browserSessionMatches !== true || entry.membershipIdentityMatches !== true || entry.positiveApiStatus !== 200 || entry.originalRuntimeStatus !== 200 ||
       entry.academicSnapshotsUnchanged !== true || !isList(entry.api) || entry.api.length !== CODING_ACCESS_OPERATIONS.length) {
     throw new TypeError('Other-tenant access requires a real independent Member with positive API/browser identity controls.');
+  }
+  if (!isList(entry.authoring) || entry.authoring.length !== CODING_TENANT_AUTHORING_OPERATIONS.length) {
+    throw new TypeError('Other-tenant authoring requires every protected draft read, edit and publish denial.');
+  }
+  for (const operation of CODING_TENANT_AUTHORING_OPERATIONS) {
+    const matches = entry.authoring.filter(value => value.operation === operation);
+    const row = matches[0];
+    if (matches.length !== 1 || !row || row.status !== 403 || row.redactedDenial !== true ||
+        row.authoringUnchanged !== true || row.academicSnapshotsUnchanged !== true) {
+      throw new TypeError('Other-tenant authoring requires HTTP 403, redaction and unchanged draft/publication and academic state.');
+    }
   }
   for (const operation of CODING_ACCESS_OPERATIONS) {
     const denials = entry.api.filter(value => value.operation === operation);

@@ -1,6 +1,7 @@
 // @ts-check
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { CODING_TENANT_AUTHORING_OPERATIONS } from './coding-navigation-contracts.mts';
 import { assertCodingReviewerStale, assertCodingReviewerConcurrent } from './coding-navigation-contracts.mts';
 import { CODING_NAVIGATION_LOCALES, CODING_ACCESS_ACTORS, CODING_ACCESS_OPERATIONS, CODING_ACCESS_UI_ROUTES, CODING_INACTIVE_ACCESS_OPERATIONS, assertCodingNavigationEvidence, assertCodingAccessEvidence, assertCodingReviewerThemes, assertCodingReviewerSelection, assertCodingReviewerViewport, assertCodingReviewerLocal, assertCodingReviewerWrongAnswerDiagnostic, assertCodingAccessUiEvidence, assertCodingInactiveEnrollment, assertCodingOtherTenant } from './coding-navigation-contracts.mts';
 
@@ -159,6 +160,8 @@ function tenantAccessFixture() {
     role: /** @type {const} */ ('Member'), tenantDiffers: true, tokenTenantMatches: true, browserSessionMatches: true,
     membershipIdentityMatches: true, positiveApiStatus: 200, originalRuntimeStatus: 200, academicSnapshotsUnchanged: true,
     learnerDefinition: { status: 403, redactedDenial: true, academicSnapshotsUnchanged: true },
+    authoring: CODING_TENANT_AUTHORING_OPERATIONS.map(operation => ({ operation, status: 403,
+      redactedDenial: true, authoringUnchanged: true, academicSnapshotsUnchanged: true })),
     api: CODING_ACCESS_OPERATIONS.map(operation => ({ operation, status: 403, redactedDenial: true,
       instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, queueSnapshotUnchanged: true })),
     ui: CODING_NAVIGATION_LOCALES.flatMap(locale => [/** @type {const} */ ('activity'), ...CODING_ACCESS_UI_ROUTES].map(route => ({
@@ -169,6 +172,44 @@ function tenantAccessFixture() {
     }))),
   };
 }
+
+test('tenant source requires every draft read/edit/publish denial before and after release', () => {
+  const phase = tenantAccessFixture();
+  const evidence = /** @type {const} */ (['function', 'standard-io']).map(family => ({
+    ...structuredClone(phase), family,
+    aggregates: /** @type {const} */ (['dashboard', 'workspace', 'course-progress', 'search', 'tasks']).map(operation => ({ operation,
+      status: operation === 'workspace' || operation === 'course-progress' ? 404 : 200, scoped: true })),
+    homeEmptyStateVisible: true, homeDocumentRedacted: true, courseContentGated: true,
+    postRelease: [{ ...structuredClone(phase), originalResultReleased: true }],
+  }));
+  assert.doesNotThrow(() => assertCodingOtherTenant(evidence));
+  for (const index of [0, 1]) for (const released of [false, true]) {
+    const check = (/** @type {(value: import('./coding-navigation-contracts.mts').CodingOtherTenantAccessEvidence) => void} */ change) => {
+      const broken = structuredClone(evidence);
+      const row = broken[index];
+      assert.ok(row);
+      const target = released ? row.postRelease[0] : row;
+      assert.ok(target);
+      change(target);
+      assert.throws(() => assertCodingOtherTenant(broken), /other-tenant.*authoring/i);
+    };
+    check(value => { Reflect.deleteProperty(value, 'authoring'); });
+    check(value => { Reflect.set(value, 'authoring', []); });
+    for (const operation of CODING_TENANT_AUTHORING_OPERATIONS) {
+      check(value => { Reflect.set(value, 'authoring', value.authoring.filter(row => row.operation !== operation)); });
+      check(value => { Reflect.set(value, 'authoring', [...value.authoring, value.authoring.find(row => row.operation === operation)]); });
+      for (const status of [200, 400, 401, 404, 409, 500, NaN, Infinity]) {
+        check(value => { Reflect.set(value, 'authoring', value.authoring.map(row => row.operation === operation ? { ...row, status } : row)); });
+      }
+      for (const key of ['redactedDenial', 'authoringUnchanged', 'academicSnapshotsUnchanged']) {
+        for (const invalid of [false, undefined, null]) check(value => {
+          Reflect.set(value, 'authoring', value.authoring.map(row => row.operation === operation ? { ...row, [key]: invalid } : row));
+        });
+      }
+      check(value => { Reflect.set(value, 'authoring', value.authoring.map(row => row.operation === operation ? { ...row, operation: 'unknown' } : row)); });
+    }
+  }
+});
 
 test('B3 other-tenant proof cannot omit protected UI, learner definitions or the post-release contrast', () => {
   const phase = tenantAccessFixture();
@@ -226,7 +267,7 @@ test('B3 other-tenant observations require isolated learner aggregates and inspe
       instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, queueSnapshotUnchanged: true })),
     aggregates: /** @type {const} */ (['dashboard', 'workspace', 'course-progress', 'search', 'tasks']).map(operation => ({ operation, status: operation === 'workspace' || operation === 'course-progress' ? 404 : 200, scoped: true })),
     homeEmptyStateVisible: true, homeDocumentRedacted: true, courseContentGated: true,
-    learnerDefinition: tenantAccessFixture().learnerDefinition, ui: tenantAccessFixture().ui,
+    learnerDefinition: tenantAccessFixture().learnerDefinition, ui: tenantAccessFixture().ui, authoring: tenantAccessFixture().authoring,
     postRelease: [{ ...tenantAccessFixture(), originalResultReleased: true }],
   }));
   assert.doesNotThrow(() => assertCodingOtherTenant(evidence));
@@ -254,7 +295,7 @@ test('B3 other-tenant evidence requires independent real identity and every actu
     membershipIdentityMatches: true, positiveApiStatus: 200, originalRuntimeStatus: 200, academicSnapshotsUnchanged: true,
     aggregates: /** @type {const} */ (['dashboard', 'workspace', 'course-progress', 'search', 'tasks']).map(operation => ({ operation, status: operation === 'workspace' || operation === 'course-progress' ? 404 : 200, scoped: true })),
     homeEmptyStateVisible: true, homeDocumentRedacted: true, courseContentGated: true,
-    learnerDefinition: tenantAccessFixture().learnerDefinition, ui: tenantAccessFixture().ui,
+    learnerDefinition: tenantAccessFixture().learnerDefinition, ui: tenantAccessFixture().ui, authoring: tenantAccessFixture().authoring,
     postRelease: [{ ...tenantAccessFixture(), originalResultReleased: true }],
     api: CODING_ACCESS_OPERATIONS.map(operation => ({ operation, status: 403, redactedDenial: true,
       instructorSnapshotUnchanged: true, learnerSnapshotUnchanged: true, queueSnapshotUnchanged: true })),
