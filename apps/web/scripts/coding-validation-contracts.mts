@@ -21,7 +21,7 @@ export const CODING_VALIDATION_SUITES = [
 export type CodingValidationSuite = (typeof CODING_VALIDATION_SUITES)[number];
 export type CodingProofKind =
   | 'actual-host-coding-authoring' | 'actual-host-coding-solving' | 'actual-host-coding-official-cycle'
-  | 'actual-runtime-coding-authoring-validation' | 'actual-contract-coding-parity';
+  | 'actual-runtime-coding-authoring-validation' | 'actual-contract-coding-parity' | 'actual-runtime-coding-consumers';
 
 export interface CodingValidationCase {
   readonly id: string;

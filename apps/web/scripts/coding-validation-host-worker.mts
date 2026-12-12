@@ -16,6 +16,8 @@ import { CODING_VALIDATION_SOURCE_CASE_IDS } from './coding-validation-catalog.m
 import { runCodingExerciseValidationProof } from './coding-surface-exercise-validation-e2e.mjs';
 import { prepareCodingParityProof } from './coding-validation-parity.mts';
 import type { CodingParityProof } from './coding-validation-parity-contracts.mts';
+import { prepareCodingConsumerProof } from './coding-validation-consumers.mts';
+import type { CodingConsumerProof } from './coding-validation-consumers-contracts.mts';
 import type { CodingProofKind } from './coding-validation-contracts.mts';
 import type { CodingValidationHostRequest, CodingValidationHostResponse } from './coding-validation-host-contracts.mts';
 
@@ -24,6 +26,7 @@ let environment: { readonly webBaseUrl: string; readonly apiBaseUrl: string } | 
 let kinds: readonly CodingProofKind[] = [];
 let worker: CoreCodingWorkerControl | undefined;
 let parity: CodingParityProof | undefined;
+let consumers: CodingConsumerProof | undefined;
 let stop: (() => Promise<void>) | undefined;
 let active: Promise<void> | undefined;
 let closing: Promise<void> | undefined;
@@ -63,13 +66,16 @@ async function initialize(message: Extract<CodingValidationHostRequest, { type: 
   environment = resolveCodingHostEnvironment({ E2E_RUN: '1',
     PLAYWRIGHT_WEB_BASE_URL: message.environment.webBaseUrl, API_BASE_URL: message.environment.apiBaseUrl });
   kinds = message.sourceKinds;
-  const hostRequired = kinds.some(kind => kind !== 'actual-runtime-coding-authoring-validation' && kind !== 'actual-contract-coding-parity');
+  const hostRequired = kinds.some(kind => kind.startsWith('actual-host-'));
   if (hostRequired && (environment.webBaseUrl !== 'http://localhost:3000' || environment.apiBaseUrl !== 'http://localhost:8080')) {
     throw new TypeError('The existing owned dev-fast stack requires its standard local ports.');
   }
   if (hostRequired) await requireIdleCoreCodingStack(environment);
   if (kinds.includes('actual-contract-coding-parity')) {
     parity = await prepareCodingParityProof({ rootDirectory: root, environment, signal: runtimeCancellation.signal });
+  }
+  if (kinds.includes('actual-runtime-coding-consumers')) {
+    consumers = await prepareCodingConsumerProof({ rootDirectory: root, environment, signal: runtimeCancellation.signal });
   }
   if (kinds.some(kind => kind === 'actual-host-coding-solving' || kind === 'actual-host-coding-official-cycle')) {
     await verifyCodingCycleToolchain(resolve(root, 'apps/web/public/emception/manifest.json'));
@@ -100,6 +106,8 @@ async function run(kind: CodingProofKind): Promise<void> {
   executed.add(kind);
   const source = kind === 'actual-contract-coding-parity'
     ? await (parity?.run() ?? Promise.reject(new Error('The contract source is not prepared.')))
+    : kind === 'actual-runtime-coding-consumers'
+    ? await (consumers?.run() ?? Promise.reject(new Error('The consumer source is not prepared.')))
     : kind === 'actual-runtime-coding-authoring-validation'
     ? await runCodingExerciseValidationProof({ environment, signal: runtimeCancellation.signal })
     : kind === 'actual-host-coding-authoring'
@@ -121,6 +129,7 @@ function shutdown(code: number): Promise<void> {
     try { await stop?.(); } catch { cleanupPassed = false; }
     try { await worker?.close(); } catch { cleanupPassed = false; }
     try { await parity?.close(); } catch { cleanupPassed = false; }
+    try { await consumers?.close(); } catch { cleanupPassed = false; }
     try { await send({ type: 'closed', cleanupPassed }); }
     catch { cleanupPassed = false; }
     process.exit(cleanupPassed ? code : 1);

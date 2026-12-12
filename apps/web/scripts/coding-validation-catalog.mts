@@ -15,6 +15,7 @@ export const CODING_VALIDATION_SOURCE_CASE_IDS: Readonly<Record<CodingProofKind,
   'actual-host-coding-official-cycle': CORE_CODING_PROOF_CASE_IDS,
   'actual-runtime-coding-authoring-validation': ['CG-AUTHOR-VALIDATE-001', 'CG-AUTHOR-RESET-001'],
   'actual-contract-coding-parity': ['CG-CONTRACT-PARITY-001', 'CG-CONTRACT-IDENTITY-001'],
+  'actual-runtime-coding-consumers': ['CG-EMCEPTION-CONSUMERS-001'],
 };
 
 type CaseInput = Pick<CodingValidationCase, 'id' | 'title' | 'suite' | 'requirements' | 'steps' | 'expected'> &
@@ -195,6 +196,7 @@ const remaining = [
     baseline: { status: 'partial', reason: 'A3 proves owner 200/learner 403 and redaction; broader tampering/evidence negatives remain open.', tracking: 'CODE-E2E-03:private-projection' },
   }),
   defineCase({ id: 'CG-EMCEPTION-CONSUMERS-001', title: 'Preserve affected independent SDK, IDE, runtime and artifact consumers', suite: 'consumer',
+    source: { kind: 'actual-runtime-coding-consumers', caseId: 'CG-EMCEPTION-CONSUMERS-001' },
     requirements: ['CS-REF-12', 'CS-REF-20', 'CS-REF-21'], owner: 'emception', layers: ['contract', 'architecture', 'runtime'],
     steps: ['Run affected public SDK, IDE/executor import and frozen artifact regressions for the exact source/artifact scope.'],
     expected: expected('Existing independent consumers retain their supported behavior.', 'Public SDK contracts preserve dependency direction and reject incompatible artifacts.'),

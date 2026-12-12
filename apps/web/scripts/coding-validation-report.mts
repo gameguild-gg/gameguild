@@ -17,6 +17,8 @@ export async function writeCodingValidationReport(source: unknown,
     `Configured web: ${candidate.environment.webBaseUrl}`, `Configured API: ${candidate.environment.apiBaseUrl}`,
     ...(candidate.executionLayer === 'isolated-runtime' ? ['Configured host/API are not contacted by this runtime-only proof.'] : []), '',
     ...(candidate.executionLayer === 'contract' ? ['Configured host/API are not contacted by this contract-only proof.'] : []), '',
+    ...(candidate.sourceKind === 'actual-runtime-coding-consumers'
+      ? ['Bounded coding-core consumer proof. The independent SDK browser-only opt-in remains explicitly not run; no blanket SDK/environment acceptance is implied.'] : []), '',
     'Expected binding (harness contract, not a newly observed API binding):', '',
     '`code-assessment-type@1` / `code-wasm-review@1` / `code-files`',
     `Artifact SHA-256: ${candidate.expectedBinding.artifactSha256 ?? (candidate.executionLayer === 'contract' ? 'not executed by this contract proof' : 'not executed by authoring')}`, '',
