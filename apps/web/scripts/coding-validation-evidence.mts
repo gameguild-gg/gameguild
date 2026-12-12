@@ -7,6 +7,7 @@ import { CODING_VALIDATION_CASES, assertCodingValidationCatalog } from './coding
 import { CODING_VALIDATION_DELIVERIES } from './coding-validation-contracts.mts';
 import { CODING_RUNTIME_SOURCE_PATHS, assertCodingRuntimeValidationEvidence } from './coding-validation-runtime-contracts.mts';
 import { CODING_PARITY_SOURCE_PATHS, assertCodingParityEvidence } from './coding-validation-parity-contracts.mts';
+import { CODING_CONSUMER_SOURCE_PATHS, assertCodingConsumerEvidence } from './coding-validation-consumers-contracts.mts';
 import type { CodingProofKind, CodingValidationCandidate, CodingValidationDeliverySummary, CodingValidationObservation } from './coding-validation-contracts.mts';
 import type { CodingDiagnosticEvidence, CodingReviewFeedbackEvidence } from './coding-feedback-contracts.mts';
 import type { CodingResultRecoveryEvidence } from './coding-result-recovery-contracts.mts';
@@ -27,6 +28,7 @@ const hostPaths = [
 export const CODING_VALIDATION_SOURCE_PATHS: Readonly<Record<CodingProofKind, readonly string[]>> = {
   'actual-runtime-coding-authoring-validation': CODING_RUNTIME_SOURCE_PATHS,
   'actual-contract-coding-parity': CODING_PARITY_SOURCE_PATHS,
+  'actual-runtime-coding-consumers': CODING_CONSUMER_SOURCE_PATHS,
   'actual-host-coding-authoring': [
     ...hostPaths,
     'apps/web/scripts/coding-authoring-browser-contracts.mts',
@@ -203,7 +205,7 @@ function messages(value: unknown): readonly string[] {
   return list(value).map(text);
 }
 function kind(value: unknown): CodingProofKind {
-  if (value !== 'actual-host-coding-authoring' && value !== 'actual-host-coding-solving' && value !== 'actual-host-coding-official-cycle' && value !== 'actual-runtime-coding-authoring-validation' && value !== 'actual-contract-coding-parity') {
+  if (value !== 'actual-host-coding-authoring' && value !== 'actual-host-coding-solving' && value !== 'actual-host-coding-official-cycle' && value !== 'actual-runtime-coding-authoring-validation' && value !== 'actual-contract-coding-parity' && value !== 'actual-runtime-coding-consumers') {
     throw new TypeError('Unknown coding source kind.');
   }
   return value;
@@ -683,6 +685,10 @@ function privateProjection(value: unknown): CodingPrivateProjectionEvidence {
 
 /** Reuse the original gate; a row's boolean alone is never an acceptance oracle. */
 function verifySource(source: Record<string, unknown>, sourceKind: CodingProofKind): void {
+  if (sourceKind === 'actual-runtime-coding-consumers') {
+    assertCodingConsumerEvidence(source);
+    return;
+  }
   if (sourceKind === 'actual-contract-coding-parity') {
     assertCodingParityEvidence(source);
     return;
@@ -797,7 +803,7 @@ export function createCodingValidationCandidate(value: unknown): CodingValidatio
     catch { sourceFailure = 'source-contract-rejected'; }
   }
   const sourceOraclePassed = sourceFailure === null;
-  const runtime = sourceKind === 'actual-runtime-coding-authoring-validation';
+  const runtime = sourceKind === 'actual-runtime-coding-authoring-validation' || sourceKind === 'actual-runtime-coding-consumers';
   const contract = sourceKind === 'actual-contract-coding-parity';
   const evidence: CodingValidationObservation['evidence'] = contract
     ? sourceOraclePassed ? 'passed-contract-oracle' : 'failed-contract-oracle'
