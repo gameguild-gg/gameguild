@@ -42,9 +42,16 @@
       "methodLabel": "Método de verificação",
       "methodTotp": "App autenticador",
       "methodBackupCode": "Código de recuperação",
+      "methodEmail": "Código por e-mail",
+      "emailSend": "Enviar um código para o meu e-mail",
+      "emailResend": "Reenviar código",
+      "emailResendCountdown": "Reenviar em {seconds}s",
+      "emailSentTo": "Enviamos um código de seis dígitos para {email}.",
+      "emailSendFailed": "Não foi possível enviar o código por e-mail. Tente novamente em um minuto.",
       "codeLabel": "Código de autenticação",
       "submit": "Verificar e entrar",
       "startAgain": "Começar o acesso novamente",
+      "lostFactor": "Perdeu seu segundo fator?",
       "noChallenge": "Nenhum desafio de dois fatores ativo. Inicie o acesso para receber um novo código.",
       "backToSignIn": "Voltar ao acesso",
       "enrollDescription": "Sua conta exige autenticação de dois fatores. Escaneie o código QR com seu app autenticador ou cole a chave de configuração e insira o código de 6 dígitos para concluir o acesso.",
@@ -107,6 +114,72 @@
       "error": "Ele pode ter expirado ou já ter sido usado. Solicite um novo código e tente novamente."
     },
     "backToSignIn": "Voltar para o login"
+  },
+  "mfaRecovery": {
+    "title": "Recupere sua conta",
+    "requestDescription": "Perdeu todas as formas de inserir seu segundo fator? Inicie uma recuperação com o e-mail da sua conta.",
+    "emailLabel": "Endereço de e-mail",
+    "submit": "Iniciar recuperação",
+    "sending": "Enviando…",
+    "requestedTitle": "Verifique seu e-mail",
+    "requestedDescription": "Se esse endereço pertence a uma conta com autenticação de dois fatores, um e-mail com o próximo passo está a caminho. Para a sua segurança, o próximo passo só é liberado após um período de espera.",
+    "requestFailed": "Não foi possível iniciar a recuperação agora. Tente novamente.",
+    "coolingOffTitle": "Sua recuperação está em espera",
+    "coolingOffDescription": "Para a sua segurança, uma recuperação só pode continuar após um período de espera. Esta poderá continuar em:",
+    "continueLabel": "Continuar recuperação",
+    "continuing": "Verificando…",
+    "continueFailed": "Não foi possível continuar a recuperação agora. Tente novamente.",
+    "confirmFailed": "Não foi possível concluir a recuperação agora. Tente novamente.",
+    "retry": "Tentar novamente",
+    "confirmationSentTitle": "Verifique seu e-mail novamente",
+    "confirmationSentDescription": "Enviamos uma mensagem com um link que conclui a recuperação. Ele é válido por uma hora.",
+    "confirmedTitle": "A autenticação de dois fatores foi desativada",
+    "confirmedDescription": "Sua conta foi recuperada. Entre e configure um novo segundo fator.",
+    "signIn": "Entrar",
+    "deniedTitle": "Este link não pode ser usado",
+    "deniedDescription": "Ele pode ter expirado, já ter sido usado ou a recuperação foi cancelada.",
+    "restart": "Iniciar uma nova recuperação",
+    "cancelTitle": "Esta recuperação é sua?",
+    "cancelDescription": "Você está conectado. Se outra pessoa iniciou esta recuperação na sua conta, cancele para invalidar os dois links.",
+    "cancel": "Cancelar recuperação",
+    "cancelled": "A recuperação foi cancelada. Os dois links agora são inválidos.",
+    "nothingToCancel": "Não há recuperação para cancelar nesta conta.",
+    "cancelFailed": "Não foi possível cancelar a recuperação agora. Tente novamente.",
+    "backToSignIn": "Voltar para o login"
+  },
+  "emailVerification": {
+    "title": "Confira sua caixa de entrada",
+    "description": "Enviamos um link de verificação para {email}. Abra-o para verificar seu endereço.",
+    "descriptionNew": "Sua conta está pronta. Enviamos um link de verificação para {email} — abra-o para verificar seu endereço.",
+    "descriptionSignIn": "O acesso fica pausado até {email} ser verificado. Envie um link de verificação ou cole o token de um e-mail que já enviamos.",
+    "tokenLabel": "Token de verificação",
+    "tokenDescription": "Não consegue abrir o link? Copie o token do e-mail e cole aqui.",
+    "tokenRejected": "Esse token não funcionou. Pode ter expirado ou já ter sido usado — peça um novo e-mail.",
+    "verify": "Verificar",
+    "verifying": "Verificando…",
+    "resend": "Reenviar e-mail",
+    "send": "Enviar e-mail de verificação",
+    "resendCountdown": "Novo envio em {seconds}s",
+    "resendSent": "Enviamos um novo e-mail de verificação.",
+    "resendFailed": "Não foi possível enviar o e-mail. Tente novamente em instantes.",
+    "sending": "Enviando…",
+    "passwordRecoveryNote": "Verificar seu e-mail é necessário para redefinir sua senha.",
+    "skip": "Por enquanto, não",
+    "wrongEmail": "E-mail errado? Sair da conta",
+    "differentAccount": "Usar outra conta",
+    "verifiedTitle": "Seu e-mail foi verificado",
+    "verifiedDescription": "Tudo certo.",
+    "verifiedDescriptionSignIn": "Entre novamente para continuar.",
+    "continue": "Continuar",
+    "failedTitle": "Este link de verificação não funcionou",
+    "failedDescription": "Os links de verificação funcionam uma única vez e expiram após 24 horas. Informe seu e-mail para receber um novo.",
+    "emailLabel": "Endereço de e-mail",
+    "requestNew": "Enviar um novo link",
+    "banner": {
+      "title": "Verifique seu e-mail — enviamos um link para {email}. Verificar permite redefinir sua senha.",
+      "action": "Verificar agora",
+      "dismiss": "Dispensar lembrete de verificação de e-mail"
+    }
   },
   "settings": {
     "accountTitle": "Configurações da conta",
@@ -335,6 +408,20 @@
           "complete": "Verificar e ativar",
           "completed": "Códigos por SMS ativados."
         },
+        "email": {
+          "start": "Adicionar códigos por e-mail",
+          "prerequisite": "Adicione primeiro um app autenticador ou códigos por SMS. Os códigos por e-mail são adicionados à configuração de dois fatores já existente da sua conta.",
+          "startFailed": "Não foi possível enviar o código por e-mail. Tente novamente em um minuto ou verifique se sua conta tem um e-mail utilizável.",
+          "sent": "Enviamos um código para o seu e-mail.",
+          "sentTo": "Enviamos um código de seis dígitos para {email}.",
+          "expiresNote": "O código expira em {minutes} minutos. Cinco tentativas erradas o invalidam.",
+          "codeLabel": "Código por e-mail",
+          "complete": "Verificar e ativar",
+          "completed": "Códigos por e-mail ativados.",
+          "invalidCode": "Esse código é inválido ou expirou. Confira e tente novamente, ou peça um novo.",
+          "resend": "Reenviar código",
+          "resendCountdown": "Reenviar em {seconds}s"
+        },
         "recovery": {
           "title": "Códigos de recuperação",
           "description": "Códigos de uso único para acesso de emergência quando seus outros fatores estiverem indisponíveis.",
@@ -343,7 +430,13 @@
           "generate": "Gerar códigos",
           "regenerate": "Regenerar códigos",
           "regenerated": "Novos códigos de recuperação gerados. Os anteriores foram invalidados.",
+          "notRegenerated": "Os códigos de recuperação não foram regenerados. Verifique se o MFA está ativado e tente novamente.",
           "freshWarning": "Estes códigos são exibidos apenas uma vez. Guarde-os em local seguro agora.",
+          "firstSetTitle": "Seus primeiros códigos de recuperação",
+          "firstSetDescription": "Emitidos junto com o seu app autenticador. São exibidos apenas uma vez — guarde-os em local seguro agora.",
+          "copy": "Copiar todos os códigos",
+          "copied": "Copiado",
+          "copyFailed": "Falha ao copiar. Selecione os códigos e copie manualmente.",
           "hide": "Salvei meus códigos",
           "confirmTitle": "Regenerar códigos de recuperação",
           "confirmDescription": "Informe a senha da conta para re-verificar antes de emitir novos códigos de recuperação. Os códigos anteriores serão invalidados.",
@@ -442,7 +535,43 @@
       }
     },
     "notificationsTitle": "Configurações de notificações",
-    "notificationsDescription": "Escolha como você recebe notificações e e-mails."
+    "notificationsDescription": "Escolha como você recebe notificações e e-mails.",
+    "stepUp": {
+      "title": "Confirme que é você",
+      "description": "Esta ação de segurança exige um novo código de verificação.",
+      "preparing": "Preparando desafio de verificação…",
+      "methodLabel": "Método de verificação",
+      "methods": {
+        "Email": "Código por e-mail",
+        "Totp": "Aplicativo autenticador",
+        "BackupCode": "Código de recuperação"
+      },
+      "email": {
+        "prompt": "Enviaremos um código único de seis dígitos para o seu endereço de e-mail cadastrado.",
+        "send": "Enviar código",
+        "sent": "Enviamos um código para {email}. Ele expira em {minutes} minutos.",
+        "expired": "O código expirou. Peça um novo, enviado para {email}.",
+        "codeLabel": "Código de verificação por e-mail",
+        "codePlaceholder": "000000",
+        "resend": "Reenviar o código",
+        "resendIn": "Reenviar em {seconds}s"
+      },
+      "totp": {
+        "codeLabel": "Código do autenticador"
+      },
+      "backupCode": {
+        "codeLabel": "Código de recuperação"
+      },
+      "verify": "Verificar e continuar",
+      "retry": "Tentar novamente",
+      "cancel": "Cancelar",
+      "noMethods": "Cadastre um aplicativo autenticador, códigos por e-mail ou códigos de recuperação em Autenticação multifator antes de concluir esta ação.",
+      "errors": {
+        "challengeFailed": "Não foi possível iniciar a verificação. Tente novamente.",
+        "sendCodeFailed": "Não foi possível enviar o código de verificação. Tente novamente.",
+        "verifyFailed": "O código de verificação não foi aceito. Confira e tente novamente."
+      }
+    }
   },
   "connectedAccounts": {
     "title": "Contas conectadas",
@@ -504,6 +633,28 @@
       "wrongCurrent": "Sua senha atual está incorreta.",
       "weakPassword": "A nova senha não atende aos requisitos.",
       "generic": "Não foi possível alterar sua senha. Tente novamente."
+    }
+  },
+  "emailChange": {
+    "title": "E-mail de acesso",
+    "current": "Você entra com {email}.",
+    "description": "Um código vai para o novo endereço, e um aviso para este. Nada muda até você digitar o código.",
+    "newLabel": "Novo endereço de e-mail",
+    "passwordLabel": "Senha atual",
+    "send": "Enviar código",
+    "sent": "Enviamos um código para {email}. Ele expira em {minutes} minutos.",
+    "codeLabel": "Código",
+    "confirm": "Confirmar novo e-mail",
+    "resend": "Reenviar o código",
+    "resendIn": "Reenviar em {seconds}s",
+    "expired": "O código expirou. Peça um novo, enviado para {email}.",
+    "cancel": "Cancelar",
+    "confirmed": "Seu e-mail de acesso agora é {email}.",
+    "errors": {
+      "inUse": "Esse endereço de e-mail já está em uso.",
+      "throttled": "Um código foi enviado há pouco. Aguarde antes de pedir outro.",
+      "unauthorized": "Sua sessão expirou. Entre novamente e tente de novo.",
+      "generic": "Não foi possível alterar seu e-mail. Tente novamente."
     }
   },
   "notificationPrefs": {
@@ -576,6 +727,7 @@
       "bounties": "Recompensas",
       "adRewards": "Anúncios premiados",
       "orders": "Pedidos",
+      "subscriptions": "Assinaturas",
       "seller": "Estúdio do vendedor"
     },
     "common": {
@@ -709,6 +861,123 @@
       "title": "Pedidos",
       "description": "Snapshots imutáveis do pedido, pagamento, direitos e reembolsos."
     },
+    "subscriptions": {
+      "title": "Assinaturas",
+      "description": "Planos pelos quais você é cobrado: status, próxima cobrança, faturas e uso.",
+      "empty": "Você ainda não tem assinaturas.",
+      "expiringOnly": "Somente a expirar",
+      "plan": "Plano",
+      "unnamedPlan": "Plano sem nome",
+      "status": "Status",
+      "amount": "Valor",
+      "nextBilling": "Próxima cobrança",
+      "currentPeriod": "Período atual",
+      "autoRenews": "Renova automaticamente",
+      "endsOn": "Termina em {date}",
+      "detail": "Assinatura",
+      "invoices": "Faturas",
+      "invoiceNumber": "Fatura",
+      "issued": "Emitida em",
+      "due": "Vence em",
+      "paid": "Paga em",
+      "noInvoices": "Ainda não há faturas.",
+      "history": "Histórico de cobrança",
+      "entry": "Lançamento",
+      "noHistory": "Ainda não há histórico de cobrança.",
+      "usage": "Uso",
+      "users": "Assentos em uso",
+      "apiCalls": "Chamadas de API neste mês",
+      "storageMb": "Armazenamento usado (MB)",
+      "overLimit": "Acima do limite",
+      "statuses": {
+        "PendingActivation": "Aguardando ativação",
+        "Active": "Ativa",
+        "Trialing": "Em teste",
+        "PastDue": "Pagamento em atraso",
+        "Suspended": "Suspensa",
+        "Cancelled": "Cancelada",
+        "Expired": "Expirada"
+      },
+      "dunning": {
+        "title": "Esta assinatura precisa de um pagamento",
+        "pastDue": "A última cobrança não foi concluída. Quite a fatura em aberto para restaurar esta assinatura.",
+        "retryExhausted": "Várias tentativas de pagamento falharam e a assinatura foi suspensa. Tente o pagamento abaixo para retomá-la.",
+        "refundIssued": "Um reembolso foi emitido e a assinatura foi suspensa.",
+        "suspended": "Esta assinatura está suspensa."
+      },
+      "actions": {
+        "title": "Gerenciar esta assinatura",
+        "description": "Cada ação entra em vigor imediatamente.",
+        "autoRenew": "Renovar automaticamente",
+        "pause": "Pausar assinatura",
+        "pauseTitle": "Pausar esta assinatura?",
+        "pauseBody": "Pausar suspende a assinatura agora: os recursos do plano param de funcionar e a renovação automática é desligada, até você retomar.",
+        "pauseConfirm": "Pausar",
+        "resume": "Retomar assinatura",
+        "cancel": "Cancelar assinatura",
+        "cancelTitle": "Cancelar esta assinatura?",
+        "cancelBody": "Cancelar encerra a assinatura agora: os recursos do plano param de funcionar imediatamente e a renovação automática é desligada. Uma assinatura cancelada não pode ser restaurada.",
+        "cancelConfirm": "Cancelar assinatura",
+        "keep": "Manter assinatura",
+        "settleFirst": "Esta assinatura tem uma fatura em aberto. Pague-a antes de retomar.",
+        "retryTitle": "Faturas em aberto",
+        "retryHint": "Uma nova tentativa cobra novamente a forma de pagamento salva, agora.",
+        "retry": "Tentar pagamento novamente",
+        "done": "Concluído",
+        "notDone": "Não concluído",
+        "ended": {
+          "cancelled": "Esta assinatura foi cancelada. Para ter o plano novamente, compre-o de novo na loja.",
+          "expired": "Esta assinatura expirou. Para ter o plano novamente, compre-o de novo na loja."
+        },
+        "outcomes": {
+          "cancelled": "Assinatura cancelada. Os recursos do plano foram interrompidos.",
+          "autoRenewChanged": "Renovação automática atualizada.",
+          "paused": "Assinatura pausada. Os recursos do plano e a renovação automática ficam desligados até você retomar.",
+          "resumed": "Assinatura retomada.",
+          "paymentRetried": "Pagamento tentado com a forma de pagamento salva. A fatura e a assinatura são atualizadas em instantes.",
+          "signIn": "Entre na sua conta antes de alterar esta assinatura.",
+          "notFound": "Esta assinatura não está mais disponível para você. Recarregue a página.",
+          "notBuyer": "Somente quem comprou esta assinatura pode fazer isso.",
+          "stateChanged": "O estado da assinatura mudou e isto não pode mais ser feito. Recarregue a página.",
+          "rateLimited": "Muitas tentativas. Aguarde um momento e tente de novo.",
+          "failed": "Não foi possível alterar a assinatura. Tente de novo.",
+          "paymentFailed": "Não foi possível tentar o pagamento novamente."
+        }
+      },
+      "checkout": {
+        "browsePlans": "Ver planos",
+        "title": "Planos de assinatura",
+        "description": "Escolha um plano para o seu workspace. Planos pagos e com teste exigem cartão salvo via Stripe antes da ativação.",
+        "empty": "Nenhum plano de assinatura ativo disponível no momento.",
+        "familyBadge": "Família: {family}",
+        "alreadyActiveInFamily": "Assinatura ativa nesta família",
+        "trialBadge": "Teste de {days} dias (cartão obrigatório)",
+        "freeLabel": "Gratuito",
+        "billingCycle": "Ciclo de cobrança",
+        "monthly": "Mensal",
+        "annually": "Anual",
+        "promoCode": "Cupom promocional (opcional)",
+        "promoPlaceholder": "Digite o cupom",
+        "subscribe": "Assinar",
+        "startTrial": "Iniciar teste com cartão",
+        "activateFree": "Ativar plano gratuito",
+        "confirmCard": "Salvar cartão e concluir",
+        "confirmTrial": "Salvar cartão e iniciar teste",
+        "activeDone": "Assinatura ativada.",
+        "trialDone": "Teste iniciado com seu cartão salvo.",
+        "viewSubscription": "Ver assinatura",
+        "stripeUnavailable": "Pagamentos por cartão não estão configurados neste ambiente.",
+        "cardConfirmationFailed": "Falha ao confirmar o cartão. Verifique os dados e tente novamente.",
+        "outcomes": {
+          "signIn": "Entre na sua conta antes de assinar.",
+          "familyConflict": "Seu workspace já possui uma assinatura ativa nesta família de planos.",
+          "promoRejected": "Esse cupom promocional não pode ser aplicado a este plano.",
+          "customQuote": "Este plano exige orçamento personalizado.",
+          "notFound": "Este plano não está mais disponível.",
+          "failed": "Não foi possível iniciar o checkout da assinatura. Tente novamente."
+        }
+      }
+    },
     "seller": {
       "title": "Estúdio do vendedor",
       "description": "Gerencie produtos, versões de preço, prontidão de publicação, pedidos e ganhos."
@@ -722,6 +991,13 @@
       "mfaTitle": "Autenticação reforçada obrigatória",
       "mfaDescription": "Digite um código atual do autenticador. O recibo será vinculado a esta operação exata e consumido uma única vez.",
       "mfaCode": "Código do autenticador",
+      "emailSend": "Enviar um código por e-mail",
+      "emailDescription": "Digite o código de seis dígitos que enviamos para o seu e-mail cadastrado. O recibo será vinculado a esta operação exata e consumido uma única vez.",
+      "emailSent": "Código enviado para {email}. Expira em {minutes} minutos.",
+      "emailCode": "Código por e-mail",
+      "emailResend": "Reenviar código por e-mail",
+      "emailResendIn": "Reenviar em {seconds}s",
+      "emailUseAuthenticator": "Usar um código do autenticador",
       "verifyAndExecute": "Verificar e executar",
       "cancel": "Cancelar",
       "pending": "Processando…",
@@ -875,7 +1151,19 @@
     "defaultPrice": "Padrão",
     "savePricing": "Salvar versão de preço",
     "publish": "Publicar",
-    "unpublish": "Desativar"
+    "unpublish": "Desativar",
+    "subscriptionPlans": "Planos de assinatura",
+    "subscriptionPlansAvailable": "Planos de assinatura",
+    "subscriptionPlansUnavailable": "Ainda não há planos ativos de assinatura para este produto.",
+    "manageSubscriptions": "Gerenciar assinaturas",
+    "saveSubscriptionTier": "Salvar plano de assinatura",
+    "tierName": "Nome do plano",
+    "tierPrice": "Preço do ciclo",
+    "trialDays": "Dias de teste",
+    "planFamilyOptional": "Família de planos (opcional)",
+    "deactivateTier": "Desativar plano",
+    "activeTier": "Ativo",
+    "inactiveTier": "Inativo"
   },
   "currency": {
     "label": "Moeda de exibição",
@@ -992,6 +1280,126 @@
     "tabs": {
       "projects": "Projetos",
       "posts": "Publicações"
+    }
+  },
+  "communityEvents": {
+    "page": {
+      "title": "Eventos da Comunidade",
+      "subtitle": "Encontros semanais definidos pelas propostas e votos da comunidade no Choice Cast."
+    },
+    "empty": {
+      "title": "Nenhuma série de eventos ainda",
+      "description": "Quando um administrador iniciar uma série semanal, as propostas e votações aparecerão aqui."
+    },
+    "series": {
+      "switcherLabel": "Séries de eventos",
+      "scheduleSummary": "{days} · {duration} min · {zone}",
+      "publish": "Publicar série",
+      "pause": "Pausar série",
+      "resume": "Retomar série",
+      "conclude": "Encerrar série",
+      "toastPublished": "Série publicada e próximas semanas agendadas.",
+      "toastPaused": "Série pausada.",
+      "toastResumed": "Série retomada.",
+      "toastConcluded": "Série encerrada."
+    },
+    "seriesStatus": {
+      "Draft": "Rascunho",
+      "Published": "Publicada",
+      "Paused": "Pausada",
+      "Concluded": "Encerrada"
+    },
+    "castStatus": {
+      "Open": "Recebendo propostas",
+      "Voting": "Votação aberta",
+      "Adopted": "Adotado",
+      "Void": "Anulado",
+      "Cancelled": "Cancelado"
+    },
+    "weekStatus": {
+      "Scheduled": "Agendada",
+      "Completed": "Concluída",
+      "Cancelled": "Cancelada"
+    },
+    "weekdays": {
+      "Sunday": "Domingo",
+      "Monday": "Segunda-feira",
+      "Tuesday": "Terça-feira",
+      "Wednesday": "Quarta-feira",
+      "Thursday": "Quinta-feira",
+      "Friday": "Sexta-feira",
+      "Saturday": "Sábado"
+    },
+    "cast": {
+      "title": "Choice Cast",
+      "forWeek": "Para o encontro de {date}",
+      "proposalsOpenLabel": "Abertura de propostas",
+      "votingOpensLabel": "Início da votação",
+      "votingClosesLabel": "Fim da votação",
+      "proposalsHeading": "Propostas",
+      "totalVotes": "{count, plural, =0 {Nenhum voto ainda} one {1 voto} other {# votos}}",
+      "noProposals": "Nenhuma proposta foi enviada para esta semana ainda.",
+      "winnerBadge": "Escolhida",
+      "yourProposalBadge": "Sua",
+      "minutes": "{count} min",
+      "votes": "{count, plural, one {1 voto} other {# votos}}",
+      "vote": "Votar",
+      "changeVote": "Trocar voto",
+      "voted": "Votado",
+      "proposalLimitReached": "Você atingiu o limite de {count} proposta(s) ativa(s) nesta semana.",
+      "submitHeading": "Propor conteúdo para esta semana",
+      "proposalTitleLabel": "Título",
+      "proposalTitlePlaceholder": "ex.: Sessão ao vivo de revisão de shaders",
+      "proposalDescriptionLabel": "Descrição (opcional)",
+      "proposalDescriptionPlaceholder": "Conte o que os participantes podem esperar ou trazer.",
+      "proposalFormatLabel": "Formato (opcional)",
+      "proposalFormatPlaceholder": "ex.: Oficina, Playtest, Perguntas e respostas",
+      "proposalMinutesLabel": "Duração estimada em minutos (opcional)",
+      "submitButton": "Enviar proposta",
+      "proposalSubmitted": "Proposta enviada.",
+      "voteRecorded": "Voto registrado.",
+      "resolveNow": "Apurar agora",
+      "resolved": "Choice Cast apurado.",
+      "voidAction": "Anular votação",
+      "voidReasonLabel": "Motivo da anulação",
+      "voidReasonPlaceholder": "Explique por que a votação desta semana foi anulada",
+      "confirmVoid": "Confirmar anulação",
+      "voided": "Choice Cast anulado.",
+      "draftNotice": "Publique esta série para agendar as próximas semanas e abrir o primeiro Choice Cast.",
+      "noneActive": "Não há nenhum Choice Cast ativo para esta série no momento."
+    },
+    "weeks": {
+      "heading": "Agenda e encontros anteriores",
+      "empty": "Nenhuma semana agendada na janela atual.",
+      "dstAdjusted": "Ajustado ao horário de verão",
+      "cancelledReason": "Cancelada: {reason}",
+      "cancelAction": "Cancelar semana",
+      "cancelReasonLabel": "Motivo do cancelamento",
+      "cancelReasonPlaceholder": "Explique por que esta semana foi cancelada",
+      "confirmCancel": "Confirmar cancelamento",
+      "cancelledToast": "Semana cancelada."
+    },
+    "newSeries": {
+      "openButton": "Iniciar série semanal",
+      "title": "Iniciar série semanal",
+      "description": "Cria uma série em rascunho. Publique quando estiver pronto para agendar o horizonte.",
+      "titleLabel": "Título da série",
+      "titlePlaceholder": "ex.: Sexta Choice Cast",
+      "descriptionLabel": "Descrição (opcional)",
+      "descriptionPlaceholder": "Sobre o que é este encontro recorrente da comunidade.",
+      "weekdayLabel": "Dia da semana",
+      "localTimeLabel": "Horário",
+      "firstDateLabel": "A partir de",
+      "durationLabel": "Duração (minutos)",
+      "timeZoneLabel": "Fuso horário",
+      "createButton": "Criar série em rascunho",
+      "cancelButton": "Cancelar",
+      "createdToast": "Série em rascunho criada."
+    },
+    "errors": {
+      "signedOut": "Entre novamente para concluir esta ação.",
+      "missingFields": "Preencha os campos obrigatórios antes de continuar.",
+      "invalidSchedule": "Escolha um fuso horário e horário local válidos (evite horários pulados no horário de verão)."
     }
   }
 }

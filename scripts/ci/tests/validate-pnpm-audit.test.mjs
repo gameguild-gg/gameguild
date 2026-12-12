@@ -24,13 +24,13 @@ const patchedReport = () => {
 test("clean audit reports pass", () => {
   assert.deepEqual(validateAuditReport(report(), 0), {
     advisories: 0,
-    verifiedLocalPatches: 0,
+    verifiedMitigations: 0,
   });
 });
 test("only the exact advisory with verified installed patches passes", () => {
   assert.deepEqual(validateAuditReport(patchedReport(), 1, true), {
     advisories: 1,
-    verifiedLocalPatches: 1,
+    verifiedMitigations: 1,
   });
   assert.throws(() => validateAuditReport(patchedReport(), 1), /Unmitigated/);
 });
@@ -119,7 +119,7 @@ const patchedSprintfReport = () => {
 test("sprintf advisory requires its own verified installed patch", () => {
   assert.deepEqual(validateAuditReport(patchedSprintfReport(), 1, false, true), {
     advisories: 1,
-    verifiedLocalPatches: 1,
+    verifiedMitigations: 1,
   });
   assert.throws(() => validateAuditReport(patchedSprintfReport(), 1, true), /Unmitigated/);
   assert.throws(() => validateAuditReport(patchedSprintfReport(), 0, false, true), /exit code/);
@@ -148,7 +148,7 @@ test("both exact locally verified mitigations pass and an additional advisory st
   combined.advisories["1241202"] = patchedSprintfReport().advisories["1241202"];
   assert.deepEqual(validateAuditReport(combined, 1, true, true), {
     advisories: 2,
-    verifiedLocalPatches: 2,
+    verifiedMitigations: 2,
   });
   combined.advisories.other = { module_name: "other", github_advisory_id: "GHSA-other" };
   combined.metadata.vulnerabilities.low = 1;
@@ -161,7 +161,7 @@ test("metadata counts every workspace finding of a verified advisory", () => {
   multiple.metadata.vulnerabilities.high = 2;
   assert.deepEqual(validateAuditReport(multiple, 1, true), {
     advisories: 1,
-    verifiedLocalPatches: 1,
+    verifiedMitigations: 1,
   });
   multiple.metadata.vulnerabilities.high = 1;
   assert.throws(() => validateAuditReport(multiple, 1, true), /disagree/);
@@ -176,7 +176,7 @@ test("multiple findings of both verified patches retain all metadata checks", ()
   multiple.metadata.vulnerabilities.moderate = 2;
   assert.deepEqual(validateAuditReport(multiple, 1, true, true), {
     advisories: 2,
-    verifiedLocalPatches: 2,
+    verifiedMitigations: 2,
   });
   multiple.metadata.vulnerabilities.moderate = 3;
   assert.throws(() => validateAuditReport(multiple, 1, true, true), /disagree/);
@@ -217,6 +217,9 @@ for (const [module_name, version, github_advisory_id] of [
   ["dompurify", "3.4.16", "GHSA-cg2g-xh64-v4q7"],
   ["dompurify", "3.4.16", "GHSA-mrv2-3pqr-j5jr"],
   ["dompurify", "3.4.16", "GHSA-c6gr-qvv4-5v3f"],
+  ["dompurify", "3.4.17", "GHSA-qm7q-q8h9-jg8q"],
+  ["dompurify", "3.4.18", "GHSA-hrxw-jjj6-2g2j"],
+  ["cross-spawn", "7.1.0", "GHSA-w3gc-668g-rf8f"],
   ["ip-address", "10.7.2", "GHSA-rxp7-6hxx-x8q5"],
 ]) {
   test(`${github_advisory_id} remains rejected despite unrelated verified patches`, () => {
@@ -268,7 +271,7 @@ test("a combined report requires independent verification of both installed patc
   ]) {
     assert.throws(() => validateAuditReport(combined, 1, bracesVerified, sprintfVerified), new RegExp("Unmitigated.*" + rejectedId));
   }
-  assert.deepEqual(validateAuditReport(combined, 1, true, true), { advisories: 2, verifiedLocalPatches: 2 });
+  assert.deepEqual(validateAuditReport(combined, 1, true, true), { advisories: 2, verifiedMitigations: 2 });
 });
 
 const patchedDeepmergeReport = () => {
@@ -287,7 +290,7 @@ const patchedDeepmergeReport = () => {
 test("deepmerge requires its own installed-byte and exploit verification", () => {
   assert.throws(() => validateAuditReport(patchedDeepmergeReport(), 1, true, true), /Unmitigated/);
   assert.deepEqual(validateAuditReport(patchedDeepmergeReport(), 1, false, false, true), {
-    advisories: 1, verifiedLocalPatches: 1,
+    advisories: 1, verifiedMitigations: 1,
   });
   assert.throws(() => validateAuditReport(patchedDeepmergeReport(), 0, true, true, true), /exit code/);
 });
@@ -316,8 +319,57 @@ test("combined advisories retain independent proof and cannot hide additional fi
   for (const flags of [[false, true, true], [true, false, true], [true, true, false]]) {
     assert.throws(() => validateAuditReport(combined, 1, ...flags), /Unmitigated/);
   }
-  assert.deepEqual(validateAuditReport(combined, 1, true, true, true), { advisories: 3, verifiedLocalPatches: 3 });
+  assert.deepEqual(validateAuditReport(combined, 1, true, true, true), { advisories: 3, verifiedMitigations: 3 });
   combined.advisories.other = { module_name: "other", github_advisory_id: "GHSA-other" };
   combined.metadata.vulnerabilities.low = 2;
   assert.throws(() => validateAuditReport(combined, 1, true, true, true), /Unmitigated.*GHSA-other/);
+});
+
+const attestedGlobReport = () => {
+  const result = report();
+  result.metadata.vulnerabilities.moderate = 1;
+  result.advisories["1245201"] = {
+    module_name: "glob",
+    github_advisory_id: "GHSA-c6wh-w8c3-cv3g",
+    url: "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g",
+    cves: ["CVE-2026-144291"],
+    findings: [{ version: "7.2.3" }],
+  };
+  return result;
+};
+
+test("the glob root-braces advisory requires its own verified not-affected proof", () => {
+  assert.throws(() => validateAuditReport(attestedGlobReport(), 1, true, true, true, true), /Unmitigated.*GHSA-c6wh-w8c3-cv3g/);
+  assert.deepEqual(validateAuditReport(attestedGlobReport(), 1, false, false, false, false, true), {
+    advisories: 1, verifiedMitigations: 1,
+  });
+  assert.throws(() => validateAuditReport(attestedGlobReport(), 0, false, false, false, false, true), /exit code/);
+});
+
+test("the glob attestation accepts only the exact advisory on the attested release", () => {
+  for (const mutation of [
+    { module_name: "another-package" },
+    { github_advisory_id: "GHSA-another-advisory" },
+    { url: "https://github.com/advisories/GHSA-another-advisory" },
+    { cves: ["CVE-2026-144291", "CVE-another"] },
+    { cves: [] },
+    { findings: [] },
+    { findings: [{ version: "10.0.0" }] },
+    { findings: [{ version: "7.2.3" }, { version: "14.0.5" }] },
+  ]) {
+    const invalid = attestedGlobReport();
+    Object.assign(invalid.advisories["1245201"], mutation);
+    assert.throws(() => validateAuditReport(invalid, 1, true, true, true, true, true), /Unmitigated/);
+  }
+});
+
+test("the attested glob advisory cannot hide an unverified patch or an extra advisory", () => {
+  const combined = patchedReport();
+  combined.advisories["1245201"] = attestedGlobReport().advisories["1245201"];
+  combined.metadata.vulnerabilities.moderate = 1;
+  assert.throws(() => validateAuditReport(combined, 1, false, false, false, false, true), /Unmitigated.*GHSA-vfj7-8cjw-p6xm/);
+  assert.deepEqual(validateAuditReport(combined, 1, true, false, false, false, true), { advisories: 2, verifiedMitigations: 2 });
+  combined.advisories.other = { module_name: "other", github_advisory_id: "GHSA-other" };
+  combined.metadata.vulnerabilities.low = 1;
+  assert.throws(() => validateAuditReport(combined, 1, true, true, true, true, true), /Unmitigated.*GHSA-other/);
 });

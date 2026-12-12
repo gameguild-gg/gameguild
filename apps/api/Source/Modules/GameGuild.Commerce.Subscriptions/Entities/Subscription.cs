@@ -159,6 +159,13 @@ public class Subscription : StatefulEntity<SubscriptionStatus>, ISubscription
     public DateTime? TrialEndDate { get; private set; }
 
     /// <summary>
+    ///     Pending trial days awaiting card-on-file verification during composite checkout
+    ///     (issue #1298 J3: trial only starts after Stripe confirms the SetupIntent and saves
+    ///     the payment method). Cleared to 0 when <see cref="BeginVerifiedTrial"/> runs.
+    /// </summary>
+    public int PendingTrialDays { get; private set; }
+
+    /// <summary>
     ///     Reason for cancellation (if cancelled)
     /// </summary>
     public CancellationReason? CancellationReason { get; private set; }
@@ -297,6 +304,38 @@ public class Subscription : StatefulEntity<SubscriptionStatus>, ISubscription
     public bool IsCancelled { get => Status == SubscriptionStatus.Cancelled; }
 
     /// <summary>
+    ///     The reason recorded when the subscription was suspended by <see cref="Suspend"/>, or
+    ///     null when none was or when the metadata is not JSON. The suspension bookkeeping is
+    ///     written by <see cref="Suspend"/> and removed by <see cref="Reactivate"/>; the payment
+    ///     recovery lifecycle records its well-known reasons there (issue #415).
+    /// </summary>
+    public string? SuspensionReason
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(Metadata))
+            {
+                return null;
+            }
+
+            try
+            {
+                using JsonDocument document = JsonDocument.Parse(Metadata);
+                return document.RootElement.ValueKind == JsonValueKind.Object
+                       && document.RootElement.TryGetProperty("suspensionReason", out JsonElement reason)
+                       && reason.ValueKind == JsonValueKind.String
+                    ? reason.GetString()
+                    : null;
+            }
+            catch (JsonException)
+            {
+                // Metadata that is not JSON carries no reason.
+                return null;
+            }
+        }
+    }
+
+    /// <summary>
     ///     Gets remaining trial days (if in trial)
     /// </summary>
     public int? GetRemainingTrialDays()
@@ -336,6 +375,54 @@ public class Subscription : StatefulEntity<SubscriptionStatus>, ISubscription
         TrialEndDate = trialEndDate;
 
         Raise(new TrialStartedEvent(Id, TenantId!.Value, trialEndDate));
+    }
+
+    /// <summary>
+    ///     Records trial days pending card-on-file confirmation on a <c>PendingActivation</c>
+    ///     checkout subscription (#1298 J3).
+    /// </summary>
+    public void SetPendingTrialDays(int days)
+    {
+        if (days < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(days), "Pending trial days cannot be negative.");
+        }
+
+        if (Status != SubscriptionStatus.PendingActivation)
+        {
+            throw new InvalidOperationException($"Pending trial days can only be set while PendingActivation (current: {Status}).");
+        }
+
+        PendingTrialDays = days;
+    }
+
+    /// <summary>
+    ///     Transitions a card-verified <c>PendingActivation</c> subscription into <c>Trialing</c>
+    ///     using its recorded <see cref="PendingTrialDays"/> (#1298 J3: trial only with card on file).
+    /// </summary>
+    public DateTime BeginVerifiedTrial(DateTime startedAtUtc)
+    {
+        if (Status != SubscriptionStatus.PendingActivation)
+        {
+            throw new InvalidOperationException($"Cannot start a verified trial for subscription in status {Status}.");
+        }
+
+        if (PendingTrialDays <= 0)
+        {
+            throw new InvalidOperationException("Subscription does not have pending trial days awaiting card verification.");
+        }
+
+        var trialEndDate = startedAtUtc.AddDays(PendingTrialDays);
+        PendingTrialDays = 0;
+        StartTrial(trialEndDate);
+
+        // Anchor the trial period to verified trial expiry so the first paid charge
+        // occurs when the trial ends (not a full billing cycle later for annual plans).
+        CurrentPeriodStart = startedAtUtc;
+        CurrentPeriodEnd = trialEndDate;
+        NextBillingDate = trialEndDate;
+
+        return trialEndDate;
     }
 
     /// <summary>
@@ -862,9 +949,13 @@ public class Subscription : StatefulEntity<SubscriptionStatus>, ISubscription
     /// <summary>
     ///     Sets auto-renewal preference
     /// </summary>
+    /// <exception cref="SubscriptionCancelledException">The subscription is cancelled, which is terminal (issue #1429).</exception>
     public void SetAutoRenew(bool autoRenew)
     {
-        if (Status == SubscriptionStatus.Cancelled) throw new InvalidOperationException("Cannot change auto-renewal for cancelled subscriptions");
+        if (Status == SubscriptionStatus.Cancelled)
+        {
+            throw new SubscriptionCancelledException(Id);
+        }
 
         AutoRenew = autoRenew;
     }

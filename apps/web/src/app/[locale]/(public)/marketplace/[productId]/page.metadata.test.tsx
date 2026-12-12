@@ -10,6 +10,9 @@ vi.mock('@/lib/marketplace/queries', () => ({
 vi.mock('@/components/marketplace/add-to-cart-form', () => ({
   AddToCartForm: () => null,
 }));
+vi.mock('@/components/marketplace/marketplace-subscription-checkout', () => ({
+  MarketplaceSubscriptionCheckout: () => null,
+}));
 
 import { generateMetadata } from './page';
 
@@ -41,12 +44,34 @@ describe('marketplace product page metadata', () => {
     });
   });
 
-  it('falls back to noindex metadata for missing or non-digital products', async () => {
+  it('derives title and description for Subscription products (#1298 J3 Slice 2)', async () => {
+    getMarketplaceProductMock.mockResolvedValue({
+      type: 'Subscription',
+      name: 'Guild Coaching Pass',
+      shortDescription: 'Monthly raid coaching and VOD reviews.',
+    });
+
+    const metadata = await generateMetadata({ params: Promise.resolve({ productId: 'sub-prod-1' }) });
+
+    expect(metadata).toMatchObject({
+      title: 'Guild Coaching Pass',
+      description: 'Monthly raid coaching and VOD reviews.',
+    });
+  });
+
+  it('falls back to noindex metadata for missing or physical products', async () => {
     getMarketplaceProductMock.mockResolvedValue(null);
 
     const metadata = await generateMetadata({ params: Promise.resolve({ productId: 'missing' }) });
 
     expect(metadata).toMatchObject({
+      title: 'Product Not Found',
+      robots: { index: false, follow: false },
+    });
+
+    getMarketplaceProductMock.mockResolvedValue({ type: 'Physical', name: 'Hoodie' });
+    const physicalMeta = await generateMetadata({ params: Promise.resolve({ productId: 'hoodie' }) });
+    expect(physicalMeta).toMatchObject({
       title: 'Product Not Found',
       robots: { index: false, follow: false },
     });

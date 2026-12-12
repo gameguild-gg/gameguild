@@ -44,7 +44,8 @@ public sealed class DurableAdRewardCompletionServiceTests
         issuance.Requests.Should().ContainSingle();
         issuance.Requests[0].SoftUnits.Should().Be(45);
         issuance.Requests[0].Network.Should().Be("network-a");
-        (await fixture.Context.Set<AdRewardTimelineRow>().CountAsync(row => row.TimelineKind == AdRewardTimelineKind.PlaybackMilestone)).Should().Be(5);
+        (await fixture.Context.Set<EconomyEventRow>()
+            .CountAsync(row => row.StreamKind == EconomyEventStreamKind.AdRewardPlaybackMilestone)).Should().Be(5);
         (await fixture.Context.Set<EconomyInboxRow>().CountAsync(row => row.InboxKind == EconomyInboxKind.AdRewardProviderProof)).Should().Be(1);
         (await fixture.Context.Set<EconomyUnitConsumptionRow>()
             .CountAsync(row => row.ConsumptionKind == EconomyUnitConsumptionKind.AdRewardCap)).Should().Be(6);
@@ -126,7 +127,16 @@ public sealed class DurableAdRewardCompletionServiceTests
         result.RewardSoftUnits.Should().Be(0);
         orchestrator.Intents.Should().BeEmpty();
         issuance.Requests.Should().BeEmpty();
-        (await fixture.Context.Set<AdRewardPendingClaimRow>().SingleAsync()).ProviderReportId.Should().BeNull();
+        // #1092 Tier 3: the deferred completion carries its own pending claim — one row,
+        // with the claim's facts on it and no report confirming it yet.
+        var completion = await fixture.Context.Set<AdRewardCompletionRow>().SingleAsync();
+        completion.CompletionRequestHash.Should().NotBeNull();
+        completion.DeferredAt.Should().Be(request.CompletedAt);
+        completion.ProviderReportId.Should().BeNull();
+        completion.ConfirmedAt.Should().BeNull();
+        completion.SourceStampId.Should().Be(
+            DurableAdRewardCompletionService.DeterministicId(completion.SessionId, "source"),
+            "the stamp the confirmation will post under is reserved from here on");
         (await fixture.Context.Set<AdRewardSessionRow>().SingleAsync()).State
             .Should().Be(DurableAdRewardSessionState.Deferred);
     }

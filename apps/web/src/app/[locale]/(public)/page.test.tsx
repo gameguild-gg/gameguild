@@ -64,6 +64,40 @@ describe('contextual root page', () => {
     );
   });
 
+  // #1233: the landing page stays the signed-out experience and `/` stays
+  // contextual. These pin the contract the decision relies on.
+  it('drops unsupported query parameters but keeps the tag filter', async () => {
+    mocks.auth.mockResolvedValue({ user: { id: 'user-1' } });
+
+    await expect(
+      RootPage({
+        params: Promise.resolve({ locale: 'en-US' }),
+        searchParams: Promise.resolve({ tab: 'not-a-feed-tab', tag: 'unity', utm_source: 'x' }),
+      } as never),
+    ).rejects.toThrow('redirect:{"href":"/feed?tag=unity","locale":"en-US"}');
+  });
+
+  it('sends members to the feed in the locale they asked for', async () => {
+    mocks.auth.mockResolvedValue({ user: { id: 'user-1' } });
+
+    await expect(
+      RootPage({ params: Promise.resolve({ locale: 'pt-BR' }) } as never),
+    ).rejects.toThrow('redirect:{"href":"/feed","locale":"pt-BR"}');
+  });
+
+  it('never redirects an anonymous visitor, whatever the query string', async () => {
+    mocks.auth.mockResolvedValue(null);
+
+    render(
+      await RootPage({
+        params: Promise.resolve({ locale: 'en-US' }),
+        searchParams: Promise.resolve({ tab: 'following' }),
+      } as never),
+    );
+
+    expect(screen.getByRole('heading', { name: 'Learn, Build & Connect' })).toBeInTheDocument();
+  });
+
   it('renders the marketing landing for anonymous visitors', async () => {
     mocks.auth.mockResolvedValue(null);
 

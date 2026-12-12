@@ -24,7 +24,6 @@ public sealed class EconomyModelConfiguration : IModelConfiguration
         ConfigureRisk(modelBuilder);
         ConfigureSelfServiceTransfers(modelBuilder);
         ConfigureControlPlane(modelBuilder);
-        ConfigureLegacyShadowMigration(modelBuilder);
         ConfigureRegisteredPostingReceipt(modelBuilder);
         ConfigureHardToSoftConversionRiskDecisionReceipt(modelBuilder);
         ConfigureFifoFragmentReservationReceipt(modelBuilder);
@@ -67,22 +66,9 @@ public sealed class EconomyModelConfiguration : IModelConfiguration
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
-        modelBuilder.Entity<EconomyProjectionReconciliationEventRow>(builder =>
-        {
-            builder.ToTable("economy_projection_reconciliation_events", table =>
-                table.HasCheckConstraint(
-                    "ck_economy_projection_events_sequence_nonnegative",
-                    "\"SourceJournalSequence\" >= 0"));
-            builder.HasKey(row => row.Id);
-            builder.Property(row => row.PreviousHash).HasMaxLength(128);
-            builder.Property(row => row.RebuiltHash).HasMaxLength(128);
-            builder.HasIndex(row => new { row.WalletId, row.DetectedAt })
-                .HasDatabaseName("ix_economy_projection_reconciliation_events_wallet_detected");
-            builder.HasOne<EconomyWalletRow>()
-                .WithMany()
-                .HasForeignKey(row => row.WalletId)
-                .OnDelete(DeleteBehavior.Restrict);
-        });
+        // #1092 Tier 3: economy_projection_reconciliation_events merged into
+        // the shared economy_events ledger (StreamKind = 13 =
+        // ProjectionReconciliation); see the unified registration below.
 
         modelBuilder.Entity<EconomyAccountRow>(builder =>
         {
@@ -129,18 +115,253 @@ public sealed class EconomyModelConfiguration : IModelConfiguration
                 .HasDatabaseName("ux_economy_source_stamps_provider_reference");
         });
 
-        modelBuilder.Entity<EconomySourceStampEventRow>(builder =>
+        // #1092 Tier 2.1 — the per-aggregate event and audit streams merged
+        // behind StreamKind. Every stream keeps its former ordering and
+        // replay guarantees as a kind-filtered partial unique index, and the
+        // kind-shape check binds each kind to its own subject and payload
+        // columns. The SECURITY DEFINER funding, reversal and marketplace
+        // writers append to this table; the kind predicate must ride along
+        // on every read.
+        modelBuilder.Entity<EconomyEventRow>(builder =>
         {
-            builder.ToTable("economy_source_stamp_events", table =>
-                table.HasCheckConstraint("ck_economy_source_stamp_events_sequence_positive", "\"Sequence\" > 0"));
+            builder.ToTable("economy_events", table =>
+            {
+                // Only streams that own an ordinal carry one: projection
+                // reconciliation records (kind 13), anchor verification
+                // records (kind 14), risk audit evidence (kind 15) and
+                // marketplace refund shortfalls (kind 16) are ordered by when
+                // they happened and have no sequence.
+                table.HasCheckConstraint("ck_economy_events_sequence", "\"StreamKind\" IN (13, 14, 15, 16) OR \"Sequence\" > 0");
+                table.HasCheckConstraint(
+                    "ck_economy_events_values",
+                    "(\"StreamKind\" <> 2 OR \"CumulativeDisputedHardUnits\" > 0) AND " +
+                    "(\"StreamKind\" <> 3 OR (\"DeltaHardUnits\" <> 0 AND \"OutstandingHardUnits\" >= 0)) AND " +
+                    "(\"StreamKind\" <> 7 OR \"Kind\" BETWEEN 1 AND 4) AND " +
+                    "(\"StreamKind\" <> 9 OR \"Kind\" BETWEEN 1 AND 7) AND " +
+                    "(\"StreamKind\" <> 10 OR \"Percentage\" BETWEEN 0 AND 100) AND " +
+                    "(\"StreamKind\" <> 12 OR (\"BountyVersion\" > 1 AND \"OccurredAt\" >= \"ExpiresAt\")) AND (\"StreamKind\" <> 13 OR \"SourceJournalSequence\" >= 0) AND " +
+                    "(\"StreamKind\" <> 16 OR \"DebtAmountUnits\" > 0)");
+                table.HasCheckConstraint(
+                    "ck_economy_events_stream_shape",
+                    // 1 — source stamp: state in Kind, single evidence hash.
+                    "(\"StreamKind\" = 1 AND \"SourceStampId\" IS NOT NULL AND \"Kind\" IS NOT NULL AND \"EvidenceHash\" IS NOT NULL AND " +
+                    "\"TenantId\" IS NULL AND \"KindText\" IS NULL AND \"ActorId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SettlementId\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"ETag\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR " +
+                    // 2 — provider dispute: replay key is the provider event id.
+                    "(\"StreamKind\" = 2 AND \"ProviderEventId\" IS NOT NULL AND \"ProviderDisputeReference\" IS NOT NULL AND \"SourceStampId\" IS NOT NULL AND \"Status\" IS NOT NULL AND \"CumulativeDisputedHardUnits\" IS NOT NULL AND \"RequestHash\" IS NOT NULL AND " +
+                    "\"TenantId\" IS NULL AND \"Kind\" IS NULL AND \"KindText\" IS NULL AND \"ActorId\" IS NULL AND \"EvidenceHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SettlementId\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"ETag\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR " +
+                    // 3 — wallet debt: signed movement and running balance.
+                    "(\"StreamKind\" = 3 AND \"DebtWalletId\" IS NOT NULL AND \"SourceStampId\" IS NOT NULL AND \"DeltaHardUnits\" IS NOT NULL AND \"OutstandingHardUnits\" IS NOT NULL AND " +
+                    "\"TenantId\" IS NULL AND \"Kind\" IS NULL AND \"KindText\" IS NULL AND \"ActorId\" IS NULL AND \"EvidenceHash\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SettlementId\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"ETag\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR " +
+                    // 4 — funding hold: integer kind, acting user, evidence hash.
+                    "(\"StreamKind\" = 4 AND \"HoldId\" IS NOT NULL AND \"Kind\" IS NOT NULL AND \"ActorId\" IS NOT NULL AND \"EvidenceHash\" IS NOT NULL AND " +
+                    "\"TenantId\" IS NULL AND \"KindText\" IS NULL AND \"SourceStampId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SettlementId\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"ETag\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR " +
+                    // 5 — risk review: evidence hashes are a JSON array; the
+                    // resolution and decision code are optional.
+                    "(\"StreamKind\" = 5 AND \"RiskReviewCaseId\" IS NOT NULL AND \"Kind\" IS NOT NULL AND \"ActorId\" IS NOT NULL AND \"EvidenceHashes\" IS NOT NULL AND " +
+                    "\"TenantId\" IS NULL AND \"KindText\" IS NULL AND \"EvidenceHash\" IS NULL AND \"SourceStampId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SettlementId\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"ETag\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR " +
+                    // 6 — compliance hold: text kind; (hold, kind, actor) is
+                    // unique so an actor records each step once.
+                    "(\"StreamKind\" = 6 AND \"ComplianceHoldId\" IS NOT NULL AND \"KindText\" IS NOT NULL AND \"ActorId\" IS NOT NULL AND \"EvidenceHash\" IS NOT NULL AND " +
+                    "\"TenantId\" IS NULL AND \"Kind\" IS NULL AND \"SourceStampId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SettlementId\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"ETag\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR " +
+                    // 7 — legacy cutover audit: the cutover is addressed by its
+                    // tenant key.
+                    "(\"StreamKind\" = 7 AND \"LegacyCutoverTenantId\" IS NOT NULL AND \"BatchId\" IS NOT NULL AND \"Kind\" IS NOT NULL AND \"ActorId\" IS NOT NULL AND \"Reason\" IS NOT NULL AND \"ReauthenticationHash\" IS NOT NULL AND \"EvidenceHash\" IS NOT NULL AND " +
+                    "\"TenantId\" IS NULL AND \"KindText\" IS NULL AND \"SourceStampId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"SettlementId\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"ETag\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR " +
+                    // 8 — marketplace settlement: text kind, tenant scoped.
+                    "(\"StreamKind\" = 8 AND \"TenantId\" IS NOT NULL AND \"SettlementId\" IS NOT NULL AND \"KindText\" IS NOT NULL AND \"EvidenceHash\" IS NOT NULL AND " +
+                    "\"Kind\" IS NULL AND \"ActorId\" IS NULL AND \"SourceStampId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"ETag\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR " +
+                    // 9 — ad-reward session lifecycle event (former TimelineKind 1).
+                    "(\"StreamKind\" = 9 AND \"SessionId\" IS NOT NULL AND \"Kind\" IS NOT NULL AND \"EvidenceHash\" IS NOT NULL AND " +
+                    "\"TenantId\" IS NULL AND \"KindText\" IS NULL AND \"ActorId\" IS NULL AND \"SourceStampId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SettlementId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"ETag\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR " +
+                    // 10 — ad-reward playback milestone (former TimelineKind 2).
+                    "(\"StreamKind\" = 10 AND \"SessionId\" IS NOT NULL AND \"Percentage\" IS NOT NULL AND \"EvidenceHash\" IS NOT NULL AND " +
+                    "\"TenantId\" IS NULL AND \"Kind\" IS NULL AND \"KindText\" IS NULL AND \"ActorId\" IS NULL AND \"SourceStampId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SettlementId\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"ETag\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR " +
+                    // 11 — admin withdrawal audit: a tenant-scoped hash chain;
+                    // the acting user is optional.
+                    "(\"StreamKind\" = 11 AND \"TenantId\" IS NOT NULL AND \"RunId\" IS NOT NULL AND \"KindText\" IS NOT NULL AND \"Evidence\" IS NOT NULL AND \"PreviousHash\" IS NOT NULL AND \"Hash\" IS NOT NULL AND " +
+                    "\"Kind\" IS NULL AND \"EvidenceHash\" IS NULL AND \"SourceStampId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SettlementId\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"ETag\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR " +
+                    // 12 — bounty expiration: one record per bounty.
+                    "(\"StreamKind\" = 12 AND \"BountyId\" IS NOT NULL AND \"ExpiresAt\" IS NOT NULL AND \"BountyVersion\" IS NOT NULL AND " +
+                    "\"TenantId\" IS NULL AND \"Kind\" IS NULL AND \"KindText\" IS NULL AND \"ActorId\" IS NULL AND \"EvidenceHash\" IS NULL AND \"SourceStampId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SettlementId\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"ETag\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR " +
+                    // 13 — projection reconciliation: the repair record of a
+                    // corrupt wallet projection; PreviousHash is the hash it
+                    // had before the rebuild.
+                    "(\"StreamKind\" = 13 AND \"ProjectionWalletId\" IS NOT NULL AND \"PreviousHash\" IS NOT NULL AND \"RebuiltHash\" IS NOT NULL AND \"SourceJournalSequence\" IS NOT NULL AND " +
+                    "\"TenantId\" IS NULL AND \"Kind\" IS NULL AND \"KindText\" IS NULL AND \"ActorId\" IS NULL AND \"EvidenceHash\" IS NULL AND \"SourceStampId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SettlementId\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"ETag\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR " +
+                    // 14 — anchor verification: one record per verification
+                    // run of an external anchor. EvidenceHash is the hash of
+                    // the WORM object read back and ExpiresAt the end of its
+                    // retention.
+                    "(\"StreamKind\" = 14 AND \"ExternalAnchorId\" IS NOT NULL AND \"EvidenceHash\" IS NOT NULL AND \"ExpiresAt\" IS NOT NULL AND \"KeyId\" IS NOT NULL AND \"ObjectVersion\" IS NOT NULL AND \"ETag\" IS NOT NULL AND \"SignatureValid\" IS NOT NULL AND \"ObjectMatches\" IS NOT NULL AND " +
+                    "\"TenantId\" IS NULL AND \"Kind\" IS NULL AND \"KindText\" IS NULL AND \"ActorId\" IS NULL AND \"SourceStampId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SettlementId\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL) OR " +
+                    // 15 — risk audit evidence (formerly economy_risk_audit_evidence):
+                    // one record per evidence item of a risk decision. The branch
+                    // only names its subject; the full shape, and the rule that the
+                    // three evidence columns stay empty for every other stream, live
+                    // in ck_economy_events_risk_evidence_shape below.
+                    "(\"StreamKind\" = 15 AND \"RiskDecisionId\" IS NOT NULL) OR " +
+                    // 16 — marketplace refund shortfall (formerly
+                    // economy_marketplace_refund_debts): one record per
+                    // responsible wallet and currency a refund left short.
+                    // The branch only names its subject, like 15; the full
+                    // shape lives in ck_economy_events_refund_shortfall_shape
+                    // below.
+                    "(\"StreamKind\" = 16 AND \"RefundId\" IS NOT NULL)");
+                table.HasCheckConstraint(
+                    "ck_economy_events_risk_evidence_shape",
+                    "(\"StreamKind\" = 15 AND \"RiskDecisionId\" IS NOT NULL AND \"OperationFingerprint\" IS NOT NULL AND \"KindText\" IS NOT NULL AND \"EvidenceHash\" IS NOT NULL AND \"Payload\" IS NOT NULL AND \"Sequence\" = 0 AND " +
+                    "\"TenantId\" IS NULL AND \"Kind\" IS NULL AND \"ActorId\" IS NULL AND \"SourceStampId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SettlementId\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ETag\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR " +
+                    "(\"StreamKind\" <> 15 AND \"RiskDecisionId\" IS NULL AND \"OperationFingerprint\" IS NULL AND \"Payload\" IS NULL)");
+                table.HasCheckConstraint(
+                    "ck_economy_events_refund_shortfall_shape",
+                    "(\"StreamKind\" = 16 AND \"RefundId\" IS NOT NULL AND \"SettlementId\" IS NOT NULL AND \"TenantId\" IS NOT NULL AND \"ResponsibleWalletId\" IS NOT NULL AND \"DebtCurrency\" IS NOT NULL AND \"DebtAmountUnits\" IS NOT NULL AND \"EvidenceHash\" IS NOT NULL AND \"Sequence\" = 0 AND " +
+                    "\"Kind\" IS NULL AND \"KindText\" IS NULL AND \"ActorId\" IS NULL AND \"SourceStampId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ETag\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL AND \"RiskDecisionId\" IS NULL AND \"OperationFingerprint\" IS NULL AND \"Payload\" IS NULL) OR " +
+                    "(\"StreamKind\" <> 16 AND \"RefundId\" IS NULL AND \"ResponsibleWalletId\" IS NULL AND \"DebtCurrency\" IS NULL AND \"DebtAmountUnits\" IS NULL)");
+            });
             builder.HasKey(row => row.Id);
+            builder.Property(row => row.Id).ValueGeneratedNever();
+            builder.Property(row => row.ProviderEventId).HasMaxLength(256);
+            builder.Property(row => row.ProviderDisputeReference).HasMaxLength(256);
+            builder.Property(row => row.RequestHash).HasMaxLength(128);
             builder.Property(row => row.EvidenceHash).HasMaxLength(128);
+            builder.Property(row => row.EvidenceHashes).HasColumnType("jsonb");
+            builder.Property(row => row.KindText).HasMaxLength(100);
+            builder.Property(row => row.Reason).HasMaxLength(500);
+            builder.Property(row => row.ReauthenticationHash).HasMaxLength(128);
+            builder.Property(row => row.Evidence).HasColumnType("text");
+            builder.Property(row => row.PreviousHash).HasMaxLength(128);
+            builder.Property(row => row.RebuiltHash).HasMaxLength(128);
+            builder.Property(row => row.Hash).HasMaxLength(128);
+            builder.Property(row => row.KeyId).HasMaxLength(256);
+            builder.Property(row => row.ObjectVersion).HasMaxLength(256);
+            builder.Property(row => row.OperationFingerprint).HasMaxLength(128);
+            builder.Property(row => row.Payload).HasColumnType("jsonb");
+            builder.Property(row => row.ETag).HasMaxLength(256);
+
             builder.HasIndex(row => new { row.SourceStampId, row.Sequence })
                 .IsUnique()
-                .HasDatabaseName("ux_economy_source_stamp_events_source_sequence");
+                .HasFilter("\"StreamKind\" = 1")
+                .HasDatabaseName("ux_economy_events_source_stamp_sequence");
+            builder.HasIndex(row => row.ProviderEventId)
+                .IsUnique()
+                .HasFilter("\"StreamKind\" = 2")
+                .HasDatabaseName("ux_economy_events_provider_event");
+            builder.HasIndex(row => new { row.ProviderDisputeReference, row.Sequence })
+                .IsUnique()
+                .HasFilter("\"StreamKind\" = 2")
+                .HasDatabaseName("ux_economy_events_dispute_sequence");
+            builder.HasIndex(row => new { row.DebtWalletId, row.Sequence })
+                .IsUnique()
+                .HasFilter("\"StreamKind\" = 3")
+                .HasDatabaseName("ux_economy_events_debt_sequence");
+            builder.HasIndex(row => new { row.HoldId, row.Sequence })
+                .IsUnique()
+                .HasFilter("\"StreamKind\" = 4")
+                .HasDatabaseName("ux_economy_events_hold_sequence");
+            builder.HasIndex(row => new { row.RiskReviewCaseId, row.Sequence })
+                .IsUnique()
+                .HasFilter("\"StreamKind\" = 5")
+                .HasDatabaseName("ux_economy_events_review_case_sequence");
+            builder.HasIndex(row => new { row.ComplianceHoldId, row.Sequence })
+                .IsUnique()
+                .HasFilter("\"StreamKind\" = 6")
+                .HasDatabaseName("ux_economy_events_compliance_hold_sequence");
+            builder.HasIndex(row => new { row.ComplianceHoldId, row.KindText, row.ActorId })
+                .IsUnique()
+                .HasFilter("\"StreamKind\" = 6")
+                .HasDatabaseName("ux_economy_events_compliance_hold_kind_actor");
+            builder.HasIndex(row => new { row.LegacyCutoverTenantId, row.Sequence })
+                .IsUnique()
+                .HasFilter("\"StreamKind\" = 7")
+                .HasDatabaseName("ux_economy_events_legacy_cutover_sequence");
+            builder.HasIndex(row => new { row.SettlementId, row.Sequence })
+                .IsUnique()
+                .HasFilter("\"StreamKind\" = 8")
+                .HasDatabaseName("ux_economy_events_settlement_sequence");
+            // Session events (9) and playback milestones (10) number their
+            // sequences independently per session — a milestone and the
+            // "Issued" session event are both Sequence = 1 — so each kind
+            // keeps its own unique stream, as the legacy (TimelineKind,
+            // SessionId, Sequence) index did. Both index the same columns, so
+            // they carry distinct model names: an unnamed HasIndex on the same
+            // properties reconfigures the first index instead of adding one.
+            builder.HasIndex(row => new { row.SessionId, row.Sequence }, "EconomyEventAdRewardSessionSequence")
+                .IsUnique()
+                .HasFilter("\"StreamKind\" = 9")
+                .HasDatabaseName("ux_economy_events_ad_reward_session_sequence");
+            builder.HasIndex(row => new { row.SessionId, row.Sequence }, "EconomyEventAdRewardMilestoneSequence")
+                .IsUnique()
+                .HasFilter("\"StreamKind\" = 10")
+                .HasDatabaseName("ux_economy_events_ad_reward_milestone_sequence");
+            builder.HasIndex(row => new { row.RunId, row.Sequence })
+                .IsUnique()
+                .HasFilter("\"StreamKind\" = 11")
+                .HasDatabaseName("ux_economy_events_admin_withdrawal_sequence");
+            builder.HasIndex(row => row.Hash)
+                .IsUnique()
+                .HasFilter("\"StreamKind\" = 11")
+                .HasDatabaseName("ux_economy_events_admin_withdrawal_hash");
+            builder.HasIndex(row => row.BountyId)
+                .IsUnique()
+                .HasFilter("\"StreamKind\" = 12")
+                .HasDatabaseName("ux_economy_events_bounty_expiration");
+            builder.HasIndex(row => row.SourceStampId)
+                .HasDatabaseName("ix_economy_events_source_stamp");
+            builder.HasIndex(row => row.SessionId)
+                .HasDatabaseName("ix_economy_events_session");
+            builder.HasIndex(row => new { row.OccurredAt, row.Id })
+                .HasFilter("\"StreamKind\" = 12")
+                .HasDatabaseName("ix_economy_events_bounty_expiration_recorded");
+            builder.HasIndex(row => new { row.ProjectionWalletId, row.OccurredAt })
+                .HasFilter("\"StreamKind\" = 13")
+                .HasDatabaseName("ix_economy_events_projection_wallet_detected");
+            builder.HasIndex(row => new { row.ExternalAnchorId, row.OccurredAt })
+                .HasFilter("\"StreamKind\" = 14")
+                .HasDatabaseName("ix_economy_events_anchor_verification");
+            // The evidence table's own uniqueness, kept for its stream: a
+            // decision records each evidence hash once.
+            builder.HasIndex(row => new { row.RiskDecisionId, row.EvidenceHash })
+                .IsUnique()
+                .HasFilter("\"StreamKind\" = 15")
+                .HasDatabaseName("ux_economy_events_risk_evidence");
+
             builder.HasOne<EconomySourceStampRow>()
                 .WithMany()
                 .HasForeignKey(row => row.SourceStampId)
+                .OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne<EconomyProviderDisputeRow>()
+                .WithMany()
+                .HasForeignKey(row => row.ProviderDisputeReference)
+                .OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne<EconomyWalletDebtRow>()
+                .WithMany()
+                .HasForeignKey(row => row.DebtWalletId)
+                .OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne<EconomyHoldRow>()
+                .WithMany()
+                .HasForeignKey(row => row.HoldId)
+                .OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne<EconomyRiskReviewCaseRow>()
+                .WithMany()
+                .HasForeignKey(row => row.RiskReviewCaseId)
+                .OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne<EconomyComplianceHoldRow>()
+                .WithMany()
+                .HasForeignKey(row => row.ComplianceHoldId)
+                .OnDelete(DeleteBehavior.Restrict);
+            // LegacyCutoverTenantId (StreamKind = 7) stays as an archived audit key
+            // after economy_legacy_cutovers was retired.
+            builder.HasOne<EconomyWalletRow>()
+                .WithMany()
+                .HasForeignKey(row => row.ProjectionWalletId)
+                .OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne<EconomyExternalAnchorRow>()
+                .WithMany()
+                .HasForeignKey(row => row.ExternalAnchorId)
+                .OnDelete(DeleteBehavior.Restrict);
+            builder.HasOne<EconomyRiskDecisionRow>()
+                .WithMany()
+                .HasForeignKey(row => row.RiskDecisionId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }
@@ -253,34 +474,6 @@ public sealed class EconomyModelConfiguration : IModelConfiguration
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
-        modelBuilder.Entity<EconomyProviderDisputeEventRow>(builder =>
-        {
-            builder.ToTable("economy_provider_dispute_events", table =>
-            {
-                table.HasCheckConstraint(
-                    "ck_economy_provider_dispute_events_sequence_positive",
-                    "\"ProviderSequence\" > 0");
-                table.HasCheckConstraint(
-                    "ck_economy_provider_dispute_events_amount_positive",
-                    "\"CumulativeDisputedHardUnits\" > 0");
-            });
-            builder.HasKey(row => row.ProviderEventId);
-            builder.Property(row => row.ProviderEventId).HasMaxLength(256);
-            builder.Property(row => row.ProviderDisputeReference).HasMaxLength(256);
-            builder.Property(row => row.RequestHash).HasMaxLength(128);
-            builder.HasIndex(row => new { row.ProviderDisputeReference, row.ProviderSequence })
-                .IsUnique()
-                .HasDatabaseName("ux_economy_provider_dispute_events_dispute_sequence");
-            builder.HasOne<EconomyProviderDisputeRow>()
-                .WithMany()
-                .HasForeignKey(row => row.ProviderDisputeReference)
-                .OnDelete(DeleteBehavior.Restrict);
-            builder.HasOne<EconomySourceStampRow>()
-                .WithMany()
-                .HasForeignKey(row => row.SourceStampId)
-                .OnDelete(DeleteBehavior.Restrict);
-        });
-
         modelBuilder.Entity<EconomyDisputeFragmentFreezeRow>(builder =>
         {
             builder.ToTable("economy_dispute_fragment_freezes", table =>
@@ -355,30 +548,8 @@ public sealed class EconomyModelConfiguration : IModelConfiguration
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
-        modelBuilder.Entity<EconomyWalletDebtEventRow>(builder =>
-        {
-            builder.ToTable("economy_wallet_debt_events", table =>
-            {
-                table.HasCheckConstraint(
-                    "ck_economy_wallet_debt_events_sequence_positive",
-                    "\"Sequence\" > 0");
-                table.HasCheckConstraint(
-                    "ck_economy_wallet_debt_events_delta_nonzero",
-                    "\"DeltaHardUnits\" <> 0 AND \"OutstandingHardUnits\" >= 0");
-            });
-            builder.HasKey(row => row.Id);
-            builder.HasIndex(row => new { row.WalletId, row.Sequence })
-                .IsUnique()
-                .HasDatabaseName("ux_economy_wallet_debt_events_wallet_sequence");
-            builder.HasOne<EconomyWalletDebtRow>()
-                .WithMany()
-                .HasForeignKey(row => row.WalletId)
-                .OnDelete(DeleteBehavior.Restrict);
-            builder.HasOne<EconomySourceStampRow>()
-                .WithMany()
-                .HasForeignKey(row => row.SourceStampId)
-                .OnDelete(DeleteBehavior.Restrict);
-        });
+        // economy_wallet_debt_events merged into economy_events (#1092 Tier 2.1,
+        // StreamKind = 3) — see the EconomyEventRow configuration above.
     }
 
     private static void ConfigurePostings(ModelBuilder modelBuilder)
@@ -1139,20 +1310,8 @@ public sealed class EconomyModelConfiguration : IModelConfiguration
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
-        modelBuilder.Entity<EconomyHoldEventRow>(builder =>
-        {
-            builder.ToTable("economy_hold_events", table =>
-                table.HasCheckConstraint("ck_economy_hold_events_sequence_positive", "\"Sequence\" > 0"));
-            builder.HasKey(row => row.Id);
-            builder.Property(row => row.EvidenceHash).HasMaxLength(128);
-            builder.HasIndex(row => new { row.HoldId, row.Sequence })
-                .IsUnique()
-                .HasDatabaseName("ux_economy_hold_events_hold_sequence");
-            builder.HasOne<EconomyHoldRow>()
-                .WithMany()
-                .HasForeignKey(row => row.HoldId)
-                .OnDelete(DeleteBehavior.Restrict);
-        });
+        // economy_hold_events merged into economy_events (#1092 Tier 2.1,
+        // StreamKind = 4) — see the EconomyEventRow configuration above.
 
         modelBuilder.Entity<EconomyRiskReviewCaseRow>(builder =>
         {
@@ -1179,37 +1338,11 @@ public sealed class EconomyModelConfiguration : IModelConfiguration
                 .OnDelete(DeleteBehavior.Restrict);
         });
 
-        modelBuilder.Entity<EconomyRiskReviewEventRow>(builder =>
-        {
-            builder.ToTable("economy_risk_review_events", table =>
-                table.HasCheckConstraint("ck_economy_risk_review_events_sequence_positive", "\"Sequence\" > 0"));
-            builder.HasKey(row => row.Id);
-            builder.Property(row => row.EvidenceHashes).HasColumnType("jsonb");
-            builder.HasIndex(row => new { row.RiskReviewCaseId, row.Sequence })
-                .IsUnique()
-                .HasDatabaseName("ux_economy_risk_review_events_case_sequence");
-            builder.HasOne<EconomyRiskReviewCaseRow>()
-                .WithMany()
-                .HasForeignKey(row => row.RiskReviewCaseId)
-                .OnDelete(DeleteBehavior.Restrict);
-        });
+        // economy_risk_review_events merged into economy_events (#1092 Tier 2.1,
+        // StreamKind = 5) — see the EconomyEventRow configuration above.
 
-        modelBuilder.Entity<EconomyRiskAuditEvidenceRow>(builder =>
-        {
-            builder.ToTable("economy_risk_audit_evidence");
-            builder.HasKey(row => row.Id);
-            builder.Property(row => row.EventKind).HasMaxLength(100);
-            builder.Property(row => row.OperationFingerprint).HasMaxLength(128);
-            builder.Property(row => row.EvidenceHash).HasMaxLength(128);
-            builder.Property(row => row.Payload).HasColumnType("jsonb");
-            builder.HasIndex(row => new { row.RiskDecisionId, row.EvidenceHash })
-                .IsUnique()
-                .HasDatabaseName("ux_economy_risk_audit_evidence_decision_hash");
-            builder.HasOne<EconomyRiskDecisionRow>()
-                .WithMany()
-                .HasForeignKey(row => row.RiskDecisionId)
-                .OnDelete(DeleteBehavior.Restrict);
-        });
+        // economy_risk_audit_evidence merged into economy_events (#1092 Tier 3,
+        // StreamKind = 15) — see the EconomyEventRow configuration above.
 
         modelBuilder.Entity<EconomyTopUpIntentRow>(builder =>
         {
@@ -1325,90 +1458,6 @@ public sealed class EconomyModelConfiguration : IModelConfiguration
             builder.ToView(null);
             builder.Property(row => row.WalletId).HasColumnName("wallet_id");
             builder.Property(row => row.Created).HasColumnName("created");
-        });
-    }
-
-    private static void ConfigureLegacyShadowMigration(ModelBuilder modelBuilder)
-    {
-        modelBuilder.Entity<EconomyLegacyShadowBatchRow>(builder =>
-        {
-            builder.ToTable("economy_legacy_shadow_batches", table =>
-            {
-                table.HasCheckConstraint("ck_economy_legacy_shadow_batches_counts",
-                    "\"WalletCount\" >= 0 AND \"TransactionCount\" >= 0 AND \"FinancialLedgerEntryCount\" >= 0");
-                table.HasCheckConstraint("ck_economy_legacy_shadow_batches_units",
-                    "\"ExpectedHardUnits\" >= 0 AND \"BackfilledHardUnits\" >= 0 AND \"ReconciledHardUnits\" >= 0");
-                table.HasCheckConstraint("ck_economy_legacy_shadow_batches_state", "\"State\" BETWEEN 1 AND 8");
-                table.HasCheckConstraint("ck_economy_legacy_shadow_batches_version", "\"Version\" > 0");
-            });
-            builder.HasKey(row => row.Id);
-            builder.Property(row => row.JurisdictionCode).HasMaxLength(16);
-            builder.Property(row => row.WalletSnapshotHash).HasMaxLength(128);
-            builder.Property(row => row.TransactionSnapshotHash).HasMaxLength(128);
-            builder.Property(row => row.FinancialLedgerSnapshotHash).HasMaxLength(128);
-            builder.Property(row => row.RequestHash).HasMaxLength(128);
-            builder.Property(row => row.FailureCode).HasMaxLength(128);
-            builder.Property(row => row.Version).IsConcurrencyToken();
-            builder.HasIndex(row => new { row.TenantId, row.State });
-            builder.HasIndex(row => row.RequestHash).IsUnique();
-        });
-
-        modelBuilder.Entity<EconomyLegacyShadowWalletRow>(builder =>
-        {
-            builder.ToTable("economy_legacy_shadow_wallets", table =>
-            {
-                table.HasCheckConstraint("ck_economy_legacy_shadow_wallets_units",
-                    "\"LegacyBalanceMinorUnits\" >= 0 AND \"CompletedCreditsMinorUnits\" >= 0 AND \"CompletedDebitsMinorUnits\" >= 0");
-                table.HasCheckConstraint("ck_economy_legacy_shadow_wallets_transactions", "\"TransactionCount\" >= 0");
-                table.HasCheckConstraint("ck_economy_legacy_shadow_wallets_state", "\"State\" BETWEEN 1 AND 5");
-                table.HasCheckConstraint("ck_economy_legacy_shadow_wallets_version", "\"Version\" > 0");
-            });
-            builder.HasKey(row => row.Id);
-            builder.Property(row => row.SnapshotHash).HasMaxLength(128);
-            builder.Property(row => row.JournalHash).HasMaxLength(128);
-            builder.Property(row => row.ReconciliationHash).HasMaxLength(128);
-            builder.Property(row => row.FailureCode).HasMaxLength(128);
-            builder.Property(row => row.Version).IsConcurrencyToken();
-            builder.HasIndex(row => new { row.BatchId, row.LegacyWalletId }).IsUnique();
-            builder.HasIndex(row => row.SourceStampId).IsUnique();
-            builder.HasIndex(row => row.PostingId).IsUnique();
-            builder.HasIndex(row => row.CreditLotId).IsUnique();
-            builder.HasOne<EconomyLegacyShadowBatchRow>().WithMany().HasForeignKey(row => row.BatchId)
-                .OnDelete(DeleteBehavior.Restrict);
-            builder.HasOne<EconomyWalletRow>().WithMany().HasForeignKey(row => row.EconomyWalletId)
-                .OnDelete(DeleteBehavior.Restrict);
-        });
-
-        modelBuilder.Entity<EconomyLegacyCutoverRow>(builder =>
-        {
-            builder.ToTable("economy_legacy_cutovers", table =>
-            {
-                table.HasCheckConstraint("ck_economy_legacy_cutovers_state", "\"State\" BETWEEN 1 AND 4");
-                table.HasCheckConstraint("ck_economy_legacy_cutovers_epoch", "\"Epoch\" > 0 AND \"Version\" > 0");
-            });
-            builder.HasKey(row => row.TenantId);
-            builder.Property(row => row.ReauthenticationHash).HasMaxLength(128);
-            builder.Property(row => row.Reason).HasMaxLength(500);
-            builder.Property(row => row.Version).IsConcurrencyToken();
-            builder.HasIndex(row => row.BatchId).IsUnique();
-            builder.HasOne<EconomyLegacyShadowBatchRow>().WithOne().HasForeignKey<EconomyLegacyCutoverRow>(row => row.BatchId)
-                .OnDelete(DeleteBehavior.Restrict);
-        });
-
-        modelBuilder.Entity<EconomyLegacyCutoverAuditRow>(builder =>
-        {
-            builder.ToTable("economy_legacy_cutover_audit", table =>
-            {
-                table.HasCheckConstraint("ck_economy_legacy_cutover_audit_sequence", "\"Sequence\" > 0");
-                table.HasCheckConstraint("ck_economy_legacy_cutover_audit_state", "\"State\" BETWEEN 1 AND 4");
-            });
-            builder.HasKey(row => row.Id);
-            builder.Property(row => row.Reason).HasMaxLength(500);
-            builder.Property(row => row.ReauthenticationHash).HasMaxLength(128);
-            builder.Property(row => row.EvidenceHash).HasMaxLength(128);
-            builder.HasIndex(row => new { row.TenantId, row.Sequence }).IsUnique();
-            builder.HasOne<EconomyLegacyCutoverRow>().WithMany().HasForeignKey(row => row.TenantId)
-                .OnDelete(DeleteBehavior.Restrict);
         });
     }
 
@@ -1669,20 +1718,8 @@ public sealed class EconomyModelConfiguration : IModelConfiguration
             builder.HasIndex(row => new { row.TenantId, row.SubjectHash, row.ExpiresAt });
         });
 
-        modelBuilder.Entity<EconomyComplianceHoldEventRow>(builder =>
-        {
-            builder.ToTable("economy_compliance_hold_events", table =>
-                table.HasCheckConstraint(
-                    "ck_economy_compliance_hold_events_sequence",
-                    "\"Sequence\" > 0"));
-            builder.HasKey(row => row.Id);
-            builder.Property(row => row.Kind).HasMaxLength(50);
-            builder.Property(row => row.EvidenceHash).HasMaxLength(128);
-            builder.HasIndex(row => new { row.HoldId, row.Sequence }).IsUnique();
-            builder.HasIndex(row => new { row.HoldId, row.Kind, row.ActorId }).IsUnique();
-            builder.HasOne<EconomyComplianceHoldRow>().WithMany().HasForeignKey(row => row.HoldId)
-                .OnDelete(DeleteBehavior.Restrict);
-        });
+        // economy_compliance_hold_events merged into economy_events (#1092 Tier
+        // 2.1, StreamKind = 6) — see the EconomyEventRow configuration above.
 
         modelBuilder.Entity<EconomyCustodyObservationRow>(builder =>
         {
@@ -1818,20 +1855,9 @@ public sealed class EconomyModelConfiguration : IModelConfiguration
         // economy_projection_generation_approvals merged into economy_approvals
         // (#1092 Tier 1.3) — see the EconomyApprovalRow configuration above.
 
-        modelBuilder.Entity<EconomyAnchorVerificationRow>(builder =>
-        {
-            builder.ToTable("economy_anchor_verifications");
-            builder.HasKey(row => row.Id);
-            builder.Property(row => row.KeyId).HasMaxLength(256);
-            builder.Property(row => row.ObjectVersion).HasMaxLength(256);
-            builder.Property(row => row.ETag).HasMaxLength(256);
-            builder.Property(row => row.ObjectHash).HasMaxLength(128);
-            builder.HasIndex(row => new { row.ExternalAnchorId, row.VerifiedAt });
-            builder.HasOne<EconomyExternalAnchorRow>()
-                .WithMany()
-                .HasForeignKey(row => row.ExternalAnchorId)
-                .OnDelete(DeleteBehavior.Restrict);
-        });
+        // economy_anchor_verifications merged into economy_events
+        // (#1092 Tier 3) — StreamKind 14; see the EconomyEventRow
+        // configuration above.
 
         modelBuilder.Entity<EconomyWorkerLeaseRow>(builder =>
         {

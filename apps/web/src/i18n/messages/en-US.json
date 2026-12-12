@@ -42,9 +42,16 @@
       "methodLabel": "Verification method",
       "methodTotp": "Authenticator app",
       "methodBackupCode": "Recovery code",
+      "methodEmail": "Email code",
+      "emailSend": "Send a code to my email",
+      "emailResend": "Resend code",
+      "emailResendCountdown": "Resend in {seconds}s",
+      "emailSentTo": "We sent a six-digit code to {email}.",
+      "emailSendFailed": "We could not send an email code. Try again in a minute.",
       "codeLabel": "Authentication code",
       "submit": "Verify and sign in",
       "startAgain": "Start sign-in again",
+      "lostFactor": "Lost your second factor?",
       "noChallenge": "No active two-factor challenge. Start signing in to receive a new code.",
       "backToSignIn": "Back to sign in",
       "enrollDescription": "Your account requires two-factor authentication. Scan the QR code with your authenticator app or paste the setup key, then enter the 6-digit code to finish signing in.",
@@ -107,6 +114,72 @@
       "error": "It may have expired or already been used. Request a new code and try again."
     },
     "backToSignIn": "Back to sign in"
+  },
+  "mfaRecovery": {
+    "title": "Recover your account",
+    "requestDescription": "Lost every way to enter your second factor? Start a recovery with your account's email.",
+    "emailLabel": "Email address",
+    "submit": "Start recovery",
+    "sending": "Sending…",
+    "requestedTitle": "Check your email",
+    "requestedDescription": "If that address belongs to an account with two-factor authentication, an email with the next step is on its way. For your safety, the next step only unlocks after a cooling-off period.",
+    "requestFailed": "We could not start the recovery right now. Please try again.",
+    "coolingOffTitle": "Your recovery is waiting",
+    "coolingOffDescription": "For your safety, a recovery can only continue after a cooling-off period. This one becomes actionable in:",
+    "continueLabel": "Continue recovery",
+    "continuing": "Checking…",
+    "continueFailed": "We could not continue the recovery right now. Please try again.",
+    "confirmFailed": "We could not finish the recovery right now. Please try again.",
+    "retry": "Try again",
+    "confirmationSentTitle": "Check your email again",
+    "confirmationSentDescription": "We sent a message with a link that finishes the recovery. It is valid for one hour.",
+    "confirmedTitle": "Two-factor authentication is off",
+    "confirmedDescription": "Your account was recovered. Sign in and set up a new second factor.",
+    "signIn": "Sign in",
+    "deniedTitle": "This link cannot be used",
+    "deniedDescription": "It may have expired, already been used, or the recovery was cancelled.",
+    "restart": "Start a new recovery",
+    "cancelTitle": "Is this recovery yours?",
+    "cancelDescription": "You are signed in. If someone else started this recovery on your account, cancel it to invalidate both links.",
+    "cancel": "Cancel recovery",
+    "cancelled": "The recovery was cancelled. Both links are now invalid.",
+    "nothingToCancel": "There is no recovery to cancel on this account.",
+    "cancelFailed": "We could not cancel the recovery right now. Please try again.",
+    "backToSignIn": "Back to sign in"
+  },
+  "emailVerification": {
+    "title": "Check your inbox",
+    "description": "We sent a verification link to {email}. Open it to verify your address.",
+    "descriptionNew": "Your account is ready. We sent a verification link to {email} — open it to verify your address.",
+    "descriptionSignIn": "Sign-in is paused until {email} is verified. Send a verification link, or paste the token from an email we sent you earlier.",
+    "tokenLabel": "Verification token",
+    "tokenDescription": "Can't open the link? Copy the token from the email and paste it here.",
+    "tokenRejected": "That token didn't work. It may have expired or already been used — request a new email.",
+    "verify": "Verify",
+    "verifying": "Verifying…",
+    "resend": "Resend email",
+    "send": "Send verification email",
+    "resendCountdown": "Resend available in {seconds}s",
+    "resendSent": "We sent a new verification email.",
+    "resendFailed": "We couldn't send the email. Please try again in a moment.",
+    "sending": "Sending…",
+    "passwordRecoveryNote": "Verifying your email is required to reset your password.",
+    "skip": "Skip for now",
+    "wrongEmail": "Wrong email address? Sign out",
+    "differentAccount": "Use a different account",
+    "verifiedTitle": "Your email is verified",
+    "verifiedDescription": "You're all set.",
+    "verifiedDescriptionSignIn": "Sign in to continue.",
+    "continue": "Continue",
+    "failedTitle": "This verification link didn't work",
+    "failedDescription": "Verification links work once and expire after 24 hours. Enter your email to get a new one.",
+    "emailLabel": "Email address",
+    "requestNew": "Send a new link",
+    "banner": {
+      "title": "Verify your email — we sent a link to {email}. Verifying lets you reset your password.",
+      "action": "Verify now",
+      "dismiss": "Dismiss email verification reminder"
+    }
   },
   "settings": {
     "accountTitle": "Account settings",
@@ -335,6 +408,20 @@
           "complete": "Verify and enroll",
           "completed": "SMS codes enrolled."
         },
+        "email": {
+          "start": "Add email codes",
+          "prerequisite": "Add an authenticator app or SMS codes first. Email codes are added to your account's existing two-factor setup.",
+          "startFailed": "We could not send an email code. Try again in a minute, or check that your account has a usable email address.",
+          "sent": "We sent a code to your email.",
+          "sentTo": "We sent a six-digit code to {email}.",
+          "expiresNote": "The code expires after {minutes} minutes. Five wrong attempts invalidate it.",
+          "codeLabel": "Email code",
+          "complete": "Verify and enroll",
+          "completed": "Email codes enrolled.",
+          "invalidCode": "That code is invalid or has expired. Check it and try again, or ask for a new one.",
+          "resend": "Resend code",
+          "resendCountdown": "Resend in {seconds}s"
+        },
         "recovery": {
           "title": "Recovery codes",
           "description": "Single-use codes for emergency access when your other factors are unavailable.",
@@ -343,7 +430,13 @@
           "generate": "Generate codes",
           "regenerate": "Regenerate codes",
           "regenerated": "New recovery codes generated. Previous codes are now invalid.",
+          "notRegenerated": "Recovery codes were not regenerated. Check that MFA is enabled, then try again.",
           "freshWarning": "These codes are shown only once. Store them somewhere safe now.",
+          "firstSetTitle": "Your first recovery codes",
+          "firstSetDescription": "Issued with your authenticator app. They are shown only once — store them somewhere safe now.",
+          "copy": "Copy all codes",
+          "copied": "Copied",
+          "copyFailed": "Copy failed. Select the codes and copy them manually.",
           "hide": "I saved my codes",
           "confirmTitle": "Regenerate recovery codes",
           "confirmDescription": "Enter your account password to re-verify before new recovery codes are issued. Previously issued codes become invalid.",
@@ -442,7 +535,43 @@
       }
     },
     "notificationsTitle": "Notification settings",
-    "notificationsDescription": "Choose how you receive notifications and emails."
+    "notificationsDescription": "Choose how you receive notifications and emails.",
+    "stepUp": {
+      "title": "Confirm it is you",
+      "description": "This security action requires a fresh verification code.",
+      "preparing": "Preparing verification challenge…",
+      "methodLabel": "Verification method",
+      "methods": {
+        "Email": "Email code",
+        "Totp": "Authenticator app",
+        "BackupCode": "Recovery code"
+      },
+      "email": {
+        "prompt": "We will send a one-time six-digit code to your enrolled email address.",
+        "send": "Send a code",
+        "sent": "We sent a code to {email}. It expires in {minutes} minutes.",
+        "expired": "The code expired. Ask for a new one, sent to {email}.",
+        "codeLabel": "Email verification code",
+        "codePlaceholder": "000000",
+        "resend": "Resend the code",
+        "resendIn": "Resend in {seconds}s"
+      },
+      "totp": {
+        "codeLabel": "Authenticator code"
+      },
+      "backupCode": {
+        "codeLabel": "Recovery code"
+      },
+      "verify": "Verify and continue",
+      "retry": "Try again",
+      "cancel": "Cancel",
+      "noMethods": "Enroll an authenticator app, email codes, or recovery codes in Multi-factor authentication before completing this action.",
+      "errors": {
+        "challengeFailed": "Could not start verification. Please try again.",
+        "sendCodeFailed": "Could not send the verification code. Please try again.",
+        "verifyFailed": "The verification code was not accepted. Check it and try again."
+      }
+    }
   },
   "connectedAccounts": {
     "title": "Connected Accounts",
@@ -504,6 +633,28 @@
       "wrongCurrent": "Your current password is incorrect.",
       "weakPassword": "The new password does not meet the requirements.",
       "generic": "Could not change your password. Please try again."
+    }
+  },
+  "emailChange": {
+    "title": "Sign-in email",
+    "current": "You sign in with {email}.",
+    "description": "A code goes to the new address, and a notice to this one. Nothing changes until you enter the code.",
+    "newLabel": "New email address",
+    "passwordLabel": "Current password",
+    "send": "Send a code",
+    "sent": "We sent a code to {email}. It expires in {minutes} minutes.",
+    "codeLabel": "Code",
+    "confirm": "Confirm new email",
+    "resend": "Resend the code",
+    "resendIn": "Resend in {seconds}s",
+    "expired": "The code expired. Ask for a new one, sent to {email}.",
+    "cancel": "Cancel",
+    "confirmed": "Your sign-in email is now {email}.",
+    "errors": {
+      "inUse": "That email address is already in use.",
+      "throttled": "A code was sent recently. Wait before asking for another.",
+      "unauthorized": "Your session has expired. Sign in and try again.",
+      "generic": "Could not change your email. Please try again."
     }
   },
   "notificationPrefs": {
@@ -576,6 +727,7 @@
       "bounties": "Bounties",
       "adRewards": "Ad rewards",
       "orders": "Orders",
+      "subscriptions": "Subscriptions",
       "seller": "Seller Studio"
     },
     "common": {
@@ -709,6 +861,123 @@
       "title": "Orders",
       "description": "Immutable order snapshots, payment state, entitlements, and refunds."
     },
+    "subscriptions": {
+      "title": "Subscriptions",
+      "description": "Plans you are billed for: status, next billing date, invoices and usage.",
+      "empty": "You have no subscriptions yet.",
+      "expiringOnly": "Expiring soon only",
+      "plan": "Plan",
+      "unnamedPlan": "Untitled plan",
+      "status": "Status",
+      "amount": "Amount",
+      "nextBilling": "Next billing",
+      "currentPeriod": "Current period",
+      "autoRenews": "Renews automatically",
+      "endsOn": "Ends {date}",
+      "detail": "Subscription",
+      "invoices": "Invoices",
+      "invoiceNumber": "Invoice",
+      "issued": "Issued",
+      "due": "Due",
+      "paid": "Paid",
+      "noInvoices": "No invoices yet.",
+      "history": "Billing history",
+      "entry": "Entry",
+      "noHistory": "No billing history yet.",
+      "usage": "Usage",
+      "users": "Seats in use",
+      "apiCalls": "API calls this month",
+      "storageMb": "Storage used (MB)",
+      "overLimit": "Over limit",
+      "statuses": {
+        "PendingActivation": "Pending activation",
+        "Active": "Active",
+        "Trialing": "Trial",
+        "PastDue": "Payment overdue",
+        "Suspended": "Suspended",
+        "Cancelled": "Cancelled",
+        "Expired": "Expired"
+      },
+      "dunning": {
+        "title": "This subscription needs a payment",
+        "pastDue": "The last charge did not go through. Settle the outstanding invoice to restore this subscription.",
+        "retryExhausted": "Several payment attempts failed, so the subscription is suspended. Retry the payment below to resume it.",
+        "refundIssued": "A refund was issued, so the subscription is suspended.",
+        "suspended": "This subscription is suspended."
+      },
+      "actions": {
+        "title": "Manage this subscription",
+        "description": "Each action takes effect at once.",
+        "autoRenew": "Renew automatically",
+        "pause": "Pause subscription",
+        "pauseTitle": "Pause this subscription?",
+        "pauseBody": "Pausing suspends the subscription now: its features stop working and automatic renewal turns off, until you resume it.",
+        "pauseConfirm": "Pause",
+        "resume": "Resume subscription",
+        "cancel": "Cancel subscription",
+        "cancelTitle": "Cancel this subscription?",
+        "cancelBody": "Cancelling ends the subscription now: its features stop working at once and automatic renewal turns off. A cancelled subscription cannot be restored.",
+        "cancelConfirm": "Cancel subscription",
+        "keep": "Keep it",
+        "settleFirst": "This subscription has an outstanding invoice. Pay it before resuming.",
+        "retryTitle": "Outstanding invoices",
+        "retryHint": "A retry charges your saved payment method again, now.",
+        "retry": "Retry payment",
+        "done": "Done",
+        "notDone": "Not completed",
+        "ended": {
+          "cancelled": "This subscription is cancelled. To get the plan again, buy it again from the store.",
+          "expired": "This subscription expired. To get the plan again, buy it again from the store."
+        },
+        "outcomes": {
+          "cancelled": "Subscription cancelled. Its features have stopped.",
+          "autoRenewChanged": "Automatic renewal updated.",
+          "paused": "Subscription paused. Its features and its automatic renewal are off until you resume it.",
+          "resumed": "Subscription resumed.",
+          "paymentRetried": "Payment attempted with your saved payment method. The invoice and the subscription update in a moment.",
+          "signIn": "Sign in before changing this subscription.",
+          "notFound": "This subscription is no longer available to you. Reload the page.",
+          "notBuyer": "Only the person who bought this subscription can do that.",
+          "stateChanged": "The subscription's state changed, so this can no longer be done. Reload the page.",
+          "rateLimited": "Too many attempts. Wait a moment and try again.",
+          "failed": "The subscription could not be changed. Try again.",
+          "paymentFailed": "The payment could not be retried."
+        }
+      },
+      "checkout": {
+        "browsePlans": "Browse plans",
+        "title": "Subscription plans",
+        "description": "Choose a plan for your workspace. Paid and trial plans require a card on file via Stripe before activating.",
+        "empty": "No active subscription plans are available right now.",
+        "familyBadge": "Family: {family}",
+        "alreadyActiveInFamily": "Active subscription in this family",
+        "trialBadge": "{days}-day trial (card required)",
+        "freeLabel": "Free",
+        "billingCycle": "Billing cycle",
+        "monthly": "Monthly",
+        "annually": "Annually",
+        "promoCode": "Promo code (optional)",
+        "promoPlaceholder": "Enter promo code",
+        "subscribe": "Subscribe",
+        "startTrial": "Start trial with card",
+        "activateFree": "Activate free plan",
+        "confirmCard": "Save card and complete",
+        "confirmTrial": "Save card and start trial",
+        "activeDone": "Subscription activated.",
+        "trialDone": "Trial started with your card on file.",
+        "viewSubscription": "View subscription",
+        "stripeUnavailable": "Card payments are not configured in this environment.",
+        "cardConfirmationFailed": "Card confirmation failed. Check your card details and try again.",
+        "outcomes": {
+          "signIn": "Sign in before subscribing.",
+          "familyConflict": "Your workspace already has an active subscription in this plan family.",
+          "promoRejected": "That promo code could not be applied to this plan.",
+          "customQuote": "This plan requires a custom quote.",
+          "notFound": "This plan is no longer available.",
+          "failed": "Could not start subscription checkout. Try again."
+        }
+      }
+    },
     "seller": {
       "title": "Seller Studio",
       "description": "Manage products, pricing versions, publication readiness, orders, and earnings."
@@ -722,6 +991,13 @@
       "mfaTitle": "Step-up authentication required",
       "mfaDescription": "Enter a current authenticator code. The resulting receipt is bound to this exact operation and consumed once.",
       "mfaCode": "Authenticator code",
+      "emailSend": "Email me a code",
+      "emailDescription": "Enter the six-digit code we emailed to your enrolled address. The resulting receipt is bound to this exact operation and consumed once.",
+      "emailSent": "Code sent to {email}. It expires in {minutes} minutes.",
+      "emailCode": "Emailed code",
+      "emailResend": "Resend email code",
+      "emailResendIn": "Resend in {seconds}s",
+      "emailUseAuthenticator": "Use an authenticator code instead",
       "verifyAndExecute": "Verify and execute",
       "cancel": "Cancel",
       "pending": "Working…",
@@ -875,7 +1151,19 @@
     "defaultPrice": "Default",
     "savePricing": "Save pricing version",
     "publish": "Publish",
-    "unpublish": "Deactivate"
+    "unpublish": "Deactivate",
+    "subscriptionPlans": "Subscription plans",
+    "subscriptionPlansAvailable": "Subscription plans",
+    "subscriptionPlansUnavailable": "No active subscription tiers are available for this product yet.",
+    "manageSubscriptions": "Manage subscriptions",
+    "saveSubscriptionTier": "Save subscription tier",
+    "tierName": "Tier name",
+    "tierPrice": "Cycle price",
+    "trialDays": "Trial days",
+    "planFamilyOptional": "Plan family (optional)",
+    "deactivateTier": "Deactivate tier",
+    "activeTier": "Active",
+    "inactiveTier": "Inactive"
   },
   "currency": {
     "label": "Display currency",
@@ -992,6 +1280,126 @@
     "tabs": {
       "projects": "Projects",
       "posts": "Posts"
+    }
+  },
+  "communityEvents": {
+    "page": {
+      "title": "Community Events",
+      "subtitle": "Weekly events shaped by member proposals and votes through Choice Cast."
+    },
+    "empty": {
+      "title": "No community event series yet",
+      "description": "Once an administrator starts a weekly series, proposals and voting will appear here."
+    },
+    "series": {
+      "switcherLabel": "Event series",
+      "scheduleSummary": "{days} · {duration} min · {zone}",
+      "publish": "Publish series",
+      "pause": "Pause series",
+      "resume": "Resume series",
+      "conclude": "Conclude series",
+      "toastPublished": "Series published and upcoming weeks scheduled.",
+      "toastPaused": "Series paused.",
+      "toastResumed": "Series resumed.",
+      "toastConcluded": "Series concluded."
+    },
+    "seriesStatus": {
+      "Draft": "Draft",
+      "Published": "Published",
+      "Paused": "Paused",
+      "Concluded": "Concluded"
+    },
+    "castStatus": {
+      "Open": "Accepting proposals",
+      "Voting": "Voting open",
+      "Adopted": "Adopted",
+      "Void": "Void",
+      "Cancelled": "Cancelled"
+    },
+    "weekStatus": {
+      "Scheduled": "Scheduled",
+      "Completed": "Completed",
+      "Cancelled": "Cancelled"
+    },
+    "weekdays": {
+      "Sunday": "Sunday",
+      "Monday": "Monday",
+      "Tuesday": "Tuesday",
+      "Wednesday": "Wednesday",
+      "Thursday": "Thursday",
+      "Friday": "Friday",
+      "Saturday": "Saturday"
+    },
+    "cast": {
+      "title": "Choice Cast",
+      "forWeek": "For the session on {date}",
+      "proposalsOpenLabel": "Proposals open",
+      "votingOpensLabel": "Voting opens",
+      "votingClosesLabel": "Voting closes",
+      "proposalsHeading": "Proposals",
+      "totalVotes": "{count, plural, =0 {No votes yet} one {1 vote} other {# votes}}",
+      "noProposals": "No proposals have been submitted for this week yet.",
+      "winnerBadge": "Chosen",
+      "yourProposalBadge": "Yours",
+      "minutes": "{count} min",
+      "votes": "{count, plural, one {1 vote} other {# votes}}",
+      "vote": "Vote",
+      "changeVote": "Switch vote",
+      "voted": "Voted",
+      "proposalLimitReached": "You have reached the limit of {count} active proposal(s) for this week.",
+      "submitHeading": "Propose content for this week",
+      "proposalTitleLabel": "Title",
+      "proposalTitlePlaceholder": "e.g. Live shader critique session",
+      "proposalDescriptionLabel": "Description (optional)",
+      "proposalDescriptionPlaceholder": "Share what participants should expect or bring.",
+      "proposalFormatLabel": "Format (optional)",
+      "proposalFormatPlaceholder": "e.g. Workshop, Playtest, Q&A",
+      "proposalMinutesLabel": "Estimated minutes (optional)",
+      "submitButton": "Submit proposal",
+      "proposalSubmitted": "Proposal submitted.",
+      "voteRecorded": "Vote recorded.",
+      "resolveNow": "Resolve now",
+      "resolved": "Choice Cast resolved.",
+      "voidAction": "Void cast",
+      "voidReasonLabel": "Reason to void",
+      "voidReasonPlaceholder": "Explain why this week's cast is voided",
+      "confirmVoid": "Confirm void",
+      "voided": "Choice Cast voided.",
+      "draftNotice": "Publish this series to schedule upcoming weeks and open the first Choice Cast.",
+      "noneActive": "There is no active Choice Cast for this series right now."
+    },
+    "weeks": {
+      "heading": "Schedule & past sessions",
+      "empty": "No weeks scheduled in the current window.",
+      "dstAdjusted": "DST adjusted",
+      "cancelledReason": "Cancelled: {reason}",
+      "cancelAction": "Cancel week",
+      "cancelReasonLabel": "Cancellation reason",
+      "cancelReasonPlaceholder": "Explain why this week is cancelled",
+      "confirmCancel": "Confirm cancel",
+      "cancelledToast": "Week cancelled."
+    },
+    "newSeries": {
+      "openButton": "Start a weekly series",
+      "title": "Start a weekly series",
+      "description": "Creates a draft series. Publish it when you are ready to schedule the rolling horizon.",
+      "titleLabel": "Series title",
+      "titlePlaceholder": "e.g. Friday Community Cast",
+      "descriptionLabel": "Description (optional)",
+      "descriptionPlaceholder": "What this recurring community session is about.",
+      "weekdayLabel": "Day of the week",
+      "localTimeLabel": "Start time",
+      "firstDateLabel": "Starting from",
+      "durationLabel": "Duration (minutes)",
+      "timeZoneLabel": "Time zone",
+      "createButton": "Create draft series",
+      "cancelButton": "Cancel",
+      "createdToast": "Draft series created."
+    },
+    "errors": {
+      "signedOut": "Sign in again to perform this action.",
+      "missingFields": "Fill in the required fields before continuing.",
+      "invalidSchedule": "Choose a valid time zone and local time (avoid skipped DST clock times)."
     }
   }
 }

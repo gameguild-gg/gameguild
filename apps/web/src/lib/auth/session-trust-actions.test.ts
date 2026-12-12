@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -43,5 +44,49 @@ describe('trustCurrentDeviceAction (issue278)', () => {
   it('propagates API authentication rejection as an unsuccessful action', async () => {
     mocks.postAuthTrustedDevices.mockResolvedValue({ ok: false, error: { status: 401 } });
     await expect(trustCurrentDeviceAction()).resolves.toEqual({ success: false, status: 'unauthorized' });
+  });
+
+  it('returns structured step-up requirement with SHA-256 payloadHash on 423 Locked (#1380 §D.2)', async () => {
+    mocks.postAuthTrustedDevices.mockResolvedValue({
+      ok: false,
+      error: {
+        status: 423,
+        metadata: {
+          stepUp: {
+            stepUpRequired: true,
+            availableMethods: ['Email', 'Totp'],
+            reason: 'Trusting a device requires fresh verification.',
+          },
+        },
+      },
+    });
+
+    const result = await trustCurrentDeviceAction(' Personal browser ');
+
+    expect(result).toEqual({
+      success: false,
+      status: 'stepUpRequired',
+      stepUp: {
+        binding: {
+          operationType: 'trust-device',
+          targetReference: 'current-session',
+          payloadHash: createHash('sha256').update('Personal browser').digest('hex'),
+        },
+        availableMethods: ['Email', 'Totp'],
+        reason: 'Trusting a device requires fresh verification.',
+      },
+    });
+  });
+
+  it('forwards the step-up receipt when retrying trustCurrentDeviceAction (#1380 §D.2)', async () => {
+    mocks.postAuthTrustedDevices.mockResolvedValue({ ok: true, data: {} });
+    await expect(trustCurrentDeviceAction('', 'receipt-abc')).resolves.toEqual({
+      success: true,
+      status: 'success',
+    });
+    expect(mocks.postAuthTrustedDevices).toHaveBeenCalledWith({
+      deviceName: '',
+      stepUpReceipt: 'receipt-abc',
+    });
   });
 });

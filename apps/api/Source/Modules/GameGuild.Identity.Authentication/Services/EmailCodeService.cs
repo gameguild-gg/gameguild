@@ -1,4 +1,3 @@
-using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -51,11 +50,7 @@ public class EmailCodeService(
         var throttleKey = ThrottleKeyPrefix + emailDigest;
 
         var lastIssuedRaw = await cache.GetStringAsync(throttleKey).ConfigureAwait(false);
-        if (DateTime.TryParse(
-                lastIssuedRaw,
-                CultureInfo.InvariantCulture,
-                DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
-                out var lastIssued) &&
+        if (TryReadIssuedAt(lastIssuedRaw, out var lastIssued) &&
             SystemClock.UtcNow - lastIssued < ResendThrottleWindow)
         {
             logger.LogWarning(
@@ -175,6 +170,22 @@ public class EmailCodeService(
 
     private static string EmailDigest(string normalizedEmail) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(normalizedEmail)));
+
+    /// <summary>
+    ///     Reads the instant a previous issue stored for an address. That value is the
+    ///     round-trip form of a UTC instant, so it must be read as UTC: a culture-default
+    ///     parse turns the trailing "Z" into local time, which shifts the instant by the host
+    ///     offset and leaves <see cref="ResendThrottleWindow"/> without effect on any host
+    ///     outside UTC. Reading with UTC normalization also keeps an instant that was stored
+    ///     with an explicit offset; <see cref="System.Globalization.DateTimeStyles.RoundtripKind"/>
+    ///     would turn that one into the host's local time.
+    /// </summary>
+    internal static bool TryReadIssuedAt(string? raw, out DateTime issuedAt) =>
+        DateTime.TryParse(
+            raw,
+            System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.AssumeUniversal | System.Globalization.DateTimeStyles.AdjustToUniversal,
+            out issuedAt);
 
     /// <summary>
     ///     Stored state of an issued one-time email sign-in code. The code itself is never

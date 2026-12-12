@@ -130,6 +130,8 @@ exercised, but not through its generated method (finding F3).
 | POST | `/v1/auth/orchestrated/{flowId}:process-step` | `postAuthOrchestratedProcessStep` | — |
 | POST | `/v1/auth/orchestrated:initiate` | `postAuthOrchestratedInitiate` | — |
 | POST | `/v1/auth/password:change` | `postAuthPasswordChange` | `lib/auth/password-change-action.ts`; SDK helper migrated (F3) |
+| POST | `/v1/auth/email:change` | `postAuthEmailChange` | `lib/auth/email-change-action.ts` — the email card on the settings account page (#1380, part D.3) |
+| POST | `/v1/auth/email:change:confirm` | `postAuthEmailChangeConfirm` | `lib/auth/email-change-action.ts` — the email card on the settings account page (#1380, part D.3) |
 | POST | `/v1/auth/password:reset` | `postAuthPasswordReset` | SDK reset migrated (F3); counts remain historical |
 | POST | `/v1/auth/password:reset-request` | `postAuthPasswordResetRequest` | SDK request migrated (F3); counts remain historical |
 | POST | `/v1/auth/polymorphic` | `postAuthPolymorphic` | — |
@@ -755,6 +757,22 @@ their endpoints called): `compliance-audit-field-level` (46),
 Many of these are deliberately-generated admin/compliance surfaces (ADR-20260821
 excludes operational consoles), so "no web caller" ≠ "delete" — but they are the
 deprecation-review backlog this matrix exists to track.
+
+Update 2026-11-30 (#1298 J3): `commerce-subscriptions` is no longer fully dead. The
+billing workspace reads it through the generated client (`lib/economy/subscriptions.ts`):
+the tenant-scoped list and by-id read (`getBillingSubscriptions`,
+`getBillingSubscriptionById`), and invoices, billing history and usage
+(`getSubscriptionsInvoices`, `getSubscriptionsBillingHistory`, `getSubscriptionsUsage`).
+The figures above are the audit snapshot and were not recomputed.
+
+Update 2026-11-30 (#1298 J3, second step, PR #1430): the subscription's page now also writes,
+through the generated client (`lib/economy/subscription-actions.ts`): cancel
+(`postSubscriptionsCancel`), automatic renewal (`postSubscriptionsAutoRenew`), pause
+(`postSubscriptionsPause`) and resume (`postSubscriptionsResume`), and the retry of an
+open or overdue invoice (`postBillingInvoicesRetry`, `commerce-billing-invoices`).
+Still without a caller among the lifecycle actions: activate, suspend, reactivate, renew,
+upgrade, downgrade, end trial, start trial, the pricing preview, and the billing twin of
+cancel.
 
 ## Gaps (process and tooling, with file:line)
 

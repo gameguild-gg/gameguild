@@ -5184,6 +5184,205 @@ export const postApiSocialDiscussionsUnpinEndpoint = {
   requiresAuth: true,
 } as const;
 
+/**
+ * Gets one cast with its live tally.
+ */
+export interface GetApiSocialEventsCyclesInput {
+  cycleId: string;
+}
+export type GetApiSocialEventsCyclesOutput = Types.SocialEventsContractsChoiceCycleDto;
+export const getApiSocialEventsCyclesEndpoint = {
+  operationId: 'getApiSocialEventsCycles' as const,
+  method: 'GET' as const,
+  path: '/api/social/events/cycles/{cycleId}' as const,
+  tags: ['SocialEvents'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Proposes an option for the week while proposals are open. A member keeps at most one
+ * active proposal per week by default.
+ */
+export interface PostApiSocialEventsCyclesProposalsInput {
+  cycleId: string;
+  body: Types.SocialEventsControllersSubmitEventProposalInput;
+}
+export type PostApiSocialEventsCyclesProposalsOutput = Types.SocialEventsContractsEventProposalDto;
+export const postApiSocialEventsCyclesProposalsEndpoint = {
+  operationId: 'postApiSocialEventsCyclesProposals' as const,
+  method: 'POST' as const,
+  path: '/api/social/events/cycles/{cycleId}/proposals' as const,
+  tags: ['SocialEvents'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Closes the voting now and adopts the most voted option onto the week. Needs the host of
+ * the series or a tenant administrator; a cast that is already decided answers its
+ * decision again.
+ */
+export interface PostApiSocialEventsCyclesResolveInput {
+  cycleId: string;
+}
+export type PostApiSocialEventsCyclesResolveOutput = Types.SocialEventsContractsChoiceCycleDto;
+export const postApiSocialEventsCyclesResolveEndpoint = {
+  operationId: 'postApiSocialEventsCyclesResolve' as const,
+  method: 'POST' as const,
+  path: '/api/social/events/cycles/{cycleId}/resolve' as const,
+  tags: ['SocialEvents'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Ends the cast without a winner; the week keeps the series title. Needs the host of the
+ * series or a tenant administrator.
+ */
+export interface PostApiSocialEventsCyclesVoidInput {
+  cycleId: string;
+  body: Types.SocialEventsControllersVoidChoiceCycleInput;
+}
+export type PostApiSocialEventsCyclesVoidOutput = Types.SocialEventsContractsChoiceCycleDto;
+export const postApiSocialEventsCyclesVoidEndpoint = {
+  operationId: 'postApiSocialEventsCyclesVoid' as const,
+  method: 'POST' as const,
+  path: '/api/social/events/cycles/{cycleId}/void' as const,
+  tags: ['SocialEvents'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Casts the vote of the member, or changes it while the voting is open.
+ */
+export interface PutApiSocialEventsCyclesVotesInput {
+  cycleId: string;
+  body: Types.SocialEventsControllersCastProposalVoteInput;
+}
+export type PutApiSocialEventsCyclesVotesOutput = Types.SocialEventsContractsProposalVoteDto;
+export const putApiSocialEventsCyclesVotesEndpoint = {
+  operationId: 'putApiSocialEventsCyclesVotes' as const,
+  method: 'PUT' as const,
+  path: '/api/social/events/cycles/{cycleId}/votes' as const,
+  tags: ['SocialEvents'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Cancels one week and ends its cast. Needs the host of the series or a tenant administrator.
+ */
+export interface PostApiSocialEventsOccurrencesCancelInput {
+  occurrenceId: string;
+  body: Types.SocialEventsControllersCancelEventOccurrenceInput;
+}
+export type PostApiSocialEventsOccurrencesCancelOutput = Types.SocialEventsContractsEventOccurrenceDto;
+export const postApiSocialEventsOccurrencesCancelEndpoint = {
+  operationId: 'postApiSocialEventsOccurrencesCancel' as const,
+  method: 'POST' as const,
+  path: '/api/social/events/occurrences/{occurrenceId}/cancel' as const,
+  tags: ['SocialEvents'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Lists the series of the tenant; drafts are listed only by a tenant administrator.
+ */
+export interface GetApiSocialEventsSeriesForGetApiSocialEventsSeriesInput {
+  query?: {
+    includeDrafts?: boolean;
+  };
+}
+export type GetApiSocialEventsSeriesForGetApiSocialEventsSeriesOutput = Types.SocialEventsContractsEventSeriesDto[];
+export const getApiSocialEventsSeriesForGetApiSocialEventsSeriesEndpoint = {
+  operationId: 'getApiSocialEventsSeriesForGetApiSocialEventsSeries' as const,
+  method: 'GET' as const,
+  path: '/api/social/events/series' as const,
+  tags: ['SocialEvents'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Creates a draft series. Creating one needs a tenant administrator, decided on the
+ * validated actor (as the tenant administration endpoints do) rather than on a policy row.
+ */
+export interface PostApiSocialEventsSeriesInput {
+  body: Types.SocialEventsControllersCreateEventSeriesInput;
+}
+export type PostApiSocialEventsSeriesOutput = Types.SocialEventsContractsEventSeriesDto;
+export const postApiSocialEventsSeriesEndpoint = {
+  operationId: 'postApiSocialEventsSeries' as const,
+  method: 'POST' as const,
+  path: '/api/social/events/series' as const,
+  tags: ['SocialEvents'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Gets one series of the tenant.
+ */
+export interface GetApiSocialEventsSeriesForGetApiSocialEventsSeriesBySeriesIdInput {
+  seriesId: string;
+}
+export type GetApiSocialEventsSeriesForGetApiSocialEventsSeriesBySeriesIdOutput = Types.SocialEventsContractsEventSeriesDto;
+export const getApiSocialEventsSeriesForGetApiSocialEventsSeriesBySeriesIdEndpoint = {
+  operationId: 'getApiSocialEventsSeriesForGetApiSocialEventsSeriesBySeriesId' as const,
+  method: 'GET' as const,
+  path: '/api/social/events/series/{seriesId}' as const,
+  tags: ['SocialEvents'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Gets the cast to act on: the first one still open among the next weeks, or the nearest
+ * week when every one of them is already decided.
+ */
+export interface GetApiSocialEventsSeriesCycleCurrentInput {
+  seriesId: string;
+}
+export type GetApiSocialEventsSeriesCycleCurrentOutput = Types.SocialEventsContractsChoiceCycleDto;
+export const getApiSocialEventsSeriesCycleCurrentEndpoint = {
+  operationId: 'getApiSocialEventsSeriesCycleCurrent' as const,
+  method: 'GET' as const,
+  path: '/api/social/events/series/{seriesId}/cycle/current' as const,
+  tags: ['SocialEvents'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Lists the weeks of a series inside a window; without a window, from eight weeks back to
+ * sixteen weeks ahead. Each week carries the identifier and status of its cast.
+ */
+export interface GetApiSocialEventsSeriesOccurrencesInput {
+  seriesId: string;
+  query?: {
+    fromUtc?: string;
+    toUtc?: string;
+  };
+}
+export type GetApiSocialEventsSeriesOccurrencesOutput = Types.SocialEventsContractsEventOccurrenceDto[];
+export const getApiSocialEventsSeriesOccurrencesEndpoint = {
+  operationId: 'getApiSocialEventsSeriesOccurrences' as const,
+  method: 'GET' as const,
+  path: '/api/social/events/series/{seriesId}/occurrences' as const,
+  tags: ['SocialEvents'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Publishes a draft (also resumes a paused series), pauses or concludes a series. Needs the
+ * host of the series or a tenant administrator.
+ */
+export interface PostApiSocialEventsSeriesStatusInput {
+  seriesId: string;
+  body: Types.SocialEventsControllersSetEventSeriesStatusInput;
+}
+export type PostApiSocialEventsSeriesStatusOutput = Types.SocialEventsContractsEventSeriesDto;
+export const postApiSocialEventsSeriesStatusEndpoint = {
+  operationId: 'postApiSocialEventsSeriesStatus' as const,
+  method: 'POST' as const,
+  path: '/api/social/events/series/{seriesId}/status' as const,
+  tags: ['SocialEvents'] as const,
+  requiresAuth: true,
+} as const;
+
 export interface GetApiSocialFeedInput {
   query?: {
     scope?: string;
@@ -6995,112 +7194,6 @@ export const getAdminEconomyLedgerVerificationRunsForGetAdminEconomyLedgerVerifi
   method: 'GET' as const,
   path: '/api/v1/admin/economy/ledger/verification-runs/{verificationId}' as const,
   tags: ['EconomyAdministration'] as const,
-  requiresAuth: true,
-} as const;
-
-export interface GetAdminEconomyLegacyMigrationBatchesForGetAdminEconomyLegacyMigrationBatchesInput {
-  query?: {
-    state?: Types.FinanceEconomyOperationsLegacyEconomyShadowState;
-    limit?: number;
-    cursor?: string;
-  };
-}
-export type GetAdminEconomyLegacyMigrationBatchesForGetAdminEconomyLegacyMigrationBatchesOutput =
-  Types.FinanceEconomyOperationsEconomyOperationalPageLegacyEconomyShadowBatchSummary;
-export const getAdminEconomyLegacyMigrationBatchesForGetAdminEconomyLegacyMigrationBatchesEndpoint = {
-  operationId: 'getAdminEconomyLegacyMigrationBatchesForGetAdminEconomyLegacyMigrationBatches' as const,
-  method: 'GET' as const,
-  path: '/api/v1/admin/economy/legacy-migration/batches' as const,
-  tags: ['EconomyLegacyMigrationAdministration'] as const,
-  requiresAuth: true,
-} as const;
-
-export interface PostAdminEconomyLegacyMigrationBatchesInput {
-  body: Types.APIControllersCaptureLegacyEconomyMigrationInput;
-}
-export type PostAdminEconomyLegacyMigrationBatchesOutput = Types.FinanceEconomyOperationsLegacyEconomyShadowBatchView;
-export const postAdminEconomyLegacyMigrationBatchesEndpoint = {
-  operationId: 'postAdminEconomyLegacyMigrationBatches' as const,
-  method: 'POST' as const,
-  path: '/api/v1/admin/economy/legacy-migration/batches' as const,
-  tags: ['EconomyLegacyMigrationAdministration'] as const,
-  requiresAuth: true,
-} as const;
-
-export interface GetAdminEconomyLegacyMigrationBatchesForGetAdminEconomyLegacyMigrationBatchesByBatchIdInput {
-  batchId: string;
-}
-export type GetAdminEconomyLegacyMigrationBatchesForGetAdminEconomyLegacyMigrationBatchesByBatchIdOutput =
-  Types.FinanceEconomyOperationsLegacyEconomyShadowBatchView;
-export const getAdminEconomyLegacyMigrationBatchesForGetAdminEconomyLegacyMigrationBatchesByBatchIdEndpoint = {
-  operationId: 'getAdminEconomyLegacyMigrationBatchesForGetAdminEconomyLegacyMigrationBatchesByBatchId' as const,
-  method: 'GET' as const,
-  path: '/api/v1/admin/economy/legacy-migration/batches/{batchId}' as const,
-  tags: ['EconomyLegacyMigrationAdministration'] as const,
-  requiresAuth: true,
-} as const;
-
-export interface PostAdminEconomyLegacyMigrationBatchesReconcileInput {
-  batchId: string;
-}
-export type PostAdminEconomyLegacyMigrationBatchesReconcileOutput = Types.FinanceEconomyOperationsLegacyEconomyShadowBatchView;
-export const postAdminEconomyLegacyMigrationBatchesReconcileEndpoint = {
-  operationId: 'postAdminEconomyLegacyMigrationBatchesReconcile' as const,
-  method: 'POST' as const,
-  path: '/api/v1/admin/economy/legacy-migration/batches/{batchId}:reconcile' as const,
-  tags: ['EconomyLegacyMigrationAdministration'] as const,
-  requiresAuth: true,
-} as const;
-
-export interface PostAdminEconomyLegacyMigrationBatchesCutoverApproveInput {
-  batchId: string;
-  body: Types.APIControllersApproveLegacyEconomyCutoverInput;
-}
-export type PostAdminEconomyLegacyMigrationBatchesCutoverApproveOutput = Types.FinanceEconomyOperationsLegacyEconomyShadowBatchView;
-export const postAdminEconomyLegacyMigrationBatchesCutoverApproveEndpoint = {
-  operationId: 'postAdminEconomyLegacyMigrationBatchesCutoverApprove' as const,
-  method: 'POST' as const,
-  path: '/api/v1/admin/economy/legacy-migration/batches/{batchId}/cutover:approve' as const,
-  tags: ['EconomyLegacyMigrationAdministration'] as const,
-  requiresAuth: true,
-} as const;
-
-export interface PostAdminEconomyLegacyMigrationBatchesCutoverProposeInput {
-  batchId: string;
-  body: Types.APIControllersProposeLegacyEconomyCutoverInput;
-}
-export type PostAdminEconomyLegacyMigrationBatchesCutoverProposeOutput = Types.FinanceEconomyOperationsLegacyEconomyShadowBatchView;
-export const postAdminEconomyLegacyMigrationBatchesCutoverProposeEndpoint = {
-  operationId: 'postAdminEconomyLegacyMigrationBatchesCutoverPropose' as const,
-  method: 'POST' as const,
-  path: '/api/v1/admin/economy/legacy-migration/batches/{batchId}/cutover:propose' as const,
-  tags: ['EconomyLegacyMigrationAdministration'] as const,
-  requiresAuth: true,
-} as const;
-
-export interface PostAdminEconomyLegacyMigrationBatchesCutoverRollbackInput {
-  batchId: string;
-  body: Types.APIControllersRollbackLegacyEconomyCutoverInput;
-}
-export type PostAdminEconomyLegacyMigrationBatchesCutoverRollbackOutput = Types.FinanceEconomyOperationsLegacyEconomyShadowBatchView;
-export const postAdminEconomyLegacyMigrationBatchesCutoverRollbackEndpoint = {
-  operationId: 'postAdminEconomyLegacyMigrationBatchesCutoverRollback' as const,
-  method: 'POST' as const,
-  path: '/api/v1/admin/economy/legacy-migration/batches/{batchId}/cutover:rollback' as const,
-  tags: ['EconomyLegacyMigrationAdministration'] as const,
-  requiresAuth: true,
-} as const;
-
-export interface PostAdminEconomyLegacyMigrationBatchesWalletsBackfillInput {
-  batchId: string;
-  body: Types.APIControllersBackfillLegacyEconomyWalletInput;
-}
-export type PostAdminEconomyLegacyMigrationBatchesWalletsBackfillOutput = Types.FinanceEconomyOperationsLegacyEconomyShadowBatchView;
-export const postAdminEconomyLegacyMigrationBatchesWalletsBackfillEndpoint = {
-  operationId: 'postAdminEconomyLegacyMigrationBatchesWalletsBackfill' as const,
-  method: 'POST' as const,
-  path: '/api/v1/admin/economy/legacy-migration/batches/{batchId}/wallets:backfill' as const,
-  tags: ['EconomyLegacyMigrationAdministration'] as const,
   requiresAuth: true,
 } as const;
 
@@ -12464,7 +12557,7 @@ export const postPaymentsSetupIntentsEndpoint = {
 /**
  * Completes a subscription checkout after Stripe confirms the SetupIntent.
  *
- * Sets the confirmed Stripe payment method as the customer's default and processes the first subscription charge.
+ * Sets the confirmed Stripe payment method as the customer's default and processes the first subscription charge, or starts the card-backed trial when the subscription has pending trial days.
  */
 export interface PostPaymentsSubscriptionCheckoutsCompleteInput {
   body: Types.CommercePaymentsPaymentsControllerCompleteSubscriptionCheckoutInput;
@@ -13862,7 +13955,10 @@ export const getSubscriptionsForGetSubscriptionsEndpoint = {
 /**
  * Create a new subscription
  *
- * Creates a new subscription with the provided information.
+ * Creates a new subscription with the provided information. A back-office operation
+ * until the authoritative subscription checkout exists (issue #1434): nothing here
+ * checks that an order was fulfilled, so it is limited to callers who configure
+ * monetization. A buyer gets a subscription through checkout only.
  */
 export interface PostSubscriptionsInput {
   body: Types.CommerceSubscriptionsSubscriptionsControllerCreateSubscriptionInput;
@@ -13872,6 +13968,27 @@ export const postSubscriptionsEndpoint = {
   operationId: 'postSubscriptions' as const,
   method: 'POST' as const,
   path: '/api/v1/subscriptions' as const,
+  tags: ['CommerceSubscriptions'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Starts a buyer-facing composite subscription checkout for an active platform plan.
+ *
+ * Starts a buyer-facing composite subscription checkout for an active platform plan (issue #1298 J3).
+ * Derives tenant and user identity from the authenticated actor context, enforces one active
+ * subscription per plan family per tenant, validates and applies any supplied promo code on the
+ * server, and initializes a Stripe SetupIntent for paid or trial plans so a card is saved on file
+ * before activation or trial start.
+ */
+export interface PostSubscriptionsCheckoutInput {
+  body: Types.CommerceSubscriptionsSubscriptionsControllerStartSubscriptionCheckoutInput;
+}
+export type PostSubscriptionsCheckoutOutput = Types.CommerceSubscriptionsStartSubscriptionCheckoutResult;
+export const postSubscriptionsCheckoutEndpoint = {
+  operationId: 'postSubscriptionsCheckout' as const,
+  method: 'POST' as const,
+  path: '/api/v1/subscriptions:checkout' as const,
   tags: ['CommerceSubscriptions'] as const,
   requiresAuth: true,
 } as const;
@@ -13981,7 +14098,10 @@ export const headSubscriptionsEndpoint = {
 /**
  * Activate subscription
  *
- * Activates a subscription by ID.
+ * Activates a subscription by ID. A back-office operation (issue #1434): activation is
+ * what unlocks a plan's features, and nothing here checks that anything was paid. A
+ * paid subscription activates itself through its payment; this is limited to callers
+ * who configure monetization.
  */
 export interface PostSubscriptionsActivateInput {
   subscriptionId: string;
@@ -13998,7 +14118,7 @@ export const postSubscriptionsActivateEndpoint = {
 /**
  * Set subscription auto-renew
  *
- * Enables or disables auto-renewal for a subscription.
+ * Enables or disables auto-renewal for a subscription. A cancelled subscription is terminal, so its preference cannot be changed (422).
  */
 export interface PostSubscriptionsAutoRenewInput {
   subscriptionId: string;
@@ -14016,7 +14136,7 @@ export const postSubscriptionsAutoRenewEndpoint = {
 /**
  * Cancel subscription
  *
- * Cancels a subscription with specified reason and effective date.
+ * Cancels a subscription at once: its status turns to Cancelled and the plan's features stop. An effective date only stamps the end date on the record; nothing acts on it. A cancelled subscription is terminal (422 for an expired one).
  */
 export interface PostSubscriptionsCancelInput {
   subscriptionId: string;
@@ -14086,9 +14206,9 @@ export const postSubscriptionsExternalIdsEndpoint = {
 } as const;
 
 /**
- * Pause subscription billing
+ * Pause subscription
  *
- * Pauses billing for a subscription while keeping the subscription active. Useful for temporary payment holds.
+ * Pauses a subscription by suspending it: its features stop and automatic renewal turns off until it is resumed. A pause has no end date, so one is refused (400) rather than ignored. An overdue subscription is refused (422); it recovers only when its invoice is settled. The payment recovery's own reasons are refused (400): only it records them.
  */
 export interface PostSubscriptionsPauseInput {
   subscriptionId: string;
@@ -14106,7 +14226,7 @@ export const postSubscriptionsPauseEndpoint = {
 /**
  * Reactivate subscription
  *
- * Reactivates a suspended or cancelled subscription. The reactivation attempt runs the fraud signal evaluation (the resubscribe path, issue #409): the client IP, device fingerprint and claimed timezone headers feed the change-time risk scoring.
+ * Reactivates a suspended subscription. A cancelled subscription is terminal and cannot be reactivated, and one suspended over a payment is reactivated only by a successful recovery payment (422 otherwise). The reactivation attempt runs the fraud signal evaluation (the resubscribe path, issue #409): the client IP, device fingerprint and claimed timezone headers feed the change-time risk scoring.
  */
 export interface PostSubscriptionsReactivateInput {
   subscriptionId: string;
@@ -14138,9 +14258,9 @@ export const postSubscriptionsRenewEndpoint = {
 } as const;
 
 /**
- * Resume paused subscription billing
+ * Resume subscription
  *
- * Resumes billing for a paused subscription.
+ * Resumes a suspended subscription: its status returns to Active and the automatic renewal recorded before the suspension is restored. Only a suspended subscription resumes (422 otherwise), and never one suspended over a payment: that one is reactivated only by a successful recovery payment.
  */
 export interface PostSubscriptionsResumeInput {
   subscriptionId: string;
@@ -14175,7 +14295,7 @@ export const postSubscriptionsStartTrialEndpoint = {
 /**
  * Suspend subscription
  *
- * Suspends a subscription temporarily.
+ * Suspends a subscription: its features stop and automatic renewal turns off until it is resumed. An overdue subscription is refused (422); it recovers only when its invoice is settled. The payment recovery's own reasons are refused (400): only it records them.
  */
 export interface PostSubscriptionsSuspendInput {
   subscriptionId: string;
@@ -14257,7 +14377,7 @@ export interface GetSubscriptionsInvoicesInput {
     pageSize?: number;
   };
 }
-export type GetSubscriptionsInvoicesOutput = void;
+export type GetSubscriptionsInvoicesOutput = Types.PagedResultSubscriptionInvoiceDto;
 export const getSubscriptionsInvoicesEndpoint = {
   operationId: 'getSubscriptionsInvoices' as const,
   method: 'GET' as const,
@@ -20147,6 +20267,40 @@ export const postAuthEmailCodeRequestEndpoint = {
 } as const;
 
 /**
+ * Request a change of the signed-in user's email
+ *
+ * Sends a confirmation code to the new sign-in email address and a notice to the current one. Nothing changes until the code is confirmed with email:change:confirm.
+ */
+export interface PostAuthEmailChangeInput {
+  body: Types.IdentityAuthenticationEmailChangeInput;
+}
+export type PostAuthEmailChangeOutput = Types.IdentityAuthenticationEmailChangeOutput;
+export const postAuthEmailChangeEndpoint = {
+  operationId: 'postAuthEmailChange' as const,
+  method: 'POST' as const,
+  path: '/v1/auth/email:change' as const,
+  tags: ['Auth'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Confirm a requested email change
+ *
+ * Commits the sign-in email change with the code that was sent to the new address. The new address counts as verified.
+ */
+export interface PostAuthEmailChangeConfirmInput {
+  body: Types.IdentityAuthenticationEmailChangeConfirmInput;
+}
+export type PostAuthEmailChangeConfirmOutput = Types.IdentityAuthenticationEmailChangeConfirmation;
+export const postAuthEmailChangeConfirmEndpoint = {
+  operationId: 'postAuthEmailChangeConfirm' as const,
+  method: 'POST' as const,
+  path: '/v1/auth/email:change:confirm' as const,
+  tags: ['Auth'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
  * Send email verification to user
  *
  * Sends a verification email to the specified email address to confirm ownership.
@@ -20594,7 +20748,7 @@ export const postAuthMfaEmailChallengeEndpoint = {
  * Completes email MFA setup by verifying the code sent to the account's address, enrolling the verified address as an email factor.
  */
 export interface PostAuthMfaEmailCompleteInput {
-  body: Types.IdentityAuthenticationCompleteMfaSetupInput;
+  body: Types.IdentityAuthenticationCompleteEmailMfaSetupInput;
 }
 export type PostAuthMfaEmailCompleteOutput = Types.IdentityAuthenticationMfaSuccessOutput;
 export const postAuthMfaEmailCompleteEndpoint = {
@@ -21723,6 +21877,18 @@ export const postAuthStepUpChallengesEndpoint = {
   operationId: 'postAuthStepUpChallenges' as const,
   method: 'POST' as const,
   path: '/v1/auth/step-up/challenges' as const,
+  tags: ['AuthStepUp'] as const,
+  requiresAuth: true,
+} as const;
+
+export interface PostAuthStepUpChallengesSendEmailCodeInput {
+  challengeId: string;
+}
+export type PostAuthStepUpChallengesSendEmailCodeOutput = Types.IdentityAuthenticationStepUpEmailCodeOutput;
+export const postAuthStepUpChallengesSendEmailCodeEndpoint = {
+  operationId: 'postAuthStepUpChallengesSendEmailCode' as const,
+  method: 'POST' as const,
+  path: '/v1/auth/step-up/challenges/{challengeId}:send-email-code' as const,
   tags: ['AuthStepUp'] as const,
   requiresAuth: true,
 } as const;
@@ -27319,6 +27485,56 @@ export const getProductsRecommendationsEndpoint = {
 } as const;
 
 /**
+ * Get subscription plan tiers for a Subscription-type marketplace product (#1298 J3 Slice 2)
+ */
+export interface GetProductsSubscriptionPlansInput {
+  productId: string;
+  query?: {
+    includeUnpublished?: boolean;
+  };
+}
+export type GetProductsSubscriptionPlansOutput = Types.CommerceProductsProductSubscriptionPlanDto[];
+export const getProductsSubscriptionPlansEndpoint = {
+  operationId: 'getProductsSubscriptionPlans' as const,
+  method: 'GET' as const,
+  path: '/v1/products/{productId}/subscription-plans' as const,
+  tags: ['CommerceProducts'] as const,
+  requiresAuth: false,
+} as const;
+
+/**
+ * Create or update a subscription tier for a Subscription-type marketplace product (#1298 J3 Slice 2)
+ */
+export interface PutProductsSubscriptionPlansInput {
+  productId: string;
+  body: Types.CommerceProductsUpsertProductSubscriptionPlanInput;
+}
+export type PutProductsSubscriptionPlansOutput = Types.CommerceProductsProductSubscriptionPlanDto;
+export const putProductsSubscriptionPlansEndpoint = {
+  operationId: 'putProductsSubscriptionPlans' as const,
+  method: 'PUT' as const,
+  path: '/v1/products/{productId}/subscription-plans' as const,
+  tags: ['CommerceProducts'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
+ * Deactivate a subscription tier for a Subscription-type marketplace product (#1298 J3 Slice 2)
+ */
+export interface DeleteProductsSubscriptionPlansInput {
+  productId: string;
+  planId: string;
+}
+export type DeleteProductsSubscriptionPlansOutput = Types.CommerceProductsProductSubscriptionPlanDto;
+export const deleteProductsSubscriptionPlansEndpoint = {
+  operationId: 'deleteProductsSubscriptionPlans' as const,
+  method: 'DELETE' as const,
+  path: '/v1/products/{productId}/subscription-plans/{planId}' as const,
+  tags: ['CommerceProducts'] as const,
+  requiresAuth: true,
+} as const;
+
+/**
  * Get all projects with filtering and pagination
  *
  * Use query parameters to filter results:
@@ -29775,7 +29991,7 @@ export const getStoreProductsProjectsEndpoint = {
 /**
  * Get subscription plans with pagination and filtering
  *
- * Retrieves a paginated list of subscription plans with optional filtering. Use query parameters: featured=true for featured plans, q=searchTerm for search, slug=value for slug lookup, minPrice/maxPrice for price range.
+ * Retrieves a paginated list of subscription plans with optional filtering. Use query parameters: featured=true for featured plans, q=searchTerm for search, slug=value for slug lookup, minPrice/maxPrice for price range, productId for marketplace product plans.
  */
 export interface GetSubscriptionPlansForGetSubscriptionPlansInput {
   query?: {
@@ -29788,6 +30004,8 @@ export interface GetSubscriptionPlansForGetSubscriptionPlansInput {
     slug?: string;
     minPrice?: number;
     maxPrice?: number;
+    productId?: string;
+    includeProductPlans?: boolean;
   };
 }
 export type GetSubscriptionPlansForGetSubscriptionPlansOutput = void;
@@ -35295,6 +35513,18 @@ export const endpoints = {
   postApiSocialDiscussionsPin: postApiSocialDiscussionsPinEndpoint,
   postApiSocialDiscussionsResolve: postApiSocialDiscussionsResolveEndpoint,
   postApiSocialDiscussionsUnpin: postApiSocialDiscussionsUnpinEndpoint,
+  getApiSocialEventsCycles: getApiSocialEventsCyclesEndpoint,
+  postApiSocialEventsCyclesProposals: postApiSocialEventsCyclesProposalsEndpoint,
+  postApiSocialEventsCyclesResolve: postApiSocialEventsCyclesResolveEndpoint,
+  postApiSocialEventsCyclesVoid: postApiSocialEventsCyclesVoidEndpoint,
+  putApiSocialEventsCyclesVotes: putApiSocialEventsCyclesVotesEndpoint,
+  postApiSocialEventsOccurrencesCancel: postApiSocialEventsOccurrencesCancelEndpoint,
+  getApiSocialEventsSeriesForGetApiSocialEventsSeries: getApiSocialEventsSeriesForGetApiSocialEventsSeriesEndpoint,
+  postApiSocialEventsSeries: postApiSocialEventsSeriesEndpoint,
+  getApiSocialEventsSeriesForGetApiSocialEventsSeriesBySeriesId: getApiSocialEventsSeriesForGetApiSocialEventsSeriesBySeriesIdEndpoint,
+  getApiSocialEventsSeriesCycleCurrent: getApiSocialEventsSeriesCycleCurrentEndpoint,
+  getApiSocialEventsSeriesOccurrences: getApiSocialEventsSeriesOccurrencesEndpoint,
+  postApiSocialEventsSeriesStatus: postApiSocialEventsSeriesStatusEndpoint,
   getApiSocialFeed: getApiSocialFeedEndpoint,
   postApiSocialFeed: postApiSocialFeedEndpoint,
   postApiSocialFeedDismiss: postApiSocialFeedDismissEndpoint,
@@ -35432,16 +35662,6 @@ export const endpoints = {
   postAdminEconomyLedgerVerificationRuns: postAdminEconomyLedgerVerificationRunsEndpoint,
   getAdminEconomyLedgerVerificationRunsForGetAdminEconomyLedgerVerificationRunsByVerificationId:
     getAdminEconomyLedgerVerificationRunsForGetAdminEconomyLedgerVerificationRunsByVerificationIdEndpoint,
-  getAdminEconomyLegacyMigrationBatchesForGetAdminEconomyLegacyMigrationBatches:
-    getAdminEconomyLegacyMigrationBatchesForGetAdminEconomyLegacyMigrationBatchesEndpoint,
-  postAdminEconomyLegacyMigrationBatches: postAdminEconomyLegacyMigrationBatchesEndpoint,
-  getAdminEconomyLegacyMigrationBatchesForGetAdminEconomyLegacyMigrationBatchesByBatchId:
-    getAdminEconomyLegacyMigrationBatchesForGetAdminEconomyLegacyMigrationBatchesByBatchIdEndpoint,
-  postAdminEconomyLegacyMigrationBatchesReconcile: postAdminEconomyLegacyMigrationBatchesReconcileEndpoint,
-  postAdminEconomyLegacyMigrationBatchesCutoverApprove: postAdminEconomyLegacyMigrationBatchesCutoverApproveEndpoint,
-  postAdminEconomyLegacyMigrationBatchesCutoverPropose: postAdminEconomyLegacyMigrationBatchesCutoverProposeEndpoint,
-  postAdminEconomyLegacyMigrationBatchesCutoverRollback: postAdminEconomyLegacyMigrationBatchesCutoverRollbackEndpoint,
-  postAdminEconomyLegacyMigrationBatchesWalletsBackfill: postAdminEconomyLegacyMigrationBatchesWalletsBackfillEndpoint,
   getAdminEconomyMarketplaceOutbox: getAdminEconomyMarketplaceOutboxEndpoint,
   getAdminEconomyMarketplaceRefundsForGetAdminEconomyMarketplaceRefunds: getAdminEconomyMarketplaceRefundsForGetAdminEconomyMarketplaceRefundsEndpoint,
   getAdminEconomyMarketplaceRefundsForGetAdminEconomyMarketplaceRefundsByRefundId:
@@ -35835,6 +36055,7 @@ export const endpoints = {
   getSubscriptionPlansUsage: getSubscriptionPlansUsageEndpoint,
   getSubscriptionsForGetSubscriptions: getSubscriptionsForGetSubscriptionsEndpoint,
   postSubscriptions: postSubscriptionsEndpoint,
+  postSubscriptionsCheckout: postSubscriptionsCheckoutEndpoint,
   getSubscriptionsGetMetrics: getSubscriptionsGetMetricsEndpoint,
   getSubscriptionsForGetSubscriptionsBySubscriptionId: getSubscriptionsForGetSubscriptionsBySubscriptionIdEndpoint,
   putSubscriptions: putSubscriptionsEndpoint,
@@ -36228,6 +36449,8 @@ export const endpoints = {
   postAuthDiscordSignInCallback: postAuthDiscordSignInCallbackEndpoint,
   postAuthEmailCodeConsume: postAuthEmailCodeConsumeEndpoint,
   postAuthEmailCodeRequest: postAuthEmailCodeRequestEndpoint,
+  postAuthEmailChange: postAuthEmailChangeEndpoint,
+  postAuthEmailChangeConfirm: postAuthEmailChangeConfirmEndpoint,
   postAuthEmailSendVerification: postAuthEmailSendVerificationEndpoint,
   postAuthEmailVerify: postAuthEmailVerifyEndpoint,
   headAuthExternalLogins: headAuthExternalLoginsEndpoint,
@@ -36322,6 +36545,7 @@ export const endpoints = {
   postAuthSigningKeysCleanup: postAuthSigningKeysCleanupEndpoint,
   postAuthSigningKeysRotate: postAuthSigningKeysRotateEndpoint,
   postAuthStepUpChallenges: postAuthStepUpChallengesEndpoint,
+  postAuthStepUpChallengesSendEmailCode: postAuthStepUpChallengesSendEmailCodeEndpoint,
   postAuthStepUpChallengesVerify: postAuthStepUpChallengesVerifyEndpoint,
   postAuthStepUpChallengesWebauthnOptions: postAuthStepUpChallengesWebauthnOptionsEndpoint,
   postAuthTokensRefresh: postAuthTokensRefreshEndpoint,
@@ -36680,6 +36904,9 @@ export const endpoints = {
   getProductsPricing: getProductsPricingEndpoint,
   putProductsPricing: putProductsPricingEndpoint,
   getProductsRecommendations: getProductsRecommendationsEndpoint,
+  getProductsSubscriptionPlans: getProductsSubscriptionPlansEndpoint,
+  putProductsSubscriptionPlans: putProductsSubscriptionPlansEndpoint,
+  deleteProductsSubscriptionPlans: deleteProductsSubscriptionPlansEndpoint,
   getProjectsForGetProjects: getProjectsForGetProjectsEndpoint,
   postProjects: postProjectsEndpoint,
   getProjectsForGetProjectsById: getProjectsForGetProjectsByIdEndpoint,

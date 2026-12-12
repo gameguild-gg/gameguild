@@ -5948,6 +5948,9 @@ namespace GameGuild.API.Database.Migrations
                     b.Property<Guid>("ProductId")
                         .HasColumnType("uuid");
 
+                    b.Property<Guid?>("SubscriptionPlanId")
+                        .HasColumnType("uuid");
+
                     b.Property<Guid?>("TenantId")
                         .HasColumnType("uuid");
 
@@ -5974,6 +5977,8 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("Price");
 
                     b.HasIndex("ProductId");
+
+                    b.HasIndex("SubscriptionPlanId");
 
                     b.ToTable("product_subscription_plans");
                 });
@@ -6845,6 +6850,11 @@ namespace GameGuild.API.Database.Migrations
                     b.Property<Guid?>("PaymentMethodId")
                         .HasColumnType("uuid");
 
+                    b.Property<int>("PendingTrialDays")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0);
+
                     b.Property<Guid>("PlanId")
                         .HasColumnType("uuid");
 
@@ -6948,7 +6958,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.ToTable((string)null);
 
-                    b.ToSqlQuery(" SELECT \\\"Id\\\",\r\n     \\\"SubscriptionId\\\",\r\n     \\\"InvoiceNumber\\\",\r\n     \\\"Total\\\",\r\n     \\\"Currency\\\",\r\n     \\\"CreatedAt\\\",\r\n     \\\"IssuedAt\\\",\r\n     \\\"DueDate\\\",\r\n     \\\"PaidAt\\\",\r\n     \\\"Status\\\",\r\n     \\\"PaymentId\\\",\r\n     \\\"ExternalId\\\"\r\nFROM invoices");
+                    b.ToSqlQuery(" SELECT \\\"Id\\\",\n     \\\"SubscriptionId\\\",\n     \\\"InvoiceNumber\\\",\n     \\\"Total\\\",\n     \\\"Currency\\\",\n     \\\"CreatedAt\\\",\n     \\\"IssuedAt\\\",\n     \\\"DueDate\\\",\n     \\\"PaidAt\\\",\n     \\\"Status\\\",\n     \\\"PaymentId\\\",\n     \\\"ExternalId\\\"\nFROM invoices");
                 });
 
             modelBuilder.Entity("GameGuild.Commerce.Subscriptions.SubscriptionPlan", b =>
@@ -7025,6 +7035,13 @@ namespace GameGuild.API.Database.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("character varying(255)");
 
+                    b.Property<string>("PlanFamily")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid?>("ProductId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Slug")
                         .IsRequired()
                         .HasMaxLength(255)
@@ -7066,6 +7083,12 @@ namespace GameGuild.API.Database.Migrations
                     b.HasIndex("Name")
                         .IsUnique()
                         .HasDatabaseName("ix_subscription_plans_name");
+
+                    b.HasIndex("PlanFamily")
+                        .HasDatabaseName("ix_subscription_plans_plan_family");
+
+                    b.HasIndex("ProductId")
+                        .HasDatabaseName("ix_subscription_plans_product_id");
 
                     b.HasIndex("Slug")
                         .IsUnique()
@@ -12227,6 +12250,9 @@ namespace GameGuild.API.Database.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid");
 
+                    b.Property<long?>("ActualDeltaUsdNanos")
+                        .HasColumnType("bigint");
+
                     b.Property<long>("ActualRevenueUsdNanos")
                         .HasColumnType("bigint");
 
@@ -12235,10 +12261,16 @@ namespace GameGuild.API.Database.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("character varying(256)");
 
+                    b.Property<long?>("EstimatedRevenueUsdNanos")
+                        .HasColumnType("bigint");
+
                     b.Property<string>("EvidenceHash")
                         .IsRequired()
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
+
+                    b.Property<long?>("HistoricalRewardSoftUnits")
+                        .HasColumnType("bigint");
 
                     b.Property<DateTimeOffset>("ImportedAt")
                         .HasColumnType("timestamp with time zone");
@@ -12259,6 +12291,9 @@ namespace GameGuild.API.Database.Migrations
                     b.Property<DateTimeOffset>("PeriodStart")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<long?>("PreviousActualRevenueUsdNanos")
+                        .HasColumnType("bigint");
+
                     b.Property<DateTimeOffset?>("ProcessedAt")
                         .HasColumnType("timestamp with time zone");
 
@@ -12267,6 +12302,9 @@ namespace GameGuild.API.Database.Migrations
                         .HasColumnType("character varying(256)");
 
                     b.Property<DateTimeOffset>("ReceivedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("ReconciledAt")
                         .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("ReportId")
@@ -12283,6 +12321,9 @@ namespace GameGuild.API.Database.Migrations
 
                     b.Property<Guid>("TenantId")
                         .HasColumnType("uuid");
+
+                    b.Property<long?>("VarianceUsdNanos")
+                        .HasColumnType("bigint");
 
                     b.Property<string>("VerifiedSessionIds")
                         .IsRequired()
@@ -12301,6 +12342,12 @@ namespace GameGuild.API.Database.Migrations
 
                     b.ToTable("economy_ad_provider_reports", null, t =>
                         {
+                            t.HasCheckConstraint("ck_economy_ad_provider_reports_reconciliation_conservation", "\"ActualDeltaUsdNanos\" = \"ActualRevenueUsdNanos\" - \"PreviousActualRevenueUsdNanos\" AND \"VarianceUsdNanos\" = \"ActualRevenueUsdNanos\" - \"EstimatedRevenueUsdNanos\"");
+
+                            t.HasCheckConstraint("ck_economy_ad_provider_reports_reconciliation_nonnegative", "\"EstimatedRevenueUsdNanos\" >= 0 AND \"PreviousActualRevenueUsdNanos\" >= 0 AND \"HistoricalRewardSoftUnits\" >= 0");
+
+                            t.HasCheckConstraint("ck_economy_ad_provider_reports_reconciliation_shape", "(\"EstimatedRevenueUsdNanos\" IS NULL) = (\"ReconciledAt\" IS NULL) AND (\"PreviousActualRevenueUsdNanos\" IS NULL) = (\"ReconciledAt\" IS NULL) AND (\"ActualDeltaUsdNanos\" IS NULL) = (\"ReconciledAt\" IS NULL) AND (\"VarianceUsdNanos\" IS NULL) = (\"ReconciledAt\" IS NULL) AND (\"HistoricalRewardSoftUnits\" IS NULL) = (\"ReconciledAt\" IS NULL)");
+
                             t.HasCheckConstraint("ck_economy_ad_provider_reports_revenue", "\"ActualRevenueUsdNanos\" >= 0");
 
                             t.HasCheckConstraint("ck_economy_ad_provider_reports_version", "\"Version\" > 0");
@@ -12405,6 +12452,24 @@ namespace GameGuild.API.Database.Migrations
                     b.Property<DateTimeOffset>("CompletedAt")
                         .HasColumnType("timestamp with time zone");
 
+                    b.Property<string>("CompletionRequestHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("ConfirmationIdempotencyKeyHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("ConfirmationRequestHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<DateTimeOffset?>("ConfirmedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("DeferredAt")
+                        .HasColumnType("timestamp with time zone");
+
                     b.Property<string>("DestinationHash")
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
@@ -12447,6 +12512,9 @@ namespace GameGuild.API.Database.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
 
+                    b.Property<Guid?>("ProviderReportId")
+                        .HasColumnType("uuid");
+
                     b.Property<long?>("ReserveVersion")
                         .HasColumnType("bigint");
 
@@ -12484,170 +12552,29 @@ namespace GameGuild.API.Database.Migrations
                         .IsUnique()
                         .HasFilter("\"ProviderEventId\" IS NOT NULL");
 
-                    b.HasIndex("Network", "PolicyVersion");
-
-                    b.HasIndex("UserId", "CompletedAt");
-
-                    b.ToTable("economy_ad_reward_completions", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_economy_ad_reward_completions_issued_binding", "\"State\" <> 1 OR (\"RewardSoftUnits\" > 0 AND \"SourceStampId\" IS NOT NULL AND \"PostingId\" IS NOT NULL AND \"OutputLotId\" IS NOT NULL)");
-
-                            t.HasCheckConstraint("ck_economy_ad_reward_completions_reward_nonnegative", "\"RewardSoftUnits\" >= 0");
-
-                            t.HasCheckConstraint("ck_economy_ad_reward_completions_state", "\"State\" BETWEEN 1 AND 3");
-                        });
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.AdRewards.Persistence.AdRewardPendingClaimRow", b =>
-                {
-                    b.Property<Guid>("SessionId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("CompletionIdempotencyKeyHash")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<string>("CompletionRequestHash")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<string>("ConfirmationIdempotencyKeyHash")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<string>("ConfirmationRequestHash")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<DateTimeOffset?>("ConfirmedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTimeOffset>("DeferredAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("ProviderReportId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("SourceStampId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("TenantId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("SessionId");
-
                     b.HasIndex("ProviderReportId");
 
-                    b.HasIndex("TenantId", "CompletionIdempotencyKeyHash")
-                        .IsUnique();
+                    b.HasIndex("Network", "PolicyVersion");
 
                     b.HasIndex("TenantId", "ConfirmationIdempotencyKeyHash")
                         .IsUnique()
                         .HasFilter("\"ConfirmationIdempotencyKeyHash\" IS NOT NULL");
 
-                    b.ToTable("economy_ad_reward_pending_claims", (string)null);
-                });
+                    b.HasIndex("TenantId", "DeferredAt")
+                        .HasDatabaseName("ix_economy_ad_reward_completions_deferred_by_tenant")
+                        .HasFilter("\"CompletionRequestHash\" IS NOT NULL");
 
-            modelBuilder.Entity("GameGuild.Finance.Economy.AdRewards.Persistence.AdRewardProviderBatchClaimRow", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
+                    b.HasIndex("UserId", "CompletedAt");
 
-                    b.Property<string>("BatchId")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<DateTimeOffset>("ClaimedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("ProviderReportId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("SessionId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("TenantId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("SessionId");
-
-                    b.HasIndex("ProviderReportId", "SessionId")
-                        .IsUnique();
-
-                    b.ToTable("economy_ad_reward_provider_batch_claims", (string)null);
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.AdRewards.Persistence.AdRewardReconciliationRow", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
-
-                    b.Property<long>("ActualDeltaUsdNanos")
-                        .HasColumnType("bigint");
-
-                    b.Property<long>("ActualRevenueUsdNanos")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("BatchId")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<long>("EstimatedRevenueUsdNanos")
-                        .HasColumnType("bigint");
-
-                    b.Property<long>("HistoricalRewardSoftUnits")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("Network")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<long>("PreviousActualRevenueUsdNanos")
-                        .HasColumnType("bigint");
-
-                    b.Property<Guid>("ProviderReportId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTimeOffset>("ReconciledAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("ReportId")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<Guid>("TenantId")
-                        .HasColumnType("uuid");
-
-                    b.Property<long>("VarianceUsdNanos")
-                        .HasColumnType("bigint");
-
-                    b.Property<int>("Version")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ProviderReportId")
-                        .IsUnique();
-
-                    b.HasIndex("TenantId", "Network", "ReportId", "Version")
-                        .IsUnique();
-
-                    b.ToTable("economy_ad_reward_reconciliations", null, t =>
+                    b.ToTable("economy_ad_reward_completions", null, t =>
                         {
-                            t.HasCheckConstraint("ck_economy_ad_reward_reconciliations_conservation", "\"ActualDeltaUsdNanos\" = \"ActualRevenueUsdNanos\" - \"PreviousActualRevenueUsdNanos\" AND \"VarianceUsdNanos\" = \"ActualRevenueUsdNanos\" - \"EstimatedRevenueUsdNanos\"");
+                            t.HasCheckConstraint("ck_economy_ad_reward_completions_deferred_claim", "(\"ConfirmedAt\" IS NULL OR \"CompletionRequestHash\" IS NOT NULL) AND ((\"CompletionRequestHash\" IS NULL) = (\"DeferredAt\" IS NULL)) AND (\"ConfirmationIdempotencyKeyHash\" IS NULL OR (\"ConfirmedAt\" IS NOT NULL AND \"ProviderReportId\" IS NOT NULL)) AND ((\"ConfirmationIdempotencyKeyHash\" IS NULL) = (\"ConfirmationRequestHash\" IS NULL))");
 
-                            t.HasCheckConstraint("ck_economy_ad_reward_reconciliations_nonnegative", "\"EstimatedRevenueUsdNanos\" >= 0 AND \"PreviousActualRevenueUsdNanos\" >= 0 AND \"ActualRevenueUsdNanos\" >= 0 AND \"HistoricalRewardSoftUnits\" >= 0");
+                            t.HasCheckConstraint("ck_economy_ad_reward_completions_issued_binding", "\"State\" <> 1 OR (\"RewardSoftUnits\" > 0 AND \"SourceStampId\" IS NOT NULL AND \"PostingId\" IS NOT NULL AND \"OutputLotId\" IS NOT NULL)");
 
-                            t.HasCheckConstraint("ck_economy_ad_reward_reconciliations_version", "\"Version\" > 0");
+                            t.HasCheckConstraint("ck_economy_ad_reward_completions_reward_nonnegative", "\"RewardSoftUnits\" >= 0");
+
+                            t.HasCheckConstraint("ck_economy_ad_reward_completions_state", "\"State\" BETWEEN 1 AND 3");
                         });
                 });
 
@@ -12758,51 +12685,6 @@ namespace GameGuild.API.Database.Migrations
                         });
                 });
 
-            modelBuilder.Entity("GameGuild.Finance.Economy.AdRewards.Persistence.AdRewardTimelineRow", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("EvidenceHash")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<DateTimeOffset>("OccurredAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int?>("Percentage")
-                        .HasColumnType("integer");
-
-                    b.Property<long>("Sequence")
-                        .HasColumnType("bigint");
-
-                    b.Property<Guid>("SessionId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int?>("State")
-                        .HasColumnType("integer");
-
-                    b.Property<int>("TimelineKind")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("SessionId");
-
-                    b.HasIndex("TimelineKind", "SessionId", "Sequence")
-                        .IsUnique()
-                        .HasDatabaseName("ux_economy_ad_reward_session_timeline_kind_session_sequence");
-
-                    b.ToTable("economy_ad_reward_session_timeline", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_economy_ad_reward_session_timeline_kind", "(\"TimelineKind\" = 1 AND \"State\" BETWEEN 1 AND 7 AND \"Percentage\" IS NULL) OR (\"TimelineKind\" = 2 AND \"Percentage\" BETWEEN 0 AND 100 AND \"State\" IS NULL)");
-
-                            t.HasCheckConstraint("ck_economy_ad_reward_session_timeline_sequence", "\"Sequence\" > 0");
-                        });
-                });
-
             modelBuilder.Entity("GameGuild.Finance.Economy.Bounties.Persistence.BountyEscrowFragmentRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -12850,38 +12732,6 @@ namespace GameGuild.API.Database.Migrations
                             t.HasCheckConstraint("ck_economy_bounty_escrow_fragments_provenance", "\"Provenance\" BETWEEN 1 AND 7");
 
                             t.HasCheckConstraint("ck_economy_bounty_escrow_fragments_scale_positive", "\"TraceUnitsPerCoinUnit\" > 0");
-                        });
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.Bounties.Persistence.BountyExpirationEventRow", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("BountyId")
-                        .HasColumnType("uuid");
-
-                    b.Property<long>("BountyVersion")
-                        .HasColumnType("bigint");
-
-                    b.Property<DateTimeOffset>("ExpiresAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<DateTimeOffset>("RecordedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("BountyId")
-                        .IsUnique();
-
-                    b.HasIndex("RecordedAt", "Id");
-
-                    b.ToTable("economy_bounty_expiration_events", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_economy_bounty_expiration_events_time", "\"RecordedAt\" >= \"ExpiresAt\"");
-
-                            t.HasCheckConstraint("ck_economy_bounty_expiration_events_version", "\"BountyVersion\" > 1");
                         });
                 });
 
@@ -13287,45 +13137,6 @@ namespace GameGuild.API.Database.Migrations
                     b.ToView(null, (string)null);
                 });
 
-            modelBuilder.Entity("GameGuild.Finance.Economy.Marketplace.Persistence.MarketplaceEventRow", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("EventKind")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<string>("EvidenceHash")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<DateTimeOffset>("OccurredAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<long>("Sequence")
-                        .HasColumnType("bigint");
-
-                    b.Property<Guid>("SettlementId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("TenantId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("SettlementId", "Sequence")
-                        .IsUnique();
-
-                    b.ToTable("economy_marketplace_events", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_economy_marketplace_events_sequence", "\"Sequence\" > 0");
-                        });
-                });
-
             modelBuilder.Entity("GameGuild.Finance.Economy.Marketplace.Persistence.MarketplaceFundingFragmentRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -13365,52 +13176,6 @@ namespace GameGuild.API.Database.Migrations
                             t.HasCheckConstraint("ck_economy_marketplace_funding_fragments_amount", "\"AmountUnits\" > 0");
 
                             t.HasCheckConstraint("ck_economy_marketplace_funding_fragments_scale", "\"TraceUnitsPerCoinUnit\" > 0");
-                        });
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.Marketplace.Persistence.MarketplaceRefundDebtRow", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<long>("AmountUnits")
-                        .HasColumnType("bigint");
-
-                    b.Property<int>("Currency")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("EvidenceHash")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<DateTimeOffset>("RecordedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("RefundId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("ResponsibleWalletId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("SettlementId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("TenantId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("RefundId");
-
-                    b.HasIndex("SettlementId");
-
-                    b.HasIndex("TenantId", "ResponsibleWalletId", "RecordedAt");
-
-                    b.ToTable("economy_marketplace_refund_debts", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_economy_marketplace_refund_debts_amount", "\"AmountUnits\" > 0");
                         });
                 });
 
@@ -13934,54 +13699,6 @@ namespace GameGuild.API.Database.Migrations
                         });
                 });
 
-            modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyAnchorVerificationRow", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("ETag")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<Guid>("ExternalAnchorId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("KeyId")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<string>("ObjectHash")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<bool>("ObjectMatches")
-                        .HasColumnType("boolean");
-
-                    b.Property<string>("ObjectVersion")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<DateTimeOffset>("RetainUntil")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<bool>("SignatureValid")
-                        .HasColumnType("boolean");
-
-                    b.Property<DateTimeOffset>("VerifiedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("ExternalAnchorId", "VerifiedAt");
-
-                    b.ToTable("economy_anchor_verifications", (string)null);
-                });
-
             modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyApprovalRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -14341,48 +14058,6 @@ namespace GameGuild.API.Database.Migrations
                             t.HasCheckConstraint("ck_economy_compliance_evidence_lifetime", "\"ExpiresAt\" > \"IssuedAt\" AND \"ReceivedAt\" >= \"IssuedAt\"");
 
                             t.HasCheckConstraint("ck_economy_compliance_evidence_versions", "\"Version\" > 0 AND \"PolicyVersion\" > 0 AND length(btrim(\"EvidenceKind\")) > 0");
-                        });
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyComplianceHoldEventRow", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("ActorId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("EvidenceHash")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<Guid>("HoldId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Kind")
-                        .IsRequired()
-                        .HasMaxLength(50)
-                        .HasColumnType("character varying(50)");
-
-                    b.Property<DateTimeOffset>("OccurredAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<int>("Sequence")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("HoldId", "Sequence")
-                        .IsUnique();
-
-                    b.HasIndex("HoldId", "Kind", "ActorId")
-                        .IsUnique();
-
-                    b.ToTable("economy_compliance_hold_events", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_economy_compliance_hold_events_sequence", "\"Sequence\" > 0");
                         });
                 });
 
@@ -14926,6 +14601,306 @@ namespace GameGuild.API.Database.Migrations
                         });
                 });
 
+            modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyEventRow", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("ActorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("BatchId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("BountyId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long?>("BountyVersion")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid?>("ComplianceHoldId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long?>("CumulativeDisputedHardUnits")
+                        .HasColumnType("bigint");
+
+                    b.Property<long?>("DebtAmountUnits")
+                        .HasColumnType("bigint");
+
+                    b.Property<int?>("DebtCurrency")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("DebtWalletId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("DecisionCode")
+                        .HasColumnType("integer");
+
+                    b.Property<long?>("DeltaHardUnits")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("ETag")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("Evidence")
+                        .HasColumnType("text");
+
+                    b.Property<string>("EvidenceHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("EvidenceHashes")
+                        .HasColumnType("jsonb");
+
+                    b.Property<DateTimeOffset?>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ExternalAnchorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Hash")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<Guid?>("HoldId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("KeyId")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<int?>("Kind")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("KindText")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<Guid?>("LegacyCutoverTenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool?>("ObjectMatches")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("ObjectVersion")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<DateTimeOffset>("OccurredAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("OperationFingerprint")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<long?>("OutstandingHardUnits")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Payload")
+                        .HasColumnType("jsonb");
+
+                    b.Property<int?>("Percentage")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("PreviousHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<Guid?>("ProjectionWalletId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ProviderDisputeReference")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("ProviderEventId")
+                        .HasMaxLength(256)
+                        .HasColumnType("character varying(256)");
+
+                    b.Property<string>("Reason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<string>("ReauthenticationHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("RebuiltHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<Guid?>("RefundId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RequestHash")
+                        .HasMaxLength(128)
+                        .HasColumnType("character varying(128)");
+
+                    b.Property<string>("Resolution")
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("ResponsibleWalletId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("RiskDecisionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("RiskReviewCaseId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("RunId")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("Sequence")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid?>("SessionId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("SettlementId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool?>("SignatureValid")
+                        .HasColumnType("boolean");
+
+                    b.Property<long?>("SourceJournalSequence")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid?>("SourceStampId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int?>("Status")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("StreamKind")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("BountyId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_economy_events_bounty_expiration")
+                        .HasFilter("\"StreamKind\" = 12");
+
+                    b.HasIndex("Hash")
+                        .IsUnique()
+                        .HasDatabaseName("ux_economy_events_admin_withdrawal_hash")
+                        .HasFilter("\"StreamKind\" = 11");
+
+                    b.HasIndex("ProviderEventId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_economy_events_provider_event")
+                        .HasFilter("\"StreamKind\" = 2");
+
+                    b.HasIndex("SessionId")
+                        .HasDatabaseName("ix_economy_events_session");
+
+                    b.HasIndex("SourceStampId")
+                        .HasDatabaseName("ix_economy_events_source_stamp");
+
+                    b.HasIndex("ComplianceHoldId", "Sequence")
+                        .IsUnique()
+                        .HasDatabaseName("ux_economy_events_compliance_hold_sequence")
+                        .HasFilter("\"StreamKind\" = 6");
+
+                    b.HasIndex("DebtWalletId", "Sequence")
+                        .IsUnique()
+                        .HasDatabaseName("ux_economy_events_debt_sequence")
+                        .HasFilter("\"StreamKind\" = 3");
+
+                    b.HasIndex("ExternalAnchorId", "OccurredAt")
+                        .HasDatabaseName("ix_economy_events_anchor_verification")
+                        .HasFilter("\"StreamKind\" = 14");
+
+                    b.HasIndex("HoldId", "Sequence")
+                        .IsUnique()
+                        .HasDatabaseName("ux_economy_events_hold_sequence")
+                        .HasFilter("\"StreamKind\" = 4");
+
+                    b.HasIndex("LegacyCutoverTenantId", "Sequence")
+                        .IsUnique()
+                        .HasDatabaseName("ux_economy_events_legacy_cutover_sequence")
+                        .HasFilter("\"StreamKind\" = 7");
+
+                    b.HasIndex("OccurredAt", "Id")
+                        .HasDatabaseName("ix_economy_events_bounty_expiration_recorded")
+                        .HasFilter("\"StreamKind\" = 12");
+
+                    b.HasIndex("ProjectionWalletId", "OccurredAt")
+                        .HasDatabaseName("ix_economy_events_projection_wallet_detected")
+                        .HasFilter("\"StreamKind\" = 13");
+
+                    b.HasIndex("ProviderDisputeReference", "Sequence")
+                        .IsUnique()
+                        .HasDatabaseName("ux_economy_events_dispute_sequence")
+                        .HasFilter("\"StreamKind\" = 2");
+
+                    b.HasIndex("RefundId", "OccurredAt")
+                        .HasDatabaseName("ix_economy_events_refund_shortfall_refund")
+                        .HasFilter("\"StreamKind\" = 16");
+
+                    b.HasIndex("RiskDecisionId", "EvidenceHash")
+                        .IsUnique()
+                        .HasDatabaseName("ux_economy_events_risk_evidence")
+                        .HasFilter("\"StreamKind\" = 15");
+
+                    b.HasIndex("RiskReviewCaseId", "Sequence")
+                        .IsUnique()
+                        .HasDatabaseName("ux_economy_events_review_case_sequence")
+                        .HasFilter("\"StreamKind\" = 5");
+
+                    b.HasIndex("RunId", "Sequence")
+                        .IsUnique()
+                        .HasDatabaseName("ux_economy_events_admin_withdrawal_sequence")
+                        .HasFilter("\"StreamKind\" = 11");
+
+                    b.HasIndex("SettlementId", "Sequence")
+                        .IsUnique()
+                        .HasDatabaseName("ux_economy_events_settlement_sequence")
+                        .HasFilter("\"StreamKind\" = 8");
+
+                    b.HasIndex("SourceStampId", "Sequence")
+                        .IsUnique()
+                        .HasDatabaseName("ux_economy_events_source_stamp_sequence")
+                        .HasFilter("\"StreamKind\" = 1");
+
+                    b.HasIndex("ComplianceHoldId", "KindText", "ActorId")
+                        .IsUnique()
+                        .HasDatabaseName("ux_economy_events_compliance_hold_kind_actor")
+                        .HasFilter("\"StreamKind\" = 6");
+
+                    b.HasIndex("TenantId", "ResponsibleWalletId", "OccurredAt")
+                        .HasDatabaseName("ix_economy_events_refund_shortfall_wallet")
+                        .HasFilter("\"StreamKind\" = 16");
+
+                    b.HasIndex(new[] { "SessionId", "Sequence" }, "EconomyEventAdRewardMilestoneSequence")
+                        .IsUnique()
+                        .HasDatabaseName("ux_economy_events_ad_reward_milestone_sequence")
+                        .HasFilter("\"StreamKind\" = 10");
+
+                    b.HasIndex(new[] { "SessionId", "Sequence" }, "EconomyEventAdRewardSessionSequence")
+                        .IsUnique()
+                        .HasDatabaseName("ux_economy_events_ad_reward_session_sequence")
+                        .HasFilter("\"StreamKind\" = 9");
+
+                    b.ToTable("economy_events", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_economy_events_refund_shortfall_shape", "(\"StreamKind\" = 16 AND \"RefundId\" IS NOT NULL AND \"SettlementId\" IS NOT NULL AND \"TenantId\" IS NOT NULL AND \"ResponsibleWalletId\" IS NOT NULL AND \"DebtCurrency\" IS NOT NULL AND \"DebtAmountUnits\" IS NOT NULL AND \"EvidenceHash\" IS NOT NULL AND \"Sequence\" = 0 AND \"Kind\" IS NULL AND \"KindText\" IS NULL AND \"ActorId\" IS NULL AND \"SourceStampId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ETag\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL AND \"RiskDecisionId\" IS NULL AND \"OperationFingerprint\" IS NULL AND \"Payload\" IS NULL) OR (\"StreamKind\" <> 16 AND \"RefundId\" IS NULL AND \"ResponsibleWalletId\" IS NULL AND \"DebtCurrency\" IS NULL AND \"DebtAmountUnits\" IS NULL)");
+
+                            t.HasCheckConstraint("ck_economy_events_risk_evidence_shape", "(\"StreamKind\" = 15 AND \"RiskDecisionId\" IS NOT NULL AND \"OperationFingerprint\" IS NOT NULL AND \"KindText\" IS NOT NULL AND \"EvidenceHash\" IS NOT NULL AND \"Payload\" IS NOT NULL AND \"Sequence\" = 0 AND \"TenantId\" IS NULL AND \"Kind\" IS NULL AND \"ActorId\" IS NULL AND \"SourceStampId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SettlementId\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ETag\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR (\"StreamKind\" <> 15 AND \"RiskDecisionId\" IS NULL AND \"OperationFingerprint\" IS NULL AND \"Payload\" IS NULL)");
+
+                            t.HasCheckConstraint("ck_economy_events_sequence", "\"StreamKind\" IN (13, 14, 15, 16) OR \"Sequence\" > 0");
+
+                            t.HasCheckConstraint("ck_economy_events_stream_shape", "(\"StreamKind\" = 1 AND \"SourceStampId\" IS NOT NULL AND \"Kind\" IS NOT NULL AND \"EvidenceHash\" IS NOT NULL AND \"TenantId\" IS NULL AND \"KindText\" IS NULL AND \"ActorId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SettlementId\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"ETag\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR (\"StreamKind\" = 2 AND \"ProviderEventId\" IS NOT NULL AND \"ProviderDisputeReference\" IS NOT NULL AND \"SourceStampId\" IS NOT NULL AND \"Status\" IS NOT NULL AND \"CumulativeDisputedHardUnits\" IS NOT NULL AND \"RequestHash\" IS NOT NULL AND \"TenantId\" IS NULL AND \"Kind\" IS NULL AND \"KindText\" IS NULL AND \"ActorId\" IS NULL AND \"EvidenceHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SettlementId\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"ETag\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR (\"StreamKind\" = 3 AND \"DebtWalletId\" IS NOT NULL AND \"SourceStampId\" IS NOT NULL AND \"DeltaHardUnits\" IS NOT NULL AND \"OutstandingHardUnits\" IS NOT NULL AND \"TenantId\" IS NULL AND \"Kind\" IS NULL AND \"KindText\" IS NULL AND \"ActorId\" IS NULL AND \"EvidenceHash\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SettlementId\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"ETag\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR (\"StreamKind\" = 4 AND \"HoldId\" IS NOT NULL AND \"Kind\" IS NOT NULL AND \"ActorId\" IS NOT NULL AND \"EvidenceHash\" IS NOT NULL AND \"TenantId\" IS NULL AND \"KindText\" IS NULL AND \"SourceStampId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SettlementId\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"ETag\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR (\"StreamKind\" = 5 AND \"RiskReviewCaseId\" IS NOT NULL AND \"Kind\" IS NOT NULL AND \"ActorId\" IS NOT NULL AND \"EvidenceHashes\" IS NOT NULL AND \"TenantId\" IS NULL AND \"KindText\" IS NULL AND \"EvidenceHash\" IS NULL AND \"SourceStampId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SettlementId\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"ETag\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR (\"StreamKind\" = 6 AND \"ComplianceHoldId\" IS NOT NULL AND \"KindText\" IS NOT NULL AND \"ActorId\" IS NOT NULL AND \"EvidenceHash\" IS NOT NULL AND \"TenantId\" IS NULL AND \"Kind\" IS NULL AND \"SourceStampId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SettlementId\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"ETag\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR (\"StreamKind\" = 7 AND \"LegacyCutoverTenantId\" IS NOT NULL AND \"BatchId\" IS NOT NULL AND \"Kind\" IS NOT NULL AND \"ActorId\" IS NOT NULL AND \"Reason\" IS NOT NULL AND \"ReauthenticationHash\" IS NOT NULL AND \"EvidenceHash\" IS NOT NULL AND \"TenantId\" IS NULL AND \"KindText\" IS NULL AND \"SourceStampId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"SettlementId\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"ETag\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR (\"StreamKind\" = 8 AND \"TenantId\" IS NOT NULL AND \"SettlementId\" IS NOT NULL AND \"KindText\" IS NOT NULL AND \"EvidenceHash\" IS NOT NULL AND \"Kind\" IS NULL AND \"ActorId\" IS NULL AND \"SourceStampId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"ETag\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR (\"StreamKind\" = 9 AND \"SessionId\" IS NOT NULL AND \"Kind\" IS NOT NULL AND \"EvidenceHash\" IS NOT NULL AND \"TenantId\" IS NULL AND \"KindText\" IS NULL AND \"ActorId\" IS NULL AND \"SourceStampId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SettlementId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"ETag\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR (\"StreamKind\" = 10 AND \"SessionId\" IS NOT NULL AND \"Percentage\" IS NOT NULL AND \"EvidenceHash\" IS NOT NULL AND \"TenantId\" IS NULL AND \"Kind\" IS NULL AND \"KindText\" IS NULL AND \"ActorId\" IS NULL AND \"SourceStampId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SettlementId\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"ETag\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR (\"StreamKind\" = 11 AND \"TenantId\" IS NOT NULL AND \"RunId\" IS NOT NULL AND \"KindText\" IS NOT NULL AND \"Evidence\" IS NOT NULL AND \"PreviousHash\" IS NOT NULL AND \"Hash\" IS NOT NULL AND \"Kind\" IS NULL AND \"EvidenceHash\" IS NULL AND \"SourceStampId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SettlementId\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"ETag\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR (\"StreamKind\" = 12 AND \"BountyId\" IS NOT NULL AND \"ExpiresAt\" IS NOT NULL AND \"BountyVersion\" IS NOT NULL AND \"TenantId\" IS NULL AND \"Kind\" IS NULL AND \"KindText\" IS NULL AND \"ActorId\" IS NULL AND \"EvidenceHash\" IS NULL AND \"SourceStampId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SettlementId\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"ETag\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR (\"StreamKind\" = 13 AND \"ProjectionWalletId\" IS NOT NULL AND \"PreviousHash\" IS NOT NULL AND \"RebuiltHash\" IS NOT NULL AND \"SourceJournalSequence\" IS NOT NULL AND \"TenantId\" IS NULL AND \"Kind\" IS NULL AND \"KindText\" IS NULL AND \"ActorId\" IS NULL AND \"EvidenceHash\" IS NULL AND \"SourceStampId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SettlementId\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"ExpiresAt\" IS NULL AND \"BountyVersion\" IS NULL AND \"ExternalAnchorId\" IS NULL AND \"KeyId\" IS NULL AND \"ObjectVersion\" IS NULL AND \"ETag\" IS NULL AND \"SignatureValid\" IS NULL AND \"ObjectMatches\" IS NULL) OR (\"StreamKind\" = 14 AND \"ExternalAnchorId\" IS NOT NULL AND \"EvidenceHash\" IS NOT NULL AND \"ExpiresAt\" IS NOT NULL AND \"KeyId\" IS NOT NULL AND \"ObjectVersion\" IS NOT NULL AND \"ETag\" IS NOT NULL AND \"SignatureValid\" IS NOT NULL AND \"ObjectMatches\" IS NOT NULL AND \"TenantId\" IS NULL AND \"Kind\" IS NULL AND \"KindText\" IS NULL AND \"ActorId\" IS NULL AND \"SourceStampId\" IS NULL AND \"ProviderEventId\" IS NULL AND \"ProviderDisputeReference\" IS NULL AND \"Status\" IS NULL AND \"CumulativeDisputedHardUnits\" IS NULL AND \"RequestHash\" IS NULL AND \"DebtWalletId\" IS NULL AND \"DeltaHardUnits\" IS NULL AND \"OutstandingHardUnits\" IS NULL AND \"HoldId\" IS NULL AND \"RiskReviewCaseId\" IS NULL AND \"EvidenceHashes\" IS NULL AND \"Resolution\" IS NULL AND \"DecisionCode\" IS NULL AND \"ComplianceHoldId\" IS NULL AND \"LegacyCutoverTenantId\" IS NULL AND \"BatchId\" IS NULL AND \"Reason\" IS NULL AND \"ReauthenticationHash\" IS NULL AND \"SettlementId\" IS NULL AND \"SessionId\" IS NULL AND \"Percentage\" IS NULL AND \"RunId\" IS NULL AND \"Evidence\" IS NULL AND \"PreviousHash\" IS NULL AND \"Hash\" IS NULL AND \"BountyId\" IS NULL AND \"BountyVersion\" IS NULL AND \"ProjectionWalletId\" IS NULL AND \"RebuiltHash\" IS NULL AND \"SourceJournalSequence\" IS NULL) OR (\"StreamKind\" = 15 AND \"RiskDecisionId\" IS NOT NULL) OR (\"StreamKind\" = 16 AND \"RefundId\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("ck_economy_events_values", "(\"StreamKind\" <> 2 OR \"CumulativeDisputedHardUnits\" > 0) AND (\"StreamKind\" <> 3 OR (\"DeltaHardUnits\" <> 0 AND \"OutstandingHardUnits\" >= 0)) AND (\"StreamKind\" <> 7 OR \"Kind\" BETWEEN 1 AND 4) AND (\"StreamKind\" <> 9 OR \"Kind\" BETWEEN 1 AND 7) AND (\"StreamKind\" <> 10 OR \"Percentage\" BETWEEN 0 AND 100) AND (\"StreamKind\" <> 12 OR (\"BountyVersion\" > 1 AND \"OccurredAt\" >= \"ExpiresAt\")) AND (\"StreamKind\" <> 13 OR \"SourceJournalSequence\" >= 0) AND (\"StreamKind\" <> 16 OR \"DebtAmountUnits\" > 0)");
+                        });
+                });
+
             modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyExternalAnchorRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -15104,44 +15079,6 @@ namespace GameGuild.API.Database.Migrations
                             t.HasCheckConstraint("ck_economy_funding_claims_provider_reversal_bounds", "\"CumulativeProviderReversalUnits\" >= 0 AND \"CumulativeProviderReversalUnits\" <= \"AuthoritativeUsdMinorUnits\"");
 
                             t.HasCheckConstraint("ck_economy_funding_claims_version_positive", "\"Version\" > 0");
-                        });
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyHoldEventRow", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("ActorId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("EvidenceHash")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<Guid>("HoldId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("Kind")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTimeOffset>("OccurredAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<long>("Sequence")
-                        .HasColumnType("bigint");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("HoldId", "Sequence")
-                        .IsUnique()
-                        .HasDatabaseName("ux_economy_hold_events_hold_sequence");
-
-                    b.ToTable("economy_hold_events", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_economy_hold_events_sequence_positive", "\"Sequence\" > 0");
                         });
                 });
 
@@ -15511,327 +15448,6 @@ namespace GameGuild.API.Database.Migrations
                             t.HasCheckConstraint("ck_economy_kill_switches_release_proposal", "(\"ReleaseProposedBy\" IS NULL AND \"ReleaseProposedAt\" IS NULL AND \"ReleaseProposalReauthenticationHash\" IS NULL) OR (\"ReleaseProposedBy\" IS NOT NULL AND \"ReleaseProposedAt\" >= \"ActivatedAt\" AND length(btrim(\"ReleaseProposalReauthenticationHash\")) > 0)");
 
                             t.HasCheckConstraint("ck_economy_kill_switches_state", "(\"IsActive\" AND \"ReleasedAt\" IS NULL) OR (NOT \"IsActive\" AND \"ReleasedAt\" >= \"ActivatedAt\")");
-                        });
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyLegacyCutoverAuditRow", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("ActorId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("BatchId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("EvidenceHash")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<string>("Reason")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<string>("ReauthenticationHash")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<DateTimeOffset>("RecordedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<long>("Sequence")
-                        .HasColumnType("bigint");
-
-                    b.Property<int>("State")
-                        .HasColumnType("integer");
-
-                    b.Property<Guid>("TenantId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("TenantId", "Sequence")
-                        .IsUnique();
-
-                    b.ToTable("economy_legacy_cutover_audit", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_economy_legacy_cutover_audit_sequence", "\"Sequence\" > 0");
-
-                            t.HasCheckConstraint("ck_economy_legacy_cutover_audit_state", "\"State\" BETWEEN 1 AND 4");
-                        });
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyLegacyCutoverRow", b =>
-                {
-                    b.Property<Guid>("TenantId")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTimeOffset?>("ActivatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("BatchId")
-                        .HasColumnType("uuid");
-
-                    b.Property<long>("Epoch")
-                        .HasColumnType("bigint");
-
-                    b.Property<DateTimeOffset?>("FirstApprovedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("FirstApprovedBy")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTimeOffset>("ProposedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("ProposedBy")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Reason")
-                        .IsRequired()
-                        .HasMaxLength(500)
-                        .HasColumnType("character varying(500)");
-
-                    b.Property<string>("ReauthenticationHash")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<DateTimeOffset?>("RolledBackAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid?>("RolledBackBy")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("SecondApprovedBy")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("State")
-                        .HasColumnType("integer");
-
-                    b.Property<long>("Version")
-                        .IsConcurrencyToken()
-                        .HasColumnType("bigint");
-
-                    b.HasKey("TenantId");
-
-                    b.HasIndex("BatchId")
-                        .IsUnique();
-
-                    b.ToTable("economy_legacy_cutovers", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_economy_legacy_cutovers_epoch", "\"Epoch\" > 0 AND \"Version\" > 0");
-
-                            t.HasCheckConstraint("ck_economy_legacy_cutovers_state", "\"State\" BETWEEN 1 AND 4");
-                        });
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyLegacyShadowBatchRow", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<long>("BackfilledHardUnits")
-                        .HasColumnType("bigint");
-
-                    b.Property<DateTimeOffset>("CapturedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<long>("ExpectedHardUnits")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("FailureCode")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<int>("FinancialLedgerEntryCount")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("FinancialLedgerSnapshotHash")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<string>("JurisdictionCode")
-                        .IsRequired()
-                        .HasMaxLength(16)
-                        .HasColumnType("character varying(16)");
-
-                    b.Property<long>("PolicyVersion")
-                        .HasColumnType("bigint");
-
-                    b.Property<long>("ReconciledHardUnits")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("RequestHash")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<Guid>("RequestedBy")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("State")
-                        .HasColumnType("integer");
-
-                    b.Property<Guid>("TenantId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("TransactionCount")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("TransactionSnapshotHash")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<DateTimeOffset>("UpdatedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<long>("Version")
-                        .IsConcurrencyToken()
-                        .HasColumnType("bigint");
-
-                    b.Property<int>("WalletCount")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("WalletSnapshotHash")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("RequestHash")
-                        .IsUnique();
-
-                    b.HasIndex("TenantId", "State");
-
-                    b.ToTable("economy_legacy_shadow_batches", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_economy_legacy_shadow_batches_counts", "\"WalletCount\" >= 0 AND \"TransactionCount\" >= 0 AND \"FinancialLedgerEntryCount\" >= 0");
-
-                            t.HasCheckConstraint("ck_economy_legacy_shadow_batches_state", "\"State\" BETWEEN 1 AND 8");
-
-                            t.HasCheckConstraint("ck_economy_legacy_shadow_batches_units", "\"ExpectedHardUnits\" >= 0 AND \"BackfilledHardUnits\" >= 0 AND \"ReconciledHardUnits\" >= 0");
-
-                            t.HasCheckConstraint("ck_economy_legacy_shadow_batches_version", "\"Version\" > 0");
-                        });
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyLegacyShadowWalletRow", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("BatchId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTimeOffset>("CapturedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<long>("CompletedCreditsMinorUnits")
-                        .HasColumnType("bigint");
-
-                    b.Property<long>("CompletedDebitsMinorUnits")
-                        .HasColumnType("bigint");
-
-                    b.Property<Guid>("CreditLotId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid?>("EconomyWalletId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("FailureCode")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<string>("JournalHash")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<long?>("JournalSequence")
-                        .HasColumnType("bigint");
-
-                    b.Property<long>("LegacyBalanceMinorUnits")
-                        .HasColumnType("bigint");
-
-                    b.Property<Guid>("LegacyWalletId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTimeOffset?>("ObservedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("OwnerId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTimeOffset?>("PostedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("PostingId")
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTimeOffset?>("ReconciledAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("ReconciliationHash")
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<string>("SnapshotHash")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<Guid>("SourceStampId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("State")
-                        .HasColumnType("integer");
-
-                    b.Property<Guid>("TenantId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("TransactionCount")
-                        .HasColumnType("integer");
-
-                    b.Property<long>("Version")
-                        .IsConcurrencyToken()
-                        .HasColumnType("bigint");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("CreditLotId")
-                        .IsUnique();
-
-                    b.HasIndex("EconomyWalletId");
-
-                    b.HasIndex("PostingId")
-                        .IsUnique();
-
-                    b.HasIndex("SourceStampId")
-                        .IsUnique();
-
-                    b.HasIndex("BatchId", "LegacyWalletId")
-                        .IsUnique();
-
-                    b.ToTable("economy_legacy_shadow_wallets", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_economy_legacy_shadow_wallets_state", "\"State\" BETWEEN 1 AND 5");
-
-                            t.HasCheckConstraint("ck_economy_legacy_shadow_wallets_transactions", "\"TransactionCount\" >= 0");
-
-                            t.HasCheckConstraint("ck_economy_legacy_shadow_wallets_units", "\"LegacyBalanceMinorUnits\" >= 0 AND \"CompletedCreditsMinorUnits\" >= 0 AND \"CompletedDebitsMinorUnits\" >= 0");
-
-                            t.HasCheckConstraint("ck_economy_legacy_shadow_wallets_version", "\"Version\" > 0");
                         });
                 });
 
@@ -16456,42 +16072,6 @@ namespace GameGuild.API.Database.Migrations
                         });
                 });
 
-            modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyProjectionReconciliationEventRow", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<DateTimeOffset>("DetectedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("PreviousHash")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<string>("RebuiltHash")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<long>("SourceJournalSequence")
-                        .HasColumnType("bigint");
-
-                    b.Property<Guid>("WalletId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("WalletId", "DetectedAt")
-                        .HasDatabaseName("ix_economy_projection_reconciliation_events_wallet_detected");
-
-                    b.ToTable("economy_projection_reconciliation_events", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_economy_projection_events_sequence_nonnegative", "\"SourceJournalSequence\" >= 0");
-                        });
-                });
-
             modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyProtectedChangeCooldownRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -16532,53 +16112,6 @@ namespace GameGuild.API.Database.Migrations
                             t.HasCheckConstraint("ck_economy_protected_change_cooldowns_version", "\"Version\" > 0");
 
                             t.HasCheckConstraint("ck_economy_protected_change_cooldowns_window", "\"AvailableAt\" > \"ChangedAt\"");
-                        });
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyProviderDisputeEventRow", b =>
-                {
-                    b.Property<string>("ProviderEventId")
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<long>("CumulativeDisputedHardUnits")
-                        .HasColumnType("bigint");
-
-                    b.Property<DateTimeOffset>("OccurredAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("ProviderDisputeReference")
-                        .IsRequired()
-                        .HasMaxLength(256)
-                        .HasColumnType("character varying(256)");
-
-                    b.Property<long>("ProviderSequence")
-                        .HasColumnType("bigint");
-
-                    b.Property<string>("RequestHash")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<Guid>("SourceStampId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("Status")
-                        .HasColumnType("integer");
-
-                    b.HasKey("ProviderEventId");
-
-                    b.HasIndex("SourceStampId");
-
-                    b.HasIndex("ProviderDisputeReference", "ProviderSequence")
-                        .IsUnique()
-                        .HasDatabaseName("ux_economy_provider_dispute_events_dispute_sequence");
-
-                    b.ToTable("economy_provider_dispute_events", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_economy_provider_dispute_events_amount_positive", "\"CumulativeDisputedHardUnits\" > 0");
-
-                            t.HasCheckConstraint("ck_economy_provider_dispute_events_sequence_positive", "\"ProviderSequence\" > 0");
                         });
                 });
 
@@ -17023,46 +16556,6 @@ namespace GameGuild.API.Database.Migrations
                         });
                 });
 
-            modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyRiskAuditEvidenceRow", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("EventKind")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<string>("EvidenceHash")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<string>("OperationFingerprint")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<string>("Payload")
-                        .IsRequired()
-                        .HasColumnType("jsonb");
-
-                    b.Property<DateTimeOffset>("RecordedAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<Guid>("RiskDecisionId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("RiskDecisionId", "EvidenceHash")
-                        .IsUnique()
-                        .HasDatabaseName("ux_economy_risk_audit_evidence_decision_hash");
-
-                    b.ToTable("economy_risk_audit_evidence", (string)null);
-                });
-
             modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyRiskCounterReservationRow", b =>
                 {
                     b.Property<Guid>("Id")
@@ -17339,49 +16832,6 @@ namespace GameGuild.API.Database.Migrations
                         });
                 });
 
-            modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyRiskReviewEventRow", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("ActorId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int?>("DecisionCode")
-                        .HasColumnType("integer");
-
-                    b.Property<string>("EvidenceHashes")
-                        .IsRequired()
-                        .HasColumnType("jsonb");
-
-                    b.Property<int>("Kind")
-                        .HasColumnType("integer");
-
-                    b.Property<DateTimeOffset>("OccurredAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("Resolution")
-                        .HasColumnType("text");
-
-                    b.Property<Guid>("RiskReviewCaseId")
-                        .HasColumnType("uuid");
-
-                    b.Property<long>("Sequence")
-                        .HasColumnType("bigint");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("RiskReviewCaseId", "Sequence")
-                        .IsUnique()
-                        .HasDatabaseName("ux_economy_risk_review_events_case_sequence");
-
-                    b.ToTable("economy_risk_review_events", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_economy_risk_review_events_sequence_positive", "\"Sequence\" > 0");
-                        });
-                });
-
             modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyRootReversalStateRow", b =>
                 {
                     b.Property<Guid>("RootSourceStampId")
@@ -17490,41 +16940,6 @@ namespace GameGuild.API.Database.Migrations
                             t.HasCheckConstraint("ck_economy_self_service_transfer_intents_parties_distinct", "\"ActorId\" <> \"RecipientUserId\"");
 
                             t.HasCheckConstraint("ck_economy_self_service_transfer_intents_type_valid", "\"TransferType\" IN (1, 2, 3)");
-                        });
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomySourceStampEventRow", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("EvidenceHash")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<DateTimeOffset>("OccurredAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<long>("Sequence")
-                        .HasColumnType("bigint");
-
-                    b.Property<Guid>("SourceStampId")
-                        .HasColumnType("uuid");
-
-                    b.Property<int>("State")
-                        .HasColumnType("integer");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("SourceStampId", "Sequence")
-                        .IsUnique()
-                        .HasDatabaseName("ux_economy_source_stamp_events_source_sequence");
-
-                    b.ToTable("economy_source_stamp_events", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_economy_source_stamp_events_sequence_positive", "\"Sequence\" > 0");
                         });
                 });
 
@@ -17932,46 +17347,6 @@ namespace GameGuild.API.Database.Migrations
                         });
                 });
 
-            modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyWalletDebtEventRow", b =>
-                {
-                    b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("uuid");
-
-                    b.Property<long>("DeltaHardUnits")
-                        .HasColumnType("bigint");
-
-                    b.Property<DateTimeOffset>("OccurredAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<long>("OutstandingHardUnits")
-                        .HasColumnType("bigint");
-
-                    b.Property<long>("Sequence")
-                        .HasColumnType("bigint");
-
-                    b.Property<Guid>("SourceStampId")
-                        .HasColumnType("uuid");
-
-                    b.Property<Guid>("WalletId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("Id");
-
-                    b.HasIndex("SourceStampId");
-
-                    b.HasIndex("WalletId", "Sequence")
-                        .IsUnique()
-                        .HasDatabaseName("ux_economy_wallet_debt_events_wallet_sequence");
-
-                    b.ToTable("economy_wallet_debt_events", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_economy_wallet_debt_events_delta_nonzero", "\"DeltaHardUnits\" <> 0 AND \"OutstandingHardUnits\" >= 0");
-
-                            t.HasCheckConstraint("ck_economy_wallet_debt_events_sequence_positive", "\"Sequence\" > 0");
-                        });
-                });
-
             modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyWalletDebtRow", b =>
                 {
                     b.Property<Guid>("WalletId")
@@ -18270,54 +17645,6 @@ namespace GameGuild.API.Database.Migrations
                     b.ToTable((string)null);
 
                     b.ToView(null, (string)null);
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.Treasury.AdminWithdrawalAuditEventRow", b =>
-                {
-                    b.Property<Guid>("RunId")
-                        .HasColumnType("uuid");
-
-                    b.Property<long>("Sequence")
-                        .HasColumnType("bigint");
-
-                    b.Property<Guid?>("ActorId")
-                        .HasColumnType("uuid");
-
-                    b.Property<string>("Evidence")
-                        .IsRequired()
-                        .HasColumnType("text");
-
-                    b.Property<string>("Hash")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<string>("Kind")
-                        .IsRequired()
-                        .HasMaxLength(100)
-                        .HasColumnType("character varying(100)");
-
-                    b.Property<DateTimeOffset>("OccurredAt")
-                        .HasColumnType("timestamp with time zone");
-
-                    b.Property<string>("PreviousHash")
-                        .IsRequired()
-                        .HasMaxLength(128)
-                        .HasColumnType("character varying(128)");
-
-                    b.Property<Guid>("TenantId")
-                        .HasColumnType("uuid");
-
-                    b.HasKey("RunId", "Sequence");
-
-                    b.HasIndex("Hash")
-                        .IsUnique()
-                        .HasDatabaseName("ux_economy_admin_withdrawal_audit_events_hash");
-
-                    b.ToTable("economy_admin_withdrawal_audit_events", null, t =>
-                        {
-                            t.HasCheckConstraint("ck_economy_admin_withdrawal_audit_events_sequence", "\"Sequence\" > 0");
-                        });
                 });
 
             modelBuilder.Entity("GameGuild.Finance.Ledgers.Entities.Ledger", b =>
@@ -20300,7 +19627,7 @@ namespace GameGuild.API.Database.Migrations
 
                             t.HasCheckConstraint("ck_mfa_recovery_status", "status IN ('Pending', 'AwaitingConfirmation', 'Completed', 'Cancelled', 'Expired')");
 
-                            t.HasCheckConstraint("ck_mfa_recovery_tokens", "(request_token_hash IS NULL AND confirmation_token_hash IS NULL AND confirmation_token_expires_at IS NULL)\r\nOR (request_token_hash ~ '^[a-f0-9]{64}$')");
+                            t.HasCheckConstraint("ck_mfa_recovery_tokens", "(request_token_hash IS NULL AND confirmation_token_hash IS NULL AND confirmation_token_expires_at IS NULL)\nOR (request_token_hash ~ '^[a-f0-9]{64}$')");
                         });
                 });
 
@@ -20382,7 +19709,7 @@ namespace GameGuild.API.Database.Migrations
                         {
                             t.HasCheckConstraint("ck_recovery_approvals_factor", "factor IN ('TrustedContact', 'Passkey')");
 
-                            t.HasCheckConstraint("ck_recovery_approvals_factor_target", "(factor = 'Passkey' AND webauthn_credential_id IS NOT NULL AND approval_code_hash IS NULL AND trusted_contact_id IS NULL)\r\nOR (factor = 'TrustedContact' AND trusted_contact_id IS NOT NULL AND approval_code_hash IS NOT NULL AND webauthn_credential_id IS NULL)");
+                            t.HasCheckConstraint("ck_recovery_approvals_factor_target", "(factor = 'Passkey' AND webauthn_credential_id IS NOT NULL AND approval_code_hash IS NULL AND trusted_contact_id IS NULL)\nOR (factor = 'TrustedContact' AND trusted_contact_id IS NOT NULL AND approval_code_hash IS NOT NULL AND webauthn_credential_id IS NULL)");
                         });
                 });
 
@@ -20868,7 +20195,7 @@ namespace GameGuild.API.Database.Migrations
 
                     b.ToTable("sign_in_mfa_challenges", "gameguild.authentication", t =>
                         {
-                            t.HasCheckConstraint("ck_sign_in_mfa_enrollment_binding", "(enrollment_configuration_id IS NULL AND enrollment_secret_fingerprint IS NULL AND enrollment_initialized_at IS NULL)\r\nOR (purpose = 'EnrollFactor' AND enrollment_configuration_id IS NOT NULL\r\n    AND enrollment_configuration_id <> '00000000-0000-0000-0000-000000000000'::uuid\r\n    AND enrollment_secret_fingerprint IS NOT NULL AND enrollment_secret_fingerprint ~ '^[a-f0-9]{64}$'\r\n    AND enrollment_initialized_at IS NOT NULL AND enrollment_initialized_at >= created_at AND enrollment_initialized_at < expires_at)");
+                            t.HasCheckConstraint("ck_sign_in_mfa_enrollment_binding", "(enrollment_configuration_id IS NULL AND enrollment_secret_fingerprint IS NULL AND enrollment_initialized_at IS NULL)\nOR (purpose = 'EnrollFactor' AND enrollment_configuration_id IS NOT NULL\n    AND enrollment_configuration_id <> '00000000-0000-0000-0000-000000000000'::uuid\n    AND enrollment_secret_fingerprint IS NOT NULL AND enrollment_secret_fingerprint ~ '^[a-f0-9]{64}$'\n    AND enrollment_initialized_at IS NOT NULL AND enrollment_initialized_at >= created_at AND enrollment_initialized_at < expires_at)");
 
                             t.HasCheckConstraint("ck_sign_in_mfa_lifetime", "expires_at > created_at AND expires_at <= created_at + INTERVAL '5 minutes'");
 
@@ -34666,6 +33993,340 @@ namespace GameGuild.API.Database.Migrations
                     b.ToTable("social_blog_slug_history", (string)null);
                 });
 
+            modelBuilder.Entity("GameGuild.Social.Events.ChoiceCycle", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("OccurrenceId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("ProposalsOpenAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ResolutionNote")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("SeriesId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("VotingClosesAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("VotingOpensAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("WinningProposalId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OccurrenceId")
+                        .IsUnique();
+
+                    b.HasIndex("SeriesId");
+
+                    b.HasIndex("WinningProposalId");
+
+                    b.HasIndex("Status", "VotingClosesAt");
+
+                    b.ToTable("social_event_choice_cycles", (string)null);
+                });
+
+            modelBuilder.Entity("GameGuild.Social.Events.EventOccurrence", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("AdoptedProposalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CancellationReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTime?>("CancelledAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("CompletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<bool>("DstAdjusted")
+                        .HasColumnType("boolean");
+
+                    b.Property<DateTime>("EndsAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateOnly>("LocalStartDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("OccurrenceNo")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("SeriesId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("StartsAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SeriesId", "OccurrenceNo")
+                        .IsUnique();
+
+                    b.HasIndex("SeriesId", "StartsAtUtc");
+
+                    b.HasIndex("StartsAtUtc", "Status");
+
+                    b.ToTable("social_event_occurrences", (string)null);
+                });
+
+            modelBuilder.Entity("GameGuild.Social.Events.EventProposal", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AuthorUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CycleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<int?>("EstimatedMinutes")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Format")
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<DateTime>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorUserId");
+
+                    b.HasIndex("CycleId", "Status");
+
+                    b.ToTable("social_event_proposals", (string)null);
+                });
+
+            modelBuilder.Entity("GameGuild.Social.Events.EventSeries", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("ConcludedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.Property<DateTime?>("GeneratedUntilUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("HorizonWeeks")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("HostUserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("LastOccurrenceNo")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MaxProposalsPerMember")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MinProposals")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("ProposalWindowDays")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime?>("PublishedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Slug")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("TimeZoneId")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(160)
+                        .HasColumnType("character varying(160)");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.Property<int>("VoteWindowDays")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Status", "GeneratedUntilUtc");
+
+                    b.HasIndex("TenantId", "Slug")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "Status");
+
+                    b.ToTable("social_event_series", (string)null);
+                });
+
+            modelBuilder.Entity("GameGuild.Social.Events.ProposalVote", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("CycleId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime?>("DeletedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("ProposalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Version")
+                        .IsConcurrencyToken()
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProposalId");
+
+                    b.HasIndex("CycleId", "UserId")
+                        .IsUnique();
+
+                    b.ToTable("social_event_proposal_votes", (string)null);
+                });
+
             modelBuilder.Entity("GameGuild.Social.Feed.FeedItem", b =>
                 {
                     b.Property<Guid>("Id")
@@ -39451,51 +39112,12 @@ namespace GameGuild.API.Database.Migrations
                     b.Navigation("FeatureFlag");
                 });
 
-            modelBuilder.Entity("GameGuild.Finance.Economy.AdRewards.Persistence.AdRewardPendingClaimRow", b =>
+            modelBuilder.Entity("GameGuild.Finance.Economy.AdRewards.Persistence.AdRewardCompletionRow", b =>
                 {
                     b.HasOne("GameGuild.Finance.Economy.AdRewards.Persistence.AdProviderReportRow", null)
                         .WithMany()
                         .HasForeignKey("ProviderReportId")
                         .OnDelete(DeleteBehavior.Restrict);
-
-                    b.HasOne("GameGuild.Finance.Economy.AdRewards.Persistence.AdRewardSessionRow", null)
-                        .WithOne()
-                        .HasForeignKey("GameGuild.Finance.Economy.AdRewards.Persistence.AdRewardPendingClaimRow", "SessionId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.AdRewards.Persistence.AdRewardProviderBatchClaimRow", b =>
-                {
-                    b.HasOne("GameGuild.Finance.Economy.AdRewards.Persistence.AdProviderReportRow", null)
-                        .WithMany()
-                        .HasForeignKey("ProviderReportId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("GameGuild.Finance.Economy.AdRewards.Persistence.AdRewardSessionRow", null)
-                        .WithMany()
-                        .HasForeignKey("SessionId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.AdRewards.Persistence.AdRewardReconciliationRow", b =>
-                {
-                    b.HasOne("GameGuild.Finance.Economy.AdRewards.Persistence.AdProviderReportRow", null)
-                        .WithOne()
-                        .HasForeignKey("GameGuild.Finance.Economy.AdRewards.Persistence.AdRewardReconciliationRow", "ProviderReportId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.AdRewards.Persistence.AdRewardTimelineRow", b =>
-                {
-                    b.HasOne("GameGuild.Finance.Economy.AdRewards.Persistence.AdRewardSessionRow", null)
-                        .WithMany()
-                        .HasForeignKey("SessionId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("GameGuild.Finance.Economy.Bounties.Persistence.BountyEscrowFragmentRow", b =>
@@ -39503,15 +39125,6 @@ namespace GameGuild.API.Database.Migrations
                     b.HasOne("GameGuild.Finance.Economy.Bounties.Persistence.BountyRow", null)
                         .WithMany()
                         .HasForeignKey("BountyId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.Bounties.Persistence.BountyExpirationEventRow", b =>
-                {
-                    b.HasOne("GameGuild.Finance.Economy.Bounties.Persistence.BountyRow", null)
-                        .WithOne()
-                        .HasForeignKey("GameGuild.Finance.Economy.Bounties.Persistence.BountyExpirationEventRow", "BountyId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -39525,32 +39138,8 @@ namespace GameGuild.API.Database.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("GameGuild.Finance.Economy.Marketplace.Persistence.MarketplaceEventRow", b =>
-                {
-                    b.HasOne("GameGuild.Finance.Economy.Marketplace.Persistence.MarketplaceSettlementRow", null)
-                        .WithMany()
-                        .HasForeignKey("SettlementId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("GameGuild.Finance.Economy.Marketplace.Persistence.MarketplaceFundingFragmentRow", b =>
                 {
-                    b.HasOne("GameGuild.Finance.Economy.Marketplace.Persistence.MarketplaceSettlementRow", null)
-                        .WithMany()
-                        .HasForeignKey("SettlementId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.Marketplace.Persistence.MarketplaceRefundDebtRow", b =>
-                {
-                    b.HasOne("GameGuild.Finance.Economy.Marketplace.Persistence.MarketplaceRefundRow", null)
-                        .WithMany()
-                        .HasForeignKey("RefundId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
                     b.HasOne("GameGuild.Finance.Economy.Marketplace.Persistence.MarketplaceSettlementRow", null)
                         .WithMany()
                         .HasForeignKey("SettlementId")
@@ -39607,29 +39196,11 @@ namespace GameGuild.API.Database.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
-            modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyAnchorVerificationRow", b =>
-                {
-                    b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyExternalAnchorRow", null)
-                        .WithMany()
-                        .HasForeignKey("ExternalAnchorId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyCapabilityReceiptRow", b =>
                 {
                     b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyRiskDecisionRow", null)
                         .WithMany()
                         .HasForeignKey("RiskDecisionId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyComplianceHoldEventRow", b =>
-                {
-                    b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyComplianceHoldRow", null)
-                        .WithMany()
-                        .HasForeignKey("HoldId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -39724,6 +39295,79 @@ namespace GameGuild.API.Database.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyEventRow", b =>
+                {
+                    b.HasOne("GameGuild.Finance.Economy.Bounties.Persistence.BountyRow", null)
+                        .WithMany()
+                        .HasForeignKey("BountyId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyComplianceHoldRow", null)
+                        .WithMany()
+                        .HasForeignKey("ComplianceHoldId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyWalletDebtRow", null)
+                        .WithMany()
+                        .HasForeignKey("DebtWalletId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyExternalAnchorRow", null)
+                        .WithMany()
+                        .HasForeignKey("ExternalAnchorId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyHoldRow", null)
+                        .WithMany()
+                        .HasForeignKey("HoldId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyWalletRow", null)
+                        .WithMany()
+                        .HasForeignKey("ProjectionWalletId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyProviderDisputeRow", null)
+                        .WithMany()
+                        .HasForeignKey("ProviderDisputeReference")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GameGuild.Finance.Economy.Marketplace.Persistence.MarketplaceRefundRow", null)
+                        .WithMany()
+                        .HasForeignKey("RefundId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyRiskDecisionRow", null)
+                        .WithMany()
+                        .HasForeignKey("RiskDecisionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyRiskReviewCaseRow", null)
+                        .WithMany()
+                        .HasForeignKey("RiskReviewCaseId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyOperationRow", null)
+                        .WithMany()
+                        .HasForeignKey("RunId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GameGuild.Finance.Economy.AdRewards.Persistence.AdRewardSessionRow", null)
+                        .WithMany()
+                        .HasForeignKey("SessionId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GameGuild.Finance.Economy.Marketplace.Persistence.MarketplaceSettlementRow", null)
+                        .WithMany()
+                        .HasForeignKey("SettlementId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("GameGuild.Finance.Economy.Persistence.EconomySourceStampRow", null)
+                        .WithMany()
+                        .HasForeignKey("SourceStampId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
             modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyFragmentRootRangeRow", b =>
                 {
                     b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyCreditLotRow", null)
@@ -39764,15 +39408,6 @@ namespace GameGuild.API.Database.Migrations
                     b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyWalletRow", null)
                         .WithMany()
                         .HasForeignKey("WalletId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyHoldEventRow", b =>
-                {
-                    b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyHoldRow", null)
-                        .WithMany()
-                        .HasForeignKey("HoldId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -39829,38 +39464,6 @@ namespace GameGuild.API.Database.Migrations
                         .OnDelete(DeleteBehavior.Restrict);
                 });
 
-            modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyLegacyCutoverAuditRow", b =>
-                {
-                    b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyLegacyCutoverRow", null)
-                        .WithMany()
-                        .HasForeignKey("TenantId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyLegacyCutoverRow", b =>
-                {
-                    b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyLegacyShadowBatchRow", null)
-                        .WithOne()
-                        .HasForeignKey("GameGuild.Finance.Economy.Persistence.EconomyLegacyCutoverRow", "BatchId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyLegacyShadowWalletRow", b =>
-                {
-                    b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyLegacyShadowBatchRow", null)
-                        .WithMany()
-                        .HasForeignKey("BatchId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyWalletRow", null)
-                        .WithMany()
-                        .HasForeignKey("EconomyWalletId")
-                        .OnDelete(DeleteBehavior.Restrict);
-                });
-
             modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyLotLineageEdgeRow", b =>
                 {
                     b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyCreditLotRow", null)
@@ -39910,30 +39513,6 @@ namespace GameGuild.API.Database.Migrations
                         .WithMany()
                         .HasForeignKey("SourceStampId")
                         .OnDelete(DeleteBehavior.Restrict);
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyProjectionReconciliationEventRow", b =>
-                {
-                    b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyWalletRow", null)
-                        .WithMany()
-                        .HasForeignKey("WalletId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyProviderDisputeEventRow", b =>
-                {
-                    b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyProviderDisputeRow", null)
-                        .WithMany()
-                        .HasForeignKey("ProviderDisputeReference")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("GameGuild.Finance.Economy.Persistence.EconomySourceStampRow", null)
-                        .WithMany()
-                        .HasForeignKey("SourceStampId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
                 });
 
             modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyProviderDisputeRow", b =>
@@ -39988,15 +39567,6 @@ namespace GameGuild.API.Database.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyRiskAuditEvidenceRow", b =>
-                {
-                    b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyRiskDecisionRow", null)
-                        .WithMany()
-                        .HasForeignKey("RiskDecisionId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyRiskCounterReservationRow", b =>
                 {
                     b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyRiskCounterRow", null)
@@ -40041,29 +39611,11 @@ namespace GameGuild.API.Database.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyRiskReviewEventRow", b =>
-                {
-                    b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyRiskReviewCaseRow", null)
-                        .WithMany()
-                        .HasForeignKey("RiskReviewCaseId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyRootReversalStateRow", b =>
                 {
                     b.HasOne("GameGuild.Finance.Economy.Persistence.EconomySourceStampRow", null)
                         .WithMany()
                         .HasForeignKey("RootSourceStampId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomySourceStampEventRow", b =>
-                {
-                    b.HasOne("GameGuild.Finance.Economy.Persistence.EconomySourceStampRow", null)
-                        .WithMany()
-                        .HasForeignKey("SourceStampId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -40114,21 +39666,6 @@ namespace GameGuild.API.Database.Migrations
                         .IsRequired();
                 });
 
-            modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyWalletDebtEventRow", b =>
-                {
-                    b.HasOne("GameGuild.Finance.Economy.Persistence.EconomySourceStampRow", null)
-                        .WithMany()
-                        .HasForeignKey("SourceStampId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-
-                    b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyWalletDebtRow", null)
-                        .WithMany()
-                        .HasForeignKey("WalletId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
             modelBuilder.Entity("GameGuild.Finance.Economy.Persistence.EconomyWalletDebtRow", b =>
                 {
                     b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyWalletRow", null)
@@ -40150,15 +39687,6 @@ namespace GameGuild.API.Database.Migrations
                     b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyWalletRow", null)
                         .WithMany()
                         .HasForeignKey("WalletId")
-                        .OnDelete(DeleteBehavior.Restrict)
-                        .IsRequired();
-                });
-
-            modelBuilder.Entity("GameGuild.Finance.Economy.Treasury.AdminWithdrawalAuditEventRow", b =>
-                {
-                    b.HasOne("GameGuild.Finance.Economy.Persistence.EconomyOperationRow", null)
-                        .WithMany()
-                        .HasForeignKey("RunId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -41713,6 +41241,95 @@ namespace GameGuild.API.Database.Migrations
                         .IsRequired();
 
                     b.Navigation("ResourceQuota");
+                });
+
+            modelBuilder.Entity("GameGuild.Social.Events.ChoiceCycle", b =>
+                {
+                    b.HasOne("GameGuild.Social.Events.EventOccurrence", null)
+                        .WithMany()
+                        .HasForeignKey("OccurrenceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GameGuild.Social.Events.EventSeries", null)
+                        .WithMany()
+                        .HasForeignKey("SeriesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GameGuild.Social.Events.EventOccurrence", b =>
+                {
+                    b.HasOne("GameGuild.Social.Events.EventSeries", null)
+                        .WithMany()
+                        .HasForeignKey("SeriesId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GameGuild.Social.Events.EventProposal", b =>
+                {
+                    b.HasOne("GameGuild.Social.Events.ChoiceCycle", null)
+                        .WithMany()
+                        .HasForeignKey("CycleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GameGuild.Social.Events.EventSeries", b =>
+                {
+                    b.OwnsOne("GameGuild.Social.Events.EventRecurrenceRule", "Recurrence", b1 =>
+                        {
+                            b1.Property<Guid>("EventSeriesId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("DaysOfWeekCsv")
+                                .IsRequired()
+                                .HasMaxLength(60)
+                                .HasColumnType("character varying(60)")
+                                .HasColumnName("DaysOfWeek");
+
+                            b1.Property<int>("DurationMinutes")
+                                .HasColumnType("integer")
+                                .HasColumnName("DurationMinutes");
+
+                            b1.Property<DateTime>("FirstStartsAtUtc")
+                                .HasColumnType("timestamp with time zone")
+                                .HasColumnName("FirstStartsAtUtc");
+
+                            b1.Property<int>("IntervalWeeks")
+                                .HasColumnType("integer")
+                                .HasColumnName("IntervalWeeks");
+
+                            b1.Property<TimeOnly>("StartsAtLocalTime")
+                                .HasColumnType("time without time zone")
+                                .HasColumnName("StartsAtLocalTime");
+
+                            b1.HasKey("EventSeriesId");
+
+                            b1.ToTable("social_event_series");
+
+                            b1.WithOwner()
+                                .HasForeignKey("EventSeriesId");
+                        });
+
+                    b.Navigation("Recurrence")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("GameGuild.Social.Events.ProposalVote", b =>
+                {
+                    b.HasOne("GameGuild.Social.Events.ChoiceCycle", null)
+                        .WithMany()
+                        .HasForeignKey("CycleId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("GameGuild.Social.Events.EventProposal", null)
+                        .WithMany()
+                        .HasForeignKey("ProposalId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("GameGuild.Social.Groups.SocialGroupMember", b =>

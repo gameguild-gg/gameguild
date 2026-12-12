@@ -20,8 +20,15 @@
  */
 
 import type { CredentialsProviderConfig, ProviderResult, SessionUser } from '../types';
-import { AccountLockedError, AuthServiceUnavailableError, CredentialsSignInError, MfaRequiredError, parseMfaEnrollmentOffer } from '../errors';
-import { resolveAuthPermissions, resolveAuthRoles } from '../claims';
+import {
+  AccountLockedError,
+  AuthServiceUnavailableError,
+  CredentialsSignInError,
+  EmailVerificationRequiredError,
+  MfaRequiredError,
+  parseMfaEnrollmentOffer,
+} from '../errors';
+import { resolveAuthPermissions, resolveAuthRoles, resolveEmailVerification } from '../claims';
 import { createClient } from '../../../client';
 import { AuthModule } from '../../../generated/modules/auth.gen';
 import { postAuthSignInEndpoint } from '../../../generated/endpoints.gen';
@@ -171,6 +178,16 @@ export function CredentialsProvider(options: CredentialsProviderOptions = {}): C
           data.user = { ...legacyClaims.user, ...response.data.user };
         }
 
+        // #1298 J1: the sign-in policy requires a verified email and this account's
+        // is not. The password was accepted, so this is an interrupt to be routed
+        // to the verification page — never a credential error.
+        if (data.emailVerificationRequired === true) {
+          throw new EmailVerificationRequiredError(undefined, {
+            userId: typeof data.userId === 'string' ? data.userId : undefined,
+            email: typeof data.email === 'string' ? data.email : (completingMfa ? '' : email) || undefined,
+          });
+        }
+
         // Check for MFA requirement
         if (data.requiresMfa) {
           throw new MfaRequiredError('Multi-factor authentication required', {
@@ -203,6 +220,7 @@ export function CredentialsProvider(options: CredentialsProviderOptions = {}): C
           image: (backendUser?.profilePictureUrl as string) || null,
           roles: resolveAuthRoles(data, backendUser),
           permissions: resolveAuthPermissions(data, backendUser),
+          ...resolveEmailVerification(backendUser),
         };
 
         if (!user.id.trim() || typeof data.refreshToken !== 'string' || !data.refreshToken.trim()) {
