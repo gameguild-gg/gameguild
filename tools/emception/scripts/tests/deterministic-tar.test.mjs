@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { test } from 'node:test';
-import { Parser } from 'tar';
+import { entries } from 'tar';
 
 import { createDeterministicTar } from '../lib/deterministic-tar.ts';
 
@@ -20,17 +20,11 @@ test('createDeterministicTar emits stable metadata and bytes', () => {
 });
 
 async function parse(bytes) {
-  return new Promise((resolve, reject) => {
-    const result = [];
-    const parser = new Parser({ strict: true, onReadEntry(entry) {
-      const chunks = [];
-      entry.on('data', chunk => chunks.push(chunk));
-      entry.on('end', () => result.push({ path: entry.path, data: Buffer.concat(chunks), mode: entry.mode, mtime: entry.mtime?.getTime() }));
-    } });
-    parser.on('error', reject);
-    parser.on('end', () => resolve(result));
-    parser.end(bytes);
-  });
+  const result = [];
+  for await (const entry of entries(bytes, { strict: true })) {
+    result.push({ path: entry.path, data: Buffer.from(await entry.bytes()), mode: entry.mode, mtime: entry.mtime?.getTime() });
+  }
+  return result;
 }
 
 for (const name of [
