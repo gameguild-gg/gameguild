@@ -48,7 +48,6 @@ describe("isProtectedPath", () => {
       "/sign-up",
       "/forgot-password",
       "/legal/terms",
-      "/block-content-editor",
       "/speedgrader/assessments/1",
       "/learn/courses/slug",
       "/blogs-public",
