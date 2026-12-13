@@ -3727,7 +3727,7 @@ Recorded: 2026-12-11. Status: aceita. Paired D-04-34.
 
 ## `CS-ADR-120`. Same-tenant source closure and fail-closed teardown
 
-- Date: 2026-12-12. Status: accepted contract; actual qualification pending.
+- Date: 2026-12-12. Status: accepted; actual source locally qualified at `54300ae566`.
 - Bind outsider, inactive-enrollment and ungranted-reviewer obligations only
   through the complete original official source. Require twelve real Member
   authoring contexts, exact HTTP-200 positives/HTTP-403 denials, no staff grants
@@ -3744,10 +3744,13 @@ Recorded: 2026-12-11. Status: aceita. Paired D-04-34.
   evidence; consumer/human and final acceptance remain separate.
 - Evidence and allowed files: [active ledger](../../../testing/coding-grading/access-closure-evidence.md).
   Paired decision: D-04-37. No product/API/SDK/schema or canonical change.
+- Fresh complete smoke passes 28 official/eight practice cases, including
+  twelve new contexts/36 denials and repeated original access/inactive checks.
+  All failed predecessors remain; C3, human and official CI stay separate.
 
 ## `CS-ADR-121`. Independent preserved-consumer source
 
-- Date: 2026-12-12. Status: accepted contract; actual qualification pending.
+- Date: 2026-12-12. Status: accepted; bounded actual source freshly qualified at `54300ae566`.
 - Bind only `CG-EMCEPTION-CONSUMERS-001` to a distinct runtime-only source in
   the existing controller/worker. Run the original SDK Node units, retained
   UI Jest suite, executor import and five G-REGRESSION neighbors, plus all
@@ -3761,14 +3764,15 @@ Recorded: 2026-12-11. Status: aceita. Paired D-04-34.
 - Keep the source isolated from configured application hosts, credentials,
   scenarios and academic writes. Only sanitized candidate observations leave
   private raw reports; human/C3/CI and canonical status remain separate.
-- Strict contracts/REDs, eleven consumer controls and the full 156-case
-  catalog/transport suite pass. Actual seven-suite execution is still required.
-  Eligibility is 49 cases, not qualification. Paired decision: D-04-38.
+- Strict contracts/REDs, eleven consumer controls and the then-full 156-case
+  catalog/transport suite pass before acquisition. Fresh actual execution at
+  `54300ae566` passes all seven suites/813 selected tests, zero host requests
+  or cleanup errors. The SDK-only opt-in stays not run. Paired D-04-38.
 - Evidence: [consumer ledger](../../../testing/coding-grading/consumer-source-evidence.md).
 
 ## `CS-ADR-122`. Automatic test profiles retain separate human acceptance
 
-- Date: 2026-12-12. Status: implemented; actual profile qualification pending.
+- Date: 2026-12-12. Status: implemented; actual smoke qualifies at `54300ae566`, full still fails.
 - Reuse the catalog/controller/owned transport/shared web lab. Register only
   test recipes, not another scenario lifecycle CLI. Smoke executes both complete
   practice/official sources (36 cases); full executes every automatic completion
@@ -3784,13 +3788,15 @@ Recorded: 2026-12-11. Status: aceita. Paired D-04-34.
   context/consistent hashes across groups. Signals, missing sources, publication
   or cleanup failures remain nonzero. No SDK/IDE/product/auth/schema change.
 - All 31 new controls and the complete 187-case catalog suite pass, strict
-  types and twelve-path unsuppressed lint. Actual commands and final CI remain
-  unqualified until executed. Paired decision: D-04-39.
+  types and twelve-path unsuppressed lint. Actual smoke now passes 36 cases;
+  isolated groups qualify five further obligations, not one passing full. Full
+  still exits 1 on required authoring/C3. Both builds and basic Quiz pass;
+  human and final CI coverage/execution remain open. Paired decision: D-04-39.
 - Evidence: [profile ledger](../../../testing/coding-grading/profile-entry-evidence.md).
 
 ## `CS-ADR-123`. Worker snapshot writes follow their owner's lifetime
 
-- Date: 2026-12-12. Status: repair locally qualified; actual replay pending.
+- Date: 2026-12-12. Status: repair and fresh whole-source smoke locally qualified at `54300ae566`.
 - Actual smoke identifies `worker-snapshot-install` as the unfinished operation.
   A real module-worker probe reproduces it without application/SDK/compiler:
   the worker closes during dependency loading but its queued evaluation stays
@@ -3804,6 +3810,9 @@ Recorded: 2026-12-11. Status: aceita. Paired D-04-34.
   both failed root profiles, C3, historical failures and separate human/CI gates.
   No SDK/library/product/auth/schema or canonical change. Paired D-04-40.
 - Evidence: [lifetime ledger](../../../testing/coding-grading/worker-snapshot-lifetime-evidence.md).
+- Fresh actual smoke passes all 36 cases, with zero reported errors/cleanup
+  errors/leaks/workers/setup fallbacks. All 36 observer controls also pass on
+  Node 22. This qualifies the reproduced class, not every historical fault.
 
 ## Modelo para novas decisoes
 

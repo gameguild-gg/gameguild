@@ -117,3 +117,27 @@ reopen/close path and correlate actual request completion/cancellation through
 sanitized existing observability. Identify the owner and independent RED before
 a minimal repair; preserve the existing complete C3 oracle and original logs.
 This follow-up stays in 03-C/04 integration, not in environment or UI expansion.
+
+## Final shared-source regression, 2026-12-12
+
+Clean source `54300ae5662080d37fd5a7b586397c58f0c7c116` passes the complete
+171 contract tests in `/tmp/coding-access-gates-rh5r3y/report.json`, alongside
+the required security selections 587/833/8. Actual
+`pnpm grading:validation:smoke` then passes **10/10** with one worker: both
+original review workflows and all eight selected authoring/question-type tests.
+The complete original selection and result-readback oracles remain unchanged;
+this is neither the full Quiz matrix nor a live-AI run.
+
+Receipt: `/tmp/coding-final-quiz-smoke-NRd8rD/report.json`, duration 307,131 ms.
+Log: `/tmp/coding-final-quiz-smoke-NRd8rD/smoke.log`, SHA-256
+`2aa4460feff423b2e0c430ed53cb57270bc980f4851899ff04721c1720c74a1b`.
+Both scenario manifests are absent before execution and removed after the
+protected lab teardown; owned API/web ports are free. Source commit, worktree
+and canonical snapshots remain unchanged. Builds and Code-source evidence are
+separately recorded in the [profile ledger](../coding-grading/profile-entry-evidence.md).
+
+The successful current log still prints **one `Error: aborted` header and two
+`uncaughtException` labels**. These literal counts do not identify independent
+failing requests or establish a cause. `CS-HOST-QUIZ-AUTHORING-RESET` stays
+open/unclassified, with its original logs retained. Functional regression
+passes; error-free host, C3, human, CI and whole-03/04 acceptance are not claimed.
