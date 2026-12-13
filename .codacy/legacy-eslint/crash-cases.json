@@ -13,9 +13,9 @@
   },
   {
     "ruleId": "perfectionist/sort-jsx-props",
-    "file": ".codacy/legacy-eslint/fixtures/source-code-editor-view.tsx",
-    "sha256": "4f024999d3cabb17b6ae38a6f14b025f468f5b4ccb158603c6d7581013f9506f",
-    "observedAtHead": "6a719e931205469619ad723d83238b714496d6bc"
+    "file": ".codacy/legacy-eslint/fixtures/jsx-prop-sort-overlap.tsx",
+    "sha256": "db5e1d6ab65b29e4cb0de95ebdf88b230419d4e01e37744157c765311254e503",
+    "observedAtHead": "b0a2e4aebca276572813ecc288cb3699db82f921"
   },
   {
     "ruleId": "jsx-a11y/prefer-tag-over-role",

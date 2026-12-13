@@ -131,12 +131,16 @@ it no longer crashes, the case is removed. A removed case does not weaken the
 repairs, whose inline positive and negative controls stay in the contract suite.
 
 The Perfectionist JSX crash input no longer lives in the application. Its file
-changed twice after the crash was observed, so its bytes on `develop` no longer
-matched the recorded hash. The observed bytes are kept unchanged as
-`.codacy/legacy-eslint/fixtures/source-code-editor-view.tsx`, and
-`crash-cases.json` points the entry at them. The React Native raw text and the
-Flow type import inputs left with the same editor and are no longer listed;
-their contracts use inline source.
+changed twice after the crash was observed and then left with the editor, so
+its bytes no longer matched the recorded hash. `crash-cases.json` now points
+the entry at `.codacy/legacy-eslint/fixtures/jsx-prop-sort-overlap.tsx`, a
+minimal input with the same defect: a prop's trailing comment, which the
+autofix moves, and two props on one line, which make the moved comment land
+inside the replacement range of the next prop. The original engine throws the
+same overlapping-fix error on it, and the repaired engine keeps the ordering
+diagnostic without a fix. The React Native raw text and the Flow type import
+inputs left with the same editor and are no longer listed; their contracts use
+inline source.
 
 The selected-source pass must resolve its plugins, parsers and import resolvers
 from the pinned engine. Installing workspace dependencies on the hosted runner
