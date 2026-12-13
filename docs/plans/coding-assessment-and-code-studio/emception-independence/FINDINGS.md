@@ -100,6 +100,26 @@ retain their earlier source scope and do not certify the new timeout contract.
   terminated-worker semantics and the unchanged thirty-second read budget.
 - See the [academic ledger](../../../testing/coding-grading/basic-gradebook-evidence.md).
 
+## `CS-HARNESS-WORKER-SNAPSHOT-LIFETIME`
+
+- Owner: Coding browser privacy observer, CS-ADR-123 / D-04-40; not the SDK,
+  IDE, compiler, grading policy or program execution budget.
+- Actual `host-official-gLX2vq` fails after three academic flows on a pending
+  `worker-snapshot-install`. A real held-module worker probe reproduces that
+  exact phase after the worker closes, without application or Emception.
+- State: minimal observer-only repair locally qualified at `54300ae566`.
+  Bind only snapshot
+  installation/restoration writes to their own worker lifetime; keep actual
+  console/body reads and live pending writes mandatory under the original
+  deadline. Count missed setup, retain strict event fallback and remove only
+  the helper's own listener. Independent closed-worker REDs and live-operation/
+  unreadable-read controls precede implementation. Fresh complete smoke passes
+  all 36 cases, zero reported errors/leaks/cleanup errors/workers/setup fallbacks;
+  all 36 observer controls also pass under Node 22. The original HTTP observer/
+  five controls stay unchanged. Old failed reports never become passes.
+- Evidence: [lifetime ledger](../../../testing/coding-grading/worker-snapshot-lifetime-evidence.md).
+  Do not infer that every earlier unclassified finish failure has this cause.
+
 ## `CS-GRADEBOOK-ENROLLMENT-IDENTITY`
 
 - Owner: Learning.Assessments gradebook read projection, CS-ADR-109 / D-04-26;

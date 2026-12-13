@@ -37,20 +37,26 @@ CS-ADR-117 extends that same full source for
 canonical positives and 32 identity negatives, zero grades on rejection.
 The [identity ledger](../../testing/coding-grading/identity-source-evidence.md)
 retains all original rows and reconciles the complete suite to 72 TS/316 C#.
-Current CS-ADR-120/121 source eligibility is 49 mapped cases; the human
-walkthrough alone remains unmapped. This is not passing qualification: the
-complete access host still needs its fresh actual gate. The consumer source
-qualifies locally only at its recorded source.
-CS-ADR-122 registers the strict automatic smoke/full profiles with 31 new /
-187 catalog controls, not actual recipe or whole-plan approval. See the
-[profile ledger](../../testing/coding-grading/profile-entry-evidence.md) and
-paired state for current gates, retained failures and repairs.
-Contracts cannot certify host,
-runtime, privacy storage/logs or academic acceptance.
-Next: qualify the registered browser profiles and their complete actual source
-groups, followed by host, human and build/CI acceptance. Preserve
-startup/C3 and both unattributed host findings; do not restart qualified slices
-or expand groups. The current runtime qualification belongs to its ledger.
+Current CS-ADR-120/121 eligibility is 49 automatic mapped cases; CS-ADR-122
+registers the strict smoke/full profiles with 31 new/187 catalog controls. The human
+walkthrough remains separate. At clean source `54300ae566`, actual root smoke
+qualifies all 36 cases, including the complete 28-case access/official source.
+Three isolated runtime/contract/consumer groups qualify five further obligations
+at their distinct layers, not a single passing full profile. Both full builds,
+strict types/lint, affected surface/web/consumer/security regressions and basic
+Quiz smoke pass. CS-ADR-123's bounded collector-only lifetime repair has real
+independent REDs and fresh complete-source proof; historical failures remain.
+See the [profile ledger](../../testing/coding-grading/profile-entry-evidence.md)
+for exact receipts, hashes and all retained failures.
+
+The required actual full still exits 1 on authoring/C3 despite eight functional
+rows: three browser fetch errors, zero verified cases and five groups not run.
+Next: actual-owner host/C3 follow-up respecting the named user deferral, human
+academic acceptance, and CI coverage reconciliation plus an actual official
+run. The historical CI cycle is not the new core profile. Preserve startup/C3
+and unclassified host findings; do not restart qualified slices, expand groups,
+weaken oracles or announce complete 03/04 acceptance. Contracts do not replace
+host/runtime evidence; automation does not certify human or canonical status.
 
 ## Invariants first
 

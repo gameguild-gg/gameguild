@@ -1,7 +1,8 @@
 # Preserved-consumer source
 
 Active row: 03-C1/C3 and E2E-06, CS-ADR-121 / D-04-38.
-Status: integrated in `1d3da0283f`; actual bounded source locally qualified at `d0d98c1c02`.
+Status: integrated in `1d3da0283f`; bounded source first qualified at `d0d98c1c02`
+and freshly qualified at `54300ae566`.
 
 ## Invariants and specification
 
@@ -121,3 +122,26 @@ candidate. Source SHA-256:
 `04aabe9255f414dfca5dc3691911f7668354df96e3664edd8332a7070e66bc7e`.
 This qualifies only the preserved-consumer case at its recorded source; it is
 not C3, academic, human, CI or whole-plan acceptance.
+
+## Fresh final-source qualification
+
+At clean source `54300ae566`, the existing controller/transport executes the
+same complete seven suites again in `consumers-OPez7G`: **813/813 pass**,
+including all twelve frozen native controls. All four preparation builds finish
+before capture. No selected failure/skip, configured-host request, cleanup
+failure, SDK/IDE source edit, CDN rebuild or application/scenario lifecycle.
+The independent SDK browser-only opt-in remains explicitly not run.
+
+Receipt: `/tmp/coding-runtime-completion-live-ocJo0t/receipt.json`.
+Read-only `/tmp/coding-runtime-completion-audit-n8dgjx/report.json` matches
+277 combined source/output/transport identities, complete structured results,
+cleanup and exact normalized candidates across the three isolated groups.
+The original consumer source SHA-256 is
+`1b444c0f8286d3233d9fd179fa106df0d0486468b11039cdf4379d8d9332c83a`;
+its candidate SHA-256 is
+`b4daae0678c15d00b1e60509c75872f7cffb822a2e09260f2a1050c1ab71d642`.
+
+The [profile ledger](./profile-entry-evidence.md) separates these bounded
+runtime/contract groups from the passing actual smoke and failed actual full.
+No evidence is aggregated into a fabricated passing full invocation, human
+approval, every SDK environment or canonical capability status.

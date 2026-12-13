@@ -1,7 +1,8 @@
 # Same-tenant access closure
 
 Baseline: `e77d1d216c`. Active row: 03-C1 / E2E-06, CS-ADR-120 / D-04-37.
-Status: contracts/cleanup repair qualified in `e86b2bbc69`; actual proof pending.
+Status: complete actual access source locally qualified at `54300ae566`.
+Earlier failed runs below retain their original status.
 
 ## Invariants and boundary
 
@@ -184,3 +185,30 @@ Keep its 44 raw-source and 32 transport hashes, exact private candidate and
 demonstrated root-cause repair: the earlier intermittent finish failure did
 not recur. Keep that finding open, with the improved diagnostics in later
 executions. No lifecycle timeout, inspected-read rule or SDK behavior changed.
+
+## Fresh complete qualification, source `54300ae566`
+
+The [profile ledger](./profile-entry-evidence.md) records the complete current
+smoke: `host-solving-SE0zNP` passes eight cases and `host-official-TfKa1m`
+passes all 28, preserving every prior official assertion. Both families cover
+all twelve new authoring contexts and 36 valid HTTP-403 read/edit/publish
+denials. Own-membership/capability positives are actual HTTP 200; owner drafts,
+full definitions and academic state remain unchanged after negative probes.
+Original API/UI and inactive-enrollment observations repeat before/after
+release, with original enrollment identities restored. Eight academic flows,
+twenty gradebook stages and ten privacy stages complete; reported errors,
+private leaks, cleanup errors, surviving workers and setup fallbacks are zero.
+
+Receipt: `/tmp/coding-profile-live-smoke-0gIBN2/receipt.json`. Read-only
+`/tmp/coding-smoke-qualification-audit-JY3KnS/report.json` verifies the exact
+candidates, 134 source/profile and 403 gate identities, all 342 PNG hashes,
+owned reset/archive, absent manifest and free ports. The source audit preserves
+all 825 predecessor assertion calls (848 current), including the original
+HTTP observer/five controls. Source and receipt hashes are in the profile ledger.
+
+The bounded [worker-lifetime repair](./worker-snapshot-lifetime-evidence.md)
+has its own independent reproducer and REDs; this fresh pass does not explain
+every older unattributed finish failure. Keep all failed reports above. The
+host log's thirteen aborted headers/26 uncaught labels remain unclassified;
+functional access qualification does not repair C3 or certify an error-free
+host, human acceptance, official CI or whole 03/04. Canonical status is unchanged.

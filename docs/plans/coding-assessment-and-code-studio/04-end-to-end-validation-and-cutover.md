@@ -1,9 +1,9 @@
 # Part 04. End-to-end validation and coding grading acceptance
 
-Aligned: 2026-12-12. Scope: D-04-20 / CS-ADR-103. Active: D-04-39 / CS-ADR-122.
-Status: catalog, bounded official core and shared web lab implemented;
-bounded actual gradebook/functional Quiz regression locally qualified;
-essential host closure, human, orchestration and CI open.
+Aligned: 2026-12-12. Scope: D-04-20 / CS-ADR-103. Active: D-04-40 / CS-ADR-123.
+Status: catalog, shared web lab and automatic profiles implemented;
+actual smoke/isolated sources, basic Quiz and both builds locally qualified;
+required authoring/C3, human and final CI coverage/execution remain open.
 
 ## Current delivery boundary
 
@@ -39,15 +39,24 @@ source with `CG-CONTRACT-IDENTITY-001`'s
 [actual backend SubmitAsync proof](../../testing/coding-grading/identity-source-evidence.md):
 two canonical positives and 32 no-grade negatives, retaining every original
 row in the 72/316 suites. This is service integration, not HTTP/auth or runtime.
-Current source eligibility is 49 mapped cases, with human alone unmapped.
-The new access source still requires complete actual qualification;
-the paired state retains all failed host invocations and bounded harness
-repairs. The consumer source now qualifies locally at its recorded source.
-D-04-39 registers strict automatic smoke/full profiles with 31 new / 187 whole
-catalog controls; actual recipe qualification remains pending in its
-[ledger](../../testing/coding-grading/profile-entry-evidence.md). Human acceptance
-stays separate. Next: qualify actual recipes and their complete sources, then final
-host/human/build/CI. Current runtime qualification is recorded in its ledger.
+Current eligibility is 49 automatic mapped cases; D-04-39 registers the strict
+smoke/full profiles with 31 new/187 catalog controls. Human acceptance stays
+separate. At clean source `54300ae566`, actual smoke qualifies all 36 cases
+(eight practice/28 official). Three separate isolated runtime/parity/consumer
+groups qualify five further obligations, with their actual layer/provenance;
+41/49 local automatic obligations is not a passing full invocation. Both full
+builds, strict types/lint, surface/web/consumer/security regressions and basic
+Quiz smoke pass. D-04-40's minimal observer-lifetime repair has independent REDs
+and fresh whole-source qualification. All historical failed sources remain.
+
+The required root full still exits 1 on authoring/C3: eight functional rows but
+three browser fetch errors, zero verified cases and five groups not run. The
+[profile ledger](../../testing/coding-grading/profile-entry-evidence.md) owns
+exact receipts/hashes and unresolved diagnostics. Next: actual-owner host/C3
+follow-up respecting the named user deferral, full human academic walkthrough,
+then reconcile the historical CI lane with current required coverage and retain
+its actual official run ID/source/artifacts. CI wiring remains work, not just
+approval. Automation never promotes canonical or human status or whole 03/04.
 
 ## Invariants first
 

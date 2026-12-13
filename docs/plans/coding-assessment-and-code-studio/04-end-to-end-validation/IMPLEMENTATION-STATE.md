@@ -1,25 +1,46 @@
 # Part-04 implementation state
 
-Updated: 2026-12-12. Current scope: D-04-20 / CS-ADR-103. Active: D-04-39 / CS-ADR-122.
+Updated: 2026-12-12. Current scope: D-04-20 / CS-ADR-103. Active: D-04-40 / CS-ADR-123.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
 
-**E2E-06 / 03-C1: registered automatic profiles await actual qualification.**
-The [profile ledger](../../../testing/coding-grading/profile-entry-evidence.md)
-retains intended REDs, strict types, all 31 new controls/187 complete catalog
-tests and exact twelve-path unsuppressed lint. Smoke executes the complete
-36-case practice/official scope; full selects 49 automatic completion cases
-through six whole original sources. Require consistent reviewed provenance
-across groups. Human remains not observed; no whole-plan/canonical approval.
-There is no second lifecycle or SDK/product/auth/schema change. The focused
-diagnostic practice replay passes eight cases at its captured `0188ad3115`
-source, without errors/leaks/workers/cleanup/fallbacks; the prior intermittent
-privacy-finish fault did not recur and remains unexplained. Next freeze/commit,
-qualify actual recipes and final affected gates. Preserve consumer evidence,
-all three failed access invocations, C3/host findings and pending web/human/CI.
-Whole 03/04 is not complete.
+**E2E-06 / 03-C1: actual smoke qualifies; required full/C3 still fails.**
+Clean source `54300ae566`; use the
+[profile ledger](../../../testing/coding-grading/profile-entry-evidence.md)
+for exact commands, receipts, source/candidate hashes and retained failures.
+Actual smoke passes eight practice/28 official cases, eight academic flows,
+twenty gradebook/ten privacy stages and twelve authoring contexts/36 denials,
+with complete original oracles and owned cleanup. Three distinct isolated
+groups qualify five more obligations: six real runtime cases/six transactions,
+72 TS/316 C# parity/identity tests and 813 preserved-consumer tests. This is
+41/49 automatic obligations locally, not a passing single full invocation.
+
+Ten frozen gates pass with 403 stable identities, strict types/exact lint,
+738 Coding/125 adjacent/66 lab/171 Quiz and AGENTS 587/833/8. Full web strict
+types, 472 surface/440 web tests and Node 22 controls pass. Both full backend
+and production web builds pass (zero backend warnings/errors; 337 static pages).
+Basic Quiz smoke passes ten tests. No selected skips or canonical promotion.
+The minimal observer-lifetime repair has independent REDs/fresh whole proof;
+old unclassified finish faults remain unexplained, not silently repaired.
+
+Actual root full exits 1 on required authoring/C3: eight functional rows, three
+browser fetch errors plus failed whole oracle, zero verified cases/five groups
+not run. Cleanup passes; server diagnostics remain unclassified. Next closure
+work: actual-owner C3 follow-up respecting the user's global-preference
+deferral; complete human academic acceptance; reconcile the historical
+`PR Verify` coding lane with current required coverage and retain an actual
+official run ID/source/artifacts. CI implementation remains, not only approval.
+No repeat of passing heavy gates is needed for this prose-only handoff.
+Human stays `not-observed`; whole 03/04 stays open. No SDK/IDE/product/API/auth/
+schema/dev-command change or remote push/PR/CI dispatch in this slice.
+
+G-DOC: `/tmp/coding-final-handoff-audit-20261212.mjs` and its `.json` receipt
+audit links, exact-source/canonical identity and the documentation-only diff.
+Result: exit 0, 16 documents/438 local links, 754 retained ID occurrences and
+403 unchanged identities. Its two auxiliary failures/corrections remain in the
+receipt; no required source failure was reclassified or waived.
 
 ### Retained consumer checkpoint
 

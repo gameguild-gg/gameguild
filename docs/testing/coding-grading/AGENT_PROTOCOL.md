@@ -52,6 +52,15 @@ six sources. Human acceptance remains explicitly not observed and whole-plan
 certification false. Neither is a scenario lifecycle CLI; humans keep using
 the protected web lab. All original source oracles and required failures remain.
 
+Current local qualification at clean `54300ae566`: actual smoke passes all
+36 cases; separate isolated runtime/parity/consumer sources qualify five more
+obligations at their distinct layers. Both full builds, affected regressions
+and basic Quiz pass. Actual full still fails required authoring/C3, with zero
+verified cases/five groups not run. The ledger retains that failure, current
+host diagnostics, exact receipts and unchanged canonical status. Do not replay
+reports as new execution, repeat passing heavy gates for prose-only changes,
+or mistake 41/49 local automatic obligations for full/human/CI acceptance.
+
 ```bash
 pnpm coding:validation:smoke
 pnpm coding:validation:full
