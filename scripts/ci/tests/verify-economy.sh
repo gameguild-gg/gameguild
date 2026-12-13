@@ -382,7 +382,8 @@ test_testing_lab_workflow_routes_evidence_to_its_upload_directory() {
   local testing_lab
 
   # The range ends at the key of the next job, whichever job it is: another job may sit between this one and openapi.
-  testing_lab="$(sed -n '/name: Testing Lab critical flow/,/^  [a-z-]*:$/p' "$workflow")"
+  # A job key may use letters, digits, "_" and "-".
+  testing_lab="$(sed -n '/name: Testing Lab critical flow/,/^  [A-Za-z0-9_-]*:$/p' "$workflow")"
   grep -Fq 'TESTING_LAB_E2E_ARTIFACTS: ${{ github.workspace }}/artifacts/test-results/testing-lab' <<< "$testing_lab" || return 1
   grep -Fq 'path: artifacts/test-results' <<< "$testing_lab" || return 1
   grep -Fq 'if-no-files-found: error' <<< "$testing_lab" || return 1
