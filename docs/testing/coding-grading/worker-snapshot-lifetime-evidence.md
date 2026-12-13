@@ -1,7 +1,8 @@
 # Worker snapshot installation lifetime
 
 Date: 2026-12-12. Scope: 03-C1 / E2E-06, CS-ADR-123 / D-04-40.
-Status: minimal repair and local gates qualified; actual whole-source replay pending.
+Status: minimal repair, independent controls and fresh whole-source smoke
+locally qualified at `54300ae566`; older failed reports remain failed.
 
 ## Facts and owner
 
@@ -79,3 +80,27 @@ unchanged identities, strict validation/learner types, exact 32-path
 unsuppressed lint, 738 Coding/66 lab/171 Quiz and AGENTS 587/833/8. No required
 test is skipped. Fresh complete application sources must still qualify the
 repair. No old failure or canonical outcome is promoted.
+
+## Fresh whole-source qualification
+
+At clean source `54300ae566`, all ten frozen gates pass again with 403 stable
+identities in `/tmp/coding-access-gates-rh5r3y/report.json`. The complete 36
+HTTP/privacy/cleanup controls also pass under Node 22.21.1 in
+`/tmp/coding-worker-lifetime-node22-20261212.tap`; no selected skip or deadline
+increase. This includes closed-module installation/restoration, retained
+unrelated listeners, live held writes and unfinished real read negatives.
+
+Actual `pnpm coding:validation:smoke` now exits 0: eight complete practice
+cases and 28 complete official cases, eight academic flows, twenty gradebook
+and ten privacy stages, twelve authoring contexts/36 denials. Both original
+source oracles report zero errors, cleanup errors, private leaks, surviving
+workers and snapshot-install fallbacks. No closed-worker fallback certifies
+this actual run. Owned fixture/port cleanup and exact candidates/captures/
+source identities pass read-only self-audit. See the
+[profile ledger](./profile-entry-evidence.md) for receipts and hashes.
+
+This qualifies the reproduced observer setup-lifetime defect and the affected
+complete source at its exact revision. It is not proof that every earlier
+unclassified finish failure shares that cause, or that the host has no server
+diagnostics. The current full profile still fails authoring/C3; human and
+official CI remain separate. No SDK/IDE/product/auth/schema or canonical change.

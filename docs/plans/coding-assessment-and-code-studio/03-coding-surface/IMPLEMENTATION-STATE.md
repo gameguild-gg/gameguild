@@ -5,24 +5,47 @@ Current scope: CS-ADR-103 / D-04-20. Active: CS-ADR-123 / D-04-40. Historical ex
 
 ## Current checkpoint
 
-**03-C1 / E2E-06: actual profiles fail; worker-lifetime repair locally qualified.**
-At `0a5cfd8deb`, full solution build and all ten local gates pass with 403
-stable identities. Actual [full and smoke](../../../testing/coding-grading/profile-entry-evidence.md)
-both fail: unchanged authoring C3 records three browser fetch errors; official
-smoke identifies a pending `worker-snapshot-install` after three academic flows.
-Practice passes eight cases, but zero official cases qualify. Both owned
-fixtures/ports clean up; official inspection/protocol cleanup stays failed.
-The [isolated reproducer](../../../testing/coding-grading/worker-snapshot-lifetime-evidence.md)
-needs no application or SDK. Independent REDs precede a collector-only repair:
-snapshot writes follow their own worker lifetime; actual log/body reads and
-live unfinished writes remain strict. All ten `coding-access-gates-Foke77`
-gates pass with 403 unchanged identities, 738 Coding/125 adjacent/66 lab/171
-Quiz and AGENTS 587/833/8, strict types and exact unsuppressed lint.
-Next commit/freeze and execute fresh complete sources plus final web/Quiz
-gates. Preserve every failed source and historical unexplained finish fault;
-this bounded repair is not a claim about all earlier failures. Original C3,
-human and official CI remain open. No SDK/product/auth/schema change, second
-lifecycle or canonical promotion; whole 03/04 remains incomplete.
+**03-C1 / E2E-06: core locally qualified; required full/C3 remains failed.**
+Clean source `54300ae566`; the
+[profile ledger](../../../testing/coding-grading/profile-entry-evidence.md)
+owns exact receipts/hashes, retained failures and remaining gates.
+
+- Actual root smoke passes all 36 cases: eight practice/28 official, both
+  families, eight academic flows, twenty gradebook/ten privacy stages, twelve
+  authoring contexts/36 denials. Owned reset/ports pass; errors, private leaks,
+  cleanup errors, workers and snapshot-install fallbacks are zero in the oracles.
+- Three separate isolated source groups qualify five further obligations:
+  six real Monaco/WASM cases plus six transactions, full 72 TS/316 C# parity/
+  identity suites and 813 preserved-consumer tests. No configured-host contact.
+  Together this is 41/49 automatic obligations locally, not one passing full.
+- Ten frozen gates pass with 403 unchanged identities, 738 Coding/125 adjacent/
+  66 lab/171 Quiz and AGENTS 587/833/8; strict types/exact unsuppressed lint.
+  Full web strict types, 472 surface/440 web tests and Node 22 controls pass.
+- Full backend solution is warning-clean; production web build passes all
+  337 static pages. Basic Quiz smoke passes all ten tests. The current source
+  audit retains every 825 predecessor assertion call (848 current) and canonical
+  bytes. The worker-lifetime repair has independent REDs and fresh whole proof;
+  it does not explain every historical unclassified finish fault.
+- Actual root full still exits 1: eight functional authoring rows, three browser
+  fetch errors and the failed C3 oracle; zero verified cases, five groups not
+  run. Owned cleanup succeeds. Existing server diagnostics remain unclassified.
+
+**Next, in order:** resolve the required C3/host acceptance in its actual owner
+follow-up (global-preference investigation remains explicitly user-deferred;
+do not ask again or waive it); obtain the complete human academic walkthrough;
+reconcile the existing `PR Verify` coding lane's coverage and retain an actual
+official run ID/source/artifacts. CI wiring, not just approval, remains work.
+Do not repeat passing heavy suites for this documentation-only handoff.
+Human is `not-observed`; whole 03/04 and canonical promotion remain incomplete.
+No SDK/IDE/product/API/auth/schema/dev-command change, second lifecycle or
+remote push/PR/CI dispatch was made in this completion slice.
+
+G-DOC handoff audit: `/tmp/coding-final-handoff-audit-20261212.mjs`; receipt
+`/tmp/coding-final-handoff-audit-20261212.json` records links, source identities,
+unchanged canonical/catalog files and documentation-only diff checks.
+Result: exit 0, 16 documents/438 valid local links, 754 retained ID occurrences
+and 403 unchanged identities. Preserve its two auxiliary reader/reference
+failures and their corrections; no application oracle or gate was relaxed.
 
 ### Retained consumer checkpoint
 

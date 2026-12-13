@@ -31,12 +31,15 @@ Every row follows Specification -> Contract/schema -> Test -> Minimal
 implementation -> Quality gate. Use the [existing command recipes](../03-coding-surface/QUALITY-GATES.md).
 D-04-30 registers `coding:validation:contracts`. D-04-39 now registers browser
 smoke/full with strict selection/process/provenance controls and 187 complete
-catalog tests. Actual recipe and CI qualification remain required; use the
+catalog tests. At `54300ae566`, actual smoke and separate isolated groups
+qualify 41/49 automatic obligations locally, both full builds and basic Quiz
+pass, but required full still fails authoring/C3. Human and CI coverage/
+execution remain open; use the
 [profile ledger](../../../testing/coding-grading/profile-entry-evidence.md).
 
 | Row | Contract and independent test | Minimal action | Gate |
 | --- | --- | --- | --- |
-| Root orchestration / 03-C1 | strict explicit ID/family/suite/delivery-scope selection; complete required coding coverage after E2E-01 reconciliation; unknown, empty, missing and failed sources cannot return success; failure exit propagates | retain D-04-30's qualified contracts; implement/qualify smoke/full over existing drivers and one shared lifecycle | `G-CATALOG` and orchestration tests must exit 0 before using browser entries; then execute each registered command on its declared scope |
+| Root orchestration / 03-C1 | strict explicit ID/family/suite/delivery-scope selection; complete required coding coverage after E2E-01 reconciliation; unknown, empty, missing and failed sources cannot return success; failure exit propagates | preserve qualified contracts, actual smoke and isolated groups; resolve the required full's authoring failure before claiming full acceptance | `G-CATALOG` and orchestration tests must exit 0 before using browser entries; then execute each registered command on its declared scope |
 | Current coding evidence / 03-C2 | both families, essential negatives, frozen review, release, basic gradebook and G-QUIZ-CORE; source/artifact hashes; no existing assertion silently dropped | fill remaining E2E-03/04 assertions and collect candidates, preserving original failed evidence | relevant `G-API`/actual-host/consumer gates plus registered full; `G-HUMAN` remains a separate recorded decision |
 | Basic Quiz regression / 03-C2 | current Quiz automatic and instructor-review submission, withholding/release and fresh results survive shared changes | execute existing contracts and smoke entries, fix a reproduced regression in its owner; broader Quiz types/policies remain with their programs | `G-QUIZ-CORE`; no inference of complete Quiz/shared-matrix acceptance |
 | Final source/CI / 03-C3 and E2E-00 | integration source, preserved independent consumers and actual coding-lane coverage/provenance | connect the qualified orchestration to the existing lane; do not claim its older entry already runs the new core | `G-REGRESSION`, `G-FINAL`, applicable `G-API` and official CI run ID with the exact selected cases |
@@ -77,20 +80,22 @@ claims. D-04-34 / CS-ADR-117's
 adds real backend SubmitAsync controls: two canonical positives and 32 no-grade
 negatives across both families, all original rows retained in 72/316 suites.
 This is service integration, not HTTP/auth or actual compiler execution.
-Seven completion obligations remain unmapped, including the human
-walkthrough; six are automated.
-Next: remaining exact automated source adapters, truthful browser smoke/full
-and new-transport practice/official groups. Human acceptance is not an
-automated passing case; C3, other host findings and source/CI gates stay separate.
+At that identity-source baseline, seven completion obligations remained
+unmapped, six automated. D-04-37/38/39/40 now supply the remaining automated
+associations, implemented root profiles, qualified smoke/isolated groups and
+the bounded worker-lifetime repair. Their exact current results are in the
+profile ledger. Human acceptance is not an automated passing case; C3, other
+host findings and source/CI gates stay separate.
 
 ## Implementacao
 
 1. Preserve D-04-30's qualified `coding:validation:contracts` entry using the
-   unchanged existing cross-language suites; rerun when affected. Register and independently
-   test the still-planned `coding:validation:smoke` and
-   `coding:validation:full` entries over the existing E2E integration; prove
-   complete declared selection and nonzero failure propagation. Execute those entries and
-   `coding:validation:full` sobre a branch reconciliada com `develop`.
+   unchanged existing cross-language suites; rerun when affected. Preserve the
+   implemented and independently tested `coding:validation:smoke` and
+   `coding:validation:full` entries, their complete selection/nonzero failure
+   propagation, passing actual smoke and retained failed full. Resolve the
+   required authoring/C3 gate before claiming a passing full, then execute on
+   the branch reconciled with `develop` for final official evidence.
    The full command covers the explicit coding-completion profile and preserves
    its complete source oracles; its report separately lists transferred pending
    matrix obligations. It must not pretend all 57 catalog cases passed.

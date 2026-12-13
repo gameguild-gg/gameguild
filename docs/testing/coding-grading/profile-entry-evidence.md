@@ -1,7 +1,7 @@
 # Coding validation profile entries
 
 Date: 2026-12-12. Scope: 03-C1 / E2E-06, CS-ADR-122 / D-04-39. Implemented;
-local contracts qualify; first actual full and smoke invocations fail.
+current smoke qualifies locally; required full still fails authoring/C3.
 No complete 03/04 acceptance is claimed here.
 
 ## Specification and boundaries
@@ -105,8 +105,100 @@ The candidate verifies zero official cases. No private leak or surviving
 worker is reported and owned fixture/port cleanup succeeds, but privacy
 inspection/protocol cleanup is correctly failed.
 
-CS-ADR-123 / D-04-40's [lifetime repair](./worker-snapshot-lifetime-evidence.md)
-has a real isolated reproducer and independent REDs. Its minimal observer-only
-change passes all ten local gates; fresh whole-source qualification is pending.
-Preserve all failed sources. Final isolated sources, Quiz, web build, human
-and official CI remain separate; no canonical status changes.
+At this first-invocation checkpoint, CS-ADR-123 / D-04-40's
+[lifetime repair](./worker-snapshot-lifetime-evidence.md) had a real isolated
+reproducer and independent REDs, but still required fresh whole-source proof.
+The following qualification does not relabel either failed invocation.
+
+## Final local qualification, source `54300ae566`
+
+All runs below use clean source
+`54300ae5662080d37fd5a7b586397c58f0c7c116`. Their receipts preserve exact
+commands, exits, original reports and identities. They are local evidence and
+self-audits, not external review, human approval or official CI. A later
+documentation commit must not replace this qualified source identity.
+
+| Gate | Actual result | Private receipt / audit |
+| --- | --- | --- |
+| Full backend solution | exit 0, zero warnings/errors, one MSBuild worker, 924,124 ms | `/tmp/coding-final-prepare-xp56i6/report.json` |
+| Ten frozen gates | all pass; 403 identities unchanged; strict validation/learner types, exact 32-path unsuppressed lint, 738 Coding, 125 adjacent, 66 lab, 171 Quiz, AGENTS security 587/833/8 | `/tmp/coding-access-gates-rh5r3y/report.json` |
+| Web and surface regressions | full web strict types, surface strict types, 472 surface and 440 authoring/learner/grader/reviewer tests pass; complete 187 catalog tests also pass under Node 22.21.1 | `/tmp/coding-final-web-consumers-R8MzUZ/report.json` |
+| Actual root smoke | exit 0; complete eight-case practice and 28-case official sources, 2,950,976 ms | `/tmp/coding-profile-live-smoke-0gIBN2/receipt.json`; `/tmp/coding-smoke-qualification-audit-JY3KnS/report.json` |
+| Three isolated sources | five catalog obligations pass: six real Monaco/WASM cases and six transactions; complete 72 TS/316 C# parity/identity suites; seven preserved-consumer suites/813 tests including twelve native controls | `/tmp/coding-runtime-completion-live-ocJo0t/receipt.json`; `/tmp/coding-runtime-completion-audit-n8dgjx/report.json` |
+| Basic Quiz regression | complete 171 contracts and ten browser smoke tests pass, 307,131 ms for smoke; owned fixtures removed | `/tmp/coding-final-quiz-smoke-NRd8rD/report.json`; [Quiz ledger](../quiz-grading/core-result-readback-evidence.md) |
+| Production web build | `pnpm run build:web` exits 0, full TypeScript and 337 static pages, 337,532 ms; 403 identities unchanged | `/tmp/coding-final-web-build-xcSK5U/report.json` |
+| Actual root full | **exit 1**, eight functional authoring rows but three browser fetch errors plus the failed whole oracle; zero verified cases, next five groups not run, 104,271 ms | `/tmp/coding-profile-live-full-jOImlY/receipt.json`; `/tmp/coding-full-failure-audit-W1LodQ/report.json` |
+
+The real Chrome privacy suites also pass all 36 controls under Node 22.21.1
+in `/tmp/coding-worker-lifetime-node22-20261212.tap`. The read-only source
+audit `/tmp/coding-profile-static-audit-XrAkOr/report.json` preserves all 825
+predecessor assertion calls (848 current), original HTTP observer/five controls,
+canonical snapshots and unchanged SDK/IDE/product/API/auth/schema/dependencies/
+development commands. No required selected test is skipped.
+
+### Actual smoke and source identity
+
+`profile-smoke-9RYrrr/report.json` retains complete original
+`host-solving-SE0zNP` and `host-official-TfKa1m`. The latter proves eight
+academic flows, twenty gradebook and ten privacy stages, twelve same-tenant
+authoring contexts/36 valid HTTP-403 denials, and repeated original API/UI/
+inactive-enrollment observations before/after release. Errors, private leaks,
+cleanup errors, surviving workers and snapshot-install fallbacks are zero in
+both source oracles. Owned reset/archive removes the manifest and frees ports.
+This is functional qualification, not an error-free server claim.
+
+The exact-source self-audit matches 134 source/transport/profile identities,
+403 gate identities, all 342 PNG hashes and the exact normalized candidates.
+Original per-run directories remain private (`0700`); normalized report files
+are `0600`. Preserve the first auxiliary audit's incorrect raw-file permission
+assumption and its subsequent local variable mistake; only the audit reader
+changed. No original artifact, permission or source oracle was rewritten.
+
+- Smoke profile SHA-256: `90faa9877ece787266f82fb781853632491a931eed4860fd521146c561c8979b`.
+- Original official report SHA-256: `a7ea9c19d991ccf2c0738f909784a6a8ceafc510b51ea26b239fcdeb15e0989c`.
+- Original practice report SHA-256: `a3cbe6500a7e26f039bc35c73043ee320e23edac1c84b9d0ef331337fe027b31`.
+- Smoke receipt SHA-256: `3b250aa7920c2322e3041272de4a7861adefd1e49948c415425e00db22ae4539`.
+
+The three isolated groups retain their actual execution layers and local
+origins, zero configured-host requests and verified cleanup; they do not run
+the shared application or reset scenarios. Their audit matches 277 source/
+output/transport identities and exact candidates. Preserve its first auxiliary
+basename-alias lookup failure; the audit then uses the existing strict runtime
+hash normalizer, without changing source hashes or original oracles.
+The SDK-only browser opt-in remains explicitly not run, outside this bounded
+consumer gate. Six edit-port transactions are not API persistence proof.
+
+Taken together, smoke and these separate isolated runs qualify **41 of 49
+automatic obligations locally** at the recorded source. They are not a single
+passing full profile or interchangeable execution environments. The eight
+authoring/C3 obligations remain unqualified; the fiftieth, human obligation
+remains `not-observed`. No canonical status is promoted.
+
+### Required failed full and unresolved acceptance
+
+`profile-full-9fSdCW/report.json` preserves failed original
+`host-authoring-2Mnj8c`. Its exact normalized candidate SHA-256 is
+`a75fc7b3288f3952e9573c487353ca531a276ad0305e796fc952160162fbc4a6`;
+the profile SHA-256 is
+`0d4b3b114445b7ea7cbde3e6a35b020a3c6f94e15ba1bca97dd54d8190655959`.
+The read-only audit proves faithful failure propagation and successful owned
+cleanup, **not** full acceptance. A generic `fetchServerAction` stack does
+not attribute every current error to an individual preference action.
+Keep the named global-preference investigation user-deferred under governance;
+do not waive the unchanged error-free C3 gate or silently filter its errors.
+
+The successful Coding host log prints thirteen `Error: aborted` headers and
+26 `uncaughtException` labels; the successful Quiz log prints one and two
+respectively. These are literal printed-label counts, not independently
+identified requests or confirmed causes. Existing unattributed host findings
+stay open. Visual inspection of the released standard-I/O result and narrow
+localized reviewer capture confirms visible code/result controls at those
+viewports only; it does not establish broad UX or human academic acceptance.
+
+Remaining closure work is explicit: diagnose/resolve the required authoring
+gate in its separately scoped owner follow-up; complete the
+[human academic walkthrough](./manual-core.md); reconcile the historical
+`PR Verify` coding lane with the new required coverage and retain an actual
+official run ID/source/artifacts. The old cycle is not the new full profile.
+No remote push, PR, CI dispatch or acceptance has been performed by this work.
+Parts 03/04 therefore remain open despite passing core flows and both builds.
