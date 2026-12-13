@@ -33,29 +33,19 @@ packages/features/* -> apps/web
 
 ### `@game-guild/block-content-editor`
 
-Move reusable editor implementation from `apps/web/src/components/block-content-editor` to `packages/features/block-content-editor`.
+Not a candidate any more. The standalone block content editor left the routes in #1493, and the files of `apps/web/src/components/block-content-editor` that no served page reached were deleted after that.
 
-Move:
+The folder now holds eighteen source files and three test files. Four app components still import them: the blog body editor, the lesson renderer, the lesson code editor and the editor preference sync initializer.
 
-- `apps/web/src/components/block-content-editor/docs`
-- `apps/web/src/components/block-content-editor/embed`
-- `apps/web/src/components/block-content-editor/engines`
-- `apps/web/src/components/block-content-editor/extras`
-- `apps/web/src/components/block-content-editor/hooks`
-- `apps/web/src/components/block-content-editor/lib`
-- `apps/web/src/components/block-content-editor/nodes`
-- `apps/web/src/components/block-content-editor/plugins`
-- `apps/web/src/components/block-content-editor/services`
-- `apps/web/src/components/block-content-editor/utils`
-- `apps/web/src/components/block-content-editor/lazy-client-components.tsx`
-- `apps/web/src/components/block-content-editor/theme-provider.tsx`
-- `apps/web/src/components/block-content-editor/youtube-audio-style.tsx`
+- `apps/web/src/components/block-content-editor/extras/code-studio`: the Monaco code editor with its error boundary, file system, runtime and shared types
+- `apps/web/src/components/block-content-editor/extras/dialogs`: two confirmation dialogs
+- `apps/web/src/components/block-content-editor/extras/media/asset-image.tsx`
+- `apps/web/src/components/block-content-editor/lib/monaco`: the base Monaco editor, its options builder, the line highlight and the theme binding
+- `apps/web/src/components/block-content-editor/lib/client-only-lazy.tsx`
+- `apps/web/src/components/block-content-editor/lib/shiki`: the highlighter, its theme coordinator and themes
+- `apps/web/src/components/block-content-editor/lib/storage/editor/editor-preferences.ts`
 
-Keep app-local unless refactored into configurable shell components:
-
-- `apps/web/src/components/block-content-editor/top-menu.tsx`
-
-Reason: `top-menu.tsx` is route/navigation branded and imports app routing concerns.
+`packages/features/block-content-editor` keeps its own `src/index.ts` and receives nothing from this folder.
 
 Already extracted:
 
@@ -178,7 +168,7 @@ These categories should not move to feature packages:
 
 ## Main Risks
 
-- Block editor has many app alias imports such as `@/components/block-content-editor/*`; these must become package-local or `@game-guild/block-content-editor/*` imports.
+- The files that remain under `apps/web/src/components/block-content-editor` are reached through `@/components/block-content-editor/*` imports from four app components: the blog body editor, the lesson renderer, the lesson code editor and the editor preference sync initializer. Moving them means updating those four importers.
 - Course components import `@/components/ui/*`, `@/components/common/*`, app route helpers, and app server actions. UI imports can move to `@game-guild/ui`; server actions must stay app-owned.
 - Moving dashboard/public shell code too early would spread app-specific auth and route assumptions into packages.
 - Tests should move with reusable components, but route/page tests should remain in the app.

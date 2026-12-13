@@ -18,20 +18,8 @@
     "observedAtHead": "6a719e931205469619ad723d83238b714496d6bc"
   },
   {
-    "ruleId": "react-native/no-raw-text",
-    "file": "apps/web/src/components/block-content-editor/extras/button/button-editor.tsx",
-    "sha256": "678c62a7fd991f6ab687748e6a639e742866a00283c380f8d5778db640d78f4a",
-    "observedAtHead": "6a719e931205469619ad723d83238b714496d6bc"
-  },
-  {
-    "ruleId": "flowtype/type-import-style",
-    "file": "apps/web/src/components/block-content-editor/extras/markdown/markdown-editor.tsx",
-    "sha256": "88b7d11d8a0c28972c797e264f1c0f6b6bdba3e803781601d861f739e8d4e340",
-    "observedAtHead": "6a719e931205469619ad723d83238b714496d6bc"
-  },
-  {
     "ruleId": "perfectionist/sort-jsx-props",
-    "file": "apps/web/src/components/block-content-editor/extras/source-code/components/source-code-editor-view.tsx",
+    "file": ".codacy/legacy-eslint/fixtures/source-code-editor-view.tsx",
     "sha256": "4f024999d3cabb17b6ae38a6f14b025f468f5b4ccb158603c6d7581013f9506f",
     "observedAtHead": "6a719e931205469619ad723d83238b714496d6bc"
   },
