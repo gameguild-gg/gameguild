@@ -51,9 +51,11 @@ export interface CodingPrivateProjectionEvidence {
 export function assertCodingPrivateProjection(value: readonly CodingPrivateProjectionEvidence[]): void {
   const failure = () => new TypeError('Private projection requires complete, leak-free scoped browser/API observations.');
   if (!Array.isArray(value) || value.length !== 10) throw failure();
+  // Array.isArray narrows a readonly array to any[]; the guard keeps its runtime check and the rows keep their type.
+  const rows: readonly CodingPrivateProjectionEvidence[] = value;
   const count = (input: number) => Number.isSafeInteger(input) && input >= 0;
   for (const family of ['function', 'standard-io']) for (const stage of CODING_PRIVATE_PROJECTION_STAGES) {
-    const matches = value.filter(row => row?.family === family && row.stage === stage);
+    const matches = rows.filter(row => row?.family === family && row.stage === stage);
     if (matches.length !== 1) throw failure();
     const row = matches[0];
     const storage = row.storage;

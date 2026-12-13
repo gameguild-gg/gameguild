@@ -137,7 +137,8 @@ export function observeCodingLearnerPrivacy(
       if ((await page.content()).includes(marker)) leak('document');
     },
     async inspectStorage(scope) {
-      if (Object.values(scope).some(value => !value.trim())) throw new TypeError('A complete learner workspace storage scope is required.');
+      // Object.values falls back to any[] for an interface, so the callback keeps the scope's value type.
+      if (Object.values(scope).some((value: string) => !value.trim())) throw new TypeError('A complete learner workspace storage scope is required.');
       const observation = await page.evaluate(({ scope, marker }): CodingLearnerStorageObservation => {
         const local = Object.keys(localStorage).map(key => [key, localStorage.getItem(key) ?? '']);
         const session = Object.keys(sessionStorage).map(key => [key, sessionStorage.getItem(key) ?? '']);
