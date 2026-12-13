@@ -487,19 +487,6 @@
       "count": 1
     }
   },
-  "src/components/console/team-switcher.tsx": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
-    }
-  },
-  "src/components/courses/actions.ts": {
-    "@typescript-eslint/no-base-to-string": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 2
-    }
-  },
   "src/components/courses/common/filters/course-area-filter.tsx": {
     "@typescript-eslint/no-unnecessary-type-assertion": {
       "count": 1
@@ -533,22 +520,6 @@
   },
   "src/components/courses/common/ui/course-list.tsx": {
     "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
-    }
-  },
-  "src/components/courses/course-content-sidebar.tsx": {
-    "react-hooks/static-components": {
-      "count": 1
-    }
-  },
-  "src/components/courses/course-create-drawer.tsx": {
-    "@typescript-eslint/no-misused-promises": {
-      "count": 1
-    },
-    "@typescript-eslint/require-await": {
-      "count": 1
-    },
-    "react-hooks/set-state-in-effect": {
       "count": 1
     }
   },
@@ -590,30 +561,9 @@
       "count": 1
     }
   },
-  "src/components/courses/course-grid-enhanced.tsx": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
-    }
-  },
-  "src/components/courses/course-grid.tsx": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    }
-  },
   "src/components/courses/course-highlight-carousel.tsx": {
     "@typescript-eslint/no-unnecessary-type-assertion": {
       "count": 2
-    }
-  },
-  "src/components/courses/course-list-wrapper.tsx": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unsafe-member-access": {
-      "count": 7
-    },
-    "react-hooks/set-state-in-effect": {
-      "count": 1
     }
   },
   "src/components/courses/course/course-header.tsx": {
@@ -631,28 +581,9 @@
       "count": 2
     }
   },
-  "src/components/courses/courses-overview-content.tsx": {
-    "@next/next/no-img-element": {
-      "count": 1
-    },
-    "@typescript-eslint/no-misused-promises": {
-      "count": 1
-    }
-  },
   "src/components/courses/editor/context/course-editor-provider.tsx": {
     "@next/next/no-assign-module-variable": {
       "count": 1
-    }
-  },
-  "src/components/courses/editor/index.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 2
-    },
-    "@typescript-eslint/no-unsafe-member-access": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unused-vars": {
-      "count": 3
     }
   },
   "src/components/courses/editor/types.ts": {
@@ -661,11 +592,6 @@
     }
   },
   "src/components/courses/editor/ui/course-editor-sidebar.tsx": {
-    "@typescript-eslint/no-misused-promises": {
-      "count": 1
-    }
-  },
-  "src/components/courses/forms/create-course-form.tsx": {
     "@typescript-eslint/no-misused-promises": {
       "count": 1
     }
@@ -718,38 +644,9 @@
       "count": 1
     }
   },
-  "src/components/courses/learning/progress-tracker.tsx": {
-    "@typescript-eslint/no-floating-promises": {
-      "count": 1
-    },
-    "react-hooks/exhaustive-deps": {
-      "count": 1
-    },
-    "react-hooks/immutability": {
-      "count": 1
-    },
-    "react/no-unescaped-entities": {
-      "count": 1
-    }
-  },
   "src/components/courses/public-course-catalog.tsx": {
     "@typescript-eslint/no-unnecessary-type-assertion": {
       "count": 5
-    }
-  },
-  "src/components/courses/sidebar-context.tsx": {
-    "react-hooks/set-state-in-effect": {
-      "count": 1
-    }
-  },
-  "src/components/courses/tracks/track-card.tsx": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
-    }
-  },
-  "src/components/courses/tracks/track-grid.tsx": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
     }
   },
   "src/components/economy/economy-console-actions.tsx": {
@@ -994,11 +891,6 @@
       "count": 1
     }
   },
-  "src/components/login-form.tsx": {
-    "@typescript-eslint/no-misused-promises": {
-      "count": 3
-    }
-  },
   "src/components/magic-link-flow.tsx": {
     "@typescript-eslint/no-misused-promises": {
       "count": 1
@@ -1080,42 +972,12 @@
       "count": 1
     }
   },
-  "src/components/ui/image-size-control.tsx": {
-    "@typescript-eslint/no-unsafe-argument": {
-      "count": 1
-    },
-    "@typescript-eslint/no-unsafe-assignment": {
-      "count": 1
-    }
-  },
   "src/components/use-google-identity-service.ts": {
     "react-hooks/refs": {
       "count": 1
     },
     "react-hooks/set-state-in-effect": {
       "count": 1
-    }
-  },
-  "src/data/courses/databases/13-timeseries-search/index.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 5
-    },
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 5
-    }
-  },
-  "src/data/courses/mock-data.ts": {
-    "@typescript-eslint/no-explicit-any": {
-      "count": 5
-    },
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 2
-    },
-    "@typescript-eslint/no-unsafe-assignment": {
-      "count": 4
-    },
-    "@typescript-eslint/no-unsafe-member-access": {
-      "count": 8
     }
   },
   "src/lib/__tests__/api-client-integration.test.ts": {
@@ -1154,11 +1016,6 @@
       "count": 1
     },
     "@typescript-eslint/require-await": {
-      "count": 1
-    }
-  },
-  "src/lib/api/testing-lab.ts": {
-    "@typescript-eslint/no-unsafe-assignment": {
       "count": 1
     }
   },
@@ -1218,11 +1075,6 @@
   "src/lib/courses/services/course-viewer-access.ts": {
     "@typescript-eslint/require-await": {
       "count": 1
-    }
-  },
-  "src/lib/courses/services/course.actions.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 2
     }
   },
   "src/lib/courses/services/course.service.ts": {
@@ -1416,19 +1268,6 @@
       "count": 1
     },
     "@typescript-eslint/no-unsafe-assignment": {
-      "count": 1
-    }
-  },
-  "src/lib/tracks/actions/index.ts": {
-    "@typescript-eslint/require-await": {
-      "count": 2
-    }
-  },
-  "src/lib/tracks/use-tracks.ts": {
-    "@typescript-eslint/no-floating-promises": {
-      "count": 1
-    },
-    "@typescript-eslint/require-await": {
       "count": 1
     }
   },

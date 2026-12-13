@@ -615,6 +615,10 @@ Notes from the reconciliation:
   call path, so they may stay proxy-shaped by design.
 - `apps/web/src` uses no axios anywhere; the raw transport is uniformly
   `fetch`.
+- Removed after the re-run (2026-12-13): `lib/api/testing-lab.ts`. No served
+  page, test or script reached the module, so it was deleted as unreachable
+  code. Its one call to `GET /v1/testing/locations` is gone and needs no
+  conversion; the row stays as the record of the sweep at `a0fc54fc012`.
 
 **Follow-up (not done in #1298 J4/J5, by scope decision):** converting the
 mentorship (13 call sites) and content-creators (1) raw fetches to
