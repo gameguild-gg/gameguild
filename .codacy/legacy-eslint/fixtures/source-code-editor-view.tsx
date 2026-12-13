@@ -1,28 +1,22 @@
 "use client"
 
-import { Button } from "@game-guild/ui/components/button"
-import { Label } from "@game-guild/ui/components/label"
-import { Switch } from "@game-guild/ui/components/switch"
 import { cn } from "@/lib/utils"
+import { GripVertical } from "lucide-react"
 import type React from "react"
-import type { OnMount } from "@monaco-editor/react"
-import { useEffect } from "react"
+import { ContentEditMenu, type EditMenuOption } from "../../content-edit-menu"
 import { CodeEditor } from "../code-editor"
 import { FileTabs } from "../file-tabs"
+import { SettingsPanel } from "../settings-panel"
 import { Terminal } from "../terminal"
 import type { CodeFile, ProgrammingLanguage } from "../types"
 
-type TerminalTestBindings = Pick<React.ComponentProps<typeof Terminal>,
-  "testCases" | "addTestCase" | "removeTestCase" | "updateTestCase" | "testResults" | "runTests">
-
-interface SourceCodeEditorEditProps extends TerminalTestBindings {
+interface SourceCodeEditorViewProps {
   // File management
   files: CodeFile[]
   activeFileId: string
   setActiveFileId: (id: string) => void
-  activeFile: CodeFile | undefined
+  activeFile?: CodeFile
   activeFileContent: string
-  setFiles: (files: CodeFile[] | ((prev: CodeFile[]) => CodeFile[])) => void
 
   // UI state
   isDarkTheme: boolean
@@ -30,13 +24,9 @@ interface SourceCodeEditorEditProps extends TerminalTestBindings {
   selectedLanguage: ProgrammingLanguage
   setSelectedLanguage: (lang: ProgrammingLanguage | string) => void
   readonly: boolean
-  setReadonly: (readonly: boolean) => void
   showExecution: boolean
-  setShowExecution: (show: boolean) => void
-  showTests: boolean
-  setShowTests: (show: boolean) => void
-  hasConfiguredSettings: boolean
-  setShowLanguagesDialog: (show: boolean) => void
+  showSettings: boolean
+  isPreview: boolean
 
   // Layout
   codeEditorHeight: number
@@ -45,7 +35,7 @@ interface SourceCodeEditorEditProps extends TerminalTestBindings {
   // Handlers
   handleCodeEditorResize: (e: React.MouseEvent, initialY: number) => void
   handleTerminalResize: (e: React.MouseEvent, initialY: number) => void
-  handleEditorMount: OnMount
+  handleEditorMount: (editor: any, monaco: any) => void
   updateActiveFileContent: (content: string) => void
   isFileReadOnly: (file: CodeFile, readonly: boolean) => boolean
 
@@ -55,7 +45,6 @@ interface SourceCodeEditorEditProps extends TerminalTestBindings {
   deleteFile: (fileId: string) => void
   setFileReadOnlyState: (fileId: string, state: "always" | "never" | "hidden" | null) => void
   reorderFiles: (fileId: string, targetFileId: string) => void
-  addNewFile: () => void
 
   // Dialog handlers
   showFileDialog: () => void
@@ -68,9 +57,9 @@ interface SourceCodeEditorEditProps extends TerminalTestBindings {
   getBaseName: (name: string) => string
   getExtensionForSelectedLanguage: () => string
   getAllowedProgrammingLanguages: () => ProgrammingLanguage[]
-  getLanguageLabel: (lang: string) => string
-  getFileIcon: (file: CodeFile) => React.ReactNode
-  getStateIcon: (file: CodeFile) => React.ReactNode
+  getLanguageLabel: (lang: any) => string
+  getFileIcon: (file: CodeFile) => any
+  getStateIcon: (file: CodeFile) => any
 
   // Drag and drop
   draggedFileId: string | null
@@ -100,35 +89,35 @@ interface SourceCodeEditorEditProps extends TerminalTestBindings {
   terminalInputRef: React.RefObject<HTMLInputElement | null>
   activeTab: "terminal" | "tests"
   setActiveTab: (tab: "terminal" | "tests") => void
+  showTests: boolean
+  testCases: any
+  addTestCase: any
+  removeTestCase: any
+  updateTestCase: any
+  testResults: any
+  runTests: any
   addSolutionTemplate?: () => void
   addCustomTestFiles?: (testIndex: number) => void
 
-  // Save/Cancel
-  setIsEditing: (editing: boolean) => void
-  allowedLanguages: Record<string, boolean>
-  activeEnvironments: Record<string, boolean>
+  // Edit menu
+  editMenuOptions: EditMenuOption[]
   isAutocompleteEnabled: boolean
 }
 
-export function SourceCodeEditorEdit({
+export function SourceCodeEditorView({
   files,
   activeFileId,
   setActiveFileId,
   activeFile,
   activeFileContent,
-  setFiles,
   isDarkTheme,
   setIsDarkTheme,
   selectedLanguage,
   setSelectedLanguage,
   readonly,
-  setReadonly,
   showExecution,
-  setShowExecution,
-  showTests,
-  setShowTests,
-  hasConfiguredSettings,
-  setShowLanguagesDialog,
+  showSettings,
+  isPreview,
   codeEditorHeight,
   terminalHeight,
   handleCodeEditorResize,
@@ -141,7 +130,6 @@ export function SourceCodeEditorEdit({
   deleteFile,
   setFileReadOnlyState,
   reorderFiles,
-  addNewFile,
   showFileDialog,
   showRenameDialog,
   showImportDialog,
@@ -176,6 +164,7 @@ export function SourceCodeEditorEdit({
   terminalInputRef,
   activeTab,
   setActiveTab,
+  showTests,
   testCases,
   addTestCase,
   removeTestCase,
@@ -184,91 +173,12 @@ export function SourceCodeEditorEdit({
   runTests,
   addSolutionTemplate,
   addCustomTestFiles,
-  setIsEditing,
-  allowedLanguages,
-  activeEnvironments,
+  editMenuOptions,
   isAutocompleteEnabled,
-}: SourceCodeEditorEditProps) {
-  // Criar um arquivo padrão se não houver nenhum e se as configurações já foram definidas
-  useEffect(() => {
-    if (files.length === 0 && hasConfiguredSettings && allowedLanguages) {
-      // Encontrar a primeira linguagem permitida como padrão
-      const enabledLanguages = Object.entries(allowedLanguages)
-        .filter(([_, enabled]) => enabled && _ !== "txt") // Exclui txt das linguagens de programação
-        .map(([lang, _]) => lang as ProgrammingLanguage)
-
-      // Usar a linguagem selecionada se estiver habilitada, senão usar a primeira habilitada
-      let defaultLanguage = selectedLanguage
-      const firstEnabled = enabledLanguages[0]
-      if (!enabledLanguages.includes(selectedLanguage) && enabledLanguages.length > 0 && firstEnabled) {
-        defaultLanguage = firstEnabled
-      }
-
-      // Determinar a extensão do arquivo com base na linguagem padrão
-      const getExtension = (lang: ProgrammingLanguage) => {
-        switch (lang) {
-          case "javascript":
-            return "js"
-          case "typescript":
-            return "ts"
-          case "python":
-            return "py"
-          case "lua":
-            return "lua"
-          case "cpp":
-            return "cpp"
-          case "c":
-            return "c"
-          case "h":
-            return "h"
-          case "hpp":
-            return "hpp"
-          default:
-            return "txt"
-        }
-      }
-
-      // Criar um arquivo inicial com base na linguagem padrão
-      const newFile = {
-        id: crypto.randomUUID(),
-        name: `index.${getExtension(defaultLanguage)}`,
-        content: "",
-        language: defaultLanguage,
-        isMain: false,
-        isVisible: true,
-      }
-
-      setFiles([newFile])
-      setActiveFileId(newFile.id)
-
-      // Atualizar a linguagem selecionada se necessário
-      if (defaultLanguage !== selectedLanguage) {
-        setSelectedLanguage(defaultLanguage)
-      }
-    }
-  }, [files, hasConfiguredSettings, allowedLanguages, selectedLanguage, setFiles, setActiveFileId, setSelectedLanguage])
-
+}: SourceCodeEditorViewProps) {
   return (
     <div className="rounded-lg border overflow-hidden">
-      {/* Verificar se as configurações já foram configuradas e abrir o diálogo se necessário */}
-      {!hasConfiguredSettings && (
-        <div className="absolute inset-0 z-50 bg-black/50 flex items-center justify-center">
-          <div className="bg-background p-4 rounded-lg shadow-lg text-center">
-            <h3 className="text-lg font-medium mb-2">Configuração Inicial</h3>
-            <p className="mb-4">Configure as linguagens disponíveis para este ambiente de código.</p>
-            <Button
-              onClick={() => {
-                setShowLanguagesDialog(true)
-              }}
-              className="w-full"
-            >
-              Configurar Linguagens
-            </Button>
-          </div>
-        </div>
-      )}
-
-      {/* File tabs for editing mode */}
+      {/* File tabs */}
       <FileTabs
         files={files}
         activeFileId={activeFileId}
@@ -277,7 +187,7 @@ export function SourceCodeEditorEdit({
         setIsDarkTheme={setIsDarkTheme}
         selectedLanguage={selectedLanguage}
         setSelectedLanguage={setSelectedLanguage}
-        isEditing={true}
+        isEditing={false}
         showFileDialog={showFileDialog}
         showRenameDialog={showRenameDialog}
         showImportDialog={showImportDialog}
@@ -305,28 +215,24 @@ export function SourceCodeEditorEdit({
         isFileReadOnly={(file: CodeFile) => isFileReadOnly(file, readonly)}
       />
 
-      {/* Code editor for editing mode */}
-      <div className="bg-background font-mono text-sm relative" style={{ overflow: "visible" }}>
-        {activeFile ? (
+      {/* Code editor */}
+      <div
+        className={cn("bg-background font-mono text-sm relative", readonly ? "opacity-90" : "")}
+        style={{ overflow: "visible" }}
+      >
+        {activeFile && (
           <CodeEditor
             codeEditorHeight={codeEditorHeight}
             activeFileLanguage={activeFile.language}
             activeFileContent={activeFileContent}
             isDarkTheme={isDarkTheme}
-            readonly={false} // Garantir que não esteja readonly no modo de edição
-            isEditing={true}
+            readonly={isFileReadOnly(activeFile, readonly)}
+            isEditing={false}
             updateActiveFileContent={updateActiveFileContent}
             handleCodeEditorResize={handleCodeEditorResize}
             onEditorMount={handleEditorMount}
             isAutocompleteEnabled={isAutocompleteEnabled}
           />
-        ) : (
-          <div
-            className="flex items-center justify-center p-4 text-muted-foreground"
-            style={{ height: `${codeEditorHeight}px` }}
-          >
-            Nenhum arquivo disponível. Clique em "+" para adicionar um arquivo.
-          </div>
         )}
         {/* Drag handle para redimensionar o editor */}
         <div
@@ -340,7 +246,10 @@ export function SourceCodeEditorEdit({
         </div>
       </div>
 
-      {/* Terminal for editing mode */}
+      {/* Edit menu */}
+      <ContentEditMenu options={editMenuOptions} className="opacity-100 hover:opacity-100" isPreviewMode={isPreview} />
+
+      {/* Terminal */}
       {showExecution && (
         <>
           <Terminal
@@ -371,92 +280,54 @@ export function SourceCodeEditorEdit({
             updateTestCase={updateTestCase}
             testResults={testResults}
             runTests={runTests}
-            isEditing={true}
+            isEditing={false}
             addSolutionTemplate={addSolutionTemplate}
             fileSelectedLanguage={selectedLanguage}
             addCustomTestFiles={addCustomTestFiles}
           />
-          {/* Drag handle para redimensionar o terminal */}
+          {/* Add drag handle for resizing */}
           <div
             className={cn(
-              "h-2 w-full cursor-ns-resize flex items-center justify-center border-t",
-              isDarkTheme ? "border-gray-800 hover:bg-gray-800 bg-gray-900" : "border-gray-200 hover:bg-gray-200",
+              "h-1 cursor-ns-resize flex items-center justify-center",
+              isDarkTheme ? "bg-gray-800" : "bg-gray-200",
             )}
             onMouseDown={(e) => handleTerminalResize(e, e.clientY)}
           >
-            <div className={cn("w-8 h-1 rounded-full", isDarkTheme ? "bg-gray-600" : "bg-gray-400")} />
+            <GripVertical className={cn("h-3 w-3", isDarkTheme ? "text-gray-600" : "text-gray-400")} />
           </div>
         </>
       )}
 
-      {/* Settings bar */}
-      <div
-        className={cn(
-          "p-3 flex items-center justify-between",
-          isDarkTheme ? "bg-gray-800 text-white" : "bg-muted text-foreground",
-        )}
-      >
-        <div className="flex items-center space-x-4">
-          <div className="flex items-center space-x-2">
-            <Switch
-              id="readonly-toggle-edit"
-              checked={readonly}
-              onCheckedChange={(checked) => {
-                setReadonly(checked)
-              }}
-            />
-            <Label htmlFor="readonly-toggle-edit" className="text-sm">
-              Read-only
-            </Label>
-          </div>
-          <div className="flex items-center space-x-2">
-            <Switch id="execution-toggle-edit" checked={showExecution} onCheckedChange={setShowExecution} />
-            <Label htmlFor="execution-toggle-edit" className="text-sm">
-              Show Execution
-            </Label>
-          </div>
-          {showExecution && (
-            <div className="flex items-center space-x-2">
-              <Switch id="tests-toggle-edit" checked={showTests} onCheckedChange={setShowTests} />
-              <Label htmlFor="tests-toggle-edit" className="text-sm">
-                Show Tests
-              </Label>
-            </div>
-          )}
-        </div>
-        <div className="flex space-x-2">
-          <Button
-            variant={isDarkTheme ? "secondary" : "outline"}
-            className={cn(isDarkTheme ? "hover:bg-gray-700 text-gray-200" : "hover:bg-gray-100")}
-            onClick={() => {
-              setIsEditing(false)
-            }}
-          >
-            Cancel
-          </Button>
-          <Button
-            variant="default"
-            className={cn(isDarkTheme ? "bg-blue-600 hover:bg-blue-700" : "bg-primary hover:bg-primary/90")}
-            onClick={() => {
-              const filesCopy = files.map((file) => ({ ...file }))
-
-              updateSourceCode({
-                readonly,
-                showExecution,
-                files: filesCopy,
-                testCases: testCases,
-                hasConfiguredSettings: true,
-                allowedLanguages: allowedLanguages,
-                activeEnvironments: activeEnvironments,
-              })
-
-              setIsEditing(false)
-            }}
-          >
-            Save
-          </Button>
-        </div>
-      </div>
+      {/* Settings panel */}
+      {showSettings && (
+        <SettingsPanel
+          isDarkTheme={isDarkTheme}
+          readonly={readonly}
+          setReadonly={() => { }} // No-op in view mode
+          showExecution={showExecution}
+          setShowExecution={() => { }} // No-op in view mode
+          showTests={showTests}
+          setShowTests={() => { }} // No-op in view mode
+          updateSourceCode={updateSourceCode} setSelectedLanguage={function (language: ProgrammingLanguage): void {
+            throw new Error("Function not implemented.")
+          }} fontSize={0} setFontSize={function (size: number): void {
+            throw new Error("Function not implemented.")
+          }} tabSize={0} setTabSize={function (size: number): void {
+            throw new Error("Function not implemented.")
+          }} wordWrap={false} setWordWrap={function (wrap: boolean): void {
+            throw new Error("Function not implemented.")
+          }} showLineNumbers={false} setShowLineNumbers={function (show: boolean): void {
+            throw new Error("Function not implemented.")
+          }} showMinimap={false} setShowMinimap={function (show: boolean): void {
+            throw new Error("Function not implemented.")
+          }} setIsDarkTheme={function (dark: boolean): void {
+            throw new Error("Function not implemented.")
+          }} clearTerminalOnRun={false} setClearTerminalOnRun={function (clear: boolean): void {
+            throw new Error("Function not implemented.")
+          }} setShowSettings={function (show: boolean): void {
+            throw new Error("Function not implemented.")
+          }} selectedLanguage={"javascript"} />
+      )}
     </div>
   )
 }

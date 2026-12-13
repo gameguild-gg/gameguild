@@ -124,6 +124,14 @@ Perfectionist and JSX accessibility. The following candidate changes require
 their own hosted acceptance; a passing earlier contract suite does not certify
 these changes.
 
+The Perfectionist JSX crash input no longer lives in the application. Its file
+changed twice after the crash was observed, so its bytes on `develop` no longer
+matched the recorded hash. The observed bytes are kept unchanged as
+`.codacy/legacy-eslint/fixtures/source-code-editor-view.tsx`, and
+`crash-cases.json` points the entry at them. The React Native raw text and the
+Flow type import inputs left with the same editor and are no longer listed;
+their contracts use inline source.
+
 The selected-source pass must resolve its plugins, parsers and import resolvers
 from the pinned engine. Installing workspace dependencies on the hosted runner
 must not silently substitute them for the engine's modules. Source-qualified
