@@ -60,13 +60,10 @@ Move after replacing app aliases with package or UI imports:
 - `apps/web/src/components/courses/common`
 - `apps/web/src/components/courses/course`
 - `apps/web/src/components/courses/learning`
-- `apps/web/src/components/courses/tracks`
-- `apps/web/src/components/courses/sections`
 - Pure `.tsx` files under `apps/web/src/components/courses`
 
 Keep app-local until decoupled:
 
-- `apps/web/src/components/courses/actions.ts`
 - `apps/web/src/components/courses/editor/actions.ts`
 - Course components that directly import those server actions.
 
@@ -78,7 +75,6 @@ Candidate package for duplicated app auth UI.
 
 Potential sources:
 
-- `apps/web/src/components/login-form.tsx`
 - `apps/web/src/components/sign-in-form.tsx`
 - `apps/web/src/components/signup-form.tsx`
 - `apps/web/src/components/forgot-password-form.tsx`
@@ -150,7 +146,6 @@ Current app-local primitives under `apps/web/src/components/ui` should either be
 Do not move these to `@game-guild/ui` without review:
 
 - `apps/web/src/components/ui/github-issue-modal.tsx`
-- `apps/web/src/components/ui/content-edit-menu.tsx`
 
 Reason: they are product workflows, not primitives.
 
