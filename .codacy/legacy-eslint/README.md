@@ -81,11 +81,11 @@ correct framework context or issue closure. Other language scanners remain in
 scope independently.
 
 Node compatibility targets come from every tracked package manifest with an
-explicit `engines.node`. The root currently requires Node20; the independently
+explicit `engines.node`. The root currently requires Node22; the independently
 published client retains its declared Node18 range. More specific declarations
 take precedence, with no rule disabled. Contracts demonstrate the prior Node16
-fallback warning for `node:test`, acceptance under Node20, the retained Node18
-restriction and detection of a builtin newer than the Node20.0 minimum.
+fallback warning for `node:test`, acceptance under Node22, the retained Node18
+restriction and detection of a builtin newer than the Node22.0 minimum.
 
 Flow rules use the plugin's documented `onlyFilesWithFlowAnnotation` setting.
 Plain JavaScript executed directly by Node must not be required to contain Flow
