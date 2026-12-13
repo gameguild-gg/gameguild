@@ -99,7 +99,6 @@
     "@radix-ui/react-toggle-group": "^1.2.1",
     "@radix-ui/react-tooltip": "^1.4.1",
     "@reduxjs/toolkit": "^2.13",
-    "@runno/wasi": "^0.10.0",
     "@shikijs/monaco": "^4.5.0",
     "@stripe/react-stripe-js": "^7.0.0",
     "@stripe/stripe-js": "^10.1.0",
