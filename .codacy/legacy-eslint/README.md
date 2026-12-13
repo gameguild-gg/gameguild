@@ -124,6 +124,12 @@ Perfectionist and JSX accessibility. The following candidate changes require
 their own hosted acceptance; a passing earlier contract suite does not certify
 these changes.
 
+A case is only as good as its recorded input. When a listed file changes, the
+original engine is run on its current bytes: while the crash remains, the case
+is recorded again with the current hash and the head of that observation; once
+it no longer crashes, the case is removed. A removed case does not weaken the
+repairs, whose inline positive and negative controls stay in the contract suite.
+
 The Perfectionist JSX crash input no longer lives in the application. Its file
 changed twice after the crash was observed, so its bytes on `develop` no longer
 matched the recorded hash. The observed bytes are kept unchanged as
