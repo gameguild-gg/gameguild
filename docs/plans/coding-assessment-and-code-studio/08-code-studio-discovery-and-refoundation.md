@@ -223,13 +223,14 @@ Gate: nenhum consumidor ou dado real e perdido; nao permanece facade permanente.
 pnpm --filter @game-guild/code-studio test
 pnpm --filter @game-guild/code-studio typecheck
 pnpm --filter @game-guild/lexical-surface test
-pnpm --filter @game-guild/web test:browser:block-editor
 pnpm --filter @game-guild/web build
 ```
 
-Os dois primeiros comandos so existirao se o package for aprovado. A suite deve
-incluir roundtrip JSON, documento read-only, multiplos blocos, teardown,
-acessibilidade e ausencia de efeitos academicos.
+Os dois primeiros comandos so existirao se o package for aprovado. O
+`test:browser:block-editor` nao existe mais: saiu em 2026-12-12, junto com as
+rotas do editor de blocos autonomo (`/block-content-editor` e suas paginas).
+A suite deve incluir roundtrip JSON, documento read-only, multiplos blocos,
+teardown, acessibilidade e ausencia de efeitos academicos.
 
 ## Criterios de conclusao
 
