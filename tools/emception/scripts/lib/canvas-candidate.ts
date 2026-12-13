@@ -4,7 +4,7 @@ import path from 'node:path';
 import { promisify } from 'node:util';
 import { brotliCompress, brotliDecompressSync, constants } from 'node:zlib';
 import { parseManifest } from '@gameguild/emception-browser/manifest';
-import { Parser } from 'tar';
+import { entries } from 'tar';
 import type { CandidateManifest, CreateCanvasToolchainCandidate, VerifyCanvasToolchainCandidate } from './canvas-candidate-contract.ts';
 import { createDeterministicTar } from './deterministic-tar.ts';
 import { applyCanvasRuntimePatches, PATCH_SET_VERSION } from './glue-patches.mjs';
@@ -56,30 +56,20 @@ async function unpack(bytes: Buffer, manifest: CandidateManifest, name: string):
   const wanted = manifest.bundles[name].files.filter(file => !manifest.files[file]?.symlink);
   const maximum = wanted.reduce((size, file) => size + (manifest.files[file]?.size ?? 0) + 1024, 1024);
   const archive = brotliDecompressSync(bytes, { maxOutputLength: maximum });
-  return new Promise((resolve, reject) => {
-    const files: ArchiveFile[] = [];
-    const parser = new Parser({ strict: true, onReadEntry(entry) {
-      const filename = `/${entry.path}`;
-      const metadata = manifest.files[filename];
-      if (entry.type !== 'File' || !entry.path || entry.path.startsWith('/') || path.posix.normalize(entry.path) !== entry.path || entry.path.startsWith('../')) {
-        parser.abort(new Error(`Unexpected candidate bundle entry: ${filename}`));
-        return;
-      }
-      const chunks: Buffer[] = [];
-      entry.on('data', (chunk: Buffer) => chunks.push(chunk));
-      entry.on('end', () => {
-        const data = Buffer.concat(chunks);
-        if (metadata?.hash && (entry.size !== metadata.size || hash(data) !== metadata.hash)) {
-          parser.abort(new Error(`Candidate file hash mismatch: ${filename}`));
-        } else files.push({ path: filename, data, executable: Boolean((entry.mode ?? 0) & 0o111) });
-      });
-    } });
-    parser.on('error', reject);
-    parser.on('end', () => {
-      resolve(files);
-    });
-    parser.end(archive);
-  });
+  const files: ArchiveFile[] = [];
+  for await (const entry of entries(archive, { strict: true })) {
+    const filename = `/${entry.path}`;
+    const metadata = manifest.files[filename];
+    if (entry.type !== 'File' || !entry.path || entry.path.startsWith('/') || path.posix.normalize(entry.path) !== entry.path || entry.path.startsWith('../')) {
+      throw new Error(`Unexpected candidate bundle entry: ${filename}`);
+    }
+    const data = Buffer.from(await entry.bytes());
+    if (metadata?.hash && (entry.size !== metadata.size || hash(data) !== metadata.hash)) {
+      throw new Error(`Candidate file hash mismatch: ${filename}`);
+    }
+    files.push({ path: filename, data, executable: Boolean((entry.mode ?? 0) & 0o111) });
+  }
+  return files;
 }
 
 function verifyArchiveDelta(before: readonly ArchiveFile[], after: readonly ArchiveFile[], selected: ReadonlySet<string>): void {

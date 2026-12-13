@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 import { brotliDecompressSync } from 'node:zlib';
 import test from 'node:test';
 import { chromium } from '@playwright/test';
-import { Parser } from 'tar';
+import { entries } from 'tar';
 import ts from 'typescript';
 import { TOOLCHAIN_PRESETS } from '../dist/presets.js';
 import { verifyCanvasToolchainCandidate } from '../../../scripts/lib/canvas-candidate.ts';
@@ -28,16 +28,9 @@ for (const name of mode === 'sdl' ? ['clang', 'clang-headers', 'usr-include', 's
   const bundle = await readFile(resolve(assets, manifest.bundles[name].url.replace(/^\/cdn\//, '')));
   assert.equal(hash(bundle), manifest.bundles[name].hash);
   bundleHashes[name] = hash(bundle);
-  await new Promise((done, reject) => {
-  const parser = new Parser({ onReadEntry(entry) {
-    const chunks = [];
-    entry.on('data', chunk => chunks.push(chunk));
-    entry.on('end', () => files.set(entry.path.replace(/^\.?\//, ''), Buffer.concat(chunks)));
-    entry.on('error', reject);
-  } });
-  parser.on('error', reject); parser.on('end', done);
-  parser.end(brotliDecompressSync(bundle));
-  });
+  for await (const entry of entries(brotliDecompressSync(bundle))) {
+    files.set(entry.path.replace(/^\.?\//, ''), Buffer.from(await entry.bytes()));
+  }
 }
 const input = { argv: ['-cc1', '-triple', 'wasm32-unknown-emscripten', '-emit-obj', '-x', 'c++', '/main.cpp', '-o', '/main.o'],
   sourcePath: '/main.cpp', objectPath: '/main.o', source: 'int square(int value) { return value * value; }\n', files: [] };
