@@ -10,9 +10,9 @@ Old specialized proof recipes are retained in the archive, not the default queue
 
 CS-ADR-103 / D-04-20 and the
 [scope map](../GRADING-VALIDATION-SCOPE.md) distinguish essential coding closure
-from the later joint Code + Quiz matrix. Current 25-case official and eight-case
+from the later joint Code + Quiz matrix. Current 28-case official and eight-case
 practice oracles remain complete required regressions when affected, preserving
-all 24 obligations preceding the tenant-source extension; their
+all 25 obligations preceding the same-tenant closure extension; their
 qualified staff, revocation and concurrency checks are not removed. New broad
 shared cases are not a prerequisite to close 03/04. Initial readiness,
 failed-editor/boot behavior, basic gradebook, privacy and the failed C3 oracle
@@ -88,9 +88,14 @@ CS-ADR-122 / D-04-39 registers `coding:validation:smoke` and
 [profile ledger](../../../testing/coding-grading/profile-entry-evidence.md).
 Smoke retains both complete practice/official sources; full selects all 49
 automatic completion cases and separately reports human acceptance not observed.
-Neither certifies whole-plan completion. Actual recipe and CI qualification
-remain required; known source failures stay nonzero. Catalog selection does
-not give the fixed host drivers arbitrary per-case execution.
+Neither certifies whole-plan completion. At `54300ae566`, actual smoke passes
+36 cases; isolated runtime/parity/consumer groups qualify five more obligations
+at their actual layers. Full still fails required authoring/C3, leaving the
+later groups not run in that invocation. Both full builds and basic Quiz pass;
+human, unresolved host findings and CI coverage/execution remain open. Known
+source failures stay nonzero. Catalog selection does not give fixed host
+drivers arbitrary per-case execution or turn 41/49 local obligations into a
+passing single full profile. Exact receipts/hashes are in the linked ledger.
 
 CS-ADR-114 / D-04-31 adds the [distinct runtime source](../../../testing/coding-grading/runtime-source-evidence.md)
 for `CG-AUTHOR-VALIDATE-001`: one catalog obligation requires all six original

@@ -615,7 +615,7 @@ C3/host diagnostics, final builds/CI and whole-plan closure stay pending.
 
 ## D-04-37. Same-tenant source closure and bounded failure cleanup
 
-Date: 2026-12-12. Status: accepted contract, actual qualification pending.
+Date: 2026-12-12. Status: accepted; actual source locally qualified at `54300ae566`.
 CS-ADR-120 and the [active ledger](../../../testing/coding-grading/access-closure-evidence.md)
 own the three remaining same-tenant bindings. Require real positive membership/
 capability reads, twelve before/after-release authoring contexts, exact denials,
@@ -625,11 +625,14 @@ The harness must persist its first error and finish owned cleanup within the
 observation budget without waiving incomplete inspection. Independent held-
 operation controls, strict gates and a new complete actual source are required.
 The 48 source associations are eligibility only; consumer/human, root profiles,
-host/C3, final builds/CI and whole 03/04 acceptance remain pending.
+host/C3, final builds/CI and whole 03/04 acceptance remain pending at that
+initial contract checkpoint. Fresh smoke now passes all 28 official/eight
+practice cases, twelve contexts/36 denials and repeated original access/
+inactive checks. Preserve every failed run; C3, human and official CI stay open.
 
 ## D-04-38. Preserved-consumer source with independent runtime scope
 
-Date: 2026-12-12. Status: accepted contract, actual qualification pending.
+Date: 2026-12-12. Status: accepted; bounded source freshly qualified at `54300ae566`.
 CS-ADR-121 and the [consumer ledger](../../../testing/coding-grading/consumer-source-evidence.md)
 bind only the consumer obligation through the existing controller/worker.
 Require serial SDK/executor preparation, seven complete selected original
@@ -639,13 +642,14 @@ The independent SDK browser-only opt-in stays explicitly not run, never a
 passing environment. No application stack, scenario/auth/academic mutation,
 SDK/IDE source edit or canonical promotion is authorized or claimed.
 Eleven consumer and 156 complete catalog/transport controls, strict types and
-exact lint pass; actual qualification remains required. Eligibility is 49
-cases, with human alone unmapped. Preserve both failed access sources and
-pending full-host/root-profile/C3/human/build/CI acceptance.
+exact lint pass before actual acquisition. The fresh complete source now
+passes all seven suites/813 selected tests, zero host requests/cleanup errors.
+The independent SDK browser opt-in remains explicitly not run. Preserve old
+failed sources and separate C3/human/CI/whole-plan gates.
 
 ## D-04-39. Automatic profiles are not human or whole-plan approval
 
-Date: 2026-12-12. Status: implemented; actual qualification pending.
+Date: 2026-12-12. Status: implemented; smoke qualifies at `54300ae566`, full still fails.
 CS-ADR-122 and the [profile ledger](../../../testing/coding-grading/profile-entry-evidence.md)
 register the existing controller's 36-case smoke and 49-case automatic full.
 Keep complete original source oracles, unmapped-source rejection and nonzero
@@ -656,8 +660,25 @@ SDK/IDE edit, platform/schema change or silent C3 exclusion is introduced.
 Allowlisted profile/source provenance must retain one commit/local context
 and consistent hashes across groups. Structured failed candidates preserve
 the existing rejecting writer's behavior. All 31 new controls/187 complete
-catalog tests, strict types and exact lint pass; actual entries, host findings,
-web build, human and official CI acceptance stay open.
+catalog tests, strict types and exact lint pass. Actual smoke qualifies 36
+cases; isolated groups qualify five more obligations, not a passing full.
+Full exits 1 on required authoring/C3; both builds/basic Quiz pass. Human,
+host findings and final CI coverage/execution remain open.
+
+## D-04-40. Worker snapshot lifetime does not waive privacy reads
+
+Date: 2026-12-12. Status: repair and whole-source smoke locally qualified at `54300ae566`.
+CS-ADR-123 and the [lifetime ledger](../../../testing/coding-grading/worker-snapshot-lifetime-evidence.md)
+record the actual fixed-phase smoke failure and its real isolated reproducer.
+Snapshot writes may end when their own worker closes; installation misses stay
+counted, strict event fallback and all actual log/body reads stay required.
+Live unfinished writes retain the original deadline/failure. Independent REDs,
+minimal collector-only repair, unchanged HTTP observer and whole affected
+source qualification are mandatory. Keep old failed profiles and human/C3/CI
+gates separate; no SDK, product, authorization, schema or canonical change.
+Fresh actual smoke passes all 36 cases with zero reported errors, cleanup
+errors, leaks, workers and setup fallbacks; all 36 observer controls also pass
+under Node 22. This qualifies the reproduced class, not every historical fault.
 
 ## Como atualizar
 
