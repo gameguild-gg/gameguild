@@ -25,6 +25,8 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { TurnstileWidget } from "@/components/antibot/turnstile-widget";
 
 const subscribeToHydration = () => () => undefined;
+const accountLinkClassName =
+  "rounded-sm py-2 text-sky-200 underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-200";
 
 export function SignInForm({
   className,
@@ -121,7 +123,7 @@ export function SignInForm({
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card className="border-white/10 bg-slate-900/85 text-white shadow-2xl shadow-sky-950/30 backdrop-blur">
+      <Card className="border-white/10 bg-slate-900/85 text-white shadow-2xl shadow-sky-950/30 backdrop-blur [--card-spacing:--spacing(4)] sm:[--card-spacing:--spacing(6)]">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl">
             <h1>Welcome back</h1>
@@ -133,10 +135,10 @@ export function SignInForm({
         <CardContent>
           {providers && (
             <>
-              <div className="mb-6">{providers}</div>
+              <div className="mb-2 sm:mb-4">{providers}</div>
               <div className="flex w-full items-center gap-3 text-xs text-slate-400">
                 <div className="h-px flex-1 bg-white/10" />
-                <span>or sign in with email</span>
+                <span className="text-center">or sign in with email</span>
                 <div className="h-px flex-1 bg-white/10" />
               </div>
             </>
@@ -149,7 +151,7 @@ export function SignInForm({
             noValidate
             data-auth-ready={isHydrated ? "true" : "false"}
           >
-            <FieldGroup>
+            <FieldGroup className="gap-5 sm:gap-6">
               <Field>
                 <FieldLabel htmlFor="email">Email</FieldLabel>
                 <Input
@@ -160,7 +162,7 @@ export function SignInForm({
                   autoComplete="email"
                   required
                   disabled={isLoading}
-                  className="h-10 border-white/10 bg-white/5 text-white placeholder:text-slate-500"
+                  className="h-11 border-white/10 bg-white/5 text-base text-white placeholder:text-slate-400"
                   aria-invalid={!!fieldErrors.email}
                   onChange={() =>
                     fieldErrors.email &&
@@ -168,7 +170,7 @@ export function SignInForm({
                   }
                 />
                 {fieldErrors.email && (
-                  <FieldError>{fieldErrors.email}</FieldError>
+                  <FieldError className="text-red-300">{fieldErrors.email}</FieldError>
                 )}
               </Field>
               <Field>
@@ -179,7 +181,7 @@ export function SignInForm({
                   autoComplete="current-password"
                   required
                   disabled={isLoading}
-                  className="h-10 border-white/10 bg-white/5 text-white"
+                  className="h-11 border-white/10 bg-white/5 text-base text-white"
                   aria-invalid={!!fieldErrors.password}
                   onChange={() =>
                     fieldErrors.password &&
@@ -187,23 +189,20 @@ export function SignInForm({
                   }
                 />
                 {fieldErrors.password && (
-                  <FieldError>{fieldErrors.password}</FieldError>
+                  <FieldError className="text-red-300">{fieldErrors.password}</FieldError>
                 )}
-                <Link
-                  href="/forgot-password"
-                  className="ml-auto w-fit text-sm text-sky-200 underline-offset-4 hover:underline"
-                  tabIndex={-1}
-                >
-                  Forgot your password?
-                </Link>
-                <Link
-                  href="/auth/mfa-recovery"
-                  className="ml-auto w-fit text-sm text-sky-200 underline-offset-4 hover:underline"
-                  tabIndex={-1}
-                  data-testid="sign-in-mfa-recovery-link"
-                >
-                  Lost your second factor?
-                </Link>
+                <div className="flex flex-wrap justify-end gap-x-4 text-sm">
+                  <Link href="/forgot-password" className={accountLinkClassName}>
+                    Forgot your password?
+                  </Link>
+                  <Link
+                    href="/auth/mfa-recovery"
+                    className={accountLinkClassName}
+                    data-testid="sign-in-mfa-recovery-link"
+                  >
+                    Lost your second factor?
+                  </Link>
+                </div>
               </Field>
               <Field>
                 <label
@@ -229,13 +228,14 @@ export function SignInForm({
                 !("type" in error &&
                   (error.type === "MfaRequired" ||
                     error.type === "EmailVerificationRequired")) && (
-                  <FieldError>{error.message}</FieldError>
+                  <FieldError className="text-red-300">{error.message}</FieldError>
                 )}
               <Field>
-                <TurnstileWidget onToken={setTurnstileToken} action="sign-in" id="sign-in-turnstile" />
+                <TurnstileWidget onToken={setTurnstileToken} action="sign-in" id="sign-in-turnstile" responsive />
                 <Button
                   type="submit"
                   size="lg"
+                  className="h-11 bg-sky-300 text-slate-950 hover:bg-sky-200 focus-visible:border-sky-200 focus-visible:ring-sky-300/60"
                   disabled={isLoading || !isHydrated}
                 >
                   {isLoading ? "Signing in..." : "Sign in"}
@@ -248,7 +248,7 @@ export function SignInForm({
                         ? `/sign-up?redirectTo=${encodeURIComponent(redirectTo)}`
                         : "/sign-up"
                     }
-                    className="text-sky-200 underline-offset-4 hover:underline"
+                    className={accountLinkClassName}
                   >
                     Sign up
                   </Link>
@@ -257,7 +257,7 @@ export function SignInForm({
                   <FieldDescription className="text-center text-slate-300">
                     <Link
                       href={`/magic-link?redirectTo=${encodeURIComponent(redirectTo)}`}
-                      className="text-sky-200 underline-offset-4 hover:underline"
+                      className={accountLinkClassName}
                     >
                       {passwordlessLabel}
                     </Link>

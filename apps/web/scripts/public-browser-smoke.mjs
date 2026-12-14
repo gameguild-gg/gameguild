@@ -102,6 +102,35 @@ async function waitForClientHydration(page) {
   await page.waitForTimeout(750);
 }
 
+async function assertSignInFits(page) {
+  for (const route of ['/sign-in', '/pt-BR/sign-in']) {
+    await page.setViewportSize({ width: 320, height: 844 });
+    await page.goto(routeUrl(route), { waitUntil: 'domcontentloaded' });
+    await page.locator('form[data-auth-ready="true"]').waitFor();
+
+    for (const width of [320, 390, 430, 1280, 320]) {
+      if (page.viewportSize().width !== width) {
+        await page.setViewportSize({ width, height: 844 });
+      }
+      await page.waitForFunction(() => {
+        const card = document.querySelector('form[data-auth-ready]')?.closest('[data-slot="card"]');
+        const viewportWidth = document.documentElement.clientWidth;
+        if (!card || document.documentElement.scrollWidth > viewportWidth + 1) return false;
+
+        const { left, right } = card.getBoundingClientRect();
+        if (left < 0 || right > viewportWidth + 1) return false;
+        return Array.from(card.querySelectorAll('input, button, a, iframe')).every((control) => {
+          const bounds = control.getBoundingClientRect();
+          return !bounds.width || !bounds.height || (bounds.left >= left - 1 && bounds.right <= right + 1);
+        });
+      }, undefined, { timeout: 8000 }).catch((error) => {
+        throw new Error(`${route}: sign-in controls overflow at ${width}px`, { cause: error });
+      });
+    }
+  }
+  await page.context().clearCookies({ name: 'NEXT_LOCALE' });
+}
+
 async function assertSignedInDashboard(page, label) {
   await page.waitForURL('**/dashboard**', { timeout: 20_000 });
   await assertNoErrorOverlay(page, label);
@@ -213,6 +242,8 @@ async function main() {
     await page.goto(routeUrl('/courses'), { waitUntil: 'domcontentloaded' });
     await assertNoErrorOverlay(page, 'Courses (mobile 390px)');
     await assertSingleVerticalScrollbar(page, 'Courses (mobile 390px)');
+
+    await assertSignInFits(page);
 
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(routeUrl('/sign-in'), { waitUntil: 'domcontentloaded' });

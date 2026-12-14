@@ -49,9 +49,9 @@ export default async function Layout({ children, params }: LayoutProps<'/[locale
   }
 
   return (
-    <div className="relative flex min-h-svh flex-col overflow-hidden bg-slate-950 text-white">
+    <div className="relative flex min-h-svh flex-col bg-slate-950 text-white">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_18%_8%,rgba(56,189,248,0.18),transparent_32%),radial-gradient(circle_at_84%_18%,rgba(168,85,247,0.14),transparent_34%),linear-gradient(180deg,#020617,#0f172a)]" />
-      <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 place-items-center px-6 py-10 lg:px-8">
+      <div className="relative z-10 mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 place-items-center px-4 py-6 sm:px-6 sm:py-10 lg:px-8">
         <div className="flex w-full flex-col items-center gap-6">
           <GameGuildLogo locale={locale} />
           <section className="w-full max-w-md">
