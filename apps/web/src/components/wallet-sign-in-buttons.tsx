@@ -277,6 +277,7 @@ function WalletButtonGroup({
           onToken={handleToken}
           onError={handleWidgetError}
           id="wallet-sign-in-turnstile"
+          responsive
         />
       ) : null}
       {availableWallets.map((wallet) => (
@@ -286,7 +287,7 @@ function WalletButtonGroup({
           data-testid={`${wallet.id}-sign-in-button`}
           disabled={isPending || pendingWalletId !== null}
           onClick={() => void handleConnect(wallet.id, tokenResolved)}
-          className="flex h-10 w-full items-center justify-center gap-2 rounded-md border border-white/10 bg-white/10 text-sm font-medium text-white shadow-xs transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-white/10 bg-white/10 px-3 py-2 text-center text-sm font-medium text-white shadow-xs transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
         >
           {walletIcon}
           {web3.state.status === "signing"

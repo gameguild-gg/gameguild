@@ -7,15 +7,14 @@ import {
   type GisRenderButtonOptions,
 } from "./use-google-identity-service"
 
+const GIS_MAX_WIDTH = 400
+
 const DEFAULT_BUTTON_OPTIONS: GisRenderButtonOptions = {
   type: "standard",
   theme: "outline",
   size: "large",
   text: "signin_with",
   shape: "rectangular",
-  // ponytail: 400 is GIS max-width. Card content is ~400px (max-w-md 448px
-  // minus padding), so this matches the Sign in button width.
-  width: 400,
 }
 
 export interface GoogleSignInButtonProps {
@@ -51,9 +50,24 @@ export function GoogleSignInButton({
   })
 
   useEffect(() => {
-    if (status === "ready" && containerRef.current) {
-      renderButton(containerRef.current, { ...DEFAULT_BUTTON_OPTIONS, ...options })
+    const container = containerRef.current
+    if (status !== "ready" || !container) return
+
+    const preferredWidth = Math.min(options?.width ?? GIS_MAX_WIDTH, GIS_MAX_WIDTH)
+    let renderedWidth: number | undefined
+    const renderToFit = () => {
+      const width = Math.min(container.clientWidth || preferredWidth, preferredWidth)
+      if (width === renderedWidth) return
+      renderedWidth = width
+      container.replaceChildren()
+      renderButton(container, { ...DEFAULT_BUTTON_OPTIONS, ...options, width })
     }
+
+    renderToFit()
+    if (typeof ResizeObserver === "undefined") return
+    const observer = new ResizeObserver(renderToFit)
+    observer.observe(container)
+    return () => observer.disconnect()
   }, [status, renderButton, options])
 
   if (status === "error") {
@@ -67,8 +81,8 @@ export function GoogleSignInButton({
       ref={containerRef}
       data-testid="google-sign-in-button"
       className={className}
-      // Reserve layout while GIS hydrates the button to prevent CLS.
-      style={{ minHeight: 40, width: "100%", display: "flex", justifyContent: "center" }}
+      // Reserve space while GIS hydrates and keep the iframe centered.
+      style={{ minHeight: 40, minWidth: 0, width: "100%", display: "flex", justifyContent: "center" }}
     />
   )
 }

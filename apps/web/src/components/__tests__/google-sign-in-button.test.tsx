@@ -61,6 +61,8 @@ describe('GoogleSignInButton', () => {
 
   afterEach(() => {
     delete (globalThis as unknown as { google?: unknown }).google;
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
     vi.resetModules();
   });
 
@@ -92,6 +94,35 @@ describe('GoogleSignInButton', () => {
     const [parent, opts] = renderButtonMock.mock.calls[0];
     expect(parent).toBeInstanceOf(HTMLElement);
     expect(opts).toEqual(expect.objectContaining({ type: 'standard' }));
+  });
+
+  it('fits the branded button to the container and replaces it once per width change', async () => {
+    const containerWidth = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(256);
+    const disconnect = vi.fn();
+    let resize: (() => void) | undefined;
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(callback: () => void) { resize = callback; }
+      observe() {}
+      disconnect = disconnect;
+    });
+    renderButtonMock.mockImplementation((parent: HTMLElement) => {
+      parent.append(document.createElement('iframe'));
+    });
+    const { unmount } = renderWithUser(<GoogleSignInButton />);
+    await waitFor(() => expect(renderButtonMock).toHaveBeenCalledOnce());
+    const [parent, options] = renderButtonMock.mock.calls[0];
+    expect(options.width).toBe(256);
+
+    containerWidth.mockReturnValue(420);
+    resize?.();
+    expect(renderButtonMock.mock.lastCall?.[1].width).toBe(400);
+    expect(parent.children).toHaveLength(1);
+    containerWidth.mockReturnValue(450);
+    resize?.();
+    expect(renderButtonMock).toHaveBeenCalledTimes(2);
+
+    unmount();
+    expect(disconnect).toHaveBeenCalledOnce();
   });
 
   /* ---------- Credential → signIn wiring (the real wire) ---------- */

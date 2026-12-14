@@ -34,6 +34,8 @@ describe('TurnstileWidget', () => {
   afterEach(() => {
     delete (window as { turnstile?: unknown }).turnstile;
     vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
   });
 
   it('renders nothing and reports a null token exactly once when the site key is unset', () => {
@@ -92,6 +94,43 @@ describe('TurnstileWidget', () => {
     unmount();
     expect(removed).toHaveLength(1);
     expect(removed[0]).toBe('widget-0');
+  });
+
+  it('changes size only when crossing 300px and ignores tokens from the replaced challenge', () => {
+    vi.stubEnv('NEXT_PUBLIC_TURNSTILE_SITE_KEY', 'site-key-123');
+    const { calls, removed } = stubTurnstile();
+    const onToken = vi.fn();
+    const onError = vi.fn();
+    const containerWidth = vi.spyOn(HTMLElement.prototype, 'clientWidth', 'get').mockReturnValue(299);
+    const disconnect = vi.fn();
+    let resize: (() => void) | undefined;
+    vi.stubGlobal('ResizeObserver', class {
+      constructor(callback: () => void) { resize = callback; }
+      observe() {}
+      disconnect = disconnect;
+    });
+    const { unmount } = render(<TurnstileWidget responsive onToken={onToken} onError={onError} />);
+    expect(calls[0].options.size).toBe('compact');
+    const compactCallback = calls[0].options.callback as (token: string) => void;
+    const compactError = calls[0].options['error-callback'] as () => void;
+    compactCallback('compact-token');
+
+    containerWidth.mockReturnValue(250);
+    resize?.();
+    expect(calls).toHaveLength(1);
+
+    containerWidth.mockReturnValue(300);
+    resize?.();
+    expect(removed).toEqual(['widget-0']);
+    expect(calls[1].options.size).toBe('normal');
+    compactCallback('late-token');
+    compactError();
+    expect(onToken.mock.calls).toEqual([['compact-token'], [null]]);
+    expect(onError).not.toHaveBeenCalled();
+
+    unmount();
+    expect(removed).toEqual(['widget-0', 'widget-1']);
+    expect(disconnect).toHaveBeenCalledOnce();
   });
 
   it('reports a null token when the script fails to load', () => {

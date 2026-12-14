@@ -114,6 +114,28 @@ describe('SignInForm', () => {
     );
   });
 
+  it('lets keyboard users toggle the password and reach both recovery options', async () => {
+    const { user } = renderWithUser(<SignInForm />);
+    const password = screen.getByLabelText('Password', { exact: true });
+
+    await user.tab();
+    await user.tab();
+    expect(password).toHaveFocus();
+
+    await user.tab();
+    expect(screen.getByRole('button', { name: 'Show password' })).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(password).toHaveAttribute('type', 'text');
+    await user.keyboard(' ');
+    expect(password).toHaveAttribute('type', 'password');
+
+    await user.tab();
+    expect(screen.getByRole('link', { name: 'Forgot your password?' })).toHaveFocus();
+    await user.tab();
+    expect(screen.getByRole('link', { name: 'Lost your second factor?' })).toHaveFocus();
+    expect(mockAuth.signIn).not.toHaveBeenCalled();
+  });
+
   /* ---------- Client-side validation ---------- */
 
   it('shows error when email is empty on submit', async () => {
