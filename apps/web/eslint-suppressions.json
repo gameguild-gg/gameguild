@@ -891,11 +891,6 @@
       "count": 1
     }
   },
-  "src/components/reset-password-form.tsx": {
-    "@typescript-eslint/no-misused-promises": {
-      "count": 1
-    }
-  },
   "src/components/settings/accessibility-form.tsx": {
     "@typescript-eslint/no-unsafe-argument": {
       "count": 1

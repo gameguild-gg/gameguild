@@ -54,7 +54,13 @@ export default async function Page({
   return (
     <>
       <AuthErrorNotice errorCode={errorCode} />
-      <VerifyPageContent state={state} redirectTo={redirectTo} signedIn={session !== null} signInPath={prefix+'/sign-in'} />
+      <VerifyPageContent
+        state={state}
+        redirectTo={redirectTo}
+        signedIn={session !== null}
+        signInPath={prefix + '/sign-in'}
+        signUpPath={prefix + '/sign-up'}
+      />
     </>
   );
 }

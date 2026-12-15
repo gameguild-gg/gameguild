@@ -4,7 +4,7 @@ import { FieldError } from "@game-guild/ui/components/field";
 import { TurnstileWidget } from "@/components/antibot/turnstile-widget";
 
 export function AccountVerification({ action, onToken }: {
-  action: "sign-up" | "forgot-password";
+  action: "sign-up" | "forgot-password" | "reset-password";
   onToken: (token: string | null) => void;
 }) {
   const locale = useLocale();
