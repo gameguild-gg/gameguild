@@ -15,13 +15,13 @@ interface CourseHeaderProps {
   course: Program;
   viewerAccess: CourseViewerAccess;
   products: Product[];
-  hasCurriculum: boolean;
+  lessonCount: number;
 }
 
 const focus = 'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-guild-accent';
-const primary = `${focus} inline-flex h-auto min-h-12 max-w-full items-center justify-center gap-2 rounded-xl bg-guild-accent px-4 py-3 text-center text-base leading-snug font-bold whitespace-normal text-zinc-950 hover:bg-guild-hover active:bg-guild-pressed`;
+const primary = `${focus} inline-flex h-auto min-h-12 max-w-full items-center justify-center gap-2 rounded-xl bg-guild-accent px-3 py-3 text-center text-sm leading-snug font-bold sm:px-5 sm:text-base whitespace-normal text-zinc-950 hover:bg-guild-hover active:bg-guild-pressed`;
 
-function AccessAction({ course, viewerAccess, products }: Omit<CourseHeaderProps, 'hasCurriculum'>) {
+function AccessAction({ course, viewerAccess, products }: Omit<CourseHeaderProps, 'lessonCount'>) {
   const t = useTranslations('courseDetails');
   const locale = useLocale();
   const slug = course.slug?.trim();
@@ -50,7 +50,7 @@ function AccessAction({ course, viewerAccess, products }: Omit<CourseHeaderProps
   return <p className="text-zinc-200">{viewerAccess.state === 'unavailable' ? t('accessError') : t('closed')}</p>;
 }
 
-export function CourseHeader({ course, viewerAccess, products, hasCurriculum }: CourseHeaderProps) {
+export function CourseHeader({ course, viewerAccess, products, lessonCount }: CourseHeaderProps) {
   const t = useTranslations('courseDetails');
   const catalog = useTranslations('courseCatalog');
   const slug = course.slug?.trim();
@@ -62,18 +62,19 @@ export function CourseHeader({ course, viewerAccess, products, hasCurriculum }: 
     <CourseFeature
       detail
       course={course}
+      lessonCount={lessonCount ? t('lessons', { count: lessonCount }) : undefined}
       title={title}
       summary={summary}
       discipline={program ? catalog(`programs.${program.area}`) : undefined}
       level={catalog.has(`levels.${level}`) ? catalog(`levels.${level}`) : level}
     >
       <AccessAction course={course} viewerAccess={viewerAccess} products={products} />
-      {hasCurriculum && (
+      {lessonCount > 0 && (
         <a
           href="#curriculum"
-          className={`${focus} hidden min-h-11 items-center gap-2 rounded-sm text-sm font-semibold text-guild-accent sm:inline-flex hover:underline`}
+          className={`${focus} inline-flex min-h-11 items-center gap-2 rounded-sm text-sm font-semibold text-white hover:text-guild-accent sm:text-base`}
         >
-          {t('curriculum')} <ArrowDown aria-hidden="true" className="size-4" />
+          {t('outlineAction')} <ArrowDown aria-hidden="true" className="size-4" />
         </a>
       )}
       {typeof course.videoShowcaseUrl === 'string' && /^https?:\/\//i.test(course.videoShowcaseUrl) && (

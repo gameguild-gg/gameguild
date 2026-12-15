@@ -72,6 +72,10 @@ Use distinct courses, giving published records priority. Label syllabus previews
 
 Give the course section the largest cards. Pair it with an All courses link to `/courses/all`, where search and filters belong. Open filters for a selected programme or category. Announce the result count and give no matches a clear reset action. Follow the cards with learning paths linking to `/courses/paths` and practical guides. Align both sections in two columns from 640px and one column on phones. Pair each path with a larger illustration and short summary. Give each guide a smaller thumbnail beside its topic and title. Close with an illustrated invitation to join the community and propose a course.
 
+Following the featured course into its detail page and using Back restores the selected course and focuses its heading. A new visit starts with the first course.
+
+On syllabus previews, link directly to the outline and the exercise. Open the first topic, and let the reader reveal a worked example after trying the exercise. Link to three other previews at the end. If a published detail lookup is temporarily unavailable, show its matching preview with a retry link when one exists. Keep missing pages distinct from outages.
+
 On detail pages, show other published courses beneath the hero and omit the strip when there are no alternatives. Prefer the editor’s cover and use local artwork for missing or placeholder images. Keep the first week open and each lesson in published order. Pair the outline with outcomes and prerequisites on wider screens. Only show projects, checkpoints and previews when supplied. Choose the primary action using actual enrollment and access, and preserve the localized return path.
 
 ### Public account pages

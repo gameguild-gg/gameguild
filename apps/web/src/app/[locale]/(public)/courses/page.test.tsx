@@ -2,7 +2,7 @@ import '@testing-library/jest-dom/vitest';
 import userEvent from '@testing-library/user-event';
 import enMessages from '@/i18n/messages/en-US.json';
 import { createTranslator, NextIntlClientProvider } from 'next-intl';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const getPublicCourseCatalogMock = vi.fn();
@@ -102,6 +102,22 @@ async function renderCoursesPage() {
 describe('CoursesPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
+  });
+
+  it('restores the selected feature and its keyboard position on Back', async () => {
+    const previous = window.history.state as Record<string, unknown> | null;
+    window.history.replaceState({ ...previous, featuredCourse: 'game-publishing' }, '');
+    try {
+      getPublicCourseCatalogMock.mockResolvedValue({ success: false, data: [] });
+      await renderCoursesPage();
+      const hero = within(screen.getByRole('region', { name: 'Featured courses' }));
+      await waitFor(() => expect(hero.getByRole('heading', { level: 1, name: 'Game Publishing' })).toHaveFocus());
+      await userEvent.tab();
+      expect(hero.getByRole('link', { name: 'Preview' })).toHaveFocus();
+      expect(window.history.state).toMatchObject({ featuredCourse: null });
+    } finally {
+      window.history.replaceState(previous, '');
+    }
   });
 
   it('shows one active course and four choices, with the full directories outside the carousel', async () => {

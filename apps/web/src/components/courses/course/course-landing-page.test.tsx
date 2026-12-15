@@ -4,6 +4,8 @@ import userEvent from '@testing-library/user-event';
 import type { ImgHTMLAttributes, ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import type { CourseShowcase } from '@/lib/courses/public-programs';
+import { CoursePreview } from './course-preview';
+import { isPreviewSlug, previewCovers } from '../course-picks';
 import { CourseLandingPage } from './course-landing-page';
 import { NextIntlClientProvider } from 'next-intl';
 import messages from '@/i18n/messages/en-US.json';
@@ -174,6 +176,38 @@ const advancedAiCourse = {
   programContents: null,
 };
 
+describe('CoursePreview', () => {
+  it.each(Object.keys(previewCovers))('connects the interactive %s preview to its own outline and exercise', async (slug) => {
+    if (!isPreviewSlug(slug)) throw new Error('Unexpected preview slug');
+    render(<CoursePreview slug={slug} />);
+    const copy = messages.courseDetails.practice[slug];
+    const outline = screen.getByRole('region', { name: 'Course outline' });
+    const exercise = screen.getByRole('region', { name: copy.title });
+    expect(screen.getByRole('link', { name: 'View outline' })).toHaveAttribute('href', '#' + outline.id);
+    expect(screen.getByRole('link', { name: 'Try it' })).toHaveAttribute('href', '#' + exercise.id);
+    expect(outline.querySelectorAll('details[open]')).toHaveLength(1);
+    expect(outline.querySelectorAll('details')).toHaveLength(3);
+    await userEvent.click(within(outline).getByText(copy.sections[1].title));
+    expect(outline.querySelectorAll('details[open]')).toHaveLength(2);
+    expect(within(exercise).getByText(copy.example)).not.toBeVisible();
+    await userEvent.click(within(exercise).getByText('See an example'));
+    expect(within(exercise).getByText(copy.example)).toBeVisible();
+    expect(screen.getByText(messages.courseCatalog.previewNotice)).toBeVisible();
+    expect(screen.queryByRole('link', { name: /sign in to enroll/i })).toBeNull();
+    const others = screen.getByRole('region', { name: 'More course previews' });
+    expect(others.querySelectorAll('a[href^="/courses/preview/"]')).toHaveLength(3);
+    expect(others.querySelector('a[href="/courses/preview/' + slug + '"]')).toBeNull();
+  });
+
+  it('makes a temporary outage explicit and offers a retry of the localized course', () => {
+    render(<CoursePreview slug="ai4games" retryHref="/pt-BR/courses/ai4games" />, 'pt-BR');
+    expect(screen.getByText(ptMessages.courseDetails.offline)).toBeVisible();
+    expect(screen.getByRole('link', { name: ptMessages.courseCatalog.retry })).toHaveAttribute('href', '/pt-BR/courses/ai4games');
+    expect(screen.getByRole('link', { name: /Trilha de aprendizado/ })).toHaveTextContent('Inteligência artificial');
+    expect(screen.queryByText(ptMessages.courseCatalog.previewNotice)).toBeNull();
+  });
+});
+
 describe('CourseLandingPage', () => {
   it('links to distinct courses directly under the hero and skips the current course', () => {
     const other = { ...advancedAiCourse, slug: 'second', title: 'Second course' };
@@ -215,6 +249,26 @@ describe('CourseLandingPage', () => {
     expect(screen.queryByRole('region', { name: 'Galeria de projetos' })).not.toBeInTheDocument();
     await userEvent.click(within(outline).getByText('Semana 01'));
     expect(within(outline).getByText('Art')).not.toBeVisible();
+  });
+
+  it('shows the published topic before expanding the week and counts lessons once', () => {
+    render(
+      <CourseLandingPage
+        course={{
+          ...advancedAiCourse,
+          slug: 'ai4games',
+          programContents: [
+            { id: 'first', title: 'Week 01', children: [{ title: 'Course Syllabus' }] },
+            { id: 'second', title: 'Week 02', children: [{ title: 'Week 02: Flocking Behavior' }] },
+          ],
+        }}
+        viewerAccess={{ state: 'signed-out' }}
+      />,
+    );
+    expect(screen.getByText('Flocking behavior')).toBeVisible();
+    expect(screen.getByText('Week 02: Flocking Behavior')).not.toBeVisible();
+    expect(screen.getByText(/2 lessons/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'View outline' })).toHaveAttribute('href', '#curriculum');
   });
 
   it('only offers enrollment to an eligible viewer', () => {

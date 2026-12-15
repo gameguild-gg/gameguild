@@ -33,6 +33,17 @@ describe('course page metadata', () => {
     getCachedPublicCourseBySlugMock.mockReset();
   });
 
+  it('only uses preview metadata for a known syllabus during an outage', async () => {
+    const params = Promise.resolve({ locale: 'pt-BR', course: 'ai4games' });
+    getCachedPublicCourseBySlugMock.mockResolvedValue({ success: false, reason: 'unavailable' });
+    expect(await generateMetadata({ params })).toMatchObject({
+      title: { absolute: expect.stringContaining('Prévia do curso') },
+      alternates: { canonical: SITE_BASE_URL + '/pt-BR/courses/ai4games' },
+    });
+    getCachedPublicCourseBySlugMock.mockResolvedValue({ success: false, reason: 'not-found' });
+    expect((await generateMetadata({ params })).title).not.toContain('Prévia');
+  });
+
   it('uses the localized summary, real cover and canonical URL for AI for Games', async () => {
     getCachedPublicCourseBySlugMock.mockResolvedValue({ success: true, data: { title: 'AI for Games', thumbnail: 'https://placehold.co/400' } });
     const metadata = await generateMetadata({ params: Promise.resolve({ locale: 'pt-BR', course: 'ai4games' }) });

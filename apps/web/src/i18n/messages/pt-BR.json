@@ -270,6 +270,119 @@
       "prerequisites": "Noções básicas de programação\nFamiliaridade com leitura e edição de código",
       "question": "Vou desenvolver um projeto?",
       "answer": "Sim. O projeto final combina as técnicas de inteligência artificial que você praticou ao longo do curso."
+    },
+    "outlineAction": "Ver conteúdo",
+    "practiceAction": "Praticar",
+    "solution": "Ver exemplo",
+    "morePreviews": "Outras prévias de cursos",
+    "learningPath": "Trilha de aprendizado",
+    "offline": "Não foi possível carregar o curso completo. Você ainda pode consultar a prévia do conteúdo.",
+    "practice": {
+      "intro2gpro": {
+        "title": "Como funciona um salto?",
+        "example": "Ao apertar o botão de salto, o personagem ganha velocidade para cima. A gravidade reduz essa velocidade e faz o personagem cair. O contato com o chão interrompe a queda. Uma nuvem de poeira sinaliza o pouso sem alterar o movimento.",
+        "sections": [
+          {
+            "title": "Quem programa o quê?",
+            "example": "Quem programa a jogabilidade ajusta o salto. Quem desenvolve ferramentas cria o editor que permite mudar a altura do salto. Quem trabalha no motor do jogo cuida da detecção de colisões com o chão."
+          },
+          {
+            "title": "O ciclo do jogo",
+            "example": "Acompanhe um quadro do salto. O jogo lê o comando, atualiza a velocidade e a posição do personagem e desenha o personagem na nova posição."
+          },
+          {
+            "title": "Da ideia à mecânica",
+            "example": "Para criar um salto duplo, conte os saltos disponíveis, reinicie a contagem ao tocar o chão e mostre ao jogador quando ele pode saltar de novo."
+          }
+        ]
+      },
+      "ai4games": {
+        "title": "Qual é o melhor caminho?",
+        "example": "Um caminho tem seis passos, dois na água. Outro tem oito passos em terra firme. Se cada passo na água custa três pontos e cada passo em terra custa um, o caminho mais curto custa dez pontos e o mais longo custa oito.",
+        "sections": [
+          {
+            "title": "Movimento em grupo",
+            "example": "Dê três objetivos a cada agente. Manter distância dos vizinhos, seguir a direção deles e se aproximar do centro do grupo."
+          },
+          {
+            "title": "Busca de caminhos",
+            "example": "Marque as células com paredes como bloqueadas. Compare os custos dos caminhos livres entre o ponto de partida e o destino."
+          },
+          {
+            "title": "Geração de terreno",
+            "example": "Calcule o ruído em cada ponto de uma grade. Use os valores baixos para a água, os médios para a grama e os altos para as rochas."
+          }
+        ]
+      },
+      "portfolio": {
+        "title": "Mostre uma decisão de projeto",
+        "example": "“Os jogadores erravam o salto na beirada da plataforma. Dei a eles alguns instantes para saltar depois de sair da borda.” Mostre o salto antes e depois da mudança e inclua um link para o código.",
+        "sections": [
+          {
+            "title": "Sua contribuição",
+            "example": "Descreva o que a equipe criou e destaque a sua parte. Se você trabalhou na movimentação, mostre uma cena em que os controles façam diferença."
+          },
+          {
+            "title": "Uma decisão em contexto",
+            "example": "Escolha um problema que os jogadores perceberam. Mostre qual regra você alterou no código e o que mudou no teste seguinte."
+          },
+          {
+            "title": "Do vídeo ao código",
+            "example": "Comece pela página do projeto. Confira se qualquer pessoa consegue assistir ao vídeo, abrir o trecho de código e testar a demo sem pedir acesso."
+          }
+        ]
+      },
+      "python": {
+        "title": "Conte as pontuações acima da meta",
+        "example": "Para uma meta de 10, a lista [8, 10, 12, 15] dá um total de 2. Só 12 e 15 passam de 10. Uma lista vazia retorna 0.",
+        "sections": [
+          {
+            "title": "Pontos e escolhas",
+            "example": "Use um número para somar pontos. Guarde a escolha do jogador como texto para comparar com as jogadas disponíveis."
+          },
+          {
+            "title": "Rodadas do jogo",
+            "example": "Percorra a lista de jogadas. A cada rodada, confira se a jogada é válida antes de atualizar a pontuação."
+          },
+          {
+            "title": "Testes das regras",
+            "example": "Coloque uma regra em uma função. Teste uma pontuação comum, uma exatamente no limite e uma lista vazia."
+          }
+        ]
+      },
+      "game-publishing": {
+        "title": "Prepare uma versão de teste",
+        "example": "Para um jogo de quebra-cabeças no computador, experimente “Gire as ilhas para levar um marinheiro de volta para casa”. Mostre o caminho se formando na imagem. Depois de instalar o jogo do zero, confira se o primeiro desafio abre.",
+        "sections": [
+          {
+            "title": "Lançamento para computador",
+            "example": "Confira quais sistemas operacionais a loja aceita. Teste o jogo em uma máquina sem as ferramentas de desenvolvimento."
+          },
+          {
+            "title": "Lojas de aplicativos",
+            "example": "Mostre a principal interação do jogo na primeira imagem. Teste os controles e a leitura dos textos em uma tela pequena."
+          },
+          {
+            "title": "Versão para navegador",
+            "example": "Abra o link publicado em uma nova sessão do navegador. Observe o carregamento inicial e teste os comandos do jogo com teclado, mouse ou toque."
+          }
+        ]
+      }
+    },
+    "weekTopics": {
+      "syllabus": "Primeiros passos",
+      "goals": "Seus objetivos para o curso",
+      "interviews": "Entrevistas com desenvolvedores de jogos",
+      "tools": "Ferramentas para desenvolver jogos",
+      "flocking": "Movimento em grupo",
+      "states": "Máquinas de estados",
+      "maze": "Geração de labirintos",
+      "paths": "Algoritmos de busca de caminhos",
+      "cat": "Catch the Cat",
+      "space": "Quantização espacial",
+      "smooth": "Suavização de trajetórias",
+      "random": "Geração de números aleatórios",
+      "final": "Projeto final"
     }
   },
   "creatorApplication": {
