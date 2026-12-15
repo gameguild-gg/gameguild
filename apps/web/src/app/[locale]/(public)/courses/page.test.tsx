@@ -132,7 +132,17 @@ describe('CoursesPage', () => {
     expect(list.getByText('Introduction to Game Programming')).toBeInTheDocument();
     fireEvent.click(strip.getByRole('button', { name: 'Next feature' }));
     expect(strip.getByRole('link', { name: 'Preview' })).toHaveAttribute('href', '/courses/preview/portfolio');
-    expect(strip.getByRole('button', { name: 'Start rotation' })).toBeVisible();
+    const indicators = within(strip.getByRole('group', { name: 'Featured courses' })).getAllByRole('button');
+    expect(indicators).toHaveLength(5);
+    expect(indicators[2]).toHaveAttribute('aria-current', 'true');
+    fireEvent.click(indicators[4]);
+    expect(strip.getByRole('link', { name: 'Preview' })).toHaveAttribute('href', '/courses/preview/game-publishing');
+    fireEvent.keyDown(indicators[4], { key: 'ArrowRight' });
+    expect(indicators[0]).toHaveAttribute('aria-current', 'true');
+    fireEvent.keyDown(indicators[0], { key: 'End' });
+    expect(indicators[4]).toHaveAttribute('aria-current', 'true');
+    fireEvent.keyDown(indicators[4], { key: 'Home' });
+    expect(indicators[0]).toHaveAttribute('aria-current', 'true');
     expect(strip.getByRole('link', { name: 'All courses' })).toHaveAttribute('href', '/courses/all');
     expect(screen.getByRole('link', { name: 'All learning paths' })).toHaveAttribute('href', '/courses/paths');
     expect(screen.getByRole('link', { name: 'All guides' })).toHaveAttribute('href', '/guides');
@@ -152,12 +162,16 @@ describe('CoursesPage', () => {
     expect(publicCourseCatalogMock).toHaveBeenCalledWith(courseFixtures);
   });
 
-  it('shows a verified empty catalogue without substituting sample courses', async () => {
+  it('keeps the syllabus previews available without implying they are published', async () => {
     getPublicCourseCatalogMock.mockResolvedValue({ success: true, source: 'api', data: [] });
 
     await renderCoursesPage();
 
-    expect(screen.getByText('No courses are published yet.')).toBeVisible();
+    expect(
+      within(screen.getByRole('region', { name: 'Courses' }))
+        .getAllByRole('link')
+        .filter((a) => a.getAttribute('href')?.startsWith('/courses/preview/')),
+    ).toHaveLength(5);
     expect(screen.queryByRole('link', { name: 'View course' })).not.toBeInTheDocument();
     expect(within(screen.getByRole('region', { name: 'Featured courses' })).getByRole('link', { name: 'Preview' })).toHaveAttribute(
       'href',
@@ -172,9 +186,12 @@ describe('CoursesPage', () => {
 
     await renderCoursesPage();
 
-    expect(screen.getByRole('heading', { name: 'The course catalog is temporarily unavailable' })).toBeInTheDocument();
+    const shelf = within(screen.getByRole('region', { name: 'Courses' }));
+    expect(shelf.getAllByText('Course preview')).toHaveLength(5);
+    expect(shelf.getByRole('link', { name: /Game Publishing/ })).toHaveAttribute('href', '/courses/preview/game-publishing');
+    expect(screen.queryByText('The course catalog is temporarily unavailable')).not.toBeInTheDocument();
     expect(screen.queryByText(/Learning API unreachable/i)).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Try again' })).toHaveAttribute('href', '/courses#catalog');
+    expect(shelf.getByRole('link', { name: 'All courses' })).toHaveAttribute('href', '/courses/all');
     expect(publicCourseCatalogMock).not.toHaveBeenCalled();
   });
 });

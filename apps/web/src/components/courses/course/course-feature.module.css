@@ -115,12 +115,14 @@
 .stage:not([data-detail]) .copy {
   padding-bottom: 4.75rem;
 }
-@media (max-width: 47.999rem) {
+.stage:not([data-detail]) .title {
+  max-width: 11em;
+}
+@media (max-width: 47.999rem), (max-height: 30rem) {
   .stage:not([data-detail]) .title {
     display: grid;
     align-content: center;
     min-height: 2lh;
-    max-width: 11em;
   }
   .stage:not([data-detail]) .summary {
     min-height: 2lh;
@@ -135,11 +137,11 @@
       linear-gradient(to top, var(--color-guild-footer), transparent 30%),
       linear-gradient(to right, var(--color-guild-footer) 0%, rgb(14 14 16 / 0.83) 32%, rgb(14 14 16 / 0.52) 54%, transparent 74%);
   }
+  .stage:not([data-detail]) .frame {
+    padding-inline: clamp(4rem, 8vw, 5rem);
+  }
   .stage:not([data-detail]) .copy {
     padding-block: 3.5rem 6rem;
-  }
-  .stage:not([data-detail]) .title {
-    max-width: 11em;
   }
   .stage:not([data-detail]) .summary {
     min-height: 3.1em;
@@ -147,10 +149,18 @@
 }
 @media (min-width: 32rem) and (max-height: 30rem) {
   .stage:not([data-detail]) .copy {
+    width: max(66%, 19rem);
     padding-block: 1rem 4rem;
   }
   .stage:not([data-detail]) .summary {
-    min-height: 2lh;
+    width: 100%;
+  }
+}
+@media (min-width: 32rem) and (max-width: 40rem) and (max-height: 30rem) {
+  .stage:not([data-detail]) .visual::after {
+    background:
+      linear-gradient(to top, var(--color-guild-footer), transparent 30%),
+      linear-gradient(to right, var(--color-guild-footer), rgb(14 14 16 / 0.64) 62%, transparent 95%);
   }
 }
 @media (max-width: 22.49rem) {
