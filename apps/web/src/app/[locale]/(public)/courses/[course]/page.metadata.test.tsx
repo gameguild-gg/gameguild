@@ -7,8 +7,8 @@ const { getCachedPublicCourseBySlugMock } = vi.hoisted(() => ({
 vi.mock('@/lib/courses/cached-public-course', () => ({
   getCachedPublicCourseBySlug: getCachedPublicCourseBySlugMock,
 }));
-vi.mock('@/lib/courses/actions/enrollment.actions', () => ({
-  getProductsContainingCourse: vi.fn(),
+vi.mock('@/lib/courses/services/course-products', () => ({
+  getPublicCourseProducts: vi.fn(),
 }));
 vi.mock('@/lib/courses/services/course-viewer-access', () => ({
   getCourseViewerAccess: vi.fn(),
@@ -44,10 +44,11 @@ describe('course page metadata', () => {
     expect((await generateMetadata({ params })).title).not.toContain('Prévia');
   });
 
-  it('uses the localized summary, real cover and canonical URL for AI for Games', async () => {
+  it('uses the localized search description, real cover and canonical URL for AI for Games', async () => {
     getCachedPublicCourseBySlugMock.mockResolvedValue({ success: true, data: { title: 'AI for Games', thumbnail: 'https://placehold.co/400' } });
     const metadata = await generateMetadata({ params: Promise.resolve({ locale: 'pt-BR', course: 'ai4games' }) });
     expect(metadata).toMatchObject({
+      title: { absolute: 'AI for Games | Curso de IA para jogos — GameGuild' },
       description: expect.stringContaining('labirinto'),
       alternates: { canonical: SITE_BASE_URL + '/pt-BR/courses/ai4games' },
       openGraph: { images: [SITE_BASE_URL + '/assets/images/course-ai.webp'] },

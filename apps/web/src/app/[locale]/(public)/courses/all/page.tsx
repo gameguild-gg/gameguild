@@ -14,7 +14,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 }
 
 export default async function AllCourses() {
-  const [catalog, t, locale] = await Promise.all([getPublicCourseCatalog().catch(() => null), getTranslations('courseCatalog'), getLocale()]);
+  const [catalog, t, locale] = await Promise.all([
+    getPublicCourseCatalog({ timeoutMs: 3000 }).catch(() => null),
+    getTranslations('courseCatalog'),
+    getLocale(),
+  ]);
   const courses = catalog?.success ? catalog.data : [];
   const previews = coursePicks(courses, t).filter((course) => course.preview);
   return (

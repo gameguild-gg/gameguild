@@ -1,12 +1,20 @@
-import { ArrowDown, ArrowRight, ChevronDown } from 'lucide-react';
+import { ArrowDown, ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import { previewCovers, type PreviewSlug } from '../course-picks';
 import { CourseArtwork } from './course-artwork';
 import { CourseFeature } from './course-feature';
-import { CourseOverview, Curriculum, courseFrame, sectionSpace } from './course-sections';
+import { CourseOverview, Curriculum, CourseModule, courseFrame, sectionSpace } from './course-sections';
 import { CourseSectionNav } from './course-section-nav';
-import { CoursePractice, detailAnchor, detailFocus, detailSummary } from './course-practice';
+import { LearningPathLink, CoursePractice, detailAnchor, detailFocus } from './course-practice';
+
+const previewArt: Record<PreviewSlug, string[]> = {
+  intro2gpro: ['community-events', 'project-engine', 'project-reviewer'],
+  ai4games: ['guide-jump', 'guide-landmarks', 'project-engine'],
+  python: ['project-chess', 'platform-jump', 'community-studio'],
+  portfolio: ['playtest-mentor', 'guide-jump', 'project-engine'],
+  'game-publishing': ['community-studio', 'project-reviewer', 'guide-landmarks'],
+};
 
 function MorePreviews({ current }: { current: PreviewSlug }) {
   const t = useTranslations('courseDetails');
@@ -85,29 +93,23 @@ export function CoursePreview({ slug, retryHref }: { slug: PreviewSlug; retryHre
           )}
         </p>
       </CourseFeature>
-      <CourseSectionNav title={catalog(key + '.title')} preview sections={['overview', 'curriculum', 'exercise', 'more']} />
+      <CourseSectionNav title={catalog(key + '.title')} preview sections={['overview', 'exercise', 'curriculum', 'more']} />
       <CourseOverview slug={slug} outcomes={topics} requirements={slug === 'intro2gpro' || slug === 'ai4games' ? t(slug + '.prerequisites').split('\n') : []} />
-      <Curriculum count={t('sections.topicCount', { count: topics.length })} expandable={topics.length > 1}>
-        <ol className="grid gap-2">
-          {topics.map((topic, index) => (
-            <li key={topic}>
-              <details open={index === 0} className="group rounded-xl border border-white/10 bg-guild-canvas px-4 open:bg-guild-panel sm:px-6">
-                <summary className={detailSummary}>
-                  <span aria-hidden="true" className="w-6 shrink-0 text-sm font-bold text-guild-accent tabular-nums">
-                    {String(index + 1).padStart(2, '0')}
-                  </span>
-                  <span className="flex-1 leading-snug text-balance lg:text-xl">{t(sections + index + '.title')}</span>
-                  <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-guild-accent group-open:rotate-180" />
-                </summary>
-                <div className="max-w-prose space-y-2 pb-6 leading-relaxed sm:pl-9 lg:text-lg">
-                  <p className="text-pretty text-zinc-300">{t(sections + index + '.example')}</p>
-                </div>
-              </details>
-            </li>
-          ))}
-        </ol>
-      </Curriculum>
       <CoursePractice slug={slug} />
+      <Curriculum count={t('sections.topicCount', { count: topics.length })} expandable={topics.length > 1}>
+        {topics.map((topic, index) => (
+          <CourseModule
+            key={topic}
+            title={t(sections + index + '.title')}
+            image={previewArt[slug][index]}
+            label={String(index + 1).padStart(2, '0')}
+            open={index === 0}
+          >
+            <p className="max-w-prose py-4 leading-relaxed text-pretty text-zinc-200 sm:ml-[8.25rem] lg:ml-[9.25rem]">{t(sections + index + '.example')}</p>
+          </CourseModule>
+        ))}
+      </Curriculum>
+      <LearningPathLink slug={slug} />
       <MorePreviews current={slug} />
     </div>
   );

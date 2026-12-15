@@ -2,13 +2,24 @@
 
 import { ArrowUp, ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 
-export type CourseSection = 'overview' | 'curriculum' | 'exercise' | 'projects' | 'faq' | 'more';
+export type CourseSection = 'overview' | 'curriculum' | 'exercise' | 'projects' | 'enrollment' | 'faq' | 'more';
 const focus = 'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-guild-accent';
 
-export function CourseSectionNav({ sections, title, preview = false }: { sections: CourseSection[]; title: string; preview?: boolean }) {
+export function CourseSectionNav({
+  sections,
+  title,
+  preview = false,
+  floating,
+}: {
+  sections: CourseSection[];
+  title: string;
+  preview?: boolean;
+  floating?: ReactNode;
+}) {
   const t = useTranslations('courseDetails.sections');
+  const [showShortcut, setShowShortcut] = useState(false);
   const nav = useRef<HTMLElement>(null);
   const [active, setActive] = useState(sections[0]);
 
@@ -17,6 +28,9 @@ export function CourseSectionNav({ sections, title, preview = false }: { section
     if (!bar) return;
     const masthead = document.querySelector<HTMLElement>('[data-public-masthead]');
     const targets = sections.map((id) => document.getElementById(id)).filter((el): el is HTMLElement => !!el);
+    const hero = document.getElementById('course-top');
+    const enrollment = document.getElementById('enrollment');
+    const enrollmentActions = enrollment?.querySelector('[data-enrollment-actions]');
     let pending = 0;
     const update = () => {
       pending = 0;
@@ -30,6 +44,14 @@ export function CourseSectionNav({ sections, title, preview = false }: { section
       if (Math.ceil(window.scrollY + window.innerHeight) >= document.documentElement.scrollHeight && window.scrollY > 0) {
         const requested = targets.find((target) => '#' + target.id === window.location.hash && target.getBoundingClientRect().top >= edge - 32);
         current = (requested?.id as CourseSection | undefined) ?? sections[sections.length - 1];
+      }
+      if (floating && enrollment && hero) {
+        const rect = (enrollmentActions ?? enrollment).getBoundingClientRect();
+        const mastheadBottom = masthead?.getBoundingClientRect().bottom ?? 0;
+        const pastHero = hero.getBoundingClientRect().bottom <= mastheadBottom + 1;
+        const onOffer = current === 'enrollment' || (rect.top < window.innerHeight && rect.bottom > edge);
+        const inCourse = bar.getBoundingClientRect().top >= mastheadBottom - 1;
+        setShowShortcut(pastHero && inCourse && !onOffer);
       }
       setActive(current);
     };
@@ -45,18 +67,21 @@ export function CourseSectionNav({ sections, title, preview = false }: { section
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : undefined;
     if (masthead) observer?.observe(masthead);
     observer?.observe(bar);
+    if (bar.parentElement) observer?.observe(bar.parentElement);
+    window.addEventListener('resize', schedule);
     for (const target of targets) observer?.observe(target);
     measure();
     window.addEventListener('scroll', schedule, { passive: true });
     window.addEventListener('hashchange', schedule);
     return () => {
       window.removeEventListener('scroll', schedule);
+      window.removeEventListener('resize', schedule);
       window.removeEventListener('hashchange', schedule);
       observer?.disconnect();
       cancelAnimationFrame(pending);
       document.documentElement.style.removeProperty('--course-scroll-offset');
     };
-  }, [sections]);
+  }, [sections, floating]);
 
   useEffect(() => {
     const link = nav.current?.querySelector<HTMLElement>('[aria-current]');
@@ -69,38 +94,45 @@ export function CourseSectionNav({ sections, title, preview = false }: { section
 
   if (sections.length < 2) return null;
   return (
-    <nav
-      ref={nav}
-      data-course-nav
-      aria-label={t('navigation')}
-      className="sticky top-[61px] z-30 border-y border-white/10 bg-guild-panel text-sm font-semibold lg:top-[81px]"
-    >
-      <div className="mx-auto flex max-w-guild items-center justify-between gap-6 px-3 min-[23rem]:px-5 sm:px-6 lg:px-8">
-        <div className="scrollbar-hide flex min-w-0 flex-1 items-center gap-x-4 overflow-x-auto text-[13px] whitespace-nowrap min-[24rem]:gap-x-6 min-[24rem]:text-sm sm:gap-x-9 sm:text-base">
-          {sections.map((id) => (
-            <a
-              key={id}
-              className={
-                focus +
-                ' relative inline-flex min-h-12 shrink-0 items-center justify-center px-0.5 text-zinc-300 transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] hover:text-white aria-[current=location]:text-guild-accent aria-[current=location]:after:bg-guild-accent sm:min-h-14'
-              }
-              href={'#' + id}
-              aria-current={active === id ? 'location' : undefined}
-            >
-              {t(id === 'curriculum' && preview ? 'previewTopics' : id)}
-            </a>
-          ))}
+    <>
+      <nav
+        ref={nav}
+        data-course-nav
+        aria-label={t('navigation')}
+        className="sticky top-[61px] z-30 border-y border-white/10 bg-guild-panel text-sm font-semibold lg:top-[81px]"
+      >
+        <div className="mx-auto flex max-w-guild items-center justify-between gap-6 px-3 min-[23rem]:px-5 sm:px-6 lg:px-8">
+          <div className="scrollbar-hide flex min-w-0 flex-1 items-center gap-x-4 overflow-x-auto text-[13px] whitespace-nowrap min-[24rem]:gap-x-6 min-[24rem]:text-sm sm:gap-x-9 sm:text-base">
+            {sections.map((id) => (
+              <a
+                key={id}
+                className={
+                  focus +
+                  ' relative inline-flex min-h-12 shrink-0 items-center justify-center px-0.5 text-zinc-300 transition-colors after:absolute after:inset-x-0 after:bottom-0 after:h-[3px] hover:text-white aria-[current=location]:text-guild-accent aria-[current=location]:after:bg-guild-accent sm:min-h-14'
+                }
+                href={'#' + id}
+                aria-current={active === id ? 'location' : undefined}
+              >
+                {t(id === 'curriculum' && preview ? 'previewTopics' : id)}
+              </a>
+            ))}
+          </div>
+          <a
+            href="#course-top"
+            aria-label={t('top')}
+            className={focus + ' hidden min-h-11 max-w-[38%] items-center gap-3 truncate text-zinc-300 hover:text-guild-accent md:inline-flex'}
+          >
+            <span className="truncate">{title}</span>
+            <ArrowUp aria-hidden="true" className="size-4 shrink-0" />
+          </a>
         </div>
-        <a
-          href="#course-top"
-          aria-label={t('top')}
-          className={focus + ' hidden min-h-11 max-w-[38%] items-center gap-3 truncate text-zinc-300 hover:text-guild-accent md:inline-flex'}
-        >
-          <span className="truncate">{title}</span>
-          <ArrowUp aria-hidden="true" className="size-4 shrink-0" />
-        </a>
-      </div>
-    </nav>
+      </nav>
+      {showShortcut && (
+        <div data-course-shortcut className="fixed bottom-[calc(env(safe-area-inset-bottom)+1rem)] left-1/2 z-30 w-max max-w-[85vw] -translate-x-1/2">
+          {floating}
+        </div>
+      )}
+    </>
   );
 }
 
@@ -131,7 +163,10 @@ export function OutlineToggle() {
           });
         setExpanded(!expanded);
       }}
-      className={focus + ' -mx-2 inline-flex min-h-11 items-center gap-2 rounded-sm px-2 text-sm font-semibold text-guild-accent hover:underline'}
+      className={
+        focus +
+        ' inline-flex min-h-11 items-center gap-2 rounded-lg px-1 text-sm font-semibold text-guild-accent hover:underline md:border md:border-white/15 md:bg-guild-canvas md:px-4 md:hover:border-guild-accent md:hover:no-underline'
+      }
     >
       <Icon className="size-4" aria-hidden="true" />
       {t(expanded ? 'collapse' : 'expand')}

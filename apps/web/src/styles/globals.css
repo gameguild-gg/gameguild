@@ -99,6 +99,15 @@ html:has([data-course-nav]) {
   scroll-padding-top: var(--course-scroll-offset, 9.75rem);
 }
 
+html:has([data-course-shortcut]) {
+  scroll-padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+}
+
+/* Leave the development inspector handle clear on local previews. */
+body:has(> [data-react-grab]) [data-course-shortcut] {
+  bottom: calc(2.75rem + env(safe-area-inset-bottom));
+}
+
 /* Scrollbar utilities */
 @utility scrollbar-hide {
   -ms-overflow-style: none;

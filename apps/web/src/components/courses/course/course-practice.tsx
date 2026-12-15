@@ -27,13 +27,25 @@ export function LearningPathLink({ slug }: { slug?: string }) {
   if (!program) return null;
   const title = catalog.has('pathTitles.' + program.area) ? catalog('pathTitles.' + program.area) : program.title;
   return (
-    <Link
-      href={'/programs/' + program.slug}
-      className={detailFocus + ' group mt-2 inline-flex min-h-11 w-fit items-center gap-3 text-sm font-semibold text-guild-accent hover:underline'}
-    >
-      {t('learningPath')} · {title}
-      <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
-    </Link>
+    <aside className="mx-auto max-w-guild px-5 sm:px-6 lg:px-8" aria-label={t('learningPath')}>
+      <Link href={'/programs/' + program.slug} className={detailFocus + ' group flex items-center gap-4 border-y border-white/10 py-5 sm:gap-6 sm:py-7'}>
+        <span className="relative aspect-square w-16 shrink-0 overflow-hidden rounded-xl sm:aspect-[1.75] sm:w-36 lg:w-44">
+          <Image
+            src={program.area === 'ai-systems' ? '/assets/images/pathfinding.webp' : '/assets/images/platform-jump.webp'}
+            alt=""
+            fill
+            sizes="(min-width:640px) 176px, 64px"
+            className="object-cover"
+          />
+        </span>
+        <span className="flex-1">
+          <span className="block text-sm font-semibold text-guild-accent">{t('learningPath')}</span>
+          <span className="mt-1 block text-lg leading-tight font-bold tracking-tight group-hover:underline sm:text-2xl">{title}</span>
+          {catalog.has('pathIntros.' + program.area) && <span className="mt-1 hidden text-zinc-300 sm:block">{catalog('pathIntros.' + program.area)}</span>}
+        </span>
+        <ArrowRight aria-hidden="true" className="size-5 shrink-0 text-guild-accent motion-safe:transition-transform motion-safe:group-hover:translate-x-1" />
+      </Link>
+    </aside>
   );
 }
 

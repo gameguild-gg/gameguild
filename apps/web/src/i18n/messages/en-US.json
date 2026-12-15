@@ -244,7 +244,7 @@
     "lesson": "Lesson",
     "outcomes": "What you’ll learn",
     "prerequisites": "Before you start",
-    "faq": "Common questions",
+    "faq": "F.A.Q.",
     "projectGallery": "Project gallery",
     "project": "Project {number}",
     "deliverable": "Deliverable",
@@ -262,14 +262,54 @@
       "outcomes": "Explore the roles of programmers on a game team.\nCompare the tools developers use to make games.\nIdentify common problems in game development.",
       "prerequisites": "Basic programming experience",
       "question": "Is this a good first course?",
-      "answer": "Yes. If you’ve written a little code, this course introduces the tools and roles you’ll encounter in game development."
+      "answer": "Yes. If you’ve written a little code, this course introduces the tools and roles you’ll encounter in game development.",
+      "meta": "Explore game programming roles, tools and testing. See the course outline and break down the steps behind a character’s jump.",
+      "metaTitle": "Introduction to Game Programming Course — GameGuild",
+      "setup": "Explore Unity as you put together a 2D platformer and test how the character responds to input.",
+      "prereqAnswer": "A little coding experience helps. You’ll learn how game teams plan, build and test a playable prototype.",
+      "tools": {
+        "unity": "Build and test a 2D platformer."
+      },
+      "projects": [
+        {
+          "title": "A 2D platformer",
+          "text": "Set up a scene in Unity and tune the way your character moves and jumps."
+        },
+        {
+          "title": "A playtest report",
+          "text": "Watch someone play your game and turn their feedback into a list of changes to try."
+        }
+      ],
+      "invitation": "Build a playable prototype",
+      "inviteText": "Take a game mechanic from an idea to a working level and see how players respond."
     },
     "ai4games": {
-      "summary": "Guide a flock, find a path through a maze and generate new worlds with noise functions.",
+      "summary": "Build game AI that moves in groups, finds paths and reacts to players.",
       "outcomes": "Model how agents move together and switch behaviors.\nUse A* to find paths and smooth out movement.\nGenerate mazes and terrain with procedural techniques.",
       "prerequisites": "Basic programming skills\nComfort reading and changing code",
       "question": "Will I build a project?",
-      "answer": "Yes. The final project combines the AI techniques you’ve practiced throughout the course."
+      "answer": "Yes. The final project combines the AI techniques you’ve practiced throughout the course.",
+      "meta": "Learn to program game AI with state machines, pathfinding and procedural generation. Explore the course outline and try a pathfinding exercise.",
+      "metaTitle": "AI for Games | Game AI Programming Course — GameGuild",
+      "setup": "Use C++ and CMake for the coding exercises. For interactive assignments, use MoBaGEn or an engine of your choice.",
+      "prereqAnswer": "You should be comfortable reading and editing code. The first module walks you through setting up the programming environment.",
+      "tools": {
+        "code": "Write and build the exercises.",
+        "git": "Get the starter code and updates.",
+        "engine": "Test agents in MoBaGEn or your preferred engine."
+      },
+      "projects": [
+        {
+          "title": "Maze generator",
+          "text": "Use depth-first search to carve a different path through a grid of rooms each time you run the game."
+        },
+        {
+          "title": "Procedural terrain",
+          "text": "Turn noise values into a height map and experiment with the shape of hills and valleys."
+        }
+      ],
+      "invitation": "Bring your game AI to life",
+      "inviteText": "Start with how a single agent moves, then give a whole group the ability to react to the player."
     },
     "outlineAction": "View outline",
     "practiceAction": "Try it",
@@ -387,17 +427,85 @@
     "sections": {
       "navigation": "Course sections",
       "overview": "Overview",
-      "curriculum": "Lessons",
+      "curriculum": "Outline",
       "previewTopics": "Topics",
       "exercise": "Exercise",
       "projects": "Projects",
-      "faq": "FAQ",
+      "faq": "F.A.Q.",
       "more": "More courses",
       "top": "Back to course title",
       "expand": "Expand all",
       "collapse": "Collapse all",
       "topicCount": "{count, plural, one {# topic} other {# topics}}",
-      "moduleCount": "{count, plural, one {# module} other {# modules}}"
+      "moduleCount": "{count, plural, one {# module} other {# modules}}",
+      "enrollment": "Enrollment"
+    },
+    "checkingAccess": "Checking access…",
+    "sample": "Course example",
+    "examples": {
+      "ai4games": {
+        "title": "Catch the Cat",
+        "text": "Program two agents. One tries to get the cat to the edge of the board. The other blocks its escape."
+      },
+      "intro2gpro": {
+        "title": "From idea to prototype",
+        "text": "See how a team splits up the work of programming, testing and tuning a game mechanic."
+      },
+      "portfolio": {
+        "title": "Behind a game mechanic",
+        "text": "Pair a clip of what changed in the game with the code that made it happen."
+      },
+      "python": {
+        "title": "A turn-based game",
+        "text": "Use a loop to read the player’s choice and update the score each round."
+      },
+      "game-publishing": {
+        "title": "Preparing for launch",
+        "text": "Plan the store images and checks for the build you’ll release."
+      }
+    },
+    "trySample": "Try an exercise",
+    "online": "Online",
+    "inEnglish": "English",
+    "open": "Open",
+    "provider": "GameGuild",
+    "accessQuestion": "Do I need an account to enroll?",
+    "accessAnswer": "Yes. Choose Enroll to review your options, then sign in or create an account. You’ll return to this course to confirm your choice or continue learning.",
+    "languageQuestion": "What language are the lessons in?",
+    "languageAnswer": "The lessons are in English, even if you browse GameGuild in Portuguese.",
+    "closing": "Course access",
+    "backToOutline": "View outline",
+    "setup": "Tools you’ll use",
+    "formatLabel": "Format",
+    "languageLabel": "Lesson language",
+    "providerLabel": "Provider",
+    "enrollmentLabel": "Enrollment",
+    "priceLabel": "Price",
+    "unavailableEnrollment": "Closed",
+    "enroll": "Enroll",
+    "resume": "Continue",
+    "single": "Single course",
+    "bundle": "Course bundle",
+    "options": "Enrollment options",
+    "projectsTitle": "What you’ll build",
+    "prereqQuestion": "Do I need programming experience?",
+    "softwareQuestion": "Which tools will I need?",
+    "sampleQuestion": "Can I try a lesson before I enroll?",
+    "sampleAnswer": "You can try the exercise on this page without signing in. Open “See an example” to compare your approach.",
+    "timeQuestion": "How long is the course?",
+    "timeAnswer": "The estimated study time is {hours}. You can expand each module in the outline to see its lessons.",
+    "onlineQuestion": "Can I take the course online?",
+    "onlineAnswer": "Yes. Once you have access, sign in to GameGuild and open the course from My courses.",
+    "review": {
+      "signIn": "Sign in",
+      "selected": "Your choice",
+      "join": "Create an account",
+      "close": "Close enrollment",
+      "retry": "Check availability again",
+      "checking": "Checking enrollment options…",
+      "free": "This course is free. Sign in or create an account, then confirm enrollment to add it to My courses.",
+      "paid": "Sign in or create an account to continue with this option. You’ll review the total before you pay.",
+      "unavailable": "We can’t load the enrollment options right now. Try again or sign in to check whether you already have access."
     }
   },
   "creatorApplication": {
@@ -623,7 +731,8 @@
           "Implement and debug a gameplay mechanic."
         ]
       }
-    }
+    },
+    "loading": "Loading courses…"
   },
   "authFooter": {
     "signIn": "By signing in, you agree to our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>.",

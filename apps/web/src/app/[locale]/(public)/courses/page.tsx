@@ -22,7 +22,7 @@ export default async function CoursesPage({ searchParams }: Pick<PageProps<'/[lo
     }
     redirect({ locale, href: '/courses/all?' + filters.toString() });
   }
-  const catalog = await getPublicCourseCatalog().catch(() => null);
+  const catalog = await getPublicCourseCatalog({ timeoutMs: 3000 }).catch(() => null);
   const picks = coursePicks(catalog?.success ? catalog.data : [], t);
   return (
     <main className="dark bg-guild-canvas text-white [color-scheme:dark]">
