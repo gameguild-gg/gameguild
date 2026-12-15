@@ -1,10 +1,40 @@
 # Part-04 implementation state
 
-Updated: 2026-12-12. Current scope: D-04-20 / CS-ADR-103. Active: D-04-40 / CS-ADR-123.
+Updated: 2026-12-15. Current scope: D-04-20 / CS-ADR-103. Active: D-04-41 / CS-ADR-124.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
+
+**2026-12-15, D-04-41 / CS-ADR-124: local CI repair; required C3 still fails.**
+Active source: merge `192f598364` (develop `28febce94e`) plus captured closure
+worktree; CI/harness commit `ff217ad72b`. Historical runtime identity is unchanged.
+Issue [#1538](https://github.com/gameguild-gg/gameguild/issues/1538)
+owns the mixed-family fixture/current-driver repair. Both CI workflows and the
+existing web recipe now select complete current full. The fixture is coherent,
+39 legacy assertions retain explicit ownership, all current whole-source oracles
+remain mandatory, and private host/scenario logs are excluded from uploads.
+The [closure ledger](../../../testing/coding-grading/ci-closure-evidence.md)
+owns current commands/results, independent REDs and the fresh failed source.
+
+Coding contracts: 739 passes. Bridge/parity: 77 overlapping tests; controls: 54;
+strict types/lint pass. Auth: 4,843; Authorization: 2,833. API build has zero
+warnings/errors. Fresh C3 completes eight functional rows but one uncaught
+fetch error leaves exit 1/zero verified cases. Cleanup and freed API/web ports
+are observed. No global preference owner was investigated or modified.
+Final CI/preparation/classifier controls pass 129, API architecture/security
+selection passes 306 and Quiz contracts pass 171; full web types/exact lint pass.
+CI-only setup creates a nonsecret marker and per-job masked environment keys;
+it refuses developer-file overwrite and unowned export paths. No launcher,
+auth policy or human scenario lifecycle is changed.
+
+Next: owner-scoped C3 attribution under the existing deferral, then current full,
+affected builds/Quiz, human and actual official CI. Local wiring or a smaller
+error count is not CI/C3 approval. Smoke/full registration is completed work;
+historical planned-command notes below are not new tasks. No second lifecycle,
+optional skip, relaxed oracle, new capability or canonical promotion is added.
+
+### Retained pre-merge qualification at `54300ae566`
 
 **E2E-06 / 03-C1: actual smoke qualifies; required full/C3 still fails.**
 Clean source `54300ae566`; use the

@@ -3814,6 +3814,34 @@ Recorded: 2026-12-11. Status: aceita. Paired D-04-34.
   errors/leaks/workers/setup fallbacks. All 36 observer controls also pass on
   Node 22. This qualifies the reproduced class, not every historical fault.
 
+## `CS-ADR-124`. Finish the existing delivery before expanding coverage
+
+- Date: 2026-12-15. Status: local CI repair implemented; actual acceptance pending.
+- Keep the existing two-family core and all mandatory source oracles. Complete
+  CI reconciliation, owner-scoped C3, integrated automatic/build/Quiz evidence,
+  human walkthrough and official source-matching CI, in that order.
+- Use integration `df2811e6f4` plus `develop` `28febce94e` as the new baseline.
+  Old receipts remain evidence for their exact source, never a fresh merge run.
+- Reuse issue #1538. Test the historical fixture through the real learner
+  practice validator; bridge parsing alone misses the observed mismatch. The
+  older driver targets a removed IDE readiness state. Preserve its assertion
+  inventory, observer/transport/asset guards and actual equivalent core evidence
+  when connecting CI to the current driver. Do not restore obsolete UI or loosen
+  the learner validator to accept mixed exercise families.
+- Both workflow steps and the existing web cycle recipe now select the complete
+  automatic full profile. The old driver remains an audited historical source;
+  its 39 assertion names are not deleted. Four score-preserving acknowledgements
+  belong to normal frozen review, not proof of advanced override. Required full
+  oracles, asset/transport controls and failed C3 remain mandatory. Remote lanes
+  cannot be approved from configuration tests or mappings alone.
+- Add regression tests only for demonstrated faults/coverage gaps. Canvas,
+  environments, broad UX, languages and advanced Code + Quiz policies stay in
+  their assigned phases. Preserve the global-preference deferral and failed C3.
+- Scope and gates: paired state checkpoint. No SDK/IDE, application authorization,
+  schema, development-command or canonical-status change is authorized by this
+  closure slice. Paired D-04-41.
+- Evidence: [CI closure ledger](../../../testing/coding-grading/ci-closure-evidence.md).
+
 ## Modelo para novas decisoes
 
 ```text

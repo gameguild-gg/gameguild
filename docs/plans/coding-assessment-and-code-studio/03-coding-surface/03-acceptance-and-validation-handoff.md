@@ -70,10 +70,11 @@ then consumes local acceptance and closes `CODE-UI-07` on the reconciled branch.
 Only after its green official evidence may the full 03/04 delivery and integrated
 PR readiness be claimed. Do not wait for E2E-00 to begin the proofs it needs.
 
-The existing `PR Verify` coding lane runs the historical cycle. Part 04 must
-show how the newer named core and selected required cases are covered, then
-record the actual official run. A green old cycle or local report alone is
-insufficient. The contract-only root entry is registered under CS-ADR-113;
+The recorded `PR Verify` coding run uses the historical cycle. D-04-41 wires
+both current workflows to the complete automatic full profile, retaining the
+39-assertion audit and independent runtime guards. Part 04 must still qualify
+this integrated source and record the actual official run; a green configuration
+test, old cycle or local report alone is insufficient. The contract-only root entry is registered under CS-ADR-113;
 see its [ledger](../../../testing/coding-grading/contract-entry-evidence.md).
 CS-ADR-114 connects the complete original six-case real Monaco/WASM source
 only to `CG-AUTHOR-VALIDATE-001`; see its
@@ -125,7 +126,7 @@ official execution remain open. Contracts cannot sign off the human tasks.
   earlier report of code execution is not this acceptance.
 - Basic navigation, keyboard/focus, readable feedback and no blocking overflow
   are proved with inspected captures. Broad UI redesign remains phase 06.
-- Private-data isolation, exact submissions, frozen review/regrade and release
+- Private-data isolation, exact submissions, frozen review and release
   remain correct; affected SDK/IDE/executor/Quiz consumers pass regression.
 - Required source checks, warning-clean backend checks when applicable, final
   web build and official lane evidence are recorded separately from runtime.

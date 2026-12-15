@@ -661,9 +661,11 @@ Run the applicable G-API and regression set, including G-QUIZ-CORE, for the
 final integration diff. Essential coding failures remain blockers; documented
 transferred matrix obligations are not silently counted as passing.
 Part-04 E2E-00 records the actual `PR Verify` coding run, source commit,
-selected checks and schema-2 artifact identity/provenance. Reconcile its older
-cycle entry with named core coverage before closing `CODE-UI-07`. A local
-build cannot close the remote lane; missing CI stays pending.
+selected checks and schema-2 artifact identity/provenance. D-04-41 wires both
+workflows and the existing web cycle recipe to the current full profile.
+Qualify that replacement with complete sources and the retained assertion
+inventory before closing `CODE-UI-07`. Configuration tests or a local build
+cannot close the remote lane; missing or failed CI stays pending.
 
 Use compatible published assets when allowed by the existing classifier. Build
 generic packages or a candidate only when changed/absent/stale outputs require

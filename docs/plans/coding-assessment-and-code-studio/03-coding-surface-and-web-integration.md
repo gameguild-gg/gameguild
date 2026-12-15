@@ -1,7 +1,32 @@
 # Part 03. Complete the coding surface and web integration
 
-Rebuilt: 2026-12-04. Scope: CS-ADR-103 / D-04-20. Checkpoint: 2026-12-12.
+Rebuilt: 2026-12-04. Scope: CS-ADR-103 / D-04-20. Checkpoint: 2026-12-15.
 Status: core implemented with bounded local evidence; essential acceptance open.
+
+## Closure queue, 2026-12-15
+
+CS-ADR-124 / D-04-41 consolidate the remaining work; do not restart completed
+slices or add another capability matrix. The active integration baseline was
+`df2811e6f4`; reconcile `develop` at `28febce94e` before final source qualification.
+
+1. Reconcile the two CI consumers with the current complete core profiles and
+   retain the historical assertion inventory and actual failures. Issue
+   [#1538](https://github.com/gameguild-gg/gameguild/issues/1538) tracks the old
+   mixed-family fixture. A valid fixture alone does not qualify its obsolete
+   IDE readiness driver. Preserve frozen asset checks, failure exits, runtime
+   observers and separate function/I-O proof; do not add compatibility aliases.
+2. Resolve required authoring/C3 in its actual owner and pass the unchanged
+   complete oracle. The named global-preference investigation remains deferred;
+   do not modify those components or claim every fetch error has that cause.
+3. Run the complete automatic profile on the final integrated source, followed
+   by affected regressions/builds and basic Quiz smoke. Previously passing
+   local evidence remains scoped to its recorded source, not this new merge.
+4. Record the human academic walkthrough, then final official CI/source/assets
+   and reviewed acceptance. An automated test cannot supply that human decision.
+
+New tests are limited to reproduced defects or missing coverage in this queue.
+Environments/canvas, broad UX, languages and advanced shared grading keep their
+existing later owners. All current essential failures remain blocking.
 
 ## Current delivery boundary
 
@@ -49,11 +74,11 @@ independent REDs and fresh complete-source proof; historical failures remain.
 See the [profile ledger](../../testing/coding-grading/profile-entry-evidence.md)
 for exact receipts, hashes and all retained failures.
 
-The required actual full still exits 1 on authoring/C3 despite eight functional
+At retained source `54300ae566`, required actual full exits 1 on authoring/C3 despite eight functional
 rows: three browser fetch errors, zero verified cases and five groups not run.
-Next: actual-owner host/C3 follow-up respecting the named user deferral, human
-academic acceptance, and CI coverage reconciliation plus an actual official
-run. The historical CI cycle is not the new core profile. Preserve startup/C3
+Use the closure queue above. CI wiring now targets the complete current full
+profile; its actual integrated qualification and official run remain pending.
+Owner-scoped C3 and human academic acceptance remain required. Preserve startup/C3
 and unclassified host findings; do not restart qualified slices, expand groups,
 weaken oracles or announce complete 03/04 acceptance. Contracts do not replace
 host/runtime evidence; automation does not certify human or canonical status.

@@ -1,0 +1,142 @@
+# Coding CI closure
+
+Date: 2026-12-15. Scope: CS-ADR-124 / D-04-41, issue
+[#1538](https://github.com/gameguild-gg/gameguild/issues/1538).
+Status: local CI repair implemented; current authoring replay fails C3.
+Official CI, full 03/04 and human acceptance remain open.
+
+## Baseline and boundaries
+
+Integration `df2811e6f4` plus `develop` `28febce94e` merges automatically as
+`192f598364`. No Coding package, CodeAdapter, SDK/IDE, historical migration or
+development-command implementation was changed by this reconciliation.
+Frozen dependency installation passes. Full web TypeScript passes after official
+Next route generation with an 8 GB heap. Retain the initial 4 GB OOM and missing
+generated-type attempt; neither is an application test pass or a type relaxation.
+
+The tested CI/harness repair is committed locally as `ff217ad72b`. The runtime
+receipt below retains its original `192f598364` plus captured-worktree identity;
+do not relabel that invocation as a fresh run of the later commit.
+
+This slice changes test fixtures, harness preflight and CI composition only.
+No application endpoint, auth policy, grading rule, schema, runtime contract or
+canonical capability status changes. No push, workflow dispatch or human
+approval is claimed. Historical actual receipts retain their source identities.
+
+## Independent REDs and repair
+
+- The actual wire bridge accepts the historical mixed fixture, but passing it
+  into the real learner practice state throws the same family/signature error
+  observed in both CI artifacts. The regression now covers that missing boundary.
+  The fixture reuses the existing protected web lab's coherent function owner;
+  the full profile proves the separate input/output family. No learner validator
+  or product contract was relaxed.
+- Both workflow contract tests initially reject their old driver command and
+  raw source-artifact path. They now require `coding:validation:full`, preserved
+  observer/editor/transport/asset controls, explicit Chrome, restored host/parity
+  prerequisites and the pinned PostgreSQL image aliased for the existing Compose
+  recipe. The web cycle recipe also delegates to full, not the old IDE driver.
+  Its CI-only .NET settings use two logical processors and non-shared compilation,
+  so an idle compiler server does not retain the build's RAM during browser work.
+  The SDK consumes `UseSharedCompilation` as an MSBuild environment property;
+  no development launcher or student execution limit is changed.
+- The 39 original assertion names remain inventoried against the untouched
+  historical driver. A new negative control exposes four unchanged-score review
+  acknowledgements incorrectly assigned to advanced override. They now retain
+  normal frozen-review ownership. Actual override cases remain unchanged/pending
+  in the joint program; no such feature is newly certified.
+- A clean CI checkout has no ignored `.env`. A test first rejects the missing
+  harness entry; the minimal optional-file preflight then permits only ENOENT.
+  Existing conflicting browser controls and other read errors still fail. No
+  ignored file, deployment setting or credential is written by that preflight.
+- Final audit also confirms the unchanged `dev-fast` launcher itself reads
+  `.env`. A CI-only preparation step therefore acquires a nonsecret marker with
+  exclusive creation and exports per-job random JWT/session/admin/database
+  settings through `GITHUB_ENV`, masking each secret. It never copies or
+  overwrites developer settings. Six controls cover valid export/preservation,
+  context/path/symlink rejection, ownership, failed export cleanup and
+  different job keys. Five initially failing classifier controls also require
+  profile, authoring and CI-preparation changes to select Coding verification.
+  This is CI setup, not a new scenario lifecycle or human command.
+
+The original driver is retained as historical audit source, not a passing
+execution or a reason to restore obsolete UI. The replacement full cannot pass
+unless all 49 automatic obligations qualify in complete current sources. It
+does not filter C3, replace the source oracles, certify human acceptance or
+promote canonical status.
+
+## Qualification
+
+The 77 bridge/parity/publication tests, 54 original/extended runtime-observer/
+transport/preflight controls and strict validation types pass. Exact changed-
+path lint passes with cache disabled and an empty suppression file. The full
+`coding:validation:contracts` command passes 739 tests (147 Coding, 16 adapter,
+188 catalog, 72 web parity/publication and 316 backend). The separate bridge
+selection overlaps those 72 web tests; do not add the counts as distinct coverage.
+Authentication passes all 4,843 tests; Authorization passes all 2,833. Final
+workflow/classifier/preparation/required-gate checks pass all 129 tests. API
+UnitTests' `.Architecture.` / `.Security.` selection passes 306 tests, no skips;
+the complete Quiz/Grading contract entry passes 171 tests. Final complete web
+types and exact web/harness lint pass again. These checks alone cannot approve
+the configured remote lanes or replace the pending Quiz browser regression.
+
+CI JavaScript lint also exits 0 with the existing web config and no suppressions
+from repository root. Retain its React/Next root-context advisories. An attempted
+workspace invocation instead ignores the five outside-base files and exits 1;
+it is not passing evidence. No rule or project configuration was relaxed to
+hide either diagnostic. API project build remains warning-clean separately.
+
+G-DOC self-audit passes: 14 changed documents, 465 valid local links, unique
+paired decisions, existing root commands and unchanged canonical catalogs/status
+and development scripts. Receipt: `/tmp/coding-closure-doc-audit-20261215.json`.
+This is a local self-review, not independent/human or official CI acceptance.
+
+Retain two non-behavioral attempts: the initial public surface barrel import
+hits the existing broad Vitest `emception` alias (zero tests), so the wire test
+targets the pure learner-state module without loading compiler UI; the first
+PR-gate subprocess invocation lacked Node in PATH and exits 127. The actual
+named fixture RED and correctly configured complete test runs are distinct.
+
+## Current authoring replay
+
+The existing controller executes only the complete `actual-host-coding-authoring`
+source through a temporary read-only invocation adapter. It introduces no new
+repository command, human lifecycle or narrower oracle. Source: `192f598364`
+plus the captured closure worktree; private wrapper report:
+`apps/web/test-results/coding-grading-validation/closure-authoring-OiZppQ/report.json`.
+Original source: `host-authoring-meiHFq/report.json`; normalized candidate:
+`closure-authoring-OiZppQ/candidate-CFVtDP/report.json`.
+
+- API project build succeeds with zero warnings/errors. The first acquisition
+  attempt lacked restored API assets; normal restore corrects that prerequisite.
+  Preserve `closure-authoring-p3SM6b`: failed acquisition, no cases/fixtures run,
+  cleanup successful. An earlier temporary adapter supplied a selected array
+  instead of the controller's selection object and failed before acquisition;
+  only that disposable caller was corrected, not the controller or its contract.
+- All eight functional rows complete on the current integrated source. The
+  browser records **one** uncaught `TypeError: Failed to fetch` in
+  `fetchServerAction`. The whole source remains failed, exit 1, zero verified
+  cases and no passing candidate. This changed count does not prove any old
+  cause fixed or identify the rejected action/caller.
+- Compiler requests, academic commands and cleanup errors are zero; the owned
+  API/web processes stop and ports 3000/8080 are free. After the API build, its
+  idle Roslyn server was shut down gracefully before browser work. No user's
+  application, global preference component or development command was modified.
+- Read-only inspection confirms the owned save path catches rejection and the
+  actual test shows Offline, retained edits, Retry and acknowledged persistence.
+  That does not attribute the separate uncaught rejection to a specific owner.
+  Keep the separately scoped investigation and the existing global deferral.
+
+The full automatic profile is not repeated behind this known failed required
+source; the focused replay is not a new full result. Historical full/smoke
+receipts retain their exact results. No suppressed error, offline-timing change,
+extra retry or source-row promotion was introduced.
+
+## Remaining acceptance
+
+Required authoring/C3, the final integrated full profile, affected build/Quiz
+regressions, the human academic walkthrough and actual official CI stay open.
+Keep the named global-preference investigation deferred; repeated generic fetch
+errors alone do not prove their exact action or waive the error-free oracle.
+Code-quality triage remains separately tracked in issue #1539. Do not infer a
+green PR from locally passing workflow configuration tests.

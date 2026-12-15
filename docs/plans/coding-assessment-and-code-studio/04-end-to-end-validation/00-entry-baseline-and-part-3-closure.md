@@ -77,10 +77,11 @@ classifier may turn it green. Record run ID, commit and artifact identity.
    alias ou fallback para preservar payload antigo.
 5. Executar os testes unitarios do observer, transport e runtime web.
 6. Executar o preflight do ciclo de coding.
-7. Reconcile the current `PR Verify` coding entry (`test:browser:coding-cycle`)
-   with the named core/catalog coverage. Preserve the 39 legacy assertion
-   dispositions; add the required selected core evidence without pretending
-   the older cycle already runs the newer command. Verify the schema-2 assets
+7. Qualify D-04-41's current `coding:validation:full` entry in both workflows.
+   Preserve the 39 legacy assertion dispositions, existing runtime guards and
+   all current complete source oracles. The web cycle recipe also delegates to
+   full; the old IDE driver stays as historical audit source, not a new pass.
+   Verify the schema-2 assets
    against the frozen executable identity and
    refresh them if it changed. Run official browser E2E through `PR Verify`
    using its existing supported entry. Preserve exact-source acquisition when

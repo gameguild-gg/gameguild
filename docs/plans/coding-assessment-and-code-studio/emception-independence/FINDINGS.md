@@ -740,6 +740,14 @@ repair approval. Keep separate controls for initial loading, connection loss,
 restored connectivity and unmount; no swallowed failure or overwrite of
 existing preferences is acceptable.
 
+2026-12-15 closure replay: `host-authoring-meiHFq` at integrated `192f598364`
+plus captured worktree completes all eight functional rows, but one uncaught
+`fetchServerAction` failure still invalidates C3. The owning save/retry recovers;
+compiler/academic requests and cleanup errors remain zero. No global component
+was investigated or changed. The different count is not attribution or repair
+of an earlier cause. The [closure ledger](../../../testing/coding-grading/ci-closure-evidence.md)
+retains the failed candidate, acquisition prerequisite and exact limited scope.
+
 Required closure oracle: actual offline save/retry and all eight required
 C3 cases with zero uncaught browser errors, plus isolated unit/negative
 regressions for every confirmed owner component changed. Diagnose the cause

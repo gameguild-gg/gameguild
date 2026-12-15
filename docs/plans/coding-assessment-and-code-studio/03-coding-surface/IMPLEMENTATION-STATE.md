@@ -1,9 +1,50 @@
 # Coding surface implementation state
 
-Updated: 2026-12-12. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Current scope: CS-ADR-103 / D-04-20. Active: CS-ADR-123 / D-04-40. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Updated: 2026-12-15. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
+Current scope: CS-ADR-103 / D-04-20. Active: CS-ADR-124 / D-04-41. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
+
+**2026-12-15, CS-ADR-124 / D-04-41: CI repair implemented; C3 replay fails.**
+Baseline: automatic merge of `develop` `28febce94e` as `192f598364`, followed by
+the captured test/CI-only closure worktree, committed as `ff217ad72b`. The runtime
+receipt keeps its original worktree identity. SDK/IDE, product/API, platform/auth,
+global preferences, schema/migrations and development commands are unchanged
+by this repair. Read the [closure ledger](../../../testing/coding-grading/ci-closure-evidence.md)
+for exact scope, independent REDs, commands and retained prerequisite failures.
+
+- Both workflows and the web cycle recipe select complete current full, not
+  obsolete IDE readiness. All 39 legacy assertion names remain inventoried;
+  normal review is not promoted to advanced override. CI preflight permits only
+  absent `.env`, preserves conflicting-setting/read failures, installs Chrome,
+  restores prerequisites and retains pinned assets/image and safe report uploads.
+- Local Coding contracts pass 739 tests; bridge/parity selection passes 77
+  overlapping tests, original/extended controls pass 54, and strict validation
+  types/exact unsuppressed lint pass. Authentication 4,843 and Authorization
+  2,833 pass. Full web types pass after official Next type generation; API project
+  build has zero warnings/errors. CI controls pass 129, API architecture/security
+  selection passes 306 and Quiz contracts pass 171. Final full web types and exact
+  lint pass again; no whole-solution/production-Web/browser-Quiz pass is inferred.
+- Fresh original `host-authoring-meiHFq` completes all eight functional rows,
+  but one uncaught fetch error invalidates the complete C3 source: exit 1,
+  zero verified cases; owned cleanup passes and API/web ports are free. No
+  compiler/academic calls or preference-component change occurred. Neither the
+  generic stack nor the smaller count proves an action owner or a repair.
+
+Next: a separately scoped C3 action/caller investigation in its actual owner,
+respecting the named global deferral. Keep required full failed/unapproved;
+do not repeat a heavy full behind this known failed prerequisite. Final current
+full/build/Quiz, human walkthrough and actual official CI remain required.
+
+Final CI setup prepares a nonsecret root `.env` marker and per-job masked
+settings through `GITHUB_ENV`, because the unchanged launcher requires that
+file. Its six controls reject existing developer files, invalid/symlink export
+paths and partial failures. Classification now selects Coding for authoring,
+profile and CI-preparation changes. No developer credential or fixed shared
+secret is copied. Root CI lint's context advisories and the rejected outside-
+base invocation remain recorded separately; no rule/config was relaxed.
+
+### Retained pre-merge qualification at `54300ae566`
 
 **03-C1 / E2E-06: core locally qualified; required full/C3 remains failed.**
 Clean source `54300ae566`; the
