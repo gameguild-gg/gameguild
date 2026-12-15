@@ -83,7 +83,7 @@ describe('PublicWebsiteFooter routes', () => {
     const report = document.querySelector<HTMLDialogElement>('dialog[aria-label="Report a problem"]');
     expect(report?.querySelector('a[href$="/security/policy"]')).toHaveAttribute('href', 'https://github.com/gameguild-gg/gameguild/security/policy');
     expect(report?.querySelector('a[href*="bug_report.yml"]')).toBeTruthy();
-    expect(screen.getByRole('link', { name: 'System status' })).toHaveAttribute('href', 'https://status.gameguild.gg/');
+    expect(screen.getByRole('link', { name: 'Status' })).toHaveAttribute('href', 'https://status.gameguild.gg/');
     expect(screen.getByRole('button', { name: /Language.*English/ })).toHaveAttribute('aria-haspopup', 'menu');
     expect(screen.getByRole('button', { name: 'Cookie preferences' })).toBeInTheDocument();
     const links = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
@@ -101,6 +101,18 @@ describe('PublicWebsiteFooter routes', () => {
 
     expect(copyright).toBeInTheDocument();
     expect(copyright.parentElement?.firstElementChild).toBe(copyright);
+  });
+
+  it('keeps the mobile footer groups independently expandable', async () => {
+    render(await PublicWebsiteFooter());
+    const trigger = screen.getByRole('button', { name: 'Explore' });
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'true');
+    expect(document.getElementById(trigger.getAttribute('aria-controls')!)).toHaveTextContent('Projects');
+    expect(screen.getByRole('button', { name: 'Company' })).toHaveAttribute('aria-expanded', 'false');
+    fireEvent.click(trigger);
+    expect(trigger).toHaveAttribute('aria-expanded', 'false');
   });
 
   it('marks the active language in the shared footer dropdown', async () => {

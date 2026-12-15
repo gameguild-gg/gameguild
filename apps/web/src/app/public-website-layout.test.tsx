@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -30,6 +30,7 @@ vi.mock('@/i18n/navigation', () => ({
   usePathname: () => '/about',
 }));
 
+import { Link } from '@/i18n/navigation';
 import InstitutionalLayout from './[locale]/(public)/layout';
 
 describe('public website layouts', () => {
@@ -61,6 +62,38 @@ describe('public website layouts', () => {
     ]);
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /about gameguild/i })).toBeInTheDocument();
+  });
+
+  it.each(['Projects', 'Guides'])('continues keyboard navigation inside %s after closing the compact menu', async (label) => {
+    const user = userEvent.setup();
+    const id = label.toLowerCase();
+    render(
+      await InstitutionalLayout({
+        children: (
+          <main>
+            <Link href="/jobs">Jobs</Link>
+            <section id={id}>
+              <h2 tabIndex={-1}>{label}</h2>
+              <Link href="/list">See more</Link>
+            </section>
+          </main>
+        ),
+      } as LayoutProps<'/[locale]'>),
+    );
+    const trigger = within(screen.getByRole('banner')).getByRole('button', { name: 'Menu' });
+    trigger.focus();
+    await user.keyboard('{Enter}');
+    const item = await screen.findByRole('menuitem', { name: label });
+    item.focus();
+    await user.keyboard('{Enter}');
+    await waitFor(() => expect(screen.getByRole('heading', { name: label })).toHaveFocus());
+    await user.tab();
+    expect(screen.getByRole('link', { name: 'See more' })).toHaveFocus();
+    trigger.focus();
+    await user.keyboard('{Enter}');
+    await screen.findByRole('menuitem', { name: label });
+    await user.keyboard('{Escape}');
+    await waitFor(() => expect(trigger).toHaveFocus());
   });
 
   it('keeps every public destination in the compact mobile menu', async () => {

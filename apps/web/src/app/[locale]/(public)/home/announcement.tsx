@@ -7,7 +7,7 @@ export function Announcement({ label, children }: { label: string; children: Rea
   const [hidden, setHidden] = useState(false);
   if (hidden) return null;
   return (
-    <div className="mx-auto max-w-guild px-4 pt-3 sm:px-6 lg:px-8 lg:pt-5">
+    <div className="mx-auto max-w-guild px-5 pt-3 sm:px-6 lg:px-8 lg:pt-5">
       <div className="flex items-center rounded-xl border border-guild-accent/20 bg-linear-to-r from-[#312438] via-[#211f2a] to-[#1b1a1f] pr-1 sm:pr-3">
         {children}
         <button

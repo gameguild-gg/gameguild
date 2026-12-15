@@ -9,7 +9,7 @@ type Props = {
 };
 
 const arrow =
-  'absolute top-[20vw] z-10 sm:top-1/2 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-md text-white/90 drop-shadow-[0_1px_3px_black] hover:text-guild-accent focus-visible:outline-2 focus-visible:outline-guild-accent';
+  'absolute top-[20vw] z-10 sm:top-1/2 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-md bg-black/45 text-white sm:bg-transparent drop-shadow-[0_1px_3px_black] hover:text-guild-accent focus-visible:outline-2 focus-visible:outline-guild-accent';
 
 export function StoryCarousel({ slides, labels }: Props) {
   const [selection, setSelection] = useState(0);
@@ -77,7 +77,7 @@ export function StoryCarousel({ slides, labels }: Props) {
                 </button>
               </>
             )}
-            <div className="relative -mt-3 flex flex-col justify-center px-5 pb-14 sm:mt-0 sm:min-h-[29rem] sm:w-[70%] sm:py-16 sm:pl-16 lg:min-h-[31rem] lg:w-[58%] lg:pl-20 xl:max-w-[43rem] 2xl:min-h-[clamp(32rem,25vw,38rem)]">
+            <div className="relative -mt-3 flex flex-col justify-center px-4 pb-12 sm:mt-0 sm:px-5 sm:min-h-[29rem] sm:w-[70%] sm:py-16 sm:pl-16 lg:min-h-[31rem] lg:w-[58%] lg:pl-20 xl:max-w-[43rem] 2xl:min-h-[clamp(32rem,25vw,38rem)]">
               <div className="grid">
                 {slides.map((slide, i) => (
                   <div
@@ -87,23 +87,25 @@ export function StoryCarousel({ slides, labels }: Props) {
                     className={'col-start-1 row-start-1 self-center ' + (index === i ? '' : 'invisible')}
                   >
                     <p className="text-xs font-bold tracking-[.12em] text-guild-accent uppercase">{slide.label}</p>
-                    <h2 className="mt-4 text-3xl leading-[1.07] font-bold tracking-[-.04em] text-balance sm:text-5xl lg:text-6xl">{slide.title}</h2>
-                    {slide.byline && <div className="mt-4 text-zinc-300">{slide.byline}</div>}
+                    <h2 className="mt-2 text-3xl sm:mt-4 leading-[1.07] font-bold tracking-[-.04em] text-balance sm:text-5xl lg:text-6xl">{slide.title}</h2>
+                    {slide.byline && <div className="mt-2 text-zinc-300 sm:mt-4">{slide.byline}</div>}
                     {slide.summary && (
-                      <p className="mt-4 line-clamp-3 max-w-lg text-base leading-relaxed text-pretty text-zinc-200 lg:text-lg">{slide.summary}</p>
+                      <p className="mt-3 line-clamp-3 max-w-lg text-[15px] leading-6 text-pretty text-zinc-200 sm:mt-4 sm:text-base sm:leading-relaxed lg:text-lg">
+                        {slide.summary}
+                      </p>
                     )}
                   </div>
                 ))}
               </div>
-              <div className="mt-6 flex flex-wrap items-center gap-x-1">{current.actions}</div>
+              <div className="mt-4 flex flex-wrap items-center gap-x-1 sm:mt-6">{current.actions}</div>
             </div>
             {count > 1 && (
-              <div role="group" aria-label={labels.title} className="absolute inset-x-0 bottom-2 flex items-center justify-center sm:bottom-3">
+              <div role="group" aria-label={labels.title} className="absolute inset-x-0 bottom-0 flex items-center justify-center sm:bottom-3">
                 {slides.map(({ title, href }, i) => (
                   <button
                     key={href}
                     type="button"
-                    className="group grid h-11 w-9 cursor-pointer place-items-center rounded-sm focus-visible:outline-2 focus-visible:outline-guild-accent"
+                    className="group grid size-11 sm:w-9 cursor-pointer place-items-center rounded-sm focus-visible:outline-2 focus-visible:outline-guild-accent"
                     aria-label={title}
                     title={title}
                     aria-current={index === i ? 'true' : undefined}

@@ -1,13 +1,38 @@
 'use client';
 
 import { ArrowUpRight, ChevronDown, Globe, ShieldCheck, Bug, X } from 'lucide-react';
-import { useRef } from 'react';
+import { useId, useRef, useState, type ReactNode } from 'react';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuRadioGroup, DropdownMenuRadioItem, DropdownMenuTrigger } from '@game-guild/ui/components/dropdown-menu';
 import { reopenConsentBanner } from '@/lib/consent/store';
 import { stripLocalePrefix } from '@/lib/auth/protected-routes';
 import { routing } from '@/i18n/routing';
 
 const languageNames = { 'en-US': 'English', 'pt-BR': 'Português' };
+
+export function FooterSection({ title, children }: { title: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  const id = useId();
+  return (
+    <div className="border-t border-white/10 sm:border-0">
+      <h2 aria-label={title} className="text-sm font-semibold text-white sm:mb-3">
+        <button
+          type="button"
+          aria-expanded={open}
+          aria-controls={id}
+          className="flex min-h-12 w-full items-center justify-between rounded-md focus-visible:outline-2 focus-visible:outline-guild-accent sm:hidden"
+          onClick={() => setOpen((value) => !value)}
+        >
+          {title}
+          <ChevronDown aria-hidden="true" className={open ? 'size-4 rotate-180' : 'size-4'} />
+        </button>
+        <span className="hidden sm:inline">{title}</span>
+      </h2>
+      <ul id={id} className={open ? 'list-none pb-3 sm:pb-0' : 'hidden list-none sm:block'}>
+        {children}
+      </ul>
+    </div>
+  );
+}
 
 export function LanguageSelect({ label, locale }: { label: string; locale: string }) {
   const current = routing.locales.find((value) => value === locale) ?? routing.defaultLocale;
