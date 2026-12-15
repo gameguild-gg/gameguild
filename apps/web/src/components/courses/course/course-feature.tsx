@@ -13,11 +13,12 @@ interface FeatureProps {
   level?: string;
   summary?: string | null;
   detail?: boolean;
+  lessonCount?: string;
   headingRef?: Ref<HTMLHeadingElement>;
   children: ReactNode;
 }
 
-export function CourseFeature({ course, title, discipline, level, summary, detail = false, headingRef, children }: FeatureProps) {
+export function CourseFeature({ course, title, discipline, level, summary, detail = false, lessonCount, headingRef, children }: FeatureProps) {
   const catalog = useTranslations('courseCatalog');
   return (
     <div className={styles.stage} data-detail={detail || undefined}>
@@ -38,14 +39,20 @@ export function CourseFeature({ course, title, discipline, level, summary, detai
           <div>
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold text-zinc-100 sm:gap-x-3 sm:text-sm">
               {discipline && <span className="font-bold tracking-widest text-guild-accent uppercase">{discipline}</span>}
-              {discipline && level && <span aria-hidden="true">·</span>}
-              {level}
-              {typeof course.estimatedHours === 'number' && course.estimatedHours > 0 && (
-                <>
-                  <span aria-hidden="true">·</span>
-                  {catalog('hours', { count: course.estimatedHours })}
-                </>
+              {discipline && level && (
+                <span aria-hidden="true" className={lessonCount ? 'max-[24rem]:hidden' : undefined}>
+                  ·
+                </span>
               )}
+              <span className={lessonCount ? 'max-[24rem]:basis-full' : undefined}>
+                {[
+                  level,
+                  typeof course.estimatedHours === 'number' && course.estimatedHours > 0 ? catalog('hours', { count: course.estimatedHours }) : null,
+                  lessonCount,
+                ]
+                  .filter(Boolean)
+                  .join('  ·  ')}
+              </span>
             </p>
             <h1
               ref={headingRef}

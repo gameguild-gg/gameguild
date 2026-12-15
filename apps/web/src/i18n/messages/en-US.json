@@ -270,6 +270,119 @@
       "prerequisites": "Basic programming skills\nComfort reading and changing code",
       "question": "Will I build a project?",
       "answer": "Yes. The final project combines the AI techniques you’ve practiced throughout the course."
+    },
+    "outlineAction": "View outline",
+    "practiceAction": "Try it",
+    "solution": "See an example",
+    "morePreviews": "More course previews",
+    "learningPath": "Learning path",
+    "offline": "The full course couldn’t load. You can still explore the syllabus preview.",
+    "practice": {
+      "intro2gpro": {
+        "title": "Break down a jump",
+        "example": "Pressing Jump sets the character’s upward speed. Gravity slows the climb and pulls the character back down. Contact with the floor stops the fall. A puff of dust signals the landing without changing the motion.",
+        "sections": [
+          {
+            "title": "Who builds a game?",
+            "example": "A gameplay programmer tunes a jump. A tools programmer builds the editor that lets a designer change its height. An engine programmer works on how the game detects contact with the floor."
+          },
+          {
+            "title": "Inside the game loop",
+            "example": "Follow one frame of a jump. Read the button press, update the character’s speed and position, then draw the character in the new position."
+          },
+          {
+            "title": "From idea to playable feature",
+            "example": "For a double jump, track how many jumps remain, reset the count on landing and give the player a visual cue when the extra jump is available."
+          }
+        ]
+      },
+      "ai4games": {
+        "title": "Find the best route",
+        "example": "One route takes six steps, two through water. A dry route takes eight. If water costs three points per step and land costs one, the shorter path costs ten points and the dry one costs eight.",
+        "sections": [
+          {
+            "title": "Flocking behavior",
+            "example": "Give each agent three goals. Keep some distance from nearby agents, match their direction and steer toward the center of the group."
+          },
+          {
+            "title": "Pathfinding",
+            "example": "Mark the walls as blocked cells. Compare the cost of the routes left open to find a path from the start to the goal."
+          },
+          {
+            "title": "Procedural terrain",
+            "example": "Sample noise at each point on a grid. Use low values for water, middle values for grass and high values for rock."
+          }
+        ]
+      },
+      "portfolio": {
+        "title": "Show a design decision",
+        "example": "“Players kept missing jumps at the edge of the platform. I added a short grace period after they stepped off.” Show the same jump before and after the change, then link to the input code.",
+        "sections": [
+          {
+            "title": "Your contribution",
+            "example": "Describe what the team built, then name the part you owned. If you worked on movement, show a short clip where the controls matter."
+          },
+          {
+            "title": "A decision in context",
+            "example": "Choose a problem players noticed. Show how you changed a rule in the code and what players did differently in the next test."
+          },
+          {
+            "title": "A clear path through your work",
+            "example": "Start on the project page. Make sure a visitor can watch the clip, open the relevant code and run the demo without requesting access."
+          }
+        ]
+      },
+      "python": {
+        "title": "Count the high scores",
+        "example": "With a target of 10, the scores [8, 10, 12, 15] give a count of 2. Only 12 and 15 beat the target. An empty list returns 0.",
+        "sections": [
+          {
+            "title": "Scores and choices",
+            "example": "Use a number for the score so you can add points. Keep the player’s choice as text so you can compare it with the available moves."
+          },
+          {
+            "title": "Taking turns",
+            "example": "Loop through the moves. On each turn, check whether the move is valid before you update the score."
+          },
+          {
+            "title": "Testing the rules",
+            "example": "Put one rule in a function. Run it with a typical score, a score exactly on the boundary and a list with no scores."
+          }
+        ]
+      },
+      "game-publishing": {
+        "title": "Prepare a test release",
+        "example": "For a desktop puzzle game, try “Rotate the islands to guide a lost sailor home.” Show a path forming in the screenshot. On a clean installation, check that the game opens and the first puzzle loads.",
+        "sections": [
+          {
+            "title": "Desktop releases",
+            "example": "Check which operating systems the store supports. Test the packaged game on a machine without your development tools."
+          },
+          {
+            "title": "Mobile storefronts",
+            "example": "Show the core interaction in the first screenshot. Check the controls and text size on a small screen."
+          },
+          {
+            "title": "Web builds",
+            "example": "Open the published link in a fresh browser session. Watch the initial load and test keyboard, mouse or touch input in the game."
+          }
+        ]
+      }
+    },
+    "weekTopics": {
+      "syllabus": "Getting started",
+      "goals": "Your goals for the course",
+      "interviews": "Interviews with game developers",
+      "tools": "Game development tools",
+      "flocking": "Flocking behavior",
+      "states": "State machines",
+      "maze": "Maze generation",
+      "paths": "Pathfinding algorithms",
+      "cat": "Catch the Cat",
+      "space": "Spatial quantization",
+      "smooth": "Path smoothing",
+      "random": "Random number generation",
+      "final": "Final project"
     }
   },
   "creatorApplication": {

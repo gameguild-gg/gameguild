@@ -3,6 +3,8 @@ import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { courseFallback, courseImage } from '@/components/courses/course/course-image';
+import { CoursePreview } from '@/components/courses/course/course-preview';
+import { isPreviewSlug } from '@/components/courses/course-picks';
 import { CourseLandingPage } from '@/components/courses/course/course-landing-page';
 import { Link } from '@/i18n/navigation';
 import { getProductsContainingCourse } from '@/lib/courses/actions/enrollment.actions';
@@ -30,6 +32,15 @@ export async function generateMetadata({ params }: CourseDetailPageProps) {
   const route = await params;
   const { result, t, catalog, description, image } = await loadCourse(route);
   if (!result.success || !result.data) {
+    if (result.reason === 'unavailable' && isPreviewSlug(route.course)) {
+      const key = 'previews.' + route.course;
+      return buildPageMetadata({
+        path: '/courses/' + route.course,
+        locale: route.locale,
+        title: catalog(key + '.title') + ' — ' + catalog('preview') + ' — GameGuild',
+        description: catalog(key + '.summary'),
+      });
+    }
     return result.reason === 'unavailable'
       ? { title: t('unavailable'), description: t('retryHint') }
       : { title: t('notFound'), description: t('notFoundHint') };
@@ -50,6 +61,7 @@ async function CourseContent({ route }: { route: Awaited<CourseDetailPageProps['
   const path = `${locale === 'pt-BR' ? '/pt-BR' : ''}/courses/${encodeURIComponent(slug)}`;
   if (!result.success || !result.data) {
     if (result.reason === 'not-found' || result.success) notFound();
+    if (result.reason === 'unavailable' && isPreviewSlug(slug)) return <CoursePreview slug={slug} retryHref={path} />;
     return (
       <div className="mx-auto max-w-guild px-5 py-16 sm:px-6 lg:px-8">
         <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">{t('unavailable')}</h1>

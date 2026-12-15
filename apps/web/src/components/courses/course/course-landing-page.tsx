@@ -1,6 +1,6 @@
-import { ArrowRight, BookOpen, Check, ChevronDown, FileText } from 'lucide-react';
+import { BookOpen, Check, ChevronDown, FileText } from 'lucide-react';
 import { useTranslations } from 'next-intl';
-import { Link } from '@/i18n/navigation';
+import { isPreviewSlug } from '../course-picks';
 import { ProgramContentType, type Program, type ProgramContent } from '@/lib/api/generated';
 import type { Product } from '@/lib/courses/actions/enrollment.actions';
 import type { CourseViewerAccess } from '@/lib/courses/services/course-viewer-access';
@@ -10,9 +10,7 @@ import { CourseHeader } from './course-header';
 import { courseFallback, courseImage } from './course-image';
 import { CourseProjectCarousel } from './course-project-carousel';
 
-const heading = 'text-2xl leading-tight font-bold tracking-tight text-balance sm:text-3xl lg:text-4xl';
-const focus = 'rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-guild-accent';
-const disclosure = `${focus} flex min-h-14 cursor-pointer list-none items-center justify-between gap-4 py-4 font-semibold hover:text-guild-accent sm:text-lg [&::-webkit-details-marker]:hidden`;
+import { CoursePractice, LearningPathLink, detailHeading as heading, detailAnchor, detailSummary as disclosure } from './course-practice';
 
 interface CourseLandingPageProps {
   readonly course: Program;
@@ -123,11 +121,28 @@ function outlineFor(contents: ProgramContent[]) {
     .filter(({ item, lessons }) => !item.isModule || lessons.length || item.description);
 }
 
-function Outline({ rows }: { rows: ReturnType<typeof outlineFor> }) {
+// Give the two curated syllabi localized week headings without changing authored lesson names.
+const topics = new Map([
+  ['Course Syllabus', 'syllabus'],
+  ['Expectations Report', 'goals'],
+  ['Game Developer Interviews Report', 'interviews'],
+  ['Game Tools Report', 'tools'],
+  ['Flocking Behavior', 'flocking'],
+  ['State Machines', 'states'],
+  ['Maze Generation', 'maze'],
+  ['Pathfinding Algorithms', 'paths'],
+  ['Catch the Cat Game', 'cat'],
+  ['Spatial Quantization', 'space'],
+  ['Path Smoothing', 'smooth'],
+  ['Random Number Generation', 'random'],
+  ['Final Project', 'final'],
+]);
+
+function Outline({ rows, curated }: { rows: ReturnType<typeof outlineFor>; curated: boolean }) {
   const t = useTranslations('courseDetails');
   const firstModule = rows.findIndex((row) => row.lessons.length > 0);
   return (
-    <section id="curriculum" aria-labelledby="outline-title" tabIndex={-1} className={`${focus} scroll-mt-24 lg:scroll-mt-28`}>
+    <section id="curriculum" aria-labelledby="outline-title" tabIndex={-1} className={detailAnchor}>
       <h2 className={heading} id="outline-title">
         {t('curriculum')}
       </h2>
@@ -140,11 +155,20 @@ function Outline({ rows }: { rows: ReturnType<typeof outlineFor> }) {
               </div>
             );
           const week = item.title?.match(/^Week\s+(\d+)$/i);
+          const firstTitle = lessons[0].title?.trim() ?? '';
+          const subject = firstTitle.replace(/^Week\s+\d+\s*[:–-]\s*/i, '');
+          const key = curated && week && topics.get(subject.replace(/\s+20\d\d$/, ''));
+          const topic = key ? t('weekTopics.' + key) : week && subject !== firstTitle ? subject : null;
           return (
             <details key={item.id ?? i} open={i === firstModule} className="group">
               <summary className={disclosure}>
-                <span className="flex-1">{week ? t('week', { number: week[1] }) : item.title}</span>
-                <span className="text-sm font-normal text-zinc-400">{t('lessons', { count: lessons.length })}</span>
+                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                  <span className={topic ? 'text-xs font-bold text-guild-accent sm:text-sm' : undefined}>
+                    {week ? t('week', { number: week[1] }) : item.title}
+                  </span>
+                  {topic && <span className="leading-snug">{topic}</span>}
+                </span>
+                <span className="shrink-0 text-sm font-normal text-zinc-400">{t('lessons', { count: lessons.length })}</span>
                 <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-guild-accent group-open:rotate-180" />
               </summary>
               {item.description && <p className="text-sm leading-relaxed text-zinc-300">{item.description}</p>}
@@ -165,7 +189,7 @@ function Outline({ rows }: { rows: ReturnType<typeof outlineFor> }) {
 
 export function CourseLandingPage({ course, viewerAccess, products = [], relatedCourses = [] }: CourseLandingPageProps) {
   const t = useTranslations('courseDetails');
-  const catalog = useTranslations('courseCatalog');
+
   const slug = course.slug?.trim();
   const program = getProgramForCourse(slug);
   const showcase = getCourseShowcase(slug);
@@ -179,21 +203,42 @@ export function CourseLandingPage({ course, viewerAccess, products = [], related
   const projects = metadataProjects.length ? metadataProjects : (showcase?.projects ?? []);
   const metadataFaq = getMetadataFaq(course);
   const faq = metadataFaq.length ? metadataFaq : curated ? [{ question: t(`${curated}.question`), answer: t(`${curated}.answer`) }] : (showcase?.faq ?? []);
-  const hasOverview = Boolean(outcomes.length || requirements.length || program);
+  const hasOverview = Boolean(outcomes.length || requirements.length || program || isPreviewSlug(slug));
+  const lessonCount = rows.reduce((total, row) => total + (row.lessons.length || (row.item.isModule ? 0 : 1)), 0);
 
   return (
     <div className="dark bg-guild-canvas text-white [color-scheme:dark] [overflow-wrap:anywhere]">
-      <CourseHeader course={course} viewerAccess={viewerAccess} products={products} hasCurriculum={rows.length > 0} />
+      <CourseHeader course={course} viewerAccess={viewerAccess} products={products} lessonCount={lessonCount} />
       <FeaturedCourses courses={relatedCourses} current={slug} />
       <div className="mx-auto max-w-guild px-5 pb-14 sm:px-6 sm:pb-20 lg:px-8">
         <div
-          className={`mt-9 grid items-start gap-10 sm:mt-12 lg:mt-16 lg:gap-16 xl:gap-24 ${rows.length && hasOverview ? 'md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]' : ''}`}
+          className={`mt-9 grid items-start gap-10 sm:mt-12 lg:mt-16 lg:gap-16 xl:gap-24 ${(rows.length || faq.length) && hasOverview ? 'md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]' : ''}`}
         >
-          {rows.length > 0 && <Outline rows={rows} />}
+          {(rows.length > 0 || faq.length > 0) && (
+            <div className="grid min-w-0 gap-10 sm:gap-14">
+              {rows.length > 0 && <Outline rows={rows} curated={!!curated} />}
+              {faq.length > 0 && (
+                <section className="max-w-4xl">
+                  <h2 className={heading}>{t('faq')}</h2>
+                  <div className="mt-5 divide-y divide-white/10 border-y border-white/10">
+                    {faq.map((item) => (
+                      <details key={item.question} className="group">
+                        <summary className={disclosure}>
+                          {item.question}
+                          <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-guild-accent group-open:rotate-180" />
+                        </summary>
+                        <p className="max-w-prose pb-5 leading-relaxed text-zinc-300">{item.answer}</p>
+                      </details>
+                    ))}
+                  </div>
+                </section>
+              )}
+            </div>
+          )}
           {hasOverview && (
-            <div className="grid max-w-prose gap-8 sm:gap-10">
+            <div className="contents max-w-prose gap-8 md:grid md:gap-10">
               {outcomes.length > 0 && (
-                <section>
+                <section className="max-md:order-first">
                   <h2 className={heading}>{t('outcomes')}</h2>
                   <ul className="mt-5 space-y-4">
                     {outcomes.map((outcome) => (
@@ -206,7 +251,7 @@ export function CourseLandingPage({ course, viewerAccess, products = [], related
                 </section>
               )}
               {requirements.length > 0 && (
-                <section>
+                <section className="max-md:order-first">
                   <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">{t('prerequisites')}</h2>
                   <ul className="mt-3 space-y-2 leading-relaxed text-zinc-300">
                     {requirements.map((item) => (
@@ -215,15 +260,8 @@ export function CourseLandingPage({ course, viewerAccess, products = [], related
                   </ul>
                 </section>
               )}
-              {program && (
-                <Link
-                  href={`/programs/${program.slug}`}
-                  className={`${focus} inline-flex min-h-11 w-fit items-center gap-2 text-sm font-semibold text-guild-accent hover:underline`}
-                >
-                  {catalog('program')} · {program.title}
-                  <ArrowRight aria-hidden="true" className="size-4 shrink-0" />
-                </Link>
-              )}
+              <LearningPathLink slug={slug} />
+              {isPreviewSlug(slug) && <CoursePractice slug={slug} />}
             </div>
           )}
         </div>
@@ -246,22 +284,6 @@ export function CourseLandingPage({ course, viewerAccess, products = [], related
                 </li>
               ))}
             </ol>
-          </section>
-        )}
-        {faq.length > 0 && (
-          <section className="mt-12 max-w-4xl sm:mt-16">
-            <h2 className={heading}>{t('faq')}</h2>
-            <div className="mt-5 divide-y divide-white/10 border-y border-white/10">
-              {faq.map((item) => (
-                <details key={item.question} className="group">
-                  <summary className={disclosure}>
-                    {item.question}
-                    <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-guild-accent group-open:rotate-180" />
-                  </summary>
-                  <p className="max-w-prose pb-5 leading-relaxed text-zinc-300">{item.answer}</p>
-                </details>
-              ))}
-            </div>
           </section>
         )}
       </div>

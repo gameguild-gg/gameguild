@@ -24,6 +24,10 @@ export const previewCovers = {
 };
 export type PreviewSlug = keyof typeof previewCovers;
 
+export function isPreviewSlug(slug?: string | null): slug is PreviewSlug {
+  return !!slug && Object.hasOwn(previewCovers, slug);
+}
+
 export function coursePicks(courses: Program[], t: (key: string) => string): CoursePick[] {
   const seen = new Set<string>();
   const picks: CoursePick[] = [];

@@ -12,7 +12,15 @@
   overflow: hidden;
 }
 .stage[data-detail] .visual {
-  height: min(61vw, 22rem);
+  height: min(54vw, 22rem);
+}
+.stage[data-detail] .actions {
+  column-gap: clamp(0.75rem, 4vw, 1.5rem);
+}
+@media (max-width: 22.49rem) {
+  .stage:not([data-detail]) .visual {
+    height: 43vw;
+  }
 }
 .stage:not([data-detail]) .visual img {
   object-position: 72% 35%;
@@ -73,7 +81,7 @@
     height: 100%;
   }
   .stage[data-detail] .visual img {
-    width: 78% !important;
+    width: 82% !important;
     margin-left: auto;
     object-position: 62% 32%;
     filter: saturate(0.9) brightness(0.86);
@@ -88,7 +96,7 @@
   .stage[data-detail] .visual::after {
     background:
       linear-gradient(to top, var(--color-guild-canvas), transparent 23%),
-      linear-gradient(to right, var(--color-guild-canvas) 23%, rgb(20 20 22 / 0.8) 37%, rgb(20 20 22 / 0.5) 54%, transparent 74%);
+      linear-gradient(to right, var(--color-guild-canvas) 19%, rgb(20 20 22 / 0.88) 35%, rgb(20 20 22 / 0.58) 53%, transparent 73%);
   }
   .back {
     top: 0.9rem;
@@ -164,6 +172,9 @@
   }
 }
 @media (max-width: 22.49rem) {
+  .stage:not([data-detail]) .copy {
+    padding-bottom: 3.25rem;
+  }
   .stage:not([data-detail]) .actions {
     gap: 0.25rem 0.75rem;
   }

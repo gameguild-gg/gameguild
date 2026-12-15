@@ -33,6 +33,23 @@ export function CourseCarousel({ picks }: { picks: CoursePick[] }) {
   const stage = useRef<HTMLDivElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   const focusSelection = useRef(false);
+
+  // The selection belongs to this history entry. A fresh visit starts at the first course.
+  useEffect(() => {
+    const entry = window.history.state as { featuredCourse?: unknown } | null;
+    if (typeof entry?.featuredCourse !== 'string') return;
+    const index = picks.findIndex((item) => item.slug === entry.featuredCourse);
+    if (index < 0) return;
+    const frame = requestAnimationFrame(() => {
+      window.history.replaceState({ ...window.history.state, featuredCourse: null }, '');
+      if (index === active) heading.current?.focus({ preventScroll: true });
+      else {
+        focusSelection.current = true;
+        select(index);
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [active, picks, select]);
   useEffect(() => {
     if (!focusSelection.current) return;
     focusSelection.current = false;
@@ -55,6 +72,10 @@ export function CourseCarousel({ picks }: { picks: CoursePick[] }) {
         >
           <Link
             href={current.href}
+            onClick={(event) => {
+              if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+              window.history.replaceState({ ...window.history.state, featuredCourse: current.slug }, '');
+            }}
             className={`${focus} inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-guild-accent px-4 text-sm font-bold text-zinc-950 hover:bg-guild-hover active:bg-guild-pressed sm:px-6 sm:text-base`}
           >
             {t(current.preview ? 'viewPreview' : 'view')} <ArrowRight aria-hidden="true" className="size-4" />
