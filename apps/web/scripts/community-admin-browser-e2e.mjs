@@ -55,7 +55,9 @@ async function waitForApiState(readState, predicate, timeout = 45_000) {
 async function deleteFixtureUser(userId, accessToken) {
   if (!userId) return;
   const status = await apiStatus(`/v1/users/${userId}`, { method: 'DELETE' }, accessToken);
-  if (![204, 404].includes(status)) throw new Error(`DELETE /v1/users/${userId} failed with ${status}`);
+  if (![204, 404].includes(status)) {
+    throw new Error('Could not delete the fixture user', { cause: { userId, status } });
+  }
 }
 
 async function findUserByEmail(email, accessToken) {

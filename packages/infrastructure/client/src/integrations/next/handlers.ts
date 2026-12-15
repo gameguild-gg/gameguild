@@ -28,6 +28,7 @@ import { signOutServerSession } from '../../runtime/auth/sign-out';
 import type { IdentityAuthenticationLocalSignUpInput } from '../../generated/types.gen';
 import { AuthMultiFactorModule } from '../../generated/modules/auth-multi-factor.gen';
 import { createServerClient } from '../../server';
+import { parseHttpRedirect } from './config';
 import { type OAuthProviderWithMethods, getOAuthExchangeToken, getOAuthAuthorizeUrl, getOAuthHandleCallback } from './oauth-helpers';
 import {
   STATE_COOKIE_MAX_AGE,
@@ -265,6 +266,14 @@ export function createHandlers(config: ResolvedAuthConfig) {
     return new Response(null, { status: 302, headers });
   }
 
+  async function buildSignInRedirect(url: string, request: Request, responseCookies: ResponseCookies): Promise<Response> {
+    const baseUrl = new URL(request.url).origin;
+    const { redirect: applyRedirectPolicy } = config.callbacks;
+    const approvedUrl = await applyRedirectPolicy({ url, baseUrl });
+    const target = parseHttpRedirect(approvedUrl, baseUrl);
+    return buildRedirect(target?.href ?? baseUrl, responseCookies);
+  }
+
   // ─── GET Handler ─────────────────────────────────────────────
 
   async function GET(request: Request): Promise<Response> {
@@ -496,20 +505,14 @@ export function createHandlers(config: ResolvedAuthConfig) {
     }
 
     if (typeof signInAllowed === 'string') {
-      return Response.redirect(signInAllowed);
+      return buildSignInRedirect(signInAllowed, request, responseCookies);
     }
 
     const session = await finalizeAuth(result, 'signIn', config, sessionStore, responseCookies);
 
-    const redirectTo = body.redirectTo as string | undefined;
-    const shouldRedirect = body.redirect !== false;
-
-    if (redirectTo && shouldRedirect) {
-      const redirectUrl = await config.callbacks.redirect({
-        url: redirectTo,
-        baseUrl: new URL(request.url).origin,
-      });
-      return buildRedirect(redirectUrl, responseCookies);
+    const { redirectTo } = body;
+    if (typeof redirectTo === 'string' && redirectTo && body.redirect !== false) {
+      return buildSignInRedirect(redirectTo, request, responseCookies);
     }
 
     // finalizeAuth constructs the JWT/session explicitly; one-time enrollment

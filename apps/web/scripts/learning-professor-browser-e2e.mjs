@@ -72,7 +72,7 @@ async function apiStatus(path, init = {}, accessToken) {
 async function deleteFixture(path, accessToken) {
   const deleteStatus = await apiStatus(path, { method: "DELETE" }, accessToken);
   if (![204, 404].includes(deleteStatus)) {
-    throw new Error(`DELETE ${path} failed with ${deleteStatus}`);
+    throw new Error("Could not delete the learning fixture", { cause: { path, status: deleteStatus } });
   }
 }
 
