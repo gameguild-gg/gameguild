@@ -17,12 +17,17 @@ import { HomeMeasurement } from './home/measurement';
 import { Masthead } from '@/components/app/masthead';
 import { joinUrl, Showcase } from './home/showcase';
 
-export const metadata = buildPageMetadata({
-  path: '/',
-  title: 'GameGuild — Stories and projects from game makers',
-  description: 'Read devlogs, discover games in development, join playtests, and learn from other game makers.',
-  twitterLargeCard: true,
-});
+export async function generateMetadata({ params }: Pick<PageProps<'/[locale]'>, 'params'>) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'home' });
+  return buildPageMetadata({
+    path: '/',
+    locale,
+    title: t('metaTitle'),
+    description: t('metaDescription'),
+    twitterLargeCard: true,
+  });
+}
 
 export default async function Page({ params, searchParams }: PageProps<'/[locale]'>) {
   const [{ locale }, query, session] = await Promise.all([params, searchParams, auth()]);

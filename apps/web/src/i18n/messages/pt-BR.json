@@ -1,5 +1,7 @@
 {
   "home": {
+    "metaTitle": "GameGuild — Histórias e projetos de quem cria jogos",
+    "metaDescription": "Leia diários de desenvolvimento, descubra jogos em criação, participe de testes e aprenda com a comunidade.",
     "events": "Eventos da comunidade",
     "upcomingEvents": "Próximos eventos",
     "publicEvents": "Eventos públicos",
@@ -201,6 +203,9 @@
     "saved": "Salvos"
   },
   "courseCatalog": {
+    "metaTitle": "Cursos de desenvolvimento de jogos — GameGuild",
+    "metaDescription": "Conheça os cursos de programação e inteligência artificial para jogos.",
+    "filters": "Filtros",
     "title": "Aprenda a desenvolver jogos",
     "description": "Aprenda os fundamentos da programação e desenvolva inteligência artificial para jogos.",
     "browse": "Ver cursos",

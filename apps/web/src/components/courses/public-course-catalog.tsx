@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useState, useSyncExternalStore } from 'react';
-import { ArrowRight, BookOpen, Search } from 'lucide-react';
+import { ArrowRight, BookOpen, Search, SlidersHorizontal } from 'lucide-react';
 import { Input } from '@game-guild/ui/components/input';
 import { NativeSelect, NativeSelectOption } from '@game-guild/ui/components/native-select';
 import { Link } from '@/i18n/navigation';
@@ -112,6 +112,8 @@ function Catalog({
   const [activeProgram, setActiveProgram] = useState(programs.find((program) => program.slug === initialProgram)?.slug ?? 'all');
   const [activeCategory, setActiveCategory] = useState(initialCategory && disciplines.has(filterKey(initialCategory)) ? filterKey(initialCategory) : 'all');
 
+  const [filtersOpen, setFiltersOpen] = useState(activeProgram !== 'all' || activeCategory !== 'all');
+
   if (!courses.length) {
     return <p className="mt-5 rounded-xl border border-white/10 bg-guild-panel px-5 py-7 text-zinc-200">{t('empty')}</p>;
   }
@@ -131,9 +133,9 @@ function Catalog({
 
   return (
     <>
-      <div className="mt-4 grid gap-3 sm:mt-6 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
-        <div className="min-w-0 sm:col-span-2 lg:col-span-1">
-          <label htmlFor="course-search" className="mb-1.5 block text-sm font-semibold">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 sm:mt-6 sm:grid-cols-1 lg:grid-cols-2">
+        <div className="min-w-0">
+          <label htmlFor="course-search" className="sr-only mb-1.5 text-sm font-semibold sm:not-sr-only sm:block">
             {t('placeholder')}
           </label>
           <div className="relative">
@@ -150,46 +152,59 @@ function Catalog({
             />
           </div>
         </div>
-        <div className="min-w-0">
-          <label htmlFor="course-program" className="mb-1.5 block text-sm font-semibold">
-            {t('program')}
-          </label>
-          <NativeSelect
-            id="course-program"
-            disabled={!interactive}
-            value={activeProgram}
-            onChange={(event) => setActiveProgram(event.target.value)}
-            className={selectStyle}
-          >
-            <NativeSelectOption value="all">{t('allPrograms')}</NativeSelectOption>
-            {programs.map((program) => (
-              <NativeSelectOption key={program.slug} value={program.slug}>
-                {courses.find((item) => item.program?.slug === program.slug)?.programLabel ?? program.shortTitle}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
-        </div>
-        <div className="min-w-0">
-          <label htmlFor="course-discipline" className="mb-1.5 block text-sm font-semibold">
-            {t('discipline')}
-          </label>
-          <NativeSelect
-            id="course-discipline"
-            disabled={!interactive}
-            value={activeCategory}
-            onChange={(event) => setActiveCategory(event.target.value)}
-            className={selectStyle}
-          >
-            <NativeSelectOption value="all">{t('allDisciplines')}</NativeSelectOption>
-            {[...disciplines].map(([key, label]) => (
-              <NativeSelectOption key={key} value={key}>
-                {label}
-              </NativeSelectOption>
-            ))}
-          </NativeSelect>
+        <button
+          type="button"
+          disabled={!interactive}
+          aria-expanded={filtersOpen}
+          aria-controls="course-filters"
+          onClick={() => setFiltersOpen((value) => !value)}
+          className={`${focus} inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/15 bg-guild-panel px-3 text-sm font-semibold sm:hidden`}
+        >
+          <SlidersHorizontal aria-hidden="true" className="size-4" />
+          {t('filters')}
+        </button>
+        <div id="course-filters" className={`col-span-full gap-3 sm:grid sm:grid-cols-2 lg:col-span-1 ${filtersOpen ? 'grid' : 'hidden'}`}>
+          <div className="min-w-0">
+            <label htmlFor="course-program" className="mb-1.5 block text-sm font-semibold">
+              {t('program')}
+            </label>
+            <NativeSelect
+              id="course-program"
+              disabled={!interactive}
+              value={activeProgram}
+              onChange={(event) => setActiveProgram(event.target.value)}
+              className={selectStyle}
+            >
+              <NativeSelectOption value="all">{t('allPrograms')}</NativeSelectOption>
+              {programs.map((program) => (
+                <NativeSelectOption key={program.slug} value={program.slug}>
+                  {courses.find((item) => item.program?.slug === program.slug)?.programLabel ?? program.shortTitle}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </div>
+          <div className="min-w-0">
+            <label htmlFor="course-discipline" className="mb-1.5 block text-sm font-semibold">
+              {t('discipline')}
+            </label>
+            <NativeSelect
+              id="course-discipline"
+              disabled={!interactive}
+              value={activeCategory}
+              onChange={(event) => setActiveCategory(event.target.value)}
+              className={selectStyle}
+            >
+              <NativeSelectOption value="all">{t('allDisciplines')}</NativeSelectOption>
+              {[...disciplines].map(([key, label]) => (
+                <NativeSelectOption key={key} value={key}>
+                  {label}
+                </NativeSelectOption>
+              ))}
+            </NativeSelect>
+          </div>
         </div>
       </div>
-      <div className="mt-4 flex min-h-11 flex-wrap items-center justify-between gap-x-4 border-b border-white/10 pb-1 text-sm">
+      <div className="mt-1 flex min-h-11 sm:mt-4 flex-wrap items-center justify-between gap-x-4 border-b border-white/10 pb-1 text-sm">
         <p aria-live="polite" className="text-zinc-300">
           {t('resultCount', { count: visible.length })}
         </p>
@@ -200,7 +215,7 @@ function Catalog({
         )}
       </div>
       {visible.length ? (
-        <ul className="mt-5 grid gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3">
+        <ul className="mt-3 grid gap-4 sm:mt-5 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3">
           {visible.map(({ course, slug, title, outcome, level, categoryLabel, programLabel }) => (
             <li key={course.id ?? slug} className="min-w-0">
               <Link

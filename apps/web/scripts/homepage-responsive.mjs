@@ -87,7 +87,12 @@ try {
     for (const show of [true, false]) {
       if (!show) {
         if (!(await dismiss.isVisible())) break;
-        await dismiss.click();
+        await resize(page, 320);
+        await dismiss.press(locale === 'en-US' ? 'Space' : 'Enter');
+        await dismiss.waitFor({ state: 'detached' });
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'featured-story-title');
+        await page.keyboard.press('Tab');
+        assert.ok(await page.evaluate(() => document.activeElement.matches('section[aria-roledescription] a')));
       }
       for (const width of [320, 390, 978, 1440]) {
         await resize(page, width);

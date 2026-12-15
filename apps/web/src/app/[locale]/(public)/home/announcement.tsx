@@ -13,7 +13,10 @@ export function Announcement({ label, children }: { label: string; children: Rea
         <button
           aria-label={label}
           type="button"
-          onClick={() => setHidden(true)}
+          onClick={() => {
+            document.getElementById('featured-story-title')?.focus({ preventScroll: true });
+            setHidden(true);
+          }}
           className="grid size-11 shrink-0 cursor-pointer place-items-center rounded-lg text-zinc-300 hover:text-white focus-visible:outline-guild-accent"
         >
           <X className="size-4" aria-hidden="true" />

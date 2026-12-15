@@ -251,6 +251,11 @@ describe('contextual root page', () => {
     }));
     vi.mocked(getIndustryJobs).mockResolvedValueOnce({ jobs, unavailable: [] });
     render(await RootPage(props));
+    const dismiss = screen.getByRole('button', { name: 'Dismiss announcement' });
+    dismiss.focus();
+    fireEvent.click(dismiss);
+    expect(dismiss).not.toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Featured stories' })).getByRole('heading', { level: 2 })).toHaveFocus();
     const section = document.querySelector('#industry-jobs')!;
     expect(Array.from(section.querySelectorAll('ul'), (list) => list.children.length)).toEqual([2, 4]);
     const links = Array.from(section.querySelectorAll('a[href^="https://example.org/jobs/"]'), (link) => link.getAttribute('href'));
