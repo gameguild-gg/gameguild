@@ -1,282 +1,258 @@
 'use client';
 
-import { cn } from "@game-guild/ui/lib/utils";
-import { Badge } from '@game-guild/ui/components/badge';
-import { Button, buttonVariants } from '@game-guild/ui/components/button';
+import { useTranslations } from 'next-intl';
+import { useSearchParams } from 'next/navigation';
+import { useState, useSyncExternalStore } from 'react';
+import { ArrowRight, BookOpen, Search } from 'lucide-react';
 import { Input } from '@game-guild/ui/components/input';
+import { NativeSelect, NativeSelectOption } from '@game-guild/ui/components/native-select';
 import { Link } from '@/i18n/navigation';
 import type { Program } from '@/lib/api/generated';
 import { getCourseCategoryName, getCourseLevelConfig } from '@/lib/courses/services/course.service';
-import { PUBLIC_PROGRAM_PACKAGES, getCourseShowcase, getProgramForCourse } from '@/lib/courses/public-programs';
-import { ArrowRight, Clock, Layers3, RotateCcw, Search } from 'lucide-react';
-import Image from 'next/image';
-import { useSearchParams } from 'next/navigation';
-import React from 'react';
+import { getCourseShowcase, getProgramForCourse, PUBLIC_PROGRAM_PACKAGES } from '@/lib/courses/public-programs';
+import { Cover } from '@/app/[locale]/(public)/home/cover';
 
-interface PublicCourseCatalogProps {
-  initialCourses: Program[];
-}
+const subscribeToHydration = () => () => undefined;
+const focus = 'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-guild-accent';
+const selectStyle =
+  'w-full min-w-0 [&_select]:h-11 [&_select]:rounded-xl [&_select]:border-white/15 [&_select]:bg-guild-panel [&_select]:text-base [&_select:focus-visible]:border-guild-accent [&_select:focus-visible]:ring-guild-accent/35';
+const courseArt = new Map([
+  ['intro2gpro', '/assets/images/platform-jump.webp'],
+  ['ai4games', '/assets/images/pathfinding.webp'],
+]);
 
-function normalizeFilterValue(value: string): string {
-  return value.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-}
-
-function getCourseSlug(course: Program): string | null {
-  return typeof course.slug === 'string' && course.slug.length > 0 ? course.slug : null;
-}
-
-function getCourseImage(course: Program): string | null {
-  return typeof course.thumbnail === 'string' && course.thumbnail.length > 0 ? course.thumbnail : null;
-}
-
-function getCourseTitle(course: Program): string {
-  return typeof course.title === 'string' && course.title.length > 0 ? course.title : 'Untitled course';
-}
-
-function getCourseDescription(course: Program): string {
-  return typeof course.description === 'string' && course.description.length > 0
-    ? course.description
-    : 'A published GameGuild course ready for students to explore.';
-}
-
-function courseMatchesText(course: Program, query: string): boolean {
-  const courseSlug = getCourseSlug(course);
-  const haystack = [
-    course.title,
-    course.description,
-    course.slug,
-    getCourseCategoryName(course.category as string | number | null | undefined),
-    getProgramForCourse(courseSlug)?.title,
-    getCourseShowcase(courseSlug)?.headline,
-  ]
-    .filter(Boolean)
-    .join(' ')
+function normalize(value: string) {
+  return value
+    .normalize('NFD')
+    .replace(/\p{Diacritic}/gu, '')
+    .trim()
     .toLowerCase();
-
-  return haystack.includes(query.toLowerCase());
 }
 
-function CourseCard({ course }: { course: Program }) {
-  const courseTitle = getCourseTitle(course);
-  const courseSlug = getCourseSlug(course);
-  const courseDescription = getCourseDescription(course);
-  const courseImage = getCourseImage(course);
-  const categoryName = getCourseCategoryName(course.category as string | number | null | undefined);
-  const level = getCourseLevelConfig(course.difficulty as string | number | null | undefined).name;
-  const estimatedHours = typeof course.estimatedHours === 'number' ? course.estimatedHours : null;
-  const program = getProgramForCourse(courseSlug);
-  const showcase = getCourseShowcase(courseSlug);
-  const outcome = showcase?.projectResult ?? courseDescription;
+function filterKey(value: string) {
+  return normalize(value)
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '');
+}
 
-  return (
-    <article className="group grid overflow-hidden rounded-2xl border border-white/10 bg-white/[0.04] transition hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.065] md:grid-cols-[160px_1fr]">
-      <Link href={courseSlug ? `/courses/${courseSlug}` : '/courses'} className="relative min-h-[170px] overflow-hidden bg-slate-900 md:min-h-full">
-        {courseImage ? (
-          <Image
-            src={courseImage}
-            alt={courseTitle}
-            fill
-            loading="eager"
-            unoptimized={courseImage.endsWith('.svg')}
-            className="object-cover opacity-90 transition duration-500 group-hover:scale-105"
-            sizes="(min-width: 1280px) 160px, (min-width: 768px) 30vw, 100vw"
-          />
-        ) : (
-          <div className="h-full bg-[linear-gradient(135deg,#020617,#111827_52%,#1e1b4b)]" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#070a12]/65 via-transparent to-transparent" />
-      </Link>
+function courseSlug(course: Program) {
+  const slug = course.slug?.trim();
+  return slug && slug !== '.' && slug !== '..' && !/[/?#\\]/.test(slug) ? slug : undefined;
+}
 
-      <div className="flex min-w-0 flex-col gap-4 p-5">
-        <div className="flex flex-wrap gap-2">
-          <Badge variant="secondary" className="bg-white/10 text-white">
-            {program?.shortTitle ?? categoryName}
-          </Badge>
-          <Badge variant="outline" className="border-white/15 text-slate-300">
-            {level}
-          </Badge>
-          {estimatedHours ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 px-2.5 py-0.5 text-xs text-slate-300">
-              <Clock className="size-3.5" />
-              {estimatedHours}h
-            </span>
-          ) : null}
-        </div>
+function courseImage(value: unknown) {
+  if (typeof value !== 'string') return undefined;
+  const path = value.trim();
+  if (/^\/(?!\/)/.test(path)) return path;
+  try {
+    const url = new URL(path);
+    if (url.protocol !== 'https:' || url.username || url.password || url.hostname === 'placehold.co' || url.pathname.endsWith('/placeholder.svg'))
+      return undefined;
+    return url.href;
+  } catch {
+    return undefined;
+  }
+}
 
-        <div className="min-w-0">
-          <Link href={courseSlug ? `/courses/${courseSlug}` : '/courses'} className="block text-xl font-semibold leading-tight tracking-tight text-white hover:text-sky-100">
-            {courseTitle}
-          </Link>
-          <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-400">{outcome}</p>
-        </div>
-
-        <div className="mt-auto flex items-center justify-between gap-3 border-t border-white/10 pt-4">
-          <p className="truncate text-xs uppercase tracking-[0.16em] text-slate-500">{categoryName}</p>
-          {courseSlug ? (
-            <Link
-              href={`/courses/${courseSlug}`}
-              className={cn(
-                buttonVariants({
-                  size: "sm",
-                  variant: "ghost",
-                  className: "shrink-0 text-white hover:bg-white/10 hover:text-white",
-                }),
-              )}
-            >
-              Details
-              <ArrowRight />
-            </Link>
-          ) : null}
-        </div>
-      </div>
-    </article>
+function Catalog({
+  initialCourses,
+  initialCategory,
+  initialProgram,
+}: {
+  initialCourses: Program[];
+  initialCategory: string | null;
+  initialProgram: string | null;
+}) {
+  const t = useTranslations('courseCatalog');
+  const home = useTranslations('home');
+  const interactive = useSyncExternalStore(
+    subscribeToHydration,
+    () => true,
+    () => false,
   );
-}
-
-export function PublicCourseCatalog({ initialCourses }: PublicCourseCatalogProps) {
-  const searchParams = useSearchParams();
-  const urlCategoryFilter = searchParams?.get('category');
-  const urlProgramFilter = searchParams?.get('program');
-  const [query, setQuery] = React.useState('');
-  const [activeProgram, setActiveProgram] = React.useState(urlProgramFilter ?? 'all');
-  const [activeCategory, setActiveCategory] = React.useState(urlCategoryFilter ?? 'all');
-
-  const categories = React.useMemo(
-    () => [
-      'all',
-      ...Array.from(
-        new Set(
-          initialCourses
-            .map((course) => getCourseCategoryName(course.category as string | number | null | undefined))
-            .filter(Boolean),
+  const disciplines = new Map<string, string>();
+  const courses = initialCourses.flatMap((course) => {
+    const slug = courseSlug(course);
+    if (!slug) return [];
+    const category = getCourseCategoryName(course.category);
+    const categoryKey = filterKey(category);
+    const translationKey = `categories.${categoryKey.replaceAll('-', '')}`;
+    const categoryLabel = t.has(translationKey) ? t(translationKey) : category;
+    const program = getProgramForCourse(slug);
+    const programKey = program ? `programs.${program.area}` : undefined;
+    const programLabel = programKey && t.has(programKey) ? t(programKey) : program?.shortTitle;
+    disciplines.set(categoryKey, categoryLabel);
+    const level = getCourseLevelConfig(course.difficulty).name;
+    const levelKey = `levels.${level}`;
+    const title = course.title?.trim() || t('untitled');
+    const showcase = getCourseShowcase(slug);
+    const outcome = slug === 'intro2gpro' ? home('introOutcome') : slug === 'ai4games' ? home('aiOutcome') : showcase?.projectResult || course.description;
+    return [
+      {
+        course,
+        slug,
+        categoryKey,
+        categoryLabel,
+        program,
+        programLabel,
+        title,
+        outcome,
+        level: t.has(levelKey) ? t(levelKey) : level,
+        search: normalize(
+          [title, course.description, outcome, slug, category, categoryLabel, program?.title, programLabel, showcase?.headline, ...(program?.tools ?? [])]
+            .filter(Boolean)
+            .join(' '),
         ),
-      ),
-    ],
-    [initialCourses],
+      },
+    ];
+  });
+
+  const programs = PUBLIC_PROGRAM_PACKAGES.filter((program) => courses.some((item) => item.program?.slug === program.slug));
+  const [query, setQuery] = useState('');
+  const [activeProgram, setActiveProgram] = useState(programs.find((program) => program.slug === initialProgram)?.slug ?? 'all');
+  const [activeCategory, setActiveCategory] = useState(initialCategory && disciplines.has(filterKey(initialCategory)) ? filterKey(initialCategory) : 'all');
+
+  if (!courses.length) {
+    return <p className="mt-5 rounded-xl border border-white/10 bg-guild-panel px-5 py-7 text-zinc-200">{t('empty')}</p>;
+  }
+
+  const visible = courses.filter(
+    (item) =>
+      (activeProgram === 'all' || item.program?.slug === activeProgram) &&
+      (activeCategory === 'all' || item.categoryKey === activeCategory) &&
+      item.search.includes(normalize(query)),
   );
-
-  const visibleCourses = React.useMemo(() => {
-    const normalizedCategory = normalizeFilterValue(activeCategory);
-
-    return initialCourses.filter((course) => {
-      const slug = getCourseSlug(course);
-      const program = getProgramForCourse(slug);
-      const categoryName = getCourseCategoryName(course.category as string | number | null | undefined);
-
-      if (activeProgram !== 'all' && program?.slug !== activeProgram) {
-        return false;
-      }
-
-      if (normalizedCategory !== 'all' && normalizeFilterValue(categoryName) !== normalizedCategory) {
-        return false;
-      }
-
-      if (query.trim() && !courseMatchesText(course, query.trim())) {
-        return false;
-      }
-
-      return true;
-    });
-  }, [activeCategory, activeProgram, initialCourses, query]);
-
-  const hasActiveFilters = query.trim() !== '' || activeProgram !== 'all' || activeCategory !== 'all';
-
-  const resetFilters = () => {
+  const filtered = query.trim() !== '' || activeProgram !== 'all' || activeCategory !== 'all';
+  function resetFilters() {
     setQuery('');
     setActiveProgram('all');
     setActiveCategory('all');
-  };
+  }
 
   return (
-    <div className="container mx-auto flex flex-col gap-8 px-4 py-14">
-      <div className="grid gap-6 lg:grid-cols-[0.75fr_1.25fr] lg:items-end">
-        <div>
-          <h2 className="text-4xl font-semibold tracking-tight text-white md:text-5xl">Browse courses</h2>
-          <p className="mt-4 max-w-xl text-base leading-7 text-slate-400">
-            Compact course cards, organized by package and discipline. Open a course to review its full landing page and curriculum context.
-          </p>
-        </div>
-
-        <div className="flex flex-col gap-3">
+    <>
+      <div className="mt-4 grid gap-3 sm:mt-6 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
+        <div className="min-w-0 sm:col-span-2 lg:col-span-1">
+          <label htmlFor="course-search" className="mb-1.5 block text-sm font-semibold">
+            {t('placeholder')}
+          </label>
           <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+            <Search aria-hidden="true" className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-zinc-400" />
             <Input
+              id="course-search"
               type="search"
+              aria-label={t('search')}
+              placeholder={t('placeholder')}
               value={query}
+              disabled={!interactive}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search courses, tools, or outcomes..."
-              aria-label="Search courses by title, tool, or outcome"
-              className="h-12 rounded-2xl border-white/10 bg-white/[0.04] pl-11 text-white placeholder:text-slate-500"
+              className="h-11 rounded-xl border-white/15 bg-guild-panel pl-9 text-base text-white placeholder:text-zinc-400 focus-visible:border-guild-accent focus-visible:ring-guild-accent/35 dark:bg-guild-panel"
             />
           </div>
-
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter courses by package">
-            <Button size="sm" aria-pressed={activeProgram === 'all'} variant={activeProgram === 'all' ? 'default' : 'outline'} onClick={() => setActiveProgram('all')} className={activeProgram === 'all' ? 'bg-white text-slate-950 hover:bg-slate-200' : 'border-white/10 bg-transparent text-slate-200 hover:bg-white/10 hover:text-white'}>
-              All packages
-            </Button>
-            {PUBLIC_PROGRAM_PACKAGES.map((program) => (
-              <Button key={program.slug} size="sm" aria-pressed={activeProgram === program.slug} variant={activeProgram === program.slug ? 'default' : 'outline'} onClick={() => setActiveProgram(program.slug)} className={activeProgram === program.slug ? 'bg-white text-slate-950 hover:bg-slate-200' : 'border-white/10 bg-transparent text-slate-200 hover:bg-white/10 hover:text-white'}>
-                {program.shortTitle}
-              </Button>
+        </div>
+        <div className="min-w-0">
+          <label htmlFor="course-program" className="mb-1.5 block text-sm font-semibold">
+            {t('program')}
+          </label>
+          <NativeSelect
+            id="course-program"
+            disabled={!interactive}
+            value={activeProgram}
+            onChange={(event) => setActiveProgram(event.target.value)}
+            className={selectStyle}
+          >
+            <NativeSelectOption value="all">{t('allPrograms')}</NativeSelectOption>
+            {programs.map((program) => (
+              <NativeSelectOption key={program.slug} value={program.slug}>
+                {courses.find((item) => item.program?.slug === program.slug)?.programLabel ?? program.shortTitle}
+              </NativeSelectOption>
             ))}
-          </div>
-
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filter courses by discipline">
-            {categories.map((category) => (
-              <Button
-                key={category}
-                size="sm"
-                aria-pressed={activeCategory === category}
-                variant={activeCategory === category ? 'secondary' : 'ghost'}
-                onClick={() => setActiveCategory(category)}
-                className={activeCategory === category ? 'bg-slate-200 text-slate-950 hover:bg-white' : 'text-slate-300 hover:bg-white/10 hover:text-white'}
-              >
-                {category === 'all' ? 'All disciplines' : category}
-              </Button>
+          </NativeSelect>
+        </div>
+        <div className="min-w-0">
+          <label htmlFor="course-discipline" className="mb-1.5 block text-sm font-semibold">
+            {t('discipline')}
+          </label>
+          <NativeSelect
+            id="course-discipline"
+            disabled={!interactive}
+            value={activeCategory}
+            onChange={(event) => setActiveCategory(event.target.value)}
+            className={selectStyle}
+          >
+            <NativeSelectOption value="all">{t('allDisciplines')}</NativeSelectOption>
+            {[...disciplines].map(([key, label]) => (
+              <NativeSelectOption key={key} value={key}>
+                {label}
+              </NativeSelectOption>
             ))}
-          </div>
+          </NativeSelect>
         </div>
       </div>
-
-      <div className="flex items-center justify-between gap-4 border-y border-white/10 py-4 text-sm text-slate-400">
-        <span aria-live="polite">
-          {visibleCourses.length} matching {visibleCourses.length === 1 ? 'course' : 'courses'}
-        </span>
-        {hasActiveFilters ? (
-          <Button size="sm" variant="ghost" onClick={resetFilters} className="text-slate-300 hover:bg-white/10 hover:text-white">
-            Reset filters
-            <RotateCcw className="size-4" />
-          </Button>
-        ) : (
-          <Link href="/learn/courses" className="inline-flex items-center gap-2 font-medium text-slate-200 underline-offset-4 hover:text-white hover:underline">
-            My enrolled courses
-            <Layers3 className="size-4" />
-          </Link>
+      <div className="mt-4 flex min-h-11 flex-wrap items-center justify-between gap-x-4 border-b border-white/10 pb-1 text-sm">
+        <p aria-live="polite" className="text-zinc-300">
+          {t('resultCount', { count: visible.length })}
+        </p>
+        {filtered && (
+          <button type="button" onClick={resetFilters} className={`${focus} min-h-11 rounded-sm font-semibold text-guild-accent hover:underline`}>
+            {t('reset')}
+          </button>
         )}
       </div>
-
-      {initialCourses.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.035] p-10 text-center text-slate-300">
-          <p className="text-lg font-semibold text-white">No courses are published yet.</p>
-          <p className="mt-2 text-sm">
-            Published courses appear here as soon as they are listed. Come back soon or explore the learning programs.
-          </p>
-        </div>
-      ) : visibleCourses.length === 0 ? (
-        <div className="rounded-2xl border border-dashed border-white/15 bg-white/[0.035] p-10 text-center text-slate-300">
-          <p className="text-lg font-semibold text-white">No courses matched this view.</p>
-          <p className="mt-2 text-sm">Clear filters or search for another discipline.</p>
-          <Button size="sm" variant="outline" onClick={resetFilters} className="mt-5 border-white/15 bg-transparent text-white hover:bg-white/10 hover:text-white">
-            Clear filters
-          </Button>
-        </div>
-      ) : (
-        <div className="grid gap-5 xl:grid-cols-2">
-          {visibleCourses.map((course) => (
-            <CourseCard key={course.id ?? course.slug} course={course} />
+      {visible.length ? (
+        <ul className="mt-5 grid gap-4 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3">
+          {visible.map(({ course, slug, title, outcome, level, categoryLabel, programLabel }) => (
+            <li key={course.id ?? slug} className="min-w-0">
+              <Link
+                href={`/courses/${encodeURIComponent(slug)}`}
+                aria-label={title}
+                className={`${focus} group grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,2.3fr)] items-center overflow-hidden rounded-xl border border-white/10 bg-guild-panel hover:border-guild-accent/50 sm:block`}
+              >
+                <div className="relative grid h-full min-h-28 place-items-center overflow-hidden bg-zinc-800 sm:aspect-video sm:h-auto sm:min-h-0">
+                  <BookOpen aria-hidden="true" className="size-7 text-zinc-500 sm:size-10" />
+                  <Cover src={courseImage(course.thumbnail)} fallback={courseArt.get(slug)} sizes="(min-width:1280px) 28vw, (min-width:640px) 46vw, 28vw" />
+                </div>
+                <div className="min-w-0 px-3 py-3 sm:p-5">
+                  <p className="flex flex-wrap items-center gap-x-2 text-xs font-semibold text-guild-accent">
+                    {level}
+                    {typeof course.estimatedHours === 'number' && course.estimatedHours > 0 && (
+                      <span className="text-zinc-400">{t('hours', { count: course.estimatedHours })}</span>
+                    )}
+                  </p>
+                  <h3 className="mt-1 flex items-start justify-between gap-2 text-base leading-snug font-semibold tracking-tight group-hover:underline sm:text-xl">
+                    <span className="[overflow-wrap:anywhere]">{title}</span>
+                    <ArrowRight aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-guild-accent" />
+                  </h3>
+                  <p className="mt-1 text-xs leading-snug text-zinc-400 sm:mt-2 sm:text-sm">{programLabel ?? categoryLabel}</p>
+                  {outcome && <p className="mt-3 hidden text-sm leading-relaxed text-zinc-300 sm:line-clamp-3">{outcome}</p>}
+                </div>
+              </Link>
+            </li>
           ))}
+        </ul>
+      ) : (
+        <div className="mt-5 rounded-xl border border-white/10 bg-guild-panel p-5">
+          <p className="font-semibold">{t('noMatches')}</p>
+          <p className="mt-1 text-sm text-zinc-300">{t('noMatchesHint')}</p>
+          <button type="button" onClick={resetFilters} className={`${focus} mt-2 min-h-11 rounded-sm text-sm font-semibold text-guild-accent hover:underline`}>
+            {t('clear')}
+          </button>
         </div>
       )}
-    </div>
+    </>
+  );
+}
+
+export function PublicCourseCatalog({ initialCourses }: { initialCourses: Program[] }) {
+  const params = useSearchParams();
+  const initialCategory = params?.get('category') ?? null;
+  const initialProgram = params?.get('program') ?? null;
+  return (
+    <Catalog
+      key={JSON.stringify([initialCategory, initialProgram])}
+      initialCourses={initialCourses}
+      initialCategory={initialCategory}
+      initialProgram={initialProgram}
+    />
   );
 }

@@ -25,25 +25,24 @@ vi.mock('@/i18n/navigation', () => ({
 import { ConsentBanner } from '@/components/app/consent-banner';
 import { CookiePreferences } from '@/components/app/footer-preferences';
 import { PublicWebsiteFooter } from '@/components/app/app-shell';
+import PoliciesPage from './[locale]/(public)/policies/page';
+import SitemapPage from './[locale]/(public)/sitemap/page';
 
 const appRoot = __dirname;
 
 const footerRoutes = [
   { href: '/#projects', page: '[locale]/(public)/page.tsx' },
   { href: '/faq', page: '[locale]/(public)/faq/page.tsx' },
-  { href: '/ethics', page: '[locale]/(public)/ethics/page.tsx' },
-  { href: '/policies', page: '[locale]/(public)/policies/page.tsx' },
   { href: '/blogs', page: '[locale]/(public)/blogs/page.tsx' },
-  { href: '/community', page: '[locale]/(public)/community/page.tsx' },
-  { href: '/#guides', page: '[locale]/(public)/page.tsx' },
   { href: '/jobs', page: '[locale]/(public)/jobs/page.tsx' },
-  { href: '/courses', page: '[locale]/(public)/courses/page.tsx' },
-  // /programs has no catalog surface (redirects to /courses) and is no longer
-  // linked from the footer; program detail routes remain reachable directly.
   { href: '/testing-lab', page: '[locale]/(public)/testing-lab/page.tsx' },
+  { href: '/contact?topic=support', page: '[locale]/(public)/contact/page.tsx' },
+  { href: '/policies', page: '[locale]/(public)/policies/page.tsx' },
+  { href: '/#events', page: '[locale]/(public)/page.tsx' },
+  { href: '/sitemap', page: '[locale]/(public)/sitemap/page.tsx' },
+  { href: '/#guides', page: '[locale]/(public)/page.tsx' },
+  { href: '/courses', page: '[locale]/(public)/courses/page.tsx' },
   { href: '/about', page: '[locale]/(public)/about/page.tsx' },
-  { href: '/about/roadmap', page: '[locale]/(public)/about/(project)/roadmap/page.tsx' },
-  { href: '/about/contributors', page: '[locale]/(public)/about/(project)/contributors/page.tsx' },
   { href: '/contact', page: '[locale]/(public)/contact/page.tsx' },
   { href: '/legal/licenses', page: '[locale]/(legal)/legal/licenses/page.tsx' },
   { href: '/terms-of-service', page: '[locale]/(legal)/terms-of-service/page.tsx' },
@@ -77,7 +76,9 @@ describe('PublicWebsiteFooter routes', () => {
     expect(screen.queryByTestId('footer-cta')).toBeNull();
     expect(screen.getByText('GameGuild')).toBeInTheDocument();
     expect(screen.getByText(/open-source community/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Support' })).toHaveAttribute('href', '/contact?topic=support');
+    const groups = screen.getByRole('navigation', { name: 'Footer' }).querySelectorAll('ul');
+    expect(Array.from(groups, (group) => group.children.length)).toEqual([4, 4, 4]);
+    expect(Array.from(groups[0]!.querySelectorAll('a'), (link) => link.textContent)).toEqual(['Projects', 'Courses', 'Guides', 'Community events']);
     expect(screen.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about');
     expect(screen.getByRole('button', { name: 'Report a problem' })).toHaveAttribute('aria-haspopup', 'dialog');
     const report = document.querySelector<HTMLDialogElement>('dialog[aria-label="Report a problem"]');
@@ -95,12 +96,37 @@ describe('PublicWebsiteFooter routes', () => {
     expect(screen.getByRole('link', { name: 'GitHub' })).toHaveAttribute('href', 'https://github.com/gameguild-gg/gameguild');
     expect(screen.getByRole('link', { name: 'YouTube' })).toHaveAttribute('href', 'https://youtube.com/@gameguild');
     const copyright = screen.getByText('© 2026 GameGuild. All rights reserved.');
-    for (const name of ['Policies', 'Terms', 'Licenses']) expect(copyright.parentElement).toContainElement(screen.getByRole('link', { name }));
-    expect(screen.getByRole('link', { name: 'Core values & code of ethics' }).closest('ul')?.previousElementSibling).toHaveTextContent('Community');
+    for (const name of ['Policies', 'Terms', 'Licenses', 'Sitemap']) expect(copyright.parentElement).toContainElement(screen.getByRole('link', { name }));
+    expect(links).not.toContain('/ethics');
     expect(screen.getByRole('heading', { name: 'Contact & support' })).toBeInTheDocument();
 
     expect(copyright).toBeInTheDocument();
     expect(copyright.parentElement?.firstElementChild).toBe(copyright);
+  });
+
+  it('keeps the code of ethics one click away from Policies', async () => {
+    render(await PoliciesPage());
+    expect(screen.getByRole('link', { name: 'Core values & code of ethics' })).toHaveAttribute('href', '/ethics');
+  });
+
+  it('keeps the full directory accessible from the sitemap', async () => {
+    render(await SitemapPage());
+    const links = screen.getAllByRole('link').map((link) => link.getAttribute('href'));
+    expect(links).toEqual(
+      expect.arrayContaining([
+        '/blogs',
+        '/community',
+        '/jobs',
+        '/testing-lab',
+        '/contact?topic=support',
+        '/about/roadmap',
+        '/about/contributors',
+        '/#events',
+        '/community/events',
+        '/ethics',
+        '/sitemap.xml',
+      ]),
+    );
   });
 
   it('keeps the mobile footer groups independently expandable', async () => {
@@ -110,7 +136,7 @@ describe('PublicWebsiteFooter routes', () => {
     fireEvent.click(trigger);
     expect(trigger).toHaveAttribute('aria-expanded', 'true');
     expect(document.getElementById(trigger.getAttribute('aria-controls')!)).toHaveTextContent('Projects');
-    expect(screen.getByRole('button', { name: 'Company' })).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.getByRole('button', { name: 'Community' })).toHaveAttribute('aria-expanded', 'false');
     fireEvent.click(trigger);
     expect(trigger).toHaveAttribute('aria-expanded', 'false');
   });

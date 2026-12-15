@@ -51,7 +51,7 @@ export function LanguageSelect({ label, locale }: { label: string; locale: strin
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-md px-2 text-zinc-300 hover:text-guild-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-guild-accent">
-        <Globe className="size-4" aria-hidden="true" />
+        <Globe className="hidden size-4 min-[22.5rem]:block" aria-hidden="true" />
         <span className="sr-only">{label}</span>
         <span lang={current}>{languageNames[current]}</span>
         <ChevronDown aria-hidden="true" className="size-4" />

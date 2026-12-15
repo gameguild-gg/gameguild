@@ -18,13 +18,13 @@ export function Masthead({ t, joinHref }: { t: Labels; joinHref: string }) {
 
   return (
     <header data-public-masthead className="sticky top-0 z-40 border-b border-white/10 bg-guild-canvas text-white">
-      <div className="mx-auto flex max-w-guild flex-wrap items-center justify-between gap-x-1 px-3 py-2 min-[365px]:px-4 sm:px-6 lg:min-h-20 lg:py-0 lg:px-8">
+      <div className="mx-auto flex max-w-guild flex-wrap items-center justify-between gap-x-1 px-3 py-2 min-[22.5rem]:px-4 sm:px-6 lg:min-h-20 lg:py-0 lg:px-8">
         <Link
           href="/"
           aria-label={t('homeLink')}
-          className={`${focus} inline-flex min-h-11 items-center gap-1.5 text-[15px] font-bold min-[365px]:gap-2 min-[365px]:text-base tracking-tight sm:gap-3 sm:text-xl`}
+          className={`${focus} inline-flex min-h-11 items-center gap-1.5 text-[15px] font-bold min-[22.5rem]:gap-2 min-[22.5rem]:text-base tracking-tight sm:gap-3 sm:text-xl`}
         >
-          <GameGuildMark className="size-6 min-[365px]:size-7 sm:size-9" />
+          <GameGuildMark className="size-6 min-[22.5rem]:size-7 sm:size-9" />
           <span>GameGuild</span>
         </Link>
         <nav
@@ -49,7 +49,7 @@ export function Masthead({ t, joinHref }: { t: Labels; joinHref: string }) {
           <Link
             href={joinHref}
             data-home-placement="invitation"
-            className={`${focus} inline-flex min-h-11 items-center bg-guild-accent px-2.5 min-[365px]:px-3 text-zinc-950 shadow-sm transition-colors hover:bg-guild-hover active:bg-guild-pressed sm:px-5`}
+            className={`${focus} inline-flex min-h-11 items-center bg-guild-accent px-2.5 min-[22.5rem]:px-3 text-zinc-950 shadow-sm transition-colors hover:bg-guild-hover active:bg-guild-pressed sm:px-5`}
           >
             {t('join')}
           </Link>

@@ -49,7 +49,7 @@ export function ProjectGallery({ children, label, previous, next }: Props) {
             <ChevronLeft className="size-5" />
           </button>
           {Array.from({ length: Math.min(5, last + 1) }, (_, n) => n + first).map((i) => (
-            <button key={i} type="button" className={control + ' max-[360px]:w-9'} aria-current={i === page ? 'page' : undefined} onClick={() => go(i)}>
+            <button key={i} type="button" className={control + ' max-[22.5rem]:w-9'} aria-current={i === page ? 'page' : undefined} onClick={() => go(i)}>
               <span className={page === i ? 'grid size-8 place-items-center rounded-full bg-guild-accent text-zinc-950' : ''}>{i + 1}</span>
             </button>
           ))}

@@ -13,7 +13,7 @@ export function Cover({ src, fallback, featured = false, sizes }: { src?: string
       src={image}
       alt=""
       fill
-      sizes={sizes ?? (featured ? '(min-width: 768px) 78vw, 100vw' : '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw')}
+      sizes={sizes ?? (featured ? '(min-width: 1728px) 1364px, (min-width: 1536px) 82vw, (min-width: 640px) 88vw, 100vw' : '(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw')}
       className={
         featured
           ? 'object-cover object-[58%_48%]'

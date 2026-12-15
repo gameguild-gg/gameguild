@@ -45,6 +45,7 @@ vi.mock('@/lib/blogs/queries', () => ({
 }));
 
 import { openPlaytests } from './home/content';
+import { upcomingEvents } from './home/events';
 import RootPage from './page';
 
 const session = {
@@ -275,6 +276,7 @@ describe('contextual root page', () => {
       'The price of a shortcut',
       'More to read',
       'Made by the guild',
+      'Upcoming events',
       'Want players to try your game?',
       'Try this in your game',
       'Learn game development',
@@ -283,7 +285,70 @@ describe('contextual root page', () => {
       'News from the community',
     ]);
     expect(screen.getByRole('link', { name: /Game AI/ })).toHaveAttribute('href', '/courses/ai4games');
+    const events = screen.getByRole('region', { name: 'Upcoming events' });
+    expect(events).toHaveTextContent(/meetup.*dojo.*game jam/i);
+    expect(within(events).getByRole('link', { name: 'Member calendar' })).toHaveAttribute('href', '/community/events');
+    const listings = within(events).getByRole('list', { name: 'Public event listings' });
+    expect(within(listings).getAllByRole('link')).toHaveLength(3);
+    expect(listings.querySelector('time')).toHaveAttribute('datetime', '2027-01-13');
+    expect(within(listings).getByRole('link', { name: /Global Game Jam/ })).toHaveAttribute('href', 'https://globalgamejam.org/');
+    expect(within(screen.getByRole('list', { name: 'Made by the guild' })).getAllByRole('listitem')).toHaveLength(3);
     expect(screen.getByRole('link', { name: 'Try again' })).toHaveAttribute('href', '/');
+  });
+
+  it('drops past events, keeps multi-day events through their last day and advances the schedule', () => {
+    expect(upcomingEvents(new Date('2027-01-15')).map((event) => event.start)).toEqual(['2027-01-25', '2027-01-26', '2027-02-10']);
+    expect(upcomingEvents(new Date('2027-01-31T20:00:00Z'))[0]?.title).toBe('Global Game Jam');
+    expect(upcomingEvents(new Date('2027-02-01'))[0]?.title).toBe('Global Coding Dojo');
+    expect(upcomingEvents(new Date('2027-02-11'))).toEqual([]);
+  });
+
+  it('keeps a full row of guild projects separate from member events when the public feed is empty', async () => {
+    mocks.auth.mockResolvedValue(null);
+    render(await RootPage(props));
+
+    const gallery = screen.getByRole('list', { name: 'Made by the guild' });
+    const links = within(gallery).getAllByRole('link');
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      'https://github.com/gameguild-gg/catch-the-cat-ai-competition',
+      'https://github.com/gameguild-gg/mobagen',
+      'https://github.com/gameguild-gg/chess-competition',
+    ]);
+    expect(gallery.querySelectorAll('img')).toHaveLength(3);
+    expect(gallery).not.toHaveTextContent(/jam|student/i);
+    expect(screen.getByRole('region', { name: 'Upcoming events' })).not.toContainElement(gallery);
+  });
+
+  it('puts published projects first and never repeats their repositories', async () => {
+    mocks.auth.mockResolvedValue(null);
+    const { getPublishedProjects } = await import('@/lib/projects/public-projects');
+    const project = {
+      title: 'My game',
+      slug: 'my-game',
+      creator: 'Lee',
+      creatorRole: 'Game creator',
+      buildType: 'Game',
+      summary: 'A puzzle game.',
+      description: 'Catch a cat on a hex grid.',
+      status: 'Published',
+      coursePath: 'Independent project',
+      previewImage: '/assets/images/project-cat.webp',
+      accent: '',
+      feedbackGoal: '',
+      metrics: [],
+      tags: [],
+      media: [{ label: 'Source repository', detail: 'GitHub', href: 'https://github.com/gameguild-gg/catch-the-cat-ai-competition.git' }],
+    };
+    vi.mocked(getPublishedProjects).mockResolvedValueOnce([{ ...project, title: 'Lead', slug: 'lead', media: [] }, project]);
+    render(await RootPage(props));
+
+    const gallery = screen.getByRole('list', { name: 'Made by the guild' });
+    const cards = within(gallery).getAllByRole('listitem');
+    expect(cards).toHaveLength(3);
+    expect(cards[0]).toHaveTextContent('My game');
+    expect(cards[1]).toHaveTextContent('MoBaGEn');
+    expect(cards[2]).toHaveTextContent('Chess Competition');
+    expect(gallery).not.toHaveTextContent('Lead');
   });
 
   it('shows approved titles and a public session link when players can sign up', async () => {
