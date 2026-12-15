@@ -16,6 +16,46 @@
   --color-guild-pressed: #f2aa29;
 }
 
+/* Scope shadcn tokens to the public account pages. The workspace has its own theme. */
+.dark.guild-auth {
+  color-scheme: dark;
+  --background: var(--color-guild-canvas);
+  --foreground: white;
+  --card: var(--color-guild-panel);
+  --card-foreground: white;
+  --primary: var(--color-guild-accent);
+  --primary-foreground: var(--color-zinc-950);
+  --muted: var(--color-zinc-800);
+  --muted-foreground: var(--color-zinc-400);
+  --ring: var(--color-guild-accent);
+
+  [data-slot="input"] {
+    min-height: 2.75rem;
+    border-radius: var(--radius-xl);
+    background-color: var(--background);
+    font-size: 1rem;
+
+    &:not(:focus-visible, [aria-invalid="true"]) {
+      border-color: var(--color-zinc-500);
+    }
+  }
+
+  [data-slot="button"].bg-primary {
+    min-height: 3rem;
+    border-radius: var(--radius-xl);
+    font-weight: 700;
+
+    &:enabled:hover { background-color: var(--color-guild-hover); }
+    &:enabled:active { background-color: var(--color-guild-pressed); }
+  }
+
+  @media (width < 40rem) and (height <= 40rem) {
+    [data-auth-screen="sign-in"] :is([data-slot="input"], [data-slot="button"].bg-primary) {
+      min-height: 2.5rem;
+    }
+  }
+}
+
 /* Keep public hash targets and keyboard focus clear of the pinned masthead. */
 html:has([data-public-masthead]) {
   scroll-padding-top: 4.5rem;

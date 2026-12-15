@@ -11,6 +11,7 @@ import {
   verifyStateCookie,
   type OAuthStatePayload,
 } from '../../src/integrations/next/oauth-state.js';
+import type { OAuthProviderWithMethods } from '../../src/integrations/next/oauth-helpers.js';
 import type { ResolvedAuthConfig } from '../../src/runtime/auth/types.js';
 
 vi.mock('../../src/runtime/auth/jwt.js', () => ({
@@ -46,20 +47,24 @@ vi.mock('../../src/runtime/auth/session.js', () => ({
 const SECRET = 'test-secret-min-32-chars-long-ok';
 const AUTH_URL = 'https://discord.com/oauth2/authorize?client_id=x&scope=identify+email&state=st4t3';
 
-function makeDiscordProvider() {
+function makeDiscordProvider(): OAuthProviderWithMethods {
   return {
     id: 'discord',
     name: 'Discord',
     type: 'oauth',
+    clientId: 'test-client',
+    clientSecret: 'test-secret',
     getAuthorizeUrl: vi.fn(async () => AUTH_URL),
     handleCallback: vi.fn(async () => ({
       tokens: { accessToken: 'at', refreshToken: 'rt', tokenType: 'Bearer' as const },
       user: { id: '1', email: 'discord@example.com', name: 'Discord User', image: null },
     })),
-  } as any;
+  };
 }
 
-function makeConfig(overrides?: Partial<ResolvedAuthConfig>): ResolvedAuthConfig {
+type OAuthTestConfig = Omit<ResolvedAuthConfig, 'providers'> & { providers: OAuthProviderWithMethods[] };
+
+function makeConfig(overrides?: Partial<OAuthTestConfig>): OAuthTestConfig {
   return {
     providers: [makeDiscordProvider()],
     callbacks: {
@@ -204,7 +209,7 @@ describe('GET /api/auth/signin/:provider (OAuth redirect flow)', () => {
 
   it('returns 400 for a provider without getAuthorizeUrl', async () => {
     const config = makeConfig({
-      providers: [{ id: 'google', name: 'Google', type: 'oidc' } as any],
+      providers: [{ id: 'google', name: 'Google', type: 'oidc', clientId: 'test-client', clientSecret: 'test-secret' }],
     });
     const { GET } = createHandlers(config);
 

@@ -51,7 +51,7 @@ export type VerifyPageState =
 
 type Notice = { tone: "error" | "success"; text: string } | null;
 
-const CARD_CLASS = "border-white/10 bg-slate-900/85 text-white shadow-2xl shadow-sky-950/30 backdrop-blur";
+const CARD_CLASS = "bg-guild-panel text-white ring-white/10";
 
 const PENDING_DESCRIPTION: Record<VerifyPageOrigin, "descriptionNew" | "descriptionSignIn" | "description"> = {
   "sign-up": "descriptionNew",
@@ -194,7 +194,7 @@ export function VerifyPageContent({
           <CardTitle className="text-2xl">
             <h1>{t("verifiedTitle")}</h1>
           </CardTitle>
-          <CardDescription className="text-slate-300">
+          <CardDescription className="text-zinc-300">
             {t(view.signInAgain ? "verifiedDescriptionSignIn" : "verifiedDescription")}
           </CardDescription>
         </CardHeader>
@@ -213,7 +213,7 @@ export function VerifyPageContent({
         <CardTitle className="text-2xl">
           <h1>{view.kind === "failed" ? t("failedTitle") : t("title")}</h1>
         </CardTitle>
-        <CardDescription className="text-slate-300">
+        <CardDescription className="text-zinc-300">
           {view.kind === "failed"
             ? t("failedDescription")
             : t(PENDING_DESCRIPTION[view.origin], { email: view.email })}
@@ -225,7 +225,7 @@ export function VerifyPageContent({
             <p
               role={notice.tone === "error" ? "alert" : "status"}
               data-testid={`email-verification-${notice.tone}`}
-              className="text-sm text-slate-200"
+              className="text-sm text-zinc-200"
             >
               {notice.text}
             </p>
@@ -244,7 +244,6 @@ export function VerifyPageContent({
                     defaultValue={view.email}
                     required
                     disabled={resending}
-                    className="border-white/10 bg-white/5 text-white"
                   />
                 </Field>
                 <Button type="submit" disabled={resending} data-testid="email-verification-request">
@@ -267,9 +266,9 @@ export function VerifyPageContent({
                       required
                       disabled={verifying}
                       aria-invalid={notice?.tone === "error" || undefined}
-                      className="border-white/10 bg-white/5 font-mono text-white"
+                      className="font-mono"
                     />
-                    <FieldDescription className="text-slate-400">{t("tokenDescription")}</FieldDescription>
+                    <FieldDescription className="text-zinc-400">{t("tokenDescription")}</FieldDescription>
                   </Field>
                   <Button type="submit" disabled={verifying} data-testid="email-verification-submit">
                     {verifying ? t("verifying") : t("verify")}
@@ -282,7 +281,7 @@ export function VerifyPageContent({
                   type="submit"
                   variant="outline"
                   disabled={resending || verifying || counting}
-                  className="w-full border-white/10 text-slate-200 hover:bg-white/10 hover:text-white"
+                  className="w-full border-white/10 text-zinc-200 hover:bg-white/10 hover:text-white"
                   data-testid="email-verification-resend"
                 >
                   {resending
@@ -295,14 +294,14 @@ export function VerifyPageContent({
                 </Button>
               </form>
 
-              <p className="text-xs text-slate-400">{t("passwordRecoveryNote")}</p>
+              <p className="text-xs text-zinc-400">{t("passwordRecoveryNote")}</p>
 
               <div className="flex flex-col gap-2 text-center text-sm">
                 {view.origin === "sign-up" && (
                   <Button
                     type="button"
                     variant="ghost"
-                    className="text-sky-200 hover:bg-white/10 hover:text-sky-100"
+                    className="text-guild-accent hover:bg-white/10 hover:text-guild-hover"
                     onClick={continueTo}
                     data-testid="email-verification-skip"
                   >
@@ -313,7 +312,7 @@ export function VerifyPageContent({
                   <Button
                     type="button"
                     variant="link"
-                    className="text-slate-400 underline-offset-4 hover:text-white"
+                    className="text-zinc-400 underline-offset-4 hover:text-white"
                     onClick={() => {
                       void signOut({ redirectTo: "/sign-up" });
                     }}
@@ -325,7 +324,7 @@ export function VerifyPageContent({
                 {view.origin === "sign-in" && (
                   <Link
                     href={`/sign-in?redirectTo=${encodeURIComponent(redirectTo)}`}
-                    className="text-slate-400 underline-offset-4 hover:text-white"
+                    className="text-zinc-400 underline-offset-4 hover:text-white"
                     data-testid="email-verification-different-account"
                   >
                     {t("differentAccount")}

@@ -58,7 +58,7 @@ const LABELS = {
 };
 
 const asWalletConnectProvider = (provider: Eip1193Provider) => ({
-  request: (args: { method: string; params?: unknown }) => provider.request(args),
+  request: provider.request.bind(provider),
   on: () => undefined,
   removeListener: () => undefined,
   connect: async () => undefined,

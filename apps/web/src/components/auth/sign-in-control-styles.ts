@@ -4,5 +4,5 @@ export const signInButtonFeedback =
 export const signInProviderTile = "size-11 shrink-0 rounded-xl " + signInButtonFeedback;
 
 export const signInSubmitClassName =
-  "min-h-10 w-full rounded-xl bg-sky-300 text-slate-950 hover:bg-sky-200 active:bg-sky-400 focus-visible:border-sky-200 focus-visible:ring-sky-300/60 " +
+  "w-full rounded-xl focus-visible:ring-ring/60 " +
   signInButtonFeedback;

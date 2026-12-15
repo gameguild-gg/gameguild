@@ -264,12 +264,12 @@ function WalletButtonGroup({
           {walletIcon}
           {labels.connected.replace("{address}", shortenAddress(account))}
         </div>
-        {statusLabel && <p role="status" className="text-xs text-slate-300">{statusLabel}</p>}
+        {statusLabel && <p role="status" className="text-xs text-zinc-300">{statusLabel}</p>}
         <button
           type="button"
           data-testid="wallet-disconnect"
           onClick={() => void web3.disconnect().catch(() => undefined)}
-          className="text-xs text-slate-400 underline-offset-4 hover:text-slate-200 hover:underline"
+          className="text-xs text-zinc-400 underline-offset-4 hover:text-zinc-200 hover:underline"
         >
           {labels.disconnect}
         </button>
@@ -306,13 +306,13 @@ function WalletButtonGroup({
             title={label}
             disabled={isPending || pendingWalletId !== null}
             onClick={() => void handleConnect(wallet.id, tokenResolved)}
-            className={cn(signInProviderTile, "inline-flex items-center justify-center border border-white/10 bg-white/10 text-white enabled:hover:bg-white/15 enabled:active:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-200 disabled:cursor-not-allowed disabled:opacity-60")}
+            className={cn(signInProviderTile, "inline-flex items-center justify-center border border-white/10 bg-white/10 text-white enabled:hover:bg-white/15 enabled:active:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-guild-accent disabled:cursor-not-allowed disabled:opacity-60")}
           >
             {image ? <Image src={image} alt="" width={22} height={22} unoptimized /> : walletIcon}
           </button>
         );
       })}
-      {statusLabel && <p role="status" className="order-last w-full text-center text-xs text-slate-300">{statusLabel}</p>}
+      {statusLabel && <p role="status" className="order-last w-full text-center text-xs text-zinc-300">{statusLabel}</p>}
       {web3.state.error ? <WalletError code={web3.state.error.code} labels={errorLabels} /> : null}
     </div>
   );

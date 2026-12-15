@@ -137,23 +137,23 @@ export function SignupForm({
 
   return (
     <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card className="border-white/10 bg-slate-900/85 text-white shadow-2xl shadow-sky-950/30 backdrop-blur">
+      <Card className="bg-guild-panel text-white ring-white/10 max-sm:[--card-spacing:1.25rem]">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl">
             <h1>{pt ? "Crie sua conta no GameGuild" : "Create your GameGuild account"}</h1>
           </CardTitle>
-          <CardDescription className="text-slate-300">
+          <CardDescription className="text-zinc-300">
             {pt ? "Participe da comunidade para compartilhar seu trabalho e testar jogos." : "Join the community to share your work and take part in playtests."}
           </CardDescription>
         </CardHeader>
         <CardContent>
           {providers && <div className="relative">{providers}</div>}
           <form onSubmit={(event) => void handleSubmit(event)} noValidate>
-            <FieldGroup>
+            <FieldGroup className="max-sm:gap-4">
               {guestUpgradeNotice ? (
                 <p
                   data-testid="guest-upgrade-notice"
-                  className="rounded-md border border-sky-400/25 bg-sky-400/10 px-3 py-2 text-sm text-sky-100"
+                  className="rounded-md border border-guild-accent/25 bg-guild-accent/10 px-3 py-2 text-sm text-guild-hover"
                 >
                   {guestUpgradeNotice}
                 </p>
@@ -168,7 +168,6 @@ export function SignupForm({
                   autoComplete="name"
                   required
                   disabled={isLoading}
-                  className="border-white/10 bg-white/5 text-white placeholder:text-slate-500"
                   aria-invalid={!!fieldErrors.name}
                   onChange={() => clearFieldError("name")}
                 />
@@ -186,7 +185,6 @@ export function SignupForm({
                   autoComplete="email"
                   required
                   disabled={isLoading}
-                  className="border-white/10 bg-white/5 text-white placeholder:text-slate-500"
                   aria-invalid={!!fieldErrors.email}
                   onChange={() => clearFieldError("email")}
                 />
@@ -204,7 +202,6 @@ export function SignupForm({
                       autoComplete="new-password"
                       required
                       disabled={isLoading}
-                      className="border-white/10 bg-white/5 text-white"
                       aria-invalid={!!fieldErrors.password}
                       onChange={() => clearFieldError("password")}
                     />
@@ -222,7 +219,6 @@ export function SignupForm({
                       autoComplete="new-password"
                       required
                       disabled={isLoading}
-                      className="border-white/10 bg-white/5 text-white"
                       aria-invalid={!!fieldErrors["confirm-password"]}
                       onChange={() => clearFieldError("confirm-password")}
                     />
@@ -231,7 +227,7 @@ export function SignupForm({
                     )}
                   </Field>
                 </Field>
-                <FieldDescription className="text-slate-400">
+                <FieldDescription className="text-zinc-400">
                   {pt ? "Use pelo menos 8 caracteres." : "Must be at least 8 characters long."}
                 </FieldDescription>
               </Field>
@@ -241,12 +237,12 @@ export function SignupForm({
                 <Button type="submit" disabled={isLoading}>
                   {isLoading ? (pt ? "Criando conta…" : "Creating account...") : (pt ? "Criar conta" : "Create Account")}
                 </Button>
-                <FieldDescription className="text-center text-slate-300">
+                <FieldDescription className="text-center text-zinc-300">
                   {pt ? "Já tem uma conta?" : "Already have an account?"}{" "}
                   <Link
                     href={redirectTo ? `/sign-in?redirectTo=${encodeURIComponent(redirectTo)}` : "/sign-in"}
                     locale={locale}
-                    className="text-sky-200 underline-offset-4 hover:underline"
+                    className="text-guild-accent underline-offset-4 hover:underline"
                   >
                     {pt ? "Entrar" : "Sign in"}
                   </Link>

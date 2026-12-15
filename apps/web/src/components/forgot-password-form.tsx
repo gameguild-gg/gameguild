@@ -91,7 +91,7 @@ export function ForgotPasswordForm({ className, initialEmail = '', onRequestRese
           <CardDescription>Enter your email address and we&apos;ll send you a link to reset your password.</CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} noValidate>
+          <form onSubmit={(event) => void handleSubmit(event)} noValidate>
             <FieldGroup>
               <Field>
                 <FieldLabel htmlFor="email">Email</FieldLabel>

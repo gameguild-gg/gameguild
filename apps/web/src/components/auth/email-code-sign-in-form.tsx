@@ -28,8 +28,6 @@ export interface EmailCodeSignInMessages {
   changeEmail: string;
 }
 
-const inputClassName =
-  "h-10 rounded-xl border-slate-500 bg-white/5 px-4 text-base text-white placeholder:text-slate-400 focus-visible:border-sky-300 focus-visible:ring-sky-300/50";
 const codeInputId = "sign-in-email-code";
 
 export function EmailCodeSignInForm({
@@ -167,7 +165,7 @@ export function EmailCodeSignInForm({
             setCode("");
             setFeedback(null);
           }}
-          inputClassName={inputClassName}
+          inputClassName="px-4"
           submitClassName={signInSubmitClassName}
         />
       ) : (
@@ -189,9 +187,9 @@ export function EmailCodeSignInForm({
                 onEmailChange(event.currentTarget.value);
                 setFeedback(null);
               }}
-              className={inputClassName}
+              className="px-4"
             />
-            <FieldDescription id="sign-in-email-help" className="text-xs text-slate-400">
+            <FieldDescription id="sign-in-email-help" className="text-xs text-zinc-400">
               {messages.emailHelp}
             </FieldDescription>
           </Field>

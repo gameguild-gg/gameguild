@@ -196,12 +196,12 @@ export function MfaChallengeForm({
   if (backupCodes) {
     return (
       <div className={className} {...props}>
-        <Card className="border-white/10 bg-slate-900/85 text-white shadow-2xl shadow-sky-950/30 backdrop-blur">
+        <Card className="bg-guild-panel text-white ring-white/10">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl">
               <h1>{t("backupCodesTitle")}</h1>
             </CardTitle>
-            <CardDescription className="text-slate-300">
+            <CardDescription className="text-zinc-300">
               {t("backupCodesDescription")}
             </CardDescription>
           </CardHeader>
@@ -209,7 +209,7 @@ export function MfaChallengeForm({
             <div className="space-y-4" data-testid="mfa-enrollment-backup-codes">
               <div className="grid grid-cols-2 gap-1 font-mono text-sm sm:grid-cols-3">
                 {backupCodes.map((backupCode) => (
-                  <span key={backupCode} className="text-slate-100">
+                  <span key={backupCode} className="text-zinc-100">
                     {backupCode}
                   </span>
                 ))}
@@ -228,7 +228,7 @@ export function MfaChallengeForm({
                 <Button
                   type="button"
                   variant="outline"
-                  className="border-white/10 text-slate-200 hover:bg-white/10 hover:text-white"
+                  className="border-white/10 text-zinc-200 hover:bg-white/10 hover:text-white"
                   onClick={() => {
                     void copyText(backupCodes.join("\n"), "codes");
                   }}
@@ -257,14 +257,14 @@ export function MfaChallengeForm({
           <CardTitle className="text-2xl">
             <h1>{t("title")}</h1>
           </CardTitle>
-          <CardDescription className="text-slate-300">
+          <CardDescription className="text-zinc-300">
             {t("noChallenge")}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Link
             href="/sign-in"
-            className="text-sky-200 underline-offset-4 hover:underline"
+            className="text-guild-accent underline-offset-4 hover:underline"
           >
             {t("backToSignIn")}
           </Link>
@@ -277,12 +277,12 @@ export function MfaChallengeForm({
 
   return (
     <div className={className} {...props}>
-      <Card className="border-white/10 bg-slate-900/85 text-white shadow-2xl shadow-sky-950/30 backdrop-blur">
+      <Card className="bg-guild-panel text-white ring-white/10">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl">
             <h1>{t("title")}</h1>
           </CardTitle>
-          <CardDescription className="text-slate-300">
+          <CardDescription className="text-zinc-300">
             {isEnrollment ? t("enrollDescription") : t("description")}
           </CardDescription>
         </CardHeader>
@@ -317,7 +317,7 @@ export function MfaChallengeForm({
                     <code
                       id="mfa-secret"
                       data-testid="mfa-enrollment-secret"
-                      className="min-w-0 flex-1 break-all rounded border border-white/10 bg-white/5 px-3 py-2 font-mono text-xs text-slate-100"
+                      className="min-w-0 flex-1 break-all rounded border border-white/10 bg-white/5 px-3 py-2 font-mono text-xs text-zinc-100"
                     >
                       {enrollment.secretKey}
                     </code>
@@ -325,7 +325,7 @@ export function MfaChallengeForm({
                       type="button"
                       variant="outline"
                       size="icon"
-                      className="size-10 shrink-0 border-white/10 text-slate-200 hover:bg-white/10 hover:text-white"
+                      className="size-10 shrink-0 border-white/10 text-zinc-200 hover:bg-white/10 hover:text-white"
                       aria-label={t("copySecret")}
                       disabled={enrolling}
                       onClick={() => {
@@ -353,7 +353,7 @@ export function MfaChallengeForm({
                     value={selectedMethod}
                     onChange={(event) => setMethod(event.target.value)}
                     disabled={isLoading}
-                    className="h-10 rounded border border-white/10 bg-slate-900 px-3"
+                    className="h-10 rounded border border-white/10 bg-guild-panel px-3"
                   >
                     {selectable.includes("Totp") && <option value="Totp">{t("methodTotp")}</option>}
                     {selectable.includes("Email") && <option value="Email">{t("methodEmail")}</option>}
@@ -364,14 +364,14 @@ export function MfaChallengeForm({
               {emailSelected && (
                 <Field>
                   {emailMasked && (
-                    <p role="status" className="text-sm text-slate-200" data-testid="mfa-email-sent">
+                    <p role="status" className="text-sm text-zinc-200" data-testid="mfa-email-sent">
                       {t("emailSentTo", { email: emailMasked })}
                     </p>
                   )}
                   <Button
                     type="button"
                     variant="outline"
-                    className="border-white/10 text-slate-200 hover:bg-white/10 hover:text-white"
+                    className="border-white/10 text-zinc-200 hover:bg-white/10 hover:text-white"
                     disabled={sendingEmail || emailCooldownActive}
                     onClick={() => void handleSendEmailCode()}
                     data-testid="mfa-email-send"
@@ -394,7 +394,6 @@ export function MfaChallengeForm({
                   maxLength={isEnrollment || emailSelected ? 6 : undefined}
                   required
                   disabled={submitting}
-                  className="h-10 border border-white/10 bg-white/5 text-white"
                 />
               </Field>
               {isEnrollment && enrollError && (
@@ -414,7 +413,7 @@ export function MfaChallengeForm({
                 type="button"
                 variant="ghost"
                 disabled={submitting}
-                className="text-slate-200 hover:bg-white/10 hover:text-white"
+                className="text-zinc-200 hover:bg-white/10 hover:text-white"
                 onClick={handleStartAgain}
               >
                 {t("startAgain")}
@@ -422,7 +421,7 @@ export function MfaChallengeForm({
               {!isEnrollment && (
                 <Link
                   href="/auth/mfa-recovery"
-                  className="text-center text-sm text-sky-200 underline-offset-4 hover:underline"
+                  className="text-center text-sm text-guild-accent underline-offset-4 hover:underline"
                   data-testid="mfa-recovery-link"
                 >
                   {t("lostFactor")}
