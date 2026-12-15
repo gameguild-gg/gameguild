@@ -16,18 +16,16 @@ export function GameGuildMark({ className }: { className: string }) {
 
 /** The dark-background GameGuild lockup that links home from auth screens. */
 export function GameGuildLogo({
-  locale = "en-US",
-  href,
+  href = "/",
   className = "",
 }: {
-  locale?: string;
   href?: string;
   className?: string;
 }) {
   // Offset the trailing clear space in the SVG so the visible mark stays centered.
   return (
     <Link
-      href={href ?? `/${locale}`}
+      href={href}
       className={`inline-flex translate-x-5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-guild-accent [@media(max-width:639px)_and_(max-height:640px)]:translate-x-4 ${className}`}
       translate="no"
     >
