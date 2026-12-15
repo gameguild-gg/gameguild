@@ -410,13 +410,61 @@ describe('CourseLandingPage', () => {
     expect(dialog.getByRole('link', { name: 'Sign in' })).toHaveFocus();
   });
 
-  it('does not treat an unavailable store as free self-enrollment', async () => {
-    await act(async () => {
-      render(<CourseLandingPage course={{ ...advancedAiCourse, slug: 'ai4games' }} viewerAccess={{ state: 'no-access' }} products={Promise.resolve(null)} />);
-    });
-    expect(await screen.findAllByText(messages.courseDetails.accessError)).toHaveLength(2);
-    expect(screen.queryByText('Free')).toBeNull();
-    expect(screen.queryByRole('button', { name: /enroll/i })).toBeNull();
+  it.each([
+    ['en-US', messages, 'We couldn’t load course prices. Try again to see the available offers.'],
+    ['pt-BR', ptMessages, 'Não foi possível consultar os preços do curso. Tente de novo para ver as ofertas disponíveis.'],
+  ] as const)('lets an unenrolled learner retry pricing in %s', async (locale, translations, unavailable) => {
+    refresh.mockClear();
+    const user = userEvent.setup();
+    const course = { ...advancedAiCourse, slug: 'ai4games' };
+    const page = (products: Product[] | Promise<null>) => (
+      <CourseLandingPage course={course} viewerAccess={{ state: 'no-access' }} products={products} />
+    );
+    const view = await act(async () => render(page(Promise.resolve(null)), locale));
+    const area = within(document.getElementById('enrollment')!);
+    expect(await area.findByText(unavailable)).toBeVisible();
+    expect(area.queryByText(translations.courseDetails.accessError)).toBeNull();
+    expect(area.queryByText(translations.courseEnrollment.free)).toBeNull();
+    expect(area.queryByRole('button', { name: /checkout|enroll in/i })).toBeNull();
+
+    const retry = area.getByRole('button', { name: translations.courseDetails.review.retry });
+    await user.click(retry);
+    expect(refresh).toHaveBeenCalledTimes(1);
+    const title = area.getByRole('heading', { level: 3, name: course.title });
+    expect(title).toHaveFocus();
+    expect(retry).toBeVisible();
+
+    view.rerender(
+      <NextIntlClientProvider locale={locale} messages={translations}>
+        {page([{ id: 'available', name: 'AI for Games', price: 49, currency: 'USD' }])}
+      </NextIntlClientProvider>,
+    );
+    expect(title).toHaveFocus();
+    expect(retry).not.toBeInTheDocument();
+    await user.tab();
+    expect(area.getByRole('button', { name: /Checkout.*AI for Games/i })).toHaveFocus();
+  });
+
+  it.each([
+    ['en-US', messages],
+    ['pt-BR', ptMessages],
+  ] as const)('keeps access status independent of a pricing outage in %s', async (locale, translations) => {
+    const course = { ...advancedAiCourse, slug: 'ai4games' };
+    const view = await act(async () =>
+      render(<CourseLandingPage course={course} viewerAccess={{ state: 'unavailable' }} products={Promise.resolve(null)} />, locale),
+    );
+    const area = within(document.getElementById('enrollment')!);
+    expect(area.getByText(translations.courseDetails.accessError)).toBeVisible();
+    expect(area.queryByRole('button', { name: translations.courseDetails.review.retry })).toBeNull();
+    await act(async () =>
+      view.rerender(
+        <NextIntlClientProvider locale={locale} messages={translations}>
+          <CourseLandingPage course={course} viewerAccess={{ state: 'has-access' }} products={Promise.resolve(null)} />
+        </NextIntlClientProvider>,
+      ),
+    );
+    expect(area.getByRole('link', { name: translations.courseDetails.continue })).toBeVisible();
+    expect(area.queryByRole('button', { name: translations.courseDetails.review.retry })).toBeNull();
   });
   it('keeps distinct recommendations after the course and skips the current course', () => {
     const other = { ...advancedAiCourse, slug: 'second', title: 'Second course' };
