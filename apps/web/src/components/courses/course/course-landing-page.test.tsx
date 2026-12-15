@@ -1,11 +1,13 @@
 import '@testing-library/jest-dom/vitest';
-import { render as renderView, screen, within } from '@testing-library/react';
+import { act, render as renderView, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ImgHTMLAttributes, ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import type { CourseShowcase } from '@/lib/courses/public-programs';
+import { CourseLoading, CoursesLoadingPage, DirectoryLoadingPage } from './course-loading-view';
 import { CoursePreview } from './course-preview';
 import { isPreviewSlug, previewCovers } from '../course-picks';
+import { CourseShortcut } from './course-header';
 import { CourseLandingPage } from './course-landing-page';
 import { NextIntlClientProvider } from 'next-intl';
 import messages from '@/i18n/messages/en-US.json';
@@ -26,6 +28,9 @@ type MockImageProps = ImgHTMLAttributes<HTMLImageElement> & {
   unoptimized?: boolean;
   priority?: boolean;
 };
+
+const refresh = vi.hoisted(() => vi.fn());
+vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
 
 vi.mock('next/image', () => ({
   default: (props: MockImageProps) => {
@@ -176,6 +181,21 @@ const advancedAiCourse = {
   programContents: null,
 };
 
+describe('Public course loading', () => {
+  it('uses the localized artwork and status while keeping access actions out of the loading view', () => {
+    render(<CourseLoading slug="ai4games" />, 'pt-BR');
+    expect(screen.getByRole('status')).toHaveTextContent(ptMessages.courseDetails.loading);
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('AI for Games');
+    expect(screen.getByAltText('AI for Games')).toHaveAttribute('src', '/assets/images/course-ai.webp');
+    expect(screen.queryByRole('link', { name: ptMessages.courseDetails.signIn })).toBeNull();
+  });
+  it.each([CoursesLoadingPage, DirectoryLoadingPage])('keeps the course page theme while the catalog loads', (Page) => {
+    render(<Page />);
+    expect(screen.getByRole('main')).toHaveClass('bg-guild-canvas');
+    expect(screen.getByRole('status')).toHaveTextContent(messages.courseCatalog.loading);
+  });
+});
+
 describe('CoursePreview', () => {
   it.each(Object.keys(previewCovers))('connects the interactive %s preview to its own outline and exercise', async (slug) => {
     if (!isPreviewSlug(slug)) throw new Error('Unexpected preview slug');
@@ -206,7 +226,7 @@ describe('CoursePreview', () => {
       .getAllByRole('link')
       .slice(0, -1)
       .map((link) => link.getAttribute('href')?.slice(1));
-    expect(ids).toEqual(['overview', 'curriculum', 'exercise', 'more']);
+    expect(ids).toEqual(['overview', 'exercise', 'curriculum', 'more']);
     expect([...document.querySelectorAll('section[id]')].map((el) => el.id)).toEqual(ids);
     expect(within(nav).getByRole('link', { name: 'Tópicos' })).toHaveAttribute('href', '#curriculum');
   });
@@ -220,12 +240,147 @@ describe('CoursePreview', () => {
   });
 });
 
+describe('CourseShortcut', () => {
+  const course = { ...advancedAiCourse, slug: 'ai4games' };
+  it.each([
+    ['signed-out', 'en-US', 'Enroll'],
+    ['signed-out', 'pt-BR', 'Inscreva-se'],
+    ['has-access', 'en-US', 'Continue'],
+    ['has-access', 'pt-BR', 'Continuar'],
+    ['no-access', 'en-US', 'Enroll'],
+  ] as const)('takes %s learners to the enrollment card in %s', (state, locale, label) => {
+    render(<CourseShortcut course={course} viewerAccess={{ state }} />, locale);
+    expect(screen.getByRole('link', { name: label })).toHaveAttribute('href', '#enrollment');
+  });
+  it('hides unavailable enrollment and keeps the classroom accessible when enrollment closes', () => {
+    const closed = { ...course, isEnrollmentOpen: false };
+    render(
+      <>
+        <CourseShortcut course={closed} viewerAccess={{ state: 'signed-out' }} />
+        <CourseShortcut course={closed} viewerAccess={{ state: 'no-access' }} />
+        <CourseShortcut course={course} viewerAccess={{ state: 'unavailable' }} />
+        <CourseShortcut course={closed} viewerAccess={{ state: 'has-access' }} />
+      </>,
+    );
+    expect(screen.getAllByRole('link')).toHaveLength(1);
+    expect(screen.getByRole('link', { name: 'Continue' })).toHaveAttribute('href', '#enrollment');
+  });
+});
+
 describe('CourseLandingPage', () => {
+  it('keeps the syllabus and both enrollment buttons usable while pricing and suggestions are pending', () => {
+    render(
+      <CourseLandingPage
+        course={{ ...advancedAiCourse, slug: 'ai4games', programContents: [{ id: '1', title: 'Introduction' }] }}
+        viewerAccess={{ state: 'signed-out' }}
+        products={new Promise(() => {})}
+        relatedCourses={new Promise(() => {})}
+      />,
+    );
+    expect(screen.getByRole('region', { name: 'Course outline' })).toBeVisible();
+    expect(screen.getAllByRole('button', { name: 'Enroll' })).toHaveLength(2);
+    expect(screen.queryByText('Free')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'F.A.Q.' })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Try an exercise' })).toHaveAttribute('href', '#exercise');
+  });
+
+  it.each([
+    [0, 'en-US', 'Free'],
+    [0, 'pt-BR', 'Grátis'],
+    [49, 'en-US', '$49.00'],
+  ] as const)('shows a confirmed %s course price in %s', (price, locale, label) => {
+    render(
+      <CourseLandingPage
+        course={{ ...advancedAiCourse, slug: 'ai4games' }}
+        viewerAccess={{ state: 'signed-out' }}
+        products={[{ id: '1', name: 'Course', price, currency: 'USD' }]}
+      />,
+      locale,
+    );
+    expect(screen.getByText(label)).toBeVisible();
+  });
+
+  it('keeps the path outside the overview and ends with practical questions after enrollment', () => {
+    render(<CourseLandingPage course={{ ...advancedAiCourse, slug: 'ai4games' }} viewerAccess={{ state: 'signed-out' }} />);
+    const path = screen.getByRole('complementary', { name: 'Learning path' });
+    expect(path.closest('#overview')).toBeNull();
+    expect(within(path).getByRole('link')).toHaveAttribute('href', expect.stringContaining('/programs/'));
+    const faq = document.getElementById('faq')!;
+    expect(faq.previousElementSibling?.id).toBe('enrollment');
+    expect(faq.nextElementSibling).toBeNull();
+    expect(faq.querySelectorAll('details').length).toBeGreaterThanOrEqual(7);
+    expect(within(faq).getByText(/estimated study time/)).toHaveTextContent('60 hr');
+  });
+
+  it('offers separate checkout actions for a named course and a bundle', () => {
+    render(
+      <CourseLandingPage
+        course={{ ...advancedAiCourse, slug: 'ai4games' }}
+        viewerAccess={{ state: 'no-access' }}
+        products={[
+          { id: '1', type: 'course', name: 'AI only', price: 0, currency: 'USD' },
+          { id: '2', type: 'bundle', name: 'Both courses', price: 89, currency: 'USD' },
+        ]}
+      />,
+    );
+    const area = within(document.getElementById('enrollment')!);
+    expect(area.getByText('Single course')).toBeVisible();
+    expect(area.getByText('Course bundle')).toBeVisible();
+    expect(area.getByText('$89.00')).toBeVisible();
+    expect(area.getByRole('button', { name: /Both courses/ })).toBeVisible();
+  });
+
+  it('lets a guest choose a bundle before sign-in and preserves only its ID for the return', async () => {
+    const user = userEvent.setup();
+    const course = { ...advancedAiCourse, slug: 'ai4games' };
+    const products = [
+      { id: 'solo', type: 'course', name: 'AI only', price: 39, currency: 'USD' },
+      { id: 'both', type: 'bundle', name: 'Both courses', price: 79, currency: 'USD' },
+    ];
+    const view = render(<CourseLandingPage course={course} viewerAccess={{ state: 'signed-out' }} products={products} />);
+    const hero = within(document.getElementById('course-top')!);
+    await user.click(hero.getByRole('button', { name: 'Enroll' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    await user.click(dialog.getByRole('radio', { name: /Both courses/ }));
+    expect(dialog.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/sign-in?redirectTo=%2Fcourses%2Fai4games%3Foffer%3Dboth%23enrollment');
+    expect(dialog.getByRole('link', { name: 'Create an account' })).toHaveAttribute(
+      'href',
+      '/sign-up?redirectTo=%2Fcourses%2Fai4games%3Foffer%3Dboth%23enrollment',
+    );
+    view.unmount();
+    render(<CourseLandingPage course={course} viewerAccess={{ state: 'no-access' }} products={products} selectedOffer="both" />);
+    const choice = document.querySelector('#enrollment [data-selected]')!;
+    expect(choice).toHaveTextContent('Both courses');
+    expect(choice).toHaveTextContent('$79.00');
+  });
+
+  it('lets a guest retry missing offers without inventing a free course', async () => {
+    const user = userEvent.setup();
+    await act(async () => {
+      render(<CourseLandingPage course={{ ...advancedAiCourse, slug: 'ai4games' }} viewerAccess={{ state: 'signed-out' }} products={Promise.resolve(null)} />);
+    });
+    await user.click(within(document.getElementById('enrollment')!).getByRole('button', { name: 'Enroll' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    expect(dialog.queryByText('Free')).toBeNull();
+    expect(dialog.getByText(messages.courseDetails.review.unavailable)).toBeVisible();
+    await user.click(dialog.getByRole('button', { name: messages.courseDetails.review.retry }));
+    expect(refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not treat an unavailable store as free self-enrollment', async () => {
+    await act(async () => {
+      render(<CourseLandingPage course={{ ...advancedAiCourse, slug: 'ai4games' }} viewerAccess={{ state: 'no-access' }} products={Promise.resolve(null)} />);
+    });
+    expect(await screen.findAllByText(messages.courseDetails.accessError)).toHaveLength(2);
+    expect(screen.queryByText('Free')).toBeNull();
+    expect(screen.queryByRole('button', { name: /enroll/i })).toBeNull();
+  });
   it('keeps distinct recommendations after the course and skips the current course', () => {
     const other = { ...advancedAiCourse, slug: 'second', title: 'Second course' };
     render(<CourseLandingPage course={advancedAiCourse} viewerAccess={{ state: 'signed-out' }} relatedCourses={[advancedAiCourse, other, other]} />);
     const strip = screen.getByRole('region', { name: 'Other featured courses' });
-    expect(strip.previousElementSibling).toHaveAttribute('id', 'faq');
+    expect(strip.nextElementSibling).toHaveAttribute('id', 'enrollment');
+    expect(strip.nextElementSibling?.nextElementSibling).toHaveAttribute('id', 'faq');
     expect(
       within(strip)
         .getAllByRole('link')
@@ -250,7 +405,15 @@ describe('CourseLandingPage', () => {
       />,
       'pt-BR',
     );
-    expect(screen.getByRole('link', { name: 'Entrar para me inscrever' })).toHaveAttribute('href', '/sign-in?redirectTo=%2Fpt-BR%2Fcourses%2Fintro2gpro');
+    const enrollment = screen.getAllByRole('button', { name: 'Inscreva-se' });
+    expect(enrollment).toHaveLength(2);
+    expect(screen.queryByRole('link', { name: 'Entrar' })).toBeNull();
+    await userEvent.click(enrollment[1]);
+    const dialog = within(await screen.findByRole('dialog'));
+    expect(dialog.getByText('Grátis')).toBeVisible();
+    expect(dialog.getByRole('link', { name: 'Entrar' })).toHaveAttribute('href', '/sign-in?redirectTo=%2Fpt-BR%2Fcourses%2Fintro2gpro%23enrollment');
+    expect(dialog.getByRole('link', { name: 'Criar conta' })).toHaveAttribute('href', '/sign-up?redirectTo=%2Fpt-BR%2Fcourses%2Fintro2gpro%23enrollment');
+    await userEvent.keyboard('{Escape}');
     expect(screen.getByAltText(advancedAiCourse.title)).toHaveAttribute('src', '/assets/images/course-programming.webp');
     const outline = screen.getByRole('region', { name: 'Conteúdo do curso' });
     expect(
@@ -279,14 +442,15 @@ describe('CourseLandingPage', () => {
     );
     expect(screen.getByText('Flocking behavior')).toBeVisible();
     expect(screen.getByText('Week 02: Flocking Behavior')).not.toBeVisible();
-    expect(screen.getByText(/2 lessons/)).toBeVisible();
+    expect(within(document.getElementById('course-top')!).getByText(/2 lessons/)).toBeVisible();
+    expect(within(document.getElementById('curriculum')!).getByText(/2 modules.*2 lessons/)).toBeVisible();
     expect(screen.getByRole('link', { name: 'View outline' })).toHaveAttribute('href', '#curriculum');
     const nav = screen.getByRole('navigation', { name: 'Course sections' });
     expect(
       within(nav)
         .getAllByRole('link')
         .map((link) => link.getAttribute('href')),
-    ).toEqual(['#overview', '#curriculum', '#exercise', '#faq', '#course-top']);
+    ).toEqual(['#overview', '#exercise', '#curriculum', '#projects', '#enrollment', '#faq', '#course-top']);
     await userEvent.click(screen.getByRole('button', { name: 'Expand all' }));
     expect(screen.getByText('Week 02: Flocking Behavior')).toBeVisible();
     expect(document.querySelector('#exercise details')).not.toHaveAttribute('open');
@@ -296,7 +460,7 @@ describe('CourseLandingPage', () => {
 
   it('only offers enrollment to an eligible viewer', () => {
     render(<CourseLandingPage course={{ ...advancedAiCourse, isEnrollmentOpen: false }} viewerAccess={{ state: 'no-access' }} />);
-    expect(screen.getByText('Enrollment closed')).toBeVisible();
+    expect(screen.getAllByText('Enrollment closed')).toHaveLength(2);
     expect(screen.queryByRole('button', { name: /enroll/i })).not.toBeInTheDocument();
   });
   it('renders a project gallery and checkpoint-based course journey for advanced AI', () => {
@@ -336,7 +500,7 @@ describe('CourseLandingPage', () => {
     render(<CourseLandingPage course={advancedAiCourse} viewerAccess={{ state: 'signed-out' }} />);
 
     expect(screen.getByAltText('Advanced Game AI').parentElement).toHaveClass('pointer-events-none');
-    expect(screen.getAllByRole('link', { name: /sign in to enroll/i })).not.toHaveLength(0);
+    expect(screen.getAllByRole('button', { name: 'Enroll' })).toHaveLength(2);
   });
 
   it('lets students move through the project gallery', async () => {
@@ -531,7 +695,7 @@ describe('CourseLandingPage', () => {
       />,
     );
 
-    expect(screen.getAllByText('Checkout advanced-ai-fixture with Advanced AI Course Access')).toHaveLength(1);
+    expect(screen.getAllByText('Checkout advanced-ai-fixture with Advanced AI Course Access')).toHaveLength(2);
     expect(screen.queryByText('Enroll in advanced-ai-fixture')).not.toBeInTheDocument();
   });
 });

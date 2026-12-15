@@ -1,13 +1,14 @@
-import { Loader2 } from 'lucide-react';
+import { CourseLoading } from '@/components/courses/course/course-loading-view';
 import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
-import { Suspense } from 'react';
+import { cache, Suspense } from 'react';
 import { courseFallback, courseImage } from '@/components/courses/course/course-image';
 import { CoursePreview } from '@/components/courses/course/course-preview';
 import { isPreviewSlug } from '@/components/courses/course-picks';
 import { CourseLandingPage } from '@/components/courses/course/course-landing-page';
 import { Link } from '@/i18n/navigation';
-import { getProductsContainingCourse } from '@/lib/courses/actions/enrollment.actions';
+import type { Product } from '@/lib/courses/actions/enrollment.actions';
+import { getPublicCourseProducts } from '@/lib/courses/services/course-products';
 import { getCachedPublicCourseBySlug } from '@/lib/courses/cached-public-course';
 import { getPublicCourseCatalog } from '@/lib/courses/services/course.service';
 import { getCourseViewerAccess } from '@/lib/courses/services/course-viewer-access';
@@ -16,14 +17,17 @@ import { buildCourseJsonLd, JsonLd } from '@/lib/seo/jsonld';
 
 type CourseDetailPageProps = Pick<PageProps<'/[locale]/courses/[course]'>, 'params'>;
 
+// The page and its metadata share one lookup, even on a cold cache or an API failure.
+const lookup = cache(getCachedPublicCourseBySlug);
+
 async function loadCourse({ locale, course: slug }: { locale: string; course: string }) {
   const [result, t, catalog] = await Promise.all([
-    getCachedPublicCourseBySlug(slug),
+    lookup(slug),
     getTranslations({ locale, namespace: 'courseDetails' }),
     getTranslations({ locale, namespace: 'courseCatalog' }),
   ]);
   const course = result.data;
-  const description = slug === 'intro2gpro' || slug === 'ai4games' ? t(`${slug}.summary`) : course?.description || catalog('metaDescription');
+  const description = slug === 'intro2gpro' || slug === 'ai4games' ? t(`${slug}.meta`) : course?.description || catalog('metaDescription');
   const image = new URL(courseImage(course?.thumbnail) ?? courseFallback(slug), SITE_BASE_URL).href;
   return { result, t, catalog, description, image };
 }
@@ -48,14 +52,15 @@ export async function generateMetadata({ params }: CourseDetailPageProps) {
   return buildPageMetadata({
     path: `/courses/${encodeURIComponent(route.course)}`,
     locale: route.locale,
-    title: `${result.data.title || catalog('untitled')} — GameGuild`,
+    title:
+      route.course === 'ai4games' || route.course === 'intro2gpro' ? t(route.course + '.metaTitle') : `${result.data.title || catalog('untitled')} — GameGuild`,
     description,
     ogImage: image,
     twitterLargeCard: true,
   });
 }
 
-async function CourseContent({ route }: { route: Awaited<CourseDetailPageProps['params']> }) {
+async function CourseContent({ route, selectedOffer }: { route: Awaited<CourseDetailPageProps['params']>; selectedOffer?: string }) {
   const { course: slug, locale } = route;
   const { result, t, catalog, description, image } = await loadCourse(route);
   const path = `${locale === 'pt-BR' ? '/pt-BR' : ''}/courses/${encodeURIComponent(slug)}`;
@@ -79,43 +84,42 @@ async function CourseContent({ route }: { route: Awaited<CourseDetailPageProps['
   }
 
   const course = result.data;
-  const [viewerAccess, products, related] = await Promise.all([
-    course.id ? getCourseViewerAccess(String(course.id)) : Promise.resolve({ state: 'signed-out' as const }),
-    getProductsContainingCourse(slug),
-    getPublicCourseCatalog().catch(() => null),
-  ]);
-  const pricedProduct = products.find((product) => typeof product.price === 'number' && product.price >= 0);
+  // Keep the public outline independent of personalized access, pricing and the directory.
+  const viewerAccess = course.id ? getCourseViewerAccess(String(course.id)) : { state: 'signed-out' as const };
+  const products = course.id ? getPublicCourseProducts(String(course.id)) : Promise.resolve(null);
+  const related = getPublicCourseCatalog({ timeoutMs: 3000 })
+    .then((result) => (result.success ? result.data : []))
+    .catch(() => []);
   return (
     <>
-      <JsonLd
-        data={buildCourseJsonLd({
-          name: course.title ?? catalog('untitled'),
-          description,
-          url: path,
-          imageUrl: image,
-          estimatedHours: course.estimatedHours ?? null,
-          offer: pricedProduct ? { price: pricedProduct.price, priceCurrency: pricedProduct.currency ?? 'USD' } : null,
-        })}
-      />
-      <CourseLandingPage course={course} viewerAccess={viewerAccess} products={products} relatedCourses={related?.success ? related.data : []} />
+      <CourseLandingPage selectedOffer={selectedOffer} course={course} viewerAccess={viewerAccess} products={products} relatedCourses={related} />
+      <Suspense fallback={null}>
+        <CourseSchema
+          products={products}
+          details={{
+            name: course.title ?? catalog('untitled'),
+            description,
+            url: path,
+            imageUrl: image,
+            estimatedHours: course.estimatedHours ?? null,
+          }}
+        />
+      </Suspense>
     </>
   );
 }
 
-export default async function CourseDetailPage({ params }: CourseDetailPageProps) {
-  const route = await params;
-  const t = await getTranslations({ locale: route.locale, namespace: 'courseDetails' });
+async function CourseSchema({ products, details }: { products: Promise<Product[] | null>; details: Parameters<typeof buildCourseJsonLd>[0] }) {
+  const price = (await products)?.find((product) => typeof product.price === 'number' && product.price >= 0);
+  return <JsonLd data={buildCourseJsonLd({ ...details, offer: price ? { price: price.price, priceCurrency: price.currency ?? 'USD' } : null })} />;
+}
+
+export default async function CourseDetailPage({ params, searchParams }: PageProps<'/[locale]/courses/[course]'>) {
+  const [route, { offer }] = await Promise.all([params, searchParams]);
   return (
     <main className="dark min-h-[60svh] bg-guild-canvas text-white [color-scheme:dark]">
-      <Suspense
-        fallback={
-          <div role="status" className="flex min-h-[60svh] items-center justify-center gap-3">
-            <Loader2 className="size-6 text-guild-accent motion-safe:animate-spin" aria-hidden="true" />
-            {t('loading')}
-          </div>
-        }
-      >
-        <CourseContent route={route} />
+      <Suspense fallback={<CourseLoading slug={route.course} />}>
+        <CourseContent route={route} selectedOffer={typeof offer === 'string' ? offer : undefined} />
       </Suspense>
     </main>
   );

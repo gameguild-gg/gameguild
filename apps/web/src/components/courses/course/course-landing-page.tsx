@@ -1,4 +1,5 @@
-import { BookOpen, ChevronDown, FileText } from 'lucide-react';
+import { Suspense, use } from 'react';
+import { BookOpen, FileText } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { isPreviewSlug } from '../course-picks';
 import { ProgramContentType, type Program, type ProgramContent } from '@/lib/api/generated';
@@ -6,18 +7,23 @@ import type { Product } from '@/lib/courses/actions/enrollment.actions';
 import type { CourseViewerAccess } from '@/lib/courses/services/course-viewer-access';
 import { getCourseShowcase, listCourseContentPreview, type CourseProjectShowcase } from '@/lib/courses/public-programs';
 import { FeaturedCourses } from '../featured-courses';
-import { CourseHeader } from './course-header';
+import { CourseHeader, CourseFacts, CourseClosing, CourseShortcut } from './course-header';
 import { courseFallback, courseImage } from './course-image';
 import { CourseProjectCarousel } from './course-project-carousel';
-import { CourseOverview, CourseFaq, Curriculum } from './course-sections';
+import { CourseOverview, CourseProjects, CourseFaq, Curriculum, CourseModule } from './course-sections';
 import { CourseSectionNav, type CourseSection } from './course-section-nav';
-import { CoursePractice, detailHeading as heading, detailSummary as disclosure } from './course-practice';
+import { CoursePractice, LearningPathLink, detailHeading as heading } from './course-practice';
 
 interface CourseLandingPageProps {
   readonly course: Program;
-  readonly viewerAccess: CourseViewerAccess;
-  readonly products?: Product[];
-  readonly relatedCourses?: Program[];
+  readonly viewerAccess: CourseViewerAccess | Promise<CourseViewerAccess>;
+  readonly products?: Product[] | Promise<Product[] | null>;
+  readonly selectedOffer?: string;
+  readonly relatedCourses?: Program[] | Promise<Program[]>;
+}
+
+function RelatedCourses({ courses, current }: { courses: Program[] | Promise<Program[]>; current?: string }) {
+  return <FeaturedCourses courses={Array.isArray(courses) ? courses : use(courses)} current={current} />;
 }
 
 function getString(value: unknown): string | null {
@@ -139,59 +145,79 @@ const topics = new Map([
   ['Final Project', 'final'],
 ]);
 
-function Outline({ rows, curated }: { rows: ReturnType<typeof outlineFor>; curated: boolean }) {
+const topicArt: Record<string, string> = {
+  syllabus: 'community-studio',
+  goals: 'project-reviewer',
+  interviews: 'community-events',
+  tools: 'guide-sound',
+  flocking: 'guide-jump',
+  states: 'project-chess',
+  maze: 'pathfinding',
+  paths: 'guide-landmarks',
+  cat: 'project-cat',
+  space: 'project-engine',
+  smooth: 'playtest-mentor',
+  random: 'platform-jump',
+  final: 'guide-launch',
+};
+
+const introArt = [
+  'community-studio',
+  'guide-sound',
+  'community-events',
+  'project-reviewer',
+  'playtest-mentor',
+  'launch-checklists',
+  'platform-jump',
+  'project-engine',
+  'guide-jump',
+  'project-reviewer',
+];
+
+function Outline({ rows, curated, lessonCount }: { lessonCount: number; rows: ReturnType<typeof outlineFor>; curated: 'intro2gpro' | 'ai4games' | null }) {
   const t = useTranslations('courseDetails');
   const firstModule = rows.findIndex((row) => row.lessons.length > 0);
   const modules = rows.filter((row) => row.lessons.length > 0);
-  const count = modules.length ? t('sections.moduleCount', { count: modules.length }) : undefined;
+  const count = modules.length ? [t('sections.moduleCount', { count: modules.length }), t('lessons', { count: lessonCount })].join('  ·  ') : undefined;
   return (
-    <Curriculum count={count} expandable={modules.length > 1}>
-      <div className="grid gap-2">
-        {rows.map(({ item, lessons }, i) => {
-          if (!lessons.length)
-            return (
-              <div key={item.id ?? i} className="rounded-xl border border-white/10 bg-guild-canvas px-4 sm:px-6">
-                <Lesson item={item} />
-              </div>
-            );
-          const week = item.title?.match(/^Week\s+(\d+)$/i);
-          const firstTitle = lessons[0].title?.trim() ?? '';
-          const subject = firstTitle.replace(/^Week\s+\d+\s*[:–-]\s*/i, '');
-          const key = curated && week && topics.get(subject.replace(/\s+20\d\d$/, ''));
-          const topic = key ? t('weekTopics.' + key) : week && subject !== firstTitle ? subject : null;
+    <Curriculum count={count} expandable={modules.length > 1} slug={curated}>
+      {rows.map(({ item, lessons }, i) => {
+        if (!lessons.length)
           return (
-            <details
-              key={item.id ?? i}
-              open={i === firstModule}
-              className="group rounded-xl border border-white/10 bg-guild-canvas px-4 open:bg-guild-panel sm:px-6"
-            >
-              <summary className={disclosure}>
-                <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-5">
-                  <span className={topic ? 'shrink-0 text-xs font-semibold text-guild-accent tabular-nums sm:w-20 sm:text-sm' : undefined}>
-                    {week ? t('week', { number: week[1] }) : item.title}
-                  </span>
-                  {topic && <span className="leading-snug">{topic}</span>}
-                </span>
-                <span className="shrink-0 text-sm font-normal text-zinc-400">{t('lessons', { count: lessons.length })}</span>
-                <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-guild-accent group-open:rotate-180" />
-              </summary>
-              {item.description && <p className="text-sm leading-relaxed text-zinc-300">{item.description}</p>}
-              <ul className="divide-y divide-white/5 border-t border-white/10 pb-2 sm:ml-[6.25rem]">
-                {lessons.map((child, n) => (
-                  <li key={child.id ?? n}>
-                    <Lesson item={child} />
-                  </li>
-                ))}
-              </ul>
-            </details>
+            <div key={item.id ?? i} className="border-b border-white/10 px-4 last:border-b-0 sm:px-5">
+              <Lesson item={item} />
+            </div>
           );
-        })}
-      </div>
+        const week = item.title?.match(/^Week\s+(\d+)$/i);
+        const firstTitle = lessons[0].title?.trim() ?? '';
+        const subject = firstTitle.replace(/^Week\s+\d+\s*[:–-]\s*/i, '');
+        const key = curated && week && topics.get(subject.replace(/\s+20\d\d$/, ''));
+        const topic = key ? t('weekTopics.' + key) : week && subject !== firstTitle ? subject : null;
+        return (
+          <CourseModule
+            key={item.id ?? i}
+            open={i === firstModule}
+            title={topic || (week ? t('week', { number: week[1] }) : item.title || t('lesson'))}
+            label={topic && week ? t('week', { number: week[1] }) : null}
+            image={key ? topicArt[key] : curated && week ? introArt[Number(week[1]) - 1] : undefined}
+            meta={t('lessons', { count: lessons.length })}
+          >
+            {item.description && <p className="pt-3 text-sm leading-relaxed text-zinc-300">{item.description}</p>}
+            <ul className="divide-y divide-white/10 pb-1 sm:ml-[8.25rem] lg:ml-[9.25rem]">
+              {lessons.map((child, n) => (
+                <li key={child.id ?? n}>
+                  <Lesson item={child} />
+                </li>
+              ))}
+            </ul>
+          </CourseModule>
+        );
+      })}
     </Curriculum>
   );
 }
 
-export function CourseLandingPage({ course, viewerAccess, products = [], relatedCourses = [] }: CourseLandingPageProps) {
+export function CourseLandingPage({ course, viewerAccess, products = [], selectedOffer, relatedCourses = [] }: CourseLandingPageProps) {
   const t = useTranslations('courseDetails');
 
   const slug = course.slug?.trim();
@@ -206,23 +232,52 @@ export function CourseLandingPage({ course, viewerAccess, products = [], related
   const metadataProjects = getMetadataProjects(course, courseImage(course.thumbnail) ?? courseFallback(slug));
   const projects = metadataProjects.length ? metadataProjects : (showcase?.projects ?? []);
   const metadataFaq = getMetadataFaq(course);
-  const faq = metadataFaq.length ? metadataFaq : curated ? [{ question: t(`${curated}.question`), answer: t(`${curated}.answer`) }] : (showcase?.faq ?? []);
+  const faq = metadataFaq.length
+    ? metadataFaq
+    : curated
+      ? [
+          { question: t(`${curated}.question`), answer: t(`${curated}.answer`) },
+          { question: t('prereqQuestion'), answer: t(curated + '.prereqAnswer') },
+          { question: t('onlineQuestion'), answer: t('onlineAnswer') },
+          { question: t('languageQuestion'), answer: t('languageAnswer') },
+          { question: t('softwareQuestion'), answer: t(curated + '.setup') },
+          { question: t('sampleQuestion'), answer: t('sampleAnswer') },
+          ...(course.estimatedHours && course.estimatedHours > 0
+            ? [{ question: t('timeQuestion'), answer: t('timeAnswer', { hours: catalog('hours', { count: course.estimatedHours }) }) }]
+            : []),
+          { question: t('accessQuestion'), answer: t('accessAnswer') },
+        ]
+      : (showcase?.faq ?? []);
   const hasOverview = Boolean(outcomes.length || requirements.length);
   const hasJourney = !rows.length && !!showcase?.journey?.length;
   const sections: CourseSection[] = [];
   if (hasOverview) sections.push('overview');
-  if (rows.length || hasJourney) sections.push('curriculum');
   if (isPreviewSlug(slug)) sections.push('exercise');
-  if (projects.length) sections.push('projects');
+  if (rows.length || hasJourney) sections.push('curriculum');
+  if (projects.length || curated) sections.push('projects');
+  if (slug) sections.push('enrollment');
   if (faq.length) sections.push('faq');
   const lessonCount = rows.reduce((total, row) => total + (row.lessons.length || (row.item.isModule ? 0 : 1)), 0);
 
   return (
     <div className="dark bg-guild-canvas text-white [color-scheme:dark] [overflow-wrap:anywhere]">
       <CourseHeader course={course} viewerAccess={viewerAccess} products={products} lessonCount={lessonCount} />
-      <CourseSectionNav title={course.title?.trim() || catalog('untitled')} sections={sections} />
-      {hasOverview && <CourseOverview slug={slug} outcomes={outcomes} requirements={requirements} />}
-      {!!rows.length && <Outline rows={rows} curated={!!curated} />}
+      <CourseSectionNav
+        title={course.title?.trim() || catalog('untitled')}
+        sections={sections}
+        floating={
+          slug && (
+            <Suspense fallback={null}>
+              <CourseShortcut course={course} viewerAccess={viewerAccess} />
+            </Suspense>
+          )
+        }
+      />
+      {hasOverview && (
+        <CourseOverview slug={slug} outcomes={outcomes} requirements={requirements} facts={curated && <CourseFacts course={course} products={products} />} />
+      )}
+      {isPreviewSlug(slug) && <CoursePractice slug={slug} />}
+      {!!rows.length && <Outline rows={rows} curated={curated} lessonCount={lessonCount} />}
       {hasJourney && showcase?.journey && (
         <section id="curriculum" tabIndex={-1} aria-labelledby="journey" className="mx-auto max-w-guild px-5 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-20">
           <h2 id="journey" className={heading}>
@@ -243,10 +298,13 @@ export function CourseLandingPage({ course, viewerAccess, products = [], related
           </ol>
         </section>
       )}
-      {isPreviewSlug(slug) && <CoursePractice slug={slug} />}
-      {!!projects.length && <CourseProjectCarousel projects={projects} />}
+      {projects.length ? <CourseProjectCarousel projects={projects} /> : curated && <CourseProjects slug={curated} />}
+      <LearningPathLink slug={slug} />
+      <Suspense fallback={null}>
+        <RelatedCourses courses={relatedCourses} current={slug} />
+      </Suspense>
+      {slug && <CourseClosing selectedOffer={selectedOffer} course={course} viewerAccess={viewerAccess} products={products} lessonCount={lessonCount} />}
       {!!faq.length && <CourseFaq items={faq} />}
-      <FeaturedCourses courses={relatedCourses} current={slug} />
     </div>
   );
 }
