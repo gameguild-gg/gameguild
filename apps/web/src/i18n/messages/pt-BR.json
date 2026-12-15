@@ -16,6 +16,19 @@
     "saved": "Salvos"
   },
   "signIn": {
+    "googleExchange": {
+      "pending": "Entrando com o Google…",
+      "rejected": "Não foi possível verificar a entrada com o Google. Tente novamente ou escolha outra forma de entrar.",
+      "unavailable": "O acesso com o Google está temporariamente indisponível. Tente novamente ou escolha outra forma de entrar.",
+      "rateLimited": "Muitas tentativas de login com o Google. Aguarde um momento ou escolha outra forma de entrar."
+    },
+    "googleSignUpExchange": {
+      "pending": "Continuando com o Google…",
+      "rejected": "O Google não conseguiu verificar sua conta. Tente novamente ou cadastre-se com e-mail.",
+      "unavailable": "O Google está temporariamente indisponível. Tente novamente ou cadastre-se com e-mail.",
+      "rateLimited": "Muitas tentativas com o Google. Aguarde um momento ou cadastre-se com e-mail."
+    },
+    "signUpWithEmail": "Ou cadastre-se com e-mail",
     "continueWithDiscord": "Continuar com o Discord",
     "passwordless": "Entrar sem senha",
     "continueWithWallet": "Continuar com",
