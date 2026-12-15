@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { Suspense, use, useId, useState, useTransition } from 'react';
+import { Suspense, use, useId, useRef, useState, useTransition } from 'react';
 import { ArrowRight, X } from 'lucide-react';
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from '@game-guild/ui/components/dialog';
 import { useLocale, useTranslations } from 'next-intl';
@@ -18,23 +18,9 @@ type GuestProps = {
   buttonClassName: string;
 };
 
-function RetryOffers() {
+function EnrollmentOptions({ slug, products, buttonClassName, focusTitle }: GuestProps & { focusTitle: () => void }) {
   const router = useRouter();
-  const t = useTranslations('courseDetails.review');
   const [pending, startTransition] = useTransition();
-  return (
-    <button
-      type="button"
-      disabled={pending}
-      onClick={() => startTransition(() => router.refresh())}
-      className="min-h-11 justify-self-start text-left text-sm text-guild-accent hover:underline focus-visible:outline-2 focus-visible:outline-guild-accent disabled:text-zinc-400"
-    >
-      {t(pending ? 'checking' : 'retry')}
-    </button>
-  );
-}
-
-function EnrollmentOptions({ slug, products, buttonClassName }: GuestProps) {
   const t = useTranslations('courseDetails');
   const enrollment = useTranslations('courseEnrollment');
   const locale = useLocale();
@@ -80,27 +66,52 @@ function EnrollmentOptions({ slug, products, buttonClassName }: GuestProps) {
           </p>
         ))}
       {choice?.description && <p className="text-sm leading-relaxed text-zinc-300">{choice.description}</p>}
-      <DialogDescription className="text-base leading-relaxed text-pretty text-zinc-200">
-        {t(!offers ? 'review.unavailable' : choice && choice.price > 0 ? 'review.paid' : 'review.free')}
+      <DialogDescription role="status" className="text-base leading-relaxed text-pretty text-zinc-200">
+        {t(pending ? 'review.checking' : !offers ? 'review.unavailable' : choice && choice.price > 0 ? 'review.paid' : 'review.free')}
       </DialogDescription>
+      {!offers && (
+        <button
+          type="button"
+          aria-disabled={pending}
+          onClick={() => {
+            if (pending) return;
+            // The retry control disappears when prices arrive. Keep focus in the dialog.
+            focusTitle();
+            startTransition(() => router.refresh());
+          }}
+          className={buttonClassName + ' w-full aria-disabled:opacity-60'}
+        >
+          {t('review.retry')}
+        </button>
+      )}
       <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
-        <Link className={buttonClassName + ' max-sm:w-full'} href={'/sign-in' + redirect}>
+        <Link
+          className={
+            offers
+              ? buttonClassName + ' max-sm:w-full'
+              : 'inline-flex min-h-11 items-center gap-2 font-semibold text-guild-accent hover:underline focus-visible:outline-2 focus-visible:outline-guild-accent'
+          }
+          href={'/sign-in' + redirect}
+        >
           {t('review.signIn')} <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
         <Link
-          className="inline-flex min-h-11 items-center justify-center font-semibold text-white hover:text-guild-accent focus-visible:outline-2 focus-visible:outline-guild-accent max-sm:w-full"
+          className={
+            'inline-flex min-h-11 items-center justify-center font-semibold text-white hover:text-guild-accent focus-visible:outline-2 focus-visible:outline-guild-accent ' +
+            (offers ? 'max-sm:w-full' : '')
+          }
           href={'/sign-up' + redirect}
         >
           {t('review.join')}
         </Link>
       </div>
-      {!offers && <RetryOffers />}
     </>
   );
 }
 
 // Opening the review never writes to a cart, enrolls a learner or initiates payment.
 export function GuestEnrollment(props: GuestProps) {
+  const heading = useRef<HTMLHeadingElement>(null);
   const t = useTranslations('courseDetails');
   return (
     <Dialog>
@@ -125,7 +136,9 @@ export function GuestEnrollment(props: GuestProps) {
           </DialogClose>
           <div className="pt-7">
             <p className="mb-1 text-sm font-semibold text-guild-accent">{t('sections.enrollment')}</p>
-            <DialogTitle className="text-2xl leading-tight font-bold tracking-tight text-balance sm:text-3xl">{props.title}</DialogTitle>
+            <DialogTitle ref={heading} tabIndex={-1} className="outline-none text-2xl leading-tight font-bold tracking-tight text-balance sm:text-3xl">
+              {props.title}
+            </DialogTitle>
           </div>
         </div>
         <div className="grid gap-5 px-5 pb-5 sm:px-7 sm:pb-7">
@@ -136,7 +149,7 @@ export function GuestEnrollment(props: GuestProps) {
               </p>
             }
           >
-            <EnrollmentOptions {...props} />
+            <EnrollmentOptions {...props} focusTitle={() => heading.current?.focus()} />
           </Suspense>
         </div>
       </DialogContent>

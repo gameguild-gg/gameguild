@@ -4,7 +4,7 @@ import { ArrowUp, ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 
-export type CourseSection = 'overview' | 'curriculum' | 'exercise' | 'projects' | 'enrollment' | 'faq' | 'more';
+export type CourseSection = 'overview' | 'curriculum' | 'exercise' | 'projects' | 'enrollment' | 'path' | 'faq' | 'more';
 const focus = 'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-guild-accent';
 
 export function CourseSectionNav({
@@ -58,7 +58,15 @@ export function CourseSectionNav({
     const schedule = () => {
       if (!pending) pending = requestAnimationFrame(update);
     };
+    const rail = bar.querySelector<HTMLElement>('[data-course-links]');
+    const updateEdges = () => {
+      if (!rail) return;
+      rail.style.setProperty('--start', rail.scrollLeft > 1 ? '1.5rem' : '0px');
+      rail.style.setProperty('--end', rail.scrollLeft + rail.clientWidth < rail.scrollWidth - 1 ? '1.5rem' : '0px');
+    };
+    rail?.addEventListener('scroll', updateEdges, { passive: true });
     const measure = () => {
+      updateEdges();
       const top = masthead?.offsetHeight ?? 0;
       bar.style.top = top + 'px';
       document.documentElement.style.setProperty('--course-scroll-offset', top + bar.offsetHeight + 16 + 'px');
@@ -77,6 +85,7 @@ export function CourseSectionNav({
       window.removeEventListener('scroll', schedule);
       window.removeEventListener('resize', schedule);
       window.removeEventListener('hashchange', schedule);
+      rail?.removeEventListener('scroll', updateEdges);
       observer?.disconnect();
       cancelAnimationFrame(pending);
       document.documentElement.style.removeProperty('--course-scroll-offset');
@@ -88,8 +97,9 @@ export function CourseSectionNav({
     const list = link?.parentElement;
     if (!list || !link) return;
     const shift = link.getBoundingClientRect().left - list.getBoundingClientRect().left;
-    if (shift < 0) list.scrollLeft += shift - 8;
-    else if (shift + link.offsetWidth > list.clientWidth) list.scrollLeft += shift + link.offsetWidth - list.clientWidth + 8;
+    const inset = 28;
+    if (shift < inset) list.scrollLeft += shift - inset;
+    else if (shift + link.offsetWidth > list.clientWidth - inset) list.scrollLeft += shift + link.offsetWidth - list.clientWidth + inset;
   }, [active]);
 
   if (sections.length < 2) return null;
@@ -102,7 +112,11 @@ export function CourseSectionNav({
         className="sticky top-[61px] z-30 border-y border-white/10 bg-guild-panel text-sm font-semibold lg:top-[81px]"
       >
         <div className="mx-auto flex max-w-guild items-center justify-between gap-6 px-3 min-[23rem]:px-5 sm:px-6 lg:px-8">
-          <div className="scrollbar-hide flex min-w-0 flex-1 items-center gap-x-4 overflow-x-auto text-[13px] whitespace-nowrap min-[24rem]:gap-x-6 min-[24rem]:text-sm sm:gap-x-9 sm:text-base">
+          <div
+            data-course-links
+            style={{ maskImage: 'linear-gradient(to right, transparent, black var(--start, 0px), black calc(100% - var(--end, 0px)), transparent)' }}
+            className="scrollbar-hide flex min-w-0 flex-1 scroll-px-7 items-center gap-x-4 overflow-x-auto text-[13px] whitespace-nowrap min-[24rem]:gap-x-6 min-[24rem]:text-sm sm:gap-x-5 sm:text-base min-[58rem]:gap-x-9"
+          >
             {sections.map((id) => (
               <a
                 key={id}
@@ -120,7 +134,7 @@ export function CourseSectionNav({
           <a
             href="#course-top"
             aria-label={t('top')}
-            className={focus + ' hidden min-h-11 max-w-[38%] items-center gap-3 truncate text-zinc-300 hover:text-guild-accent md:inline-flex'}
+            className={focus + ' hidden min-h-11 max-w-[19%] items-center gap-3 truncate text-zinc-300 hover:text-guild-accent md:inline-flex min-[58rem]:max-w-[38%]'}
           >
             <span className="truncate">{title}</span>
             <ArrowUp aria-hidden="true" className="size-4 shrink-0" />

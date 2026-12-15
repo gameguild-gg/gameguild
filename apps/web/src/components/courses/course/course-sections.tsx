@@ -2,11 +2,11 @@ import Image from 'next/image';
 import { Check, ChevronDown, Box, CodeXml, GitBranch, Gamepad2 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
-import { isPreviewSlug, type PreviewSlug } from '../course-picks';
+import type { PreviewSlug } from '../course-picks';
 import { OutlineToggle } from './course-section-nav';
 import { detailAnchor, detailHeading, detailSummary } from './course-practice';
 
-const overviewArt: Record<PreviewSlug, string> = {
+const projectArt: Record<PreviewSlug, string> = {
   intro2gpro: 'community-studio',
   ai4games: 'project-cat',
   portfolio: 'project-reviewer',
@@ -17,22 +17,13 @@ const overviewArt: Record<PreviewSlug, string> = {
 export const courseFrame = 'mx-auto w-full max-w-guild px-5 sm:px-6 lg:px-8';
 export const sectionSpace = 'py-10 sm:py-14 lg:py-20';
 
-export function CourseOverview({ slug, outcomes, requirements, facts }: { slug?: string; outcomes: string[]; requirements: string[]; facts?: ReactNode }) {
+export function CourseOverview({ outcomes, requirements, facts }: { outcomes: string[]; requirements: string[]; facts?: ReactNode }) {
   const t = useTranslations('courseDetails');
-  const art = !facts && isPreviewSlug(slug) ? overviewArt[slug] : null;
   return (
     <section id="overview" aria-labelledby="overview-title" tabIndex={-1} className={detailAnchor}>
       {facts}
-      <div
-        className={
-          courseFrame +
-          ' ' +
-          (facts ? 'pt-8 sm:pt-12 lg:pt-16' : sectionSpace) +
-          ' grid items-center gap-6 ' +
-          (art ? 'md:grid-cols-2 md:gap-10 lg:gap-16 xl:gap-20' : '')
-        }
-      >
-        <div className={facts ? 'grid gap-7 md:grid-cols-[1.2fr_1fr] md:gap-10 lg:gap-16 xl:gap-20' : 'max-w-prose'}>
+      <div className={courseFrame + ' ' + (facts ? 'pt-8 sm:pt-12 lg:pt-16' : sectionSpace)}>
+        <div className={outcomes.length && requirements.length ? 'grid gap-7 md:grid-cols-[1.2fr_1fr] md:gap-10 lg:gap-16 xl:gap-20' : 'max-w-prose'}>
           {!!outcomes.length && (
             <div>
               <h2 id="overview-title" className={detailHeading}>
@@ -49,15 +40,7 @@ export function CourseOverview({ slug, outcomes, requirements, facts }: { slug?:
             </div>
           )}
           {!!requirements.length && (
-            <div
-              className={
-                facts
-                  ? 'border-t border-white/10 pt-6 md:border-t-0 md:border-l md:pt-0 md:pl-10 lg:pl-16'
-                  : outcomes.length
-                    ? 'mt-6 border-t border-white/10 pt-5 lg:mt-8 lg:pt-6'
-                    : undefined
-              }
-            >
+            <div className={outcomes.length ? 'border-t border-white/10 pt-6 md:border-t-0 md:border-l md:pt-0 md:pl-10 lg:pl-16' : ''}>
               {outcomes.length ? (
                 <h3 className={facts ? detailHeading : 'text-xl font-bold tracking-tight lg:text-2xl'}>{t('prerequisites')}</h3>
               ) : (
@@ -82,25 +65,6 @@ export function CourseOverview({ slug, outcomes, requirements, facts }: { slug?:
             </div>
           )}
         </div>
-        {art && (
-          <figure className="relative isolate overflow-hidden rounded-2xl bg-guild-footer md:flex md:min-h-[21rem] md:items-end xl:aspect-[1.65]">
-            <div className="relative aspect-[2.1] md:absolute md:inset-0 md:-z-10 md:aspect-auto">
-              <Image
-                src={'/assets/images/' + art + '.webp'}
-                alt=""
-                fill
-                sizes="(min-width:1728px) 800px, (min-width:768px) 48vw, 100vw"
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-linear-to-t from-guild-footer to-transparent to-35% md:via-black/75 md:via-30% md:to-80%" />
-            </div>
-            <figcaption className="relative -mt-2 px-5 pb-5 md:m-0 md:p-6 lg:p-8">
-              <p className="text-xs font-bold tracking-widest text-guild-accent uppercase">{t('sample')}</p>
-              <p className="mt-2 text-xl leading-tight font-bold tracking-tight sm:text-2xl lg:text-3xl">{t('examples.' + slug + '.title')}</p>
-              <p className="mt-2 max-w-lg text-sm leading-relaxed text-pretty text-zinc-200 lg:text-base">{t('examples.' + slug + '.text')}</p>
-            </figcaption>
-          </figure>
-        )}
       </div>
     </section>
   );
@@ -189,48 +153,34 @@ function CourseTools({ slug }: { slug: CuratedSlug }) {
   );
 }
 
-export function CourseProjects({ slug }: { slug: CuratedSlug }) {
+export function CourseProjects({ slug }: { slug: PreviewSlug }) {
   const t = useTranslations('courseDetails');
-  const extra = slug === 'ai4games' ? ['pathfinding', 'project-engine'] : ['platform-jump', 'playtest-mentor'];
+  const extra = slug === 'ai4games' ? ['pathfinding', 'project-engine'] : slug === 'intro2gpro' ? ['platform-jump', 'playtest-mentor'] : [];
+  const gallery = extra.length > 0;
   return (
     <section id="projects" tabIndex={-1} aria-labelledby="project-examples-title" className={detailAnchor}>
       <div className={courseFrame + ' ' + sectionSpace}>
         <h2 id="project-examples-title" className={detailHeading}>
-          {t('projectsTitle')}
+          {t(gallery ? 'projectsTitle' : 'projectTitle')}
         </h2>
-        <div className="mt-6 grid gap-6 md:grid-cols-[1.1fr_1fr] md:gap-x-9 lg:mt-8 lg:gap-x-12">
-          {[overviewArt[slug], ...extra].map((art, index) => {
+        <div className="mt-6 grid gap-9 md:grid-cols-3 md:gap-5 lg:mt-8 lg:gap-8">
+          {[projectArt[slug], ...extra].map((art, index) => {
             const key = index === 0 ? 'examples.' + slug : slug + '.projects.' + (index - 1);
             return (
-              <figure
-                key={art}
-                className={
-                  index === 0
-                    ? 'relative isolate flex min-h-72 items-end overflow-hidden rounded-2xl md:row-span-2 lg:min-h-80 xl:min-h-96'
-                    : 'flex items-center gap-4 sm:gap-6'
-                }
-              >
-                <div
-                  className={
-                    index === 0
-                      ? 'absolute inset-0 -z-10'
-                      : 'relative aspect-square w-[32%] shrink-0 overflow-hidden rounded-xl sm:aspect-[1.3] md:aspect-square xl:aspect-[1.35]'
-                  }
-                >
+              <figure key={art} className={gallery ? '' : 'md:col-span-3 md:grid md:grid-cols-2 md:items-center md:gap-10 lg:gap-16'}>
+                <div className="relative aspect-[1.65] overflow-hidden rounded-2xl bg-guild-footer md:aspect-[1.4] xl:aspect-[1.6]">
                   <Image
                     src={'/assets/images/' + art + '.webp'}
                     fill
                     alt=""
-                    sizes={index === 0 ? '(min-width:1728px) 830px, (min-width:768px) 50vw, 100vw' : '(min-width:1728px) 250px, (min-width:768px) 16vw, 32vw'}
+                    sizes={gallery ? '(min-width:1728px) 536px, (min-width:768px) 33vw, 100vw' : '(min-width:1728px) 800px, (min-width:768px) 50vw, 100vw'}
                     className="object-cover"
                   />
-                  {index === 0 && <div className="absolute inset-0 bg-linear-to-t from-black via-black/70 via-28% to-transparent to-85%" />}
                 </div>
-                <figcaption className={index === 0 ? 'p-5 sm:p-7 lg:p-9' : ''}>
-                  <h3 className={index === 0 ? 'text-2xl font-bold tracking-tight lg:text-3xl' : 'text-lg font-bold leading-tight tracking-tight lg:text-2xl'}>
-                    {t(key + '.title')}
-                  </h3>
-                  <p className="mt-2 max-w-lg text-sm leading-relaxed text-pretty text-zinc-200 lg:text-base">{t(key + '.text')}</p>
+                <figcaption className={gallery ? 'mt-5' : 'mt-5 md:mt-0'}>
+                  {gallery && <p className="text-sm font-semibold text-guild-accent">{t('project', { number: String(index + 1).padStart(2, '0') })}</p>}
+                  <h3 className="mt-1 text-xl font-bold tracking-tight text-balance lg:text-2xl 2xl:text-3xl">{t(key + '.title')}</h3>
+                  <p className="mt-2 max-w-lg leading-relaxed text-pretty text-zinc-300 xl:text-lg">{t(key + '.text')}</p>
                 </figcaption>
               </figure>
             );

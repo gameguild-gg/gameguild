@@ -5,7 +5,7 @@ import { isPreviewSlug } from '../course-picks';
 import { ProgramContentType, type Program, type ProgramContent } from '@/lib/api/generated';
 import type { Product } from '@/lib/courses/actions/enrollment.actions';
 import type { CourseViewerAccess } from '@/lib/courses/services/course-viewer-access';
-import { getCourseShowcase, listCourseContentPreview, type CourseProjectShowcase } from '@/lib/courses/public-programs';
+import { getCourseShowcase, getProgramForCourse, listCourseContentPreview, type CourseProjectShowcase } from '@/lib/courses/public-programs';
 import { FeaturedCourses } from '../featured-courses';
 import { CourseHeader, CourseFacts, CourseClosing, CourseShortcut } from './course-header';
 import { courseFallback, courseImage } from './course-image';
@@ -254,8 +254,9 @@ export function CourseLandingPage({ course, viewerAccess, products = [], selecte
   if (hasOverview) sections.push('overview');
   if (isPreviewSlug(slug)) sections.push('exercise');
   if (rows.length || hasJourney) sections.push('curriculum');
-  if (projects.length || curated) sections.push('projects');
+  if (projects.length || isPreviewSlug(slug)) sections.push('projects');
   if (slug) sections.push('enrollment');
+  if (getProgramForCourse(slug)) sections.push('path');
   if (faq.length) sections.push('faq');
   const lessonCount = rows.reduce((total, row) => total + (row.lessons.length || (row.item.isModule ? 0 : 1)), 0);
 
@@ -273,9 +274,7 @@ export function CourseLandingPage({ course, viewerAccess, products = [], selecte
           )
         }
       />
-      {hasOverview && (
-        <CourseOverview slug={slug} outcomes={outcomes} requirements={requirements} facts={curated && <CourseFacts course={course} products={products} />} />
-      )}
+      {hasOverview && <CourseOverview outcomes={outcomes} requirements={requirements} facts={curated && <CourseFacts course={course} products={products} />} />}
       {isPreviewSlug(slug) && <CoursePractice slug={slug} />}
       {!!rows.length && <Outline rows={rows} curated={curated} lessonCount={lessonCount} />}
       {hasJourney && showcase?.journey && (
@@ -298,12 +297,12 @@ export function CourseLandingPage({ course, viewerAccess, products = [], selecte
           </ol>
         </section>
       )}
-      {projects.length ? <CourseProjectCarousel projects={projects} /> : curated && <CourseProjects slug={curated} />}
-      <LearningPathLink slug={slug} />
+      {projects.length ? <CourseProjectCarousel projects={projects} /> : isPreviewSlug(slug) && <CourseProjects slug={slug} />}
       <Suspense fallback={null}>
         <RelatedCourses courses={relatedCourses} current={slug} />
       </Suspense>
       {slug && <CourseClosing selectedOffer={selectedOffer} course={course} viewerAccess={viewerAccess} products={products} lessonCount={lessonCount} />}
+      <LearningPathLink slug={slug} />
       {!!faq.length && <CourseFaq items={faq} />}
     </div>
   );

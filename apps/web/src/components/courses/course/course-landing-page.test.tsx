@@ -3,6 +3,7 @@ import { act, render as renderView, screen, within } from '@testing-library/reac
 import userEvent from '@testing-library/user-event';
 import type { ImgHTMLAttributes, ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import type { Product } from '@/lib/courses/actions/enrollment.actions';
 import type { CourseShowcase } from '@/lib/courses/public-programs';
 import { CourseLoading, CoursesLoadingPage, DirectoryLoadingPage } from './course-loading-view';
 import { CoursePreview } from './course-preview';
@@ -212,6 +213,11 @@ describe('CoursePreview', () => {
     expect(within(exercise).getByText(copy.example)).not.toBeVisible();
     await userEvent.click(within(exercise).getByText('See an example'));
     expect(within(exercise).getByText(copy.example)).toBeVisible();
+    const projects = document.getElementById('projects')!;
+    expect(screen.getByRole('link', { name: 'Projects' })).toHaveAttribute('href', '#projects');
+    expect(outline.nextElementSibling).toBe(projects);
+    expect(within(projects).getByRole('heading', { name: messages.courseDetails.examples[slug].title })).toBeVisible();
+    expect(document.getElementById('enrollment')).toBeNull();
     expect(screen.getByText(messages.courseCatalog.previewNotice)).toBeVisible();
     expect(screen.queryByRole('link', { name: /sign in to enroll/i })).toBeNull();
     const others = screen.getByRole('region', { name: 'More course previews' });
@@ -226,7 +232,7 @@ describe('CoursePreview', () => {
       .getAllByRole('link')
       .slice(0, -1)
       .map((link) => link.getAttribute('href')?.slice(1));
-    expect(ids).toEqual(['overview', 'exercise', 'curriculum', 'more']);
+    expect(ids).toEqual(['overview', 'exercise', 'curriculum', 'projects', 'more']);
     expect([...document.querySelectorAll('section[id]')].map((el) => el.id)).toEqual(ids);
     expect(within(nav).getByRole('link', { name: 'Tópicos' })).toHaveAttribute('href', '#curriculum');
   });
@@ -297,16 +303,26 @@ describe('CourseLandingPage', () => {
       />,
       locale,
     );
-    expect(screen.getByText(label)).toBeVisible();
+    expect(within(document.getElementById('overview')!).getByText(label)).toBeVisible();
+    expect(within(document.getElementById('enrollment')!).getByText(label)).toBeVisible();
   });
 
-  it('keeps the path outside the overview and ends with practical questions after enrollment', () => {
+  it('shows the illustrated projects, enrollment offer, full learning path and final questions in order', () => {
     render(<CourseLandingPage course={{ ...advancedAiCourse, slug: 'ai4games' }} viewerAccess={{ state: 'signed-out' }} />);
     const path = screen.getByRole('complementary', { name: 'Learning path' });
     expect(path.closest('#overview')).toBeNull();
     expect(within(path).getByRole('link')).toHaveAttribute('href', expect.stringContaining('/programs/'));
     const faq = document.getElementById('faq')!;
-    expect(faq.previousElementSibling?.id).toBe('enrollment');
+    const projects = screen.getByRole('region', { name: 'Projects you’ll build' });
+    expect(within(projects).getAllByRole('figure')).toHaveLength(3);
+    expect(within(projects).getByText('Catch the Cat')).toBeVisible();
+    const offer = document.getElementById('enrollment')!;
+    expect(projects.nextElementSibling).toBe(offer);
+    expect(within(offer).getByText('60 hr')).toBeVisible();
+    expect(within(offer).getByText('Intermediate')).toBeVisible();
+    expect(offer.nextElementSibling).toBe(path);
+    expect(within(path).getByRole('link', { name: /Explore the full path/ })).toHaveAttribute('href', '/programs/game-ai-systems');
+    expect(faq.previousElementSibling).toBe(path);
     expect(faq.nextElementSibling).toBeNull();
     expect(faq.querySelectorAll('details').length).toBeGreaterThanOrEqual(7);
     expect(within(faq).getByText(/estimated study time/)).toHaveTextContent('60 hr');
@@ -365,6 +381,31 @@ describe('CourseLandingPage', () => {
     expect(dialog.getByText(messages.courseDetails.review.unavailable)).toBeVisible();
     await user.click(dialog.getByRole('button', { name: messages.courseDetails.review.retry }));
     expect(refresh).toHaveBeenCalledTimes(1);
+    expect(dialog.getByRole('heading')).toHaveFocus();
+    await user.tab();
+    expect(dialog.getByRole('button', { name: messages.courseDetails.review.retry })).toHaveFocus();
+  });
+
+  it('keeps focus inside the review when the retry brings back the offer', async () => {
+    const user = userEvent.setup();
+    const course = { ...advancedAiCourse, slug: 'ai4games' };
+    const page = (products: Product[] | Promise<null>) => <CourseLandingPage course={course} viewerAccess={{ state: 'signed-out' }} products={products} />;
+    let view!: ReturnType<typeof render>;
+    await act(async () => {
+      view = render(page(Promise.resolve(null)));
+    });
+    await user.click(within(document.getElementById('enrollment')!).getByRole('button', { name: 'Enroll' }));
+    const dialog = within(await screen.findByRole('dialog'));
+    await user.click(await dialog.findByRole('button', { name: messages.courseDetails.review.retry }));
+    view.rerender(
+      <NextIntlClientProvider locale="en-US" messages={messages}>
+        {page([{ id: 'available', name: 'AI for Games', price: 49, currency: 'USD' }])}
+      </NextIntlClientProvider>,
+    );
+    expect(dialog.getByText('$49.00')).toBeVisible();
+    expect(dialog.getByRole('heading')).toHaveFocus();
+    await user.tab();
+    expect(dialog.getByRole('link', { name: 'Sign in' })).toHaveFocus();
   });
 
   it('does not treat an unavailable store as free self-enrollment', async () => {
@@ -450,7 +491,7 @@ describe('CourseLandingPage', () => {
       within(nav)
         .getAllByRole('link')
         .map((link) => link.getAttribute('href')),
-    ).toEqual(['#overview', '#exercise', '#curriculum', '#projects', '#enrollment', '#faq', '#course-top']);
+    ).toEqual(['#overview', '#exercise', '#curriculum', '#projects', '#enrollment', '#path', '#faq', '#course-top']);
     await userEvent.click(screen.getByRole('button', { name: 'Expand all' }));
     expect(screen.getByText('Week 02: Flocking Behavior')).toBeVisible();
     expect(document.querySelector('#exercise details')).not.toHaveAttribute('open');
