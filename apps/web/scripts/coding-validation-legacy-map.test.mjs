@@ -34,3 +34,17 @@ test('every legacy runner report assertion has a catalog owner or an explicit di
   assert.equal(database?.kind, 'diagnostic');
   assert.equal(database?.caseIds.length, 0);
 });
+
+test('unchanged-score instructor acknowledgement belongs to core review, not an unobserved override', () => {
+  const core = new Set(CODING_VALIDATION_CASES.filter(entry => entry.delivery === 'coding-completion').map(entry => entry.id));
+  for (const disposition of Object.values(LEGACY_CODING_ASSERTIONS)) {
+    if (disposition.kind === 'case') assert.ok(disposition.caseIds.every(id => core.has(id)),
+      'A historical required assertion must retain current core coverage, not depend on an unexecuted advanced case.');
+  }
+  for (const name of ['rubric total = maxScore (100)', 'canonical queue has no remaining staff review',
+    'submit grade \u2192 needs-grading drops to 0', 'grade mutation acknowledged with canonical queue']) {
+    assert.deepEqual(LEGACY_CODING_ASSERTIONS[name]?.caseIds,
+      ['UX05-C-standard-io-frozen-review', 'UX05-C-function-frozen-review']);
+  }
+  assert.equal(CODING_VALIDATION_CASES.filter(entry => entry.id.endsWith('-OVERRIDE-001') && entry.delivery === 'shared-grading').length, 2);
+});

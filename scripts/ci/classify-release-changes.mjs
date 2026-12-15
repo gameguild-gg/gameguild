@@ -49,9 +49,9 @@ function isCodingAssessmentPath(filePath) {
     return true;
   }
 
-  if (filePath.startsWith("apps/web/scripts/coding-cycle-")) return true;
-  if (filePath.startsWith("apps/web/scripts/coding-surface-")) return true;
-  if (filePath.startsWith("apps/web/scripts/coding-learner-")) return true;
+  if (filePath.startsWith("apps/web/scripts/coding-")) return true;
+  if (filePath === "scripts/ci/prepare-coding-test-environment.mjs" ||
+      filePath === "scripts/ci/tests/prepare-coding-test-environment.test.mjs") return true;
   if (filePath.startsWith("apps/web/src/lib/coding-assignment/")) return true;
   if (
     filePath.startsWith("apps/web/src/app/") &&

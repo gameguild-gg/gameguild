@@ -9,7 +9,6 @@ function diagnostic(reason: string): CodingLegacyAssertionDisposition {
 const solve = ['UX05-A3-standard-io-solve', 'UX05-A3-function-solve'];
 const capture = ['UX05-B-standard-io-capture-retry', 'UX05-B-function-capture-retry'];
 const review = ['UX05-C-standard-io-frozen-review', 'UX05-C-function-frozen-review'];
-const override = ['CG-STANDARD-IO-OVERRIDE-001', 'CG-FUNCTION-OVERRIDE-001'];
 
 /** Requirement mapping only; the old mixed-family/rubric run proves neither new family on its own. */
 export const LEGACY_CODING_ASSERTIONS: Readonly<Record<string, CodingLegacyAssertionDisposition>> = {
@@ -42,10 +41,10 @@ export const LEGACY_CODING_ASSERTIONS: Readonly<Record<string, CodingLegacyAsser
   "private test 'secret-exit' visible to instructor": cases(['CG-PROJECTION-PRIVATE-001', ...review], 'Only authorized instructor evidence may contain private test details.'),
   "grader row '${name}' passes": cases(['UX05-BC-wrong-answer'], 'Require independent known correct/incorrect outcomes in both families.'),
   'rubric grid renders 2 criteria': diagnostic('The number of rubric fields is incidental to this old fixture.'),
-  'rubric total = maxScore (100)': cases(override, 'Instructor score and maxScore must agree with the persisted official result.'),
-  'canonical queue has no remaining staff review': cases(override, 'Official runtime/queue reads must confirm the instructor review effect.'),
-  'submit grade \u2192 needs-grading drops to 0': cases(override, 'A visible queue badge must agree with the canonical resolved review.'),
-  'grade mutation acknowledged with canonical queue': cases(override, 'Retain causal server acknowledgement, actor and round identity.'),
+  'rubric total = maxScore (100)': cases(review, 'Unchanged-score instructor review must agree with the persisted result; it does not prove an override.'),
+  'canonical queue has no remaining staff review': cases(review, 'Official runtime/queue reads must confirm the instructor review effect.'),
+  'submit grade \u2192 needs-grading drops to 0': cases(review, 'A visible queue badge must agree with the canonical resolved review.'),
+  'grade mutation acknowledged with canonical queue': cases(review, 'Retain causal server acknowledgement, actor and round identity.'),
   'grading response transport (observation)': diagnostic('RSC transport completion is diagnostic; it cannot replace canonical grading acknowledgement.'),
   'instructor journey completed without throwing': diagnostic('Control-flow failure is preserved, but absence of an exception is not an academic oracle.'),
   'submission status Graded': cases(review, 'Use the persisted official active-round status.'),
