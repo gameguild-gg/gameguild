@@ -431,6 +431,7 @@
       "previewTopics": "Topics",
       "exercise": "Exercise",
       "projects": "Projects",
+      "path": "Path",
       "faq": "F.A.Q.",
       "more": "More courses",
       "top": "Back to course title",
@@ -487,7 +488,16 @@
     "single": "Single course",
     "bundle": "Course bundle",
     "options": "Enrollment options",
-    "projectsTitle": "What you’ll build",
+    "projectsTitle": "Projects you’ll build",
+    "projectTitle": "Course project",
+    "fullPath": "Explore the full path",
+    "trackPromo": {
+      "ai-systems": "Follow the AI path to build a playable prototype that shows how your agents make decisions.",
+      "programming": "Follow the game programming path from your first gameplay loop to a playable game for your portfolio."
+    },
+    "studyTime": "Study time",
+    "contentLabel": "Course content",
+    "openForEnrollment": "Enrollment open",
     "prereqQuestion": "Do I need programming experience?",
     "softwareQuestion": "Which tools will I need?",
     "sampleQuestion": "Can I try a lesson before I enroll?",
@@ -505,7 +515,7 @@
       "checking": "Checking enrollment options…",
       "free": "This course is free. Sign in or create an account, then confirm enrollment to add it to My courses.",
       "paid": "Sign in or create an account to continue with this option. You’ll review the total before you pay.",
-      "unavailable": "We can’t load the enrollment options right now. Try again or sign in to check whether you already have access."
+      "unavailable": "We couldn’t load pricing or enrollment options. Try again, or sign in to check if you already have access."
     }
   },
   "creatorApplication": {

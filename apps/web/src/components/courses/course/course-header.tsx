@@ -1,9 +1,23 @@
 import { Suspense, use, type ReactNode } from 'react';
-import Image from 'next/image';
+import { CourseArtwork } from './course-artwork';
+import styles from './course-enrollment.module.css';
 import { detailAnchor } from './course-practice';
 import { courseFrame } from './course-sections';
 import { isPreviewSlug } from '../course-picks';
-import { ArrowDown, ArrowRight, Play, Monitor, Languages, UserRoundCheck, Tag, GraduationCap, type LucideIcon } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowRight,
+  BookOpen,
+  ChartNoAxesColumnIncreasing,
+  Clock3,
+  Play,
+  Monitor,
+  Languages,
+  UserRoundCheck,
+  Tag,
+  GraduationCap,
+  type LucideIcon,
+} from 'lucide-react';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
 import type { Program } from '@/lib/api/generated';
@@ -168,9 +182,20 @@ function OfferChoices(props: AccessProps) {
   const access = 'state' in props.viewerAccess ? props.viewerAccess : use(props.viewerAccess);
   if (!props.course.isEnrollmentOpen || access.state === 'has-access' || access.state === 'unavailable') return null;
   const products = Array.isArray(props.products) ? props.products : use(props.products);
-  if (!products || !hasOfferChoices(products)) return null;
+  if (!products) return null;
+  if (!hasOfferChoices(products)) {
+    const price = priceLabel(products[0], locale, enrollment('free'));
+    return (
+      price && (
+        <p className="mt-4 flex items-baseline justify-between gap-2">
+          <span className="text-zinc-300">{t('priceLabel')}</span>
+          <strong className="text-3xl font-bold tracking-tight xl:text-4xl">{price}</strong>
+        </p>
+      )
+    );
+  }
   return (
-    <div role="group" aria-label={t('options')} className="mt-6 grid gap-4 md:grid-cols-2">
+    <div role="group" aria-label={t('options')} className="mt-4 grid gap-3">
       {products.map((product) => {
         const bundle = isBundle(product);
         const selected = props.selectedOffer === product.id;
@@ -178,7 +203,7 @@ function OfferChoices(props: AccessProps) {
           <div
             key={product.id}
             data-selected={selected || undefined}
-            className="flex flex-col items-start rounded-xl border border-white/15 bg-guild-canvas/95 p-5 sm:p-7 data-selected:border-guild-accent"
+            className="flex flex-col items-start rounded-xl border border-white/15 bg-guild-panel p-4 data-selected:border-guild-accent"
           >
             <p className="text-sm font-semibold text-guild-accent">
               {t(bundle ? 'bundle' : 'single')}
@@ -199,33 +224,78 @@ function OfferChoices(props: AccessProps) {
   );
 }
 
+function OfferDetail({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: string }) {
+  return (
+    <div className="flex items-center justify-between gap-3 py-3 lg:py-4 min-[120rem]:py-[clamp(1rem,0.8vw,2rem)] [@media(max-height:688px)]:py-1.5">
+      <dt className="flex items-center gap-2 text-zinc-300 lg:gap-3">
+        <Icon className="size-[1.2em] shrink-0 text-guild-accent" aria-hidden="true" />
+        <span>{label}</span>
+      </dt>
+      <dd className="text-right font-semibold">{value}</dd>
+    </div>
+  );
+}
+
 export function CourseClosing({ lessonCount, ...props }: CourseHeaderProps) {
   const t = useTranslations('courseDetails');
-  const slug = props.course.slug?.trim();
+  const catalog = useTranslations('courseCatalog');
+  const { course } = props;
+  const slug = course.slug?.trim();
   const curated = slug === 'ai4games' || slug === 'intro2gpro';
+  const invite = curated && Boolean(course.isEnrollmentOpen);
+  const level = getCourseLevelConfig(course.difficulty).name;
+  const title = course.title?.trim() || catalog('untitled');
   return (
-    <section id="enrollment" tabIndex={-1} className={detailAnchor + ' ' + courseFrame + ' py-10 sm:py-14 lg:py-20'} aria-labelledby="enrollment-heading">
-      <div className="relative isolate overflow-hidden rounded-2xl bg-guild-footer px-5 py-8 sm:p-10 lg:p-14 xl:p-16">
-        <Image alt="" fill sizes="(min-width:1728px) 1660px, 100vw" className="-z-20 object-cover object-[65%_62%]" src="/assets/images/guild-campfire.webp" />
-        <div className="absolute inset-0 -z-10 bg-linear-to-r from-black/95 via-black/80 to-black/50 md:to-black/5" />
-        <p className="mb-3 text-sm font-bold text-guild-accent">{props.course.title}</p>
-        <h2 id="enrollment-heading" className="max-w-xl text-3xl font-bold tracking-tight text-balance sm:text-4xl lg:text-5xl">
-          {curated && props.course.isEnrollmentOpen ? t(slug + '.invitation') : t('closing')}
-        </h2>
-        {curated && Boolean(props.course.isEnrollmentOpen) && (
-          <p className="mt-4 max-w-lg text-base leading-relaxed text-pretty text-zinc-100 lg:text-lg">{t(slug + '.inviteText')}</p>
-        )}
-        <div data-enrollment-actions className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2">
-          <EnrollmentAction {...props} besideOffers />
-          {lessonCount > 0 && (
-            <a className={secondary} href="#curriculum">
-              {t('outlineAction')} <ArrowDown className="size-4 rotate-180" aria-hidden="true" />
-            </a>
+    <section id="enrollment" tabIndex={-1} className={detailAnchor + ' ' + styles.scene} aria-labelledby="enrollment-heading">
+      <div className={styles.art} data-course={slug}>
+        <CourseArtwork slug={slug} thumbnail={course.thumbnail} card sizes="(min-width:768px) 62vw, 100vw" />
+      </div>
+      <div className={courseFrame + ' ' + styles.frame}>
+        <div className={styles.invitation}>
+          <h2 id="enrollment-heading" className="font-bold text-balance">
+            {invite ? t(slug + '.invitation') : t('closing')}
+          </h2>
+          {invite && (
+            <p className="mt-4 max-w-[47ch] leading-relaxed text-pretty text-zinc-100 max-md:hidden lg:text-lg xl:text-xl min-[120rem]:text-[clamp(1.25rem,0.85vw,2rem)]">
+              {t(slug + '.inviteText')}
+            </p>
           )}
         </div>
-        <Suspense fallback={null}>
-          <OfferChoices {...props} />
-        </Suspense>
+        <div className={styles.offer}>
+          <p className="text-xs font-bold uppercase tracking-widest text-guild-accent sm:text-sm min-[120rem]:text-[clamp(1rem,0.65vw,1.5rem)]">
+            {t(course.isEnrollmentOpen ? 'openForEnrollment' : 'sections.enrollment')}
+          </p>
+          <h3 className="mt-2 text-2xl font-bold leading-tight tracking-tight text-balance sm:text-3xl lg:text-4xl xl:text-[clamp(2.25rem,2.85vw,4rem)]">
+            {title}
+          </h3>
+          <dl className="mt-4 divide-y divide-white/10 border-y border-white/10 text-sm empty:hidden lg:mt-6 lg:text-base xl:text-lg min-[120rem]:text-[clamp(1.125rem,0.8vw,1.875rem)] [@media(max-height:688px)]:mt-2">
+            {course.difficulty != null && (
+              <OfferDetail
+                icon={ChartNoAxesColumnIncreasing}
+                label={catalog('pathDetail.level')}
+                value={catalog.has('levels.' + level) ? catalog('levels.' + level) : level}
+              />
+            )}
+            {typeof course.estimatedHours === 'number' && course.estimatedHours > 0 && (
+              <OfferDetail icon={Clock3} label={t('studyTime')} value={catalog('hours', { count: course.estimatedHours })} />
+            )}
+            {lessonCount > 0 && <OfferDetail icon={BookOpen} label={t('contentLabel')} value={t('lessons', { count: lessonCount })} />}
+            {curated && <OfferDetail icon={Languages} label={t('languageLabel')} value={t('inEnglish')} />}
+          </dl>
+          <div data-enrollment-actions>
+            <Suspense fallback={null}>
+              <OfferChoices {...props} />
+            </Suspense>
+            <div className={styles.actions + ' mt-5 grid gap-2 empty:hidden lg:mt-7 [@media(max-height:688px)]:mt-3'}>
+              <EnrollmentAction {...props} besideOffers />
+            </div>
+            {lessonCount > 0 && (
+              <a className={secondary + ' mt-1 w-full justify-center min-[120rem]:mt-4 min-[120rem]:text-xl'} href="#curriculum">
+                {t('outlineAction')} <ArrowDown className="size-4 rotate-180" aria-hidden="true" />
+              </a>
+            )}
+          </div>
+        </div>
       </div>
     </section>
   );

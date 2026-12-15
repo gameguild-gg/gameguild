@@ -1,11 +1,12 @@
 import { ArrowDown, ArrowRight } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { Link } from '@/i18n/navigation';
+import { getProgramForCourse } from '@/lib/courses/public-programs';
 import { previewCovers, type PreviewSlug } from '../course-picks';
 import { CourseArtwork } from './course-artwork';
 import { CourseFeature } from './course-feature';
-import { CourseOverview, Curriculum, CourseModule, courseFrame, sectionSpace } from './course-sections';
-import { CourseSectionNav } from './course-section-nav';
+import { CourseOverview, CourseProjects, Curriculum, CourseModule, courseFrame, sectionSpace } from './course-sections';
+import { CourseSectionNav, type CourseSection } from './course-section-nav';
 import { LearningPathLink, CoursePractice, detailAnchor, detailFocus } from './course-practice';
 
 const previewArt: Record<PreviewSlug, string[]> = {
@@ -61,6 +62,9 @@ export function CoursePreview({ slug, retryHref }: { slug: PreviewSlug; retryHre
   const t = useTranslations('courseDetails');
   const key = 'previews.' + slug;
   const sections = 'practice.' + slug + '.sections.';
+  const navigation: CourseSection[] = ['overview', 'exercise', 'curriculum', 'projects'];
+  if (getProgramForCourse(slug)) navigation.push('path');
+  navigation.push('more');
   const topics = catalog.raw(key + '.topics') as string[];
   return (
     <div className="[overflow-wrap:anywhere]">
@@ -93,8 +97,8 @@ export function CoursePreview({ slug, retryHref }: { slug: PreviewSlug; retryHre
           )}
         </p>
       </CourseFeature>
-      <CourseSectionNav title={catalog(key + '.title')} preview sections={['overview', 'exercise', 'curriculum', 'more']} />
-      <CourseOverview slug={slug} outcomes={topics} requirements={slug === 'intro2gpro' || slug === 'ai4games' ? t(slug + '.prerequisites').split('\n') : []} />
+      <CourseSectionNav title={catalog(key + '.title')} preview sections={navigation} />
+      <CourseOverview outcomes={topics} requirements={slug === 'intro2gpro' || slug === 'ai4games' ? t(slug + '.prerequisites').split('\n') : []} />
       <CoursePractice slug={slug} />
       <Curriculum count={t('sections.topicCount', { count: topics.length })} expandable={topics.length > 1}>
         {topics.map((topic, index) => (
@@ -109,6 +113,7 @@ export function CoursePreview({ slug, retryHref }: { slug: PreviewSlug; retryHre
           </CourseModule>
         ))}
       </Curriculum>
+      <CourseProjects slug={slug} />
       <LearningPathLink slug={slug} />
       <MorePreviews current={slug} />
     </div>

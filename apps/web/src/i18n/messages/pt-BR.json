@@ -431,6 +431,7 @@
       "previewTopics": "Tópicos",
       "exercise": "Prática",
       "projects": "Projetos",
+      "path": "Trilha",
       "faq": "F.A.Q.",
       "more": "Mais cursos",
       "top": "Voltar ao título do curso",
@@ -487,7 +488,16 @@
     "single": "Curso avulso",
     "bundle": "Combo de cursos",
     "options": "Opções de inscrição",
-    "projectsTitle": "O que você vai criar",
+    "projectsTitle": "Projetos que você vai criar",
+    "projectTitle": "Projeto do curso",
+    "fullPath": "Explorar a trilha completa",
+    "trackPromo": {
+      "ai-systems": "Continue pela trilha de IA e crie um protótipo jogável que mostre como seus agentes tomam decisões.",
+      "programming": "Siga a trilha de programação de jogos, pratique a lógica de cada mecânica e monte um jogo para o seu portfólio."
+    },
+    "studyTime": "Tempo estimado",
+    "contentLabel": "Conteúdo",
+    "openForEnrollment": "Inscrições abertas",
     "prereqQuestion": "Preciso saber programar?",
     "softwareQuestion": "Quais ferramentas vou usar?",
     "sampleQuestion": "Posso experimentar o curso antes de me inscrever?",
@@ -505,7 +515,7 @@
       "checking": "Consultando opções de inscrição…",
       "free": "Este curso é gratuito. Entre ou crie uma conta e confirme a inscrição para adicioná-lo a Meus cursos.",
       "paid": "Entre ou crie uma conta para continuar com esta opção. Você poderá conferir o valor total antes de pagar.",
-      "unavailable": "Não foi possível carregar as opções de inscrição agora. Tente de novo ou entre para verificar se já tem acesso."
+      "unavailable": "Não foi possível consultar os preços e as opções de inscrição. Tente de novo ou entre para verificar se já tem acesso."
     }
   },
   "creatorApplication": {
