@@ -1,15 +1,8 @@
 import "@testing-library/jest-dom/vitest";
 import { render, screen } from "@testing-library/react";
+import { NextIntlClientProvider } from "next-intl";
 import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
-
-vi.mock("@/i18n/navigation", () => ({
-  Link: ({ href, children, ...props }: ComponentProps<"a">) => (
-    <a href={href} {...props}>
-      {children}
-    </a>
-  ),
-}));
 
 vi.mock("next/image", () => ({
   default: ({ src, alt, width, height, className }: ComponentProps<"img">) => (
@@ -29,10 +22,17 @@ vi.mock("next/image", () => ({
 import { GameGuildLogo } from "./game-guild-logo";
 
 describe("GameGuildLogo", () => {
-  it("uses the approved dark-background lockup and links to the selected locale", () => {
-    const { container } = render(<GameGuildLogo locale="pt-BR" />);
+  it.each([
+    ["en-US", "/"],
+    ["pt-BR", "/pt-BR"],
+  ])("links the reversed lockup to the canonical %s homepage", (locale, home) => {
+    const { container } = render(
+      <NextIntlClientProvider locale={locale} messages={{}}>
+        <GameGuildLogo />
+      </NextIntlClientProvider>,
+    );
 
-    expect(screen.getByRole("link", { name: "GameGuild" })).toHaveAttribute("href", "/pt-BR");
+    expect(screen.getByRole("link", { name: "GameGuild" })).toHaveAttribute("href", home);
     const mark = screen.getByTestId("brand-mark");
     expect(mark).toHaveAttribute("data-src", "/assets/brand/gameguild-logo-reversed.svg");
     expect(mark).toHaveAttribute("data-alt", "GameGuild");
