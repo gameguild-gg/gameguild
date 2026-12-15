@@ -471,15 +471,34 @@ jobs:
         run: |
           source scripts/ci/pull-ci-image.sh
           pull_ci_image "$GAMEGUILD_TEST_POSTGRES_17_IMAGE"
+          docker tag "$GAMEGUILD_TEST_POSTGRES_17_IMAGE" postgres:17-alpine
+      - name: Install Chrome for the official coding worker
+        run: pnpm --filter @game-guild/web exec playwright install --with-deps chrome
+      - name: Restore coding host and parity projects
+        run: |
+          dotnet restore apps/api/Source/GameGuild.API/GameGuild.API.csproj --disable-parallel
+          dotnet restore apps/api/tests/GameGuild.Learning.Assessments.CodeAdapter.UnitTests/GameGuild.Learning.Assessments.CodeAdapter.UnitTests.csproj --disable-parallel
+      - name: Prepare disposable coding test environment
+        run: node scripts/ci/prepare-coding-test-environment.mjs
+      - name: Verify current coding cycle contracts
+        run: |
+          node --test --test-concurrency=1 apps/web/scripts/coding-cycle-toolchain-support.test.mjs apps/web/scripts/coding-cycle-editor-support.test.mjs apps/web/scripts/coding-cycle-web-runtime.test.mjs apps/web/scripts/coding-cycle-grading-observer.test.mjs apps/web/scripts/coding-cycle-grading-transport.test.mjs apps/web/scripts/coding-cycle-worker-control.test.mjs
+          node --test scripts/ci/tests/prepare-coding-test-environment.test.mjs
+          pnpm --filter @game-guild/web test:coding:validation:catalog
       - name: Run coding assessment browser cycle
-        run: pnpm --filter @game-guild/web test:browser:coding-cycle
+        env:
+          UseSharedCompilation: "false"
+          DOTNET_PROCESSOR_COUNT: "2"
+        run: pnpm coding:validation:full
       - name: Upload coding assessment evidence
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: coding-assessment-${{ github.event.pull_request.head.sha }}
           path: |
-            apps/web/test-results/coding-cycle
+            apps/web/test-results/coding-grading-validation/profile-*/report.json
+            apps/web/test-results/coding-grading-validation/profile-*/candidate-*/report.json
+            apps/web/test-results/coding-grading-validation/profile-*/candidate-*/report.md
             packages/features/grading-executor-code/test-results
             packages/features/grading-executor-code/dist
           if-no-files-found: warn

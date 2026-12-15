@@ -6,6 +6,7 @@ import {
 } from './coding-surface-bridge';
 import type { CodingAssignmentContent } from './types';
 import { buildCodingContent } from '../../../scripts/coding-cycle-fixture.mjs';
+import { codingLearnerPractice } from '../../../../../packages/features/coding-surface/src/learner-practice';
 
 function fixture(exerciseType: CodingAssignmentContent['ExerciseType'] = 'standard-io'): CodingAssignmentContent {
   return {
@@ -35,6 +36,9 @@ describe('coding surface wire bridge', () => {
     const delivery = codingAssignmentToLearnerDelivery(content);
     expect(delivery.publicTests).toHaveLength(2);
     expect(JSON.stringify(delivery)).not.toContain('secret-exit');
+    const practice = codingLearnerPractice.create('ci-fixture', delivery);
+    expect(practice.exerciseType).toBe('function');
+    expect(practice.publicCases).toHaveLength(2);
     expect(() => codingAssignmentToAuthoringDefinition({
       ...content,
       ExerciseType: undefined,

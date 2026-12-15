@@ -1,5 +1,4 @@
 import { spawnSync } from 'node:child_process';
-import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { startStackSupervisor } from '../../../scripts/e2e-stack.mjs';
 import { assertAuthoringHostEvidence } from './coding-authoring-browser-contracts.mts';
@@ -7,7 +6,7 @@ import { runAuthoringHostProof } from './coding-authoring-browser-proof.mts';
 import { assertLearnerHostEvidence } from './coding-learner-browser-contracts.mts';
 import { runLearnerHostProof, runCoreCodingProof } from './coding-learner-browser-proof.mts';
 import { assertCoreCodingEvidence } from './coding-cycle-core-contracts.mts';
-import { assertUnshadowedCodeWorkerFaultControls, createCoreCodingWorkerControl, requireIdleCoreCodingStack,
+import { assertCodeWorkerEnvironmentFile, createCoreCodingWorkerControl, requireIdleCoreCodingStack,
   type CoreCodingWorkerControl } from './coding-cycle-worker-control.mts';
 import { verifyCodingCycleToolchain } from './coding-cycle-toolchain-support.mjs';
 import { E2E_ADMIN_TOTP_SECRET } from './sign-in-mfa-support.mjs';
@@ -81,7 +80,7 @@ async function initialize(message: Extract<CodingValidationHostRequest, { type: 
     await verifyCodingCycleToolchain(resolve(root, 'apps/web/public/emception/manifest.json'));
   }
   if (kinds.includes('actual-host-coding-official-cycle')) {
-    assertUnshadowedCodeWorkerFaultControls(await readFile(resolve(root, '.env'), 'utf8'));
+    await assertCodeWorkerEnvironmentFile(resolve(root, '.env'));
     const executor = resolve(root, 'packages/features/grading-executor-code');
     const built = spawnSync(process.execPath, ['build.mjs'], { cwd: executor, stdio: 'inherit' });
     if (built.status !== 0) throw new Error('The official executor build failed.');

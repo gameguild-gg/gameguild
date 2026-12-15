@@ -1,7 +1,6 @@
 #!/usr/bin/env node
 // @ts-check
 import { spawnSync } from 'node:child_process';
-import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { startStackSupervisor } from '../../../scripts/e2e-stack.mjs';
 import { assertCoreCodingEvidence } from './coding-cycle-core-contracts.mts';
@@ -10,11 +9,11 @@ import { runCoreCodingProof } from './coding-learner-browser-proof.mts';
 import { verifyCodingCycleToolchain } from './coding-cycle-toolchain-support.mjs';
 import { E2E_ADMIN_TOTP_SECRET } from './sign-in-mfa-support.mjs';
 import { writeCodingValidationReport } from './coding-validation-report.mts';
-import { assertUnshadowedCodeWorkerFaultControls, createCoreCodingWorkerControl, requireIdleCoreCodingStack } from './coding-cycle-worker-control.mts';
+import { assertCodeWorkerEnvironmentFile, createCoreCodingWorkerControl, requireIdleCoreCodingStack } from './coding-cycle-worker-control.mts';
 
 const environment = resolveLearnerHostEnvironment(process.env);
 const root = resolve(import.meta.dirname, '../../..');
-assertUnshadowedCodeWorkerFaultControls(await readFile(resolve(root, '.env'), 'utf8'));
+await assertCodeWorkerEnvironmentFile(resolve(root, '.env'));
 await requireIdleCoreCodingStack(environment);
 await verifyCodingCycleToolchain(resolve(root, 'apps/web/public/emception/manifest.json'));
 const executor = resolve(root, 'packages/features/grading-executor-code');

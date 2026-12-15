@@ -19,6 +19,16 @@ export function assertUnshadowedCodeWorkerFaultControls(environmentFile: string)
   }
 }
 
+export async function assertCodeWorkerEnvironmentFile(path: string): Promise<void> {
+  let content: string;
+  try { content = await readFile(path, 'utf8'); }
+  catch (error: unknown) {
+    if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return;
+    throw error;
+  }
+  assertUnshadowedCodeWorkerFaultControls(content);
+}
+
 async function requireFreePort(port: number, host: string): Promise<void> {
   await new Promise<void>((accept, reject) => {
     const probe = createServer();

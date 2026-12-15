@@ -8,8 +8,26 @@ import { dirname, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { test } from 'node:test';
 import { assertUnshadowedCodeWorkerFaultControls, createCoreCodingWorkerControl } from './coding-cycle-worker-control.mts';
+import * as workerControls from './coding-cycle-worker-control.mts';
 
 const idle = { webBaseUrl: 'http://localhost:38379', apiBaseUrl: 'http://localhost:38380' };
+
+test('a clean checkout does not need an ignored .env to run the owned proof', async () => {
+  assert.equal(typeof workerControls.assertCodeWorkerEnvironmentFile, 'function');
+  const directory = await mkdtemp(join(tmpdir(), 'coding-clean-environment-'));
+  try {
+    const path = join(directory, '.env');
+    await workerControls.assertCodeWorkerEnvironmentFile(path);
+    await assert.rejects(access(path));
+    await writeFile(path, 'AI__Enabled=false\n');
+    await workerControls.assertCodeWorkerEnvironmentFile(path);
+    for (const key of ['BrowserDirectory', 'BrowserChannel']) {
+      await writeFile(path, `CodeGradingWorker__${key}=conflicting-value\n`);
+      await assert.rejects(workerControls.assertCodeWorkerEnvironmentFile(path), /cannot override browser controls/);
+    }
+    await assert.rejects(workerControls.assertCodeWorkerEnvironmentFile(directory));
+  } finally { await rm(directory, { recursive: true }); }
+});
 
 /** @param {(worker: string) => Promise<void>} check */
 async function fixture(check) {
