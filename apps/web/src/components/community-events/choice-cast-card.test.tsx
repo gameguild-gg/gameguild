@@ -151,7 +151,14 @@ describe('ChoiceCastCard', () => {
       expect(mocks.resolveChoiceCast).toHaveBeenCalledWith({ cycleId: 'c1' });
     });
 
-    fireEvent.click(screen.getByRole('button', { name: 'cast.voidAction' }));
+    // The host controls stay disabled until the resolve transition ends, and the mock is
+    // called before that happens: the next click waits for the control to come back.
+    const voidAction = screen.getByRole('button', { name: 'cast.voidAction' });
+    await waitFor(() => {
+      expect(voidAction).toBeEnabled();
+    });
+
+    fireEvent.click(voidAction);
     fireEvent.change(screen.getByLabelText('cast.voidReasonLabel'), {
       target: { value: 'Holiday week' },
     });

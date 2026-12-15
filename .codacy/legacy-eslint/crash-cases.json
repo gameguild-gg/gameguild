@@ -12,28 +12,10 @@
     "observedAtHead": "6a719e931205469619ad723d83238b714496d6bc"
   },
   {
-    "ruleId": "import/no-cycle",
-    "file": "apps/web/src/app/[locale]/(auth)/email-code/page.test.tsx",
-    "sha256": "5c0fa43b028286518f5f964193ea5c403151bbb4afa8f5979e6951e85321f3bf",
-    "observedAtHead": "6a719e931205469619ad723d83238b714496d6bc"
-  },
-  {
-    "ruleId": "react-native/no-raw-text",
-    "file": "apps/web/src/components/block-content-editor/extras/button/button-editor.tsx",
-    "sha256": "678c62a7fd991f6ab687748e6a639e742866a00283c380f8d5778db640d78f4a",
-    "observedAtHead": "6a719e931205469619ad723d83238b714496d6bc"
-  },
-  {
-    "ruleId": "flowtype/type-import-style",
-    "file": "apps/web/src/components/block-content-editor/extras/markdown/markdown-editor.tsx",
-    "sha256": "88b7d11d8a0c28972c797e264f1c0f6b6bdba3e803781601d861f739e8d4e340",
-    "observedAtHead": "6a719e931205469619ad723d83238b714496d6bc"
-  },
-  {
     "ruleId": "perfectionist/sort-jsx-props",
-    "file": "apps/web/src/components/block-content-editor/extras/source-code/components/source-code-editor-view.tsx",
-    "sha256": "4f024999d3cabb17b6ae38a6f14b025f468f5b4ccb158603c6d7581013f9506f",
-    "observedAtHead": "6a719e931205469619ad723d83238b714496d6bc"
+    "file": ".codacy/legacy-eslint/fixtures/jsx-prop-sort-overlap.tsx",
+    "sha256": "db5e1d6ab65b29e4cb0de95ebdf88b230419d4e01e37744157c765311254e503",
+    "observedAtHead": "b0a2e4aebca276572813ecc288cb3699db82f921"
   },
   {
     "ruleId": "jsx-a11y/prefer-tag-over-role",
@@ -50,8 +32,8 @@
   {
     "ruleId": "@shopify/prefer-class-properties",
     "file": "packages/infrastructure/client/src/runtime/auth/refresh.ts",
-    "sha256": "615d77d3615a80e1278856ccb3484ece1ea47b6768d17fb8ada17645c0ddae6b",
-    "observedAtHead": "273d719659c437d986272635d516687bddfb20b3"
+    "sha256": "82f454252f358917825bb110bdc498a950714e84dd256f9dc04ca0d37a0ecde5",
+    "observedAtHead": "f6d7b4c4198cf53bc4a47a7c4b0e9233514b0beb"
   },
   {
     "ruleId": "es-x/no-set-prototype-union",
@@ -74,7 +56,7 @@
   {
     "ruleId": "vue/max-len",
     "file": "packages/infrastructure/client/src/generated/types.gen.ts",
-    "sha256": "19f2e28e9cf613a00bdd07291256f31d1d2c4a768a78e3c1004269ba88d3bf16",
-    "observedAtHead": "281bac1908129fc6843c1eda8434d2ccd164fa25"
+    "sha256": "300fd8df2e7fbae79635da7a56feabdf32b946114b92d8dbd04a6da5fad99432",
+    "observedAtHead": "f6d7b4c4198cf53bc4a47a7c4b0e9233514b0beb"
   }
 ]
