@@ -237,11 +237,6 @@
       "count": 1
     }
   },
-  "src/app/[locale]/(public)/jobs/page.tsx": {
-    "@typescript-eslint/require-await": {
-      "count": 1
-    }
-  },
   "src/app/[locale]/(public)/members/[member]/loading.tsx": {
     "@typescript-eslint/require-await": {
       "count": 1
