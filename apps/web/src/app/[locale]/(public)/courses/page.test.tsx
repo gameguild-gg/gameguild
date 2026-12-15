@@ -151,6 +151,21 @@ describe('CoursesPage', () => {
     expect(publicCourseCatalogMock).not.toHaveBeenCalled();
   });
 
+  it('pairs each practical guide with its own cover and one link', async () => {
+    getPublicCourseCatalogMock.mockResolvedValue({ success: true, data: courseFixtures });
+    await renderCoursesPage();
+
+    const guides = within(screen.getByRole('region', { name: 'Practical guides' }));
+    const items = guides.getAllByRole('listitem');
+    expect(items).toHaveLength(4);
+    for (const item of items) {
+      const link = within(item).getByRole('link');
+      const slug = link.getAttribute('href')?.split('/').pop();
+      expect(within(link).getByAltText('')).toHaveAttribute('src', expect.stringContaining(`guide-${slug}.webp`));
+      expect(within(link).getByRole('heading', { level: 3 })).toBeVisible();
+    }
+  });
+
   it('keeps published courses separate from previews and moves the filters to All courses', async () => {
     getPublicCourseCatalogMock.mockResolvedValue({ success: true, data: courseFixtures });
     const { default: AllCourses } = await import('./all/page');

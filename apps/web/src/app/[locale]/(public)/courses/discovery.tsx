@@ -16,6 +16,8 @@ export const primary =
   ' inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-guild-accent px-5 text-base font-bold text-zinc-950 hover:bg-guild-hover active:bg-guild-pressed';
 const heading = 'text-2xl leading-tight font-bold tracking-tight text-balance sm:text-3xl';
 const row = 'mb-3 flex flex-wrap items-center justify-between gap-x-4 sm:mb-5';
+const previewGrid = 'grid gap-x-6 gap-y-5 sm:grid-cols-2 lg:gap-x-8 lg:gap-y-6';
+const previewLink = 'h-full items-center gap-3 md:gap-4 xl:gap-5';
 
 export function CourseShelf({ items }: { items: CoursePick[] }) {
   const t = useTranslations('courseCatalog');
@@ -87,15 +89,15 @@ export function LearningPaths({ directory = false }: { directory?: boolean }) {
           </Link>
         </div>
       )}
-      <ul className={directory ? 'grid gap-7 sm:grid-cols-2' : 'grid gap-x-10 gap-y-5 sm:grid-cols-2'}>
+      <ul className={directory ? 'grid gap-7 sm:grid-cols-2' : previewGrid}>
         {paths.map((path) => {
           const local = path.area === 'programming' || path.area === 'ai-systems';
           const Title = directory ? 'h2' : 'h3';
           return (
             <li key={path.slug} className="min-w-0">
-              <Link href={`/programs/${path.slug}`} className={`${focus} group flex rounded-xl ${directory ? 'flex-col gap-4' : 'items-center gap-4'}`}>
+              <Link href={`/programs/${path.slug}`} className={`${focus} group flex rounded-xl ${directory ? 'flex-col gap-4' : previewLink}`}>
                 <div
-                  className={`relative shrink-0 overflow-hidden rounded-xl ${directory ? 'aspect-[2.2] w-full' : 'aspect-square w-20 sm:w-24 lg:aspect-[1.6] lg:w-1/3 lg:max-w-48'}`}
+                  className={`relative shrink-0 overflow-hidden rounded-xl ${directory ? 'aspect-[2.2] w-full' : 'aspect-square w-[34%] max-w-60 min-[28rem]:aspect-[4/3] sm:aspect-square md:aspect-[4/3] lg:aspect-[1.5]'}`}
                 >
                   <Cover
                     fallback={
@@ -105,12 +107,12 @@ export function LearningPaths({ directory = false }: { directory?: boolean }) {
                           ? '/assets/images/pathfinding.webp'
                           : path.image
                     }
-                    sizes={directory ? '(min-width:640px) 50vw, 100vw' : '192px'}
+                    sizes={directory ? '(min-width:640px) 50vw, 100vw' : '(min-width: 1440px) 240px, (min-width: 1024px) 17vw, (min-width: 640px) 192px, 240px'}
                   />
                 </div>
                 <div className="min-w-0">
                   <Title
-                    className={`flex items-center gap-2 font-semibold tracking-tight text-balance group-hover:text-guild-accent ${directory ? 'text-2xl sm:text-3xl' : 'text-lg lg:text-xl'}`}
+                    className={`flex items-center gap-2 font-semibold tracking-tight text-balance group-hover:text-guild-accent ${directory ? 'text-2xl sm:text-3xl' : 'text-lg leading-tight md:text-xl xl:text-2xl'}`}
                   >
                     {local ? t(`pathTitles.${path.area}`) : path.title}
                     <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-guild-accent" />
@@ -140,15 +142,18 @@ export function PracticeGuides({ locale }: { locale: string }) {
           {t('allGuides')} <ArrowRight className="size-4" aria-hidden="true" />
         </Link>
       </div>
-      <ul className="grid gap-x-10 sm:grid-cols-2">
+      <ul className={previewGrid}>
         {fieldGuides(locale).map((guide) => (
-          <li key={guide.slug} className="border-t border-white/10">
-            <Link href={guide.href} className={`${focus} group flex h-full items-center justify-between gap-4 py-4`}>
-              <div>
+          <li key={guide.slug} className="min-w-0">
+            <Link href={guide.href} className={`${focus} group flex rounded-xl ${previewLink}`}>
+              <div className="relative aspect-square w-20 shrink-0 overflow-hidden rounded-xl md:w-24 lg:aspect-[1.5] lg:w-32 xl:w-40">
+                <Cover fallback={guide.cover} sizes="(min-width: 1280px) 160px, (min-width: 1024px) 128px, (min-width: 768px) 144px, 120px" />
+              </div>
+              <div className="min-w-0">
                 <p className="text-xs font-semibold text-guild-accent sm:text-sm">{guide.topic}</p>
                 <h3 className="mt-1 text-base leading-snug font-semibold text-balance underline-offset-4 group-hover:underline lg:text-lg">{guide.title}</h3>
               </div>
-              <ArrowRight className="size-4 shrink-0 text-zinc-400 group-hover:text-guild-accent" aria-hidden="true" />
+              <ArrowRight className="ml-auto hidden size-4 shrink-0 text-zinc-400 group-hover:text-guild-accent md:block" aria-hidden="true" />
             </Link>
           </li>
         ))}
