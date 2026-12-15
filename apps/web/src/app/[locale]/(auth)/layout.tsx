@@ -68,16 +68,16 @@ export default async function Layout({ children, params }: LayoutProps<'/[locale
 
   return (
     <div className="dark guild-auth group/auth-shell flex min-h-svh flex-col bg-guild-canvas text-white">
-      <main className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 place-items-center px-4 py-6 has-[[data-auth-screen=sign-in]]:grid-rows-[minmax(0,3fr)_var(--sign-in-brand-space)_auto_minmax(0,1fr)] has-[[data-auth-screen=sign-in]]:py-0 [--sign-in-brand-gap:2rem] [--sign-in-brand-space:4.75rem] sm:px-6 sm:py-10 sm:[--sign-in-brand-gap:4rem] sm:[--sign-in-brand-space:6.75rem] sm:has-[[data-auth-screen=sign-in]]:grid-rows-[minmax(0,1fr)_var(--sign-in-brand-space)_auto_minmax(0,1fr)] lg:px-8 [@media(max-width:639px)_and_(max-height:640px)]:[--sign-in-brand-gap:0.5rem] [@media(max-width:639px)_and_(max-height:640px)]:[--sign-in-brand-space:3rem]">
-        <div className="flex w-full flex-col items-center gap-6 has-[[data-auth-screen=sign-in]]:contents">
-          <GameGuildLogo className="group-has-[[data-auth-screen=sign-in]]/auth-shell:row-span-2 group-has-[[data-auth-screen=sign-in]]/auth-shell:row-start-1 group-has-[[data-auth-screen=sign-in]]/auth-shell:mb-(--sign-in-brand-gap) group-has-[[data-auth-screen=sign-in]]/auth-shell:self-end" />
-          <section className="w-full max-w-md has-[[data-auth-screen=sign-in]]:row-start-3 has-[[data-auth-screen=sign-in]]:max-w-[22.5rem] [@media(max-width:639px)_and_(max-height:640px)]:has-[[data-auth-screen=sign-in]]:max-w-[20.25rem]">
+      <main className="mx-auto grid w-full max-w-7xl flex-1 grid-cols-1 place-items-center px-4 py-6 has-[[data-auth-screen]]:grid-rows-[minmax(0,3fr)_var(--auth-brand-space)_auto_minmax(0,1fr)] has-[[data-auth-screen]]:py-2 [--auth-brand-gap:2rem] [--auth-brand-space:4.75rem] sm:px-6 sm:py-10 sm:[--auth-brand-gap:4rem] sm:[--auth-brand-space:6.75rem] sm:has-[[data-auth-screen]]:grid-rows-[minmax(0,1fr)_var(--auth-brand-space)_auto_minmax(0,1fr)] lg:px-8 [@media(max-width:639px)_and_(max-height:640px)]:[--auth-brand-gap:0.5rem] [@media(max-width:639px)_and_(max-height:640px)]:[--auth-brand-space:3rem]">
+        <div className="flex w-full flex-col items-center gap-6 has-[[data-auth-screen]]:contents">
+          <GameGuildLogo className="group-has-[[data-auth-screen]]/auth-shell:row-span-2 group-has-[[data-auth-screen]]/auth-shell:row-start-1 group-has-[[data-auth-screen]]/auth-shell:mb-(--auth-brand-gap) group-has-[[data-auth-screen]]/auth-shell:self-end" />
+          <section className="w-full max-w-md has-[[data-auth-screen]]:row-start-3 has-[[data-auth-screen]]:max-w-[22.5rem] [@media(max-width:639px)_and_(max-height:640px)]:has-[[data-auth-screen]]:max-w-[20.25rem]">
             {children}
           </section>
         </div>
       </main>
 
-      <footer className="mx-auto w-full max-w-7xl px-6 pb-6 text-center max-sm:group-has-[[data-auth-screen=sign-in]]/auth-shell:pb-2">
+      <footer className="mx-auto w-full max-w-7xl px-6 pb-6 text-center max-sm:group-has-[[data-auth-screen]]/auth-shell:pt-2 max-sm:group-has-[[data-auth-screen]]/auth-shell:pb-2">
         <p className="mx-auto w-fit text-center text-xs leading-relaxed text-balance text-zinc-400 sm:text-sm">
           <span className="hidden group-has-[[data-auth-screen=sign-in]]/auth-shell:inline">
             {t.rich('signIn', policyLinks)}

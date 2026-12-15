@@ -5,7 +5,7 @@ import { Link, useRouter } from "@/i18n/navigation";
 import { useAuth } from "@game-guild/client/react";
 import { cn } from "@/lib/utils";
 import { Button } from "@game-guild/ui/components/button";
-import { Card, CardContent, CardHeader } from "@game-guild/ui/components/card";
+import { AccountCard, accountLinkClassName } from "@/components/auth/account-card";
 import {
   Field,
   FieldDescription,
@@ -18,11 +18,9 @@ import { Checkbox } from "@game-guild/ui/components/checkbox";
 import { PasswordInput } from "@/components/ui/password-input";
 import { TurnstileWidget } from "@/components/antibot/turnstile-widget";
 import { EmailCodeSignInForm, type EmailCodeSignInMessages } from "@/components/auth/email-code-sign-in-form";
-import { signInSubmitClassName } from "@/components/auth/sign-in-control-styles";
+import { accountSubmitClassName } from "@/components/auth/sign-in-control-styles";
 
 const subscribeToHydration = () => () => undefined;
-const accountLinkClassName =
-  "inline-flex min-h-7 items-center rounded-sm text-guild-accent underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-guild-accent";
 
 const defaultMessages = {
   heading: "Welcome back",
@@ -302,7 +300,7 @@ export function SignInForm({
                 <Button
                   type="submit"
                   size="lg"
-                  className={cn(signInSubmitClassName, "h-auto px-3 py-2 whitespace-normal")}
+                  className={cn(accountSubmitClassName, "h-auto px-3 py-2 whitespace-normal")}
                   disabled={isLoading || !isHydrated}
                 >
                   {isLoading ? messages.submitting : messages.submit}
@@ -367,34 +365,32 @@ export function SignInForm({
   );
 
   return (
-    <div className={cn("@container flex flex-col gap-2 sm:gap-6", className)} data-auth-screen="sign-in" {...props}>
-      <Card className="gap-7 bg-guild-panel text-white ring-white/10 [--card-spacing:max(var(--card-min-inset),calc((100cqw_-_300px)/2))] [--card-min-inset:0.875rem] [@media(max-width:639px)_and_(max-height:640px)]:gap-3 [@media(max-width:639px)_and_(max-height:640px)]:[--card-min-inset:0.75rem]">
-        <CardHeader>
-          <h1 className="text-start font-heading text-[1.375rem] leading-tight font-semibold tracking-tight sm:text-center sm:text-3xl">
-            {messages.heading}
-          </h1>
-        </CardHeader>
-        <CardContent>
-          <div className="flex w-full flex-col gap-7 sm:gap-6 [@media(max-width:639px)_and_(max-height:640px)]:gap-3" data-sign-in-controls>
-            {credentials}
-            {providers && (
-              <div className="invisible absolute flex h-0 w-full flex-col gap-7 overflow-hidden has-[[data-sign-in-provider]]:visible has-[[data-sign-in-provider]]:static has-[[data-sign-in-provider]]:h-auto has-[[data-sign-in-provider]]:overflow-visible sm:gap-6 [@media(max-width:639px)_and_(max-height:640px)]:gap-3">
-                {divider}
-                {providers}
-              </div>
-            )}
+    <AccountCard
+      screen="sign-in"
+      heading={messages.heading}
+      className={className}
+      footer={
+        <>
+          {signUpCopy.prompt}{" "}
+          <Link
+            href={redirectTo ? `/sign-up?redirectTo=${encodeURIComponent(redirectTo)}` : "/sign-up"}
+            className={accountLinkClassName}
+          >
+            {signUpCopy.label}
+          </Link>
+        </>
+      }
+      {...props}
+    >
+      <div className="flex w-full flex-col gap-7 sm:gap-6 [@media(max-width:639px)_and_(max-height:640px)]:gap-3" data-sign-in-controls>
+        {credentials}
+        {providers && (
+          <div className="invisible absolute flex h-0 w-full flex-col gap-7 overflow-hidden has-[[data-sign-in-provider]]:visible has-[[data-sign-in-provider]]:static has-[[data-sign-in-provider]]:h-auto has-[[data-sign-in-provider]]:overflow-visible sm:gap-6 [@media(max-width:639px)_and_(max-height:640px)]:gap-3">
+            {divider}
+            {providers}
           </div>
-        </CardContent>
-      </Card>
-      <p className="text-center text-sm text-zinc-300">
-        {signUpCopy.prompt}{" "}
-        <Link
-          href={redirectTo ? `/sign-up?redirectTo=${encodeURIComponent(redirectTo)}` : "/sign-up"}
-          className={accountLinkClassName}
-        >
-          {signUpCopy.label}
-        </Link>
-      </p>
-    </div>
+        )}
+      </div>
+    </AccountCard>
   );
 }

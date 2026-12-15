@@ -2,24 +2,19 @@
 
 import { type FormEvent, useEffect, useState } from "react"
 import { Link } from "@/i18n/navigation"
-import { useLocale } from "next-intl"
+import { useLocale, useTranslations } from "next-intl"
 import { useAuth } from "@game-guild/client/react"
 import { trackHomeSignup } from "@/lib/analytics/home-journey"
 import { trackVerifiedConversion } from "@/lib/analytics/track-conversion"
-import { cn } from "@/lib/utils"
 import {
   clearGuestSession,
   loadGuestSession,
 } from "@/lib/auth/guest-session"
 import { emailVerificationPath } from "@/lib/auth/email-verification"
 import { Button } from "@game-guild/ui/components/button"
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@game-guild/ui/components/card"
+import { AccountCard, accountLinkClassName } from "@/components/auth/account-card"
+import { accountSubmitClassName } from "@/components/auth/sign-in-control-styles"
+import { AccountVerification } from "@/components/auth/account-verification"
 import {
   Field,
   FieldDescription,
@@ -29,7 +24,6 @@ import {
 } from "@game-guild/ui/components/field"
 import { Input } from "@game-guild/ui/components/input"
 import { PasswordInput } from "@/components/ui/password-input"
-import { TurnstileWidget } from "@/components/antibot/turnstile-widget"
 
 function onRegistered(authoritativeId: string) {
   trackHomeSignup("membership", () =>
@@ -59,8 +53,17 @@ export function SignupForm({
   useEffect(() => trackHomeSignup("signup_start"), [])
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
-  const locale = useLocale()
-  const pt = locale === "pt-BR"
+  const [attempt, setAttempt] = useState(0)
+  const pt = useLocale() === "pt-BR"
+  const t = useTranslations("accountForm")
+  const fields = useTranslations("signIn.passwordForm")
+  const example = useTranslations("emailCode.request")
+  const failure = error && (
+    /already (registered|exists)|already in use/i.test(error.message) ? t("signUp.duplicate")
+    : /rate limit|too many/i.test(error.message) ? t("limited")
+    : /bot check|captcha/i.test(error.message) ? t("verificationFailed")
+    : t("signUp.failed")
+  )
 
   function clearFieldError(field: string) {
     setFieldErrors((prev) => {
@@ -73,6 +76,7 @@ export function SignupForm({
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
+    if (isLoading) return
     clearError()
     setFieldErrors({})
 
@@ -84,18 +88,20 @@ export function SignupForm({
 
     const errors: Record<string, string> = {}
 
-    if (!name) errors.name = (pt ? "Informe seu nome completo." : "Full name is required.")
-    if (!email) errors.email = (pt ? "Informe seu e-mail." : "Email is required.")
-    if (!password) errors.password = (pt ? "Informe sua senha." : "Password is required.")
-    else if (password.length < 8)
-      errors.password = (pt ? "A senha deve ter pelo menos 8 caracteres." : "Password must be at least 8 characters.")
-    if (!confirmPassword)
-      errors["confirm-password"] = (pt ? "Confirme sua senha." : "Please confirm your password.")
+    if (!name) errors.name = t("signUp.nameRequired")
+    if (!email) errors.email = fields("requireEmail")
+    else if (e.currentTarget.querySelector<HTMLInputElement>("#email")?.validity.typeMismatch)
+      errors.email = fields("invalidEmail")
+    if (!password) errors.password = fields("requirePassword")
+    else if (password.length < 8) errors.password = t("signUp.shortPassword")
+    if (!confirmPassword) errors["confirm-password"] = t("signUp.confirmRequired")
     else if (password && password !== confirmPassword)
-      errors["confirm-password"] = (pt ? "As senhas não coincidem." : "Passwords do not match.")
+      errors["confirm-password"] = t("signUp.mismatch")
 
-    if (Object.keys(errors).length > 0) {
+    const firstError = Object.keys(errors)[0]
+    if (firstError) {
       setFieldErrors(errors)
+      e.currentTarget.querySelector<HTMLInputElement>("#" + firstError)?.focus()
       return
     }
 
@@ -131,127 +137,122 @@ export function SignupForm({
     } catch {
       // Single-use token: reset on failure so the widget re-issues a fresh one.
       setTurnstileToken(null)
-      // error state is set by useAuth
+      setAttempt((value) => value + 1)
     }
   }
 
   return (
-    <div className={cn("flex flex-col gap-6", className)} {...props}>
-      <Card className="bg-guild-panel text-white ring-white/10 max-sm:[--card-spacing:1.25rem]">
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl">
-            <h1>{pt ? "Crie sua conta no GameGuild" : "Create your GameGuild account"}</h1>
-          </CardTitle>
-          <CardDescription className="text-zinc-300">
-            {pt ? "Participe da comunidade para compartilhar seu trabalho e testar jogos." : "Join the community to share your work and take part in playtests."}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {providers && <div className="relative">{providers}</div>}
-          <form onSubmit={(event) => void handleSubmit(event)} noValidate>
-            <FieldGroup className="max-sm:gap-4">
-              {guestUpgradeNotice ? (
-                <p
-                  data-testid="guest-upgrade-notice"
-                  className="rounded-md border border-guild-accent/25 bg-guild-accent/10 px-3 py-2 text-sm text-guild-hover"
-                >
-                  {guestUpgradeNotice}
-                </p>
-              ) : null}
-              <Field>
-                <FieldLabel htmlFor="name">{pt ? "Nome completo" : "Full Name"}</FieldLabel>
-                <Input
-                  id="name"
-                  name="name"
-                  type="text"
-                  placeholder={pt ? "Ana Silva" : "John Doe"}
-                  autoComplete="name"
-                  required
-                  disabled={isLoading}
-                  aria-invalid={!!fieldErrors.name}
-                  onChange={() => clearFieldError("name")}
-                />
-                {fieldErrors.name && (
-                  <FieldError>{fieldErrors.name}</FieldError>
-                )}
-              </Field>
-              <Field>
-                <FieldLabel htmlFor="email">{pt ? "E-mail" : "Email"}</FieldLabel>
-                <Input
-                  id="email"
-                  name="email"
-                  type="email"
-                  placeholder={pt ? "nome@example.com" : "name@example.com"}
-                  autoComplete="email"
-                  required
-                  disabled={isLoading}
-                  aria-invalid={!!fieldErrors.email}
-                  onChange={() => clearFieldError("email")}
-                />
-                {fieldErrors.email && (
-                  <FieldError>{fieldErrors.email}</FieldError>
-                )}
-              </Field>
-              <Field>
-                <Field className="grid gap-4 sm:grid-cols-2">
-                  <Field>
-                    <FieldLabel htmlFor="password">{pt ? "Senha" : "Password"}</FieldLabel>
-                    <PasswordInput
-                      id="password"
-                      name="password"
-                      autoComplete="new-password"
-                      required
-                      disabled={isLoading}
-                      aria-invalid={!!fieldErrors.password}
-                      onChange={() => clearFieldError("password")}
-                    />
-                    {fieldErrors.password && (
-                      <FieldError>{fieldErrors.password}</FieldError>
-                    )}
-                  </Field>
-                  <Field>
-                    <FieldLabel htmlFor="confirm-password">
-                      {pt ? "Confirmar senha" : "Confirm Password"}
-                    </FieldLabel>
-                    <PasswordInput
-                      id="confirm-password"
-                      name="confirm-password"
-                      autoComplete="new-password"
-                      required
-                      disabled={isLoading}
-                      aria-invalid={!!fieldErrors["confirm-password"]}
-                      onChange={() => clearFieldError("confirm-password")}
-                    />
-                    {fieldErrors["confirm-password"] && (
-                      <FieldError>{fieldErrors["confirm-password"]}</FieldError>
-                    )}
-                  </Field>
-                </Field>
-                <FieldDescription className="text-zinc-400">
-                  {pt ? "Use pelo menos 8 caracteres." : "Must be at least 8 characters long."}
-                </FieldDescription>
-              </Field>
-              {error && <FieldError>{error.message}</FieldError>}
-              <Field>
-                <TurnstileWidget onToken={setTurnstileToken} action="sign-up" id="sign-up-turnstile" />
-                <Button type="submit" disabled={isLoading}>
-                  {isLoading ? (pt ? "Criando conta…" : "Creating account...") : (pt ? "Criar conta" : "Create Account")}
-                </Button>
-                <FieldDescription className="text-center text-zinc-300">
-                  {pt ? "Já tem uma conta?" : "Already have an account?"}{" "}
-                  <Link
-                    href={redirectTo ? `/sign-in?redirectTo=${encodeURIComponent(redirectTo)}` : "/sign-in"}
-                    locale={locale}
-                    className="text-guild-accent underline-offset-4 hover:underline"
-                  >
-                    {pt ? "Entrar" : "Sign in"}
-                  </Link>
-                </FieldDescription>
-              </Field>
-            </FieldGroup>
-          </form>
-        </CardContent>
-      </Card>
-    </div>
+    <AccountCard
+      screen="sign-up"
+      heading={t("signUp.title")}
+      className={className}
+      footer={
+        <>
+          {t("signUp.existing")}{" "}
+          <Link
+            href={redirectTo ? `/sign-in?redirectTo=${encodeURIComponent(redirectTo)}` : "/sign-in"}
+            className={accountLinkClassName}
+          >
+            {t("signIn")}
+          </Link>
+        </>
+      }
+      {...props}
+    >
+      {providers && <div className="relative has-[[data-sign-in-provider]]:mb-4">{providers}</div>}
+      <form method="post" onSubmit={(event) => void handleSubmit(event)} noValidate aria-busy={isLoading}>
+        <FieldGroup className="gap-3 sm:gap-4 [@media(max-width:639px)_and_(max-height:640px)]:gap-2">
+          {guestUpgradeNotice && (
+            <p data-testid="guest-upgrade-notice" className="rounded-md border border-guild-accent/25 bg-guild-accent/10 px-3 py-2 text-sm text-guild-hover">
+              {guestUpgradeNotice}
+            </p>
+          )}
+          <Field className="gap-1 sm:gap-2">
+            <FieldLabel htmlFor="name">{t("signUp.name")}</FieldLabel>
+            <Input
+              id="name"
+              name="name"
+              placeholder={t("signUp.namePlaceholder")}
+              autoComplete="name"
+              enterKeyHint="next"
+              required
+              disabled={isLoading}
+              className="px-4"
+              aria-invalid={!!fieldErrors.name}
+              aria-describedby={fieldErrors.name ? "name-error" : undefined}
+              onChange={() => clearFieldError("name")}
+            />
+            {fieldErrors.name && <FieldError id="name-error" className="text-red-300">{fieldErrors.name}</FieldError>}
+          </Field>
+          <Field className="gap-1 sm:gap-2">
+            <FieldLabel htmlFor="email">{fields("email")}</FieldLabel>
+            <Input
+              id="email"
+              name="email"
+              type="email"
+              placeholder={example("emailPlaceholder")}
+              autoComplete="email"
+              enterKeyHint="next"
+              required
+              disabled={isLoading}
+              className="px-4"
+              aria-invalid={!!fieldErrors.email}
+              aria-describedby={fieldErrors.email ? "email-error" : undefined}
+              onChange={() => clearFieldError("email")}
+            />
+            {fieldErrors.email && <FieldError id="email-error" className="text-red-300">{fieldErrors.email}</FieldError>}
+          </Field>
+          <Field className="gap-1 sm:gap-2">
+            <FieldLabel htmlFor="password">{fields("password")}</FieldLabel>
+            <PasswordInput
+              id="password"
+              name="password"
+              autoComplete="new-password"
+              enterKeyHint="next"
+              showPasswordLabel={fields("showPassword")}
+              hidePasswordLabel={fields("hidePassword")}
+              required
+              disabled={isLoading}
+              className="pl-4"
+              aria-invalid={!!fieldErrors.password}
+              aria-describedby="password-help"
+              onChange={() => clearFieldError("password")}
+            />
+            {fieldErrors.password ? (
+              <FieldError id="password-help" className="text-red-300">{fieldErrors.password}</FieldError>
+            ) : (
+              <FieldDescription id="password-help" className="text-xs text-zinc-400">{t("signUp.passwordHint")}</FieldDescription>
+            )}
+          </Field>
+          <Field className="gap-1 sm:gap-2">
+            <FieldLabel htmlFor="confirm-password">{t("signUp.confirm")}</FieldLabel>
+            <PasswordInput
+              id="confirm-password"
+              name="confirm-password"
+              autoComplete="new-password"
+              enterKeyHint="go"
+              showPasswordLabel={t("signUp.showConfirm")}
+              hidePasswordLabel={t("signUp.hideConfirm")}
+              required
+              disabled={isLoading}
+              className="pl-4"
+              aria-invalid={!!fieldErrors["confirm-password"]}
+              aria-describedby={fieldErrors["confirm-password"] ? "confirm-error" : undefined}
+              onChange={() => clearFieldError("confirm-password")}
+            />
+            {fieldErrors["confirm-password"] && (
+              <FieldError id="confirm-error" className="text-red-300">{fieldErrors["confirm-password"]}</FieldError>
+            )}
+          </Field>
+          <Field className="gap-2">
+            <AccountVerification key={attempt} onToken={setTurnstileToken} action="sign-up" />
+            {failure && <FieldError className="text-red-300">{failure}</FieldError>}
+            <Button type="submit" className={accountSubmitClassName} disabled={isLoading}>
+              {isLoading ? t("signUp.pending") : t("signUp.submit")}
+            </Button>
+          </Field>
+        </FieldGroup>
+      </form>
+    </AccountCard>
   )
 }

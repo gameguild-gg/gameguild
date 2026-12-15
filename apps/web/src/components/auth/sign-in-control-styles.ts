@@ -3,6 +3,6 @@ export const signInButtonFeedback =
 
 export const signInProviderTile = "size-11 shrink-0 rounded-xl " + signInButtonFeedback;
 
-export const signInSubmitClassName =
+export const accountSubmitClassName =
   "w-full rounded-xl focus-visible:ring-ring/60 " +
   signInButtonFeedback;

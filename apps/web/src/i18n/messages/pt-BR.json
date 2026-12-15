@@ -187,6 +187,41 @@
     "signIn": "Ao entrar, você concorda com nossos <terms>Termos de Serviço</terms> e nossa <privacy>Política de Privacidade</privacy>.",
     "continue": "Ao continuar, você concorda com nossos <terms>Termos de Serviço</terms> e nossa <privacy>Política de Privacidade</privacy>."
   },
+  "accountForm": {
+    "signIn": "Entrar",
+    "signUp": {
+      "title": "Crie sua conta",
+      "name": "Nome completo",
+      "namePlaceholder": "Ana Silva",
+      "nameRequired": "Informe seu nome completo.",
+      "passwordHint": "Use pelo menos 8 caracteres.",
+      "shortPassword": "A senha deve ter pelo menos 8 caracteres.",
+      "confirm": "Confirmar senha",
+      "confirmRequired": "Confirme sua senha.",
+      "mismatch": "As senhas não coincidem.",
+      "showConfirm": "Mostrar confirmação da senha",
+      "hideConfirm": "Ocultar confirmação da senha",
+      "submit": "Criar conta",
+      "pending": "Criando conta…",
+      "existing": "Já tem uma conta?",
+      "duplicate": "Este e-mail já está cadastrado. Entre ou redefina sua senha.",
+      "failed": "Não foi possível criar sua conta. Confira os dados e tente de novo."
+    },
+    "recovery": {
+      "title": "Redefina sua senha",
+      "description": "Informe o e-mail da sua conta para receber um link de redefinição.",
+      "submit": "Enviar link",
+      "pending": "Enviando…",
+      "back": "Voltar ao login",
+      "sent": "Confira seu e-mail",
+      "sentDescription": "Se houver uma conta com o e-mail <address>{email}</address>, você receberá um link para redefinir a senha.",
+      "retryPrompt": "Não recebeu o e-mail?",
+      "retry": "Tentar de novo",
+      "failed": "Não foi possível enviar o link. Tente de novo em alguns minutos."
+    },
+    "limited": "Muitas tentativas. Aguarde um pouco e tente de novo.",
+    "verificationFailed": "Conclua a verificação de segurança e tente de novo."
+  },
   "signIn": {
     "passwordForm": {
       "heading": "Boas-vindas",
