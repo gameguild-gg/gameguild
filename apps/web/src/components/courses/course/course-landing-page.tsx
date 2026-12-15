@@ -252,9 +252,9 @@ export function CourseLandingPage({ course, viewerAccess, products = [], selecte
   const hasJourney = !rows.length && !!showcase?.journey?.length;
   const sections: CourseSection[] = [];
   if (hasOverview) sections.push('overview');
+  if (projects.length || isPreviewSlug(slug)) sections.push('projects');
   if (isPreviewSlug(slug)) sections.push('exercise');
   if (rows.length || hasJourney) sections.push('curriculum');
-  if (projects.length || isPreviewSlug(slug)) sections.push('projects');
   if (slug) sections.push('enrollment');
   if (getProgramForCourse(slug)) sections.push('path');
   if (faq.length) sections.push('faq');
@@ -275,6 +275,7 @@ export function CourseLandingPage({ course, viewerAccess, products = [], selecte
         }
       />
       {hasOverview && <CourseOverview outcomes={outcomes} requirements={requirements} facts={curated && <CourseFacts course={course} products={products} />} />}
+      {projects.length ? <CourseProjectCarousel projects={projects} /> : isPreviewSlug(slug) && <CourseProjects slug={slug} />}
       {isPreviewSlug(slug) && <CoursePractice slug={slug} />}
       {!!rows.length && <Outline rows={rows} curated={curated} lessonCount={lessonCount} />}
       {hasJourney && showcase?.journey && (
@@ -297,7 +298,6 @@ export function CourseLandingPage({ course, viewerAccess, products = [], selecte
           </ol>
         </section>
       )}
-      {projects.length ? <CourseProjectCarousel projects={projects} /> : isPreviewSlug(slug) && <CourseProjects slug={slug} />}
       <Suspense fallback={null}>
         <RelatedCourses courses={relatedCourses} current={slug} />
       </Suspense>

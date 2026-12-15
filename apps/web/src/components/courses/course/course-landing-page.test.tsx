@@ -215,7 +215,8 @@ describe('CoursePreview', () => {
     expect(within(exercise).getByText(copy.example)).toBeVisible();
     const projects = document.getElementById('projects')!;
     expect(screen.getByRole('link', { name: 'Projects' })).toHaveAttribute('href', '#projects');
-    expect(outline.nextElementSibling).toBe(projects);
+    expect(projects.nextElementSibling).toBe(exercise);
+    expect(exercise.nextElementSibling).toBe(outline);
     expect(within(projects).getByRole('heading', { name: messages.courseDetails.examples[slug].title })).toBeVisible();
     expect(document.getElementById('enrollment')).toBeNull();
     expect(screen.getByText(messages.courseCatalog.previewNotice)).toBeVisible();
@@ -232,7 +233,7 @@ describe('CoursePreview', () => {
       .getAllByRole('link')
       .slice(0, -1)
       .map((link) => link.getAttribute('href')?.slice(1));
-    expect(ids).toEqual(['overview', 'exercise', 'curriculum', 'projects', 'more']);
+    expect(ids).toEqual(['overview', 'projects', 'exercise', 'curriculum', 'more']);
     expect([...document.querySelectorAll('section[id]')].map((el) => el.id)).toEqual(ids);
     expect(within(nav).getByRole('link', { name: 'Tópicos' })).toHaveAttribute('href', '#curriculum');
   });
@@ -317,7 +318,8 @@ describe('CourseLandingPage', () => {
     expect(within(projects).getAllByRole('figure')).toHaveLength(3);
     expect(within(projects).getByText('Catch the Cat')).toBeVisible();
     const offer = document.getElementById('enrollment')!;
-    expect(projects.nextElementSibling).toBe(offer);
+    expect(projects.nextElementSibling?.id).toBe('exercise');
+    expect(document.getElementById('exercise')?.nextElementSibling).toBe(offer);
     expect(within(offer).getByText('60 hr')).toBeVisible();
     expect(within(offer).getByText('Intermediate')).toBeVisible();
     expect(offer.nextElementSibling).toBe(path);
@@ -483,7 +485,20 @@ describe('CourseLandingPage', () => {
     );
     expect(screen.getByText('Flocking behavior')).toBeVisible();
     expect(screen.getByText('Week 02: Flocking Behavior')).not.toBeVisible();
-    expect(within(document.getElementById('course-top')!).getByText(/2 lessons/)).toBeVisible();
+    const hero = within(document.getElementById('course-top')!);
+    expect(hero.getByText(/2 lessons/)).toBeVisible();
+    expect(hero.getByText('Enrollment open')).toBeVisible();
+    expect(hero.getByRole('button', { name: 'Enroll' })).toBeVisible();
+    expect(hero.getByRole('link', { name: 'Try an exercise' })).toHaveAttribute('href', '#exercise');
+    expect([...document.querySelectorAll('#course-top ~ section[id], #course-top ~ aside[id]')].map((section) => section.id)).toEqual([
+      'overview',
+      'projects',
+      'exercise',
+      'curriculum',
+      'enrollment',
+      'path',
+      'faq',
+    ]);
     expect(within(document.getElementById('curriculum')!).getByText(/2 modules.*2 lessons/)).toBeVisible();
     expect(screen.getByRole('link', { name: 'View outline' })).toHaveAttribute('href', '#curriculum');
     const nav = screen.getByRole('navigation', { name: 'Course sections' });
@@ -491,7 +506,7 @@ describe('CourseLandingPage', () => {
       within(nav)
         .getAllByRole('link')
         .map((link) => link.getAttribute('href')),
-    ).toEqual(['#overview', '#exercise', '#curriculum', '#projects', '#enrollment', '#path', '#faq', '#course-top']);
+    ).toEqual(['#overview', '#projects', '#exercise', '#curriculum', '#enrollment', '#path', '#faq', '#course-top']);
     await userEvent.click(screen.getByRole('button', { name: 'Expand all' }));
     expect(screen.getByText('Week 02: Flocking Behavior')).toBeVisible();
     expect(document.querySelector('#exercise details')).not.toHaveAttribute('open');
