@@ -6,7 +6,7 @@ import { Github, Twitter, Youtube } from '@/components/ui/brand-icons';
 import { WorkspaceUserMenu, type WorkspaceUser } from '@/components/console/workspace-user-menu';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { Masthead } from './masthead';
-import { CookiePreferences, LanguageSelect, ReportProblem } from './footer-preferences';
+import { CookiePreferences, FooterSection, LanguageSelect, ReportProblem } from './footer-preferences';
 import type { ReactNode } from 'react';
 import { PublicHeaderSlot } from './public-header-slot';
 import { PublicDesktopNav, PublicMobileNav } from './public-website-nav';
@@ -115,8 +115,8 @@ export async function PublicWebsiteFooter() {
   );
   return (
     <footer className="border-t border-white/10 bg-guild-footer text-white">
-      <div className="mx-auto max-w-guild px-5 pt-10 pb-6 sm:px-6 lg:px-8 lg:pt-14">
-        <div className="grid gap-8 lg:grid-cols-[1fr_3fr] xl:gap-12">
+      <div className="mx-auto max-w-guild px-5 pt-8 pb-6 sm:px-6 sm:pt-10 lg:px-8 lg:pt-14">
+        <div className="grid gap-4 sm:gap-8 lg:grid-cols-[1fr_3fr] xl:gap-12">
           <div className="max-w-xs">
             <div className="flex items-center gap-3 text-2xl font-bold tracking-tight">
               <GameGuildMark className="size-9" />
@@ -137,37 +137,34 @@ export async function PublicWebsiteFooter() {
               ))}
             </div>
           </div>
-          <nav aria-label={t('footer')} className="grid grid-cols-2 gap-x-4 gap-y-7 [overflow-wrap:anywhere] sm:grid-cols-4 lg:gap-x-6">
+          <nav aria-label={t('footer')} className="grid gap-x-4 [overflow-wrap:anywhere] sm:grid-cols-4 sm:gap-y-7 lg:gap-x-6">
             {sections.map(([title, links]) => (
-              <div key={title}>
-                <h2 className="mb-3 text-sm font-semibold text-white">{t(title)}</h2>
-                <ul className="list-none">
-                  {links.map(([label, href]) => (
-                    <li key={href}>
-                      <Link href={href} className={footerLink}>
-                        {label}
-                      </Link>
-                    </li>
-                  ))}
-                  {title === 'help' && (
-                    <li>
-                      <ReportProblem
-                        className={footerLink}
-                        label={t('reportIssue')}
-                        security={t('security')}
-                        securityHint={t('securityHint')}
-                        bug={t('reportBug')}
-                        hint={t('reportHint')}
-                        close={t('close')}
-                      />
-                    </li>
-                  )}
-                </ul>
-              </div>
+              <FooterSection key={title} title={t(title)}>
+                {links.map(([label, href]) => (
+                  <li key={href}>
+                    <Link href={href} className={footerLink}>
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+                {title === 'help' && (
+                  <li>
+                    <ReportProblem
+                      className={footerLink}
+                      label={t('reportIssue')}
+                      security={t('security')}
+                      securityHint={t('securityHint')}
+                      bug={t('reportBug')}
+                      hint={t('reportHint')}
+                      close={t('close')}
+                    />
+                  </li>
+                )}
+              </FooterSection>
             ))}
           </nav>
         </div>
-        <div className="mt-9 flex flex-wrap items-center justify-between gap-x-5 gap-y-2 border-t border-white/10 pt-5 text-sm">
+        <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-1 border-t border-white/10 pt-5 text-sm sm:mt-9 sm:gap-y-2">
           <p className="text-zinc-400">© 2026 GameGuild. {t('copyright')}</p>
           <div className="flex flex-wrap items-center gap-x-5">
             <Link href="/policies" className={footerLink}>

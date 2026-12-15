@@ -4,11 +4,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   auth: vi.fn(),
+  subscribe: vi.fn(),
   redirect: vi.fn((args: unknown) => {
     throw new Error(`redirect:${JSON.stringify(args)}`);
   }),
 }));
 
+vi.mock('@/lib/contact/actions', () => ({ subscribeNewsletterAction: mocks.subscribe }));
 vi.mock('@/auth', () => ({ auth: mocks.auth, getToken: vi.fn().mockResolvedValue(null) }));
 vi.mock('@/lib/community/industry-jobs', async (importOriginal) => ({
   ...(await importOriginal<typeof import('@/lib/community/industry-jobs')>()),
@@ -125,6 +127,10 @@ describe('contextual root page', () => {
     expect(mocks.redirect).not.toHaveBeenCalled();
     expect(screen.getAllByRole('link', { name: 'Join us' })).toHaveLength(2);
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('GameGuild');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveClass('sr-only');
+    for (const id of ['projects', 'guides']) {
+      expect(document.querySelector('#' + id + ' h2')).toHaveAttribute('tabindex', '-1');
+    }
     expect(screen.getByRole('heading', { level: 2, name: 'Building a level' })).toBeInTheDocument();
     expect(screen.getAllByText('Building a level')).toHaveLength(1);
     expect(screen.getAllByText('By ada, sky').filter((node) => !node.closest('[aria-hidden="true"]'))).toHaveLength(2);
@@ -215,6 +221,24 @@ describe('contextual root page', () => {
     expect(screen.queryByRole('radio')).toBeNull();
   });
 
+  it('keeps the newsletter address after an error and confirms only a successful retry', async () => {
+    mocks.auth.mockResolvedValue(null);
+    mocks.subscribe.mockResolvedValueOnce('error').mockResolvedValueOnce('success');
+    render(await RootPage(props));
+    const form = screen.getByRole('form', { name: 'News from the community' });
+    const input = within(form).getByRole('textbox', { name: 'Your email address' });
+    expect(input).toBeRequired();
+    fireEvent.change(input, { target: { value: 'test@example.invalid' } });
+    fireEvent.submit(form);
+    expect(await within(form).findByRole('alert')).toHaveTextContent('try again');
+    expect(input).toHaveValue('test@example.invalid');
+    expect(mocks.subscribe).toHaveBeenCalledWith({ email: 'test@example.invalid', locale: 'en-US', turnstileToken: null });
+    fireEvent.submit(form);
+    await within(form).findByText(/received your newsletter signup/);
+    expect(input).not.toBeInTheDocument();
+    expect(mocks.subscribe).toHaveBeenCalledTimes(2);
+  });
+
   it('shows two featured job cards and four distinct studio listings without advertising totals', async () => {
     mocks.auth.mockResolvedValue(null);
     const { getIndustryJobs } = await import('@/lib/community/industry-jobs');
@@ -230,6 +254,8 @@ describe('contextual root page', () => {
     expect(Array.from(section.querySelectorAll('ul'), (list) => list.children.length)).toEqual([2, 4]);
     const links = Array.from(section.querySelectorAll('a[href^="https://example.org/jobs/"]'), (link) => link.getAttribute('href'));
     expect(new Set(links).size).toBe(6);
+    expect(section.querySelector('h2 + p')).toHaveTextContent('Epic Games · Riot Games · Wildlife Studios');
+    expect(screen.getByRole('link', { name: 'Send us an opening' })).toHaveAttribute('href', '/contact?topic=other&context=job-listing');
     expect(section.textContent).not.toMatch(/\d+ (jobs|studios|openings|open positions)/i);
   });
 

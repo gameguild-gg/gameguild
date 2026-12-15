@@ -67,7 +67,7 @@ export default async function Page({ params, searchParams }: PageProps<'/[locale
       <HomeMeasurement />
       <Masthead t={t} joinHref={joinHref} />
       <main className="dark bg-guild-canvas text-white">
-        <h1 className="sr-only">GameGuild · {t('heroTitle')}</h1>
+        <h1 className="sr-only">{t('homeLink')}</h1>
         <GuestSessionBanner
           labels={{
             title: signIn('guest.bannerTitle'),
