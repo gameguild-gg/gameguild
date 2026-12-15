@@ -62,16 +62,18 @@ export default async function Page({ params, searchParams }: PageProps<'/[locale
 
   const [latestProjects, courseCatalog, latestPosts, memberSpotlights, playtests, activities] =
     await Promise.all([
-      getPublishedProjects(),
+      // Issue #1563: public showcase data must never page-fatal the landing
+      // page — a stale token (401) or API outage (502/503) degrades to empty.
+      getPublishedProjects().catch(() => []),
       // Latest published courses (issue #123); resilient to a catalog outage.
       getPublicCourseCatalog().catch(() => ({ success: false as const, data: [], error: 'Catalog unavailable' })),
       // Latest published community posts (issue #123); resilient to a blog outage.
       getBlogIndex()
         .then((page) => (page ? page.items.slice(0, 3) : []))
         .catch(() => []),
-      getPublicMemberSpotlights(SPOTLIGHT_STAT_CAP),
-      getPublicPlaytests(PLAYTEST_STAT_CAP),
-      getPublicActivities(),
+      getPublicMemberSpotlights(SPOTLIGHT_STAT_CAP).catch(() => []),
+      getPublicPlaytests(PLAYTEST_STAT_CAP).catch(() => []),
+      getPublicActivities().catch(() => []),
     ]);
 
   const latestCourses = courseCatalog.success ? courseCatalog.data.slice(0, 3) : [];
