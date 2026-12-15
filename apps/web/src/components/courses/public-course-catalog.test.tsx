@@ -81,15 +81,19 @@ describe('PublicCourseCatalog', () => {
     expect(screen.getByRole('link', { name: 'AI for Games' }).querySelector('img')).toHaveAttribute('src', expect.stringMatching(/\/course-cover\.svg$/));
   });
 
-  it('renders courses with accessible search and filter groups', () => {
+  it('reveals the filter controls on demand', async () => {
     renderCatalog(<PublicCourseCatalog initialCourses={courseFixtures} />);
 
     expect(screen.getByRole('searchbox', { name: /search courses by title, tool, or outcome/i })).toBeInTheDocument();
+    const toggle = screen.getByRole('button', { name: 'Filters' });
+    expect(toggle).toHaveAttribute('aria-expanded', 'false');
+    await userEvent.click(toggle);
+    expect(toggle).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('combobox', { name: 'Program' })).toBeInTheDocument();
     expect(screen.getByRole('combobox', { name: 'Discipline' })).toBeInTheDocument();
 
-    expect(screen.getByText('AI for Games')).toBeInTheDocument();
-    expect(screen.getByText('Intro to Game Programming')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'AI for Games' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Intro to Game Programming' })).toBeInTheDocument();
     expect(screen.getByText('2 matching courses')).toBeInTheDocument();
   });
 
@@ -101,8 +105,8 @@ describe('PublicCourseCatalog', () => {
     const program = screen.getByRole('combobox', { name: 'Program' });
     expect(program).toHaveValue('game-programming-foundations');
     expect(screen.getByText('1 matching course')).toBeInTheDocument();
-    expect(screen.getByText('Intro to Game Programming')).toBeInTheDocument();
-    expect(screen.queryByText('AI for Games')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Intro to Game Programming' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'AI for Games' })).not.toBeInTheDocument();
 
     await user.selectOptions(program, 'all');
     expect(screen.getByText('2 matching courses')).toBeInTheDocument();
@@ -130,8 +134,8 @@ describe('PublicCourseCatalog', () => {
     await user.click(screen.getByRole('button', { name: /clear filters/i }));
 
     expect(screen.getByText('2 matching courses')).toBeInTheDocument();
-    expect(screen.getByText('AI for Games')).toBeInTheDocument();
-    expect(screen.getByText('Intro to Game Programming')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'AI for Games' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Intro to Game Programming' })).toBeInTheDocument();
   });
 
   it('offers a reset action while filters are active', async () => {
@@ -140,6 +144,7 @@ describe('PublicCourseCatalog', () => {
 
     expect(screen.queryByRole('button', { name: /reset filters/i })).not.toBeInTheDocument();
 
+    await user.click(screen.getByRole('button', { name: 'Filters' }));
     await user.selectOptions(screen.getByRole('combobox', { name: 'Program' }), 'game-ai-systems');
 
     const resetButton = screen.getByRole('button', { name: /reset filters/i });

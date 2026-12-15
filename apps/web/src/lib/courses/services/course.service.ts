@@ -114,6 +114,8 @@ function mapProgramContent(content: PublicCourseContentDto): ProgramContent {
         description: content.description ?? null,
         body: mapContentBody(content.body),
         parentId: content.parentId ?? null,
+        sortOrder: content.sortOrder,
+        isModule: content.type === 'Module',
         type: mapContentType(content.type),
         estimatedMinutes: content.estimatedMinutes ?? null,
         isRequired: content.isRequired ?? false,

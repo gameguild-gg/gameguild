@@ -103,7 +103,7 @@ function prepareSlide(item: Story, t: Labels, locale: string) {
   };
 }
 
-function IllustratedBanner({ image, title, description, children }: { image: string; title: string; description: string; children: React.ReactNode }) {
+export function IllustratedBanner({ image, title, description, children }: { image: string; title: string; description: string; children: React.ReactNode }) {
   return (
     <div className="relative isolate mx-auto max-w-guild overflow-hidden bg-guild-canvas">
       <div className="relative aspect-[2/1] md:absolute md:inset-y-0 md:right-0 md:w-[59%] md:aspect-auto min-[92rem]:right-8 min-[92rem]:max-w-[55rem] min-[92rem]:overflow-hidden min-[92rem]:rounded-r-2xl">
