@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
   auth: vi.fn(),
+  authConfig: { providers: [{ id: 'google' }] },
   redirect: vi.fn((href: string) => {
     throw new Error(`redirect:${href}`);
   }),
@@ -14,7 +15,7 @@ vi.mock('next-intl/server', () => ({
   getTranslations: async (namespace: string) => (key: string) => `${namespace}.${key}`,
 }));
 
-vi.mock('@/auth', () => ({ auth: mocks.auth }));
+vi.mock('@/auth', () => ({ auth: mocks.auth, authConfig: mocks.authConfig }));
 vi.mock('@/lib/auth/cross-domain-auth', () => ({
   resolveAllowedAuthRedirect: (value: string | undefined) => value ?? '/',
 }));
@@ -25,11 +26,8 @@ vi.mock('@/components/sign-in-form', () => ({
     <div data-testid="sign-in-form">{providers}{guestEntry}</div>
   ),
 }));
-vi.mock('@/components/google-one-tap', () => ({
-  GoogleOneTap: () => <div data-testid="google-one-tap" />,
-}));
-vi.mock('@/components/google-sign-in-button', () => ({
-  GoogleSignInButton: () => <div data-testid="google-sign-in-button" />,
+vi.mock('@/components/auth/google-sign-in-option', () => ({
+  GoogleSignInOption: () => <div data-testid="google-sign-in-button" />,
 }));
 vi.mock('@/components/wallet-sign-in-buttons', () => ({
   WalletSignInButtons: () => <div data-testid="wallet-sign-in-buttons" />,
@@ -65,6 +63,19 @@ describe('sign-in page inline auth errors', () => {
 
     expect(screen.getByTestId('auth-error-notice')).toHaveTextContent('access_denied');
     expect(screen.getByTestId('sign-in-form')).toBeInTheDocument();
+  });
+
+  it('keeps other sign-in options when Google is unconfigured', async () => {
+    const configuredProviders = mocks.authConfig.providers;
+    mocks.authConfig.providers = [];
+    try {
+      await renderPage({});
+      expect(screen.queryByTestId('google-sign-in-button')).not.toBeInTheDocument();
+      expect(screen.getByTestId('discord-sign-in-button')).toBeInTheDocument();
+      expect(screen.getByTestId('sign-in-form')).toBeInTheDocument();
+    } finally {
+      mocks.authConfig.providers = configuredProviders;
+    }
   });
 
   it('renders no notice without an error', async () => {

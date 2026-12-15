@@ -2,13 +2,12 @@ import React from 'react';
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { SignInForm } from '@/components/sign-in-form';
-import { GoogleOneTap } from '@/components/google-one-tap';
-import { GoogleSignInButton } from '@/components/google-sign-in-button';
+import { GoogleSignInOption } from '@/components/auth/google-sign-in-option';
 import { WalletSignInButtons } from '@/components/wallet-sign-in-buttons';
 import { resolveAllowedAuthRedirect } from '@/lib/auth/cross-domain-auth';
 import { guestAccessEnabled } from '@/lib/auth/guest-session';
 import { GuestAccessEntry } from '@/components/guest-access-entry';
-import { auth } from '@/auth';
+import { auth, authConfig } from '@/auth';
 import { AuthErrorNotice } from '@/components/auth/auth-error-notice';
 
 export const metadata: Metadata = { robots: { index: false } };
@@ -24,8 +23,7 @@ export default async function Page({
   ]);
   const errorCode = typeof query?.error === 'string' ? query.error : undefined;
   const session = await auth();
-  // authenticated suppresses the One Tap prompt; signed-in users landing
-  // on /sign-in don't get pestered, and GIS forbids prompt() in that case.
+  const googleEnabled = authConfig.providers.some(({ id }) => id === 'google');
   const redirectTo = resolveAllowedAuthRedirect(query?.redirectTo ?? query?.callbackUrl);
   // Plain server-rendered anchor into the client-lib redirect flow
   // (GET /api/auth/signin/discord): no client JS, env-independent render.
@@ -36,7 +34,6 @@ export default async function Page({
 
   return (
     <>
-      <GoogleOneTap authenticated={Boolean(session)} redirectTo={redirectTo} />
       <AuthErrorNotice errorCode={errorCode} />
       <SignInForm
         passwordlessLabel={t('passwordless')}
@@ -58,8 +55,20 @@ export default async function Page({
           ) : undefined
         }
         providers={
-          <div className="flex flex-col gap-3">
-            <GoogleSignInButton redirectTo={redirectTo} />
+          <div className="relative flex flex-col gap-3">
+            {googleEnabled && (
+              <GoogleSignInOption
+                authenticated={Boolean(session)}
+                locale={locale}
+                redirectTo={redirectTo}
+                messages={{
+                  pending: t('googleExchange.pending'),
+                  rejected: t('googleExchange.rejected'),
+                  unavailable: t('googleExchange.unavailable'),
+                  rateLimited: t('googleExchange.rateLimited'),
+                }}
+              />
+            )}
             <a
               href={discordHref}
               data-testid="discord-sign-in-button"

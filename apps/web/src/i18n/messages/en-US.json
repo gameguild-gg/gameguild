@@ -16,6 +16,19 @@
     "saved": "Saved"
   },
   "signIn": {
+    "googleExchange": {
+      "pending": "Signing in with Google…",
+      "rejected": "Google sign-in couldn’t be verified. Try again or choose another sign-in method.",
+      "unavailable": "Google sign-in is temporarily unavailable. Try again or choose another sign-in method.",
+      "rateLimited": "Too many Google sign-in attempts. Wait a moment or use another sign-in method."
+    },
+    "googleSignUpExchange": {
+      "pending": "Continuing with Google…",
+      "rejected": "Google couldn’t verify your account. Try again or sign up with email.",
+      "unavailable": "Google is temporarily unavailable. Try again or sign up with email.",
+      "rateLimited": "Too many Google attempts. Wait a moment or sign up with email."
+    },
+    "signUpWithEmail": "Or sign up with email",
     "continueWithDiscord": "Continue with Discord",
     "passwordless": "Sign in without a password",
     "continueWithWallet": "Continue with",
