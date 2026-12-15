@@ -1,4 +1,4 @@
-/** @file Checks homepage layout and keyboard navigation in both locales. */
+// Check homepage layout and keyboard navigation in both locales.
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 
@@ -7,18 +7,10 @@ import { chromium } from 'playwright';
 import { resolveChromiumExecutablePath } from './browser-executable.mjs';
 
 const baseUrl = process.env.PUBLIC_E2E_BASE_URL ?? 'http://localhost:3011';
-const cssBreakpoints = [
-  360, 420, 460, 640, 768, 1024, 1120, 1280, 1472, 1536, 2045, 2400,
-];
-const representativeWidths = [
-  320, 375, 390, 430, 568, 820, 844, 978, 1366, 1440, 1920, 2560, 3440,
-  3840,
-];
-const breakpointWidths = cssBreakpoints.flatMap((width) => [
-  width - 1, width, width + 1,
-]);
-const widths = [...new Set([...representativeWidths, ...breakpointWidths])]
-  .toSorted((leftWidth, rightWidth) => leftWidth - rightWidth);
+const cssBreakpoints = [360, 420, 460, 640, 768, 1024, 1120, 1280, 1472, 1536, 2045, 2400];
+const representativeWidths = [320, 375, 390, 430, 568, 820, 844, 978, 1366, 1440, 1920, 2560, 3440, 3840];
+const breakpointWidths = cssBreakpoints.flatMap((width) => [width - 1, width, width + 1]);
+const widths = [...new Set([...representativeWidths, ...breakpointWidths])].toSorted((leftWidth, rightWidth) => leftWidth - rightWidth);
 
 async function resize(page, width) {
   const height = width === 320 ? 568 : width === 568 ? 320 : width === 844 ? 390 : width < 768 ? 844 : width < 2400 ? 1080 : 2160;
