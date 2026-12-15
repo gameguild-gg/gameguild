@@ -49,6 +49,35 @@
     &:enabled:active { background-color: var(--color-guild-pressed); }
   }
 
+  /* Leave room for the primary action on short, landscape screens. */
+  @media (orientation: landscape) and (height <= 30rem) {
+    main:has([data-auth-screen="reset-password"], [data-auth-screen="verify"]) {
+      --auth-brand-gap: 0.5rem;
+      --auth-brand-space: 3rem;
+
+      section:has([data-auth-screen]) {
+        max-width: 28rem;
+      }
+
+      [data-slot="card"] {
+        --card-spacing: 1.25rem;
+        padding-block: 0.75rem;
+      }
+
+      [data-slot="card"], [data-slot="field-group"] {
+        gap: 0.75rem;
+      }
+
+      [data-slot="card-header"], [data-slot="field"] {
+        gap: 0.25rem;
+      }
+
+      h1 {
+        font-size: 1.375rem;
+      }
+    }
+  }
+
   @media (width < 40rem) and (height <= 40rem) {
     [data-auth-screen] :is([data-slot="input"], [data-slot="button"].bg-primary) {
       min-height: 2.5rem;
