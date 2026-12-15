@@ -95,7 +95,6 @@ patchedDependencies:
   "braces@3.0.3": "patches/braces@3.0.3.patch"
   "deepmerge@4.3.1": "patches/deepmerge@4.3.1.patch"
   "eslint-plugin-import@2.32.0": "patches/eslint-plugin-import@2.32.0.patch"
-
   "minimatch@11.0.10": "patches/minimatch@11.0.10.patch"
   picomatch@2.3.2: patches/picomatch@2.3.2.patch
   picomatch@4.0.7: patches/picomatch@4.0.7.patch
