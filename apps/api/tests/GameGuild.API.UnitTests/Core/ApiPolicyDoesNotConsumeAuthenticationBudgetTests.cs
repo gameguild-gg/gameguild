@@ -90,6 +90,7 @@ public sealed class ApiPolicyDoesNotConsumeAuthenticationBudgetTests
 
         public Task<bool> IsAllowedFixedWindowAsync(string key, int maxRequests, TimeSpan window, CancellationToken cancellationToken)
         {
+            _ = window;
             var next = _fixedWindowCounts.GetValueOrDefault(key) + 1;
             _fixedWindowCounts[key] = next;
             return Task.FromResult(next <= maxRequests);
@@ -97,28 +98,69 @@ public sealed class ApiPolicyDoesNotConsumeAuthenticationBudgetTests
 
         public Task<bool> IsAllowedAsync(string key, int maxRequests, TimeSpan window, CancellationToken cancellationToken = default)
         {
+            _ = window;
             var next = _slidingWindowCounts.GetValueOrDefault(key) + 1;
             _slidingWindowCounts[key] = next;
             return Task.FromResult(next <= maxRequests);
         }
 
-        public Task<TimeSpan?> GetActivePenaltyAsync(string key, CancellationToken cancellationToken) => Task.FromResult<TimeSpan?>(null);
+        public Task<TimeSpan?> GetActivePenaltyAsync(string key, CancellationToken cancellationToken)
+        {
+            _ = key;
+            _ = cancellationToken;
+            return Task.FromResult<TimeSpan?>(null);
+        }
 
-        public Task<TimeSpan?> RecordRateLimitViolationAsync(string key, int violationThreshold, TimeSpan decayWindow, TimeSpan basePenalty, TimeSpan maxPenalty, CancellationToken cancellationToken) => Task.FromResult<TimeSpan?>(null);
+        public Task<TimeSpan?> RecordRateLimitViolationAsync(string key, int violationThreshold, TimeSpan decayWindow, TimeSpan basePenalty, TimeSpan maxPenalty, CancellationToken cancellationToken)
+        {
+            _ = key;
+            _ = violationThreshold;
+            _ = decayWindow;
+            _ = basePenalty;
+            _ = maxPenalty;
+            _ = cancellationToken;
+            return Task.FromResult<TimeSpan?>(null);
+        }
 
-        public Task<TimeSpan?> GetTimeUntilResetAsync(string key, TimeSpan window, CancellationToken cancellationToken = default) => Task.FromResult<TimeSpan?>(window);
+        public Task<TimeSpan?> GetTimeUntilResetAsync(string key, TimeSpan window, CancellationToken cancellationToken = default)
+        {
+            _ = key;
+            _ = cancellationToken;
+            return Task.FromResult<TimeSpan?>(window);
+        }
 
-        public Task<int> GetCurrentCountAsync(string key, TimeSpan window, CancellationToken cancellationToken = default) => Task.FromResult(_fixedWindowCounts.GetValueOrDefault(key));
+        public Task<int> GetCurrentCountAsync(string key, TimeSpan window, CancellationToken cancellationToken = default)
+        {
+            _ = window;
+            _ = cancellationToken;
+            return Task.FromResult(_fixedWindowCounts.GetValueOrDefault(key));
+        }
 
         public Task ResetAsync(string key, CancellationToken cancellationToken = default)
         {
+            _ = cancellationToken;
             _fixedWindowCounts.Remove(key);
             _slidingWindowCounts.Remove(key);
             return Task.CompletedTask;
         }
 
-        public Task<RateLimitDecision> TryAcquireTokenBucketAsync(string key, int tokenLimit, int tokensPerPeriod, TimeSpan replenishmentPeriod, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<RateLimitDecision> TryAcquireTokenBucketAsync(string key, int tokenLimit, int tokensPerPeriod, TimeSpan replenishmentPeriod, CancellationToken cancellationToken)
+        {
+            _ = key;
+            _ = tokenLimit;
+            _ = tokensPerPeriod;
+            _ = replenishmentPeriod;
+            _ = cancellationToken;
+            throw new NotSupportedException();
+        }
 
-        public Task<ConcurrencyLimitDecision> TryAcquireConcurrencyLeaseAsync(string key, int maxConcurrent, TimeSpan leaseDuration, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<ConcurrencyLimitDecision> TryAcquireConcurrencyLeaseAsync(string key, int maxConcurrent, TimeSpan leaseDuration, CancellationToken cancellationToken)
+        {
+            _ = key;
+            _ = maxConcurrent;
+            _ = leaseDuration;
+            _ = cancellationToken;
+            throw new NotSupportedException();
+        }
     }
 }
