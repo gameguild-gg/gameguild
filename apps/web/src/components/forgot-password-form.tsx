@@ -1,7 +1,7 @@
 'use client';
 
 import { type FormEvent, useState } from 'react';
-import Link from 'next/link';
+import { Link } from '@/i18n/navigation';
 import { cn } from '@/lib/utils';
 import { Button, buttonVariants } from '@game-guild/ui/components/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@game-guild/ui/components/card';
@@ -14,14 +14,16 @@ type ActionResult<T> = { success: true; data: T } | { success: false; error: str
 interface ForgotPasswordFormProps extends React.ComponentProps<'div'> {
   onRequestReset?: (email: string, turnstileToken?: string | null) => Promise<ActionResult<void>>;
   initialEmail?: string;
+  redirectTo?: string;
 }
 
-export function ForgotPasswordForm({ className, initialEmail = '', onRequestReset, ...props }: ForgotPasswordFormProps) {
+export function ForgotPasswordForm({ className, initialEmail = '', onRequestReset, redirectTo, ...props }: ForgotPasswordFormProps) {
   const [email, setEmail] = useState(initialEmail);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
+  const signInHref = redirectTo ? `/sign-in?method=password&redirectTo=${encodeURIComponent(redirectTo)}` : '/sign-in';
 
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -64,7 +66,7 @@ export function ForgotPasswordForm({ className, initialEmail = '', onRequestRese
           <CardContent>
             <FieldGroup>
               <Field>
-                <Link href="/sign-in" className={cn(buttonVariants({ variant: "outline" }))}>
+                <Link href={signInHref} className={cn(buttonVariants({ variant: "outline" }))}>
                   Back to Sign In
                 </Link>
               </Field>
@@ -116,7 +118,7 @@ export function ForgotPasswordForm({ className, initialEmail = '', onRequestRese
                   {isLoading ? 'Sending...' : 'Send Reset Link'}
                 </Button>
                 <FieldDescription className="text-center">
-                  Remember your password? <Link href="/sign-in">Sign in</Link>
+                  Remember your password? <Link href={signInHref}>Sign in</Link>
                 </FieldDescription>
               </Field>
             </FieldGroup>

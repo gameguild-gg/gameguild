@@ -249,14 +249,10 @@ export function useAuth(options?: AuthActionOptions): UseAuthReturn {
               email: typeof errorData.email === 'string' ? errorData.email : undefined,
             });
           }
-          const message = errorData.message || errorData.detail || 'Sign-in failed';
-          if (provider === 'google') {
-            throw new AuthError(message, {
-              type: typeof errorData.error === 'string' ? errorData.error : undefined,
-              status: response.status,
-            });
-          }
-          throw new Error(message);
+          throw new AuthError(errorData.message || errorData.detail || 'Sign-in failed', {
+            type: typeof errorData.error === 'string' ? errorData.error : undefined,
+            status: response.status,
+          });
         }
 
         const data = (await response.json()) as { url?: unknown };

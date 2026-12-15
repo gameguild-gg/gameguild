@@ -104,27 +104,37 @@ async function waitForClientHydration(page) {
 
 async function assertSignInFits(page) {
   for (const route of ['/sign-in', '/pt-BR/sign-in']) {
-    await page.setViewportSize({ width: 320, height: 844 });
+    await page.setViewportSize({ width: 320, height: 568 });
     await page.goto(routeUrl(route), { waitUntil: 'domcontentloaded' });
     await page.locator('form[data-auth-ready="true"]').waitFor();
 
-    for (const width of [320, 390, 430, 1280, 320]) {
-      if (page.viewportSize().width !== width) {
-        await page.setViewportSize({ width, height: 844 });
+    if (await page.getByRole('button', { name: /continue as guest|continuar como visitante/i }).count()) {
+      throw new Error(`${route}: public sign-in still offers a guest action`);
+    }
+
+    for (const [width, height] of [[320, 568], [390, 844], [430, 932], [1280, 844], [320, 568]]) {
+      if (page.viewportSize().width !== width || page.viewportSize().height !== height) {
+        await page.setViewportSize({ width, height });
       }
-      await page.waitForFunction(() => {
+      await page.waitForFunction((isShortPhone) => {
         const card = document.querySelector('form[data-auth-ready]')?.closest('[data-slot="card"]');
         const viewportWidth = document.documentElement.clientWidth;
         if (!card || document.documentElement.scrollWidth > viewportWidth + 1) return false;
 
-        const { left, right } = card.getBoundingClientRect();
+        const { left, right, bottom } = card.getBoundingClientRect();
         if (left < 0 || right > viewportWidth + 1) return false;
+        const form = card.querySelector('form');
+        const social = card.querySelector('[data-testid="discord-sign-in-button"]');
+        if (!form || !social || social.getBoundingClientRect().top < form.getBoundingClientRect().bottom) return false;
+        const challengeHeight = card.querySelector('#sign-in-turnstile-container')?.getBoundingClientRect().height ?? 0;
+        const hasWalletOptions = card.querySelector('[data-testid="wallet-sign-in-buttons"] button');
+        if (isShortPhone && !challengeHeight && !hasWalletOptions && bottom > window.innerHeight) return false;
         return Array.from(card.querySelectorAll('input, button, a, iframe')).every((control) => {
           const bounds = control.getBoundingClientRect();
           return !bounds.width || !bounds.height || (bounds.left >= left - 1 && bounds.right <= right + 1);
         });
-      }, undefined, { timeout: 8000 }).catch((error) => {
-        throw new Error(`${route}: sign-in controls overflow at ${width}px`, { cause: error });
+      }, height === 568, { timeout: 8000 }).catch((error) => {
+        throw new Error(`${route}: sign-in controls overflow at ${width} × ${height}px`, { cause: error });
       });
     }
   }
@@ -157,6 +167,7 @@ async function runRealAuthFlow(page) {
   await page.waitForURL('**/sign-in', { timeout: 20_000 });
   await page.getByRole('heading', { name: 'Welcome back', exact: true, level: 1 }).waitFor({ timeout: 20_000 });
 
+  await page.getByRole('link', { name: 'Use a password', exact: true }).click();
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await waitForClientHydration(page);
@@ -248,7 +259,11 @@ async function main() {
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(routeUrl('/sign-in'), { waitUntil: 'domcontentloaded' });
     await page.getByRole('heading', { name: 'Welcome back', exact: true, level: 1 }).waitFor();
-    await page.getByLabel('Email').waitFor();
+    await page.getByLabel('Email address', { exact: true }).waitFor();
+    if (await page.getByLabel('Password', { exact: true }).count()) {
+      throw new Error('The password field was visible in the default sign-in form');
+    }
+    await page.getByRole('link', { name: 'Use a password', exact: true }).click();
     await page.getByLabel('Password', { exact: true }).waitFor();
 
     await page.goto(routeUrl('/sign-up'), { waitUntil: 'domcontentloaded' });

@@ -1,8 +1,11 @@
 "use client";
 
 import { useCallback, useMemo, useRef, useState } from "react";
+import Image from "next/image";
 import { useAuth } from "@game-guild/client/react";
 import { TurnstileWidget } from "@/components/antibot/turnstile-widget";
+import { signInProviderTile } from "@/components/auth/sign-in-control-styles";
+import { cn } from "@/lib/utils";
 import {
   Web3Provider,
   createWalletAdapters,
@@ -17,8 +20,7 @@ import type { SiweTransport, WalletAdapter } from "@game-guild/web3";
  * #291).
  *
  * Renders one button per available wallet from the wallet-adapter registry:
- * MetaMask whenever the injected provider is detected, Trust Wallet through
- * EIP-6963/injected detection with a mobile deep-link fallback (#17), and
+ * MetaMask and Trust Wallet through EIP-6963/injected detection, and
  * WalletConnect behind NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID (#18, adapter
  * additionally fails closed when the SDK is not installed). Torus stays
  * behind NEXT_PUBLIC_WALLET_TORUS_ENABLED. Clicking runs the full SIWE
@@ -39,9 +41,11 @@ export interface WalletSignInLabels {
   signing: string;
   connected: string;
   disconnect: string;
+  verification?: { language: string; accessibleLabel: string; instruction: string };
+  errors?: typeof ERROR_MESSAGES;
 }
 
-const ERROR_MESSAGES: Record<string, string> = {
+const ERROR_MESSAGES = {
   user_rejected: "You rejected the request in your wallet. Nothing was signed.",
   wallet_not_found: "This wallet was not detected in your browser.",
   challenge_failed: "Could not start wallet sign-in. Please try again.",
@@ -49,20 +53,22 @@ const ERROR_MESSAGES: Record<string, string> = {
   verification_failed: "Wallet sign-in failed. The challenge may have expired — please try again.",
   unauthorized: "Connect your wallet first.",
   disconnected: "Your wallet disconnected.",
-};
-
-const friendlyError = (code: string, detail: string): string => {
-  const base = ERROR_MESSAGES[code] ?? "Wallet sign-in failed.";
-  return detail && !ERROR_MESSAGES[code] ? `${base} ${detail}` : base;
+  generic: "Wallet sign-in failed. Try again or use another sign-in method.",
 };
 
 const walletIcon = (
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true" className="size-5">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true" className="size-5.5">
     <path d="M3 7.5A2.5 2.5 0 0 1 5.5 5H18a2 2 0 0 1 2 2v1" strokeLinecap="round" />
     <path d="M3 7.5V17a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3" strokeLinecap="round" />
     <path d="M21 10h-4.5a2.5 2.5 0 0 0 0 5H21v-5Z" strokeLinecap="round" />
   </svg>
 );
+
+const walletImages: Partial<Record<string, string>> = {
+  metamask: "/assets/images/metamask-icon.svg",
+  trustwallet: "/assets/images/trust-wallet-icon.svg",
+  torus: "/assets/images/torus-icon.svg",
+};
 
 /**
  * Wallet adapters registered for the sign-in buttons: the shared registry
@@ -72,6 +78,7 @@ const walletIcon = (
  */
 export const createSignInWalletAdapters = (): WalletAdapter[] =>
   createWalletAdapters({
+    trustWallet: { deepLink: { enabled: false } },
     ...(TORUS_ENABLED ? { torus: { enabled: true, network: { host: "mainnet" } } } : {}),
     // Config-gated fail-closed: without a project id the adapter reports
     // unavailable and the button stays hidden (#18).
@@ -244,16 +251,20 @@ function WalletButtonGroup({
   }
 
   const availableWallets = web3.wallets.filter((wallet) => wallet.available);
+  const errorLabels = labels.errors ?? ERROR_MESSAGES;
+  const statusLabel =
+    web3.state.status === "signing" ? labels.signing : isPending || pendingWalletId ? labels.connecting : null;
 
   if (availableWallets.length === 0) return null;
 
   if (account) {
     return (
-      <div className="flex flex-col gap-2" data-testid="wallet-connected">
+      <div className="order-last flex w-full flex-col gap-2 text-center" data-sign-in-provider data-testid="wallet-connected">
         <div className="flex h-10 w-full items-center justify-center gap-2 rounded-md border border-white/10 bg-white/5 text-sm font-medium text-white">
           {walletIcon}
           {labels.connected.replace("{address}", shortenAddress(account))}
         </div>
+        {statusLabel && <p role="status" className="text-xs text-slate-300">{statusLabel}</p>}
         <button
           type="button"
           data-testid="wallet-disconnect"
@@ -262,50 +273,55 @@ function WalletButtonGroup({
         >
           {labels.disconnect}
         </button>
-        {web3.state.error ? <WalletError error={web3.state.error} /> : null}
+        {web3.state.error ? <WalletError code={web3.state.error.code} labels={errorLabels} /> : null}
       </div>
     );
   }
 
   return (
-    <div className="contents" data-testid="wallet-sign-in-buttons">
+    <div className="contents" data-sign-in-provider data-testid="wallet-sign-in-buttons">
       {flowStarted ? (
         // key=widgetEpoch: remount forces a fresh Cloudflare challenge after
         // a reset (stale/expired/failed token).
-        <TurnstileWidget
-          key={widgetEpoch}
-          onToken={handleToken}
-          onError={handleWidgetError}
-          id="wallet-sign-in-turnstile"
-          responsive
-        />
+        <div className="order-last w-full empty:hidden">
+          <TurnstileWidget
+            key={widgetEpoch}
+            onToken={handleToken}
+            onError={handleWidgetError}
+            id="wallet-sign-in-turnstile"
+            {...labels.verification}
+            responsive
+          />
+        </div>
       ) : null}
-      {availableWallets.map((wallet) => (
-        <button
-          key={wallet.id}
-          type="button"
-          data-testid={`${wallet.id}-sign-in-button`}
-          disabled={isPending || pendingWalletId !== null}
-          onClick={() => void handleConnect(wallet.id, tokenResolved)}
-          className="flex min-h-11 w-full items-center justify-center gap-2 rounded-md border border-white/10 bg-white/10 px-3 py-2 text-center text-sm font-medium text-white shadow-xs transition hover:bg-white/15 focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/50 active:translate-y-px disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {walletIcon}
-          {web3.state.status === "signing"
-            ? labels.signing
-            : web3.state.status === "connecting"
-              ? labels.connecting
-              : labels.continueWithWallet.replace("{wallet}", wallet.name)}
-        </button>
-      ))}
-      {web3.state.error ? <WalletError error={web3.state.error} /> : null}
+      {availableWallets.map((wallet) => {
+        const label = labels.continueWithWallet.replace("{wallet}", wallet.name);
+        const image = walletImages[wallet.id];
+        return (
+          <button
+            key={wallet.id}
+            type="button"
+            data-testid={`${wallet.id}-sign-in-button`}
+            aria-label={label}
+            title={label}
+            disabled={isPending || pendingWalletId !== null}
+            onClick={() => void handleConnect(wallet.id, tokenResolved)}
+            className={cn(signInProviderTile, "inline-flex items-center justify-center border border-white/10 bg-white/10 text-white enabled:hover:bg-white/15 enabled:active:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-200 disabled:cursor-not-allowed disabled:opacity-60")}
+          >
+            {image ? <Image src={image} alt="" width={22} height={22} unoptimized /> : walletIcon}
+          </button>
+        );
+      })}
+      {statusLabel && <p role="status" className="order-last w-full text-center text-xs text-slate-300">{statusLabel}</p>}
+      {web3.state.error ? <WalletError code={web3.state.error.code} labels={errorLabels} /> : null}
     </div>
   );
 }
 
-function WalletError({ error }: { error: { code: string; message: string } }) {
+function WalletError({ code, labels }: { code: string; labels: typeof ERROR_MESSAGES }) {
   return (
-    <p role="alert" data-testid="wallet-error" className="text-xs text-red-300">
-      {friendlyError(error.code, error.message)}
+    <p role="alert" data-testid="wallet-error" className="order-last w-full text-center text-xs text-red-300">
+      {Object.hasOwn(labels, code) ? labels[code as keyof typeof labels] : labels.generic}
     </p>
   );
 }

@@ -108,8 +108,8 @@ describe('WalletSignInButtons', () => {
       expect(screen.getByTestId('metamask-sign-in-button')).toBeInTheDocument();
       expect(screen.getByTestId('walletconnect-sign-in-button')).toBeInTheDocument();
     });
-    expect(screen.getByTestId('metamask-sign-in-button')).toHaveTextContent('Continue with MetaMask');
-    expect(screen.getByTestId('walletconnect-sign-in-button')).toHaveTextContent(
+    expect(screen.getByTestId('metamask-sign-in-button')).toHaveAccessibleName('Continue with MetaMask');
+    expect(screen.getByTestId('walletconnect-sign-in-button')).toHaveAccessibleName(
       'Continue with WalletConnect',
     );
   });

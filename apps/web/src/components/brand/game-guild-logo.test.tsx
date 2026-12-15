@@ -19,6 +19,8 @@ vi.mock("next/image", () => ({
       data-alt={alt}
       data-width={width}
       data-height={height}
+      role="img"
+      aria-label={alt}
       className={className}
     />
   ),
@@ -27,15 +29,15 @@ vi.mock("next/image", () => ({
 import { GameGuildLogo } from "./game-guild-logo";
 
 describe("GameGuildLogo", () => {
-  it("uses the repository brand mark and links to the selected locale", () => {
+  it("uses the approved dark-background lockup and links to the selected locale", () => {
     const { container } = render(<GameGuildLogo locale="pt-BR" />);
 
     expect(screen.getByRole("link", { name: "GameGuild" })).toHaveAttribute("href", "/pt-BR");
     const mark = screen.getByTestId("brand-mark");
-    expect(mark).toHaveAttribute("data-src", "/assets/brand/gameguild-mark.svg");
-    expect(mark).toHaveAttribute("data-alt", "");
-    expect(mark).toHaveAttribute("data-width", "36");
-    expect(mark).toHaveAttribute("data-height", "36");
+    expect(mark).toHaveAttribute("data-src", "/assets/brand/gameguild-logo-reversed.svg");
+    expect(mark).toHaveAttribute("data-alt", "GameGuild");
+    expect(mark).toHaveAttribute("data-width", "186");
+    expect(mark).toHaveAttribute("data-height", "43");
     expect(container).toContainElement(mark);
   });
 });

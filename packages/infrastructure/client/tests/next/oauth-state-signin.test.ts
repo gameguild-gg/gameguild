@@ -249,6 +249,35 @@ describe('GET /api/auth/callback/:provider (state cookie verification)', () => {
     return new Request(`http://localhost:3000/api/auth/callback/discord?${query}`, { headers });
   }
 
+  it('keeps the language and destination after a player cancels a valid provider attempt', async () => {
+    const config = makeConfig({ pages: { error: '/sign-in' } });
+    const { GET } = createHandlers(config);
+    const cookie = await makeStateCookie({ locale: 'pt-BR', redirectTo: '/courses?tab=saved' });
+    const response = await GET(callbackRequest(cookie, 'error=access_denied&state=st4t3'));
+
+    const returnPage = new URL(response.headers.get('location')!);
+    expect(returnPage.pathname).toBe('/sign-in');
+    expect(returnPage.searchParams.get('error')).toBe('access_denied');
+    expect(returnPage.searchParams.get('locale')).toBe('pt-BR');
+    expect(returnPage.searchParams.get('redirectTo')).toBe('/courses?tab=saved');
+    expect(findStateCookie(response)).toContain('Max-Age=0');
+    expect(config.providers[0].handleCallback).not.toHaveBeenCalled();
+  });
+
+  it('returns to sign-in with retry context when the provider exchange fails', async () => {
+    const config = makeConfig({ pages: { error: '/sign-in' } });
+    vi.mocked(config.providers[0].handleCallback!).mockRejectedValueOnce(new TypeError('Provider offline'));
+    const { GET } = createHandlers(config);
+    const response = await GET(callbackRequest(await makeStateCookie({ locale: 'pt-BR' })));
+
+    const returnPage = new URL(response.headers.get('location')!);
+    expect(returnPage.searchParams.get('error')).toBe('callback_failed');
+    expect(returnPage.searchParams.get('redirectTo')).toBe('/dashboard');
+    expect(returnPage.searchParams.get('locale')).toBe('pt-BR');
+    expect(findStateCookie(response)).toContain('Max-Age=0');
+    expect(getSetCookies(response).some((cookie) => cookie.startsWith('__gg.session-token='))).toBe(false);
+  });
+
   it('rejects a missing state cookie with state_mismatch', async () => {
     const config = makeConfig();
     const { GET } = createHandlers(config);

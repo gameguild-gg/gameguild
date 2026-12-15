@@ -13,6 +13,9 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/auth', () => ({ auth: mocks.auth }));
 vi.mock('next/headers', () => ({ headers: mocks.headers }));
 vi.mock('next/navigation', () => ({ redirect: mocks.redirect }));
+vi.mock('next-intl/server', () => ({
+  getTranslations: async () => ({ rich: (key: string) => key }),
+}));
 vi.mock('@/components/brand/game-guild-logo', () => ({
   GameGuildLogo: () => <div data-testid="game-guild-logo" />,
 }));

@@ -5,6 +5,7 @@
     "missingCode": "The sign-in response was incomplete. Please try again.",
     "callbackFailed": "We couldn't complete sign-in with the provider. Please try again.",
     "accessDenied": "You cancelled the sign-in request. No worries — you can try again anytime.",
+    "providerUnavailable": "This sign-in method is unavailable right now. Try again or choose another method.",
     "generic": "Something went wrong during sign-in. Please try again.",
     "backToSignIn": "Back to sign in"
   },
@@ -15,7 +16,34 @@
     "community": "Community",
     "saved": "Saved"
   },
+  "authFooter": {
+    "signIn": "By signing in, you agree to our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>.",
+    "continue": "By clicking continue, you agree to our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>."
+  },
   "signIn": {
+    "passwordForm": {
+      "heading": "Welcome back",
+      "email": "Email",
+      "password": "Password",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "forgotPassword": "Forgot password?",
+      "remember": "Remember me",
+      "rememberLabel": "Remember me on this device",
+      "rememberHelp": "Keeps you signed in on this device for up to 30 days.",
+      "requireEmail": "Email is required.",
+      "invalidEmail": "Enter a valid email address.",
+      "requirePassword": "Password is required.",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "verification": "Bot verification challenge",
+      "verificationFailure": "Complete the security check and try signing in again.",
+      "incorrectCredentials": "Email or password is incorrect. Try again or reset your password.",
+      "serviceFailure": "Sign-in is temporarily unavailable. Try again in a moment.",
+      "rateLimited": "Too many attempts. Wait a moment before trying again.",
+      "signInFailure": "We couldn’t sign you in. Try again or use another sign-in method."
+    },
+    "socialSignIn": "Sign in with a connected account",
     "googleExchange": {
       "pending": "Signing in with Google…",
       "rejected": "Google sign-in couldn’t be verified. Try again or choose another sign-in method.",
@@ -29,6 +57,14 @@
       "rateLimited": "Too many Google attempts. Wait a moment or sign up with email."
     },
     "signUpWithEmail": "Or sign up with email",
+    "signInWithEmail": "Or continue with",
+    "usePassword": "Use a password",
+    "submitEmail": "Sign in with email",
+    "emailCodeHelp": "We’ll email you a one-time code.",
+    "useEmailCode": "Use an email code",
+    "verificationProtection": "Protected by Cloudflare",
+    "newAccountPrompt": "Don’t have an account?",
+    "signUpLink": "Sign up",
     "continueWithDiscord": "Continue with Discord",
     "passwordless": "Sign in without a password",
     "continueWithWallet": "Continue with",
@@ -36,11 +72,18 @@
     "walletSigning": "Signing…",
     "walletConnected": "Connected:",
     "walletDisconnect": "Disconnect",
+    "walletErrors": {
+      "rejected": "You declined the request in your wallet.",
+      "notFound": "This wallet is unavailable in your browser.",
+      "challenge": "Couldn’t start wallet sign-in. Try again.",
+      "botCheck": "Complete the security check and try again.",
+      "verification": "Couldn’t verify your wallet. Try signing in again.",
+      "unauthorized": "Connect your wallet first.",
+      "disconnected": "Your wallet disconnected. Connect it again to sign in.",
+      "generic": "Wallet sign-in failed. Try again or use another sign-in method.",
+      "verificationInstruction": "Complete the security check to continue."
+    },
     "guest": {
-      "continueAsGuest": "Continue as guest",
-      "busy": "Entering guest mode...",
-      "disabledMessage": "Guest access is currently disabled.",
-      "errorMessage": "Could not start a guest session. Please try again.",
       "bannerTitle": "You are browsing as a guest",
       "bannerDescription": "You have limited access to public content. Create an account to unlock the full experience and keep your progress.",
       "upgradeCta": "Create your account",
@@ -113,6 +156,7 @@
       "pending": "Sending...",
       "successTitle": "Check your email",
       "successDescription": "If an account matches that email, a sign-in code is on its way.",
+      "successDescriptionWithEmail": "If an account matches {email}, a sign-in code is on its way.",
       "error": "We could not send the sign-in code right now. Please try again."
     },
     "consume": {
@@ -124,7 +168,10 @@
       "pending": "Checking...",
       "useDifferentEmail": "Use a different email",
       "errorTitle": "This sign-in code cannot be used",
-      "error": "It may have expired or already been used. Request a new code and try again."
+      "error": "Check the code and try again, or request a new one.",
+      "expired": "This code has expired. Request a new code to continue.",
+      "resend": "Send a new code",
+      "resendWait": "Resend in {seconds}s"
     },
     "backToSignIn": "Back to sign in"
   },

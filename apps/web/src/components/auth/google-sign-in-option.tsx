@@ -4,6 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import { useAuth } from "@game-guild/client/react";
 import { GoogleOneTap } from "@/components/google-one-tap";
 import { GoogleSignInButton } from "@/components/google-sign-in-button";
+import { signInProviderTile } from "@/components/auth/sign-in-control-styles";
 import { cn } from "@/lib/utils";
 
 export function GoogleSignInOption({
@@ -63,7 +64,7 @@ export function GoogleSignInOption({
       />
       <GoogleSignInButton
         className={isSignUp ? undefined : cn(
-          "size-11 shrink-0 rounded-xl shadow-sm shadow-black/25 not-disabled:hover:shadow-md not-disabled:active:shadow-none motion-safe:active:translate-y-px transition-[background-color,box-shadow,translate] duration-150 motion-reduce:transition-none motion-reduce:active:not-aria-[haspopup]:translate-y-0",
+          signInProviderTile,
           "items-center overflow-hidden focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-sky-200 [&>div]:shrink-0 [&>div]:scale-110",
         )}
         options={buttonOptions}
