@@ -134,7 +134,9 @@ export function CourseSectionNav({
           <a
             href="#course-top"
             aria-label={t('top')}
-            className={focus + ' hidden min-h-11 max-w-[19%] items-center gap-3 truncate text-zinc-300 hover:text-guild-accent md:inline-flex min-[58rem]:max-w-[38%]'}
+            className={
+              focus + ' hidden min-h-11 max-w-[19%] items-center gap-3 truncate text-zinc-300 hover:text-guild-accent md:inline-flex min-[58rem]:max-w-[38%]'
+            }
           >
             <span className="truncate">{title}</span>
             <ArrowUp aria-hidden="true" className="size-4 shrink-0" />

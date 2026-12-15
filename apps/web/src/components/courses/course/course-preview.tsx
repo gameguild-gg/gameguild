@@ -62,7 +62,7 @@ export function CoursePreview({ slug, retryHref }: { slug: PreviewSlug; retryHre
   const t = useTranslations('courseDetails');
   const key = 'previews.' + slug;
   const sections = 'practice.' + slug + '.sections.';
-  const navigation: CourseSection[] = ['overview', 'exercise', 'curriculum', 'projects'];
+  const navigation: CourseSection[] = ['overview', 'projects', 'exercise', 'curriculum'];
   if (getProgramForCourse(slug)) navigation.push('path');
   navigation.push('more');
   const topics = catalog.raw(key + '.topics') as string[];
@@ -99,6 +99,7 @@ export function CoursePreview({ slug, retryHref }: { slug: PreviewSlug; retryHre
       </CourseFeature>
       <CourseSectionNav title={catalog(key + '.title')} preview sections={navigation} />
       <CourseOverview outcomes={topics} requirements={slug === 'intro2gpro' || slug === 'ai4games' ? t(slug + '.prerequisites').split('\n') : []} />
+      <CourseProjects slug={slug} />
       <CoursePractice slug={slug} />
       <Curriculum count={t('sections.topicCount', { count: topics.length })} expandable={topics.length > 1}>
         {topics.map((topic, index) => (
@@ -113,7 +114,6 @@ export function CoursePreview({ slug, retryHref }: { slug: PreviewSlug; retryHre
           </CourseModule>
         ))}
       </Curriculum>
-      <CourseProjects slug={slug} />
       <LearningPathLink slug={slug} />
       <MorePreviews current={slug} />
     </div>

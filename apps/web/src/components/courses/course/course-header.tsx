@@ -319,6 +319,12 @@ export function CourseHeader({ course, viewerAccess, products, lessonCount }: Co
       discipline={program ? catalog(`programs.${program.area}`) : undefined}
       level={catalog.has(`levels.${level}`) ? catalog(`levels.${level}`) : level}
     >
+      {course.isEnrollmentOpen === true && (
+        <p className="flex basis-full items-center gap-2 pb-1 text-sm font-semibold text-zinc-100 sm:pb-2">
+          <UserRoundCheck className="size-4 text-guild-accent" aria-hidden="true" />
+          {t('openForEnrollment')}
+        </p>
+      )}
       <EnrollmentAction course={course} viewerAccess={viewerAccess} products={products} />
       {isPreviewSlug(slug) ? (
         <a href="#exercise" className={secondary}>
