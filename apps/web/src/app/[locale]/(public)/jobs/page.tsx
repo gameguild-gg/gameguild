@@ -14,9 +14,9 @@ export const metadata = buildPageMetadata({
   twitterLargeCard: true,
 });
 
-export default async function JobsPage({ searchParams }: { searchParams?: Promise<{ studio?: string }> } = {}) {
+export default async function JobsPage({ searchParams }: Pick<PageProps<'/[locale]/jobs'>, 'searchParams'>) {
   const [t, { jobs, unavailable }] = await Promise.all([getTranslations('home'), getIndustryJobs()]);
-  const studio = (await searchParams)?.studio;
+  const { studio } = await searchParams;
   const initialSearch = jobs.find((job) => job.studio === studio)?.studio;
   return (
     <main className="dark bg-guild-canvas text-white">
