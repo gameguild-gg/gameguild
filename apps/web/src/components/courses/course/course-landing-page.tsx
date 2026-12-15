@@ -262,7 +262,7 @@ export function CourseLandingPage({ course, viewerAccess, products = [], selecte
 
   return (
     <div className="dark bg-guild-canvas text-white [color-scheme:dark] [overflow-wrap:anywhere]">
-      <CourseHeader course={course} viewerAccess={viewerAccess} products={products} lessonCount={lessonCount} />
+      <CourseHeader course={course} viewerAccess={viewerAccess} products={products} lessonCount={lessonCount} selectedOffer={selectedOffer} />
       <CourseSectionNav
         title={course.title?.trim() || catalog('untitled')}
         sections={sections}

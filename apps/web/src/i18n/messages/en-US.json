@@ -510,6 +510,7 @@
     "review": {
       "signIn": "Sign in",
       "selected": "Your choice",
+      "viewSelected": "View your selected offer",
       "join": "Create an account",
       "close": "Close enrollment",
       "retry": "Check availability again",
