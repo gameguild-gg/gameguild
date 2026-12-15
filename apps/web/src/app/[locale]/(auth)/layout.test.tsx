@@ -57,6 +57,17 @@ describe('(auth) layout authenticated redirect (issue #864)', () => {
     ).rejects.toThrow('redirect:/en-US/workspace/settings/security');
   });
 
+  it.each([
+    ['/pt-BR/feed', '/pt-BR/feed'],
+    ['/pt-BR/blogs/author/post#comments', '/pt-BR/blogs/author/post#comments'],
+    ['/pt-BR/sign-in', '/pt-BR/feed'],
+  ])('applies the locale once for %s and avoids auth loops', async (target, expected) => {
+    mocks.auth.mockResolvedValue({ user: { id: 'u1' } });
+    gameguildPath('/sign-up?redirectTo=' + encodeURIComponent(target));
+    await expect(Layout({ children: <div />, params: Promise.resolve({ locale: 'pt-BR' }) } as never))
+      .rejects.toThrow('redirect:' + expected);
+  });
+
   it('honors redirectTo in the forwarded query', async () => {
     mocks.auth.mockResolvedValue({ user: { id: 'u1' } });
     gameguildPath('/sign-in?redirectTo=%2Flearn');

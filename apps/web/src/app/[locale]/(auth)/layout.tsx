@@ -1,6 +1,7 @@
 import { auth } from '@/auth';
 import { GameGuildLogo } from '@/components/brand/game-guild-logo';
 import { resolveAllowedAuthRedirect } from '@/lib/auth/cross-domain-auth';
+import { stripLocalePrefix } from '@/lib/auth/protected-routes';
 import { headers } from 'next/headers';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
@@ -8,6 +9,8 @@ import React from 'react';
 
 export default async function Layout({ children, params }: LayoutProps<'/[locale]'>): Promise<React.JSX.Element> {
   const { locale } = await params;
+  const pt = locale === 'pt-BR';
+  const prefix = pt ? '/pt-BR' : '';
 
   // Hard guard: redirect authenticated users away from auth pages, honoring
   // an allowlisted callbackUrl (issue #864) so a transient post-2FA bounce
@@ -40,6 +43,9 @@ export default async function Layout({ children, params }: LayoutProps<'/[locale
       params.get('redirectTo') ?? params.get('callbackUrl') ?? undefined,
     );
 
+    // A localized Join link already carries its destination locale.
+    callbackUrl = stripLocalePrefix(callbackUrl);
+
     // Self-target guard: bouncing to another auth page would loop.
     if (callbackUrl.startsWith('/sign-in') || callbackUrl.startsWith('/sign-up')) {
       callbackUrl = resolveAllowedAuthRedirect(undefined);
@@ -62,9 +68,10 @@ export default async function Layout({ children, params }: LayoutProps<'/[locale
 
       <footer className="relative z-10 mx-auto w-full max-w-7xl px-6 pb-6 text-center">
         <p className="text-xs leading-relaxed text-slate-400 sm:whitespace-nowrap sm:text-sm">
-          By clicking continue, you agree to our{' '}
-          <Link href="/legal/terms-of-service" className="text-sky-200 underline-offset-4 hover:underline">Terms of Service</Link> and{' '}
-          <Link href="/legal/privacy" className="text-sky-200 underline-offset-4 hover:underline">Privacy Policy</Link>.
+          {pt ? 'Ao continuar, você concorda com os nossos ' : 'By continuing, you agree to our '}
+          <Link href={`${prefix}/legal/terms-of-service`} className="text-sky-200 underline-offset-4 hover:underline">{pt ? 'Termos de Uso' : 'Terms of Service'}</Link>
+          {pt ? ' e com a nossa ' : ' and '}
+          <Link href={`${prefix}/legal/privacy`} className="text-sky-200 underline-offset-4 hover:underline">{pt ? 'Política de Privacidade' : 'Privacy Policy'}</Link>.
         </p>
       </footer>
     </div>

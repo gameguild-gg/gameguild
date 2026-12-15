@@ -55,7 +55,7 @@ export function resolveAllowedAuthRedirect(
   try {
     const base = new URL("https://auth-redirect.invalid");
     const resolved = new URL(redirectTo, base);
-    return resolved.origin === base.origin
+    return resolved.origin === base.origin && !resolved.pathname.startsWith("//")
       ? `${resolved.pathname}${resolved.search}${resolved.hash}`
       : fallback;
   } catch {

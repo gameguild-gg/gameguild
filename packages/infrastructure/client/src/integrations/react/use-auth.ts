@@ -85,6 +85,8 @@ function readStoredMfaChallenge(): UseAuthReturn['mfaChallenge'] {
  * Options for client-side authentication actions
  */
 export interface AuthActionOptions {
+  /** Optional observer for a confirmed new account, before navigation. */
+  onRegistered?: (userId: string) => void;
   /** Base path for auth API (default: '/api/auth') */
   basePath?: string;
 }
@@ -141,7 +143,7 @@ export interface UseAuthReturn {
  * Hook for client-side authentication actions.
  */
 export function useAuth(options?: AuthActionOptions): UseAuthReturn {
-  const { basePath = '/api/auth' } = options ?? {};
+  const { basePath = '/api/auth', onRegistered } = options ?? {};
 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
@@ -333,6 +335,16 @@ export function useAuth(options?: AuthActionOptions): UseAuthReturn {
           throw new Error(errorData.message || errorData.detail || 'Sign-up failed');
         }
 
+        if (onRegistered) {
+          try {
+            const account = (await response.json()) as { user?: { id?: unknown } };
+            const id = account?.user?.id;
+            if (typeof id === 'string' && id.trim()) onRegistered(id);
+          } catch {
+            // An observer or missing response body must never block registration.
+          }
+        }
+
         // Update session context
         if (sessionContext) {
           await sessionContext.update();
@@ -349,7 +361,7 @@ export function useAuth(options?: AuthActionOptions): UseAuthReturn {
         setIsLoading(false);
       }
     },
-    [getCSRFToken, sessionContext],
+    [getCSRFToken, onRegistered, sessionContext],
   );
 
   /**

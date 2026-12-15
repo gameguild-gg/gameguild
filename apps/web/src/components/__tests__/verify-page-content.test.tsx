@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
   verify: vi.fn(),
   resend: vi.fn(),
   markVerified: vi.fn(),
-  recover: vi.fn(() => false),
+  recover: vi.fn<(error: unknown) => boolean>(() => false),
 }));
 
 vi.mock('next-intl', () => ({
@@ -283,7 +283,7 @@ describe('VerifyPageContent (email verification, #1298 J1)', () => {
       expect(send).toBeEnabled();
       expect(send).toHaveTextContent('emailVerification.send');
       expect(screen.queryByTestId('email-verification-skip')).not.toBeInTheDocument();
-      expect(screen.getByTestId('email-verification-different-account')).toHaveAttribute('href', '/sign-in');
+      expect(screen.getByTestId('email-verification-different-account')).toHaveAttribute('href', '/sign-in?redirectTo=%2Ffeed');
     });
 
     it('calls the email a resend once one was sent from the page', async () => {
@@ -352,12 +352,24 @@ describe('VerifyPageContent (email verification, #1298 J1)', () => {
   });
 
   describe('the verified state', () => {
-    it('continues to the allow-listed target', async () => {
-      const { user } = renderContent(VERIFIED, { redirectTo: '/workspace/settings/security' });
+    it.each([
+      '/workspace/settings/security',
+      ...['', '/pt-BR'].flatMap((prefix) =>
+        ['/feed', '/blogs/author/post#comments', '/testing-lab/events/open#schedule', '/workspace/projects/new'].map((path) => prefix + path),
+      ),
+    ])('resumes %s after verification with a session', async (redirectTo) => {
+      const { user } = renderContent(VERIFIED, { redirectTo, signedIn: true });
 
       await user.click(screen.getByTestId('email-verification-continue'));
 
-      expect(locationHref).toBe('/workspace/settings/security');
+      expect(locationHref).toBe(redirectTo);
+    });
+
+    it('retains the comment destination when verification needs a fresh sign-in', async () => {
+      const redirectTo = '/blogs/author/post#comments';
+      const { user } = renderContent(VERIFIED, { redirectTo });
+      await user.click(screen.getByTestId('email-verification-continue'));
+      expect(locationHref).toBe('/sign-in?redirectTo=' + encodeURIComponent(redirectTo));
     });
 
     it('still marks the session when the server already consumed the token', async () => {
