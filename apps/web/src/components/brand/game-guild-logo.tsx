@@ -28,7 +28,7 @@ export function GameGuildLogo({
   return (
     <Link
       href={href ?? `/${locale}`}
-      className={`inline-flex translate-x-5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sky-200 [@media(max-width:639px)_and_(max-height:640px)]:translate-x-4 ${className}`}
+      className={`inline-flex translate-x-5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-guild-accent [@media(max-width:639px)_and_(max-height:640px)]:translate-x-4 ${className}`}
       translate="no"
     >
       <Image

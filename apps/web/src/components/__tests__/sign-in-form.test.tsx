@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
 import {
   createMockUseAuth,
@@ -156,7 +156,7 @@ describe('SignInForm', () => {
 
       const code = screen.getByLabelText('Sign-in code');
       await user.type(code, '456');
-      const submit = screen.getByRole('button', { name: 'Sign in', exact: true });
+      const submit = screen.getByRole('button', { name: 'Sign in' });
       mockAuth.signIn.mockRejectedValueOnce(Object.assign(new Error('Service unavailable'), { status: 503 }));
       await user.click(submit);
       expect(screen.getByRole('alert')).toHaveTextContent('Sign-in is temporarily unavailable.');

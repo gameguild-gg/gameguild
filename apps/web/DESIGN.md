@@ -61,6 +61,12 @@ Center public sections with `mx-auto max-w-guild px-5 sm:px-6 lg:px-8`. The mast
 9. **Newsletter.** Immediately before the footer, place a short description on the left and one labeled email field with a Subscribe button on the right. Stack them on phones. Use the newsletter source in the public marketing intake. Keep account creation and tracking choices separate. Show pending, recoverable error and confirmed receipt in place. Keep the address available for a retry.
 10. **Footer.** Use independent disclosure buttons for Explore, Community, Contact & support and Company on phones. Keep those groups expanded in columns from `sm`. Keep Core values & code of ethics under Community. Put Policies, Terms and Licenses on the copyright line with cookie preferences, Status and language. Policies groups privacy and cookies. Use the shared shadcn/ui dropdown with radio items for language, a checkmark on the current language and a trigger that names the selection. Keep the path, query and fragment when switching.
 
+### Public account pages
+
+Keep the four-color mark and wordmark above a single charcoal panel. Sign-in starts with an email code and offers a password switch. Keep the entered email when switching. Show provider tiles only when available and hide the divider when none are available.
+
+Keep sign-in at most 360px wide, with 44px fields and a 48px amber primary action. On phones up to 640px tall, reduce the vertical gaps and use 40px controls. Keep inputs at 16px so focusing a field does not zoom the page. Let sign-up, verification and recovery use the same colors with up to 448px for longer forms. Preserve the language and return destination across steps.
+
 ### Editorial and interaction rules
 
 - Write for the action people can take. Use **Read** / **Ler** on the feature and **Join us** / **Participe** in the masthead and final invitation. Avoid repeating the community name or explaining self-evident links. The project subtitle in Portuguese is “Conheça jogos e protótipos criados pela comunidade.”

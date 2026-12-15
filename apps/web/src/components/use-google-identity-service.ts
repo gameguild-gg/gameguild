@@ -155,7 +155,8 @@ export function useGoogleIdentityService({
   onCredential,
   locale,
 }: UseGoogleIdentityServiceOptions): GoogleIdentityService {
-  const [status, setStatus] = useState<GisStatus>("loading")
+  const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
+  const [status, setStatus] = useState<GisStatus>(clientId ? "loading" : "error")
   // Keep the route's current handler even when GIS outlives the component.
   const callbackRef = useRef(onCredential)
   useEffect(() => {
@@ -167,11 +168,7 @@ export function useGoogleIdentityService({
 
   useEffect(() => {
     let alive = true
-    const clientId = process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID
-    if (!clientId) {
-      setStatus("error")
-      return
-    }
+    if (!clientId) return
 
     loadGisScript(locale)
       .then(() => {
@@ -207,7 +204,7 @@ export function useGoogleIdentityService({
       alive = false
       if (activeCredentialHandler === dispatchCredential) activeCredentialHandler = undefined
     }
-  }, [dispatchCredential, locale])
+  }, [clientId, dispatchCredential, locale])
 
   const renderButton = useCallback(
     (parent: HTMLElement, options: GisRenderButtonOptions) => {

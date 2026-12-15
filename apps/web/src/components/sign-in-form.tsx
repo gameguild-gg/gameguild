@@ -22,7 +22,7 @@ import { signInSubmitClassName } from "@/components/auth/sign-in-control-styles"
 
 const subscribeToHydration = () => () => undefined;
 const accountLinkClassName =
-  "inline-flex min-h-7 items-center rounded-sm text-sky-200 underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-200";
+  "inline-flex min-h-7 items-center rounded-sm text-guild-accent underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-guild-accent";
 
 const defaultMessages = {
   heading: "Welcome back",
@@ -218,7 +218,7 @@ export function SignInForm({
                   required
                   value={email}
                   disabled={isLoading}
-                  className="h-10 rounded-xl border-slate-500 bg-white/5 px-4 text-base text-white placeholder:text-slate-400 focus-visible:border-sky-300 focus-visible:ring-sky-300/50"
+                  className="px-4"
                   aria-invalid={!!fieldErrors.email}
                   onChange={(event) => {
                     setEmail(event.currentTarget.value);
@@ -240,7 +240,7 @@ export function SignInForm({
                     hidePasswordLabel={messages.hidePassword}
                     required
                     disabled={isLoading}
-                    className="h-10 rounded-xl border-slate-500 bg-white/5 pl-4 text-base text-white focus-visible:border-sky-300 focus-visible:ring-sky-300/50"
+                    className="pl-4"
                     aria-invalid={!!fieldErrors.password}
                     onChange={() =>
                       fieldErrors.password &&
@@ -258,7 +258,7 @@ export function SignInForm({
               <Field className="gap-1">
                 <label
                   htmlFor="rememberMe"
-                  className="flex min-h-6 cursor-pointer items-center gap-2 text-sm text-slate-300 select-none"
+                  className="flex min-h-6 cursor-pointer items-center gap-2 text-sm text-zinc-300 select-none"
                 >
                   {/* Remember-me defaults on: an explicit opt-out covers the
                       "private device" case; the common case stays signed in. */}
@@ -269,11 +269,11 @@ export function SignInForm({
                     disabled={isLoading}
                     aria-label={messages.rememberLabel}
                     aria-describedby="sign-in-remember-description"
-                    className="border-slate-400 data-[checked]:border-sky-300 data-[checked]:bg-sky-300 data-[checked]:text-slate-950"
+                    className="border-zinc-400 data-[checked]:border-guild-accent data-[checked]:bg-guild-accent data-[checked]:text-zinc-950"
                   />
                   {messages.remember}
                 </label>
-                <FieldDescription id="sign-in-remember-description" className="hidden text-xs text-slate-400 sm:block">
+                <FieldDescription id="sign-in-remember-description" className="hidden text-xs text-zinc-400 sm:block">
                   {messages.rememberHelp}
                 </FieldDescription>
               </Field>
@@ -339,7 +339,7 @@ export function SignInForm({
               pathname: "/sign-in",
               query: usePassword ? { redirectTo } : { redirectTo, method: "password" },
             }}
-            className={cn(accountLinkClassName, "min-h-8 px-2 text-slate-300 hover:text-sky-200")}
+            className={cn(accountLinkClassName, "min-h-8 px-2 text-zinc-300 hover:text-guild-accent")}
             onClick={(event) => {
               if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
               event.preventDefault();
@@ -359,7 +359,7 @@ export function SignInForm({
   );
 
   const divider = (
-    <div className="flex items-center gap-3 text-xs text-slate-400">
+    <div className="flex items-center gap-3 text-xs text-zinc-400">
       <div aria-hidden="true" className="h-px flex-1 bg-white/10" />
       <span className="text-center">{emailDividerLabel}</span>
       <div aria-hidden="true" className="h-px flex-1 bg-white/10" />
@@ -368,7 +368,7 @@ export function SignInForm({
 
   return (
     <div className={cn("@container flex flex-col gap-2 sm:gap-6", className)} data-auth-screen="sign-in" {...props}>
-      <Card className="gap-7 bg-slate-900 text-white ring-white/10 [--card-spacing:max(var(--card-min-inset),calc((100cqw_-_300px)/2))] [--card-min-inset:0.875rem] [@media(max-width:639px)_and_(max-height:640px)]:gap-3 [@media(max-width:639px)_and_(max-height:640px)]:[--card-min-inset:0.75rem]">
+      <Card className="gap-7 bg-guild-panel text-white ring-white/10 [--card-spacing:max(var(--card-min-inset),calc((100cqw_-_300px)/2))] [--card-min-inset:0.875rem] [@media(max-width:639px)_and_(max-height:640px)]:gap-3 [@media(max-width:639px)_and_(max-height:640px)]:[--card-min-inset:0.75rem]">
         <CardHeader>
           <h1 className="text-start font-heading text-[1.375rem] leading-tight font-semibold tracking-tight sm:text-center sm:text-3xl">
             {messages.heading}
@@ -386,7 +386,7 @@ export function SignInForm({
           </div>
         </CardContent>
       </Card>
-      <p className="text-center text-sm text-slate-300">
+      <p className="text-center text-sm text-zinc-300">
         {signUpCopy.prompt}{" "}
         <Link
           href={redirectTo ? `/sign-up?redirectTo=${encodeURIComponent(redirectTo)}` : "/sign-up"}

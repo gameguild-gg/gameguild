@@ -65,20 +65,20 @@ export function GoogleSignInOption({
       <GoogleSignInButton
         className={isSignUp ? undefined : cn(
           signInProviderTile,
-          "items-center overflow-hidden focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-sky-200 [&>div]:shrink-0 [&>div]:scale-110",
+          "items-center overflow-hidden focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-guild-accent [&>div]:shrink-0 [&>div]:scale-110",
         )}
         options={buttonOptions}
         onCredential={handleCredential}
         onAvailabilityChange={setButtonReady}
       />
       {isSignUp && buttonReady && (
-        <div className="mt-6 flex w-full items-center gap-3 text-xs text-slate-400">
+        <div className="mt-6 flex w-full items-center gap-3 text-xs text-zinc-400">
           <div className="h-px flex-1 bg-white/10" />
           <span>{signUpEmailDivider}</span>
           <div className="h-px flex-1 bg-white/10" />
         </div>
       )}
-      {state === "pending" && <p role="status" data-sign-in-provider className="order-last w-full text-center text-sm text-slate-300">{messages.pending}</p>}
+      {state === "pending" && <p role="status" data-sign-in-provider className="order-last w-full text-center text-sm text-zinc-300">{messages.pending}</p>}
       {state && state !== "pending" && <p role="alert" data-sign-in-provider className="order-last w-full text-center text-sm text-red-300">{messages[state]}</p>}
     </>
   );
