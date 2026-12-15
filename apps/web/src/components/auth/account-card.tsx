@@ -6,11 +6,11 @@ export const accountLinkClassName =
   "inline-flex min-h-7 items-center rounded-sm text-guild-accent underline underline-offset-4 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-guild-accent";
 
 type AccountCardProps = ComponentProps<"div"> & {
-  screen: "sign-in" | "sign-up" | "forgot-password";
+  screen: "sign-in" | "sign-up" | "forgot-password" | "reset-password" | "verify";
   heading: string;
   headingRef?: Ref<HTMLHeadingElement>;
   description?: ReactNode;
-  footer: ReactNode;
+  footer?: ReactNode;
 };
 
 export function AccountCard({ screen, heading, headingRef, description, footer, children, className, ...props }: AccountCardProps) {
@@ -31,7 +31,7 @@ export function AccountCard({ screen, heading, headingRef, description, footer, 
         </CardHeader>
         <CardContent>{children}</CardContent>
       </Card>
-      <p className="text-center text-sm text-zinc-300">{footer}</p>
+      {footer && <div className="text-center text-sm text-zinc-300">{footer}</div>}
     </div>
   );
 }

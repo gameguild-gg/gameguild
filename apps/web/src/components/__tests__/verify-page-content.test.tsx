@@ -141,6 +141,7 @@ describe('VerifyPageContent (email verification, #1298 J1)', () => {
       expect(await screen.findByTestId('email-verification-verified')).toHaveTextContent(
         'emailVerification.verifiedTitle',
       );
+      expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
       expect(mocks.markVerified).toHaveBeenCalledTimes(1);
     });
 
@@ -162,6 +163,9 @@ describe('VerifyPageContent (email verification, #1298 J1)', () => {
       await user.click(screen.getByTestId('email-verification-submit'));
 
       expect(mocks.verify).not.toHaveBeenCalled();
+      const token = screen.getByLabelText('emailVerification.tokenLabel');
+      expect(token).toHaveFocus();
+      expect(token).toHaveAccessibleDescription('emailVerification.tokenRequired');
     });
 
     it('treats a failed verification call as a refused token', async () => {
@@ -244,7 +248,7 @@ describe('VerifyPageContent (email verification, #1298 J1)', () => {
       vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
       const { user } = renderContent(FRESH, { signedIn: true });
 
-      expect(screen.getByText(`emailVerification.descriptionNew:{"email":"${EMAIL}"}`)).toBeInTheDocument();
+      expect(screen.getByText(`emailVerification.description:{"email":"${EMAIL}"}`)).toBeInTheDocument();
       const resend = screen.getByTestId('email-verification-resend');
       expect(resend).toBeDisabled();
       expect(resend).toHaveTextContent(`emailVerification.resendCountdown:{"seconds":${COOLDOWN_SECONDS}}`);

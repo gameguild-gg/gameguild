@@ -65,9 +65,9 @@ Center public sections with `mx-auto max-w-guild px-5 sm:px-6 lg:px-8`. The mast
 
 Keep the four-color mark and wordmark above a single charcoal panel. Sign-in starts with an email code and offers a password switch. Keep the entered email when switching. Show provider tiles only when available and hide the divider when none are available.
 
-Use the shared [account card](src/components/auth/account-card.tsx) for sign-in, sign-up and forgotten passwords. Cap it at 360px, with 44px fields and a 48px amber primary action. On phones up to 640px tall, tighten the gaps and use 40px controls. Keep input text at 16px. Place the link to switch forms below the card. Allow vertical scrolling when the keyboard opens, verification appears or errors need space.
+Use the shared [account card](src/components/auth/account-card.tsx) for sign-in, sign-up, password recovery and email verification. Cap it at 360px, with 44px fields and a 48px amber primary action. On phones up to 640px tall, tighten the gaps and use 40px controls. Keep input text at 16px. Place the link to switch forms below the card. Allow vertical scrolling when the keyboard opens, verification appears or errors need space.
 
-Stack sign-up fields in one column. Put the password requirement below the first password field and give each visibility toggle a distinct label. Focus the first invalid field and associate it with its error. After a password reset request, focus the confirmation heading and let long email addresses wrap. Keep the address on retry. Preserve the language and return destination across steps. Longer verification and recovery forms may use up to 448px.
+Stack sign-up fields in one column. Put the password requirement below the first password field and give each visibility toggle a distinct label. Focus the first invalid field and associate it with its error. After a password reset request, focus the confirmation heading and let long email addresses wrap. Keep the address on retry. Preserve the language and return destination across steps. For reset password and email verification, focus the heading after a successful submission or when the visitor needs a new link. Keep the email link as the main verification path and offer token entry as a fallback.
 
 ### Editorial and interaction rules
 
