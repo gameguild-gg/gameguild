@@ -16,8 +16,13 @@ import { Input } from "@game-guild/ui/components/input"
 function PasswordInput({
   className,
   disabled,
+  showPasswordLabel = "Show password",
+  hidePasswordLabel = "Hide password",
   ...props
-}: Omit<React.ComponentProps<"input">, "type">) {
+}: Omit<React.ComponentProps<"input">, "type"> & {
+  showPasswordLabel?: string
+  hidePasswordLabel?: string
+}) {
   const [showPassword, setShowPassword] = React.useState(false)
 
   return (
@@ -32,9 +37,9 @@ function PasswordInput({
         type="button"
         onClick={() => setShowPassword((visible) => !visible)}
         disabled={disabled}
-        aria-label={showPassword ? "Hide password" : "Show password"}
+        aria-label={showPassword ? hidePasswordLabel : showPasswordLabel}
         aria-pressed={showPassword}
-        className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-r-md text-slate-400 transition-colors hover:text-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50"
+        className="absolute inset-y-0 right-0 flex w-10 items-center justify-center rounded-full text-slate-400 transition-colors hover:text-slate-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:pointer-events-none disabled:opacity-50"
       >
         {showPassword ? (
           <EyeOff aria-hidden="true" className="size-4" />
