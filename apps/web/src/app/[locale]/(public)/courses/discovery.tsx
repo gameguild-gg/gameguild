@@ -25,33 +25,48 @@ export function CourseShelf({ items }: { items: CoursePick[] }) {
         <h2 className="text-3xl leading-tight font-bold tracking-tight sm:text-4xl lg:text-[2.5rem]" id="courses-heading">
           {t('title')}
         </h2>
-        <Link href="/courses/all" className={textLink}>
-          {t('browse')}
-          <ArrowRight className="size-4" aria-hidden="true" />
-        </Link>
+        <div className="flex flex-wrap items-center gap-x-6">
+          <Link
+            href="/learn/courses"
+            className={focus + ' inline-flex min-h-11 items-center text-sm font-semibold text-zinc-300 hover:text-white hover:underline'}
+          >
+            {t('myCourses')}
+          </Link>
+          <Link href="/courses/all" className={textLink}>
+            {t('browse')}
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </Link>
+        </div>
       </div>
-      <ul className="grid gap-8 sm:grid-cols-2">
-        {items.slice(0, 2).map((course) => (
-          <li key={course.slug} className="min-w-0">
-            <Link className={`${focus} group block rounded-xl`} href={course.href}>
-              <div className="relative aspect-video overflow-hidden rounded-xl">
-                <CourseArtwork card slug={course.slug} thumbnail={course.thumbnail} />
-              </div>
-              <p className="mt-4 text-sm font-semibold text-guild-accent">
-                {course.level}
-                {!!course.estimatedHours && ' · ' + t('hours', { count: course.estimatedHours })}
-              </p>
-              <h3 className="mt-2 flex items-start justify-between gap-3 text-xl font-bold tracking-tight text-balance underline-offset-4 group-hover:underline sm:text-2xl lg:text-3xl">
-                {course.title}
-                <ArrowRight
-                  className="mt-1 size-5 shrink-0 text-guild-accent motion-safe:transition-transform motion-safe:group-hover:translate-x-1"
-                  aria-hidden="true"
-                />
-              </h3>
-              <p className="mt-2 text-base leading-relaxed text-pretty text-zinc-300 lg:text-lg">{course.summary}</p>
-            </Link>
-          </li>
-        ))}
+      <ul className="grid gap-x-6 gap-y-5 sm:grid-cols-6 sm:gap-y-8 lg:gap-x-8">
+        {items.map((course, index) => {
+          const lead = index < 2;
+          return (
+            <li key={course.slug} className={lead ? 'min-w-0 sm:col-span-3' : 'min-w-0 sm:col-span-2'}>
+              <Link className={`${focus} group rounded-xl ${lead ? 'block' : 'grid grid-cols-[6rem_1fr] items-center gap-x-4 sm:block'}`} href={course.href}>
+                <div className={`relative overflow-hidden rounded-xl ${lead ? 'aspect-video' : 'row-span-2 aspect-[4/3] sm:aspect-video'}`}>
+                  <CourseArtwork card slug={course.slug} thumbnail={course.thumbnail} />
+                </div>
+                <p className={`font-semibold text-guild-accent ${lead ? 'mt-4 text-sm' : 'self-end text-xs sm:mt-4 sm:text-sm'}`}>
+                  {course.level}
+                  {!!course.estimatedHours && ' · ' + t('hours', { count: course.estimatedHours })}
+                </p>
+                <h3
+                  className={`flex items-start justify-between gap-2 font-bold tracking-tight text-balance underline-offset-4 group-hover:underline ${lead ? 'mt-2 text-xl sm:text-2xl lg:text-3xl' : 'mt-1 self-start text-base leading-tight sm:mt-2 sm:text-lg lg:text-2xl'}`}
+                >
+                  {course.title}
+                  <ArrowRight
+                    className={`mt-1 shrink-0 text-guild-accent motion-safe:transition-transform motion-safe:group-hover:translate-x-1 ${lead ? 'size-5' : 'hidden size-4 sm:block'}`}
+                    aria-hidden="true"
+                  />
+                </h3>
+                <p className={`mt-2 leading-relaxed text-pretty text-zinc-300 ${lead ? 'text-base lg:text-lg' : 'hidden text-sm sm:block lg:text-base'}`}>
+                  {course.summary}
+                </p>
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );
