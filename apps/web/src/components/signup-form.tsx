@@ -1,9 +1,11 @@
 "use client"
 
-import { type FormEvent, useState } from "react"
+import { type FormEvent, useEffect, useState } from "react"
 import { Link } from "@/i18n/navigation"
 import { useLocale } from "next-intl"
 import { useAuth } from "@game-guild/client/react"
+import { trackHomeSignup } from "@/lib/analytics/home-journey"
+import { trackVerifiedConversion } from "@/lib/analytics/track-conversion"
 import { cn } from "@/lib/utils"
 import {
   clearGuestSession,
@@ -29,6 +31,12 @@ import { Input } from "@game-guild/ui/components/input"
 import { PasswordInput } from "@/components/ui/password-input"
 import { TurnstileWidget } from "@/components/antibot/turnstile-widget"
 
+function onRegistered(authoritativeId: string) {
+  trackHomeSignup("membership", () =>
+    trackVerifiedConversion({ milestone: "registration", status: "completed", authoritativeId }).delivered,
+  )
+}
+
 export function SignupForm({
   className,
   redirectTo = "/",
@@ -47,10 +55,12 @@ export function SignupForm({
   guestSessionId?: string
   guestUpgradeNotice?: string
 }) {
-  const { signUp, isLoading, error, clearError } = useAuth()
+  const { signUp, isLoading, error, clearError } = useAuth({ onRegistered })
+  useEffect(() => trackHomeSignup("signup_start"), [])
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
   const locale = useLocale()
+  const pt = locale === "pt-BR"
 
   function clearFieldError(field: string) {
     setFieldErrors((prev) => {
@@ -74,15 +84,15 @@ export function SignupForm({
 
     const errors: Record<string, string> = {}
 
-    if (!name) errors.name = "Full name is required."
-    if (!email) errors.email = "Email is required."
-    if (!password) errors.password = "Password is required."
+    if (!name) errors.name = (pt ? "Informe seu nome completo." : "Full name is required.")
+    if (!email) errors.email = (pt ? "Informe seu e-mail." : "Email is required.")
+    if (!password) errors.password = (pt ? "Informe sua senha." : "Password is required.")
     else if (password.length < 8)
-      errors.password = "Password must be at least 8 characters."
+      errors.password = (pt ? "A senha deve ter pelo menos 8 caracteres." : "Password must be at least 8 characters.")
     if (!confirmPassword)
-      errors["confirm-password"] = "Please confirm your password."
+      errors["confirm-password"] = (pt ? "Confirme sua senha." : "Please confirm your password.")
     else if (password && password !== confirmPassword)
-      errors["confirm-password"] = "Passwords do not match."
+      errors["confirm-password"] = (pt ? "As senhas não coincidem." : "Passwords do not match.")
 
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors)
@@ -109,7 +119,7 @@ export function SignupForm({
         password,
         firstName: name.split(" ")[0],
         lastName: name.split(" ").slice(1).join(" ") || undefined,
-        redirectTo: emailVerificationPath(email, redirectTo),
+        redirectTo: (pt ? "/pt-BR" : "") + emailVerificationPath(email, redirectTo),
         turnstileToken,
         ...(guestAccessToken ? { guestAccessToken } : {}),
       } as Parameters<typeof signUp>[0])
@@ -130,10 +140,10 @@ export function SignupForm({
       <Card className="border-white/10 bg-slate-900/85 text-white shadow-2xl shadow-sky-950/30 backdrop-blur">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl">
-            <h1>Create your GameGuild account</h1>
+            <h1>{pt ? "Crie sua conta no GameGuild" : "Create your GameGuild account"}</h1>
           </CardTitle>
           <CardDescription className="text-slate-300">
-            Join the community to learn, share projects, and collect useful feedback.
+            {pt ? "Participe da comunidade para compartilhar seu trabalho e testar jogos." : "Join the community to share your work and take part in playtests."}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -142,12 +152,12 @@ export function SignupForm({
               <div className="mb-6">{providers}</div>
               <div className="flex w-full items-center gap-3 text-xs text-slate-400">
                 <div className="h-px flex-1 bg-white/10" />
-                <span>or sign up with email</span>
+                <span>{pt ? "ou use seu e-mail" : "or sign up with email"}</span>
                 <div className="h-px flex-1 bg-white/10" />
               </div>
             </>
           )}
-          <form onSubmit={handleSubmit} noValidate>
+          <form onSubmit={(event) => void handleSubmit(event)} noValidate>
             <FieldGroup>
               {guestUpgradeNotice ? (
                 <p
@@ -158,12 +168,12 @@ export function SignupForm({
                 </p>
               ) : null}
               <Field>
-                <FieldLabel htmlFor="name">Full Name</FieldLabel>
+                <FieldLabel htmlFor="name">{pt ? "Nome completo" : "Full Name"}</FieldLabel>
                 <Input
                   id="name"
                   name="name"
                   type="text"
-                  placeholder="John Doe"
+                  placeholder={pt ? "Ana Silva" : "John Doe"}
                   autoComplete="name"
                   required
                   disabled={isLoading}
@@ -176,12 +186,12 @@ export function SignupForm({
                 )}
               </Field>
               <Field>
-                <FieldLabel htmlFor="email">Email</FieldLabel>
+                <FieldLabel htmlFor="email">{pt ? "E-mail" : "Email"}</FieldLabel>
                 <Input
                   id="email"
                   name="email"
                   type="email"
-                  placeholder="name@example.com"
+                  placeholder={pt ? "nome@example.com" : "name@example.com"}
                   autoComplete="email"
                   required
                   disabled={isLoading}
@@ -194,9 +204,9 @@ export function SignupForm({
                 )}
               </Field>
               <Field>
-                <Field className="grid grid-cols-2 gap-4">
+                <Field className="grid gap-4 sm:grid-cols-2">
                   <Field>
-                    <FieldLabel htmlFor="password">Password</FieldLabel>
+                    <FieldLabel htmlFor="password">{pt ? "Senha" : "Password"}</FieldLabel>
                     <PasswordInput
                       id="password"
                       name="password"
@@ -213,7 +223,7 @@ export function SignupForm({
                   </Field>
                   <Field>
                     <FieldLabel htmlFor="confirm-password">
-                      Confirm Password
+                      {pt ? "Confirmar senha" : "Confirm Password"}
                     </FieldLabel>
                     <PasswordInput
                       id="confirm-password"
@@ -231,23 +241,23 @@ export function SignupForm({
                   </Field>
                 </Field>
                 <FieldDescription className="text-slate-400">
-                  Must be at least 8 characters long.
+                  {pt ? "Use pelo menos 8 caracteres." : "Must be at least 8 characters long."}
                 </FieldDescription>
               </Field>
               {error && <FieldError>{error.message}</FieldError>}
               <Field>
                 <TurnstileWidget onToken={setTurnstileToken} action="sign-up" id="sign-up-turnstile" />
                 <Button type="submit" disabled={isLoading}>
-                  {isLoading ? "Creating account..." : "Create Account"}
+                  {isLoading ? (pt ? "Criando conta…" : "Creating account...") : (pt ? "Criar conta" : "Create Account")}
                 </Button>
                 <FieldDescription className="text-center text-slate-300">
-                  Already have an account?{" "}
+                  {pt ? "Já tem uma conta?" : "Already have an account?"}{" "}
                   <Link
                     href={redirectTo ? `/sign-in?redirectTo=${encodeURIComponent(redirectTo)}` : "/sign-in"}
                     locale={locale}
                     className="text-sky-200 underline-offset-4 hover:underline"
                   >
-                    Sign in
+                    {pt ? "Entrar" : "Sign in"}
                   </Link>
                 </FieldDescription>
               </Field>

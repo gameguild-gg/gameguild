@@ -69,7 +69,7 @@ export default async function CoursesPage() {
                   }),
                 )}
               >
-                Continue learning
+                Continue learning (members)
                 <BookOpen />
               </Link>
             </div>
@@ -111,7 +111,7 @@ export default async function CoursesPage() {
               and launch-ready work becomes portfolio evidence.
             </p>
             <Link
-              href="/projects"
+              href="/community"
               className={cn(
                 buttonVariants({
                   variant: "outline",
@@ -120,7 +120,7 @@ export default async function CoursesPage() {
                 }),
               )}
             >
-              View student projects
+              Explore the community
               <ArrowRight />
             </Link>
           </div>
@@ -176,7 +176,7 @@ function CatalogUnavailableState({ error }: { readonly error?: string }) {
                   }),
                 )}
               >
-                Go to my courses
+                Go to my courses (members)
               </Link>
             </div>
           </div>

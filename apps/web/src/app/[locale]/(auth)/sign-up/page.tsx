@@ -14,11 +14,12 @@ const GUEST_SESSION_ID_PATTERN =
   /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/;
 
 export default async function Page({
+  params: routeParams,
   searchParams,
 }: PageProps<'/[locale]/sign-up'>): Promise<React.JSX.Element> {
-  const [params, t] = await Promise.all([searchParams, getTranslations('signIn')]);
+  const [route, params, t] = await Promise.all([routeParams,searchParams, getTranslations('signIn')]);
   const session = await auth();
-  const redirectTo = resolveAllowedAuthRedirect(params?.redirectTo);
+  const redirectTo = resolveAllowedAuthRedirect(params?.redirectTo,{fallback:route?.locale==='pt-BR'?'/pt-BR/feed':'/feed'});
   const errorCode = typeof params?.error === 'string' ? params.error : undefined;
   // Guest upgrade entry (issue #213): the guest banner's CTA routes here with
   // the guest-session id; the form presents the matching guest bearer so the

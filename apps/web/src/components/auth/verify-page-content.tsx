@@ -72,11 +72,13 @@ const PENDING_DESCRIPTION: Record<VerifyPageOrigin, "descriptionNew" | "descript
 export function VerifyPageContent({
   state,
   redirectTo,
+  signInPath = "/sign-in",
   signedIn,
 }: {
   state: VerifyPageState;
   /** Where "Continue" and "Skip for now" go; already allow-listed by the caller. */
   redirectTo: string;
+  signInPath?: string;
   signedIn: boolean;
 }) {
   const t = useTranslations("emailVerification");
@@ -177,8 +179,8 @@ export function VerifyPageContent({
   // back to where they were heading.
   function continueTo() {
     window.location.href =
-      view.kind === "verified" && view.signInAgain
-        ? `/sign-in?redirectTo=${encodeURIComponent(redirectTo)}`
+      view.kind === "verified" && (view.signInAgain || !signedIn)
+        ? `${signInPath}?redirectTo=${encodeURIComponent(redirectTo)}`
         : redirectTo;
   }
 
@@ -322,7 +324,7 @@ export function VerifyPageContent({
                 )}
                 {view.origin === "sign-in" && (
                   <Link
-                    href="/sign-in"
+                    href={`/sign-in?redirectTo=${encodeURIComponent(redirectTo)}`}
                     className="text-slate-400 underline-offset-4 hover:text-white"
                     data-testid="email-verification-different-account"
                   >

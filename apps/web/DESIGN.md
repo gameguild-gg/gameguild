@@ -1,30 +1,98 @@
 # GameGuild Web Design System
 
-## 1. Atmosphere & Identity
+GameGuild has two settings. On the **public site**, people discover games, read stories and decide where to participate. Artwork carries the personality. On the **workspace**, members manage projects, schedules and teams. Compact controls and predictable feedback keep the current task in view.
 
-GameGuild Web is a focused community and operations workspace. It is calm, compact, and task-led: people should be able to understand the current state, make a deliberate change, and return to their work without decorative interruption. The signature is neutral tonal depth, where panels, overlays, and navigation separate through the existing semantic surface tokens instead of bespoke color treatments.
+Use the [public theme](src/styles/globals.css) for the homepage and its editorial surfaces. Use the [shared UI theme](../../packages/ui/src/styles/globals.css) for workspace components, forms and overlays. Both share a 4px spacing scale, the configured sans and mono families, semantic HTML and keyboard behavior.
 
-## 2. Color
+## Public site
 
-All application surfaces use the semantic tokens exported by `@game-guild/ui/globals.css`.
+### Color and depth
 
-| Role | Token | Light | Dark | Usage |
+Use the `guild-*` utilities defined in the web theme. The public canvas stays dark across system themes. Keep the brightest colors in the artwork and reserve amber for hierarchy and interaction.
+
+| Role | Tailwind example | Value | Use |
 | --- | --- | --- | --- |
-| Canvas | `background` | `oklch(1 0 0)` | `oklch(0.145 0 0)` | Page background |
-| Primary surface | `card` | `oklch(1 0 0)` | `oklch(0.205 0 0)` | Cards and persistent panels |
-| Elevated surface | `popover` | `oklch(1 0 0)` | `oklch(0.205 0 0)` | Dialogs, sheets, and menus |
-| Primary text | `foreground` | `oklch(0.145 0 0)` | `oklch(0.985 0 0)` | Labels and body copy |
-| Secondary text | `muted-foreground` | `oklch(0.556 0 0)` | `oklch(0.708 0 0)` | Descriptions and metadata |
-| Interactive emphasis | `primary` / `primary-foreground` | Neutral inverse | Neutral inverse | Primary actions |
-| Error | `destructive` | `oklch(0.577 0.245 27.325)` | `oklch(0.704 0.191 22.216)` | Failures and destructive actions |
-| Separation | `border`, `input`, `ring` | Semantic UI values | Semantic UI values | Inputs, dividers, focus |
+| Canvas | `bg-guild-canvas` | `#141416` | Masthead, page, playtest and membership banners |
+| Raised surface | `bg-guild-panel` | `#1e1e21` | Featured job cards and consent controls |
+| Footer | `bg-guild-footer` | `#0e0e10` | Navigation and legal line |
+| Accent | `text-guild-accent` | `#ffc34e` | Links, categories, active indicators, focus outlines and primary fills |
+| Hover | `hover:bg-guild-hover` | `#ffd67d` | Primary button under the pointer |
+| Pressed | `active:bg-guild-pressed` | `#f2aa29` | Primary button during activation |
 
-Rules:
-- No raw color values in web components.
-- Status always combines text or an icon with color.
-- Accent is reserved for actions and selected controls, never decoration.
+Use white headings, zinc 200–300 supporting text and zinc 950 text on amber. Separate rows with `border-white/10`. Keep ordinary project, guide and course captions directly on the canvas. Use `rounded-xl` for artwork and primary actions, `rounded-2xl` for the feature frame and job cards, and `rounded-lg` for small thumbnails. Follow the shared radius scale.
 
-## 3. Typography
+### Type and actions
+
+Use the shared sans stack for reading and navigation. Reserve mono for code. Set titles in sentence case, balance short headings and allow long words, studio names and translated actions to wrap.
+
+| Element | Small screens | Large screens | Treatment |
+| --- | --- | --- | --- |
+| Featured title | 30px | 60px | Bold, 1.07 line height, −0.04em tracking. Step through 48px at `sm`. |
+| Section heading | 30px | 40px | Bold, tight leading, −0.035em tracking. Step through 36px at `sm`. |
+| Illustrated invitation | 36px | 48px | Bold, 1.08 line height, short lines |
+| Supporting copy | 16px | 16–18px | Relaxed leading, readable line length |
+| Byline and action links | 14px | 14px | Emphasize names and actions |
+| Category | 12px | 12px | Semibold, use tracked capitals for the hero label |
+
+A primary action uses an amber fill, dark text, a 48px minimum height and a small arrow. The masthead action is 44px high. Secondary actions use amber text, an underline on hover and a visible keyboard outline. Pair each main section heading with one short, concrete subtitle and a relevant destination when available. Let it wrap below the title on small screens.
+
+### Frame and responsive layout
+
+Center public sections with `mx-auto max-w-guild px-5 sm:px-6 lg:px-8`. The masthead starts at `px-4`. Use 56px between major sections, increasing to 80px at `md`. Leave 24–32px between a section heading and its content. Breakpoints below are CSS pixels at the default font size.
+
+| Width | Layout |
+| --- | --- |
+| Below 640px | Keep the mark, Sign in, Join us and a hamburger button together on a single pinned row. Group all five destinations in the menu, with an accessible label and a 44px trigger. At 365px and below, keep the wordmark accessible while showing just the mark. Stack artwork above copy. Show most of one project and a glimpse of the next. |
+| 640px and up | Keep the compact header up to the desktop breakpoint. Place copy over the hero art. Show two project covers and two courses across. |
+| 768px and up | Place illustrated banner copy on the left and artwork on the right. Show the two featured job cards side by side above the list. |
+| 1024px and up | Expose all five navigation links in the sticky masthead. Show three project covers, split guides into lead and list, and put job cards to the left of the job list. |
+| 1472px through 4K | Keep the same centered frame for the masthead, artwork, galleries and footer. The frame uses `--container-guild: clamp(92rem, 72vw, 108rem)`. Cap banner art at 55rem with the same 2rem right gutter. Keep the feature text column at most 43rem on large desktops. |
+
+### Homepage components in reading order
+
+1. **Masthead and announcement.** Keep the header pinned with a clear offset for hash targets and keyboard focus. The logo returns home. Projects jumps to the populated gallery. Keep Stories, Guides, Courses and Community available to guests. Place Sign in and Join us at the end. A compact, dismissible studio notice may appear when listings exist.
+2. **Featured story.** Keep the masthead free of promotional copy. One full-width illustrated frame shows a category, title, available credits and date, a short summary, Read and a link to browse stories. Keep the subject on the right with a dark fade behind the copy. On phones use a 2:1 image above the text. Reserve space for the tallest slide so the page stays still when the selection changes.
+3. **Related stories.** Inside the same frame, show three other stories as thumbnail links with a category and title. Keep the group heading for screen readers only. Omit the row when there are no other stories. Keep sign-up prompts out of this row.
+4. **Member projects.** Lead with published work. Show a cover, source or category, project name and creator credit. Identify curated course jam entries and their external destination. Keep the featured project out of the gallery. Use the existing inline preview when a separate public detail page is unavailable. Slide one card at a time, with numbered controls only when the gallery overflows. At either end, leave the focused arrow in place and mark it unavailable with `aria-disabled`.
+5. **Playtesting.** Show eligible sessions when registration is open. When none are open, use the illustrated playtest banner with Add your game and a public link to the Testing Lab. Explain a loading failure separately and offer recovery. Never imply a slot is available on the strength of a sample or a closed event.
+6. **Guides and courses.** Pair a large illustrated guide with a short list of practical techniques. Give each course a wide cover, level, title and summary. Hide the course section when the catalog has no public items.
+7. **Studio jobs.** At `lg`, use a 45/55 split with a 40–48px gap. Stack two featured studio cards on the left. Put up to four distinct compact listings on the right, separated by fine rules. Each card pairs a studio mark and name with a link to that studio’s filtered listings. The role and location link to the original posting. Use initials if a mark fails. Below the listings, center a quiet text link for studios to submit a live posting URL through Contact. Collapse unused columns when inventory is sparse and hide the section when empty.
+8. **Community opportunities and membership.** Separate volunteer and open-source opportunities from studio jobs. Use the campfire illustration, a short invitation to join the guild and one Join us action. Blend both illustrated banners into the canvas.
+9. **Newsletter.** Immediately before the footer, place a short description on the left and one labeled email field with a Subscribe button on the right. Stack them on phones. Use the newsletter source in the public marketing intake. Keep account creation and tracking choices separate. Show pending, recoverable error and confirmed receipt in place. Keep the address available for a retry.
+10. **Footer.** Group Explore, Community, Contact & support and Company beside the brand. Keep Core values & code of ethics under Community. Put Policies, Terms and Licenses on the copyright line with cookie preferences, status and language. Policies groups privacy and cookies. Use the shared shadcn/ui dropdown with radio items for language, a checkmark on the current language and a trigger that names the selection. Keep the path, query and fragment when switching.
+
+### Editorial and interaction rules
+
+- Write for the action people can take. Use **Read** / **Ler** on the feature and **Join us** / **Participe** in the masthead and final invitation. Avoid repeating the community name or explaining self-evident links. The project subtitle in Portuguese is “Conheça jogos e protótipos criados pela comunidade.”
+- Show only public, credited work with a usable destination. If no eligible post exists, lead with a published project when available. Fill remaining feature slots with clearly labeled design stories. Keep editorial examples distinct from member work.
+- Describe studio jobs as links to the original postings. Omit promotional totals, recruitment claims and promises about the application process. Keep author names, project titles and studio names intact across locales.
+- Public reading and browsing stay open. General sign-up returns to the localized Feed. Contextual sign-up preserves the exact article comments, event schedule or new project form through sign-in and verification. The member confirms any submission. Respect cookie choices before recording homepage interactions.
+- Change the hero only on request. Use subtle edge chevrons, horizontal swipe, Left/Right, Home and End. Center equal 24 × 6px indicators inside 36 × 44px controls. Mark the current item with amber and `aria-current`, announce changes politely and keep inactive content out of the tab order. Preserve vertical scrolling and pinch zoom.
+- Keep the page free of horizontal overflow. Limit horizontal scrolling to the project gallery. Respect reduced motion, show focus on every link and control, and restore focus after dismissing a menu. Keep text readable over every crop. Decorative art gets empty alt text when the adjacent link already names the item.
+
+Implementation references include the [masthead](src/components/app/masthead.tsx), [homepage composition](src/app/%5Blocale%5D/%28public%29/home/showcase.tsx), [story carousel](src/app/%5Blocale%5D/%28public%29/home/story-carousel.tsx), [project gallery](src/app/%5Blocale%5D/%28public%29/home/project-gallery.tsx) and [footer](src/components/app/app-shell.tsx).
+
+### Review checklist
+
+Check English and Brazilian Portuguese at 320, 390, 1440 and 3840 CSS pixels. Include a long title, missing artwork, one or several items, empty results and failed requests. Use Tab, Shift+Tab, arrow keys, Enter and Escape. Verify focus, reading order, banner alignment, gallery boundaries, ordinary Join and each contextual return path.
+
+## Workspace
+
+Workspace screens prioritize useful information, clear status and safe editing. Use semantic tokens from `@game-guild/ui/globals.css` so controls follow the active theme.
+
+### Color
+
+| Role | Tokens | Use |
+| --- | --- | --- |
+| Canvas and panels | `background`, `card`, `popover` | Page, persistent panel and elevated overlay |
+| Text | `foreground`, `muted-foreground` | Main content and supporting context |
+| Primary action | `primary`, `primary-foreground` | Button and its label |
+| Status | `destructive`, `success` | Pair color with explicit text or an icon |
+| Separation | `border`, `input`, `ring` | Dividers, fields and keyboard focus |
+
+Keep concrete color values in the theme. Use existing card and popover surfaces, semantic borders and the shared sheet or modal shadow.
+
+### Typography
 
 The application uses the configured Geist Sans and Geist Mono stacks exposed as `font-sans` and `font-mono` by `@game-guild/ui`.
 
@@ -36,11 +104,11 @@ The application uses the configured Geist Sans and Geist Mono stacks exposed as 
 | Metadata | `text-sm text-muted-foreground` | Regular | Supporting context |
 | Label | `text-sm` | `font-medium` | Form controls |
 
-Body text is never smaller than `text-sm`; long labels wrap rather than forcing horizontal primary-content overflow.
+Body text is never smaller than `text-sm`. Wrap long labels to keep the page within the viewport.
 
-## 4. Spacing & Layout
+### Spacing & Layout
 
-The base unit is 4px. Existing Tailwind scale values map to the following intent:
+The base unit is 4px. Existing Tailwind scale values map to these roles.
 
 | Token | Tailwind | Usage |
 | --- | --- | --- |
@@ -50,57 +118,61 @@ The base unit is 4px. Existing Tailwind scale values map to the following intent
 | Section | `gap-5` / `p-6` | Major form regions |
 | Page | `gap-8` | Independent content regions |
 
-The dashboard uses a fixed navigation shell with a fluid main region. All grids use intrinsic or responsive columns (`sm:grid-cols-2` where two related fields fit), and forms collapse to one column on narrow viewports. Overlay bodies own their scroll area; page scroll is not used to reach an overlay footer.
+The dashboard uses a fixed navigation shell with a fluid main region. All grids use intrinsic or responsive columns (`sm:grid-cols-2` where two related fields fit), and forms collapse to one column on narrow viewports. Let the overlay body scroll while its footer stays available.
 
-## 5. Components
+### Components
 
-### Workflow Drawer
-- **Structure:** `Sheet` -> header -> scrollable form body -> fixed footer.
-- **Variants:** create and edit.
-- **Spacing:** `p-6` content regions, `gap-4` field groups, `gap-5` form sections.
-- **States:** closed, clean open, dirty open, submitting, success, recoverable error.
-- **Accessibility:** labelled Sheet title/description, keyboard escape and close affordance; a dirty dismissal opens an `AlertDialog` that keeps focus within the confirmation until the manager decides.
-- **Motion:** existing Sheet transform/opacity transition; no custom motion. Reduced-motion users receive the primitive's non-essential animation fallback.
-- **Layout:** right-side `sidebar` overlay; the form body is the scroll owner and footer remains available.
+#### Workflow Drawer
 
-### Event Schedule Fields
-- **Structure:** application window, event window, recurrence disclosure, feedback requirement.
-- **Variants:** one-off event; daily, weekly, and monthly recurrence.
-- **States:** default, valid, invalid server response, disabled while submitting.
-- **Accessibility:** each control has an explicit label; recurrence fields remain keyboard reachable and the selected days use named checkbox labels.
-- **Layout:** intrinsic two-column grid on sufficient width and one column otherwise.
+- **Structure** · `Sheet` → header → scrollable form body → fixed footer.
+- **Variants** · create and edit.
+- **Spacing** · `p-6` content regions, `gap-4` field groups, `gap-5` form sections.
+- **States** · closed, clean open, dirty open, submitting, success, recoverable error.
+- **Accessibility** · labelled Sheet title/description, keyboard escape and close affordance, a dirty dismissal opens an `AlertDialog` that keeps focus within the confirmation until the manager decides.
+- **Motion** · existing Sheet transform and opacity transition. Reduced-motion users receive the primitive's non-essential animation fallback.
+- **Layout** · right-side `sidebar` overlay, the form body is the scroll owner and footer remains available.
 
-### Discard Confirmation
-- **Structure:** `AlertDialog` with continue editing and discard actions.
-- **States:** hidden, open, dismiss to editing, discard draft.
-- **Accessibility:** modal focus trap, explicit consequence copy, safe action first in DOM order.
+#### Event Schedule Fields
 
-### Project Scope Header
-- **Structure:** compact secondary header -> scope context -> dropdown trigger -> all-projects and Team-project links.
-- **Variants:** all accessible Projects; Projects related to one active Team.
-- **Spacing:** `gap-3` within the header, `px-3 py-2` within the switcher trigger, and semantic borders separating it from the Project grid.
-- **States:** closed, open, all selected, Team selected, no Teams available, and an invalid URL scope falling back to all Projects.
-- **Accessibility:** the trigger names the current scope; every menu option is a real link with `aria-current` on the selected scope; keyboard focus and dismissal come from the shared dropdown primitive.
-- **Layout:** a wrapping cluster on wide surfaces and a full-width trigger on narrow surfaces, with no horizontal overflow at 390px.
+- **Structure** · application window, event window, recurrence disclosure, feedback requirement.
+- **Variants** · one-off event, daily, weekly, and monthly recurrence.
+- **States** · default, valid, invalid server response, disabled while submitting.
+- **Accessibility** · each control has an explicit label. Recurrence fields remain keyboard reachable and the selected days use named checkbox labels.
+- **Layout** · intrinsic two-column grid on sufficient width and one column otherwise.
 
-## 6. Motion & Interaction
+#### Discard Confirmation
+
+- **Structure** · `AlertDialog` with continue editing and discard actions.
+- **States** · hidden, open, dismiss to editing, discard draft.
+- **Accessibility** · modal focus trap, explicit consequence copy, safe action first in DOM order.
+
+#### Project Scope Header
+
+- **Structure** · compact secondary header → scope context → dropdown trigger → all-projects and Team-project links.
+- **Variants** · all accessible Projects, Projects related to one active Team.
+- **Spacing** · `gap-3` within the header, `px-3 py-2` within the switcher trigger, and semantic borders separating it from the Project grid.
+- **States** · closed, open, all selected, Team selected, no Teams available, and an invalid URL scope falling back to all Projects.
+- **Accessibility** · the trigger names the current scope. Every menu option is a real link with `aria-current` on the selected scope. Keyboard focus and dismissal come from the shared dropdown primitive.
+- **Layout** · a wrapping cluster on wide surfaces and a full-width trigger on narrow surfaces, with no horizontal overflow at 390px.
+
+### Motion & Interaction
 
 - Micro feedback uses the existing UI primitive transitions (100-300ms) and only `opacity` or `transform`.
-- Opening a Sheet and dismissing a confirmation must be interruptible; controls remain available as soon as their state changes.
+- Opening a Sheet and dismissing a confirmation must be interruptible. Controls remain available as soon as their state changes.
 - No layout-property animation is introduced.
-- The recurrence disclosure is stateful rather than decorative; it changes only in response to the manager's explicit selection.
+- Change the recurrence disclosure only when the manager makes a selection.
 
-## 7. Depth & Surface
+### Depth & Surface
 
-The application uses the shared **mixed** strategy: semantic card/popover tonal surfaces, semantic borders, and the existing modal/sheet shadow. New Testing Lab UI composes these primitives rather than adding new shadows, gradients, or radii.
+Use semantic card and popover surfaces, semantic borders and the shared modal or sheet shadow. Reuse those primitives for Testing Lab screens.
 
-## 8. Accessibility Constraints & Accepted Debt
+### Accessibility Constraints & Accepted Debt
 
-- Target: WCAG 2.2 AA, visible focus rings, full keyboard access, and semantic labels for every form control.
+- Target WCAG 2.2 AA, visible focus rings, full keyboard access, and semantic labels for every form control.
 - A dirty event draft is never discarded by overlay click, Escape, close control, or Cancel without explicit confirmation.
 - Form submission and server errors use a polite live region.
 - Primary content must remain horizontally scroll-free at 390px.
 
 | Item | Location | Why accepted | Owner / Exit |
 | --- | --- | --- | --- |
-| React diagnostic tooling is not wired in this package | `apps/web` | Existing app tooling does not include `react-scan`, `react-grab`, or `react-doctor`; adding them is outside this focused workflow change. | Platform tooling before the next web-wide performance audit |
+| React diagnostic tooling is not wired in this package | `apps/web` | Existing app tooling does not include `react-scan`, `react-grab`, or `react-doctor`. Adding them is outside this focused workflow change. | Platform tooling before the next web-wide performance audit |

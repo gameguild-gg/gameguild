@@ -5,6 +5,26 @@
 @source "../../../../packages/infrastructure/ui-emception/src/**/*.{js,jsx,ts,tsx}";
 @source "../../../../tools/emception/packages/*/src/**/*.{js,jsx,ts,tsx}";
 
+/* Public editorial surfaces share these colors independently of the workspace. */
+@theme {
+  --container-guild: clamp(92rem, 72vw, 108rem);
+  --color-guild-canvas: #141416;
+  --color-guild-panel: #1e1e21;
+  --color-guild-footer: #0e0e10;
+  --color-guild-accent: #ffc34e;
+  --color-guild-hover: #ffd67d;
+  --color-guild-pressed: #f2aa29;
+}
+
+/* Keep public hash targets and keyboard focus clear of the pinned masthead. */
+html:has([data-public-masthead]) {
+  scroll-padding-top: 4.5rem;
+
+  @media (width >= 64rem) {
+    scroll-padding-top: 6rem;
+  }
+}
+
 /* Scrollbar utilities */
 @utility scrollbar-hide {
   -ms-overflow-style: none;
