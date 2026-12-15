@@ -1,9 +1,9 @@
 # Part 04. End-to-end validation and coding grading acceptance
 
-Aligned: 2026-12-12. Scope: D-04-20 / CS-ADR-103. Active: D-04-40 / CS-ADR-123.
+Aligned: 2026-12-15. Scope: D-04-20 / CS-ADR-103. Active: D-04-41 / CS-ADR-124.
 Status: catalog, shared web lab and automatic profiles implemented;
 actual smoke/isolated sources, basic Quiz and both builds locally qualified;
-required authoring/C3, human and final CI coverage/execution remain open.
+required authoring/C3, human and final official CI qualification remain open.
 
 ## Current delivery boundary
 
@@ -49,14 +49,18 @@ builds, strict types/lint, surface/web/consumer/security regressions and basic
 Quiz smoke pass. D-04-40's minimal observer-lifetime repair has independent REDs
 and fresh whole-source qualification. All historical failed sources remain.
 
-The required root full still exits 1 on authoring/C3: eight functional rows but
+At retained source `54300ae566`, required root full exits 1 on authoring/C3: eight functional rows but
 three browser fetch errors, zero verified cases and five groups not run. The
 [profile ledger](../../testing/coding-grading/profile-entry-evidence.md) owns
 exact receipts/hashes and unresolved diagnostics. Next: actual-owner host/C3
-follow-up respecting the named user deferral, full human academic walkthrough,
-then reconcile the historical CI lane with current required coverage and retain
-its actual official run ID/source/artifacts. CI wiring remains work, not just
-approval. Automation never promotes canonical or human status or whole 03/04.
+follow-up respecting the named user deferral, full human academic walkthrough
+and actual integrated CI/source/artifact qualification. D-04-41 now implements
+the profile wiring locally; use the
+[closure ledger](../../testing/coding-grading/ci-closure-evidence.md) and the
+[single queue](./03-coding-surface-and-web-integration.md#closure-queue-2026-12-15)
+for current work rather than repeating historical preparation. Actual full,
+human and remote CI acceptance remain open. Automation never promotes canonical
+or human status or whole 03/04.
 
 ## Invariants first
 
@@ -260,10 +264,10 @@ requirement to finish final CI before producing the evidence it needs.
 | Subplan | Current delivery | Remaining work |
 | --- | --- | --- |
 | [4.0 Baseline and final CI](./04-end-to-end-validation/00-entry-baseline-and-part-3-closure.md) | scoped local preflight exists | fresh branch assessment, applicable provenance and official coding coverage; `CODE-E2E-00` / `CODE-UI-07` |
-| [4.1 Catalog and oracles](./04-end-to-end-validation/01-capability-catalog-and-oracles.md) | catalog, strict delivery selection and summaries locally qualified | actual bounded gradebook source and final evidence integration; `CODE-E2E-01` |
+| [4.1 Catalog and oracles](./04-end-to-end-validation/01-capability-catalog-and-oracles.md) | catalog, strict delivery selection, summaries and bounded gradebook source locally qualified | final integrated evidence and reviewed outcomes; `CODE-E2E-01` |
 | [4.2 Scenario lifecycle](./04-end-to-end-validation/02-scenario-lifecycle.md) | basic shared lifecycle implemented | essential ownership/partial-failure recovery; additional matrix checkpoints transfer; `CODE-E2E-02` |
-| [4.3 Contracts, API and security](./04-end-to-end-validation/03-contract-api-and-security.md) | contract slice locally qualified | essential coding HTTP/privacy, technical/access, normal review and basic gradebook; `CODE-E2E-03` |
-| [4.4 Browser personas](./04-end-to-end-validation/04-browser-personas.md) | bounded solving and official core proved | missing authoring/negative/review cases and source-matching acceptance; `CODE-E2E-04` |
+| [4.3 Contracts, API and security](./04-end-to-end-validation/03-contract-api-and-security.md) | contracts plus bounded HTTP/privacy, technical/access, normal review and basic gradebook locally qualified | affected regressions and final integrated source qualification; `CODE-E2E-03` |
+| [4.4 Browser personas](./04-end-to-end-validation/04-browser-personas.md) | complete bounded practice/official core proved | authoring/C3, startup disposition, human and source-matching acceptance; `CODE-E2E-04` |
 | [4.5 Web lab](./04-end-to-end-validation/05-web-validation-lab.md) | basic lab and real shared replay proved | remaining lifecycle UI, diagnostic/recovery and human acceptance; `CODE-E2E-05` |
 | [4.6 Acceptance and develop integration](./04-end-to-end-validation/06-acceptance-and-develop-integration.md) | open | root orchestration, reviewed evidence and integrated PR readiness; `CODE-E2E-06` / `CODE-E2E-07` |
 
@@ -317,11 +321,13 @@ The package commands `typecheck:coding:validation` and
 `test:coding:validation:catalog` already exist. Root
 `coding:validation:contracts` is registered under D-04-30 with direct serial/
 failure tests and separate actual qualification in its linked ledger. Root
-`coding:validation:smoke` and `coding:validation:full` remain **planned**,
-owned by E2E-06. Contract-test selection, complete required coverage,
-missing/failed sources and nonzero exits before registering or claiming
-those browser commands. Fixed host drivers do not yet
-support arbitrary case execution merely because catalog selection exists.
+`coding:validation:smoke` and `coding:validation:full` are registered under
+D-04-39. The [profile ledger](../../testing/coding-grading/profile-entry-evidence.md)
+records passing smoke and separately qualified isolated groups, but a failed
+required full. E2E-06 now owns closure and official CI integration, not creation
+of these commands. Preserve their selection, whole-source, provenance and
+nonzero-failure controls. Fixed host groups do not support arbitrary per-case
+execution merely because catalog selection exists.
 
 Final full coverage includes coding, both adapters, surface, owned executor,
 affected Courses/Assessments, applicable PostgreSQL/HTTP integration, observer/
@@ -336,10 +342,13 @@ Inspect `develop` differences early; reconcile the integration branch before
 final acceptance, with the actual source identity recorded. This planning edit
 does not merge, push, dispatch or open a PR.
 
-The current `PR Verify` coding lane invokes the older
-`test:browser:coding-cycle`. E2E-00/E2E-06 must reconcile named core/catalog
-coverage before claiming CI acceptance. Green local/new-core results alone
-do not prove the official lane exercised them.
+The recorded failed `PR Verify` run invokes the older driver. The local D-04-41
+wiring instead invokes the complete `coding:validation:full` in both workflows;
+the existing web cycle recipe also delegates to that profile after preflight.
+Keep the historical driver and 39-assertion inventory for audit. Four unchanged-
+score review acknowledgements map to normal frozen review, not unobserved
+advanced override. Actual full and official same-source runs remain required;
+green configuration tests or old/new local reports alone cannot close CI.
 
 Schema-2 assets must match frozen executable/ABI/lock identity. Existing matching
 published packages are valid when allowed by the classifier; exact HEAD/tree
@@ -351,7 +360,7 @@ replace the final integrated 01-04 PR.
 ## Completion and handoff
 
 Close only when both families have reviewed official and human academic evidence,
-required technical/access/regrade/override/gradebook checks, basic usable views,
+required technical/access/basic-gradebook checks, preserved regressions, basic usable views,
 affected-consumer regressions, source-matching builds and official CI. Preserve
 the failed C3 gate if its owner repair has not passed the original oracle.
 No required core failure can be accepted as an optional post-plan issue.

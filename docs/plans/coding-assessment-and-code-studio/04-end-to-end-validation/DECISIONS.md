@@ -680,6 +680,31 @@ Fresh actual smoke passes all 36 cases with zero reported errors, cleanup
 errors, leaks, workers and setup fallbacks; all 36 observer controls also pass
 under Node 22. This qualifies the reproduced class, not every historical fault.
 
+## D-04-41. One bounded closure queue for parts 03/04
+
+Date: 2026-12-15. Status: local CI implementation complete; actual qualification pending.
+Paired CS-ADR-124 records the integrated baseline and allowed files/gates.
+Reconcile CI with the existing full automatic profile while retaining legacy
+assertion obligations, independent observer/transport/asset controls and failures.
+Issue #1538 owns the reproduced mixed-family fixture; passing its wire parser
+does not establish acceptance by the real learner practice validator or the
+current driver. Do not restore the old IDE or weaken exercise-family checks.
+Then close required authoring/C3 in its actual owner, run integrated full and
+affected build/Quiz gates, obtain human acceptance and record official CI.
+Smoke/full registration, prior passing contracts and basic gradebook/Quiz work
+are completed foundations, not tasks to recreate. Freeze scope; new tests need
+a demonstrated bug or required coverage gap. Keep the global-preference
+investigation deferred and its unchanged C3 gate failed until proven otherwise.
+No new capability, human approval, canonical promotion or remote action follows
+from updating this queue. Historical receipts retain their source and result.
+The current CI recipes run the complete automatic full profile; preserve the
+historical driver's 39-assertion inventory and current whole-source tests, not
+obsolete readiness selectors or direct database probes as acceptance. The four
+score-preserving review acknowledgements map to normal frozen review; advanced
+override cases remain unchanged. Use the
+[closure ledger](../../../testing/coding-grading/ci-closure-evidence.md) for
+current checks and retained failures, not a claim that CI has already rerun.
+
 ## Como atualizar
 
 Registrar aqui somente decisoes que alterem fronteiras, oracles, privacidade,

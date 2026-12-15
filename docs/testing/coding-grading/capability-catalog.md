@@ -158,7 +158,12 @@ counts and transport observations are incidental. The direct
 `RubricScoresPayload` database probe is a prohibited acceptance oracle and
 remains diagnostic only. Host failures, no-browser-error checks, frozen
 artifact preflight and owned cleanup remain cross-cutting required guards.
-The old runner is not removed or made optional by this mapping.
+The historical runner remains intact as the assertion inventory's audited
+source. D-04-41 migrates the required CI recipes to the complete automatic full
+profile, not an optional or filtered old run. Its four unchanged-score instructor
+acknowledgements now map to normal frozen review; the separate advanced override
+cases stay pending. Qualification still requires actual complete current sources
+and official CI, not this map or configuration tests alone.
 
 Follow [AGENT_PROTOCOL.md](./AGENT_PROTOCOL.md) for execution/privacy and
 [capability-status.md](./capability-status.md) for the unpromoted inventory.

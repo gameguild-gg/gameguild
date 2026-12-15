@@ -580,12 +580,11 @@ oracle, the lab contract and cancellation-observer source hashes; a row flag
 alone or a prior nine/13/15/17/19-case report cannot certify these checks.
 Historical reports retain their original source/oracle hashes and scope.
 
-Root `coding:validation:contracts` is registered with its bounded scope above.
-`coding:validation:smoke` and `coding:validation:full` remain pending integration;
-do not report those browser commands as available or passing. Selecting IDs
-does not give the fixed hosts arbitrary per-case execution. Their controller
-always requires the complete original host oracle; missing source adapters
-still block full delivery before acquiring resources.
+Root contracts, smoke and full are registered with the bounded scopes and
+qualification recorded above. Remaining integration means official CI coverage,
+not command availability. Selecting IDs does not give the fixed hosts arbitrary
+per-case execution. Their controller always requires the complete source oracle;
+a failed required group blocks full delivery and leaves later groups not run.
 
 ## Evidence and result classification
 
