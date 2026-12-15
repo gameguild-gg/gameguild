@@ -32,6 +32,7 @@ import { CourseFeature } from './course-feature';
 import { CourseCheckoutButton } from './course-checkout-button';
 import { CourseSelfEnrollButton } from './course-self-enroll-button';
 import { CoursePricingRetry } from './course-pricing-retry';
+import { CourseSelectedOfferFocus } from './course-selected-offer-focus';
 
 interface CourseHeaderProps {
   course: Program;
@@ -44,6 +45,7 @@ interface CourseHeaderProps {
 const focus = 'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-guild-accent';
 const primary = `${focus} inline-flex h-auto min-h-12 max-w-full items-center justify-center gap-2 rounded-xl bg-guild-accent px-3 py-3 text-center text-sm leading-snug font-bold sm:px-5 sm:text-base whitespace-normal text-zinc-950 hover:bg-guild-hover active:bg-guild-pressed`;
 const enrollmentOfferTitleId = 'enrollment-offer-title';
+const selectedCourseOfferId = 'selected-course-offer';
 
 type AccessProps = Omit<CourseHeaderProps, 'lessonCount'>;
 
@@ -66,7 +68,7 @@ export function CourseShortcut({ course, viewerAccess }: Pick<AccessProps, 'cour
   );
 }
 
-function AccessAction({ course, viewerAccess: access, products: pricing, besideOffers }: AccessProps & { besideOffers?: boolean }) {
+function AccessAction({ course, viewerAccess: access, products: pricing, besideOffers, selectedOffer }: AccessProps & { besideOffers?: boolean }) {
   const t = useTranslations('courseDetails');
   const locale = useLocale();
   const slug = course.slug?.trim();
@@ -100,7 +102,15 @@ function AccessAction({ course, viewerAccess: access, products: pricing, besideO
         </a>
       );
     }
-    if (besideOffers && hasOfferChoices(products)) return null;
+    const hasSelectedOffer = products.some((product) => product.id === selectedOffer);
+    if (besideOffers && (hasOfferChoices(products) || hasSelectedOffer)) return null;
+    if (hasSelectedOffer) {
+      return (
+        <a href={'#' + selectedCourseOfferId} className={primary}>
+          {t('review.viewSelected')} <ArrowDown className="size-5 shrink-0" aria-hidden="true" />
+        </a>
+      );
+    }
     return products.length ? (
       <CourseCheckoutButton courseSlug={slug} products={products} buttonClassName={primary} />
     ) : (
@@ -193,7 +203,8 @@ function OfferChoices(props: AccessProps) {
   if (!props.course.isEnrollmentOpen || access.state === 'has-access' || access.state === 'unavailable') return null;
   const products = Array.isArray(props.products) ? props.products : use(props.products);
   if (!products) return null;
-  if (!hasOfferChoices(products)) {
+  const selectedProduct = access.state === 'no-access' ? products.find((product) => product.id === props.selectedOffer) : undefined;
+  if (!hasOfferChoices(products) && !selectedProduct) {
     const price = priceLabel(products[0], locale, enrollment('free'));
     return (
       price && (
@@ -204,29 +215,37 @@ function OfferChoices(props: AccessProps) {
       )
     );
   }
+  const orderedProducts = selectedProduct ? [selectedProduct, ...products.filter((product) => product.id !== selectedProduct.id)] : products;
   return (
     <div role="group" aria-label={t('options')} className="mt-4 grid gap-3">
-      {products.map((product) => {
+      {orderedProducts.map((product) => {
         const bundle = isBundle(product);
-        const selected = props.selectedOffer === product.id;
+        const selected = product.id === selectedProduct?.id;
+        const description = product.description && <p className="mt-2 max-w-prose text-zinc-300">{product.description}</p>;
         return (
           <div
             key={product.id}
+            id={selected ? selectedCourseOfferId : undefined}
+            tabIndex={selected ? -1 : undefined}
+            role={selected ? 'group' : undefined}
+            aria-label={selected ? product.name : undefined}
             data-selected={selected || undefined}
-            className="flex flex-col items-start rounded-xl border border-white/15 bg-guild-panel p-4 data-selected:border-guild-accent"
+            className={`${focus} flex scroll-mt-2 flex-col items-start rounded-xl border border-white/15 bg-guild-panel p-4 data-selected:border-guild-accent`}
           >
             <p className="text-sm font-semibold text-guild-accent">
               {t(bundle ? 'bundle' : 'single')}
               {selected && ' · ' + t('review.selected')}
             </p>
             <h3 className="mt-2 text-xl font-bold">{product.name}</h3>
-            {product.description && <p className="mt-2 max-w-prose text-zinc-300">{product.description}</p>}
+            {!selected && description}
             <p className="mt-auto pt-5 text-2xl font-bold">{priceLabel(product, locale, enrollment('free'))}</p>
             {access.state === 'no-access' && (
               <div className="mt-4">
-                <EnrollmentAction {...props} products={[product]} />
+                <EnrollmentAction course={props.course} viewerAccess={access} products={[product]} />
               </div>
             )}
+            {selected && description}
+            {selected && <CourseSelectedOfferFocus offerId={selectedCourseOfferId} />}
           </div>
         );
       })}
@@ -278,7 +297,7 @@ export function CourseClosing({ lessonCount, ...props }: CourseHeaderProps) {
           <h3
             id={enrollmentOfferTitleId}
             tabIndex={-1}
-            className={`${focus} mt-2 scroll-mt-[var(--course-scroll-offset,8rem)] text-2xl font-bold leading-tight tracking-tight text-balance sm:text-3xl lg:text-4xl xl:text-[clamp(2.25rem,2.85vw,4rem)]`}
+            className={`${focus} mt-2 scroll-mt-2 text-2xl font-bold leading-tight tracking-tight text-balance sm:text-3xl lg:text-4xl xl:text-[clamp(2.25rem,2.85vw,4rem)]`}
           >
             {title}
           </h3>
@@ -315,7 +334,7 @@ export function CourseClosing({ lessonCount, ...props }: CourseHeaderProps) {
   );
 }
 
-export function CourseHeader({ course, viewerAccess, products, lessonCount }: CourseHeaderProps) {
+export function CourseHeader({ course, viewerAccess, products, lessonCount, selectedOffer }: CourseHeaderProps) {
   const t = useTranslations('courseDetails');
   const catalog = useTranslations('courseCatalog');
   const slug = course.slug?.trim();
@@ -339,7 +358,7 @@ export function CourseHeader({ course, viewerAccess, products, lessonCount }: Co
           {t('openForEnrollment')}
         </p>
       )}
-      <EnrollmentAction course={course} viewerAccess={viewerAccess} products={products} />
+      <EnrollmentAction course={course} viewerAccess={viewerAccess} products={products} selectedOffer={selectedOffer} />
       {isPreviewSlug(slug) ? (
         <a href="#exercise" className={secondary}>
           {t('trySample')} <ArrowDown aria-hidden="true" className="size-4" />

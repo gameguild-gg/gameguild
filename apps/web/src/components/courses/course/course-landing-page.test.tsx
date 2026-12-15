@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { act, render as renderView, screen, within } from '@testing-library/react';
+import { act, render as renderView, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ImgHTMLAttributes, ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -348,28 +348,51 @@ describe('CourseLandingPage', () => {
     expect(area.getByRole('button', { name: /Both courses/ })).toBeVisible();
   });
 
-  it('lets a guest choose a bundle before sign-in and preserves only its ID for the return', async () => {
+  it.each([
+    ['en-US', messages, '', 'both', 'Both courses', 'AI only'],
+    ['pt-BR', ptMessages, '/pt-BR', 'both', 'Both courses', 'AI only'],
+    ['en-US', messages, '', 'solo', 'AI only', 'Both courses'],
+    ['pt-BR', ptMessages, '/pt-BR', 'solo', 'AI only', 'Both courses'],
+  ] as const)('brings the saved offer into view after sign-in (%s)', async (locale, translations, prefix, offerId, choice, alternative) => {
     const user = userEvent.setup();
     const course = { ...advancedAiCourse, slug: 'ai4games' };
     const products = [
       { id: 'solo', type: 'course', name: 'AI only', price: 39, currency: 'USD' },
       { id: 'both', type: 'bundle', name: 'Both courses', price: 79, currency: 'USD' },
     ];
-    const view = render(<CourseLandingPage course={course} viewerAccess={{ state: 'signed-out' }} products={products} />);
+    const view = render(<CourseLandingPage course={course} viewerAccess={{ state: 'signed-out' }} products={products} />, locale);
     const hero = within(document.getElementById('course-top')!);
-    await user.click(hero.getByRole('button', { name: 'Enroll' }));
+    await user.click(hero.getByRole('button', { name: translations.courseDetails.enroll }));
     const dialog = within(await screen.findByRole('dialog'));
-    await user.click(dialog.getByRole('radio', { name: /Both courses/ }));
-    expect(dialog.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/sign-in?redirectTo=%2Fcourses%2Fai4games%3Foffer%3Dboth%23enrollment');
-    expect(dialog.getByRole('link', { name: 'Create an account' })).toHaveAttribute(
-      'href',
-      '/sign-up?redirectTo=%2Fcourses%2Fai4games%3Foffer%3Dboth%23enrollment',
-    );
+    await user.click(dialog.getByRole('radio', { name: new RegExp(choice) }));
+    const returnTo = `${prefix}/courses/ai4games?offer=${offerId}#enrollment`;
+    const redirect = '?redirectTo=' + encodeURIComponent(returnTo);
+    expect(dialog.getByRole('link', { name: translations.courseDetails.review.signIn })).toHaveAttribute('href', '/sign-in' + redirect);
+    expect(dialog.getByRole('link', { name: translations.courseDetails.review.join })).toHaveAttribute('href', '/sign-up' + redirect);
     view.unmount();
-    render(<CourseLandingPage course={course} viewerAccess={{ state: 'no-access' }} products={products} selectedOffer="both" />);
-    const choice = document.querySelector('#enrollment [data-selected]')!;
-    expect(choice).toHaveTextContent('Both courses');
-    expect(choice).toHaveTextContent('$79.00');
+
+    const originalUrl = window.location.href;
+    const originalScroll = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollIntoView');
+    const scroll = vi.fn();
+    Object.defineProperty(Element.prototype, 'scrollIntoView', { configurable: true, value: scroll });
+    try {
+      window.history.replaceState(null, '', returnTo);
+      render(<CourseLandingPage course={course} viewerAccess={{ state: 'no-access' }} products={products} selectedOffer={offerId} />, locale);
+      const area = within(document.getElementById('enrollment')!);
+      const selected = area.getByRole('group', { name: choice });
+      const savedAction = within(selected).getByRole('button', { name: new RegExp(choice) });
+      expect(selected).toHaveTextContent(translations.courseDetails.review.selected);
+      expect(await screen.findByRole('link', { name: /^(View your selected offer|Ver oferta selecionada)$/ })).toHaveAttribute('href', '#' + selected.id);
+      expect(area.getByRole('button', { name: new RegExp(alternative) })).toBeVisible();
+      await waitFor(() => expect(selected).toHaveFocus());
+      expect(scroll).toHaveBeenCalled();
+      await user.tab();
+      expect(savedAction).toHaveFocus();
+    } finally {
+      window.history.replaceState(null, '', originalUrl);
+      if (originalScroll) Object.defineProperty(Element.prototype, 'scrollIntoView', originalScroll);
+      else Reflect.deleteProperty(Element.prototype, 'scrollIntoView');
+    }
   });
 
   it('lets a guest retry missing offers without inventing a free course', async () => {

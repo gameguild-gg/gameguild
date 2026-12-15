@@ -510,6 +510,7 @@
     "review": {
       "signIn": "Entrar",
       "selected": "Sua escolha",
+      "viewSelected": "Ver oferta selecionada",
       "join": "Criar conta",
       "close": "Fechar inscrição",
       "retry": "Verificar disponibilidade novamente",
