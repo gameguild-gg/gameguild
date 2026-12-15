@@ -36,7 +36,7 @@ export function NewsletterForm({ locale, labels }: { locale: string; labels: Lab
   }
 
   return (
-    <form aria-labelledby="newsletter-heading" onSubmit={submit} aria-busy={pending}>
+    <form className="min-w-0" aria-labelledby="newsletter-heading" onSubmit={submit} aria-busy={pending}>
       {result !== 'success' && (
         <FieldGroup className="gap-2">
           <Field data-invalid={result === 'invalid'} className="gap-2">
@@ -57,7 +57,7 @@ export function NewsletterForm({ locale, labels }: { locale: string; labels: Lab
                 onChange={() => setResult(undefined)}
                 aria-invalid={result === 'invalid'}
                 aria-describedby={result ? 'newsletter-error' : undefined}
-                className="h-12 min-w-0 flex-1 rounded-xl bg-guild-canvas px-4 py-0 text-base placeholder:text-zinc-400 focus-visible:border-guild-accent focus-visible:ring-guild-accent/30 max-sm:flex-none"
+                className="h-12 min-w-0 flex-1 rounded-xl border-white/20 bg-guild-canvas px-4 py-0 text-base md:text-base placeholder:text-zinc-400 focus-visible:border-guild-accent focus-visible:ring-guild-accent/30 max-sm:flex-none"
               />
               <button
                 type="submit"

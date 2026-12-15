@@ -80,17 +80,17 @@ export async function PublicWebsiteFooter() {
       [
         [t('navProjects'), '/#projects'],
         [t('courses'), '/courses'],
-        [t('guidesShort'), '/#guides'],
-        [t('blogNav'), '/blogs'],
+        [t('navGuides'), '/#guides'],
+        [t('events'), '/#events'],
       ],
     ],
     [
       'community',
       [
-        [t('communityHub'), '/community'],
+        [t('about'), '/about'],
+        [t('navStories'), '/blogs'],
         [t('testing'), '/testing-lab'],
         [t('opportunities'), '/jobs'],
-        [t('ethics'), '/ethics'],
       ],
     ],
     [
@@ -101,14 +101,6 @@ export async function PublicWebsiteFooter() {
         [t('contact'), '/contact'],
       ],
     ],
-    [
-      'company',
-      [
-        [t('about'), '/about'],
-        [t('roadmap'), '/about/roadmap'],
-        [t('contributors'), '/about/contributors'],
-      ],
-    ],
   ] as const;
   const hasTracking = Boolean(
     process.env.NEXT_PUBLIC_GTM_CONTAINER_ID?.trim() || process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim(),
@@ -116,7 +108,7 @@ export async function PublicWebsiteFooter() {
   return (
     <footer className="border-t border-white/10 bg-guild-footer text-white">
       <div className="mx-auto max-w-guild px-5 pt-8 pb-6 sm:px-6 sm:pt-10 lg:px-8 lg:pt-14">
-        <div className="grid gap-4 sm:gap-8 lg:grid-cols-[1fr_3fr] xl:gap-12">
+        <div className="grid gap-4 sm:gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,2.5fr)] xl:gap-16">
           <div className="max-w-xs">
             <div className="flex items-center gap-3 text-2xl font-bold tracking-tight">
               <GameGuildMark className="size-9" />
@@ -137,7 +129,7 @@ export async function PublicWebsiteFooter() {
               ))}
             </div>
           </div>
-          <nav aria-label={t('footer')} className="grid gap-x-4 [overflow-wrap:anywhere] sm:grid-cols-4 sm:gap-y-7 lg:gap-x-6">
+          <nav aria-label={t('footer')} className="grid gap-x-4 [overflow-wrap:anywhere] sm:grid-cols-3 lg:gap-x-8">
             {sections.map(([title, links]) => (
               <FooterSection key={title} title={t(title)}>
                 {links.map(([label, href]) => (
@@ -164,26 +156,39 @@ export async function PublicWebsiteFooter() {
             ))}
           </nav>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-x-5 gap-y-1 border-t border-white/10 pt-5 text-sm sm:mt-9 sm:gap-y-2">
-          <p className="text-zinc-400">© 2026 GameGuild. {t('copyright')}</p>
-          <div className="flex flex-wrap items-center gap-x-5">
-            <Link href="/policies" className={footerLink}>
-              {t('policies')}
-            </Link>
-            <Link href="/terms-of-service" className={footerLink}>
-              {t('termsShort')}
-            </Link>
-            <Link href="/legal/licenses" className={footerLink}>
-              {t('licenses')}
-            </Link>
-          </div>
-          <div className="flex flex-wrap items-center gap-x-5">
-            <CookiePreferences className={footerLink} label={t('cookies')} hasTracking={hasTracking} necessary={t('necessary')} close={t('close')} />
-            <a href="https://status.gameguild.gg/" className={`${footerLink} gap-2`}>
-              <Activity className="size-4" aria-hidden="true" />
-              {t('status')}
-            </a>
-            <LanguageSelect locale={locale} label={t('language')} />
+        <div className="flex flex-col-reverse items-center gap-3 border-t border-white/10 pt-4 text-sm sm:mt-8 min-[70rem]:flex-row min-[70rem]:justify-between">
+          <p className="text-center text-balance text-zinc-400">© 2026 GameGuild. {t('copyright')}</p>
+          <div className="flex w-full flex-col items-center justify-between md:flex-row min-[70rem]:w-auto min-[70rem]:gap-x-10">
+            <div className="flex flex-col items-center gap-x-5 min-[26.25rem]:flex-row">
+              <div className="flex items-center gap-x-5">
+                <Link href="/terms-of-service" className={footerLink}>
+                  {t('termsShort')}
+                </Link>
+                <Link href="/policies" className={footerLink}>
+                  {t('policies')}
+                </Link>
+                <Link href="/legal/licenses" className={footerLink}>
+                  {t('licenses')}
+                </Link>
+              </div>
+              <CookiePreferences
+                className={footerLink}
+                label={t('cookies')}
+                hasTracking={hasTracking}
+                necessary={t('necessary')}
+                close={t('close')}
+              />
+            </div>
+            <div className="flex items-center gap-x-3 min-[22.5rem]:gap-x-5">
+              <Link href="/sitemap" className={footerLink}>
+                {t('sitemap')}
+              </Link>
+              <a href="https://status.gameguild.gg/" className={`${footerLink} gap-2`}>
+                <Activity className="size-4" aria-hidden="true" />
+                {t('status')}
+              </a>
+              <LanguageSelect locale={locale} label={t('language')} />
+            </div>
           </div>
         </div>
       </div>

@@ -64,7 +64,7 @@ export function StoryCarousel({ slides, labels }: Props) {
             <div className="relative aspect-[2/1] sm:absolute sm:inset-y-0 sm:right-0 sm:w-[88%] sm:aspect-auto 2xl:w-[82%]">
               {current.image}
               <div className="absolute inset-0 bg-linear-to-t from-[#101014] to-transparent to-50% sm:hidden" />
-              <div className="absolute inset-0 hidden bg-linear-to-r from-[#101014] via-[#101014]/80 via-30% to-transparent to-77% sm:block" />
+              <div className="absolute inset-0 hidden bg-linear-to-r from-[#101014] via-[#101014]/80 via-30% to-transparent to-90% sm:block lg:to-77%" />
               <div className="absolute inset-0 hidden bg-linear-to-t from-[#101014] to-transparent to-38% sm:block" />
             </div>
             {count > 1 && (
@@ -87,7 +87,7 @@ export function StoryCarousel({ slides, labels }: Props) {
                     className={'col-start-1 row-start-1 self-center ' + (index === i ? '' : 'invisible')}
                   >
                     <p className="text-xs font-bold tracking-[.12em] text-guild-accent uppercase">{slide.label}</p>
-                    <h2 className="mt-2 text-3xl sm:mt-4 leading-[1.07] font-bold tracking-[-.04em] text-balance sm:text-5xl lg:text-6xl">{slide.title}</h2>
+                    <h2 className="mt-2 text-3xl sm:mt-4 leading-[1.07] font-bold tracking-[-.04em] text-balance sm:text-[2.5rem] md:text-5xl lg:text-6xl">{slide.title}</h2>
                     {slide.byline && <div className="mt-2 text-zinc-300 sm:mt-4">{slide.byline}</div>}
                     {slide.summary && (
                       <p className="mt-3 line-clamp-3 max-w-lg text-[15px] leading-6 text-pretty text-zinc-200 sm:mt-4 sm:text-base sm:leading-relaxed lg:text-lg">

@@ -12,6 +12,7 @@ import { buildPageMetadata } from '@/lib/seo';
 import { getPublicTestingEventsDirectory } from '@/lib/testing-lab/events-public-queries';
 
 import { communityStories, coursePreviews, openPlaytests, projectPreviews } from './home/content';
+import { upcomingEvents } from './home/events';
 import { HomeMeasurement } from './home/measurement';
 import { Masthead } from '@/components/app/masthead';
 import { joinUrl, Showcase } from './home/showcase';
@@ -83,8 +84,10 @@ export default async function Page({ params, searchParams }: PageProps<'/[locale
           locale={locale}
           joinHref={joinHref}
           stories={stories}
+          events={upcomingEvents(requestTime)}
           storiesUnavailable={blog === undefined}
           courses={coursePreviews(catalog?.success ? catalog.data : [])}
+          coursesUnavailable={!catalog?.success}
           projects={work}
           jobs={picks}
           moreJobs={moreJobs}

@@ -1,9 +1,16 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen, within } from '@testing-library/react';
+import enMessages from '@/i18n/messages/en-US.json';
+import { createTranslator } from 'next-intl';
+import { render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const getPublicCourseCatalogMock = vi.fn();
 const publicCourseCatalogMock = vi.fn();
+
+vi.mock('next-intl/server', () => ({
+  getLocale: async () => 'en-US',
+  getTranslations: async () => createTranslator({ locale: 'en-US', messages: enMessages, namespace: 'courseCatalog' }),
+}));
 
 vi.mock('@/lib/courses/services/course.service', async () => {
   const actual = await vi.importActual('@/lib/courses/services/course.service');
@@ -24,10 +31,6 @@ vi.mock('@/components/courses/public-course-catalog', () => ({
       </div>
     );
   },
-}));
-
-vi.mock('next/image', () => ({
-  default: ({ alt, src, fill: _fill, unoptimized: _unoptimized, priority: _priority, ...rest }: { alt: string; src: string; fill?: boolean; unoptimized?: boolean; priority?: boolean }) => <img alt={alt} src={src} {...rest} />,
 }));
 
 vi.mock('@/i18n/navigation', () => ({
@@ -87,82 +90,39 @@ const courseFixtures = [
 
 const { default: CoursesPage } = await import('./page');
 
-function hasStat(value: string, label: string) {
-  const statLabel = screen.getByText(label, { selector: 'p' });
-  const statCard = statLabel.parentElement;
-  if (!statCard) {
-    throw new Error(`Stat card for ${label} not found`);
-  }
-  return within(statCard).getByText(value, { selector: 'dd' });
-}
-
 describe('CoursesPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('renders course storefront stats and passes courses to the catalog component', async () => {
-    getPublicCourseCatalogMock.mockResolvedValue({
-      success: true,
-      source: 'api',
-      data: courseFixtures,
-    });
+  it('renders the course introduction and passes live courses to the catalogue', async () => {
+    getPublicCourseCatalogMock.mockResolvedValue({ success: true, source: 'api', data: courseFixtures });
 
     render(await CoursesPage());
 
-    expect(screen.getByText('Build the game development portfolio you want to be known for.')).toBeInTheDocument();
-    expect(hasStat('2', 'Courses')).toBeInTheDocument();
-    expect(hasStat('1', 'Open enrollment')).toBeInTheDocument();
-    expect(hasStat('30h', 'Study time')).toBeInTheDocument();
-    expect(screen.getAllByText('Python Programming').length).toBeGreaterThan(0);
-    expect(screen.getAllByText('Portfolio Development').length).toBeGreaterThan(0);
+    expect(screen.getByRole('heading', { level: 1, name: 'Learn game development' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Browse courses' })).toHaveAttribute('href', '#catalog');
+    expect(screen.getByRole('link', { name: 'My enrolled courses' })).toHaveAttribute('href', '/learn/courses');
     expect(publicCourseCatalogMock).toHaveBeenCalledWith(courseFixtures);
   });
 
-  it('links returning learners to their enrolled courses from the hero', async () => {
-    getPublicCourseCatalogMock.mockResolvedValue({
-      success: true,
-      source: 'api',
-      data: courseFixtures,
-    });
+  it('passes a verified empty catalogue to the filters without substituting sample courses', async () => {
+    getPublicCourseCatalogMock.mockResolvedValue({ success: true, source: 'api', data: [] });
 
     render(await CoursesPage());
 
-    const continueLearning = screen.getByRole('link', { name: /continue learning/i });
-    expect(continueLearning).toHaveAttribute('href', '/learn/courses');
-  });
-
-  it('renders an empty live catalog without falling back to imported snapshots', async () => {
-    getPublicCourseCatalogMock.mockResolvedValue({
-      success: true,
-      source: 'api',
-      data: [],
-    });
-
-    render(await CoursesPage());
-
-    expect(hasStat('0', 'Courses')).toBeInTheDocument();
-    expect(screen.queryByText(/showing the imported GameGuild course snapshot/i)).not.toBeInTheDocument();
     expect(publicCourseCatalogMock).toHaveBeenCalledWith([]);
+    expect(screen.queryByText('The course catalog is temporarily unavailable')).not.toBeInTheDocument();
   });
 
-  it('renders an explicit unavailable state instead of an empty catalog when the learning API fails', async () => {
-    getPublicCourseCatalogMock.mockResolvedValue({
-      success: false,
-      data: [],
-      error: '[503] Learning API unreachable',
-    });
+  it('keeps the page and links available when the catalogue request fails', async () => {
+    getPublicCourseCatalogMock.mockRejectedValue(new Error('Learning API unreachable'));
 
     render(await CoursesPage());
 
-    expect(screen.getByText('The course catalog is temporarily unavailable')).toBeInTheDocument();
-    expect(screen.getByText(/This is not an empty catalog/i)).toBeInTheDocument();
-    expect(screen.getByText(/latest error: \[503\] learning api unreachable/i)).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /try again/i })).toHaveAttribute('href', '/courses');
-    expect(screen.getByRole('link', { name: /go to my courses/i })).toHaveAttribute('href', '/learn/courses');
-
-    expect(screen.queryByText('Build the game development portfolio you want to be known for.')).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'The course catalog is temporarily unavailable' })).toBeInTheDocument();
+    expect(screen.queryByText(/Learning API unreachable/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Try again' })).toHaveAttribute('href', '/courses#catalog');
     expect(publicCourseCatalogMock).not.toHaveBeenCalled();
   });
-
 });

@@ -156,5 +156,5 @@ export function projectPreviews(projects: PublicProject[]) {
         },
       ];
     }),
-  ).slice(0, 3);
+  ).slice(0, 7);
 }

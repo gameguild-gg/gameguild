@@ -37,6 +37,9 @@ export default async function PoliciesPage() {
               : 'Where available, optional analytics cookies help us understand how people use the site. Marketing cookies measure campaign performance. Both stay off until you opt in. You can change your choices under “Cookie preferences” in the footer.'}
           </p>
         </section>
+        <Link href="/ethics" className="inline-flex min-h-11 items-center font-semibold text-guild-accent underline-offset-4 hover:underline">
+          {t('ethics')}
+        </Link>
       </div>
     </main>
   );

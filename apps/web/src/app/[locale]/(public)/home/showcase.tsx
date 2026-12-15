@@ -5,13 +5,13 @@ import { Link } from '@/i18n/navigation';
 import type { IndustryJob } from '@/lib/community/industry-jobs';
 import { NewsletterForm } from './newsletter';
 import { ProjectGallery } from './project-gallery';
-import { jamProjects } from './jam-projects';
 import { Announcement } from './announcement';
 import { MapPin } from 'lucide-react';
 import { fieldGuides } from '../guides/data';
 import { Cover } from './cover';
 import { StoryCarousel } from './story-carousel';
 import { designStories } from '../stories/data';
+import type { upcomingEvents } from './events';
 import type { Story, coursePreviews, projectPreviews, openPlaytests } from './content';
 
 type Labels = Awaited<ReturnType<typeof getTranslations<'home'>>>;
@@ -19,8 +19,10 @@ type HomeProps = {
   t: Labels;
   locale: string;
   stories: Story[];
+  events: ReturnType<typeof upcomingEvents>;
   projects: ReturnType<typeof projectPreviews>;
   courses: ReturnType<typeof coursePreviews>;
+  coursesUnavailable: boolean;
   games: ReturnType<typeof openPlaytests>;
   jobs: IndustryJob[];
   moreJobs: IndustryJob[];
@@ -69,7 +71,7 @@ function SectionHeading({ title, href, action, subtitle }: { subtitle: string; t
 function Byline({ item, locale, t }: { item: Story } & Pick<HomeProps, 'locale' | 't'>) {
   const date = item.published === undefined ? undefined : new Date(item.published);
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm max-[360px]:text-xs">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm max-[22.5rem]:text-xs">
       {item.author && <span className="w-full font-semibold text-white sm:w-auto">{t('by', { authors: item.author })}</span>}
       {date ? <time dateTime={date.toISOString()}>{date.toLocaleDateString(locale, { dateStyle: 'medium', timeZone: 'UTC' })}</time> : null}
       {item.minutes && <span>{t('minutes', { n: item.minutes })}</span>}
@@ -92,7 +94,7 @@ function prepareSlide(item: Story, t: Labels, locale: string) {
           {item.kind === 'project' ? t('projectLink') : t('read')}
           <ArrowRight className="size-[1.15rem]" aria-hidden="true" />
         </Link>
-        <Link href="/blogs" data-home-placement="latest" className={`${textLink} max-[360px]:text-xs`}>
+        <Link href="/blogs" data-home-placement="latest" className={`${textLink} max-[22.5rem]:text-xs`}>
           {t('browse')}
           <ArrowUpRight className="size-4" aria-hidden="true" />
         </Link>
@@ -154,16 +156,16 @@ export function Opportunities({ t, directory = false }: Pick<HomeProps, 't'> & {
               <Link
                 href={directory ? '/contact' : `/jobs#${id}`}
                 data-home-placement="opportunities"
-                className={`${focus} group ${directory ? 'block' : compactRow}`}
+                className={`${focus} group ${directory ? 'block' : 'grid grid-cols-[30%_1fr] items-center gap-4 sm:gap-6 md:block'}`}
               >
-                <div className={`relative overflow-hidden rounded-xl bg-zinc-800 ${directory ? 'aspect-[1.8]' : 'aspect-square sm:aspect-[1.8]'}`}>
+                <div className={`relative overflow-hidden rounded-xl bg-zinc-800 ${directory ? 'aspect-[1.8]' : 'aspect-square sm:aspect-[1.6] md:aspect-[1.8]'}`}>
                   <Cover
                     fallback={`/assets/images/${id}.webp`}
-                    sizes={directory ? '(min-width: 768px) 33vw, 100vw' : '(min-width: 768px) 33vw, (min-width: 640px) 100vw, 30vw'}
+                    sizes={directory ? '(min-width: 768px) 33vw, 100vw' : '(min-width: 1728px) 534px, (min-width: 768px) 33vw, 30vw'}
                   />
                 </div>
                 <div>
-                  <p className={`font-semibold text-guild-accent ${directory ? 'mt-5 text-sm' : 'text-xs sm:mt-5 sm:text-sm'}`}>{role.tag}</p>
+                  <p className={`font-semibold text-guild-accent ${directory ? 'mt-5 text-sm' : 'text-xs sm:text-sm md:mt-5'}`}>{role.tag}</p>
                   <h3
                     className={`flex items-start justify-between gap-3 leading-tight font-semibold tracking-tight underline-offset-4 group-hover:underline ${directory ? 'mt-2 text-2xl' : 'mt-1 text-lg sm:mt-2 sm:text-2xl'}`}
                   >
@@ -284,10 +286,10 @@ export function Guides({ locale, t, directory = false }: Pick<HomeProps, 'locale
         <SectionHeading title={t('guideHook')} subtitle={t('guidesHint')} href="/guides" action={t('browseGuides')} />
       )}
 
-      <div className="grid gap-5 sm:gap-8 lg:grid-cols-2 lg:gap-12">
+      <div className="grid gap-5 sm:gap-8 md:grid-cols-2 lg:gap-12">
         <Link href={featured.href} data-home-placement="guide" className={`${focus} group min-w-0`}>
           <div className="relative aspect-[1.85] overflow-hidden rounded-xl bg-white/10">
-            <Cover fallback={featured.cover} sizes="(min-width: 1472px) 680px, (min-width: 1024px) 47vw, 100vw" />
+            <Cover fallback={featured.cover} sizes="(min-width: 1728px) 808px, (min-width: 768px) 47vw, 100vw" />
           </div>
           <p className="mt-3 text-sm font-semibold text-guild-accent sm:mt-5">{featured.topic}</p>
           <h3 className="mt-2 text-2xl font-semibold tracking-tight text-pretty underline-offset-4 group-hover:underline sm:text-3xl xl:text-4xl">
@@ -298,13 +300,13 @@ export function Guides({ locale, t, directory = false }: Pick<HomeProps, 'locale
         <ul className="grid list-none divide-y divide-white/10">
           {others.map((guide) => (
             <li key={guide.href} className="flex items-center py-4 first:pt-0 last:pb-0 sm:py-5">
-              <Link href={guide.href} data-home-placement="guide" className={`${focus} group flex w-full items-center gap-4 sm:gap-6`}>
-                <div className="relative aspect-square w-[31%] shrink-0 overflow-hidden rounded-xl bg-white/10 min-[460px]:aspect-[1.4] sm:aspect-[1.65] sm:w-[35%] lg:aspect-[1.45]">
-                  <Cover fallback={guide.cover} sizes="(min-width: 1024px) 235px, 33vw" />
+              <Link href={guide.href} data-home-placement="guide" className={`${focus} group flex w-full items-center gap-4 lg:gap-6`}>
+                <div className="relative aspect-square w-[31%] max-w-44 shrink-0 overflow-hidden rounded-xl bg-white/10 min-[28.75rem]:aspect-[1.4] md:aspect-square md:max-w-none lg:aspect-[1.45] lg:w-[35%]">
+                  <Cover fallback={guide.cover} sizes="(min-width: 1728px) 283px, (min-width: 1024px) 16vw, (min-width: 768px) 15vw, 31vw" />
                 </div>
                 <div>
                   <p className="text-xs font-semibold text-guild-accent sm:text-sm">{guide.topic}</p>
-                  <h3 className="mt-1.5 text-lg leading-tight font-semibold tracking-tight text-pretty underline-offset-4 group-hover:underline sm:text-xl xl:text-2xl">
+                  <h3 className="mt-1.5 text-lg leading-tight font-semibold tracking-tight text-pretty underline-offset-4 group-hover:underline lg:text-xl xl:text-2xl">
                     {guide.title}
                   </h3>
                 </div>
@@ -324,7 +326,7 @@ const courseFeatures: Record<string, { art: string; outcome: 'introOutcome' | 'a
 
 function Courses({ t, courses }: Pick<HomeProps, 't' | 'courses'>) {
   return (
-    <section>
+    <section id="courses">
       <SectionHeading title={t('coursesHeading')} subtitle={t('coursesHint')} action={t('catalog')} href="/courses" />
       <div className="grid gap-4 sm:grid-cols-2 sm:gap-8">
         {courses.map(({ title, href, cover, level, slug, summary }) => {
@@ -334,7 +336,7 @@ function Courses({ t, courses }: Pick<HomeProps, 't' | 'courses'>) {
             <Link key={href} href={href} data-home-placement="course" className={`${focus} group ${compactRow}`}>
               <div className="relative flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-white/10 sm:aspect-video">
                 <BookOpen className="size-10 text-zinc-400" aria-hidden="true" />
-                <Cover src={cover} fallback={feature?.art} sizes="(min-width: 1472px) 688px, (min-width: 640px) 48vw, 30vw" />
+                <Cover src={cover} fallback={feature?.art} sizes="(min-width: 1728px) 816px, (min-width: 640px) 48vw, 30vw" />
               </div>
               <div>
                 <div className="text-xs font-semibold text-guild-accent sm:mt-4 sm:text-sm sm:font-medium">
@@ -377,12 +379,86 @@ function Preview({ item, t }: { item: HomeProps['projects'][number]; t: Labels }
   );
 }
 
+const galleryItem = 'w-[89%] shrink-0 snap-start scroll-mt-10 px-2 py-2 sm:w-1/2 md:w-1/3';
+
+function ProjectArtwork({ cover, label }: { cover?: string; label: string }) {
+  return (
+    <div className="relative grid aspect-[1.4] place-items-center overflow-hidden rounded-xl bg-zinc-800 ring-1 ring-white/10 ring-inset lg:aspect-[1.55]">
+      <Gamepad2 aria-hidden="true" className="size-14 text-zinc-500" />
+      <Cover src={cover} sizes="(min-width: 1728px) 544px, (min-width: 768px) 33vw, (min-width: 640px) 50vw, 88vw" />
+      <div className="absolute inset-0 bg-linear-to-t from-black/75 to-transparent to-35%" />
+      <span className="absolute bottom-3 left-4 text-xs font-semibold tracking-wide text-white">{label}</span>
+    </div>
+  );
+}
+
+function EventsBanner({ t, locale, events }: Pick<HomeProps, 't' | 'locale' | 'events'>) {
+  const date = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  return (
+    <section id="events" tabIndex={-1} aria-labelledby="events-heading" className="overflow-hidden rounded-2xl border border-white/10 bg-guild-panel">
+      <div className="grid md:grid-cols-2">
+        <div className="min-w-0 px-5 pt-5 pb-3 sm:px-8 sm:py-6 lg:px-10 lg:py-8">
+          <h2 id="events-heading" className={heading}>
+            {events.length ? t('upcomingEvents') : t('events')}
+          </h2>
+          <p className="mt-2 max-w-[50ch] text-pretty leading-relaxed text-zinc-300">{t('eventsHint')}</p>
+          <Link href="/community/events" className={`${textLink} mt-2 sm:mt-3`}>
+            {t('memberCalendar')} <ArrowRight aria-hidden="true" className="size-4" />
+          </Link>
+        </div>
+        <div className="relative order-first aspect-[2.4] overflow-hidden md:order-last md:aspect-auto">
+          <Cover fallback="/assets/images/community-events.webp" sizes="(min-width: 1728px) 840px, (min-width: 768px) 50vw, 100vw" />
+        </div>
+      </div>
+      {events.length > 0 && (
+        <ul
+          aria-label={t('publicEvents')}
+          className="grid divide-y divide-white/10 border-t border-white/10 bg-guild-canvas px-5 md:auto-cols-fr md:grid-flow-col md:divide-x md:divide-y-0 md:px-0 md:py-5"
+        >
+          {events.map((event) => {
+            const start = new Date(event.start);
+            return (
+              <li key={event.href + event.start} className="min-w-0 md:px-5 lg:px-8">
+                <a className={`${focus} group flex h-full items-center justify-between gap-3 py-3.5 md:py-0`} href={event.href}>
+                  <div>
+                    <time dateTime={event.start} className="text-sm font-semibold text-guild-accent">
+                      {event.end ? date.formatRange(start, new Date(event.end)) : date.format(start)}
+                    </time>
+                    <h3 className="mt-1 text-lg leading-tight font-semibold tracking-tight underline-offset-4 group-hover:underline">{event.title}</h3>
+                    <p className="mt-1 text-sm text-zinc-300">{t(`eventLocation.${event.location}`)}</p>
+                  </div>
+                  <ArrowUpRight aria-hidden="true" className="size-5 shrink-0 text-zinc-400 group-hover:text-guild-accent" />
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+// Public guild repositories fill vacant slots in the first row. Keep them
+// out of the story rotation and never count them as project API records.
+const guildRepositories = [
+  { repo: 'catch-the-cat-ai-competition', title: 'Catch the Cat', category: 'aiCompetition', image: 'project-cat' },
+  { repo: 'mobagen', title: 'MoBaGEn', category: 'gameEngine', image: 'project-engine' },
+  { repo: 'chess-competition', title: 'Chess Competition', category: 'chessEngine', image: 'project-chess' },
+] as const;
+
 function Projects({ projects, t, locale, lead }: Pick<HomeProps, 'projects' | 't' | 'locale'> & { lead?: Story }) {
-  const cards = [
-    ...projects.filter((item) => item.href !== lead?.href),
-    ...jamProjects.filter((game) => !projects.some((p) => p.title === game.title || p.website === game.href)),
-  ].slice(0, 6);
+  const cards = projects.filter((item) => item.href !== lead?.href).slice(0, 6);
   const featured = projects.find((item) => item.href === lead?.href);
+  const repositories = guildRepositories
+    .filter(
+      ({ repo, title }) =>
+        !projects.some(
+          (item) =>
+            item.title.toLowerCase() === title.toLowerCase() ||
+            item.source?.toLowerCase().replace(/(?:\.git)?\/?$/, '') === `https://github.com/gameguild-gg/${repo}`,
+        ),
+    )
+    .slice(0, Math.max(0, 3 - cards.length));
   return (
     <section id="projects" tabIndex={-1} className={`scroll-mt-6 ${focus}`}>
       <div className="mb-2 flex flex-wrap items-center justify-between gap-x-4 sm:mb-6 sm:gap-y-2">
@@ -406,50 +482,32 @@ function Projects({ projects, t, locale, lead }: Pick<HomeProps, 'projects' | 't
         </div>
       )}
       <ProjectGallery label={t('projects')} previous={t('backProjects')} next={t('nextProjects')}>
-        {cards.map((item) => {
-          const portal = 'slug' in item;
-          const artwork = (
-            <div className="relative grid aspect-[1.4] place-items-center overflow-hidden rounded-xl bg-zinc-800 ring-1 ring-white/10 ring-inset lg:aspect-[1.55]">
-              <Gamepad2 aria-hidden="true" className="size-14 text-zinc-500" />
-              <Cover src={item.cover} sizes="(min-width:1024px) 33vw,(min-width:640px) 50vw, 88vw" />
-              <div className="absolute inset-0 bg-linear-to-t from-black/75 to-transparent to-35%" />
-              <span className="absolute bottom-3 left-4 text-xs font-semibold tracking-wide text-white">
-                {portal ? item.category : t('jamLabel') + ' · ' + item.category}
-              </span>
-            </div>
-          );
-          return (
-            <li
-              key={item.href}
-              id={portal ? decodeURIComponent(item.href.slice(1)) : undefined}
-              className="w-[89%] shrink-0 snap-start scroll-mt-10 px-2 py-2 sm:w-1/2 lg:w-1/3"
-            >
-              {portal ? (
-                <details>
-                  <summary className={`${focus} group cursor-pointer`}>
-                    {artwork}
-                    <span className="mt-4 block text-xl font-semibold">{item.title}</span>
-                    <span className="text-sm text-zinc-300">
-                      {item.author} · <span className="text-guild-accent">{t('projectLink')}</span>
-                    </span>
-                  </summary>
-                  <Preview item={item} t={t} />
-                </details>
-              ) : (
-                <a className={`group block ${focus}`} href={item.href} data-home-placement="project">
-                  {artwork}
-                  <h3 className="mt-4 flex items-start justify-between gap-2 text-xl leading-tight font-semibold tracking-tight group-hover:underline lg:text-2xl">
-                    {item.title}
-                    <ArrowUpRight className="mt-1 size-5 shrink-0 text-zinc-300" aria-hidden="true" />
-                  </h3>
-                  <p className="mt-1.5 text-sm text-zinc-300">
-                    {item.author} <span aria-hidden="true">·</span> itch.io
-                  </p>
-                </a>
-              )}
-            </li>
-          );
-        })}
+        {cards.map((item) => (
+          <li key={item.href} id={decodeURIComponent(item.href.slice(1))} className={galleryItem}>
+            <details>
+              <summary className={`${focus} group cursor-pointer list-none`}>
+                <ProjectArtwork cover={item.cover} label={item.category} />
+                <span className="mt-4 block text-xl font-semibold">{item.title}</span>
+                <span className="text-sm text-zinc-300">
+                  {item.author} · <span className="text-guild-accent">{t('projectLink')}</span>
+                </span>
+              </summary>
+              <Preview item={item} t={t} />
+            </details>
+          </li>
+        ))}
+        {repositories.map(({ repo, title, category, image }) => (
+          <li key={repo} className={galleryItem}>
+            <a href={`https://github.com/gameguild-gg/${repo}`} className={`${focus} group block`}>
+              <ProjectArtwork cover={`/assets/images/${image}.webp`} label={t(category)} />
+              <h3 className="mt-4 flex items-start justify-between gap-2 text-xl leading-tight font-semibold tracking-tight underline-offset-4 group-hover:underline lg:text-2xl">
+                {title}
+                <ArrowUpRight aria-hidden="true" className="mt-1 size-5 shrink-0 text-zinc-400 group-hover:text-guild-accent" />
+              </h3>
+              <p className="mt-1 text-sm text-zinc-300">gameguild-gg · GitHub</p>
+            </a>
+          </li>
+        ))}
       </ProjectGallery>
     </section>
   );
@@ -483,19 +541,19 @@ function JobListing({ job, featured = false }: { job: IndustryJob; featured?: bo
     <a
       href={job.href}
       data-home-placement="opportunities"
-      className={`${focus} group flex h-full items-center gap-3 py-4 ${featured ? 'sm:mt-4 sm:items-start sm:border-t sm:border-white/10 sm:pt-5 sm:pb-0' : 'sm:gap-5'}`}
+      className={`${focus} group flex h-full items-center gap-3 py-4 ${featured ? 'md:mt-4 md:items-start md:border-t md:border-white/10 md:pt-5 md:pb-0' : 'sm:gap-5'}`}
     >
-      <div className={featured ? 'sm:hidden' : undefined}>
+      <div className={featured ? 'md:hidden' : undefined}>
         <StudioMark name={job.studio} />
       </div>
       <div className="min-w-0 flex-1">
         <h3
-          className={`text-lg leading-tight font-semibold tracking-tight text-pretty group-hover:text-guild-accent ${featured ? 'sm:text-2xl min-[1500px]:text-3xl' : 'xl:text-xl'}`}
+          className={`text-lg leading-tight font-semibold tracking-tight text-pretty group-hover:text-guild-accent ${featured ? 'md:text-2xl 2xl:text-3xl' : 'xl:text-xl'}`}
         >
           {job.title}
         </h3>
-        <div className={`mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-zinc-300 ${featured ? 'sm:mt-3' : 'sm:mt-1.5'}`}>
-          <span className={featured ? 'sm:hidden' : undefined}>{job.studio}</span>
+        <div className={`mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-zinc-300 ${featured ? 'md:mt-3' : 'sm:mt-1.5'}`}>
+          <span className={featured ? 'md:hidden' : undefined}>{job.studio}</span>
           {job.location && (
             <span className="inline-flex items-start gap-1.5 text-zinc-400">
               <MapPin className="mt-0.5 size-4 shrink-0" aria-hidden="true" />
@@ -516,9 +574,9 @@ function StoryLinks({ items, t }: { items: Story[] } & Pick<HomeProps, 't'>) {
       <h2 className="sr-only">{t('moreToRead')}</h2>
       <div className="grid grid-cols-3 gap-2 sm:gap-5">
         {items.map((item) => (
-          <Link key={item.href} href={item.href} data-home-placement="latest" className={`${focus} group min-w-0 items-center gap-4 md:flex`}>
-            <div className="relative aspect-[1.5] shrink-0 overflow-hidden rounded-lg md:h-14 md:w-24">
-              <Cover src={item.cover} fallback={studio} sizes="(min-width: 768px) 96px, 28vw" />
+          <Link key={item.href} href={item.href} data-home-placement="latest" className={`${focus} group min-w-0 items-center gap-3 md:flex lg:gap-4`}>
+            <div className="relative aspect-[1.5] shrink-0 overflow-hidden rounded-lg md:h-12 md:w-16 lg:h-14 lg:w-24">
+              <Cover src={item.cover} fallback={studio} sizes="(min-width: 1024px) 96px, (min-width: 768px) 64px, 28vw" />
             </div>
             <div>
               <p className="sr-only text-xs font-semibold text-guild-accent md:not-sr-only">{t(item.kind)}</p>
@@ -534,7 +592,22 @@ function StoryLinks({ items, t }: { items: Story[] } & Pick<HomeProps, 't'>) {
   );
 }
 
-export function Showcase({ t, locale, stories, projects, courses, games, jobs, moreJobs, preview, testsUnavailable, storiesUnavailable, joinHref }: HomeProps) {
+export function Showcase({
+  t,
+  locale,
+  stories,
+  events,
+  projects,
+  courses,
+  coursesUnavailable,
+  games,
+  jobs,
+  moreJobs,
+  preview,
+  testsUnavailable,
+  storiesUnavailable,
+  joinHref,
+}: HomeProps) {
   const memberStories = stories.length ? stories.slice(0, 3) : projects.slice(0, 1);
   const reading: Story[] = [...memberStories, ...designStories(locale)].slice(0, 4);
 
@@ -543,7 +616,7 @@ export function Showcase({ t, locale, stories, projects, courses, games, jobs, m
       {jobs.length > 0 && (
         <Announcement label={t('hideBanner')}>
           <Link data-home-placement="opportunities" className={`${focus} group flex min-w-0 flex-1 items-center gap-3 p-2 sm:gap-5 sm:pr-5`} href="/jobs">
-            <div className="relative h-9 w-14 shrink-0 overflow-hidden rounded-lg sm:h-14 sm:w-28">
+            <div className="relative h-9 w-14 shrink-0 overflow-hidden rounded-lg sm:h-14 sm:w-20 md:w-28">
               <Cover fallback="/assets/images/project-reviewer.webp" sizes="112px" />
             </div>
             <div className="flex flex-1 flex-wrap items-center justify-between gap-x-3">
@@ -575,6 +648,7 @@ export function Showcase({ t, locale, stories, projects, courses, games, jobs, m
       </div>
       <div className={`${frame} space-y-10 pt-8 pb-8 sm:space-y-14 sm:pt-9 sm:pb-14 [overflow-wrap:anywhere] md:space-y-20 md:pt-14 md:pb-20`}>
         <Projects lead={reading[0]} projects={projects} t={t} locale={locale} />
+        <EventsBanner t={t} locale={locale} events={events} />
         {storiesUnavailable && (
           <p className="text-zinc-400">
             {t('unavailable')}{' '}
@@ -588,16 +662,21 @@ export function Showcase({ t, locale, stories, projects, courses, games, jobs, m
       <div className={`${frame} space-y-10 pt-4 pb-8 sm:space-y-14 sm:pt-14 sm:pb-10 [overflow-wrap:anywhere] md:space-y-20 md:pt-20 md:pb-14`}>
         <Guides t={t} locale={locale} />
         {courses.length > 0 && <Courses courses={courses} t={t} />}
+        {coursesUnavailable && (
+          <section id="courses">
+            <SectionHeading title={t('coursesHeading')} subtitle={t('coursesUnavailable')} action={t('catalog')} href="/courses" />
+          </section>
+        )}
         {jobs.length > 0 && (
           <section id="industry-jobs">
             <SectionHeading title={t('jobsHook')} subtitle={jobs.map((job) => job.studio).join(' · ')} action={t('allJobs')} href="/jobs" />
-            <div className={moreJobs.length ? 'grid sm:gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10 xl:gap-12' : ''}>
+            <div className={moreJobs.length ? 'grid md:gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-10 xl:gap-12' : ''}>
               <ul
-                className={`grid list-none divide-y divide-white/10 border-y border-white/10 sm:gap-5 sm:divide-y-0 sm:border-0 ${jobs.length > 1 ? 'md:grid-cols-2' : ''} ${moreJobs.length ? 'lg:grid-cols-1' : ''}`}
+                className={`grid list-none divide-y divide-white/10 border-y border-white/10 md:gap-5 md:divide-y-0 md:border-0 ${jobs.length > 1 ? 'md:grid-cols-2' : ''} ${moreJobs.length ? 'lg:grid-cols-1' : ''}`}
               >
                 {jobs.slice(0, 2).map((job) => (
-                  <li key={job.href} className="sm:flex sm:flex-col sm:rounded-2xl sm:border sm:border-white/10 sm:bg-guild-panel sm:px-7 sm:pt-5 sm:pb-7">
-                    <div className="hidden flex-wrap items-center justify-between gap-x-3 gap-y-1 sm:flex">
+                  <li key={job.href} className="md:flex md:flex-col md:rounded-2xl md:border md:border-white/10 md:bg-guild-panel md:p-4 lg:px-7 lg:pt-5 lg:pb-7">
+                    <div className="hidden flex-wrap items-center justify-between gap-x-3 gap-y-1 md:flex">
                       <div className="flex items-center gap-3">
                         <StudioMark name={job.studio} />
                         <span className="text-lg font-semibold">{job.studio}</span>
@@ -617,9 +696,9 @@ export function Showcase({ t, locale, stories, projects, courses, games, jobs, m
                 ))}
               </ul>
               {moreJobs.length > 0 && (
-                <ul className={`list-none divide-y divide-white/10 border-white/10 sm:grid sm:border-y ${jobs.length < 3 ? 'hidden' : 'grid border-b'}`}>
+                <ul className={`list-none divide-y divide-white/10 border-white/10 md:grid md:border-y ${jobs.length < 3 ? 'hidden' : 'grid border-b'}`}>
                   {moreJobs.map((job) => (
-                    <li key={job.href} className={job.href === jobs[2]?.href ? undefined : 'hidden sm:block'}>
+                    <li key={job.href} className={job.href === jobs[2]?.href ? undefined : 'hidden md:block'}>
                       <JobListing job={job} />
                     </li>
                   ))}
@@ -641,13 +720,21 @@ export function Showcase({ t, locale, stories, projects, courses, games, jobs, m
         <Opportunities t={t} />
       </div>
       <Invitation href={joinHref} t={t} />
-      <section id="newsletter" aria-labelledby="newsletter-heading" className="border-t border-white/10 bg-guild-panel">
-        <div className={`${frame} grid items-center gap-4 py-8 sm:gap-6 sm:py-12 lg:grid-cols-2 lg:gap-12`}>
-          <div>
-            <h2 id="newsletter-heading" className={heading}>
+      <section
+        id="newsletter"
+        aria-labelledby="newsletter-heading"
+        className="border-t border-white/10 bg-guild-panel bg-[radial-gradient(ellipse_at_top,#3a2948,transparent_80%)] sm:bg-[radial-gradient(ellipse_at_18%_60%,#362749,transparent_70%)]"
+      >
+        <div className={`${frame} grid items-center gap-5 py-8 sm:grid-cols-[auto_minmax(0,1fr)] sm:gap-x-8 sm:py-10 lg:grid-cols-[auto_minmax(0,1fr)_minmax(0,0.95fr)] xl:gap-12`}>
+          <div
+            aria-hidden="true"
+            className="mx-auto aspect-[80/52] w-24 bg-[url(/assets/images/guild-mail.svg)] bg-contain bg-center bg-no-repeat sm:row-span-2 sm:w-36 lg:row-span-1 lg:w-28 xl:w-40"
+          />
+          <div className="text-center sm:text-left">
+            <h2 id="newsletter-heading" className="text-balance text-2xl font-bold tracking-tight sm:text-3xl xl:text-4xl">
               {t('newsletterTitle')}
             </h2>
-            <p className="mt-2 text-pretty leading-relaxed text-zinc-300">{t('newsletterDescription')}</p>
+            <p className="mt-2 max-w-[54ch] text-pretty leading-relaxed text-zinc-300">{t('newsletterDescription')}</p>
           </div>
           <NewsletterForm
             locale={locale}
