@@ -101,7 +101,7 @@ Implementation references include the [masthead](src/components/app/masthead.tsx
 
 ### Review checklist
 
-Run `node scripts/homepage-responsive.mjs` from `apps/web` with `PUBLIC_E2E_BASE_URL` set to the local preview. The check visits both locales, measures the layout around the breakpoints and tests keyboard navigation to Projects and Guides with the announcement shown and dismissed when available.
+Run `pnpm exec playwright test homepage-responsive.spec.ts` from `apps/web` with `PUBLIC_E2E_BASE_URL` set to the local preview. The check visits both locales, measures the layout around the breakpoints and tests keyboard navigation to Projects and Guides with the announcement shown and dismissed when available.
 
 Check localized titles, descriptions and canonical URLs for the homepage and catalogue. Check English and Brazilian Portuguese at 320, 390, 978, 1440 and 3840 CSS pixels. Check just below and at each Tailwind breakpoint (640, 768, 1024, 1280 and 1536px). Include landscape at 844 × 390 and the 1472px artwork transition. Include a long title, missing artwork, one or several items, empty results and failed requests. Use Tab, Shift+Tab, arrow keys, Enter and Escape. Verify focus, reading order, banner alignment, gallery boundaries, ordinary Join and each contextual return path.
 
