@@ -31,6 +31,7 @@ import { hasOfferChoices, isBundle, priceLabel } from './course-offers';
 import { CourseFeature } from './course-feature';
 import { CourseCheckoutButton } from './course-checkout-button';
 import { CourseSelfEnrollButton } from './course-self-enroll-button';
+import { CoursePricingRetry } from './course-pricing-retry';
 
 interface CourseHeaderProps {
   course: Program;
@@ -42,6 +43,7 @@ interface CourseHeaderProps {
 
 const focus = 'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-guild-accent';
 const primary = `${focus} inline-flex h-auto min-h-12 max-w-full items-center justify-center gap-2 rounded-xl bg-guild-accent px-3 py-3 text-center text-sm leading-snug font-bold sm:px-5 sm:text-base whitespace-normal text-zinc-950 hover:bg-guild-hover active:bg-guild-pressed`;
+const enrollmentOfferTitleId = 'enrollment-offer-title';
 
 type AccessProps = Omit<CourseHeaderProps, 'lessonCount'>;
 
@@ -89,7 +91,15 @@ function AccessAction({ course, viewerAccess: access, products: pricing, besideO
   }
   if (viewerAccess.state === 'no-access' && course.isEnrollmentOpen && slug) {
     const products = Array.isArray(pricing) ? pricing : use(pricing);
-    if (products === null) return <p className="text-zinc-200">{t('accessError')}</p>;
+    if (products === null) {
+      return besideOffers ? (
+        <CoursePricingRetry buttonClassName={primary} focusTargetId={enrollmentOfferTitleId} />
+      ) : (
+        <a href="#enrollment" className={primary}>
+          {t('sections.enrollment')} <ArrowDown className="size-5 shrink-0" aria-hidden="true" />
+        </a>
+      );
+    }
     if (besideOffers && hasOfferChoices(products)) return null;
     return products.length ? (
       <CourseCheckoutButton courseSlug={slug} products={products} buttonClassName={primary} />
@@ -265,7 +275,11 @@ export function CourseClosing({ lessonCount, ...props }: CourseHeaderProps) {
           <p className="text-xs font-bold uppercase tracking-widest text-guild-accent sm:text-sm min-[120rem]:text-[clamp(1rem,0.65vw,1.5rem)]">
             {t(course.isEnrollmentOpen ? 'openForEnrollment' : 'sections.enrollment')}
           </p>
-          <h3 className="mt-2 text-2xl font-bold leading-tight tracking-tight text-balance sm:text-3xl lg:text-4xl xl:text-[clamp(2.25rem,2.85vw,4rem)]">
+          <h3
+            id={enrollmentOfferTitleId}
+            tabIndex={-1}
+            className={`${focus} mt-2 scroll-mt-[var(--course-scroll-offset,8rem)] text-2xl font-bold leading-tight tracking-tight text-balance sm:text-3xl lg:text-4xl xl:text-[clamp(2.25rem,2.85vw,4rem)]`}
+          >
             {title}
           </h3>
           <dl className="mt-4 divide-y divide-white/10 border-y border-white/10 text-sm empty:hidden lg:mt-6 lg:text-base xl:text-lg min-[120rem]:text-[clamp(1.125rem,0.8vw,1.875rem)] [@media(max-height:688px)]:mt-2">

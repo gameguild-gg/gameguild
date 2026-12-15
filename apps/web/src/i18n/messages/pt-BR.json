@@ -236,6 +236,7 @@
     "signInAccess": "Entrar para verificar meu acesso",
     "closed": "Inscrições encerradas",
     "accessError": "Não foi possível verificar seu acesso. Tente de novo em instantes.",
+    "pricingUnavailable": "Não foi possível consultar os preços do curso. Tente de novo para ver as ofertas disponíveis.",
     "preview": "Assistir à prévia",
     "curriculum": "Conteúdo do curso",
     "week": "Semana {number}",

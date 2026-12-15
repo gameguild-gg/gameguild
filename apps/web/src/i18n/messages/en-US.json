@@ -236,6 +236,7 @@
     "signInAccess": "Sign in to check access",
     "closed": "Enrollment closed",
     "accessError": "We couldn’t check your access. Try again shortly.",
+    "pricingUnavailable": "We couldn’t load course prices. Try again to see the available offers.",
     "preview": "Watch preview",
     "curriculum": "Course outline",
     "week": "Week {number}",
