@@ -94,6 +94,11 @@ html:has([data-public-masthead]) {
   }
 }
 
+/* The course section bar sits directly below the public masthead. */
+html:has([data-course-nav]) {
+  scroll-padding-top: var(--course-scroll-offset, 9.75rem);
+}
+
 /* Scrollbar utilities */
 @utility scrollbar-hide {
   -ms-overflow-style: none;

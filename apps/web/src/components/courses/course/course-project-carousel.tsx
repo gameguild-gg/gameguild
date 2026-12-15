@@ -17,7 +17,12 @@ export function CourseProjectCarousel({ projects }: { projects: CourseProjectSho
   const current = selected < count ? selected : 0;
   if (!count) return null;
   return (
-    <section aria-labelledby="project-gallery" className="mt-12 sm:mt-16">
+    <section
+      id="projects"
+      tabIndex={-1}
+      aria-labelledby="project-gallery"
+      className="mx-auto max-w-guild px-5 py-10 focus-visible:outline-guild-accent sm:px-6 sm:py-14 lg:px-8 lg:py-20"
+    >
       <div className="flex items-center justify-between gap-4">
         <h2 id="project-gallery" className="text-2xl font-bold tracking-tight sm:text-4xl">
           {t('projectGallery')}

@@ -4,7 +4,9 @@ import { Link } from '@/i18n/navigation';
 import { previewCovers, type PreviewSlug } from '../course-picks';
 import { CourseArtwork } from './course-artwork';
 import { CourseFeature } from './course-feature';
-import { CoursePractice, LearningPathLink, detailAnchor, detailFocus, detailHeading, detailSummary } from './course-practice';
+import { CourseOverview, Curriculum, courseFrame, sectionSpace } from './course-sections';
+import { CourseSectionNav } from './course-section-nav';
+import { CoursePractice, detailAnchor, detailFocus, detailSummary } from './course-practice';
 
 function MorePreviews({ current }: { current: PreviewSlug }) {
   const t = useTranslations('courseDetails');
@@ -14,7 +16,12 @@ function MorePreviews({ current }: { current: PreviewSlug }) {
   const others = [...covers.slice(index + 1), ...covers.slice(0, index)].slice(0, 3);
   if (!others.length) return null;
   return (
-    <section aria-labelledby="more-previews" className="mt-10 border-t border-white/10 pt-8 lg:mt-16 lg:pt-12">
+    <section
+      id="more"
+      tabIndex={-1}
+      aria-labelledby="more-previews"
+      className={detailAnchor + ' ' + courseFrame + ' ' + sectionSpace + ' border-t border-white/10'}
+    >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-x-4 sm:mb-6">
         <h2 id="more-previews" className="text-2xl font-bold tracking-tight sm:text-3xl">
           {t('morePreviews')}
@@ -78,43 +85,30 @@ export function CoursePreview({ slug, retryHref }: { slug: PreviewSlug; retryHre
           )}
         </p>
       </CourseFeature>
-      <div className="mx-auto max-w-guild px-5 py-9 sm:px-6 sm:py-12 lg:px-8 lg:py-16">
-        <div className="grid items-start gap-8 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)] md:gap-10 lg:gap-16 xl:gap-24">
-          <section id="curriculum" tabIndex={-1} aria-labelledby="outline-title" className={detailAnchor}>
-            <h2 id="outline-title" className={detailHeading}>
-              {t('curriculum')}
-            </h2>
-            <ol className="mt-5 divide-y divide-white/10 border-y border-white/10">
-              {topics.map((topic, index) => (
-                <li key={topic}>
-                  <details open={index === 0} className="group">
-                    <summary className={detailSummary}>
-                      <span aria-hidden="true" className="w-6 shrink-0 text-sm font-bold text-guild-accent tabular-nums">
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-                      <span className="flex-1 leading-snug text-balance lg:text-xl">{t(sections + index + '.title')}</span>
-                      <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-guild-accent group-open:rotate-180" />
-                    </summary>
-                    <div className="max-w-prose space-y-2 pb-6 leading-relaxed sm:pl-9 lg:text-lg">
-                      <p className="font-medium text-zinc-100">{topic}</p>
-                      <p className="text-pretty text-zinc-300">{t(sections + index + '.example')}</p>
-                    </div>
-                  </details>
-                </li>
-              ))}
-            </ol>
-            {(slug === 'intro2gpro' || slug === 'ai4games') && (
-              <div className="mt-6">
-                <h3 className="text-xl font-semibold tracking-tight">{t('prerequisites')}</h3>
-                <p className="mt-2 mb-1 leading-relaxed whitespace-pre-line text-zinc-300">{t(slug + '.prerequisites')}</p>
-                <LearningPathLink slug={slug} />
-              </div>
-            )}
-          </section>
-          <CoursePractice slug={slug} />
-        </div>
-        <MorePreviews current={slug} />
-      </div>
+      <CourseSectionNav title={catalog(key + '.title')} preview sections={['overview', 'curriculum', 'exercise', 'more']} />
+      <CourseOverview slug={slug} outcomes={topics} requirements={slug === 'intro2gpro' || slug === 'ai4games' ? t(slug + '.prerequisites').split('\n') : []} />
+      <Curriculum count={t('sections.topicCount', { count: topics.length })} expandable={topics.length > 1}>
+        <ol className="grid gap-2">
+          {topics.map((topic, index) => (
+            <li key={topic}>
+              <details open={index === 0} className="group rounded-xl border border-white/10 bg-guild-canvas px-4 open:bg-guild-panel sm:px-6">
+                <summary className={detailSummary}>
+                  <span aria-hidden="true" className="w-6 shrink-0 text-sm font-bold text-guild-accent tabular-nums">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span className="flex-1 leading-snug text-balance lg:text-xl">{t(sections + index + '.title')}</span>
+                  <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-guild-accent group-open:rotate-180" />
+                </summary>
+                <div className="max-w-prose space-y-2 pb-6 leading-relaxed sm:pl-9 lg:text-lg">
+                  <p className="text-pretty text-zinc-300">{t(sections + index + '.example')}</p>
+                </div>
+              </details>
+            </li>
+          ))}
+        </ol>
+      </Curriculum>
+      <CoursePractice slug={slug} />
+      <MorePreviews current={slug} />
     </div>
   );
 }

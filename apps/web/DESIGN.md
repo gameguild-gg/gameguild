@@ -76,7 +76,7 @@ Following the featured course into its detail page and using Back restores the s
 
 On syllabus previews, link directly to the outline and the exercise. Open the first topic, and let the reader reveal a worked example after trying the exercise. Link to three other previews at the end. If a published detail lookup is temporarily unavailable, show its matching preview with a retry link when one exists. Keep missing pages distinct from outages.
 
-On detail pages, show other published courses beneath the hero and omit the strip when there are no alternatives. Prefer the editor’s cover and use local artwork for missing or placeholder images. Keep the first week open and each lesson in published order. Pair the outline with outcomes and prerequisites on wider screens. Only show projects, checkpoints and previews when supplied. Choose the primary action using actual enrollment and access, and preserve the localized return path.
+On detail pages, put the course navigation directly under the hero. Pin it below the masthead and underline the current section. Link only to sections with content and keep keyboard focus and hash targets clear of both bars. Lead with learning goals and prerequisites, followed by the outline, exercise, projects and FAQ. End with other courses when available. Keep the first week open, retain published lesson order and offer a control to expand or collapse all modules. Prefer the editor’s cover and use local artwork for missing or placeholder images. Only show projects, checkpoints and previews when supplied. Choose the primary action using actual enrollment and access, and preserve the localized return path.
 
 ### Public account pages
 
