@@ -50,7 +50,7 @@ Center public sections with `mx-auto max-w-guild px-5 sm:px-6 lg:px-8`. The mast
 
 ### Homepage components in reading order
 
-1. **Masthead and announcement.** Keep the header pinned with a clear offset for hash targets and keyboard focus. The logo returns home. Projects jumps to the populated gallery. Keep Stories, Guides, Courses and Community available to guests. Place Sign in and Join us at the end. When listings exist, align the dismissible studio notice with both edges of the hero. Keep the line free of taglines. On phones, show the thumbnail, jobs link and a separate dismiss button. Add the title and studio names at `sm`.
+1. **Masthead and announcement.** Keep the header pinned with a clear offset for hash targets and keyboard focus. The logo returns home. Projects jumps to the populated gallery. Keep Stories, Guides, Courses and Community available to guests. Place Sign in and Join us at the end. When listings exist, align the dismissible studio notice with both edges of the hero. Keep the line free of taglines. On phones, show the thumbnail, jobs link and a separate dismiss button. Add the title and studio names at `sm`. Dismissing the notice moves focus to the active featured title so Tab continues to the reading action.
 2. **Featured story.** Keep the masthead free of promotional copy. One full-width illustrated frame shows a category, title, available credits and date, a short summary, Read and a link to browse stories. Keep the subject on the right with a dark fade behind the copy. On phones use a 2:1 image above the text. Reserve space for the tallest slide so the page stays still when the selection changes.
 3. **Related stories.** Inside the same frame, show three other stories as thumbnail links with a category and title. On phones, use three equal columns with the thumbnail above each title. Keep the category, byline and group heading accessible to screen readers. Omit the row when there are no other stories. Keep sign-up prompts out of this row.
 4. **Member projects.** Lead with published work. If the first row has fewer than three cards, fill the remaining slots with distinct public guild repositories and label their source. Show a cover, source or category, project name and creator credit. Keep the featured project out of the gallery. Use the existing inline preview when a separate public detail page is unavailable. Slide one card at a time, with numbered controls only when the gallery overflows. At either end, leave the focused arrow in place and mark it unavailable with `aria-disabled`.
@@ -64,7 +64,7 @@ Center public sections with `mx-auto max-w-guild px-5 sm:px-6 lg:px-8`. The mast
 
 ### Courses catalogue
 
-Use the charcoal canvas, local course artwork and amber actions from the homepage. Keep the page introduction short and link to the catalogue and enrolled courses. On phones, stack search and filters and use thumbnail rows for published courses. At wider widths, lay out filters in one row and use a grid of illustrated cards. Keep support for programme and category links. Distinguish an empty catalogue, a failed request and filters with no matches.
+Use the charcoal canvas, local course artwork and amber actions from the homepage. Keep the page introduction short and link to the catalogue and enrolled courses. On phones, use the art as a backdrop, keep search visible and put the two filters behind one disclosure. Expand it for a preselected filter. Show the first course title in the opening viewport with a compact thumbnail. At wider widths, lay out filters in one row and use a grid of illustrated cards. Keep support for programme and category links. Distinguish an empty catalogue, a failed request and filters with no matches.
 
 ### Public account pages
 
@@ -89,7 +89,7 @@ Implementation references include the [masthead](src/components/app/masthead.tsx
 
 Run `node scripts/homepage-responsive.mjs` from `apps/web` with `PUBLIC_E2E_BASE_URL` set to the local preview. The check visits both locales, measures the layout around the breakpoints and tests keyboard navigation to Projects and Guides with the announcement shown and dismissed when available.
 
-Check English and Brazilian Portuguese at 320, 390, 978, 1440 and 3840 CSS pixels. Check just below and at each Tailwind breakpoint (640, 768, 1024, 1280 and 1536px). Include landscape at 844 × 390 and the 1472px artwork transition. Include a long title, missing artwork, one or several items, empty results and failed requests. Use Tab, Shift+Tab, arrow keys, Enter and Escape. Verify focus, reading order, banner alignment, gallery boundaries, ordinary Join and each contextual return path.
+Check localized titles, descriptions and canonical URLs for the homepage and catalogue. Check English and Brazilian Portuguese at 320, 390, 978, 1440 and 3840 CSS pixels. Check just below and at each Tailwind breakpoint (640, 768, 1024, 1280 and 1536px). Include landscape at 844 × 390 and the 1472px artwork transition. Include a long title, missing artwork, one or several items, empty results and failed requests. Use Tab, Shift+Tab, arrow keys, Enter and Escape. Verify focus, reading order, banner alignment, gallery boundaries, ordinary Join and each contextual return path.
 
 ## Workspace
 

@@ -87,7 +87,13 @@ export function StoryCarousel({ slides, labels }: Props) {
                     className={'col-start-1 row-start-1 self-center ' + (index === i ? '' : 'invisible')}
                   >
                     <p className="text-xs font-bold tracking-[.12em] text-guild-accent uppercase">{slide.label}</p>
-                    <h2 className="mt-2 text-3xl sm:mt-4 leading-[1.07] font-bold tracking-[-.04em] text-balance sm:text-[2.5rem] md:text-5xl lg:text-6xl">{slide.title}</h2>
+                    <h2
+                      id={index === i ? 'featured-story-title' : undefined}
+                      tabIndex={-1}
+                      className="mt-2 text-3xl leading-[1.07] font-bold tracking-[-.04em] text-balance focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-guild-accent sm:mt-4 sm:text-[2.5rem] md:text-5xl lg:text-6xl"
+                    >
+                      {slide.title}
+                    </h2>
                     {slide.byline && <div className="mt-2 text-zinc-300 sm:mt-4">{slide.byline}</div>}
                     {slide.summary && (
                       <p className="mt-3 line-clamp-3 max-w-lg text-[15px] leading-6 text-pretty text-zinc-200 sm:mt-4 sm:text-base sm:leading-relaxed lg:text-lg">

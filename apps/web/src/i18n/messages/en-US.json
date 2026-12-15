@@ -1,5 +1,7 @@
 {
   "home": {
+    "metaTitle": "GameGuild — Stories and projects from game makers",
+    "metaDescription": "Read devlogs, discover games in development, join playtests, and learn from other game makers.",
     "events": "Community events",
     "upcomingEvents": "Upcoming events",
     "publicEvents": "Public event listings",
@@ -201,6 +203,9 @@
     "saved": "Saved"
   },
   "courseCatalog": {
+    "metaTitle": "Courses in game development — GameGuild",
+    "metaDescription": "Explore courses in game programming and AI.",
+    "filters": "Filters",
     "title": "Learn game development",
     "description": "Learn programming fundamentals and build AI for games.",
     "browse": "Browse courses",
