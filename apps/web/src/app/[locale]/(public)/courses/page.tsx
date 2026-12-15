@@ -27,7 +27,7 @@ export default async function CoursesPage() {
 
   return (
     <main className="dark min-h-svh bg-guild-canvas text-white [color-scheme:dark]">
-      <div className="mx-auto max-w-guild px-5 pt-4 pb-12 sm:px-6 sm:pt-6 sm:pb-16 lg:px-8">
+      <div className="mx-auto max-w-guild px-5 pt-3 pb-12 min-[22.5rem]:pt-4 sm:px-6 sm:pt-6 sm:pb-16 lg:px-8">
         <section className="relative isolate grid overflow-hidden rounded-2xl border border-white/10 bg-guild-panel md:grid-cols-2">
           <div className="min-w-0 p-4 sm:px-8 sm:py-9 lg:px-12 lg:py-12">
             <h1 className="text-balance text-[1.625rem] leading-tight font-bold tracking-tight sm:text-4xl lg:text-6xl">{t('title')}</h1>
@@ -47,7 +47,7 @@ export default async function CoursesPage() {
           </div>
         </section>
 
-        <section id="catalog" tabIndex={-1} aria-labelledby="catalog-heading" className="scroll-mt-4 pt-5 sm:pt-10">
+        <section id="catalog" tabIndex={-1} aria-labelledby="catalog-heading" className="scroll-mt-4 pt-3 min-[22.5rem]:pt-5 sm:pt-10">
           <h2 id="catalog-heading" className="sr-only font-bold tracking-tight sm:not-sr-only sm:text-4xl">
             {t('browse')}
           </h2>
