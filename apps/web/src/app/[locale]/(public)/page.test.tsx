@@ -409,4 +409,23 @@ describe('contextual root page', () => {
     expect(openPlaytests([active], now)[0].live).toBe(true);
     expect(openPlaytests([active], Date.parse(session.endsAt))).toHaveLength(0);
   });
+
+  it('keeps the landing usable when the public API data fails (#1563)', async () => {
+    const { getPublicCourseCatalog } = await import('@/lib/courses/services/course.service');
+    const { getBlogIndex } = await import('@/lib/blogs/queries');
+    const { getPublishedProjects } = await import('@/lib/projects/public-projects');
+    const { getPublicTestingEventsDirectory } = await import('@/lib/testing-lab/events-public-queries');
+    const outage = new Error('Public API unavailable');
+    vi.mocked(getPublicCourseCatalog).mockRejectedValueOnce(outage);
+    vi.mocked(getBlogIndex).mockRejectedValueOnce(outage);
+    vi.mocked(getPublishedProjects).mockRejectedValueOnce(outage);
+    vi.mocked(getPublicTestingEventsDirectory).mockRejectedValueOnce(outage);
+    mocks.auth.mockResolvedValue(null);
+
+    render(await RootPage(props));
+
+    expect(screen.getByRole('heading', { name: 'The price of a shortcut' })).toBeInTheDocument();
+    expect(screen.getByText(/couldn’t load open playtests/i)).toBeInTheDocument();
+    expect(screen.getByText(/course catalog couldn’t load/i)).toBeInTheDocument();
+  });
 });
