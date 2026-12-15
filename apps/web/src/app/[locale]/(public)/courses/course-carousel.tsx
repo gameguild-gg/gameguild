@@ -18,6 +18,8 @@ export function CourseCarousel({ picks }: { picks: CoursePick[] }) {
   const [hovered, setHovered] = useState(false);
   const [reduced, setReduced] = useState(false);
   const stage = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const focusSelection = useRef(false);
   const touch = useRef<{ x: number; y: number } | null>(null);
   const current = picks[active] ?? picks[0];
   const playing = !paused && !reduced;
@@ -40,6 +42,12 @@ export function CourseCarousel({ picks }: { picks: CoursePick[] }) {
     return () => window.clearInterval(timer);
   }, [rotate, picks.length]);
 
+  useEffect(() => {
+    if (!focusSelection.current) return;
+    focusSelection.current = false;
+    heading.current?.focus({ preventScroll: true });
+  }, [active]);
+
   function choose(index: number) {
     setPaused(true);
     setActive((index + picks.length) % picks.length);
@@ -57,9 +65,15 @@ export function CourseCarousel({ picks }: { picks: CoursePick[] }) {
         if (event.target.matches(':focus-visible')) setPaused(true);
       }}
       onKeyDown={(event) => {
-        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
-          event.preventDefault();
-          choose(active + (event.key === 'ArrowLeft' ? -1 : 1));
+        if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
+        event.preventDefault();
+        const direction = event.key === 'ArrowLeft' ? -1 : 1;
+        if (stage.current?.contains(event.target as Node)) {
+          choose(active + direction);
+        } else {
+          const buttons = Array.from(event.currentTarget.querySelectorAll<HTMLButtonElement>('li button'));
+          const slot = buttons.indexOf(event.target as HTMLButtonElement);
+          buttons[(slot + direction + buttons.length) % buttons.length]?.focus();
         }
       }}
     >
@@ -79,7 +93,14 @@ export function CourseCarousel({ picks }: { picks: CoursePick[] }) {
           if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(start.y - end.clientY) * 1.5) choose(active + (dx > 0 ? 1 : -1));
         }}
       >
-        <CourseFeature course={current} title={current.title} summary={current.summary} discipline={t('featuredLabel')} level={current.level}>
+        <CourseFeature
+          headingRef={heading}
+          course={current}
+          title={current.title}
+          summary={current.summary}
+          discipline={t('featuredLabel')}
+          level={current.level}
+        >
           <Link
             href={current.href}
             className={`${focus} inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-guild-accent px-4 text-sm font-bold text-zinc-950 hover:bg-guild-hover active:bg-guild-pressed sm:px-6 sm:text-base`}
@@ -135,7 +156,8 @@ export function CourseCarousel({ picks }: { picks: CoursePick[] }) {
               <button
                 type="button"
                 className={`${focus} group flex w-full flex-col items-start gap-2 rounded-lg text-left`}
-                onClick={() => {
+                onClick={(event) => {
+                  focusSelection.current = event.detail === 0;
                   choose(picks.indexOf(item));
                   if (stage.current && stage.current.getBoundingClientRect().top < 0) stage.current.scrollIntoView({ block: 'start' });
                 }}

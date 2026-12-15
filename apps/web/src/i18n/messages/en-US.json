@@ -272,6 +272,73 @@
       "answer": "Yes. The final project combines the AI techniques you’ve practiced throughout the course."
     }
   },
+  "creatorApplication": {
+    "title": "Apply to be a content creator",
+    "backLink": "Back to the creator process",
+    "intro": "Introduce yourself, complete your creator profile and outline your first course. We’ll review all three parts together.",
+    "step": "Step {step} of 3 — {title}",
+    "steps": {
+      "application": "Application",
+      "profile": "Creator profile",
+      "course": "First course setup"
+    },
+    "descriptions": {
+      "application": "Tell us about yourself and what you’d like to teach.",
+      "profile": "Create the public profile people will see if your application is approved.",
+      "course": "Describe who you want to teach and what they’ll be able to make."
+    },
+    "name": "Full name",
+    "email": "Email",
+    "emailExample": "you@example.com",
+    "focusArea": "Content area",
+    "choose": "Select an area…",
+    "areas": {
+      "design": "Game design",
+      "programming": "Game programming",
+      "art": "Game art and animation",
+      "audio": "Audio and music",
+      "production": "Production and business",
+      "community": "Community and marketing"
+    },
+    "portfolio": "Portfolio or channel URL (optional)",
+    "motivation": "Why do you want to create with us?",
+    "motivationHint": "Tell us about your experience and what you enjoy teaching.",
+    "handle": "Creator handle",
+    "links": "Site or social links (optional)",
+    "bio": "Creator bio",
+    "bioHint": "What do you teach? What have you built? How do you help people learn?",
+    "formatsLabel": "Preferred formats",
+    "formats": {
+      "written": "Written courses",
+      "video": "Video lessons",
+      "live": "Live workshops",
+      "feedback": "Assignments and critiques"
+    },
+    "courseTitle": "First course working title",
+    "titleExample": "Shader basics for games",
+    "audience": "Who is it for?",
+    "audienceExample": "Unity developers",
+    "outline": "Course outline sketch",
+    "outlineExample": "Introduce rendering, write a shader and experiment with lighting. Finish by creating stylized water.",
+    "back": "Back",
+    "next": "Continue",
+    "submit": "Submit application",
+    "sending": "Submitting…",
+    "success": "Application received! Our team will review it and reach out with next steps.",
+    "failure": "We couldn’t send your application. Please try again.",
+    "errors": {
+      "name": "Your name is required.",
+      "email": "A valid email is required.",
+      "focusArea": "Choose the content area you want to create for.",
+      "motivation": "Tell us why you want to create content (at least 20 characters).",
+      "creatorHandle": "A creator handle of at least 3 characters is required.",
+      "bio": "Your creator bio needs at least 30 characters.",
+      "preferredFormats": "Select at least one content format.",
+      "courseTitle": "Your first course needs a working title of at least 4 characters.",
+      "courseAudience": "Describe who the course is for in at least 10 characters.",
+      "courseOutline": "Sketch the course outline (at least 20 characters)."
+    }
+  },
   "courseCatalog": {
     "featured": "Featured courses",
     "otherFeatured": "Other featured courses",
@@ -344,7 +411,7 @@
     "allPaths": "All learning paths",
     "pathsIntro": "Choose a skill to explore and see which courses belong to each path.",
     "teachHeading": "Teach what you know",
-    "teachBody": "Join the community and apply to publish a course. Tell us what you’d like to teach and what people will build.",
+    "teachBody": "Join the community and apply to publish a course. Introduce yourself, set up your creator profile and outline your first course.",
     "join": "Join the community",
     "propose": "Propose a course",
     "previews": {
@@ -397,6 +464,39 @@
           "Host a web build and check how it runs in a browser."
         ],
         "task": "Choose one platform for your game. Draft a one-sentence store description, capture a screenshot of the main interaction and test a fresh installation."
+      }
+    },
+    "previewCount": "{count, plural, one {# course preview} other {# course previews}}",
+    "pathDetail": {
+      "missing": "Learning path unavailable",
+      "audience": "Who it’s for",
+      "format": "How you’ll learn",
+      "project": "Portfolio project",
+      "outcomes": "What you’ll practice",
+      "included": "Courses in this path",
+      "filter": "Filter catalog",
+      "level": "Level",
+      "ai-systems": {
+        "audience": "Gameplay programmers and technical designers who already know the basics of programming.",
+        "level": "Intermediate to advanced",
+        "format": "Work through technical examples and test agent behavior in a playable scene.",
+        "project": "Build a prototype that shows how an agent makes decisions. Explain the choices behind its behavior.",
+        "skills": [
+          "Find a route through a level and steer around obstacles.",
+          "Give agents rules for choosing where to move and when to act.",
+          "Test the behavior in a playable prototype."
+        ]
+      },
+      "programming": {
+        "audience": "Anyone starting out in game programming, including designers and artists who want to code their own ideas.",
+        "level": "Beginner to intermediate",
+        "format": "Practice with short coding exercises and use them in a game project.",
+        "project": "Build a small playable game and show the code behind a mechanic.",
+        "skills": [
+          "Write clear game logic using conditions and loops.",
+          "Organize the data your game needs to track.",
+          "Implement and debug a gameplay mechanic."
+        ]
       }
     }
   },
