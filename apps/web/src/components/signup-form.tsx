@@ -137,16 +137,7 @@ export function SignupForm({
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {providers && (
-            <>
-              <div className="mb-6">{providers}</div>
-              <div className="flex w-full items-center gap-3 text-xs text-slate-400">
-                <div className="h-px flex-1 bg-white/10" />
-                <span>or sign up with email</span>
-                <div className="h-px flex-1 bg-white/10" />
-              </div>
-            </>
-          )}
+          {providers && <div className="relative">{providers}</div>}
           <form onSubmit={handleSubmit} noValidate>
             <FieldGroup>
               {guestUpgradeNotice ? (
