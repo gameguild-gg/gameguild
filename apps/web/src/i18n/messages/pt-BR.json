@@ -383,6 +383,21 @@
       "smooth": "Suavização de trajetórias",
       "random": "Geração de números aleatórios",
       "final": "Projeto final"
+    },
+    "sections": {
+      "navigation": "Seções do curso",
+      "overview": "Visão geral",
+      "curriculum": "Aulas",
+      "previewTopics": "Tópicos",
+      "exercise": "Prática",
+      "projects": "Projetos",
+      "faq": "Dúvidas",
+      "more": "Mais cursos",
+      "top": "Voltar ao título do curso",
+      "expand": "Expandir tudo",
+      "collapse": "Recolher tudo",
+      "topicCount": "{count, plural, =1 {# tópico} other {# tópicos}}",
+      "moduleCount": "{count, plural, =1 {# módulo} other {# módulos}}"
     }
   },
   "creatorApplication": {

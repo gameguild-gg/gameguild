@@ -199,6 +199,18 @@ describe('CoursePreview', () => {
     expect(others.querySelector('a[href="/courses/preview/' + slug + '"]')).toBeNull();
   });
 
+  it('links the localized preview navigation to the sections in reading order', () => {
+    render(<CoursePreview slug="python" />, 'pt-BR');
+    const nav = screen.getByRole('navigation', { name: 'Seções do curso' });
+    const ids = within(nav)
+      .getAllByRole('link')
+      .slice(0, -1)
+      .map((link) => link.getAttribute('href')?.slice(1));
+    expect(ids).toEqual(['overview', 'curriculum', 'exercise', 'more']);
+    expect([...document.querySelectorAll('section[id]')].map((el) => el.id)).toEqual(ids);
+    expect(within(nav).getByRole('link', { name: 'Tópicos' })).toHaveAttribute('href', '#curriculum');
+  });
+
   it('makes a temporary outage explicit and offers a retry of the localized course', () => {
     render(<CoursePreview slug="ai4games" retryHref="/pt-BR/courses/ai4games" />, 'pt-BR');
     expect(screen.getByText(ptMessages.courseDetails.offline)).toBeVisible();
@@ -209,11 +221,11 @@ describe('CoursePreview', () => {
 });
 
 describe('CourseLandingPage', () => {
-  it('links to distinct courses directly under the hero and skips the current course', () => {
+  it('keeps distinct recommendations after the course and skips the current course', () => {
     const other = { ...advancedAiCourse, slug: 'second', title: 'Second course' };
     render(<CourseLandingPage course={advancedAiCourse} viewerAccess={{ state: 'signed-out' }} relatedCourses={[advancedAiCourse, other, other]} />);
     const strip = screen.getByRole('region', { name: 'Other featured courses' });
-    expect(strip.previousElementSibling).toContainElement(screen.getByRole('heading', { level: 1 }));
+    expect(strip.previousElementSibling).toHaveAttribute('id', 'faq');
     expect(
       within(strip)
         .getAllByRole('link')
@@ -251,7 +263,7 @@ describe('CourseLandingPage', () => {
     expect(within(outline).getByText('Art')).not.toBeVisible();
   });
 
-  it('shows the published topic before expanding the week and counts lessons once', () => {
+  it('shows the published topic before expanding the week and counts lessons once', async () => {
     render(
       <CourseLandingPage
         course={{
@@ -269,6 +281,17 @@ describe('CourseLandingPage', () => {
     expect(screen.getByText('Week 02: Flocking Behavior')).not.toBeVisible();
     expect(screen.getByText(/2 lessons/)).toBeVisible();
     expect(screen.getByRole('link', { name: 'View outline' })).toHaveAttribute('href', '#curriculum');
+    const nav = screen.getByRole('navigation', { name: 'Course sections' });
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((link) => link.getAttribute('href')),
+    ).toEqual(['#overview', '#curriculum', '#exercise', '#faq', '#course-top']);
+    await userEvent.click(screen.getByRole('button', { name: 'Expand all' }));
+    expect(screen.getByText('Week 02: Flocking Behavior')).toBeVisible();
+    expect(document.querySelector('#exercise details')).not.toHaveAttribute('open');
+    await userEvent.click(screen.getByRole('button', { name: 'Collapse all' }));
+    expect(screen.getByText('Course Syllabus')).not.toBeVisible();
   });
 
   it('only offers enrollment to an eligible viewer', () => {

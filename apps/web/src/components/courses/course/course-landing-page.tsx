@@ -1,16 +1,17 @@
-import { BookOpen, Check, ChevronDown, FileText } from 'lucide-react';
+import { BookOpen, ChevronDown, FileText } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import { isPreviewSlug } from '../course-picks';
 import { ProgramContentType, type Program, type ProgramContent } from '@/lib/api/generated';
 import type { Product } from '@/lib/courses/actions/enrollment.actions';
 import type { CourseViewerAccess } from '@/lib/courses/services/course-viewer-access';
-import { getCourseShowcase, getProgramForCourse, listCourseContentPreview, type CourseProjectShowcase } from '@/lib/courses/public-programs';
+import { getCourseShowcase, listCourseContentPreview, type CourseProjectShowcase } from '@/lib/courses/public-programs';
 import { FeaturedCourses } from '../featured-courses';
 import { CourseHeader } from './course-header';
 import { courseFallback, courseImage } from './course-image';
 import { CourseProjectCarousel } from './course-project-carousel';
-
-import { CoursePractice, LearningPathLink, detailHeading as heading, detailAnchor, detailSummary as disclosure } from './course-practice';
+import { CourseOverview, CourseFaq, Curriculum } from './course-sections';
+import { CourseSectionNav, type CourseSection } from './course-section-nav';
+import { CoursePractice, detailHeading as heading, detailSummary as disclosure } from './course-practice';
 
 interface CourseLandingPageProps {
   readonly course: Program;
@@ -141,16 +142,15 @@ const topics = new Map([
 function Outline({ rows, curated }: { rows: ReturnType<typeof outlineFor>; curated: boolean }) {
   const t = useTranslations('courseDetails');
   const firstModule = rows.findIndex((row) => row.lessons.length > 0);
+  const modules = rows.filter((row) => row.lessons.length > 0);
+  const count = modules.length ? t('sections.moduleCount', { count: modules.length }) : undefined;
   return (
-    <section id="curriculum" aria-labelledby="outline-title" tabIndex={-1} className={detailAnchor}>
-      <h2 className={heading} id="outline-title">
-        {t('curriculum')}
-      </h2>
-      <div className="mt-5 divide-y divide-white/10 border-y border-white/10">
+    <Curriculum count={count} expandable={modules.length > 1}>
+      <div className="grid gap-2">
         {rows.map(({ item, lessons }, i) => {
           if (!lessons.length)
             return (
-              <div key={item.id ?? i} className="py-2">
+              <div key={item.id ?? i} className="rounded-xl border border-white/10 bg-guild-canvas px-4 sm:px-6">
                 <Lesson item={item} />
               </div>
             );
@@ -160,10 +160,14 @@ function Outline({ rows, curated }: { rows: ReturnType<typeof outlineFor>; curat
           const key = curated && week && topics.get(subject.replace(/\s+20\d\d$/, ''));
           const topic = key ? t('weekTopics.' + key) : week && subject !== firstTitle ? subject : null;
           return (
-            <details key={item.id ?? i} open={i === firstModule} className="group">
+            <details
+              key={item.id ?? i}
+              open={i === firstModule}
+              className="group rounded-xl border border-white/10 bg-guild-canvas px-4 open:bg-guild-panel sm:px-6"
+            >
               <summary className={disclosure}>
-                <span className="flex min-w-0 flex-1 flex-col gap-1">
-                  <span className={topic ? 'text-xs font-bold text-guild-accent sm:text-sm' : undefined}>
+                <span className="flex min-w-0 flex-1 flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-5">
+                  <span className={topic ? 'shrink-0 text-xs font-semibold text-guild-accent tabular-nums sm:w-20 sm:text-sm' : undefined}>
                     {week ? t('week', { number: week[1] }) : item.title}
                   </span>
                   {topic && <span className="leading-snug">{topic}</span>}
@@ -172,7 +176,7 @@ function Outline({ rows, curated }: { rows: ReturnType<typeof outlineFor>; curat
                 <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-guild-accent group-open:rotate-180" />
               </summary>
               {item.description && <p className="text-sm leading-relaxed text-zinc-300">{item.description}</p>}
-              <ul className="pb-3 sm:pl-4">
+              <ul className="divide-y divide-white/5 border-t border-white/10 pb-2 sm:ml-[6.25rem]">
                 {lessons.map((child, n) => (
                   <li key={child.id ?? n}>
                     <Lesson item={child} />
@@ -183,7 +187,7 @@ function Outline({ rows, curated }: { rows: ReturnType<typeof outlineFor>; curat
           );
         })}
       </div>
-    </section>
+    </Curriculum>
   );
 }
 
@@ -191,7 +195,7 @@ export function CourseLandingPage({ course, viewerAccess, products = [], related
   const t = useTranslations('courseDetails');
 
   const slug = course.slug?.trim();
-  const program = getProgramForCourse(slug);
+  const catalog = useTranslations('courseCatalog');
   const showcase = getCourseShowcase(slug);
   const curated = slug === 'intro2gpro' || slug === 'ai4games' ? slug : null;
   const publishedSkills = normalizeList(course.skillsProvided);
@@ -203,90 +207,46 @@ export function CourseLandingPage({ course, viewerAccess, products = [], related
   const projects = metadataProjects.length ? metadataProjects : (showcase?.projects ?? []);
   const metadataFaq = getMetadataFaq(course);
   const faq = metadataFaq.length ? metadataFaq : curated ? [{ question: t(`${curated}.question`), answer: t(`${curated}.answer`) }] : (showcase?.faq ?? []);
-  const hasOverview = Boolean(outcomes.length || requirements.length || program || isPreviewSlug(slug));
+  const hasOverview = Boolean(outcomes.length || requirements.length);
+  const hasJourney = !rows.length && !!showcase?.journey?.length;
+  const sections: CourseSection[] = [];
+  if (hasOverview) sections.push('overview');
+  if (rows.length || hasJourney) sections.push('curriculum');
+  if (isPreviewSlug(slug)) sections.push('exercise');
+  if (projects.length) sections.push('projects');
+  if (faq.length) sections.push('faq');
   const lessonCount = rows.reduce((total, row) => total + (row.lessons.length || (row.item.isModule ? 0 : 1)), 0);
 
   return (
     <div className="dark bg-guild-canvas text-white [color-scheme:dark] [overflow-wrap:anywhere]">
       <CourseHeader course={course} viewerAccess={viewerAccess} products={products} lessonCount={lessonCount} />
+      <CourseSectionNav title={course.title?.trim() || catalog('untitled')} sections={sections} />
+      {hasOverview && <CourseOverview slug={slug} outcomes={outcomes} requirements={requirements} />}
+      {!!rows.length && <Outline rows={rows} curated={!!curated} />}
+      {hasJourney && showcase?.journey && (
+        <section id="curriculum" tabIndex={-1} aria-labelledby="journey" className="mx-auto max-w-guild px-5 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-20">
+          <h2 id="journey" className={heading}>
+            {t('journey')}
+          </h2>
+          <ol className="mt-4 divide-y divide-white/10">
+            {showcase.journey.map((step) => (
+              <li key={step.label} className="py-5">
+                <h3 className="text-xl font-semibold">
+                  {step.label} · {step.title}
+                </h3>
+                <p className="mt-2 text-zinc-300">{step.body}</p>
+                <p className="mt-2 text-zinc-300">
+                  <strong className="text-white">{t('checkpoint')}</strong> · {step.checkpoint}
+                </p>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+      {isPreviewSlug(slug) && <CoursePractice slug={slug} />}
+      {!!projects.length && <CourseProjectCarousel projects={projects} />}
+      {!!faq.length && <CourseFaq items={faq} />}
       <FeaturedCourses courses={relatedCourses} current={slug} />
-      <div className="mx-auto max-w-guild px-5 pb-14 sm:px-6 sm:pb-20 lg:px-8">
-        <div
-          className={`mt-9 grid items-start gap-10 sm:mt-12 lg:mt-16 lg:gap-16 xl:gap-24 ${(rows.length || faq.length) && hasOverview ? 'md:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]' : ''}`}
-        >
-          {(rows.length > 0 || faq.length > 0) && (
-            <div className="grid min-w-0 gap-10 sm:gap-14">
-              {rows.length > 0 && <Outline rows={rows} curated={!!curated} />}
-              {faq.length > 0 && (
-                <section className="max-w-4xl">
-                  <h2 className={heading}>{t('faq')}</h2>
-                  <div className="mt-5 divide-y divide-white/10 border-y border-white/10">
-                    {faq.map((item) => (
-                      <details key={item.question} className="group">
-                        <summary className={disclosure}>
-                          {item.question}
-                          <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-guild-accent group-open:rotate-180" />
-                        </summary>
-                        <p className="max-w-prose pb-5 leading-relaxed text-zinc-300">{item.answer}</p>
-                      </details>
-                    ))}
-                  </div>
-                </section>
-              )}
-            </div>
-          )}
-          {hasOverview && (
-            <div className="contents max-w-prose gap-8 md:grid md:gap-10">
-              {outcomes.length > 0 && (
-                <section className="max-md:order-first">
-                  <h2 className={heading}>{t('outcomes')}</h2>
-                  <ul className="mt-5 space-y-4">
-                    {outcomes.map((outcome) => (
-                      <li key={outcome} className="flex items-start gap-3 leading-relaxed text-zinc-200 lg:text-lg">
-                        <Check className="mt-1 size-5 shrink-0 text-guild-accent" aria-hidden="true" />
-                        <span>{outcome}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-              {requirements.length > 0 && (
-                <section className="max-md:order-first">
-                  <h2 className="text-xl font-semibold tracking-tight sm:text-2xl">{t('prerequisites')}</h2>
-                  <ul className="mt-3 space-y-2 leading-relaxed text-zinc-300">
-                    {requirements.map((item) => (
-                      <li key={item}>{item}</li>
-                    ))}
-                  </ul>
-                </section>
-              )}
-              <LearningPathLink slug={slug} />
-              {isPreviewSlug(slug) && <CoursePractice slug={slug} />}
-            </div>
-          )}
-        </div>
-        {projects.length > 0 && <CourseProjectCarousel projects={projects} />}
-        {!rows.length && !!showcase?.journey?.length && (
-          <section aria-labelledby="journey" className="mt-12">
-            <h2 id="journey" className={heading}>
-              {t('journey')}
-            </h2>
-            <ol className="mt-4 divide-y divide-white/10">
-              {showcase.journey.map((step) => (
-                <li key={step.label} className="py-5">
-                  <h3 className="text-xl font-semibold">
-                    {step.label} · {step.title}
-                  </h3>
-                  <p className="mt-2 text-zinc-300">{step.body}</p>
-                  <p className="mt-2 text-zinc-300">
-                    <strong className="text-white">{t('checkpoint')}</strong> · {step.checkpoint}
-                  </p>
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
-      </div>
     </div>
   );
 }

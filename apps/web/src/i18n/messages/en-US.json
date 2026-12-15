@@ -383,6 +383,21 @@
       "smooth": "Path smoothing",
       "random": "Random number generation",
       "final": "Final project"
+    },
+    "sections": {
+      "navigation": "Course sections",
+      "overview": "Overview",
+      "curriculum": "Lessons",
+      "previewTopics": "Topics",
+      "exercise": "Exercise",
+      "projects": "Projects",
+      "faq": "FAQ",
+      "more": "More courses",
+      "top": "Back to course title",
+      "expand": "Expand all",
+      "collapse": "Collapse all",
+      "topicCount": "{count, plural, one {# topic} other {# topics}}",
+      "moduleCount": "{count, plural, one {# module} other {# modules}}"
     }
   },
   "creatorApplication": {

@@ -21,7 +21,7 @@ interface FeatureProps {
 export function CourseFeature({ course, title, discipline, level, summary, detail = false, lessonCount, headingRef, children }: FeatureProps) {
   const catalog = useTranslations('courseCatalog');
   return (
-    <div className={styles.stage} data-detail={detail || undefined}>
+    <div className={styles.stage} data-detail={detail || undefined} id={detail ? 'course-top' : undefined} tabIndex={detail ? -1 : undefined}>
       <div className={`${styles.visual} pointer-events-none`}>
         <CourseArtwork key={course.slug} slug={course.slug} thumbnail={course.thumbnail} title={detail ? title : ''} hero />
       </div>
