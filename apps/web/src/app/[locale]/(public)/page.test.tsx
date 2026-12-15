@@ -209,4 +209,24 @@ describe('contextual root page', () => {
     expect(screen.getByText('Published courses will appear here soon.')).toBeInTheDocument();
     expect(screen.getByText('Community posts will appear here soon.')).toBeInTheDocument();
   });
+
+  // Issue #1563: a stale token (401) or API/DB outage (502/503) on any public
+  // data source must degrade to empty, not throw into global-error.
+  it('keeps the landing usable when every public data source fails', async () => {
+    const { getPublicCourseCatalog } = await import('@/lib/courses/services/course.service');
+    const { getBlogIndex } = await import('@/lib/blogs/queries');
+    const { getPublishedProjects } = await import('@/lib/projects/public-projects');
+    const community = await import('@/lib/community/public-community-queries');
+    vi.mocked(getPublicCourseCatalog).mockRejectedValue(new Error('api down'));
+    vi.mocked(getBlogIndex).mockRejectedValue(new Error('api down'));
+    vi.mocked(getPublishedProjects).mockRejectedValue(
+      new Error('Public projects could not be loaded.'),
+    );
+    vi.mocked(community.getPublicMemberSpotlights).mockRejectedValue(new Error('api down'));
+    vi.mocked(community.getPublicPlaytests).mockRejectedValue(new Error('api down'));
+    vi.mocked(community.getPublicActivities).mockRejectedValue(new Error('api down'));
+    mocks.auth.mockResolvedValue(null);
+
+    await expect(RootPage(props)).resolves.toBeDefined();
+  });
 });
