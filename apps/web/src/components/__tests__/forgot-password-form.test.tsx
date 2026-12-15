@@ -6,8 +6,8 @@ import { renderWithUser } from '@/test/auth-test-helpers';
 /*  Module mocks                                                       */
 /* ------------------------------------------------------------------ */
 
-vi.mock('next/link', () => ({
-  default: ({
+vi.mock('@/i18n/navigation', () => ({
+  Link: ({
     children,
     href,
     ...rest
@@ -61,6 +61,12 @@ describe('ForgotPasswordForm', () => {
     renderWithUser(<ForgotPasswordForm />);
 
     expect(screen.getByText('Sign in')).toHaveAttribute('href', '/sign-in');
+  });
+
+  it('keeps the return path when going back to password sign-in', () => {
+    renderWithUser(<ForgotPasswordForm redirectTo="/workspace?tab=files" />);
+
+    expect(screen.getByText('Sign in')).toHaveAttribute('href', '/sign-in?method=password&redirectTo=%2Fworkspace%3Ftab%3Dfiles');
   });
 
   /* ---------- Validation ---------- */

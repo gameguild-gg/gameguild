@@ -18,6 +18,14 @@ export interface TurnstileWidgetProps {
   id?: string;
   /** Use Cloudflare's compact widget when the container is narrower than 300px. */
   responsive?: boolean;
+  /** Adaptive appearance reveals the widget on roomy viewports and on demand on short phones. */
+  appearance?: "always" | "interaction-only" | "adaptive";
+  /** Text shown while adaptive appearance keeps verification off the page. */
+  compactLabel?: string;
+  theme?: "auto" | "dark" | "light";
+  language?: string;
+  accessibleLabel?: string;
+  instruction?: string;
 }
 
 interface TurnstileApi {
@@ -37,6 +45,7 @@ declare global {
 const SCRIPT_ID = "cf-turnstile-script";
 const SCRIPT_SRC =
   "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit";
+const COMPACT_VIEWPORT = "(max-width: 639px) and (max-height: 740px)";
 
 /** Loads the Turnstile script once per document (explicit mode, no onload query param). */
 function loadTurnstileScript(onAvailable?: (available: boolean) => void): void {
@@ -80,7 +89,19 @@ function loadTurnstileScript(onAvailable?: (available: boolean) => void): void {
  * - Key set → renders the challenge; every terminal outcome (success, error,
  *   expire) is reported through `onToken`.
  */
-export function TurnstileWidget({ onToken, onError, action, id, responsive = false }: TurnstileWidgetProps) {
+export function TurnstileWidget({
+  onToken,
+  onError,
+  action,
+  id,
+  responsive = false,
+  appearance = "always",
+  compactLabel,
+  theme = "auto",
+  language,
+  accessibleLabel = "Bot verification challenge",
+  instruction = "Complete the bot verification challenge to continue.",
+}: TurnstileWidgetProps) {
   const siteKey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
   const notifiedDisabled = useRef(false);
   const onTokenRef = useRef(onToken);
@@ -104,11 +125,13 @@ export function TurnstileWidget({ onToken, onError, action, id, responsive = fal
     loadTurnstileScript();
 
     let widgetId: string | undefined;
-    let widgetSize: "normal" | "compact" | undefined;
+    let widgetSize: "flexible" | "compact" | undefined;
+    let widgetAppearance: "always" | "interaction-only" | undefined;
     let renderVersion = 0;
     let cancelled = false;
     const container = containerRef.current;
     if (!container) return;
+    const compactViewport = appearance === "adaptive" ? window.matchMedia?.(COMPACT_VIEWPORT) : undefined;
 
     let poll: number | undefined;
     let timeout: number | undefined;
@@ -122,8 +145,14 @@ export function TurnstileWidget({ onToken, onError, action, id, responsive = fal
       if (cancelled || !turnstile) return;
 
       let size: typeof widgetSize;
-      if (responsive) size = container.clientWidth < 300 ? "compact" : "normal";
-      if (widgetId && size === widgetSize) return;
+      if (responsive) size = container.clientWidth < 300 ? "compact" : "flexible";
+      let visible: typeof widgetAppearance;
+      if (appearance === "adaptive") {
+        visible = compactViewport?.matches ? "interaction-only" : "always";
+      } else {
+        visible = appearance;
+      }
+      if (widgetId && size === widgetSize && visible === widgetAppearance) return;
 
       const version = ++renderVersion;
       const isCurrent = () => !cancelled && version === renderVersion;
@@ -138,16 +167,19 @@ export function TurnstileWidget({ onToken, onError, action, id, responsive = fal
         turnstile.remove(widgetId);
       }
       widgetSize = size;
+      widgetAppearance = visible;
       widgetId = turnstile.render(container, {
         sitekey: siteKey,
+        ...(language ? { language } : {}),
         ...(action ? { action } : {}),
         ...(size ? { size } : {}),
+        appearance: visible,
         callback: (token: string) => {
           if (isCurrent()) onTokenRef.current?.(token);
         },
         "error-callback": reportError,
         "expired-callback": reportError,
-        theme: "auto",
+        theme,
       });
     };
 
@@ -157,6 +189,10 @@ export function TurnstileWidget({ onToken, onError, action, id, responsive = fal
         })
       : undefined;
     observer?.observe(container);
+    const updateAppearance = () => {
+      if (widgetId) render();
+    };
+    compactViewport?.addEventListener("change", updateAppearance);
 
     if (window.turnstile) {
       render();
@@ -188,17 +224,25 @@ export function TurnstileWidget({ onToken, onError, action, id, responsive = fal
       cancelled = true;
       clearTimers();
       observer?.disconnect();
+      compactViewport?.removeEventListener("change", updateAppearance);
       if (widgetId && window.turnstile) window.turnstile.remove(widgetId);
     };
-  }, [siteKey, action, responsive]);
+  }, [siteKey, action, responsive, appearance, theme, language]);
 
   if (!siteKey) {
     return null;
   }
 
   return (
-    <div id={id} role="group" aria-label="Bot verification challenge">
-      <span className="sr-only">Complete the bot verification challenge to continue.</span>
+    <div id={id} role="group" aria-label={accessibleLabel}>
+      {appearance === "always" && (
+        <span className="sr-only">{instruction}</span>
+      )}
+      {appearance === "adaptive" && compactLabel && (
+        <span className="hidden text-center text-xs leading-4 text-slate-400 [@media(max-width:639px)_and_(max-height:740px)]:block">
+          {compactLabel}
+        </span>
+      )}
       <div
         ref={containerRef}
         id={`${id ?? "turnstile"}-container`}

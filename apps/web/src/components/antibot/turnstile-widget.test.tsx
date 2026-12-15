@@ -109,8 +109,11 @@ describe('TurnstileWidget', () => {
       observe() {}
       disconnect = disconnect;
     });
-    const { unmount } = render(<TurnstileWidget responsive onToken={onToken} onError={onError} />);
+    const { unmount } = render(
+      <TurnstileWidget responsive appearance="interaction-only" onToken={onToken} onError={onError} />,
+    );
     expect(calls[0].options.size).toBe('compact');
+    expect(calls[0].options.appearance).toBe('interaction-only');
     const compactCallback = calls[0].options.callback as (token: string) => void;
     const compactError = calls[0].options['error-callback'] as () => void;
     compactCallback('compact-token');
@@ -122,7 +125,7 @@ describe('TurnstileWidget', () => {
     containerWidth.mockReturnValue(300);
     resize?.();
     expect(removed).toEqual(['widget-0']);
-    expect(calls[1].options.size).toBe('normal');
+    expect(calls[1].options.size).toBe('flexible');
     compactCallback('late-token');
     compactError();
     expect(onToken.mock.calls).toEqual([['compact-token'], [null]]);
@@ -131,6 +134,30 @@ describe('TurnstileWidget', () => {
     unmount();
     expect(removed).toEqual(['widget-0', 'widget-1']);
     expect(disconnect).toHaveBeenCalledOnce();
+  });
+
+  it('shows adaptive verification on roomy viewports and asks only when needed on short phones', () => {
+    vi.stubEnv('NEXT_PUBLIC_TURNSTILE_SITE_KEY', 'site-key-123');
+    const { calls, removed } = stubTurnstile();
+    const viewport = {
+      matches: false,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    };
+    vi.stubGlobal('matchMedia', vi.fn(() => viewport));
+    const { unmount } = render(
+      <TurnstileWidget appearance="adaptive" compactLabel="Protected by Cloudflare" onToken={vi.fn()} />,
+    );
+    expect(calls[0].options.appearance).toBe('always');
+
+    const changeViewport = viewport.addEventListener.mock.calls[0][1];
+    viewport.matches = true;
+    changeViewport();
+    expect(calls[1].options.appearance).toBe('interaction-only');
+    expect(removed).toEqual(['widget-0']);
+
+    unmount();
+    expect(viewport.removeEventListener).toHaveBeenCalledWith('change', changeViewport);
   });
 
   it('reports a null token when the script fails to load', () => {

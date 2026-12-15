@@ -46,6 +46,8 @@ export interface EmailCodeVerifyPanelProps {
   onResend: (event: MouseEvent<HTMLButtonElement>) => void | Promise<void>;
   cancelLabel?: string;
   onCancel?: () => void;
+  inputClassName?: string;
+  submitClassName?: string;
 }
 
 /**
@@ -78,13 +80,15 @@ export function EmailCodeVerifyPanel({
   onResend,
   cancelLabel,
   onCancel,
+  inputClassName,
+  submitClassName,
 }: EmailCodeVerifyPanelProps) {
   const isControlled = value !== undefined;
 
   return (
     <div className="space-y-4">
       {statusMessage ? (
-        <p className="text-sm" role="status" aria-live="polite" data-testid={statusTestId}>
+        <p className="text-sm [overflow-wrap:anywhere]" role="status" aria-live="polite" data-testid={statusTestId}>
           {statusMessage}
         </p>
       ) : null}
@@ -105,6 +109,7 @@ export function EmailCodeVerifyPanel({
           inputMode="numeric"
           autoComplete="one-time-code"
           placeholder={codePlaceholder}
+          className={inputClassName}
           required
           disabled={pending || codeExpired}
           {...(isControlled
@@ -119,6 +124,7 @@ export function EmailCodeVerifyPanel({
       <div className="flex flex-wrap gap-2">
         <Button
           type={submitType}
+          className={submitClassName}
           disabled={pending || codeExpired || submitDisabled}
           onClick={submitType === 'button' ? onSubmitClick : undefined}
         >
