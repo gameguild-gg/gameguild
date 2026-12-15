@@ -5,7 +5,7 @@ import { Link } from '@/i18n/navigation';
 import { getPublicCourseCatalog } from '@/lib/courses/services/course.service';
 import { PublicCourseCatalog } from '@/components/courses/public-course-catalog';
 import { buildPageMetadata } from '@/lib/seo';
-import { frame, textLink, primary, TeachBanner } from '../discovery';
+import { frame, textLink, TeachBanner } from '../discovery';
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
@@ -30,20 +30,22 @@ export default async function AllCourses() {
             <ArrowRight className="size-4" aria-hidden="true" />
           </Link>
         </div>
-        <PublicCourseCatalog initialCourses={courses} previews={previews} />
-        {!courses.length && (
-          <>
-            <p className="mt-5 text-xl">{t(catalog?.success ? 'empty' : 'unavailable')}</p>
-            {!catalog?.success && (
-              <>
-                <p className="mt-2 text-zinc-300">{t('unavailableHint')}</p>
-                <a href={locale === 'pt-BR' ? '/pt-BR/courses/all' : '/courses/all'} className={`${primary} mt-4`}>
-                  {t('retry')}
-                </a>
-              </>
-            )}
-          </>
-        )}
+        <PublicCourseCatalog
+          initialCourses={courses}
+          previews={previews}
+          notice={
+            !courses.length && (
+              <div className="col-span-full flex flex-wrap items-center justify-between gap-x-4 rounded-xl bg-guild-panel px-4 py-3 text-sm text-zinc-200">
+                <p>{t(catalog?.success ? 'empty' : 'unavailable')}</p>
+                {!catalog?.success && (
+                  <a href={locale === 'pt-BR' ? '/pt-BR/courses/all' : '/courses/all'} className={textLink}>
+                    {t('retry')}
+                  </a>
+                )}
+              </div>
+            )
+          }
+        />
       </div>
       <TeachBanner locale={locale} />
     </main>

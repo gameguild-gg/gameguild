@@ -272,6 +272,73 @@
       "answer": "Sim. O projeto final combina as técnicas de inteligência artificial que você praticou ao longo do curso."
     }
   },
+  "creatorApplication": {
+    "title": "Candidate-se para publicar um curso",
+    "backLink": "Como funciona a seleção de criadores",
+    "intro": "Apresente-se, complete seu perfil de criador e faça um esboço do seu primeiro curso. Vamos avaliar as três partes juntas.",
+    "step": "Etapa {step} de 3 — {title}",
+    "steps": {
+      "application": "Candidatura",
+      "profile": "Perfil de criador",
+      "course": "Primeiro curso"
+    },
+    "descriptions": {
+      "application": "Conte um pouco sobre você e o que gostaria de ensinar.",
+      "profile": "Monte o perfil público que as pessoas verão se sua candidatura for aprovada.",
+      "course": "Descreva para quem é o curso e o que a turma vai aprender a criar."
+    },
+    "name": "Nome completo",
+    "email": "E-mail",
+    "emailExample": "voce@exemplo.com",
+    "focusArea": "Área de conteúdo",
+    "choose": "Selecione uma área…",
+    "areas": {
+      "design": "Design de jogos",
+      "programming": "Programação de jogos",
+      "art": "Arte e animação para jogos",
+      "audio": "Áudio e música",
+      "production": "Produção e negócios",
+      "community": "Comunidade e marketing"
+    },
+    "portfolio": "Link do portfólio ou canal (opcional)",
+    "motivation": "Por que você quer criar conteúdo com a gente?",
+    "motivationHint": "Conte sobre sua experiência e o que gosta de ensinar.",
+    "handle": "Nome de usuário",
+    "links": "Site ou redes sociais (opcional)",
+    "bio": "Biografia",
+    "bioHint": "O que você ensina? O que já criou? Como ajuda outras pessoas a aprender?",
+    "formatsLabel": "Formatos de preferência",
+    "formats": {
+      "written": "Cursos em texto",
+      "video": "Videoaulas",
+      "live": "Oficinas ao vivo",
+      "feedback": "Exercícios com avaliação"
+    },
+    "courseTitle": "Título provisório do primeiro curso",
+    "titleExample": "Fundamentos de shaders",
+    "audience": "Para quem é o curso?",
+    "audienceExample": "Quem já usa Unity",
+    "outline": "Esboço do curso",
+    "outlineExample": "Apresentar a renderização, escrever um shader e testar a iluminação. Para concluir, criar um efeito de água estilizada.",
+    "back": "Voltar",
+    "next": "Continuar",
+    "submit": "Enviar candidatura",
+    "sending": "Enviando…",
+    "success": "Recebemos sua candidatura! Vamos avaliá-la e entrar em contato com os próximos passos.",
+    "failure": "Não foi possível enviar a candidatura. Tente novamente.",
+    "errors": {
+      "name": "Informe seu nome com pelo menos 2 caracteres.",
+      "email": "Informe um e-mail válido.",
+      "focusArea": "Escolha uma área de conteúdo.",
+      "motivation": "Conte por que você quer criar conteúdo em pelo menos 20 caracteres.",
+      "creatorHandle": "Escolha um nome de usuário com pelo menos 3 caracteres.",
+      "bio": "Escreva uma biografia com pelo menos 30 caracteres.",
+      "preferredFormats": "Selecione pelo menos um formato.",
+      "courseTitle": "Informe um título com pelo menos 4 caracteres.",
+      "courseAudience": "Descreva para quem é o curso em pelo menos 10 caracteres.",
+      "courseOutline": "Escreva um esboço do curso com pelo menos 20 caracteres."
+    }
+  },
   "courseCatalog": {
     "featured": "Cursos em destaque",
     "otherFeatured": "Outros cursos em destaque",
@@ -344,7 +411,7 @@
     "allPaths": "Todas as trilhas",
     "pathsIntro": "Escolha uma habilidade e conheça os cursos de cada trilha.",
     "teachHeading": "Compartilhe o que você sabe",
-    "teachBody": "Participe da comunidade e envie uma proposta para publicar seu curso. Conte o que você quer ensinar e o que a turma vai criar.",
+    "teachBody": "Participe da comunidade e candidate-se para publicar um curso. Apresente-se, monte seu perfil de criador e descreva seu primeiro curso.",
     "join": "Participe da comunidade",
     "propose": "Propor um curso",
     "previews": {
@@ -397,6 +464,39 @@
           "Hospede uma versão para a web e confira o desempenho no navegador."
         ],
         "task": "Escolha uma plataforma para seu jogo. Escreva uma frase para a página da loja, capture a interação principal e teste uma instalação do zero."
+      }
+    },
+    "previewCount": "{count, plural, =1 {# prévia de curso} other {# prévias de curso}}",
+    "pathDetail": {
+      "missing": "Trilha indisponível",
+      "audience": "Para quem é",
+      "format": "Como você vai aprender",
+      "project": "Projeto para o portfólio",
+      "outcomes": "O que você vai praticar",
+      "included": "Cursos desta trilha",
+      "filter": "Filtrar catálogo",
+      "level": "Nível",
+      "ai-systems": {
+        "audience": "Para quem trabalha com programação ou design técnico de jogos e já conhece os fundamentos da programação.",
+        "level": "Do intermediário ao avançado",
+        "format": "Estude exemplos de código e teste o comportamento dos agentes em uma cena jogável.",
+        "project": "Crie um protótipo que mostre como um agente toma decisões e explique as escolhas por trás desse comportamento.",
+        "skills": [
+          "Encontrar rotas pela fase e desviar de obstáculos.",
+          "Definir regras para os agentes decidirem aonde ir e quando agir.",
+          "Testar o comportamento dos agentes em um protótipo jogável."
+        ]
+      },
+      "programming": {
+        "audience": "Para quem está começando a programar jogos, inclusive artistas e designers que querem tirar suas ideias do papel.",
+        "level": "Do iniciante ao intermediário",
+        "format": "Resolva exercícios curtos de programação e aplique o que aprendeu em um jogo.",
+        "project": "Crie um pequeno jogo e mostre o código de uma das mecânicas.",
+        "skills": [
+          "Escrever a lógica de um jogo com condições e laços de repetição.",
+          "Organizar os dados que o jogo precisa acompanhar.",
+          "Implementar e depurar uma mecânica de jogo."
+        ]
       }
     }
   },

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { useTranslations } from 'next-intl';
 import { ArrowLeft } from 'lucide-react';
 import { Link } from '@/i18n/navigation';
@@ -13,10 +13,11 @@ interface FeatureProps {
   level?: string;
   summary?: string | null;
   detail?: boolean;
+  headingRef?: Ref<HTMLHeadingElement>;
   children: ReactNode;
 }
 
-export function CourseFeature({ course, title, discipline, level, summary, detail = false, children }: FeatureProps) {
+export function CourseFeature({ course, title, discipline, level, summary, detail = false, headingRef, children }: FeatureProps) {
   const catalog = useTranslations('courseCatalog');
   return (
     <div className={styles.stage} data-detail={detail || undefined}>
@@ -46,7 +47,13 @@ export function CourseFeature({ course, title, discipline, level, summary, detai
                 </>
               )}
             </p>
-            <h1 className={`${styles.title} font-bold text-balance uppercase`}>{title}</h1>
+            <h1
+              ref={headingRef}
+              tabIndex={headingRef ? -1 : undefined}
+              className={`${styles.title} font-bold text-balance uppercase focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-guild-accent`}
+            >
+              {title}
+            </h1>
             {summary && <p className={`${styles.summary} text-pretty text-zinc-100`}>{summary}</p>}
           </div>
           <div className={styles.actions}>{children}</div>

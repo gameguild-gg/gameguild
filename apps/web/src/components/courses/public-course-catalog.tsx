@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
-import { useState, useSyncExternalStore } from 'react';
+import { type ReactNode, useState, useSyncExternalStore } from 'react';
 import { ArrowRight, Search, SlidersHorizontal } from 'lucide-react';
 import { Input } from '@game-guild/ui/components/input';
 import { NativeSelect, NativeSelectOption } from '@game-guild/ui/components/native-select';
@@ -35,11 +35,13 @@ function filterKey(value: string) {
 function Catalog({
   initialCourses,
   previews,
+  notice,
   initialCategory,
   initialProgram,
 }: {
   initialCourses: Program[];
   previews: CoursePick[];
+  notice?: ReactNode;
   initialCategory: string | null;
   initialProgram: string | null;
 }) {
@@ -51,6 +53,11 @@ function Catalog({
     () => false,
   );
   const disciplines = new Map<string, string>();
+  function programName(program: ReturnType<typeof getProgramForCourse>) {
+    if (!program) return undefined;
+    const key = `programs.${program.area}`;
+    return t.has(key) ? t(key) : program.shortTitle;
+  }
   const published = initialCourses.flatMap((course) => {
     const slug = courseSlug(course);
     if (!slug) return [];
@@ -59,8 +66,7 @@ function Catalog({
     const translationKey = `categories.${categoryKey.replaceAll('-', '')}`;
     const categoryLabel = t.has(translationKey) ? t(translationKey) : category;
     const program = getProgramForCourse(slug);
-    const programKey = program ? `programs.${program.area}` : undefined;
-    const programLabel = programKey && t.has(programKey) ? t(programKey) : program?.shortTitle;
+    const programLabel = programName(program);
     disciplines.set(categoryKey, categoryLabel);
     const level = getCourseLevelConfig(course.difficulty).name;
     const levelKey = `levels.${level}`;
@@ -70,6 +76,7 @@ function Catalog({
     return [
       {
         course,
+        preview: false,
         href: `/courses/${encodeURIComponent(slug)}`,
         slug,
         categoryKey,
@@ -96,8 +103,10 @@ function Catalog({
       const categoryLabel = t('categories.' + categoryKey);
       disciplines.set(categoryKey, categoryLabel);
       const program = getProgramForCourse(slug);
+      const programLabel = programName(program);
       return {
         course,
+        preview: true,
         slug,
         title,
         href,
@@ -106,8 +115,8 @@ function Catalog({
         categoryKey,
         categoryLabel,
         program,
-        programLabel: undefined,
-        search: normalize([slug, title, categoryLabel, outcome, level].join(' ')),
+        programLabel,
+        search: normalize([slug, title, categoryLabel, programLabel, outcome, level].join(' ')),
       };
     }),
   ];
@@ -132,6 +141,7 @@ function Catalog({
       (activeCategory === 'all' || item.categoryKey === activeCategory) &&
       item.search.includes(normalize(query)),
   );
+  const previewsOnly = visible.length > 0 && visible.every((item) => item.preview);
   const filtered = query.trim() !== '' || activeProgram !== 'all' || activeCategory !== 'all';
   function resetFilters() {
     setQuery('');
@@ -190,7 +200,7 @@ function Catalog({
             <NativeSelectOption value="all">{t('allPrograms')}</NativeSelectOption>
             {programs.map((program) => (
               <NativeSelectOption key={program.slug} value={program.slug}>
-                {courses.find((item) => item.program?.slug === program.slug)?.programLabel ?? program.shortTitle}
+                {programName(program)}
               </NativeSelectOption>
             ))}
           </NativeSelect>
@@ -215,9 +225,10 @@ function Catalog({
           </NativeSelect>
         </div>
       </div>
-      <div className={filtered ? 'col-span-full flex flex-wrap items-center justify-between gap-x-3 text-sm' : 'sr-only'}>
+      {notice}
+      <div className={filtered || previewsOnly ? 'col-span-full flex flex-wrap items-center justify-between gap-x-3 text-sm' : 'sr-only'}>
         <p aria-live="polite" className="text-zinc-300">
-          {t('resultCount', { count: visible.length })}
+          {t(previewsOnly ? 'previewCount' : 'resultCount', { count: visible.length })}
         </p>
         {filtered && visible.length > 0 && (
           <button type="button" onClick={resetFilters} className={`${focus} min-h-11 rounded-sm font-semibold text-guild-accent hover:underline`}>
@@ -273,7 +284,7 @@ function Catalog({
   );
 }
 
-export function PublicCourseCatalog({ initialCourses, previews = [] }: { initialCourses: Program[]; previews?: CoursePick[] }) {
+export function PublicCourseCatalog({ initialCourses, previews = [], notice }: { initialCourses: Program[]; previews?: CoursePick[]; notice?: ReactNode }) {
   const params = useSearchParams();
   const initialCategory = params?.get('category') ?? null;
   const initialProgram = params?.get('program') ?? null;
@@ -282,6 +293,7 @@ export function PublicCourseCatalog({ initialCourses, previews = [] }: { initial
       key={JSON.stringify([initialCategory, initialProgram])}
       initialCourses={initialCourses}
       previews={previews}
+      notice={notice}
       initialCategory={initialCategory}
       initialProgram={initialProgram}
     />

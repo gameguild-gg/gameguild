@@ -1,6 +1,8 @@
 import '@testing-library/jest-dom/vitest';
 import { render, screen } from '@testing-library/react';
-import { NextIntlClientProvider } from 'next-intl';
+import ptMessages from '@/i18n/messages/pt-BR.json';
+import { coursePicks } from './course-picks';
+import { useTranslations, NextIntlClientProvider } from 'next-intl';
 import enMessages from '@/i18n/messages/en-US.json';
 import userEvent from '@testing-library/user-event';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
@@ -19,6 +21,7 @@ vi.mock('@/i18n/navigation', () => ({
   ),
 }));
 
+import { Link } from '@/i18n/navigation';
 import { PublicCourseCatalog } from './public-course-catalog';
 
 function renderCatalog(component: ReactNode) {
@@ -79,6 +82,29 @@ describe('PublicCourseCatalog', () => {
     renderCatalog(<PublicCourseCatalog initialCourses={[makeCourse({ thumbnail: '/course-cover.svg' })]} />);
 
     expect(screen.getByRole('link', { name: 'AI for Games' }).querySelector('img')).toHaveAttribute('src', expect.stringMatching(/\/course-cover\.svg$/));
+  });
+
+  it('distinguishes localized previews and puts retry before the results', async () => {
+    const user = userEvent.setup();
+    function PreviewCatalog() {
+      const t = useTranslations('courseCatalog');
+      return <PublicCourseCatalog initialCourses={[]} previews={coursePicks([], t)} notice={<Link href="/courses/all">{t('retry')}</Link>} />;
+    }
+    render(
+      <NextIntlClientProvider locale="pt-BR" messages={ptMessages}>
+        <PreviewCatalog />
+      </NextIntlClientProvider>,
+    );
+    expect(screen.getByText('5 prévias de curso')).toBeVisible();
+    expect(screen.getAllByRole('link')[0]).toHaveTextContent('Tentar de novo');
+    await user.click(screen.getByRole('button', { name: 'Filtros' }));
+    const program = screen.getByRole('combobox', { name: 'Programa' });
+    expect(program).toHaveTextContent('IA e sistemas');
+    expect(program).toHaveTextContent('Programação');
+    await user.selectOptions(program, 'game-ai-systems');
+    expect(screen.getByText('1 prévia de curso')).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Redefinir filtros' }));
+    expect(screen.getByText('5 prévias de curso')).toBeVisible();
   });
 
   it('reveals the filter controls on demand', async () => {

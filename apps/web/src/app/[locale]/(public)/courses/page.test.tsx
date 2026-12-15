@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom/vitest';
+import userEvent from '@testing-library/user-event';
 import enMessages from '@/i18n/messages/en-US.json';
 import { createTranslator, NextIntlClientProvider } from 'next-intl';
 import { fireEvent, render, screen, within } from '@testing-library/react';
@@ -117,7 +118,16 @@ describe('CoursesPage', () => {
     expect(strip.getByRole('link', { name: 'View course' })).toHaveAttribute('href', '/courses/intro2gpro');
     expect(list.getAllByRole('button')).toHaveLength(4);
     expect(list.queryByText('Introduction to Game Programming')).not.toBeInTheDocument();
-    fireEvent.click(list.getByRole('button', { name: /AI for Games/ }));
+    const user = userEvent.setup();
+    list.getByRole('button', { name: /AI for Games/ }).focus();
+    await user.keyboard('{ArrowLeft}');
+    expect(list.getAllByRole('button')[3]).toHaveFocus();
+    await user.keyboard('{ArrowRight}');
+    expect(list.getByRole('button', { name: /AI for Games/ })).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(strip.getByRole('heading', { level: 1 })).toHaveFocus();
+    await user.tab();
+    expect(strip.getByRole('link', { name: 'View course' })).toHaveFocus();
     expect(strip.getByRole('heading', { level: 1 })).toHaveTextContent('AI for Games');
     expect(list.getByText('Introduction to Game Programming')).toBeInTheDocument();
     fireEvent.click(strip.getByRole('button', { name: 'Next feature' }));
