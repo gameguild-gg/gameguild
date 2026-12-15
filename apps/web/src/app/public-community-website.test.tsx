@@ -369,7 +369,7 @@ describe('public community website UX', () => {
   });
 
   it('keeps community opportunities available even without studio listings', async () => {
-    render(await JobsPage());
+    render(await JobsPage({ searchParams: Promise.resolve({}) }));
 
     expect(screen.getByRole('heading', { name: 'Game industry jobs' })).toBeInTheDocument();
     expect(screen.getByText('No open positions right now.')).toBeInTheDocument();
