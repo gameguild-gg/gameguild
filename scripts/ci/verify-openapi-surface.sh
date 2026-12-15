@@ -42,21 +42,31 @@ dotnet "$publish_directory/GameGuild.API.dll" --contentRoot "$publish_directory"
   2>"$artifact_root/api.stderr.log" &
 api_pid=$!
 
-for attempt in {1..90}; do
+# Migrations on an empty database can take minutes on a loaded runner. The job allows
+# forty, so the API gets up to ten minutes to answer /live instead of ninety seconds.
+wait_started=$SECONDS
+wait_deadline=$((wait_started + 600))
+next_report=$wait_started
+while ((SECONDS < wait_deadline)); do
   if ! kill -0 "$api_pid" 2>/dev/null; then
     printf 'API exited before OpenAPI capture.\n' >&2
     cat "$artifact_root/api.stderr.log" >&2
     exit 1
   fi
-  if curl --fail --silent "http://127.0.0.1:$api_port/live" >/dev/null; then
+  if curl --fail --silent --max-time 5 "http://127.0.0.1:$api_port/live" >/dev/null; then
     break
   fi
-  if ((attempt == 90)); then
-    printf 'API did not become live before the OpenAPI timeout.\n' >&2
-    exit 1
+  if ((SECONDS >= next_report)); then
+    printf 'Waiting for the API to become live: %ss elapsed.\n' "$((SECONDS - wait_started))" >&2
+    next_report=$((SECONDS + 60))
   fi
   sleep 1
 done
+
+if ! curl --fail --silent --max-time 5 "http://127.0.0.1:$api_port/live" >/dev/null; then
+  printf 'API did not become live before the OpenAPI timeout.\n' >&2
+  exit 1
+fi
 
 curl --fail --silent --show-error \
   "http://127.0.0.1:$api_port/swagger/v1/swagger.json" \
