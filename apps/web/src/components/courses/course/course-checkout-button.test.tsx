@@ -1,8 +1,19 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen } from '@testing-library/react';
+import { render as renderView, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { CourseCheckoutButton } from './course-checkout-button';
+
+import { NextIntlClientProvider } from 'next-intl';
+import messages from '@/i18n/messages/en-US.json';
+
+function render(child: React.ReactNode) {
+  return renderView(
+    <NextIntlClientProvider locale="en-US" messages={messages}>
+      {child}
+    </NextIntlClientProvider>,
+  );
+}
 
 const mocks = vi.hoisted(() => ({
   completeCourseCheckout: vi.fn(),
@@ -68,8 +79,7 @@ describe('CourseCheckoutButton', () => {
     mocks.completeCourseCheckout.mockResolvedValue({
       success: false,
       status: 'paymentRequired',
-      message:
-        'No completed purchase was found for this course yet. If you have just paid, wait a moment and try again.',
+      message: 'No completed purchase was found for this course yet. If you have just paid, wait a moment and try again.',
     });
 
     render(<CourseCheckoutButton courseSlug="paid-course" products={[paidProduct]} />);
@@ -78,9 +88,7 @@ describe('CourseCheckoutButton', () => {
     await user.click(screen.getByRole('button', { name: /i already purchased this/i }));
 
     expect(screen.getByText(/no completed purchase found/i)).toBeInTheDocument();
-    expect(
-      screen.getByText(/no completed purchase was found for this course yet\. if you have just paid/i),
-    ).toBeInTheDocument();
+    expect(screen.getByText(/no completed purchase was found for this course yet\. if you have just paid/i)).toBeInTheDocument();
     expect(mocks.push).not.toHaveBeenCalled();
     expect(screen.getByRole('button', { name: /continue to checkout/i })).toBeInTheDocument();
   });

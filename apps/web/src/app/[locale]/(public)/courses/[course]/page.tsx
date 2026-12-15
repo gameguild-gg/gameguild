@@ -1,158 +1,110 @@
-import { cn } from "@game-guild/ui/lib/utils";
-import { CourseLandingPage } from '@/components/courses/course/course-landing-page';
-import { buttonVariants } from '@game-guild/ui/components/button';
-import { Link } from '@/i18n/navigation';
-import { getProductsContainingCourse } from '@/lib/courses/actions/enrollment.actions';
-import { getCourseViewerAccess } from '@/lib/courses/services/course-viewer-access';
-import { getCachedPublicCourseBySlug } from '@/lib/courses/cached-public-course';
-import { buildPageMetadata } from '@/lib/seo';
-import { buildCourseJsonLd, JsonLd } from '@/lib/seo/jsonld';
-import { AlertTriangle, Loader2 } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
+import { getTranslations } from 'next-intl/server';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
+import { courseFallback, courseImage } from '@/components/courses/course/course-image';
+import { CourseLandingPage } from '@/components/courses/course/course-landing-page';
+import { Link } from '@/i18n/navigation';
+import { getProductsContainingCourse } from '@/lib/courses/actions/enrollment.actions';
+import { getCachedPublicCourseBySlug } from '@/lib/courses/cached-public-course';
+import { getPublicCourseCatalog } from '@/lib/courses/services/course.service';
+import { getCourseViewerAccess } from '@/lib/courses/services/course-viewer-access';
+import { buildPageMetadata, SITE_BASE_URL } from '@/lib/seo';
+import { buildCourseJsonLd, JsonLd } from '@/lib/seo/jsonld';
 
-// Generate metadata for SEO
-export async function generateMetadata({ params }: { params: Promise<{ course: string }> }) {
-  const { course: slug } = await params;
-  const result = await getCachedPublicCourseBySlug(slug);
+type CourseDetailPageProps = Pick<PageProps<'/[locale]/courses/[course]'>, 'params'>;
 
-  if (!result.success) {
-    if (result.reason === 'unavailable') {
-      return {
-        title: 'Course Catalog Temporarily Unavailable | GameGuild',
-        description: 'The learning catalog is temporarily unavailable. Please try again shortly.',
-      };
-    }
-
-    return {
-      title: 'Course Not Found',
-      description: 'The requested course could not be found.',
-    };
-  }
-
+async function loadCourse({ locale, course: slug }: { locale: string; course: string }) {
+  const [result, t, catalog] = await Promise.all([
+    getCachedPublicCourseBySlug(slug),
+    getTranslations({ locale, namespace: 'courseDetails' }),
+    getTranslations({ locale, namespace: 'courseCatalog' }),
+  ]);
   const course = result.data;
+  const description = slug === 'intro2gpro' || slug === 'ai4games' ? t(`${slug}.summary`) : course?.description || catalog('metaDescription');
+  const image = new URL(courseImage(course?.thumbnail) ?? courseFallback(slug), SITE_BASE_URL).href;
+  return { result, t, catalog, description, image };
+}
 
-  if (!course) {
-    notFound();
+export async function generateMetadata({ params }: CourseDetailPageProps) {
+  const route = await params;
+  const { result, t, catalog, description, image } = await loadCourse(route);
+  if (!result.success || !result.data) {
+    return result.reason === 'unavailable'
+      ? { title: t('unavailable'), description: t('retryHint') }
+      : { title: t('notFound'), description: t('notFoundHint') };
   }
-
   return buildPageMetadata({
-    path: `/courses/${slug}`,
-    title: `${course.title ?? 'Course'} — GameGuild`,
-    description: course.description ?? 'GameGuild course.',
-    ogImage: typeof course.thumbnail === 'string' ? course.thumbnail : undefined,
-  twitterLargeCard: true,
+    path: `/courses/${encodeURIComponent(route.course)}`,
+    locale: route.locale,
+    title: `${result.data.title || catalog('untitled')} — GameGuild`,
+    description,
+    ogImage: image,
+    twitterLargeCard: true,
   });
 }
 
-interface CourseDetailPageProps {
-  readonly params: Promise<{ course: string }>;
-}
-
-function CourseUnavailableState({ error }: { readonly error?: string }) {
-  return (
-    <div className="min-h-screen bg-gray-950 px-4 py-16 text-white">
-      <div className="mx-auto max-w-2xl rounded-2xl border border-amber-500/40 bg-slate-900/80 p-8 shadow-lg shadow-slate-950/40">
-        <div className="flex items-start gap-4">
-          <div className="rounded-full bg-amber-500/10 p-3 text-amber-300">
-            <AlertTriangle className="h-6 w-6" />
-          </div>
-          <div className="space-y-4">
-            <div className="space-y-2">
-              <h1 className="text-2xl font-semibold">This course is temporarily unavailable</h1>
-              <p className="text-gray-300">
-                The storefront could not reach the learning API, so this page is not pretending the course was deleted or missing.
-              </p>
-            </div>
-            {error ? <p className="text-sm text-amber-300">Latest error: {error}</p> : null}
-            <div className="flex flex-wrap gap-3">
-              <Link
-                href="/courses"
-                className={cn(
-                  buttonVariants({ className: "bg-blue-600 text-white hover:bg-blue-500" }),
-                )}
-              >
-                Back to catalog
-              </Link>
-              <Link
-                href="/courses"
-                className={cn(
-                  buttonVariants({
-                    variant: "outline",
-                    className:
-                      "border-slate-600 bg-slate-800/50 text-slate-100 hover:bg-slate-700/50 hover:text-white",
-                  }),
-                )}
-              >
-                Try again
-              </Link>
-            </div>
-          </div>
+async function CourseContent({ route }: { route: Awaited<CourseDetailPageProps['params']> }) {
+  const { course: slug, locale } = route;
+  const { result, t, catalog, description, image } = await loadCourse(route);
+  const path = `${locale === 'pt-BR' ? '/pt-BR' : ''}/courses/${encodeURIComponent(slug)}`;
+  if (!result.success || !result.data) {
+    if (result.reason === 'not-found' || result.success) notFound();
+    return (
+      <div className="mx-auto max-w-guild px-5 py-16 sm:px-6 lg:px-8">
+        <h1 className="text-3xl font-bold tracking-tight sm:text-5xl">{t('unavailable')}</h1>
+        <p className="mt-4 text-zinc-300">{t('retryHint')}</p>
+        <div className="mt-6 flex flex-wrap items-center gap-6">
+          <a href={path} className="inline-flex min-h-12 items-center rounded-xl bg-guild-accent px-5 font-semibold text-zinc-950 hover:bg-guild-hover">
+            {catalog('retry')}
+          </a>
+          <Link href="/courses" className="inline-flex min-h-11 items-center font-semibold text-guild-accent hover:underline">
+            {t('all')}
+          </Link>
         </div>
       </div>
-    </div>
-  );
-}
-
-async function CourseContent({ slug }: { slug: string }): Promise<React.JSX.Element> {
-  const result = await getCachedPublicCourseBySlug(slug);
-
-  if (!result.success) {
-    if (result.reason === 'not-found') {
-      notFound();
-    }
-
-    return <CourseUnavailableState error={result.error} />;
+    );
   }
 
   const course = result.data;
-
-  if (!course) {
-    notFound();
-  }
-
-  const [viewerAccess, products] = await Promise.all([
+  const [viewerAccess, products, related] = await Promise.all([
     course.id ? getCourseViewerAccess(String(course.id)) : Promise.resolve({ state: 'signed-out' as const }),
     getProductsContainingCourse(slug),
+    getPublicCourseCatalog().catch(() => null),
   ]);
-
-  // Real data only: offer comes from an actual storefront product price; omitted otherwise.
   const pricedProduct = products.find((product) => typeof product.price === 'number' && product.price >= 0);
-
   return (
     <>
       <JsonLd
         data={buildCourseJsonLd({
-          name: course.title ?? 'Course',
-          description: course.description,
-          url: `/courses/${slug}`,
-          imageUrl: typeof course.thumbnail === 'string' ? course.thumbnail : undefined,
+          name: course.title ?? catalog('untitled'),
+          description,
+          url: path,
+          imageUrl: image,
           estimatedHours: course.estimatedHours ?? null,
-          offer: pricedProduct
-            ? { price: pricedProduct.price, priceCurrency: pricedProduct.currency ?? 'USD' }
-            : null,
+          offer: pricedProduct ? { price: pricedProduct.price, priceCurrency: pricedProduct.currency ?? 'USD' } : null,
         })}
       />
-      <CourseLandingPage course={course} viewerAccess={viewerAccess} products={products} />
+      <CourseLandingPage course={course} viewerAccess={viewerAccess} products={products} relatedCourses={related?.success ? related.data : []} />
     </>
   );
 }
 
 export default async function CourseDetailPage({ params }: CourseDetailPageProps) {
-  const { course: slug } = await params;
-
+  const route = await params;
+  const t = await getTranslations({ locale: route.locale, namespace: 'courseDetails' });
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-gray-950 text-white flex items-center justify-center">
-          <div className="flex flex-col items-center space-y-4">
-            <Loader2 className="h-8 w-8 animate-spin" />
-            <p className="text-gray-400">Loading course...</p>
+    <main className="dark min-h-[60svh] bg-guild-canvas text-white [color-scheme:dark]">
+      <Suspense
+        fallback={
+          <div role="status" className="flex min-h-[60svh] items-center justify-center gap-3">
+            <Loader2 className="size-6 text-guild-accent motion-safe:animate-spin" aria-hidden="true" />
+            {t('loading')}
           </div>
-        </div>
-      }
-    >
-      <CourseContent slug={slug} />
-    </Suspense>
+        }
+      >
+        <CourseContent route={route} />
+      </Suspense>
+    </main>
   );
 }

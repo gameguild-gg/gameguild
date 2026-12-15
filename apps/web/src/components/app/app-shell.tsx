@@ -200,7 +200,7 @@ export async function PublicWebsiteShell({ children }: { readonly children: Reac
   const [header, footer] = await Promise.all([PublicWebsiteHeader(), PublicWebsiteFooter()]);
 
   return (
-    <div className="min-h-svh bg-background text-foreground">
+    <div className="min-h-svh bg-background text-foreground has-[>main.bg-guild-canvas]:bg-guild-footer">
       <PublicHeaderSlot>{header}</PublicHeaderSlot>
       {children}
       {footer}

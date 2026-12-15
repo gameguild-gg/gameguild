@@ -202,13 +202,97 @@
     "community": "Comunidade",
     "saved": "Salvos"
   },
+  "courseEnrollment": {
+    "free": "Grátis",
+    "enroll": "Inscrever-se",
+    "enrolling": "Fazendo inscrição…",
+    "fallback": "Não foi possível concluir a inscrição.",
+    "unavailable": "Compra indisponível",
+    "buy": "Comprar por {price}",
+    "enrollFree": "Inscrever-se grátis",
+    "paidTitle": "Comprar curso",
+    "freeTitle": "Confirmar inscrição",
+    "paidIntro": "Confira sua escolha antes de ir à loja.",
+    "freeIntro": "Confira os dados do curso antes de se inscrever.",
+    "options": "Escolha uma opção de acesso",
+    "price": "Preço",
+    "due": "Total de hoje",
+    "paidInfo": "O pagamento é feito na loja",
+    "paidHint": "Após o pagamento, volte aqui para acessar o curso.",
+    "freeInfo": "Confirmação de inscrição",
+    "freeHint": "O curso é gratuito. Ao confirmar, você já pode começar.",
+    "noPurchase": "Nenhuma compra confirmada",
+    "error": "Não foi possível concluir a compra",
+    "back": "Voltar ao curso",
+    "checking": "Verificando a compra…",
+    "purchased": "Já comprei",
+    "checkout": "Ir para o pagamento",
+    "confirm": "Inscrever-se e começar"
+  },
+  "courseDetails": {
+    "all": "Todos os cursos",
+    "continue": "Continuar curso",
+    "signIn": "Entrar para me inscrever",
+    "signInAccess": "Entrar para verificar meu acesso",
+    "closed": "Inscrições encerradas",
+    "accessError": "Não foi possível verificar seu acesso. Tente de novo em instantes.",
+    "preview": "Assistir à prévia",
+    "curriculum": "Conteúdo do curso",
+    "week": "Semana {number}",
+    "lessons": "{count, plural, =1 {# aula} other {# aulas}}",
+    "minutes": "{count} min",
+    "lesson": "Aula",
+    "outcomes": "O que você vai aprender",
+    "prerequisites": "Antes de começar",
+    "faq": "Dúvidas frequentes",
+    "projectGallery": "Galeria de projetos",
+    "project": "Projeto {number}",
+    "deliverable": "Entrega",
+    "next": "Mostrar próximo projeto",
+    "previous": "Mostrar projeto anterior",
+    "journey": "Etapas do curso",
+    "checkpoint": "Entrega da etapa",
+    "unavailable": "Este curso está indisponível no momento",
+    "retryHint": "Tente carregar o curso de novo ou conheça os outros cursos.",
+    "notFound": "Curso não encontrado",
+    "notFoundHint": "Não encontramos esse curso.",
+    "loading": "Carregando curso…",
+    "intro2gpro": {
+      "summary": "Conheça as ferramentas e os desafios de quem programa jogos.",
+      "outcomes": "Conheça as funções de quem programa em uma equipe de jogos.\nCompare ferramentas usadas no desenvolvimento de jogos.\nIdentifique problemas comuns na criação de jogos.",
+      "prerequisites": "Noções básicas de programação",
+      "question": "Este curso é para iniciantes?",
+      "answer": "Sim. Se você já escreveu um pouco de código, o curso apresenta as ferramentas e as funções que vai encontrar no desenvolvimento de jogos."
+    },
+    "ai4games": {
+      "summary": "Programe agentes que se movem em grupo e encontram caminhos em labirintos.",
+      "outcomes": "Simule como agentes se movem em grupo e mudam de comportamento.\nUse o algoritmo A* para encontrar caminhos e suavizar movimentos.\nCrie labirintos e terrenos com técnicas de geração procedural.",
+      "prerequisites": "Noções básicas de programação\nFamiliaridade com leitura e edição de código",
+      "question": "Vou desenvolver um projeto?",
+      "answer": "Sim. O projeto final combina as técnicas de inteligência artificial que você praticou ao longo do curso."
+    }
+  },
   "courseCatalog": {
+    "featured": "Cursos em destaque",
+    "otherFeatured": "Outros cursos em destaque",
+    "featuredLabel": "Destaque",
+    "paths": "Trilhas de aprendizado",
+    "pathTitles": {
+      "programming": "Programação de jogos",
+      "ai-systems": "Inteligência artificial"
+    },
+    "pathIntros": {
+      "programming": "Veja como transformar ideias de jogos em protótipos jogáveis.",
+      "ai-systems": "Crie agentes que percorrem uma fase e tomam decisões."
+    },
+    "practice": "Guias práticos",
+    "allGuides": "Todos os guias",
+    "browse": "Todos os cursos",
+    "view": "Ver curso",
     "metaTitle": "Cursos de desenvolvimento de jogos — GameGuild",
     "metaDescription": "Conheça os cursos de programação e inteligência artificial para jogos.",
     "filters": "Filtros",
-    "title": "Aprenda a desenvolver jogos",
-    "description": "Aprenda os fundamentos da programação e desenvolva inteligência artificial para jogos.",
-    "browse": "Ver cursos",
+    "title": "Cursos",
     "myCourses": "Meus cursos",
     "search": "Buscar cursos por título, ferramenta ou objetivo",
     "placeholder": "Buscar cursos",
@@ -227,11 +311,15 @@
     "retry": "Tentar de novo",
     "hours": "{count} h",
     "untitled": "Curso sem título",
-    "programs": {"programming":"Programação","ai-systems":"IA e sistemas"},
+    "programs": {
+      "programming": "Programação",
+      "ai-systems": "IA e sistemas"
+    },
     "levels": {
       "Beginner": "Iniciante",
       "Intermediate": "Intermediário",
-      "Advanced": "Avançado"
+      "Advanced": "Avançado",
+      "Expert": "Especialista"
     },
     "categories": {
       "programming": "Programação",
@@ -241,7 +329,75 @@
       "business": "Negócios",
       "gamedevelopment": "Desenvolvimento de jogos",
       "general": "Geral",
-      "other": "Outros"
+      "other": "Outros",
+      "ai": "Inteligência artificial"
+    },
+    "previous": "Destaque anterior",
+    "next": "Próximo destaque",
+    "play": "Iniciar rotação",
+    "pause": "Pausar rotação",
+    "carousel": "Carrossel",
+    "preview": "Prévia do curso",
+    "viewPreview": "Ver prévia",
+    "previewNotice": "Esta é uma prévia do programa. As inscrições não estão disponíveis aqui.",
+    "exercise": "Na prática",
+    "allPaths": "Todas as trilhas",
+    "pathsIntro": "Escolha uma habilidade e conheça os cursos de cada trilha.",
+    "teachHeading": "Compartilhe o que você sabe",
+    "teachBody": "Participe da comunidade e envie uma proposta para publicar seu curso. Conte o que você quer ensinar e o que a turma vai criar.",
+    "join": "Participe da comunidade",
+    "propose": "Propor um curso",
+    "previews": {
+      "intro2gpro": {
+        "title": "Introduction to Game Programming",
+        "summary": "Conheça as ferramentas e a rotina de quem programa jogos.",
+        "topics": [
+          "Compare as funções de quem programa mecânicas, ferramentas e motores de jogos.",
+          "Acompanhe como um jogo lê os comandos, atualiza o estado e desenha um quadro.",
+          "Divida uma funcionalidade em tarefas menores para a equipe."
+        ],
+        "task": "Desenhe as etapas de um salto. Marque o comando, a mudança de velocidade vertical e o instante em que o personagem toca o chão. O que afeta a mecânica e o que serve de resposta visual?"
+      },
+      "ai4games": {
+        "title": "AI for Games",
+        "summary": "Programe agentes para achar caminhos e use ruído para criar terrenos.",
+        "topics": [
+          "Combine regras de movimento para guiar um grupo de agentes.",
+          "Encontre um caminho entre obstáculos em uma grade.",
+          "Use funções de ruído para variar o terreno da fase."
+        ],
+        "task": "Desenhe dois caminhos ao redor de uma parede em uma grade. Marque o mais curto e depois atribua um custo para atravessar a água. Repita o teste e explique a mudança de rota."
+      },
+      "portfolio": {
+        "title": "Criação de portfólio",
+        "summary": "Escolha um projeto e mostre no portfólio como você o criou.",
+        "topics": [
+          "Escolha um projeto e explique seu papel na equipe.",
+          "Mostre uma decisão técnica com um trecho de código e um vídeo curto.",
+          "Reúna a demonstração em vídeo, o repositório e a página do projeto."
+        ],
+        "task": "Grave um vídeo curto de uma mecânica que você criou. Escreva uma legenda explicando uma mudança que fez após os testes e inclua o link para o código."
+      },
+      "python": {
+        "title": "Programação em Python",
+        "summary": "Transforme as regras de um jogo em laços e funções em Python.",
+        "topics": [
+          "Represente pontos e escolhas com números e textos.",
+          "Use condições e laços para processar as rodadas.",
+          "Organize as regras em funções e teste os resultados."
+        ],
+        "task": "Comece com uma lista de pontuações. Escreva uma função que conte as que superam uma meta. Teste uma lista vazia e uma pontuação igual à meta."
+      },
+      "game-publishing": {
+        "title": "Publicação de jogos",
+        "summary": "Prepare um jogo para lançar no computador, no celular ou na web.",
+        "topics": [
+          "Compare lojas para computador e os requisitos de cada uma.",
+          "Prepare a página do jogo na loja e teste em um celular.",
+          "Hospede uma versão para a web e confira o desempenho no navegador."
+        ],
+        "task": "Escolha uma plataforma para seu jogo. Escreva uma frase para a página da loja, capture a interação principal e teste uma instalação do zero."
+      }
     }
   },
   "authFooter": {

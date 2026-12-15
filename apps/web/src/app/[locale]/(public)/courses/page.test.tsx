@@ -1,7 +1,7 @@
 import '@testing-library/jest-dom/vitest';
 import enMessages from '@/i18n/messages/en-US.json';
-import { createTranslator } from 'next-intl';
-import { render, screen } from '@testing-library/react';
+import { createTranslator, NextIntlClientProvider } from 'next-intl';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const getPublicCourseCatalogMock = vi.fn();
@@ -90,35 +90,77 @@ const courseFixtures = [
 
 const { default: CoursesPage } = await import('./page');
 
+async function renderCoursesPage() {
+  render(
+    <NextIntlClientProvider locale="en-US" messages={enMessages}>
+      {await CoursesPage({ searchParams: Promise.resolve({}) })}
+    </NextIntlClientProvider>,
+  );
+}
+
 describe('CoursesPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('renders the course introduction and passes live courses to the catalogue', async () => {
-    getPublicCourseCatalogMock.mockResolvedValue({ success: true, source: 'api', data: courseFixtures });
+  it('shows one active course and four choices, with the full directories outside the carousel', async () => {
+    const items = [
+      { ...courseFixtures[0], slug: 'intro2gpro', title: 'Introduction to Game Programming' },
+      { ...courseFixtures[1], slug: 'ai4games', title: 'AI for Games' },
+    ];
+    getPublicCourseCatalogMock.mockResolvedValue({ success: true, source: 'api', data: items });
+    await renderCoursesPage();
 
-    render(await CoursesPage());
+    const strip = within(screen.getByRole('region', { name: 'Featured courses' }));
+    const list = within(strip.getByRole('list'));
+    expect(strip.getByRole('heading', { level: 1 })).toHaveTextContent('Introduction to Game Programming');
+    expect(strip.getByRole('link', { name: 'View course' })).toHaveAttribute('href', '/courses/intro2gpro');
+    expect(list.getAllByRole('button')).toHaveLength(4);
+    expect(list.queryByText('Introduction to Game Programming')).not.toBeInTheDocument();
+    fireEvent.click(list.getByRole('button', { name: /AI for Games/ }));
+    expect(strip.getByRole('heading', { level: 1 })).toHaveTextContent('AI for Games');
+    expect(list.getByText('Introduction to Game Programming')).toBeInTheDocument();
+    fireEvent.click(strip.getByRole('button', { name: 'Next feature' }));
+    expect(strip.getByRole('link', { name: 'Preview' })).toHaveAttribute('href', '/courses/preview/portfolio');
+    expect(strip.getByRole('button', { name: 'Start rotation' })).toBeVisible();
+    expect(strip.getByRole('link', { name: 'All courses' })).toHaveAttribute('href', '/courses/all');
+    expect(screen.getByRole('link', { name: 'All learning paths' })).toHaveAttribute('href', '/courses/paths');
+    expect(screen.getByRole('link', { name: 'All guides' })).toHaveAttribute('href', '/guides');
+    expect(screen.getByRole('link', { name: 'Join the community' })).toHaveAttribute('href', '/sign-up?redirectTo=%2Fcontent-creators%2Fapply');
+    expect(screen.getByRole('link', { name: 'Propose a course' })).toHaveAttribute('href', '/content-creators/apply');
+    expect(publicCourseCatalogMock).not.toHaveBeenCalled();
+  });
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Learn game development' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Browse courses' })).toHaveAttribute('href', '#catalog');
-    expect(screen.getByRole('link', { name: 'My enrolled courses' })).toHaveAttribute('href', '/learn/courses');
+  it('keeps published courses separate from previews and moves the filters to All courses', async () => {
+    getPublicCourseCatalogMock.mockResolvedValue({ success: true, data: courseFixtures });
+    const { default: AllCourses } = await import('./all/page');
+    render(
+      <NextIntlClientProvider locale="en-US" messages={enMessages}>
+        {await AllCourses()}
+      </NextIntlClientProvider>,
+    );
     expect(publicCourseCatalogMock).toHaveBeenCalledWith(courseFixtures);
   });
 
-  it('passes a verified empty catalogue to the filters without substituting sample courses', async () => {
+  it('shows a verified empty catalogue without substituting sample courses', async () => {
     getPublicCourseCatalogMock.mockResolvedValue({ success: true, source: 'api', data: [] });
 
-    render(await CoursesPage());
+    await renderCoursesPage();
 
-    expect(publicCourseCatalogMock).toHaveBeenCalledWith([]);
+    expect(screen.getByText('No courses are published yet.')).toBeVisible();
+    expect(screen.queryByRole('link', { name: 'View course' })).not.toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Featured courses' })).getByRole('link', { name: 'Preview' })).toHaveAttribute(
+      'href',
+      '/courses/preview/intro2gpro',
+    );
+    expect(screen.getByRole('link', { name: 'My courses' })).toHaveAttribute('href', '/learn/courses');
     expect(screen.queryByText('The course catalog is temporarily unavailable')).not.toBeInTheDocument();
   });
 
   it('keeps the page and links available when the catalogue request fails', async () => {
     getPublicCourseCatalogMock.mockRejectedValue(new Error('Learning API unreachable'));
 
-    render(await CoursesPage());
+    await renderCoursesPage();
 
     expect(screen.getByRole('heading', { name: 'The course catalog is temporarily unavailable' })).toBeInTheDocument();
     expect(screen.queryByText(/Learning API unreachable/i)).not.toBeInTheDocument();

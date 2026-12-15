@@ -202,14 +202,98 @@
     "community": "Community",
     "saved": "Saved"
   },
+  "courseEnrollment": {
+    "free": "Free",
+    "enroll": "Enroll now",
+    "enrolling": "Enrolling…",
+    "fallback": "Could not complete enrollment.",
+    "unavailable": "Checkout unavailable",
+    "buy": "Buy for {price}",
+    "enrollFree": "Enroll for free",
+    "paidTitle": "Get this course",
+    "freeTitle": "Complete enrollment",
+    "paidIntro": "Review your selection before opening the marketplace.",
+    "freeIntro": "Check the course details before you enroll.",
+    "options": "Choose access option",
+    "price": "Price",
+    "due": "Due today",
+    "paidInfo": "Payment happens in the marketplace checkout",
+    "paidHint": "After payment, come back here to open the course.",
+    "freeInfo": "Enrollment confirmation",
+    "freeHint": "This course is free. Your classroom opens as soon as you confirm.",
+    "noPurchase": "No completed purchase found",
+    "error": "Checkout could not be completed",
+    "back": "Review course",
+    "checking": "Checking your purchase…",
+    "purchased": "I already purchased this",
+    "checkout": "Continue to checkout",
+    "confirm": "Enroll and enter classroom"
+  },
+  "courseDetails": {
+    "all": "All courses",
+    "continue": "Continue learning",
+    "signIn": "Sign in to enroll",
+    "signInAccess": "Sign in to check access",
+    "closed": "Enrollment closed",
+    "accessError": "We couldn’t check your access. Try again shortly.",
+    "preview": "Watch preview",
+    "curriculum": "Course outline",
+    "week": "Week {number}",
+    "lessons": "{count, plural, one {# lesson} other {# lessons}}",
+    "minutes": "{count} min",
+    "lesson": "Lesson",
+    "outcomes": "What you’ll learn",
+    "prerequisites": "Before you start",
+    "faq": "Common questions",
+    "projectGallery": "Project gallery",
+    "project": "Project {number}",
+    "deliverable": "Deliverable",
+    "next": "Show next project",
+    "previous": "Show previous project",
+    "journey": "Course journey",
+    "checkpoint": "Checkpoint output",
+    "unavailable": "This course is temporarily unavailable",
+    "retryHint": "Try loading the course again or explore other courses.",
+    "notFound": "Course not found",
+    "notFoundHint": "We couldn’t find this course.",
+    "loading": "Loading course…",
+    "intro2gpro": {
+      "summary": "Explore the tools game programmers use and the problems they solve.",
+      "outcomes": "Explore the roles of programmers on a game team.\nCompare the tools developers use to make games.\nIdentify common problems in game development.",
+      "prerequisites": "Basic programming experience",
+      "question": "Is this a good first course?",
+      "answer": "Yes. If you’ve written a little code, this course introduces the tools and roles you’ll encounter in game development."
+    },
+    "ai4games": {
+      "summary": "Guide a flock, find a path through a maze and generate new worlds with noise functions.",
+      "outcomes": "Model how agents move together and switch behaviors.\nUse A* to find paths and smooth out movement.\nGenerate mazes and terrain with procedural techniques.",
+      "prerequisites": "Basic programming skills\nComfort reading and changing code",
+      "question": "Will I build a project?",
+      "answer": "Yes. The final project combines the AI techniques you’ve practiced throughout the course."
+    }
+  },
   "courseCatalog": {
+    "featured": "Featured courses",
+    "otherFeatured": "Other featured courses",
+    "featuredLabel": "Featured",
+    "paths": "Learning paths",
+    "pathTitles": {
+      "programming": "Game programming",
+      "ai-systems": "Artificial intelligence"
+    },
+    "pathIntros": {
+      "programming": "See how programmers turn game ideas into playable prototypes.",
+      "ai-systems": "Build agents that navigate a level and make decisions."
+    },
+    "practice": "Practical guides",
+    "allGuides": "All guides",
+    "browse": "All courses",
+    "view": "View course",
     "metaTitle": "Courses in game development — GameGuild",
     "metaDescription": "Explore courses in game programming and AI.",
     "filters": "Filters",
-    "title": "Learn game development",
-    "description": "Learn programming fundamentals and build AI for games.",
-    "browse": "Browse courses",
-    "myCourses": "My enrolled courses",
+    "title": "Courses",
+    "myCourses": "My courses",
     "search": "Search courses by title, tool, or outcome",
     "placeholder": "Search courses",
     "program": "Program",
@@ -227,11 +311,15 @@
     "retry": "Try again",
     "hours": "{count} hr",
     "untitled": "Untitled course",
-    "programs": {"programming":"Programming","ai-systems":"AI & Systems"},
+    "programs": {
+      "programming": "Programming",
+      "ai-systems": "AI & Systems"
+    },
     "levels": {
       "Beginner": "Beginner",
       "Intermediate": "Intermediate",
-      "Advanced": "Advanced"
+      "Advanced": "Advanced",
+      "Expert": "Expert"
     },
     "categories": {
       "programming": "Programming",
@@ -241,7 +329,75 @@
       "business": "Business",
       "gamedevelopment": "Game development",
       "general": "General",
-      "other": "Other"
+      "other": "Other",
+      "ai": "Artificial intelligence"
+    },
+    "previous": "Previous feature",
+    "next": "Next feature",
+    "play": "Start rotation",
+    "pause": "Pause rotation",
+    "carousel": "Carousel",
+    "preview": "Course preview",
+    "viewPreview": "Preview",
+    "previewNotice": "This is a syllabus preview. Enrollment is unavailable here.",
+    "exercise": "Try it yourself",
+    "allPaths": "All learning paths",
+    "pathsIntro": "Choose a skill to explore and see which courses belong to each path.",
+    "teachHeading": "Teach what you know",
+    "teachBody": "Join the community and apply to publish a course. Tell us what you’d like to teach and what people will build.",
+    "join": "Join the community",
+    "propose": "Propose a course",
+    "previews": {
+      "intro2gpro": {
+        "title": "Introduction to Game Programming",
+        "summary": "Explore the tools and daily work of a game programmer.",
+        "topics": [
+          "Compare gameplay, tools and engine programming roles.",
+          "Trace how a game reads input, updates its state and draws a frame.",
+          "Break down one feature into smaller tasks for the team."
+        ],
+        "task": "Sketch a jump as a sequence of events. Mark the input, the change in vertical speed, and the moment the character touches the ground. Which parts affect gameplay and which are visual feedback?"
+      },
+      "ai4games": {
+        "title": "AI for Games",
+        "summary": "Guide a flock, find a route and generate terrain with noise.",
+        "topics": [
+          "Combine steering rules to move a group of agents.",
+          "Find a route around obstacles on a grid.",
+          "Use noise to vary terrain across a level."
+        ],
+        "task": "Draw two paths around a wall on a grid. Mark the shortest path, then add a cost to crossing water. Try again and explain why the preferred route changes."
+      },
+      "portfolio": {
+        "title": "Portfolio Development",
+        "summary": "Show how you built a game through clips and code samples.",
+        "topics": [
+          "Choose a project and explain your role on the team.",
+          "Show one technical decision with a code sample and a short clip.",
+          "Connect your demo reel, repository and project page."
+        ],
+        "task": "Record a short clip of a mechanic you built. Write a caption explaining one change you made after testing, then link to the code behind it."
+      },
+      "python": {
+        "title": "Python Programming",
+        "summary": "Turn game rules into loops and functions in Python.",
+        "topics": [
+          "Represent scores and player choices with numbers and strings.",
+          "Write conditions and loops to process turns.",
+          "Organize the rules into functions and test the results."
+        ],
+        "task": "Start with a list of scores. Write a function that counts scores above a target. Try an empty list and a score equal to the target to check your rule."
+      },
+      "game-publishing": {
+        "title": "Game Publishing",
+        "summary": "Prepare a game for release on desktop, mobile and the web.",
+        "topics": [
+          "Compare desktop storefronts and their build requirements.",
+          "Prepare a mobile store listing and test on a device.",
+          "Host a web build and check how it runs in a browser."
+        ],
+        "task": "Choose one platform for your game. Draft a one-sentence store description, capture a screenshot of the main interaction and test a fresh installation."
+      }
     }
   },
   "authFooter": {

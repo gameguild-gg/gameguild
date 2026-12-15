@@ -17,12 +17,30 @@ vi.mock('@/components/courses/course/course-landing-page', () => ({
   CourseLandingPage: () => null,
 }));
 
+vi.mock('next-intl/server', () => ({
+  getTranslations: async ({ locale, namespace }: { locale: string; namespace: 'courseCatalog' | 'courseDetails' }) => {
+    const { createTranslator } = await import('next-intl');
+    const messages = locale === 'pt-BR' ? await import('@/i18n/messages/pt-BR.json') : await import('@/i18n/messages/en-US.json');
+    return createTranslator({ locale, namespace, messages: messages.default });
+  },
+}));
+
 import { generateMetadata } from './page';
 import { SITE_BASE_URL } from '@/lib/seo';
 
 describe('course page metadata', () => {
   beforeEach(() => {
     getCachedPublicCourseBySlugMock.mockReset();
+  });
+
+  it('uses the localized summary, real cover and canonical URL for AI for Games', async () => {
+    getCachedPublicCourseBySlugMock.mockResolvedValue({ success: true, data: { title: 'AI for Games', thumbnail: 'https://placehold.co/400' } });
+    const metadata = await generateMetadata({ params: Promise.resolve({ locale: 'pt-BR', course: 'ai4games' }) });
+    expect(metadata).toMatchObject({
+      description: expect.stringContaining('labirinto'),
+      alternates: { canonical: SITE_BASE_URL + '/pt-BR/courses/ai4games' },
+      openGraph: { images: [SITE_BASE_URL + '/assets/images/course-ai.webp'] },
+    });
   });
 
   it('uses the course title, canonical, and hreflang alternates', async () => {
@@ -35,7 +53,7 @@ describe('course page metadata', () => {
       },
     });
 
-    const metadata = await generateMetadata({ params: Promise.resolve({ course: 'preview-course' }) });
+    const metadata = await generateMetadata({ params: Promise.resolve({ locale: 'en-US', course: 'preview-course' }) });
 
     expect(getCachedPublicCourseBySlugMock).toHaveBeenCalledWith('preview-course');
     expect((metadata.title as { absolute: string }).absolute).toBe('Preview Course — GameGuild');

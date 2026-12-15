@@ -62,9 +62,17 @@ Center public sections with `mx-auto max-w-guild px-5 sm:px-6 lg:px-8`. The mast
 10. **Newsletter.** Pair the winged letter with a short description and one labeled email field before the footer. Stack the illustration, message and form on phones. Place the Subscribe button beside the field from `sm` and keep the input text at 16px. Use the newsletter source in the public marketing intake. Keep account creation and tracking choices separate. Show pending, recoverable error and confirmed receipt in place. Keep the address available for a retry.
 11. **Footer.** Use three groups of four destinations each. Keep Explore, Community and Contact & support beside the brand from `md` and use independent disclosure buttons on phones. Put Projects, Courses, Guides and Community events under Explore. Link to the code of ethics from Policies and the sitemap. Group Terms, Policies and Licenses with cookie preferences. Keep Sitemap, Status and language together. Place copyright below both groups until the whole row fits. Policies groups privacy and cookies. Use the shared shadcn/ui dropdown with radio items for language, a checkmark on the current language and a trigger that names the selection. Keep the path, query and fragment when switching.
 
-### Courses catalogue
+### Course catalogue and details
 
-Use the charcoal canvas, local course artwork and amber actions from the homepage. Keep the page introduction short and link to the catalogue and enrolled courses. On phones, use the art as a backdrop, keep search visible and put the two filters behind one disclosure. Expand it for a preselected filter. Show the first course title in the opening viewport with a compact thumbnail. At wider widths, lay out filters in one row and use a grid of illustrated cards. Keep support for programme and category links. Distinguish an empty catalogue, a failed request and filters with no matches.
+Use a full-width illustrated hero. Give the title and actions space on the dark left edge and keep the subject visible on the right. At 768px and above, cap the artwork at 2048px and align the copy with the guild container. Stack artwork above copy on phones, with a shorter side-by-side layout for landscape screens up to 480px tall and at least 512px wide.
+
+On `/courses`, show one active feature with four thumbnail buttons directly beneath it. Show all four across from 640px and two per row on smaller screens. Keep the current course title and action in the first 320 × 568 viewport. Selecting a thumbnail brings that course into the hero and returns the previous course to the strip. Support arrow keys, swipe, previous, next and a visible pause button. Pause on keyboard focus or manual selection and respect reduced motion.
+
+Use distinct courses, giving published records priority. Label syllabus previews explicitly. Link them to an outline and exercise without enrollment, pricing or availability claims. If the catalogue fails, keep the previews available and offer a retry.
+
+Give the course section the largest cards. Pair it with an All courses link to `/courses/all`, where search and filters belong. Open filters for a selected programme or category. Announce the result count and give no matches a clear reset action. Follow the cards with smaller learning paths linking to `/courses/paths` and compact text links to practical guides. Close with an illustrated invitation to join the community and propose a course.
+
+On detail pages, show other published courses beneath the hero and omit the strip when there are no alternatives. Prefer the editor’s cover and use local artwork for missing or placeholder images. Keep the first week open and each lesson in published order. Pair the outline with outcomes and prerequisites on wider screens. Only show projects, checkpoints and previews when supplied. Choose the primary action using actual enrollment and access, and preserve the localized return path.
 
 ### Public account pages
 

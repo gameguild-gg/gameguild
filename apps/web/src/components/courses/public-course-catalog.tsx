@@ -3,24 +3,21 @@
 import { useTranslations } from 'next-intl';
 import { useSearchParams } from 'next/navigation';
 import { useState, useSyncExternalStore } from 'react';
-import { ArrowRight, BookOpen, Search, SlidersHorizontal } from 'lucide-react';
+import { ArrowRight, Search, SlidersHorizontal } from 'lucide-react';
 import { Input } from '@game-guild/ui/components/input';
 import { NativeSelect, NativeSelectOption } from '@game-guild/ui/components/native-select';
 import { Link } from '@/i18n/navigation';
 import type { Program } from '@/lib/api/generated';
 import { getCourseCategoryName, getCourseLevelConfig } from '@/lib/courses/services/course.service';
 import { getCourseShowcase, getProgramForCourse, PUBLIC_PROGRAM_PACKAGES } from '@/lib/courses/public-programs';
-import { Cover } from '@/app/[locale]/(public)/home/cover';
+import { courseSlug } from './course/course-image';
+import type { CoursePick } from './course-picks';
+import { CourseArtwork } from './course/course-artwork';
 
 const subscribeToHydration = () => () => undefined;
 const focus = 'focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-guild-accent';
 const selectStyle =
   'w-full min-w-0 [&_select]:h-11 [&_select]:rounded-xl [&_select]:border-white/15 [&_select]:bg-guild-panel [&_select]:text-base [&_select:focus-visible]:border-guild-accent [&_select:focus-visible]:ring-guild-accent/35';
-const courseArt = new Map([
-  ['intro2gpro', '/assets/images/platform-jump.webp'],
-  ['ai4games', '/assets/images/pathfinding.webp'],
-]);
-
 function normalize(value: string) {
   return value
     .normalize('NFD')
@@ -35,31 +32,14 @@ function filterKey(value: string) {
     .replace(/^-|-$/g, '');
 }
 
-function courseSlug(course: Program) {
-  const slug = course.slug?.trim();
-  return slug && slug !== '.' && slug !== '..' && !/[/?#\\]/.test(slug) ? slug : undefined;
-}
-
-function courseImage(value: unknown) {
-  if (typeof value !== 'string') return undefined;
-  const path = value.trim();
-  if (/^\/(?!\/)/.test(path)) return path;
-  try {
-    const url = new URL(path);
-    if (url.protocol !== 'https:' || url.username || url.password || url.hostname === 'placehold.co' || url.pathname.endsWith('/placeholder.svg'))
-      return undefined;
-    return url.href;
-  } catch {
-    return undefined;
-  }
-}
-
 function Catalog({
   initialCourses,
+  previews,
   initialCategory,
   initialProgram,
 }: {
   initialCourses: Program[];
+  previews: CoursePick[];
   initialCategory: string | null;
   initialProgram: string | null;
 }) {
@@ -71,7 +51,7 @@ function Catalog({
     () => false,
   );
   const disciplines = new Map<string, string>();
-  const courses = initialCourses.flatMap((course) => {
+  const published = initialCourses.flatMap((course) => {
     const slug = courseSlug(course);
     if (!slug) return [];
     const category = getCourseCategoryName(course.category);
@@ -90,6 +70,7 @@ function Catalog({
     return [
       {
         course,
+        href: `/courses/${encodeURIComponent(slug)}`,
         slug,
         categoryKey,
         categoryLabel,
@@ -107,6 +88,29 @@ function Catalog({
     ];
   });
 
+  const courses = [
+    ...published,
+    ...previews.map((course) => {
+      const { slug, title, href, level, summary: outcome } = course;
+      const categoryKey = slug === 'game-publishing' ? 'business' : slug === 'portfolio' ? 'design' : slug === 'ai4games' ? 'ai' : 'programming';
+      const categoryLabel = t('categories.' + categoryKey);
+      disciplines.set(categoryKey, categoryLabel);
+      const program = getProgramForCourse(slug);
+      return {
+        course,
+        slug,
+        title,
+        href,
+        level,
+        outcome,
+        categoryKey,
+        categoryLabel,
+        program,
+        programLabel: undefined,
+        search: normalize([slug, title, categoryLabel, outcome, level].join(' ')),
+      };
+    }),
+  ];
   const programs = PUBLIC_PROGRAM_PACKAGES.filter((program) => courses.some((item) => item.program?.slug === program.slug));
   const [query, setQuery] = useState('');
   const [activeProgram, setActiveProgram] = useState(programs.find((program) => program.slug === initialProgram)?.slug ?? 'all');
@@ -115,7 +119,11 @@ function Catalog({
   const [filtersOpen, setFiltersOpen] = useState(activeProgram !== 'all' || activeCategory !== 'all');
 
   if (!courses.length) {
-    return <p className="mt-5 rounded-xl border border-white/10 bg-guild-panel px-5 py-7 text-zinc-200">{t('empty')}</p>;
+    return (
+      <p id="courses-heading" className="col-span-full rounded-xl border border-white/10 bg-guild-panel px-5 py-7 text-zinc-200">
+        {t('empty')}
+      </p>
+    );
   }
 
   const visible = courses.filter(
@@ -132,10 +140,13 @@ function Catalog({
   }
 
   return (
-    <>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 sm:mt-6 sm:grid-cols-1 lg:grid-cols-2">
+    <div className="grid min-w-0 items-center gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:gap-y-7">
+      <h1 id="courses-heading" className="text-balance text-[1.625rem] leading-tight font-bold tracking-[-.035em] sm:text-4xl lg:text-[2.5rem]">
+        {t('browse')}
+      </h1>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 sm:w-96">
         <div className="min-w-0">
-          <label htmlFor="course-search" className="sr-only mb-1.5 text-sm font-semibold sm:not-sr-only sm:block">
+          <label htmlFor="course-search" className="sr-only">
             {t('placeholder')}
           </label>
           <div className="relative">
@@ -148,7 +159,7 @@ function Catalog({
               value={query}
               disabled={!interactive}
               onChange={(event) => setQuery(event.target.value)}
-              className="h-11 rounded-xl border-white/15 bg-guild-panel pl-9 text-base text-white placeholder:text-zinc-400 focus-visible:border-guild-accent focus-visible:ring-guild-accent/35 dark:bg-guild-panel"
+              className="h-11 rounded-xl border-white/15 bg-guild-panel pl-9 text-base text-white placeholder:text-zinc-300 disabled:opacity-100 focus-visible:border-guild-accent focus-visible:ring-guild-accent/35 dark:bg-guild-panel"
             />
           </div>
         </div>
@@ -158,95 +169,99 @@ function Catalog({
           aria-expanded={filtersOpen}
           aria-controls="course-filters"
           onClick={() => setFiltersOpen((value) => !value)}
-          className={`${focus} inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/15 bg-guild-panel px-3 text-sm font-semibold sm:hidden`}
+          className={`${focus} inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/15 bg-guild-panel px-3 text-sm font-semibold hover:border-guild-accent/60 aria-expanded:text-guild-accent`}
         >
           <SlidersHorizontal aria-hidden="true" className="size-4" />
           {t('filters')}
         </button>
-        <div id="course-filters" className={`col-span-full gap-3 sm:grid sm:grid-cols-2 lg:col-span-1 ${filtersOpen ? 'grid' : 'hidden'}`}>
-          <div className="min-w-0">
-            <label htmlFor="course-program" className="mb-1.5 block text-sm font-semibold">
-              {t('program')}
-            </label>
-            <NativeSelect
-              id="course-program"
-              disabled={!interactive}
-              value={activeProgram}
-              onChange={(event) => setActiveProgram(event.target.value)}
-              className={selectStyle}
-            >
-              <NativeSelectOption value="all">{t('allPrograms')}</NativeSelectOption>
-              {programs.map((program) => (
-                <NativeSelectOption key={program.slug} value={program.slug}>
-                  {courses.find((item) => item.program?.slug === program.slug)?.programLabel ?? program.shortTitle}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </div>
-          <div className="min-w-0">
-            <label htmlFor="course-discipline" className="mb-1.5 block text-sm font-semibold">
-              {t('discipline')}
-            </label>
-            <NativeSelect
-              id="course-discipline"
-              disabled={!interactive}
-              value={activeCategory}
-              onChange={(event) => setActiveCategory(event.target.value)}
-              className={selectStyle}
-            >
-              <NativeSelectOption value="all">{t('allDisciplines')}</NativeSelectOption>
-              {[...disciplines].map(([key, label]) => (
-                <NativeSelectOption key={key} value={key}>
-                  {label}
-                </NativeSelectOption>
-              ))}
-            </NativeSelect>
-          </div>
+      </div>
+      <div id="course-filters" className={`col-span-full gap-4 sm:grid-cols-2 md:w-full md:max-w-2xl md:justify-self-end ${filtersOpen ? 'grid' : 'hidden'}`}>
+        <div className="min-w-0">
+          <label htmlFor="course-program" className="mb-1.5 block text-sm font-semibold">
+            {t('program')}
+          </label>
+          <NativeSelect
+            id="course-program"
+            disabled={!interactive}
+            value={activeProgram}
+            onChange={(event) => setActiveProgram(event.target.value)}
+            className={selectStyle}
+          >
+            <NativeSelectOption value="all">{t('allPrograms')}</NativeSelectOption>
+            {programs.map((program) => (
+              <NativeSelectOption key={program.slug} value={program.slug}>
+                {courses.find((item) => item.program?.slug === program.slug)?.programLabel ?? program.shortTitle}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
+        </div>
+        <div className="min-w-0">
+          <label htmlFor="course-discipline" className="mb-1.5 block text-sm font-semibold">
+            {t('discipline')}
+          </label>
+          <NativeSelect
+            id="course-discipline"
+            disabled={!interactive}
+            value={activeCategory}
+            onChange={(event) => setActiveCategory(event.target.value)}
+            className={selectStyle}
+          >
+            <NativeSelectOption value="all">{t('allDisciplines')}</NativeSelectOption>
+            {[...disciplines].map(([key, label]) => (
+              <NativeSelectOption key={key} value={key}>
+                {label}
+              </NativeSelectOption>
+            ))}
+          </NativeSelect>
         </div>
       </div>
-      <div className="mt-1 flex min-h-11 sm:mt-4 flex-wrap items-center justify-between gap-x-4 border-b border-white/10 pb-1 text-sm">
+      <div className={filtered ? 'col-span-full flex flex-wrap items-center justify-between gap-x-3 text-sm' : 'sr-only'}>
         <p aria-live="polite" className="text-zinc-300">
           {t('resultCount', { count: visible.length })}
         </p>
-        {filtered && (
+        {filtered && visible.length > 0 && (
           <button type="button" onClick={resetFilters} className={`${focus} min-h-11 rounded-sm font-semibold text-guild-accent hover:underline`}>
             {t('reset')}
           </button>
         )}
       </div>
       {visible.length ? (
-        <ul className="mt-3 grid gap-4 sm:mt-5 sm:grid-cols-2 sm:gap-6 xl:grid-cols-3">
-          {visible.map(({ course, slug, title, outcome, level, categoryLabel, programLabel }) => (
-            <li key={course.id ?? slug} className="min-w-0">
+        <ul className="col-span-full divide-y divide-white/10 border-y border-white/10">
+          {visible.map(({ course, slug, href, title, level, outcome, programLabel, categoryLabel }) => (
+            <li key={slug} className="min-w-0">
               <Link
-                href={`/courses/${encodeURIComponent(slug)}`}
+                href={href}
                 aria-label={title}
-                className={`${focus} group grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(0,2.3fr)] items-center overflow-hidden rounded-xl border border-white/10 bg-guild-panel hover:border-guild-accent/50 sm:block`}
+                className={`${focus} group grid grid-cols-[5rem_minmax(0,1fr)_auto] items-center gap-3 rounded-sm py-4 sm:grid-cols-[9rem_minmax(0,1fr)_auto] sm:gap-6 sm:py-6 lg:grid-cols-[10rem_minmax(0,1fr)_auto_auto] lg:gap-10`}
               >
-                <div className="relative grid h-full min-h-28 place-items-center overflow-hidden bg-zinc-800 sm:aspect-video sm:h-auto sm:min-h-0">
-                  <BookOpen aria-hidden="true" className="size-7 text-zinc-500 sm:size-10" />
-                  <Cover src={courseImage(course.thumbnail)} fallback={courseArt.get(slug)} sizes="(min-width:1280px) 28vw, (min-width:640px) 46vw, 28vw" />
+                <div className="relative row-span-2 aspect-[4/3] overflow-hidden rounded-lg sm:aspect-video lg:row-auto">
+                  <CourseArtwork slug={slug} thumbnail={course.thumbnail} />
                 </div>
-                <div className="min-w-0 px-3 py-3 sm:p-5">
-                  <p className="flex flex-wrap items-center gap-x-2 text-xs font-semibold text-guild-accent">
-                    {level}
-                    {typeof course.estimatedHours === 'number' && course.estimatedHours > 0 && (
-                      <span className="text-zinc-400">{t('hours', { count: course.estimatedHours })}</span>
-                    )}
-                  </p>
-                  <h3 className="mt-1 flex items-start justify-between gap-2 text-base leading-snug font-semibold tracking-tight group-hover:underline sm:text-xl">
-                    <span className="[overflow-wrap:anywhere]">{title}</span>
-                    <ArrowRight aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-guild-accent" />
-                  </h3>
-                  <p className="mt-1 text-xs leading-snug text-zinc-400 sm:mt-2 sm:text-sm">{programLabel ?? categoryLabel}</p>
-                  {outcome && <p className="mt-3 hidden text-sm leading-relaxed text-zinc-300 sm:line-clamp-3">{outcome}</p>}
+                <div>
+                  <p className="hidden text-sm font-semibold text-guild-accent sm:block">{programLabel ?? categoryLabel}</p>
+                  <h2 className="text-base leading-tight font-semibold tracking-tight text-balance underline-offset-4 [overflow-wrap:anywhere] group-hover:underline sm:mt-1 sm:text-xl lg:text-2xl">
+                    {title}
+                  </h2>
+                  {outcome && <p className="mt-2 hidden max-w-[72ch] text-pretty text-zinc-300 [overflow-wrap:anywhere] lg:block">{outcome}</p>}
                 </div>
+                <p className="col-start-2 -mt-2 flex flex-wrap items-center gap-x-2 text-xs text-zinc-300 sm:text-sm lg:col-auto lg:mt-0 lg:text-base">
+                  {level}
+                  {typeof course.estimatedHours === 'number' && course.estimatedHours > 0 && (
+                    <>
+                      <span aria-hidden="true">·</span> {t('hours', { count: course.estimatedHours })}
+                    </>
+                  )}
+                </p>
+                <ArrowRight
+                  aria-hidden="true"
+                  className="col-start-3 row-span-2 row-start-1 size-4 text-guild-accent motion-safe:transition-transform motion-safe:group-hover:translate-x-1 sm:size-5 lg:col-auto lg:row-auto"
+                />
               </Link>
             </li>
           ))}
         </ul>
       ) : (
-        <div className="mt-5 rounded-xl border border-white/10 bg-guild-panel p-5">
+        <div className="col-span-full rounded-xl border border-white/10 bg-guild-panel p-5">
           <p className="font-semibold">{t('noMatches')}</p>
           <p className="mt-1 text-sm text-zinc-300">{t('noMatchesHint')}</p>
           <button type="button" onClick={resetFilters} className={`${focus} mt-2 min-h-11 rounded-sm text-sm font-semibold text-guild-accent hover:underline`}>
@@ -254,11 +269,11 @@ function Catalog({
           </button>
         </div>
       )}
-    </>
+    </div>
   );
 }
 
-export function PublicCourseCatalog({ initialCourses }: { initialCourses: Program[] }) {
+export function PublicCourseCatalog({ initialCourses, previews = [] }: { initialCourses: Program[]; previews?: CoursePick[] }) {
   const params = useSearchParams();
   const initialCategory = params?.get('category') ?? null;
   const initialProgram = params?.get('program') ?? null;
@@ -266,6 +281,7 @@ export function PublicCourseCatalog({ initialCourses }: { initialCourses: Progra
     <Catalog
       key={JSON.stringify([initialCategory, initialProgram])}
       initialCourses={initialCourses}
+      previews={previews}
       initialCategory={initialCategory}
       initialProgram={initialProgram}
     />
