@@ -34,7 +34,7 @@
 import { useCallback, useState, useRef, useContext, useEffect } from 'react';
 import { assertSafeServiceUrl } from '../../runtime/security/safe-remote-url';
 import { SessionContext } from './session-provider';
-import { EmailVerificationRequiredError, MfaRequiredError, parseMfaEnrollmentOffer, type MfaEnrollmentOffer } from '../../runtime/auth/errors';
+import { AuthError, EmailVerificationRequiredError, MfaRequiredError, parseMfaEnrollmentOffer, type MfaEnrollmentOffer } from '../../runtime/auth/errors';
 
 const MFA_CHALLENGE_STORAGE_KEY = 'gg.auth.mfaChallenge';
 
@@ -251,7 +251,10 @@ export function useAuth(options?: AuthActionOptions): UseAuthReturn {
               email: typeof errorData.email === 'string' ? errorData.email : undefined,
             });
           }
-          throw new Error(errorData.message || errorData.detail || 'Sign-in failed');
+          throw new AuthError(errorData.message || errorData.detail || 'Sign-in failed', {
+            type: typeof errorData.error === 'string' ? errorData.error : undefined,
+            status: response.status,
+          });
         }
 
         const data = (await response.json()) as { url?: unknown };

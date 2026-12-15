@@ -412,7 +412,7 @@ async function run() {
   });
   try {
     console.log("[professor-e2e] authentication");
-    await page.goto(`${webBaseUrl}/sign-in`, { waitUntil: "domcontentloaded" });
+    await page.goto(`${webBaseUrl}/sign-in?method=password`, { waitUntil: "domcontentloaded" });
     await waitForClientHydration(page);
     await waitForReactControl(page, page.getByLabel("Email"));
     await page.getByLabel("Email").fill(fixture.professorEmail);
@@ -1341,6 +1341,7 @@ async function run() {
       },
       { timeout: 45_000 },
     );
+    await learnerPage.getByRole("link", { name: "Use a password", exact: true }).click();
     await learnerPage.getByLabel("Email").fill(fixture.studentEmail);
     await learnerPage
       .getByLabel("Password", { exact: true })

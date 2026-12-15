@@ -161,7 +161,7 @@ async function waitForLocation(page, predicate, timeout = 60_000) {
 }
 
 async function signIn(page) {
-  await page.goto(`${webBaseUrl}/sign-in`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${webBaseUrl}/sign-in?method=password`, { waitUntil: "domcontentloaded" });
   await waitForClientHydration(page);
   await page.getByLabel("Email").fill(adminEmail);
   await page.getByLabel("Password", { exact: true }).fill(adminPassword);

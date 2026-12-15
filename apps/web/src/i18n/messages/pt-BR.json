@@ -172,6 +172,7 @@
     "missingCode": "A resposta de login estava incompleta. Tente novamente.",
     "callbackFailed": "Não conseguimos concluir o login com o provedor. Tente novamente.",
     "accessDenied": "Você cancelou a solicitação de login. Sem problemas — você pode tentar novamente quando quiser.",
+    "providerUnavailable": "Este método de login está indisponível no momento. Tente novamente ou escolha outro método.",
     "generic": "Algo deu errado durante o login. Tente novamente.",
     "backToSignIn": "Voltar para o login"
   },
@@ -182,7 +183,55 @@
     "community": "Comunidade",
     "saved": "Salvos"
   },
+  "authFooter": {
+    "signIn": "Ao entrar, você concorda com nossos <terms>Termos de Serviço</terms> e nossa <privacy>Política de Privacidade</privacy>.",
+    "continue": "Ao continuar, você concorda com nossos <terms>Termos de Serviço</terms> e nossa <privacy>Política de Privacidade</privacy>."
+  },
   "signIn": {
+    "passwordForm": {
+      "heading": "Boas-vindas",
+      "email": "E-mail",
+      "password": "Senha",
+      "showPassword": "Mostrar senha",
+      "hidePassword": "Ocultar senha",
+      "forgotPassword": "Esqueceu a senha?",
+      "remember": "Lembrar de mim",
+      "rememberLabel": "Lembrar de mim neste dispositivo",
+      "rememberHelp": "Mantém sua sessão neste dispositivo por até 30 dias.",
+      "requireEmail": "Informe seu e-mail.",
+      "invalidEmail": "Informe um endereço de e-mail válido.",
+      "requirePassword": "Informe sua senha.",
+      "submit": "Entrar",
+      "submitting": "Entrando…",
+      "verification": "Verificação de segurança",
+      "verificationFailure": "Conclua a verificação de segurança e tente entrar novamente.",
+      "incorrectCredentials": "E-mail ou senha incorretos. Tente novamente ou redefina sua senha.",
+      "serviceFailure": "O acesso está temporariamente indisponível. Tente novamente em instantes.",
+      "rateLimited": "Muitas tentativas. Aguarde um momento antes de tentar novamente.",
+      "signInFailure": "Não foi possível entrar. Tente novamente ou use outra forma de entrar."
+    },
+    "socialSignIn": "Entrar com uma conta conectada",
+    "googleExchange": {
+      "pending": "Entrando com o Google…",
+      "rejected": "Não foi possível verificar a entrada com o Google. Tente novamente ou escolha outra forma de entrar.",
+      "unavailable": "O acesso com o Google está temporariamente indisponível. Tente novamente ou escolha outra forma de entrar.",
+      "rateLimited": "Muitas tentativas de login com o Google. Aguarde um momento ou escolha outra forma de entrar."
+    },
+    "googleSignUpExchange": {
+      "pending": "Continuando com o Google…",
+      "rejected": "O Google não conseguiu verificar sua conta. Tente novamente ou cadastre-se com e-mail.",
+      "unavailable": "O Google está temporariamente indisponível. Tente novamente ou cadastre-se com e-mail.",
+      "rateLimited": "Muitas tentativas com o Google. Aguarde um momento ou cadastre-se com e-mail."
+    },
+    "signUpWithEmail": "Ou cadastre-se com e-mail",
+    "signInWithEmail": "Ou continue com",
+    "usePassword": "Usar senha",
+    "submitEmail": "Entrar com e-mail",
+    "emailCodeHelp": "Enviaremos um código de uso único para o seu e-mail.",
+    "useEmailCode": "Usar código por e-mail",
+    "verificationProtection": "Protegido pela Cloudflare",
+    "newAccountPrompt": "Ainda não tem conta?",
+    "signUpLink": "Criar conta",
     "continueWithDiscord": "Continuar com o Discord",
     "passwordless": "Entrar sem senha",
     "continueWithWallet": "Continuar com",
@@ -190,11 +239,18 @@
     "walletSigning": "Assinando…",
     "walletConnected": "Conectado:",
     "walletDisconnect": "Desconectar",
+    "walletErrors": {
+      "rejected": "Você recusou a solicitação na sua carteira.",
+      "notFound": "Sua carteira está indisponível neste navegador.",
+      "challenge": "Não foi possível iniciar a sessão com a carteira. Tente novamente.",
+      "botCheck": "Conclua a verificação de segurança e tente novamente.",
+      "verification": "Não foi possível verificar sua carteira. Tente entrar novamente.",
+      "unauthorized": "Conecte sua carteira primeiro.",
+      "disconnected": "Sua carteira foi desconectada. Reconecte-a para entrar.",
+      "generic": "Não foi possível entrar com a carteira. Tente novamente ou use outra forma de entrar.",
+      "verificationInstruction": "Conclua a verificação de segurança para continuar."
+    },
     "guest": {
-      "continueAsGuest": "Continuar como visitante",
-      "busy": "Entrando como visitante...",
-      "disabledMessage": "O acesso como visitante está desativado no momento.",
-      "errorMessage": "Não foi possível iniciar uma sessão de visitante. Tente novamente.",
       "bannerTitle": "Você está navegando como visitante",
       "bannerDescription": "Você tem acesso limitado ao conteúdo público. Crie uma conta para desbloquear a experiência completa e manter seu progresso.",
       "upgradeCta": "Criar sua conta",
@@ -267,6 +323,7 @@
       "pending": "Enviando...",
       "successTitle": "Verifique seu e-mail",
       "successDescription": "Se houver uma conta com esse e-mail, um código de acesso está a caminho.",
+      "successDescriptionWithEmail": "Se houver uma conta com o e-mail {email}, um código de acesso está a caminho.",
       "error": "Não conseguimos enviar o código de acesso agora. Tente novamente."
     },
     "consume": {
@@ -278,7 +335,10 @@
       "pending": "Verificando...",
       "useDifferentEmail": "Usar outro e-mail",
       "errorTitle": "Este código de acesso não pode ser usado",
-      "error": "Ele pode ter expirado ou já ter sido usado. Solicite um novo código e tente novamente."
+      "error": "Confira o código e tente novamente ou solicite um novo.",
+      "expired": "Este código expirou. Solicite um novo código para continuar.",
+      "resend": "Enviar novo código",
+      "resendWait": "Reenviar em {seconds}s"
     },
     "backToSignIn": "Voltar para o login"
   },

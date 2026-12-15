@@ -62,7 +62,7 @@ describe('SignInForm', () => {
     renderWithUser(<SignInForm />);
 
     expect(screen.getByText('Sign up')).toHaveAttribute('href', '/sign-up?redirectTo=%2F');
-    expect(screen.getByText('Forgot your password?')).toHaveAttribute('href', '/forgot-password');
+    expect(screen.getByText('Forgot password?')).toHaveAttribute('href', '/forgot-password');
     // Terms of Service / Privacy Policy moved to the shared (auth) layout footer.
   });
 
