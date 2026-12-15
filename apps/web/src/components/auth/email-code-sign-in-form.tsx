@@ -7,7 +7,7 @@ import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@ga
 import { Input } from "@game-guild/ui/components/input";
 import { useRouter } from "@/i18n/navigation";
 import { EmailCodeVerifyPanel, secondsUntil } from "./email-code-verify-panel";
-import { signInSubmitClassName } from "./sign-in-control-styles";
+import { accountSubmitClassName } from "./sign-in-control-styles";
 
 export interface EmailCodeSignInMessages {
   emailLabel: string;
@@ -166,7 +166,7 @@ export function EmailCodeSignInForm({
             setFeedback(null);
           }}
           inputClassName="px-4"
-          submitClassName={signInSubmitClassName}
+          submitClassName={accountSubmitClassName}
         />
       ) : (
         <FieldGroup className="gap-6 [@media(max-width:639px)_and_(max-height:640px)]:gap-3">
@@ -194,7 +194,7 @@ export function EmailCodeSignInForm({
             </FieldDescription>
           </Field>
           {error && <FieldError id="sign-in-email-error" role="alert" className="text-red-300">{error}</FieldError>}
-          <Button size="lg" type="submit" className={signInSubmitClassName} disabled={!hydrated || pending || !email.trim()}>
+          <Button size="lg" type="submit" className={accountSubmitClassName} disabled={!hydrated || pending || !email.trim()}>
             {pending ? messages.sending : messages.send}
           </Button>
         </FieldGroup>

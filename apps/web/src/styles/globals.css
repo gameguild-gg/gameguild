@@ -50,7 +50,7 @@
   }
 
   @media (width < 40rem) and (height <= 40rem) {
-    [data-auth-screen="sign-in"] :is([data-slot="input"], [data-slot="button"].bg-primary) {
+    [data-auth-screen] :is([data-slot="input"], [data-slot="button"].bg-primary) {
       min-height: 2.5rem;
     }
   }

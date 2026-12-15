@@ -1,25 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { screen, waitFor } from '@testing-library/react';
-import { renderWithUser } from '@/test/auth-test-helpers';
+import { renderAccountForm } from '@/test/render-account-form';
 
 /* ------------------------------------------------------------------ */
 /*  Module mocks                                                       */
 /* ------------------------------------------------------------------ */
-
-vi.mock('@/i18n/navigation', () => ({
-  Link: ({
-    children,
-    href,
-    ...rest
-  }: {
-    children: React.ReactNode;
-    href: string;
-  }) => (
-    <a href={href} {...rest}>
-      {children}
-    </a>
-  ),
-}));
 
 const turnstileHarness = vi.hoisted(() => ({
   captured: null as null | { onToken: (token: string | null) => void; action?: string },
@@ -48,7 +33,7 @@ describe('ForgotPasswordForm', () => {
   /* ---------- Rendering ---------- */
 
   it('renders the forgot password form', () => {
-    renderWithUser(<ForgotPasswordForm />);
+    renderAccountForm(<ForgotPasswordForm />);
 
     expect(screen.getByText('Reset your password')).toBeInTheDocument();
     expect(screen.getByLabelText('Email')).toBeInTheDocument();
@@ -58,22 +43,22 @@ describe('ForgotPasswordForm', () => {
   });
 
   it('renders sign in link', () => {
-    renderWithUser(<ForgotPasswordForm />);
+    renderAccountForm(<ForgotPasswordForm />);
 
-    expect(screen.getByText('Sign in')).toHaveAttribute('href', '/sign-in');
+    expect(screen.getByText('Back to sign in')).toHaveAttribute('href', '/sign-in');
   });
 
   it('keeps the return path when going back to password sign-in', () => {
-    renderWithUser(<ForgotPasswordForm redirectTo="/workspace?tab=files" />);
+    renderAccountForm(<ForgotPasswordForm redirectTo="/workspace?tab=files" />);
 
-    expect(screen.getByText('Sign in')).toHaveAttribute('href', '/sign-in?method=password&redirectTo=%2Fworkspace%3Ftab%3Dfiles');
+    expect(screen.getByText('Back to sign in')).toHaveAttribute('href', '/sign-in?method=password&redirectTo=%2Fworkspace%3Ftab%3Dfiles');
   });
 
   /* ---------- Validation ---------- */
 
   it('shows error when email is empty', async () => {
     const onRequestReset = vi.fn();
-    const { user } = renderWithUser(<ForgotPasswordForm />);
+    const { user } = renderAccountForm(<ForgotPasswordForm />);
 
     await user.click(
       screen.getByRole('button', { name: /send reset link/i })
@@ -84,7 +69,7 @@ describe('ForgotPasswordForm', () => {
   });
 
   it('clears error when user types', async () => {
-    const { user } = renderWithUser(<ForgotPasswordForm />);
+    const { user } = renderAccountForm(<ForgotPasswordForm />);
 
     await user.click(
       screen.getByRole('button', { name: /send reset link/i })
@@ -97,11 +82,40 @@ describe('ForgotPasswordForm', () => {
     ).not.toBeInTheDocument();
   });
 
+  it('keeps focus on a malformed email and skips the reset request', async () => {
+    const request = vi.fn();
+    const { user } = renderAccountForm(<ForgotPasswordForm onRequestReset={request} initialEmail="alex@" />);
+    await user.click(screen.getByRole('button', { name: 'Send reset link' }));
+    const email = screen.getByLabelText('Email');
+    expect(email).toHaveFocus();
+    expect(email).toHaveAccessibleDescription('Enter a valid email address.');
+    expect(request).not.toHaveBeenCalled();
+  });
+
+  it('retains the address and return path on a Portuguese retry and clears a used token', async () => {
+    const request = vi.fn().mockResolvedValue({ success: true });
+    const { user } = renderAccountForm(
+      <ForgotPasswordForm onRequestReset={request} initialEmail="ana@example.com" redirectTo="/pt-BR/feed" />,
+      'pt-BR',
+    );
+    turnstileHarness.captured!.onToken('single-use');
+    await user.click(screen.getByRole('button', { name: 'Enviar link' }));
+    expect(await screen.findByRole('heading', { name: 'Confira seu e-mail' })).toHaveFocus();
+    expect(screen.getByText('ana@example.com')).toBeInTheDocument();
+    expect(screen.getByText('Voltar ao login')).toHaveAttribute('href', '/pt-BR/sign-in?method=password&redirectTo=%2Fpt-BR%2Ffeed');
+    await user.click(screen.getByRole('button', { name: 'Tentar de novo' }));
+    expect(screen.getByLabelText('E-mail')).toHaveFocus();
+    expect(screen.getByLabelText('E-mail')).toHaveValue('ana@example.com');
+    await user.click(screen.getByRole('button', { name: 'Enviar link' }));
+    expect(request).toHaveBeenNthCalledWith(1, 'ana@example.com', 'single-use');
+    expect(request).toHaveBeenNthCalledWith(2, 'ana@example.com', null);
+  });
+
   /* ---------- Successful submission ---------- */
 
   it('shows success message after successful submission', async () => {
     const onRequestReset = vi.fn().mockResolvedValue({ success: true, data: undefined });
-    const { user } = renderWithUser(
+    const { user } = renderAccountForm(
       <ForgotPasswordForm onRequestReset={onRequestReset} />
     );
 
@@ -114,7 +128,7 @@ describe('ForgotPasswordForm', () => {
       expect(screen.getByText('Check your email')).toBeInTheDocument();
     });
     expect(screen.getByText('test@example.com')).toBeInTheDocument();
-    expect(screen.getByText('Back to Sign In')).toHaveAttribute(
+    expect(screen.getByText('Back to sign in')).toHaveAttribute(
       'href',
       '/sign-in'
     );
@@ -123,7 +137,7 @@ describe('ForgotPasswordForm', () => {
 
   it('allows retrying after success', async () => {
     const onRequestReset = vi.fn().mockResolvedValue({ success: true, data: undefined });
-    const { user } = renderWithUser(
+    const { user } = renderAccountForm(
       <ForgotPasswordForm onRequestReset={onRequestReset} />
     );
 
@@ -147,7 +161,7 @@ describe('ForgotPasswordForm', () => {
       success: false,
       error: 'Rate limit exceeded',
     });
-    const { user } = renderWithUser(
+    const { user } = renderAccountForm(
       <ForgotPasswordForm onRequestReset={onRequestReset} />
     );
 
@@ -157,7 +171,7 @@ describe('ForgotPasswordForm', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByText('Rate limit exceeded')).toBeInTheDocument();
+      expect(screen.getByText('Too many attempts. Wait a moment and try again.')).toBeInTheDocument();
     });
   });
 
@@ -172,7 +186,7 @@ describe('ForgotPasswordForm', () => {
         })
     );
 
-    const { user } = renderWithUser(
+    const { user } = renderAccountForm(
       <ForgotPasswordForm onRequestReset={onRequestReset} />
     );
 
@@ -181,7 +195,7 @@ describe('ForgotPasswordForm', () => {
       screen.getByRole('button', { name: /send reset link/i })
     );
 
-    expect(screen.getByText('Sending...')).toBeInTheDocument();
+    expect(screen.getByText('Sending…')).toBeInTheDocument();
     expect(screen.getByLabelText('Email')).toBeDisabled();
 
     // Clean up
@@ -203,7 +217,7 @@ describe('ForgotPasswordForm Turnstile', () => {
       .fn()
       .mockResolvedValueOnce({ success: false, error: 'Bot check failed. Please refresh and try again.' })
       .mockResolvedValue({ success: true, data: undefined });
-    const { user } = renderWithUser(<ForgotPasswordForm onRequestReset={onRequestReset} />);
+    const { user } = renderAccountForm(<ForgotPasswordForm onRequestReset={onRequestReset} />);
 
     expect(turnstileHarness.captured).not.toBeNull();
     turnstileHarness.captured!.onToken('tok-forgot');
@@ -214,7 +228,7 @@ describe('ForgotPasswordForm Turnstile', () => {
     await waitFor(() => {
       expect(onRequestReset).toHaveBeenCalledWith('test@example.com', 'tok-forgot');
     });
-    expect(screen.getByText('Bot check failed. Please refresh and try again.')).toBeInTheDocument();
+    expect(screen.getByText('Complete the security check and try again.')).toBeInTheDocument();
 
     // Second submission after failure must NOT reuse the token (single-use).
     await user.click(screen.getByRole('button', { name: /send reset link/i }));

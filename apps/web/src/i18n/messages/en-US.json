@@ -185,7 +185,42 @@
   },
   "authFooter": {
     "signIn": "By signing in, you agree to our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>.",
-    "continue": "By clicking continue, you agree to our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>."
+    "continue": "By continuing, you agree to our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>."
+  },
+  "accountForm": {
+    "signIn": "Sign in",
+    "signUp": {
+      "title": "Create your account",
+      "name": "Full name",
+      "namePlaceholder": "Alex Morgan",
+      "nameRequired": "Full name is required.",
+      "passwordHint": "Use at least 8 characters.",
+      "shortPassword": "Password must be at least 8 characters.",
+      "confirm": "Confirm password",
+      "confirmRequired": "Please confirm your password.",
+      "mismatch": "Passwords do not match.",
+      "showConfirm": "Show password confirmation",
+      "hideConfirm": "Hide password confirmation",
+      "submit": "Create account",
+      "pending": "Creating account…",
+      "existing": "Already have an account?",
+      "duplicate": "This email is already registered. Sign in or reset your password.",
+      "failed": "We couldn’t create your account. Check your details and try again."
+    },
+    "recovery": {
+      "title": "Reset your password",
+      "description": "Enter your account email to get a reset link.",
+      "submit": "Send reset link",
+      "pending": "Sending…",
+      "back": "Back to sign in",
+      "sent": "Check your email",
+      "sentDescription": "If there’s an account for <address>{email}</address>, we’ll send a reset link there.",
+      "retryPrompt": "No email yet?",
+      "retry": "Try again",
+      "failed": "We couldn’t send a reset link. Try again in a few minutes."
+    },
+    "limited": "Too many attempts. Wait a moment and try again.",
+    "verificationFailed": "Complete the security check and try again."
   },
   "signIn": {
     "passwordForm": {
