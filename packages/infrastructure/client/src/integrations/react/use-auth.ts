@@ -34,7 +34,7 @@
 import { useCallback, useState, useRef, useContext, useEffect } from 'react';
 import { assertSafeServiceUrl } from '../../runtime/security/safe-remote-url';
 import { SessionContext } from './session-provider';
-import { EmailVerificationRequiredError, MfaRequiredError, parseMfaEnrollmentOffer, type MfaEnrollmentOffer } from '../../runtime/auth/errors';
+import { AuthError, EmailVerificationRequiredError, MfaRequiredError, parseMfaEnrollmentOffer, type MfaEnrollmentOffer } from '../../runtime/auth/errors';
 
 const MFA_CHALLENGE_STORAGE_KEY = 'gg.auth.mfaChallenge';
 
@@ -85,6 +85,8 @@ function readStoredMfaChallenge(): UseAuthReturn['mfaChallenge'] {
  * Options for client-side authentication actions
  */
 export interface AuthActionOptions {
+  /** Optional observer for a confirmed new account, before navigation. */
+  onRegistered?: (userId: string) => void;
   /** Base path for auth API (default: '/api/auth') */
   basePath?: string;
 }
@@ -141,7 +143,7 @@ export interface UseAuthReturn {
  * Hook for client-side authentication actions.
  */
 export function useAuth(options?: AuthActionOptions): UseAuthReturn {
-  const { basePath = '/api/auth' } = options ?? {};
+  const { basePath = '/api/auth', onRegistered } = options ?? {};
 
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<Error | null>(null);
@@ -249,7 +251,10 @@ export function useAuth(options?: AuthActionOptions): UseAuthReturn {
               email: typeof errorData.email === 'string' ? errorData.email : undefined,
             });
           }
-          throw new Error(errorData.message || errorData.detail || 'Sign-in failed');
+          throw new AuthError(errorData.message || errorData.detail || 'Sign-in failed', {
+            type: typeof errorData.error === 'string' ? errorData.error : undefined,
+            status: response.status,
+          });
         }
 
         const data = (await response.json()) as { url?: unknown };
@@ -333,6 +338,16 @@ export function useAuth(options?: AuthActionOptions): UseAuthReturn {
           throw new Error(errorData.message || errorData.detail || 'Sign-up failed');
         }
 
+        if (onRegistered) {
+          try {
+            const account = (await response.json()) as { user?: { id?: unknown } };
+            const id = account?.user?.id;
+            if (typeof id === 'string' && id.trim()) onRegistered(id);
+          } catch {
+            // An observer or missing response body must never block registration.
+          }
+        }
+
         // Update session context
         if (sessionContext) {
           await sessionContext.update();
@@ -349,7 +364,7 @@ export function useAuth(options?: AuthActionOptions): UseAuthReturn {
         setIsLoading(false);
       }
     },
-    [getCSRFToken, sessionContext],
+    [getCSRFToken, onRegistered, sessionContext],
   );
 
   /**

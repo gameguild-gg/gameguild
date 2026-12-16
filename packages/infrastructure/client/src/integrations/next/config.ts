@@ -11,6 +11,17 @@ import { MissingSecretError, ConfigError } from '../../runtime/auth/errors';
 /** Default max age: 30 days */
 const DEFAULT_MAX_AGE = 30 * 24 * 60 * 60;
 
+/** Parse an HTTP(S) redirect destination without embedded credentials. */
+export function parseHttpRedirect(url: string, baseUrl?: string): URL | null {
+  try {
+    const target = new URL(url, baseUrl);
+    if ((target.protocol === 'https:' || target.protocol === 'http:') && !target.username && !target.password) return target;
+  } catch {
+    // Malformed URLs are rejected by the caller's redirect policy.
+  }
+  return null;
+}
+
 /**
  * Default callbacks — pass-through implementations
  */
@@ -19,17 +30,8 @@ const defaultCallbacks: Required<AuthCallbacks> = {
   session: async ({ session }) => session,
   signIn: async () => true,
   redirect: async ({ url, baseUrl }) => {
-    // Allow relative URLs
-    if (url.startsWith('/')) return `${baseUrl}${url}`;
-    // Allow same-origin URLs
-    try {
-      const urlObj = new URL(url);
-      const baseObj = new URL(baseUrl);
-      if (urlObj.origin === baseObj.origin) return url;
-    } catch {
-      // Invalid URL
-    }
-    return baseUrl;
+    const target = parseHttpRedirect(url, url.startsWith('/') ? baseUrl : undefined);
+    return target?.origin === new URL(baseUrl).origin ? target.href : baseUrl;
   },
   authorized: async ({ auth }) => !!auth,
 };

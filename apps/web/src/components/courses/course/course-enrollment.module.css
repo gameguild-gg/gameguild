@@ -1,0 +1,215 @@
+.scene {
+  position: relative;
+  isolation: isolate;
+  background: var(--color-guild-footer);
+}
+
+.art {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: clamp(15rem, 43svh, 29rem);
+  overflow: hidden;
+}
+
+.art img {
+  object-position: 65% 34%;
+}
+
+.art::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, var(--color-guild-footer) 0%, rgb(14 14 16 / 85%) 30%, transparent 62%);
+}
+
+.frame {
+  display: grid;
+  align-content: center;
+  gap: 1.5rem;
+  min-height: calc(100svh - var(--course-scroll-offset, 8rem));
+  padding-block: clamp(10rem, 27svh, 18rem) 2rem;
+}
+
+.invitation {
+  max-width: 34rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.invitation h2 {
+  font-size: clamp(1.85rem, 8vw, 2.75rem);
+  line-height: 1.04;
+  letter-spacing: -0.045em;
+  text-shadow: 0 2px 18px rgb(0 0 0 / 55%);
+}
+
+.offer {
+  width: 100%;
+  max-width: 32rem;
+  justify-self: center;
+  padding: 1.35rem 1.25rem 0.8rem;
+  background: var(--color-guild-canvas);
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 1.25rem;
+  box-shadow: 0 18px 50px rgb(0 0 0 / 35%);
+}
+
+.actions :is(button, a):first-child {
+  width: 100%;
+  min-height: 3.5rem;
+  font-size: 1.125rem;
+}
+
+@media (min-width: 48rem) {
+  .art {
+    inset: 0 auto 0 0;
+    height: auto;
+    width: 62%;
+  }
+
+  .art img {
+    object-position: center 42%;
+  }
+
+  .art[data-course='ai4games'] img {
+    object-position: right 42%;
+  }
+
+  .art::after {
+    background:
+      linear-gradient(90deg, transparent 72%, var(--color-guild-footer)),
+      linear-gradient(0deg, var(--color-guild-footer), rgb(14 14 16 / 75%) 24%, transparent 61%);
+  }
+
+  .frame {
+    grid-template-columns: minmax(0, 1.18fr) minmax(21rem, 1fr);
+    align-content: stretch;
+    gap: clamp(2rem, 5vw, 6rem);
+    padding-block: clamp(3rem, 8svh, 9rem);
+  }
+
+  .invitation {
+    margin: 0;
+    text-align: left;
+    align-self: end;
+    max-width: 48rem;
+  }
+
+  .invitation h2 {
+    font-size: clamp(2.75rem, 4.9vw, 5.75rem);
+  }
+
+  .offer {
+    align-self: center;
+    max-width: 36rem;
+    padding: clamp(1.75rem, 3.2vw, 3.5rem);
+    padding-bottom: clamp(1rem, 2vw, 2rem);
+  }
+}
+
+@media (min-width: 120rem) {
+  .invitation h2 {
+    font-size: clamp(5.75rem, 3.5vw, 8.5rem);
+  }
+
+  .invitation {
+    max-width: 32vw;
+  }
+
+  .frame {
+    max-width: min(78vw, 156rem);
+  }
+
+  .offer {
+    max-width: clamp(36rem, 24vw, 52rem);
+    padding: clamp(3rem, 2vw, 5rem);
+  }
+
+  .actions :is(button, a):first-child {
+    min-height: clamp(4rem, 2.5vw, 6rem);
+    font-size: clamp(1.25rem, 0.85vw, 2rem);
+  }
+}
+
+@media (max-height: 43rem) {
+  .frame {
+    padding-block: 1.5rem;
+    gap: 1rem;
+  }
+  .offer {
+    padding: 1rem 1.25rem 0.5rem;
+  }
+  .invitation p {
+    display: none;
+  }
+  .actions :is(button, a):first-child {
+    min-height: 3rem;
+    font-size: 1rem;
+  }
+}
+
+@media (max-height: 43rem) and (width < 48rem) {
+  .frame {
+    padding-top: 15svh;
+  }
+  .art {
+    height: 32svh;
+  }
+
+  .art::after {
+    background: linear-gradient(0deg, var(--color-guild-footer), rgb(14 14 16 / 68%) 43%, transparent 78%);
+  }
+
+  .art img {
+    object-position: 55% 42%;
+  }
+
+  .art[data-course='ai4games'] img {
+    object-position: 65% 70%;
+  }
+  .invitation h2 {
+    font-size: 1.625rem;
+  }
+}
+
+@media (min-width: 48rem) and (max-height: 30rem) {
+  .frame {
+    padding-block: 0.5rem;
+  }
+
+  .offer {
+    padding-block: 0.75rem 0.25rem;
+  }
+
+  .offer h3 {
+    font-size: 1.375rem;
+    margin-top: 0.25rem;
+  }
+
+  .invitation h2 {
+    font-size: 2rem;
+  }
+}
+
+@media (max-height: 38rem) {
+  .offer dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    font-size: 0.875rem;
+  }
+
+  .offer dl > div {
+    justify-content: start;
+    gap: 0.375rem;
+    border: 0;
+  }
+
+  .offer dt span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}

@@ -273,6 +273,8 @@ wait_for_http "http://127.0.0.1:${API_PORT}/ready" "GameGuild API" "${API_LOG}" 
 
 WEB_ENV=(
   "NODE_ENV=${WEB_MODE}"
+  # Keep the loopback browser checks independent of the React Grab CDN.
+  "NEXT_PUBLIC_DISABLE_REACT_DEVTOOLS=1"
   "API_URL=http://127.0.0.1:${API_PORT}"
   "NEXT_PUBLIC_API_URL=http://127.0.0.1:${API_PORT}"
   "GAMEGUILD_DISABLE_WEBPACK_CACHE=1"
