@@ -719,6 +719,21 @@ error. Preserve failed sources, zero verified cases, cleanup and human/CI gates.
 The published-head semver audit is a separate repository dependency blocker,
 not evidence of an academic failure or permission to suppress audit checks.
 
+## D-04-43. Same-major maintenance is not whole integration certification
+
+Date: 2026-12-16. Status: approved/local maintenance qualified; closure open.
+Paired CS-ADR-126 and the
+[single ledger](../../../testing/coding-grading/semver-ci-unblock-evidence.md)
+record the exact user-approved semver-only scope, genuine REDs, acquisition/
+orphan-store failures and unchanged complete clean-install gate. Preserve all
+unrelated lock/patch/importer identities and actual-parent resolution evidence.
+Keep the old local-store command failed rather than filtering its foreign
+glob/minimatch controls or deleting developer dependencies. Local clean-copy
+success is not a hosted job result. The passing affected contracts, full Web
+build and ten-test Quiz smoke retain their real source/layer; existing host
+diagnostics stay open. Do not waive C3/full, alter deferred preference owners,
+promote human/canonical status or dispatch CI by inference.
+
 ## Como atualizar
 
 Registrar aqui somente decisoes que alterem fronteiras, oracles, privacidade,

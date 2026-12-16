@@ -141,3 +141,32 @@ The successful current log still prints **one `Error: aborted` header and two
 failing requests or establish a cause. `CS-HOST-QUIZ-AUTHORING-RESET` stays
 open/unclassified, with its original logs retained. Functional regression
 passes; error-free host, C3, human, CI and whole-03/04 acceptance are not claimed.
+
+## Dependency maintenance regression, 2026-12-16
+
+Baseline `9047a9dc2e` plus the exact semver/security-test worktree. The
+[paired maintenance ledger](../coding-grading/semver-ci-unblock-evidence.md)
+owns dependency scope, independent REDs, preserved failures and build evidence.
+No Quiz product/helper/spec/catalog assertion changed. All 171 contracts pass
+after installation; the original full basic smoke passes **10/10**, no skips,
+one worker: both review flows and eight selected authoring/question-type tests.
+Withholding, exact released feedback, actual gradebook reload and separately
+authenticated same-Member readback remain required by the unchanged driver.
+
+Receipt: `/tmp/coding-quiz-current-smoke-TIFIoz/report.json`, 685,523 ms; log
+SHA-256 `65e48af050833069eed3aea00103f98f924ded1fd067eaa7855daa78d5ee5e93`.
+The review and question-type journals contain respectively two/eight passed
+executions, with hashes
+`93df694a7288a9ac59cdc2d71043eab0cc0a54c673577df60fd0701c1214f647` and
+`caeae0896f421aa77c8c29f6ddce71b7c390460d7f28b44c3056163bec8d91fd`.
+All 16 source hashes and the recorded worktree remain unchanged throughout;
+both manifest-owned scenarios are reset through the web lab, and owned API/web
+ports are free. Both supervised API project builds have zero warnings/errors.
+This is not a new full-solution/backend-security-suite or full Quiz/AI run.
+
+The log still retains **ten `Error: aborted` occurrences and two
+`uncaughtException` labels** during authoring. These are literal occurrences,
+not ten proven requests. `CS-HOST-QUIZ-AUTHORING-RESET` stays open/unclassified;
+no preference/transport/SDK cause or repair is inferred. Basic functional Quiz
+regression passes; error-free host, separate C3, human, official CI, canonical
+promotion and whole 03/04 acceptance remain unproved.

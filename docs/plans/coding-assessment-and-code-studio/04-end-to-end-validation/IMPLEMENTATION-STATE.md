@@ -1,10 +1,35 @@
 # Part-04 implementation state
 
-Updated: 2026-12-16. Current scope: D-04-20 / CS-ADR-103. Active: D-04-42 / CS-ADR-125.
+Updated: 2026-12-16. Current scope: D-04-20 / CS-ADR-103. Active: D-04-43 / CS-ADR-126.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
+
+**2026-12-16, D-04-43 / CS-ADR-126: dependency blocker repaired; closure still open.**
+User-approved same-major semver repair on `9047a9dc2e` plus the captured worktree;
+see the [paired ledger](../../../testing/coding-grading/semver-ci-unblock-evidence.md).
+Structured lock/Node audits retain all unrelated resolution/patch/importer
+identities and verify 32 real consumers. The unchanged complete dependency gate
+passes in a clean private copy (57/136/31 tests). Preserve the developer-store
+command's four original glob/minimatch failures on abandoned links; no test,
+audit rule or developer dependencies were removed. Only the owned copy is cleaned.
+
+Nine serial regression gates pass with 244 source identities: 739 Coding,
+474 surface, 309 host, 27 IDE/19 executor, 171 Quiz and 45 adjacent tests,
+strict types/unsuppressed lint. Full Web build/TypeScript passes, 331 static
+pages. The unchanged actual Quiz smoke passes 10/10 with owned lab/stack cleanup;
+ten aborted-error occurrences/two uncaught labels stay open/unclassified.
+No new full-solution/backend-security-suite or SDK/runtime qualification.
+
+Issue #1575 owns this maintenance; Project fields are unverified without the
+missing scope. No product/API, preference, SDK/IDE, grading, migration or dev
+change, push, remote CI dispatch or canonical promotion. Current C3/full are
+not rerun behind the known failed/deferred source. Next: owner-scoped global
+follow-up, unchanged C3/integrated full, human and actual official CI/Codacy.
+Local clean-copy success cannot close 03/04 or erase the distinct host findings.
+
+### Retained readiness checkpoint
 
 **2026-12-16, D-04-42 / CS-ADR-125: owned hydration repair; global C3 still failed.**
 Source `f876932a8c` plus captured readiness/provenance worktree; use the

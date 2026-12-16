@@ -3863,6 +3863,27 @@ Recorded: 2026-12-11. Status: aceita. Paired D-04-34.
   cleanup, human/CI and canonical boundaries. No SDK/IDE, persistence or academic
   policy change. See the [evidence](../../../testing/coding-grading/authoring-readiness-evidence.md).
 
+## `CS-ADR-126`. Keep the approved dependency repair separate from host acceptance
+
+- Date: 2026-12-16. Status: user-approved, locally qualified; whole 03/04 open.
+  Paired D-04-43; issue #1575.
+- Upgrade only vulnerable semver resolutions within majors 5/6/7. Preserve all
+  importers, unrelated packages/peer contexts and existing security patches.
+  The original audit/validator and public package APIs remain mandatory.
+- Extend the existing security probes with bounded upstream parser regressions
+  and actual active workspace discovery. Abandoned virtual-store directories
+  are not the active semver graph; missing evidence must still fail closed.
+  Independent Node resolution verifies all real parents.
+- Preserve the nonpassing developer-store command and its four original stale
+  glob/minimatch failures. Prove the unchanged complete dependency gate through
+  an isolated clean copy instead of weakening foreign tests or pruning user
+  dependencies. Remove only that owned temporary copy after retaining evidence.
+- Qualify affected contracts/consumers, full Web build and basic Quiz smoke,
+  without promoting the latter's host diagnostics or changing the preference
+  deferral, required C3/full, human or official CI obligations. No new SDK/IDE,
+  product, grading, schema or dev-command scope follows from this authorization.
+- Evidence: [maintenance ledger](../../../testing/coding-grading/semver-ci-unblock-evidence.md).
+
 ## Modelo para novas decisoes
 
 ```text

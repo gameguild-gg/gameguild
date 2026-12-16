@@ -1,11 +1,21 @@
 # Part 04. End-to-end validation and coding grading acceptance
 
-Aligned: 2026-12-15. Scope: D-04-20 / CS-ADR-103. Active: D-04-41 / CS-ADR-124.
+Aligned: 2026-12-16. Scope: D-04-20 / CS-ADR-103. Active: D-04-43 / CS-ADR-126.
 Status: catalog, shared web lab and automatic profiles implemented;
 actual smoke/isolated sources, basic Quiz and both builds locally qualified;
 required authoring/C3, human and final official CI qualification remain open.
 
 ## Current delivery boundary
+
+Current maintenance checkpoint: CS-ADR-126 / D-04-43's
+[same-major repair](../../testing/coding-grading/semver-ci-unblock-evidence.md)
+qualifies the separately authorized semver update. Unchanged complete dependency
+checks pass in an isolated clean copy; the developer-store command's four old
+glob/minimatch failures are preserved, not hidden or repaired here. All affected
+contract/consumer gates, full Web build and the unchanged ten-test Quiz smoke
+pass with exact source/cleanup evidence. Existing host diagnostics, deferred
+C3, current integrated full, human and actual official CI/Codacy remain open.
+No product/API, SDK/IDE, preference, grading, migration or dev-command change.
 
 Current checkpoint, 2026-12-16: CS-ADR-125 / D-04-42's
 [readiness evidence](../../testing/coding-grading/authoring-readiness-evidence.md)
