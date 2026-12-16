@@ -17,6 +17,31 @@ function namedStep(workflow, name) {
   return workflow.slice(start, next === -1 ? undefined : next);
 }
 
+const codingReportPaths = [
+  'apps/web/test-results/coding-grading-validation/profile-*/report.json',
+  'apps/web/test-results/coding-grading-validation/profile-*/candidate-*/report.json',
+  'apps/web/test-results/coding-grading-validation/profile-*/candidate-*/report.md',
+];
+
+function assertCodingCycleEvidence(workflow) {
+  const cycle = namedStep(workflow, 'Run instructor and learner coding assessment cycle');
+  assert.match(cycle, /^ {8}run: pnpm coding:validation:full$/m);
+  assert.doesNotMatch(cycle, /continue-on-error:|allow-failure| {8}if:|\|\| true/);
+
+  const evidence = namedStep(workflow, 'Upload coding assessment evidence');
+  assert.match(evidence, /^ {8}if: always\(\)$/m);
+  assert.match(evidence, /uses: actions\/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9/);
+  const paths = evidence.match(/^ {10}path: \|\n((?: {12}[^\n]+\n)+)/m);
+  assert.ok(paths, 'coding evidence must declare its normalized report paths');
+  assert.deepEqual(paths[1].trim().split('\n').map((line) => line.trim()), codingReportPaths);
+  assert.ok(workflow.indexOf(cycle) < workflow.indexOf(evidence));
+
+  const diagnostics = namedStep(workflow, 'Upload browser diagnostics on failure');
+  assert.match(diagnostics, /if: failure\(\)/);
+  assert.match(diagnostics, /tools\/emception\/playwright-report/);
+  assert.match(diagnostics, /tools\/emception\/test-results/);
+}
+
 test('validated Toolchain caches are saved before downstream package and browser failures', async () => {
   const workflow = await readWorkflow();
   for (const [kind, stepId] of [['downloads', 'toolchain-download-cache'], ['builds', 'toolchain-build-cache']]) {
@@ -66,14 +91,36 @@ test('Toolchain cache identity covers patch/build helpers, configuration and ins
   }
 });
 
-test('failed coding cycles retain their actual web diagnostics directory', async () => {
+test('coding cycles retain normalized evidence and independent browser diagnostics', async () => {
   const workflow = await readWorkflow();
-  const diagnostics = namedStep(workflow, 'Upload browser diagnostics on failure');
-  assert.match(diagnostics, /if: failure\(\)/);
-  assert.match(diagnostics, /apps\/web\/test-results\/coding-cycle(?:\n|$)/);
-  assert.match(diagnostics, /tools\/emception\/playwright-report/);
-  assert.match(diagnostics, /tools\/emception\/test-results/);
+  assertCodingCycleEvidence(workflow);
 });
+
+for (const [name, before, after] of [
+  ...codingReportPaths.map((reportPath) => [
+    `missing normalized report ${reportPath}`,
+    `            ${reportPath}\n`,
+    '',
+  ]),
+  ['unrestricted report directory', codingReportPaths[0], 'apps/web/test-results/coding-grading-validation'],
+  ['raw coding source upload', `            ${codingReportPaths[0]}\n`,
+    `            ${codingReportPaths[0]}\n            apps/web/test-results/coding-cycle\n`],
+  ['success-only evidence', '        if: always()\n', '        if: success()\n'],
+  ['missing independent Playwright report', '            tools/emception/playwright-report\n', ''],
+  ['missing independent test results', '            tools/emception/test-results\n', ''],
+  ['obsolete coding driver', '        run: pnpm coding:validation:full\n',
+    '        run: pnpm --dir apps/web run test:browser:coding-cycle\n'],
+  ['optional coding cycle', '        run: pnpm coding:validation:full\n',
+    '        if: false\n        run: pnpm coding:validation:full\n'],
+  ['ignored coding failure', '        run: pnpm coding:validation:full\n',
+    '        continue-on-error: true\n        run: pnpm coding:validation:full\n'],
+]) {
+  test(`coding evidence policy rejects ${name}`, async () => {
+    const workflow = await readWorkflow();
+    assert.ok(workflow.includes(before), 'negative control must change the actual workflow');
+    assert.throws(() => assertCodingCycleEvidence(workflow.replace(before, after)), { name: 'AssertionError' });
+  });
+}
 
 test('Emception CI is Linux-only, lockfile-driven, receipt-aware, and Changesets-based', async () => {
   const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..', '..');
@@ -131,9 +178,7 @@ test('Emception CI is Linux-only, lockfile-driven, receipt-aware, and Changesets
     'package clean/build must finish before the canonical CDN is staged',
   );
   assert.match(workflow, /pnpm --filter @game-guild\/client run build/);
-  const failureDiagnostics = workflow.slice(workflow.indexOf('- name: Upload browser diagnostics on failure'));
-  assert.match(failureDiagnostics, /if: failure\(\)/);
-  assert.match(failureDiagnostics, /apps\/web\/test-results\/coding-cycle/);
+  assertCodingCycleEvidence(workflow);
   assert.equal(
     workflow.indexOf('- name: Build generated API client')
       < workflow.indexOf('- name: Run instructor and learner coding assessment cycle'),

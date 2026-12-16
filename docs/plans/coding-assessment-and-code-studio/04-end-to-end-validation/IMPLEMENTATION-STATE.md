@@ -34,6 +34,17 @@ error count is not CI/C3 approval. Smoke/full registration is completed work;
 historical planned-command notes below are not new tasks. No second lifecycle,
 optional skip, relaxed oracle, new capability or canonical promotion is added.
 
+CI policy follow-up on `b69b62f9e7` plus the captured worktree reconciles stale
+upload/driver assertions with the existing current full profile. All 163 selected
+Node contracts and 77 shell contracts pass, with eleven negative controls;
+exact root-config lint and Bash syntax pass. No workflow, product, SDK or source
+oracle changes. The [ledger](../../../testing/coding-grading/ci-closure-evidence.md#ci-policy-follow-up)
+retains the actual hosted failure; local contracts do not certify hosted CI,
+authoring/C3, final full or human acceptance.
+The complete producer script suite passes 271 tests locally. The old hosted
+Web/Coding failures are missing-artifact consequences of the same two producer
+policy assertions, not observed academic failures. A new hosted run stays required.
+
 ### Retained pre-merge qualification at `54300ae566`
 
 **E2E-06 / 03-C1: actual smoke qualifies; required full/C3 still fails.**

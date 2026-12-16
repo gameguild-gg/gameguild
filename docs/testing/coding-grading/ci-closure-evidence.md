@@ -132,6 +132,63 @@ source; the focused replay is not a new full result. Historical full/smoke
 receipts retain their exact results. No suppressed error, offline-timing change,
 extra retry or source-row promotion was introduced.
 
+## CI policy follow-up
+
+Source: `b69b62f9e7` plus this test/documentation-only worktree. The official
+`Repository policy` job
+[`152939212736`](https://github.com/gameguild-gg/gameguild/actions/runs/49655370210/job/152939212736)
+fails on two retained assertions requiring the obsolete `coding-cycle` upload.
+Local review reproduces those failures (three of five tests pass) and the
+subsequent shell contract's obsolete driver expectation (76 of 77 pass).
+The mismatch comes from the CI migration in `ff217ad72b`, not lost merge data.
+
+The release policy now requires the mandatory current full command, all three
+normalized report paths and unconditional evidence upload. The independent
+Emception Playwright/test diagnostics remain required. Eleven negative controls
+reject missing reports, broad/raw uploads, success-only evidence, missing
+independent diagnostics, the obsolete command and optional/ignored execution.
+The shell policy follows the current command and expanded detector markers;
+marker failures now propagate explicitly rather than being overwritten by the
+last check. No workflow, application, SDK/IDE or academic source oracle changes.
+
+Actual local checks pass:
+
+```bash
+node --test --test-concurrency=1 \
+  apps/web/scripts/coding-cycle-toolchain-support.test.mjs \
+  apps/web/scripts/coding-cycle-web-runtime.test.mjs \
+  tools/emception/scripts/tests/ci-release-policy.test.mjs \
+  scripts/ci/tests/emception-web-artifacts.test.mjs \
+  scripts/ci/tests/classify-release-changes.test.mjs \
+  scripts/ci/tests/prepare-coding-test-environment.test.mjs \
+  scripts/ci/tests/pr-required-gate.test.mjs
+bash scripts/ci/tests/verify-economy.sh
+```
+
+The Node selection passes 163 tests, including the complete 16-test release
+policy; shell contracts pass all 77. There are no failures or skips. Bash syntax,
+exact changed-JavaScript lint with the existing root config, no suppressions or
+cache, and `git diff --check` pass. The standalone 16-test run overlaps the Node
+selection and is not additional coverage. No heavy build, browser scenario,
+dependency-install/audit stage, complete repository-policy entry, push or hosted
+rerun is claimed by these local checks. Required C3 remains failed and unchanged.
+
+The later hosted-log review for the same PR head also confirms the cascade:
+the [Emception producer](https://github.com/gameguild-gg/gameguild/actions/runs/49655370273/job/152939387806)
+stops in `test:scripts` on those same two obsolete report assertions (258 of
+260 pass), before producing the verified release artifact. Both
+[Web](https://github.com/gameguild-gg/gameguild/actions/runs/49655370210/job/152939552628)
+and [Coding](https://github.com/gameguild-gg/gameguild/actions/runs/49655370210/job/152939552810)
+then fail acquisition with `Producer completed without a verified artifact for
+this source tree`. Those jobs do not reach Web verification or academic Coding
+execution; the consumer failures are not new observed exercise/grading failures.
+
+The complete local `pnpm --dir tools/emception run test:scripts` now passes all
+271 tests, no failures/skips. Its 16 release-policy tests overlap the selection
+above. This qualifies the corrected script suite, not the producer's later SDK,
+type, release, browser or full CI steps. The new commit still needs publication
+and a new hosted run; Codacy and the separate C3/human gates are not waived.
+
 ## Remaining acceptance
 
 Required authoring/C3, the final integrated full profile, affected build/Quiz
