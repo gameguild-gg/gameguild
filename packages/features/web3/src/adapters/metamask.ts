@@ -41,6 +41,11 @@ export const METAMASK_RDNS = 'io.metamask';
  */
 export interface InjectedEthereum {
   readonly isMetaMask?: boolean;
+  readonly isPhantom?: boolean;
+  readonly isTrust?: boolean;
+  readonly isTrustWallet?: boolean;
+  readonly isBraveWallet?: boolean;
+  readonly isCoinbaseWallet?: boolean;
   readonly providers?: readonly InjectedEthereum[];
   request(args: { method: string; params?: readonly unknown[] | object }): Promise<unknown>;
   on?(event: string, listener: (...args: never[]) => void): void;
@@ -69,18 +74,20 @@ const isProviderLike = (candidate: unknown): candidate is InjectedEthereum =>
   candidate !== null &&
   typeof (candidate as InjectedEthereum).request === 'function';
 
+const isLegacyMetaMask = (provider: InjectedEthereum): boolean =>
+  provider.isMetaMask === true &&
+  !provider.isPhantom &&
+  !provider.isTrust &&
+  !provider.isTrustWallet &&
+  !provider.isBraveWallet &&
+  !provider.isCoinbaseWallet;
+
 /** Pick the MetaMask entry out of a legacy `providers[]` array. */
 export const selectMetaMaskFromProviders = (
   providers: readonly unknown[],
 ): InjectedEthereum | undefined => {
-  const candidates = providers.filter(isProviderLike);
-  // Prefer an entry explicitly flagged `isMetaMask` that is not another
-  // wallet's shim (e.g. Phantom's combined provider also sets isMetaMask;
-  // ordering keeps the first dedicated entry).
-  return (
-    candidates.find((entry) => entry.isMetaMask === true && !('isPhantom' in entry)) ??
-    candidates.find((entry) => entry.isMetaMask === true) ??
-    candidates.find((entry) => entry.providers === undefined && entry.isMetaMask === undefined)
+  return providers.find(
+    (candidate): candidate is InjectedEthereum => isProviderLike(candidate) && isLegacyMetaMask(candidate),
   );
 };
 
@@ -109,7 +116,7 @@ export const discoverMetaMask = async (): Promise<MetaMaskDiscovery | undefined>
     candidate =
       Array.isArray(injected.providers) && injected.providers.length > 0
         ? selectMetaMaskFromProviders(injected.providers)
-        : injected.isMetaMask === true || injected.providers !== undefined
+        : isLegacyMetaMask(injected)
           ? injected
           : undefined;
   } else if (Array.isArray(injected)) {

@@ -56,6 +56,35 @@ function getFirstProblemDetailError(payload: unknown): string | null {
     return null;
 }
 
+async function postLead(body: Record<string, string | undefined>) {
+    const url = getApiUrl();
+    return fetch(assertSafeServiceUrl(`${url}/v1/marketing/leads`, url), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(await forwardedIpHeaders()) },
+        body: JSON.stringify(body),
+        cache: 'no-store',
+    });
+}
+
+export async function subscribeNewsletterAction(input: { email: string; locale: string; turnstileToken: string | null }): Promise<'success' | 'invalid' | 'error'> {
+    const email = typeof input?.email === 'string' ? input.email.trim() : '';
+    if (!email || email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'invalid';
+    const locale = input.locale === 'pt-BR' ? 'pt-BR' : 'en-US';
+    try {
+        const verification = await verifyTurnstileToken(input.turnstileToken);
+        if (!verification.success) return 'error';
+        const response = await postLead({
+            source: 'newsletter',
+            email,
+            locale,
+            pagePath: locale === 'pt-BR' ? '/pt-BR' : '/',
+        });
+        return response.ok ? 'success' : 'error';
+    } catch {
+        return 'error';
+    }
+}
+
 export async function submitContactLeadAction(input: ContactLeadInput): Promise<ActionResult> {
     const verification = await verifyTurnstileToken(input.turnstileToken);
     if (!verification.success) {
@@ -79,23 +108,15 @@ export async function submitContactLeadAction(input: ContactLeadInput): Promise<
     }
 
     try {
-        const response = await fetch(assertSafeServiceUrl(`${getApiUrl()}/v1/marketing/leads`, getApiUrl()), {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                ...(await forwardedIpHeaders()),
-            },
-            body: JSON.stringify({
-                source: 'contact',
-                name: input.name.trim(),
-                email: input.email.trim(),
-                company: input.company?.trim() || undefined,
-                topic: input.topic.trim(),
-                message: input.message.trim(),
-                pagePath: input.pagePath,
-                locale: input.locale,
-            }),
-            cache: 'no-store',
+        const response = await postLead({
+            source: 'contact',
+            name: input.name.trim(),
+            email: input.email.trim(),
+            company: input.company?.trim() || undefined,
+            topic: input.topic.trim(),
+            message: input.message.trim(),
+            pagePath: input.pagePath,
+            locale: input.locale,
         });
 
         if (!response.ok) {

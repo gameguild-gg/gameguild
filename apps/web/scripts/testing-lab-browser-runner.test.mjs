@@ -105,6 +105,8 @@ test("isolates the browser journey in a disposable PostgreSQL database", async (
   assert.match(runner, /stop_port_listener "\$\{WEB_PORT\}"/);
   assert.match(runner, /stop_port_listener "\$\{API_PORT\}"/);
   assert.match(runner, /GAMEGUILD_DISABLE_WEBPACK_CACHE=1/);
+  const webEnvironment = runner.match(/^WEB_ENV=\(([\s\S]*?)^\)/m)?.[1] ?? "";
+  assert.match(webEnvironment, /^[ \t]*"NEXT_PUBLIC_DISABLE_REACT_DEVTOOLS=1"\r?$/m);
   assert.match(runner, /AUTH_COOKIE_SECURE=false/);
   assert.match(runner, /assert_port_available "\$\{POSTGRES_PORT\}"/);
   assert.match(runner, /assert_port_available "\$\{API_PORT\}"/);

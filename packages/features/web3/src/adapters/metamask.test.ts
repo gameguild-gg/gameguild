@@ -24,6 +24,15 @@ describe('selectMetaMaskFromProviders', () => {
     expect(selectMetaMaskFromProviders([{}])).toBeUndefined();
     expect(selectMetaMaskFromProviders([])).toBeUndefined();
   });
+
+  it('skips unknown providers and wallets that also set the MetaMask compatibility flag', () => {
+    const request = async () => null;
+    const other = [{ request }, { request, isMetaMask: true, isTrustWallet: true }];
+    const metamask = { request, isMetaMask: true };
+
+    expect(selectMetaMaskFromProviders(other)).toBeUndefined();
+    expect(selectMetaMaskFromProviders([...other, metamask])).toBe(metamask);
+  });
 });
 
 describe('MetaMaskAdapter', () => {

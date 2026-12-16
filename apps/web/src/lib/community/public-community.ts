@@ -46,18 +46,21 @@ export interface PublicActivity {
 
 export const communityOpportunities = [
   {
+    id: 'playtest-mentor',
     title: 'Playtest mentor',
     type: 'Volunteer',
     commitment: '2 hours/week',
     description: 'Guide testers toward useful feedback and summarize findings for project teams.',
   },
   {
+    id: 'project-reviewer',
     title: 'Course project reviewer',
     type: 'Community role',
     commitment: 'Async',
     description: 'Review student milestones and help turn course work into portfolio proof.',
   },
   {
+    id: 'launch-checklists',
     title: 'Launch checklist contributor',
     type: 'Open source',
     commitment: 'Issue-based',

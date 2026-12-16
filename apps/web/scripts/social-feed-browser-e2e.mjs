@@ -278,7 +278,7 @@ async function bootstrap() {
 }
 
 async function signIn(page, actor) {
-  await page.goto(`${webBaseUrl}/sign-in?callbackUrl=%2F`, { waitUntil: 'domcontentloaded' });
+  await page.goto(`${webBaseUrl}/sign-in?callbackUrl=%2F&method=password`, { waitUntil: 'domcontentloaded' });
   await page.locator('form[data-auth-ready="true"]').waitFor({ timeout: 60_000 });
   await page.getByLabel('Email').fill(actor.email);
   await page.getByLabel('Password', { exact: true }).fill(actor.password);

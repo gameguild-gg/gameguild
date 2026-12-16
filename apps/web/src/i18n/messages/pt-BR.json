@@ -1,10 +1,197 @@
 {
+  "home": {
+    "metaTitle": "GameGuild — Histórias e projetos de quem cria jogos",
+    "metaDescription": "Leia diários de desenvolvimento, descubra jogos em criação, participe de testes e aprenda com a comunidade.",
+    "events": "Eventos da comunidade",
+    "upcomingEvents": "Próximos eventos",
+    "publicEvents": "Eventos públicos",
+    "eventsHint": "Conheça outros membros em meetups, pratique programação em dojos e forme uma equipe para uma game jam.",
+    "memberCalendar": "Agenda dos membros",
+    "eventLocation": {
+      "online": "Online",
+      "worldwide": "No mundo todo",
+      "tulsa": "Tulsa, EUA",
+      "winnipeg": "Winnipeg, Canadá"
+    },
+    "aiCompetition": "Competição de IA",
+    "gameEngine": "Motor de jogos",
+    "chessEngine": "Motor de xadrez",
+    "sitemap": "Mapa do site",
+    "sitemapXml": "Mapa do site em XML",
+    "sitemapHint": "Encontre as principais páginas para aprender, compartilhar projetos e pedir ajuda.",
+    "coursesUnavailable": "Não foi possível carregar o catálogo. Abra a página de cursos para tentar de novo.",
+    "latest": "Novidades da comunidade",
+    "stories": "Todas as histórias",
+    "joinTitle": "Faça parte da guilda",
+    "intro": "Conheça outros criadores de jogos, compartilhe seu progresso e acompanhe seus projetos favoritos.",
+    "join": "Participe",
+    "signIn": "Entrar",
+    "browse": "Ver histórias",
+    "read": "Ler",
+    "discuss": "Crie uma conta para comentar",
+    "project": "Projeto",
+    "devlog": "Devlog",
+    "tutorial": "Tutorial",
+    "story": "História da comunidade",
+    "projectLink": "Ver projeto",
+    "projects": "Criações da guilda",
+    "courses": "Cursos",
+    "catalog": "Ver cursos",
+    "course": "Curso",
+    "opportunities": "Oportunidades",
+    "mentor": "Oriente quem testa os jogos",
+    "mentorDetail": "Acompanhe uma sessão com quem está começando a testar e transforme as observações em sugestões para a equipe.",
+    "review": "Avalie projetos dos cursos",
+    "reviewDetail": "Jogue um protótipo feito por estudantes e sugira uma mudança para a próxima versão.",
+    "launch": "Contribua com o Launch Pad",
+    "launchDetail": "Use uma lista de lançamento em uma versão real e acrescente os passos que fizeram falta.",
+    "testing": "Testing Lab",
+    "schedule": "Ver testes de jogos",
+    "minutes": "{n} min de leitura",
+    "beginner": "Iniciante",
+    "intermediate": "Intermediário",
+    "advanced": "Avançado",
+    "joinProject": "Participe para dar sua opinião",
+    "visit": "Site do projeto",
+    "source": "Código-fonte",
+    "unavailable": "Não foi possível carregar as histórias.",
+    "retry": "Tentar de novo",
+    "navigation": "Navegação principal",
+    "homeLink": "Início do GameGuild",
+    "featured": "História em destaque",
+    "by": "Por {authors}",
+    "coursesHeading": "Aprenda a desenvolver jogos",
+    "allRoles": "Ver formas de contribuir",
+    "introOutcome": "Conheça as áreas da programação de jogos e as habilidades necessárias para trabalhar em equipe.",
+    "aiOutcome": "Crie agentes que encontram caminhos pelo cenário e use funções de ruído para gerar mundos.",
+    "septemberDevlog": "Veja o novo feed e o editor de blogs em equipe da versão 4.4.",
+    "community": "Comunidade",
+    "footer": "Rodapé",
+    "catalogLinks": "Explorar",
+    "help": "Contato e suporte",
+    "company": "Empresa",
+    "about": "Sobre",
+    "roadmap": "Planos futuros",
+    "contributors": "Colaboradores",
+    "contact": "Fale conosco",
+    "helpDesk": "Suporte",
+    "reportIssue": "Relatar um problema",
+    "security": "Relatar uma falha de segurança em sigilo",
+    "status": "Status",
+    "legal": "Políticas e termos",
+    "privacy": "Política de privacidade",
+    "terms": "Termos de uso",
+    "licenses": "Licenças",
+    "cookies": "Preferências de cookies",
+    "close": "Fechar",
+    "necessary": "Os cookies opcionais de análise e marketing estão desativados neste site.",
+    "language": "Idioma",
+    "description": "Uma comunidade de código aberto para quem cria, joga e testa jogos.",
+    "copyright": "Todos os direitos reservados.",
+    "guides": "Guias de desenvolvimento de jogos",
+    "guidesShort": "Guias práticos",
+    "blogNav": "Artigos",
+    "playtestHeading": "Teste um jogo",
+    "nextGuide": "Próximo guia",
+    "backGuides": "Todos os guias",
+    "tryIt": "Experimente no seu jogo",
+    "communityHub": "Central da comunidade",
+    "playtestEmpty": "Nenhum teste aberto no momento. Crie uma conta para adicionar seu jogo.",
+    "playtestError": "Não foi possível carregar os testes em aberto. Consulte o Testing Lab para ver as novidades.",
+    "playing": "Em andamento",
+    "openTester": "Aberto para testes",
+    "viewTest": "Ver teste",
+    "mentorTag": "Voluntariado · 2 horas por semana",
+    "reviewTag": "Comunidade · Horário flexível",
+    "launchTag": "Código aberto · Por tarefa",
+    "securityHint": "Use o canal privado para vulnerabilidades ou exposição de dados.",
+    "reportBug": "Relatar um erro no GitHub",
+    "reportHint": "Relato público para links quebrados, falhas visuais ou comportamentos inesperados.",
+    "design": "História de design",
+    "designStories": "Histórias sobre design de jogos",
+    "carousel": "Histórias em destaque",
+    "carouselType": "carrossel",
+    "previousStory": "História anterior",
+    "nextStory": "Próxima história",
+    "communityPosts": "Publicações da comunidade",
+    "noPosts": "Ainda não há publicações da comunidade.",
+    "olderPosts": "Publicações anteriores",
+    "mistakes": "Erros comuns",
+    "navStories": "Histórias",
+    "navGuides": "Guias",
+    "navPlaytests": "Testes",
+    "navJobs": "Carreiras",
+    "navMore": "Menu",
+    "pauseCarousel": "Pausar apresentação",
+    "playCarousel": "Iniciar apresentação",
+    "industry": "Vagas na indústria de jogos",
+    "allJobs": "Todas as vagas",
+    "communityRoles": "Oportunidades na comunidade",
+    "jobsIntro": "Encontre uma vaga em um estúdio de jogos ou colabore com um projeto da comunidade.",
+    "jobsTitle": "Vagas e oportunidades",
+    "jobsSearch": "Busque por cargo, estúdio ou local",
+    "jobsMore": "Ver mais vagas",
+    "noJobResults": "Nenhuma vaga corresponde à busca.",
+    "jobCount": "{n, plural, one {# vaga} other {# vagas}}",
+    "jobsUnavailable": "Algumas vagas não carregaram. Consulte os sites dos estúdios.",
+    "jobsEmpty": "Não há vagas abertas no momento.",
+    "jobsContact": "Tenho interesse",
+    "clearJobs": "Limpar busca",
+    "jobsNotice": "As vagas vêm das páginas de carreiras dos estúdios. Candidate-se no site de cada estúdio.",
+    "prepareGame": "Adicionar meu jogo",
+    "inviteTest": "Quer que a comunidade teste seu jogo?",
+    "sampleGames": "Prévia · Projetos e datas de exemplo",
+    "emptyGames": "Prévia · Sem sessões abertas",
+    "showEmpty": "Ver sem sessões",
+    "showGames": "Ver jogos de exemplo",
+    "exitPreview": "Sair da prévia",
+    "navProjects": "Projetos",
+    "projectsAction": "Cadastre-se para publicar",
+    "galleryHint": "Conheça jogos e ferramentas criados pela comunidade.",
+    "backProjects": "Projetos anteriores",
+    "nextProjects": "Próximos projetos",
+    "seeProject": "Ver projeto",
+    "jobsHook": "Vagas em estúdios de jogos",
+    "bannerTitle": "Vagas na indústria de jogos",
+    "bannerLink": "Explorar vagas",
+    "hideBanner": "Fechar aviso",
+    "faq": "Dúvidas frequentes",
+    "ethics": "Valores e código de ética",
+    "cookiePolicy": "Política de cookies",
+    "featuredDevlog": "Devlog em destaque",
+    "featuredProject": "Projeto em destaque",
+    "readDevlog": "Ler o devlog",
+    "playtestIntro": "Jogue uma versão em desenvolvimento e conte à equipe o que você percebeu.",
+    "joinTest": "Crie uma conta para participar do teste",
+    "browseGuides": "Todos os guias",
+    "policies": "Políticas",
+    "termsShort": "Termos",
+    "joinShort": "Participar",
+    "studioLink": "Vagas do estúdio",
+    "moreToRead": "Outras histórias",
+    "visitLab": "Ir para o Testing Lab",
+    "guideHook": "Experimente no seu jogo",
+    "guidesHint": "Ajuste um salto, crie um efeito sonoro ou ajude o jogador a se orientar.",
+    "coursesHint": "Comece pela programação ou aprenda como os personagens encontram o caminho.",
+    "rolesHint": "Oriente quem testa jogos, avalie um projeto ou contribua com uma ferramenta de código aberto.",
+    "hiringPrompt": "Seu estúdio está contratando?",
+    "sendOpening": "Envie uma vaga",
+    "newsletterTitle": "Novidades da comunidade",
+    "newsletterDescription": "Receba dicas de desenvolvimento, novos projetos e datas de testes por e-mail.",
+    "newsletterEmail": "Seu e-mail",
+    "newsletterAction": "Inscrever-se",
+    "newsletterPending": "Enviando…",
+    "newsletterInvalid": "Digite um e-mail válido.",
+    "newsletterError": "Não foi possível salvar sua inscrição. Tente de novo.",
+    "newsletterSuccess": "Recebemos sua inscrição na newsletter."
+  },
   "authError": {
     "title": "Falha ao entrar",
     "stateMismatch": "Sua sessão de login expirou ou a requisição foi adulterada. Tente novamente.",
     "missingCode": "A resposta de login estava incompleta. Tente novamente.",
     "callbackFailed": "Não conseguimos concluir o login com o provedor. Tente novamente.",
     "accessDenied": "Você cancelou a solicitação de login. Sem problemas — você pode tentar novamente quando quiser.",
+    "providerUnavailable": "Este método de login está indisponível no momento. Tente novamente ou escolha outro método.",
     "generic": "Algo deu errado durante o login. Tente novamente.",
     "backToSignIn": "Voltar para o login"
   },
@@ -15,7 +202,648 @@
     "community": "Comunidade",
     "saved": "Salvos"
   },
+  "courseEnrollment": {
+    "free": "Grátis",
+    "enroll": "Inscrever-se",
+    "enrolling": "Fazendo inscrição…",
+    "fallback": "Não foi possível concluir a inscrição.",
+    "unavailable": "Compra indisponível",
+    "buy": "Comprar por {price}",
+    "enrollFree": "Inscrever-se grátis",
+    "paidTitle": "Comprar curso",
+    "freeTitle": "Confirmar inscrição",
+    "paidIntro": "Confira sua escolha antes de ir à loja.",
+    "freeIntro": "Confira os dados do curso antes de se inscrever.",
+    "options": "Escolha uma opção de acesso",
+    "price": "Preço",
+    "due": "Total de hoje",
+    "paidInfo": "O pagamento é feito na loja",
+    "paidHint": "Após o pagamento, volte aqui para acessar o curso.",
+    "freeInfo": "Confirmação de inscrição",
+    "freeHint": "O curso é gratuito. Ao confirmar, você já pode começar.",
+    "noPurchase": "Nenhuma compra confirmada",
+    "error": "Não foi possível concluir a compra",
+    "back": "Voltar ao curso",
+    "checking": "Verificando a compra…",
+    "purchased": "Já comprei",
+    "checkout": "Ir para o pagamento",
+    "confirm": "Inscrever-se e começar"
+  },
+  "courseDetails": {
+    "all": "Todos os cursos",
+    "continue": "Continuar curso",
+    "signIn": "Entrar para me inscrever",
+    "signInAccess": "Entrar para verificar meu acesso",
+    "closed": "Inscrições encerradas",
+    "accessError": "Não foi possível verificar seu acesso. Tente de novo em instantes.",
+    "pricingUnavailable": "Não foi possível consultar os preços do curso. Tente de novo para ver as ofertas disponíveis.",
+    "preview": "Assistir à prévia",
+    "curriculum": "Conteúdo do curso",
+    "week": "Semana {number}",
+    "lessons": "{count, plural, =1 {# aula} other {# aulas}}",
+    "minutes": "{count} min",
+    "lesson": "Aula",
+    "outcomes": "O que você vai aprender",
+    "prerequisites": "Antes de começar",
+    "faq": "F.A.Q.",
+    "projectGallery": "Galeria de projetos",
+    "project": "Projeto {number}",
+    "deliverable": "Entrega",
+    "next": "Mostrar próximo projeto",
+    "previous": "Mostrar projeto anterior",
+    "journey": "Etapas do curso",
+    "checkpoint": "Entrega da etapa",
+    "unavailable": "Este curso está indisponível no momento",
+    "retryHint": "Tente carregar o curso de novo ou conheça os outros cursos.",
+    "notFound": "Curso não encontrado",
+    "notFoundHint": "Não encontramos esse curso.",
+    "loading": "Carregando curso…",
+    "intro2gpro": {
+      "summary": "Conheça as ferramentas e os desafios de quem programa jogos.",
+      "outcomes": "Conheça as funções de quem programa em uma equipe de jogos.\nCompare ferramentas usadas no desenvolvimento de jogos.\nIdentifique problemas comuns na criação de jogos.",
+      "prerequisites": "Noções básicas de programação",
+      "question": "Este curso é para iniciantes?",
+      "answer": "Sim. Se você já escreveu um pouco de código, o curso apresenta as ferramentas e as funções que vai encontrar no desenvolvimento de jogos.",
+      "meta": "Conheça o trabalho de quem programa jogos. Explore ferramentas, mecânicas e testes e veja como funciona o salto de um personagem.",
+      "metaTitle": "Introduction to Game Programming | Curso de programação de jogos — GameGuild",
+      "setup": "Conheça o Unity ao montar um jogo de plataforma em 2D e teste como o personagem responde aos controles.",
+      "prereqAnswer": "Um pouco de experiência com código ajuda. Você vai aprender como uma equipe planeja, cria e testa um protótipo jogável.",
+      "tools": {
+        "unity": "Crie e teste um jogo de plataforma em 2D."
+      },
+      "projects": [
+        {
+          "title": "Jogo de plataforma em 2D",
+          "text": "Monte uma cena no Unity e ajuste os movimentos e os saltos do personagem."
+        },
+        {
+          "title": "Relatório de teste",
+          "text": "Observe alguém jogar e transforme as sugestões em uma lista de mudanças para testar."
+        }
+      ],
+      "invitation": "Crie um protótipo jogável",
+      "inviteText": "Transforme uma ideia em uma fase e veja como os jogadores reagem à mecânica do jogo."
+    },
+    "ai4games": {
+      "summary": "Programe personagens que se movem em grupo, encontram caminhos e reagem ao jogador.",
+      "outcomes": "Simule como agentes se movem em grupo e mudam de comportamento.\nUse o algoritmo A* para encontrar caminhos e suavizar movimentos.\nCrie labirintos e terrenos com técnicas de geração procedural.",
+      "prerequisites": "Noções básicas de programação\nFamiliaridade com leitura e edição de código",
+      "question": "Vou desenvolver um projeto?",
+      "answer": "Sim. O projeto final combina as técnicas de inteligência artificial que você praticou ao longo do curso.",
+      "meta": "Aprenda a programar IA para jogos com máquinas de estados, busca de caminhos em labirintos e geração procedural. Veja o conteúdo e faça um exercício.",
+      "metaTitle": "AI for Games | Curso de IA para jogos — GameGuild",
+      "setup": "Use C++ e CMake nos exercícios de código. Para os jogos interativos, use o MoBaGEn ou o motor de sua preferência.",
+      "prereqAnswer": "Você precisa saber ler e alterar código. O primeiro módulo mostra como preparar o ambiente de programação.",
+      "tools": {
+        "code": "Escreva e compile os exercícios.",
+        "git": "Baixe o código inicial e as atualizações.",
+        "engine": "Teste os agentes no MoBaGEn ou no motor de sua preferência."
+      },
+      "projects": [
+        {
+          "title": "Gerador de labirintos",
+          "text": "Use a busca em profundidade para abrir um caminho diferente entre as salas a cada partida."
+        },
+        {
+          "title": "Terreno procedural",
+          "text": "Transforme ruído em um mapa de alturas e experimente diferentes formas de criar montanhas e vales."
+        }
+      ],
+      "invitation": "Dê vida à IA do seu jogo",
+      "inviteText": "Comece pelo movimento de um agente e depois ensine o grupo inteiro a reagir ao jogador."
+    },
+    "outlineAction": "Ver conteúdo",
+    "practiceAction": "Praticar",
+    "solution": "Ver exemplo",
+    "morePreviews": "Outras prévias de cursos",
+    "learningPath": "Trilha de aprendizado",
+    "offline": "Não foi possível carregar o curso completo. Você ainda pode consultar a prévia do conteúdo.",
+    "practice": {
+      "intro2gpro": {
+        "title": "Como funciona um salto?",
+        "example": "Ao apertar o botão de salto, o personagem ganha velocidade para cima. A gravidade reduz essa velocidade e faz o personagem cair. O contato com o chão interrompe a queda. Uma nuvem de poeira sinaliza o pouso sem alterar o movimento.",
+        "sections": [
+          {
+            "title": "Quem programa o quê?",
+            "example": "Quem programa a jogabilidade ajusta o salto. Quem desenvolve ferramentas cria o editor que permite mudar a altura do salto. Quem trabalha no motor do jogo cuida da detecção de colisões com o chão."
+          },
+          {
+            "title": "O ciclo do jogo",
+            "example": "Acompanhe um quadro do salto. O jogo lê o comando, atualiza a velocidade e a posição do personagem e desenha o personagem na nova posição."
+          },
+          {
+            "title": "Da ideia à mecânica",
+            "example": "Para criar um salto duplo, conte os saltos disponíveis, reinicie a contagem ao tocar o chão e mostre ao jogador quando ele pode saltar de novo."
+          }
+        ]
+      },
+      "ai4games": {
+        "title": "Qual é o melhor caminho?",
+        "example": "Um caminho tem seis passos, dois na água. Outro tem oito passos em terra firme. Se cada passo na água custa três pontos e cada passo em terra custa um, o caminho mais curto custa dez pontos e o mais longo custa oito.",
+        "sections": [
+          {
+            "title": "Movimento em grupo",
+            "example": "Dê três objetivos a cada agente. Manter distância dos vizinhos, seguir a direção deles e se aproximar do centro do grupo."
+          },
+          {
+            "title": "Busca de caminhos",
+            "example": "Marque as células com paredes como bloqueadas. Compare os custos dos caminhos livres entre o ponto de partida e o destino."
+          },
+          {
+            "title": "Geração de terreno",
+            "example": "Calcule o ruído em cada ponto de uma grade. Use os valores baixos para a água, os médios para a grama e os altos para as rochas."
+          }
+        ]
+      },
+      "portfolio": {
+        "title": "Mostre uma decisão de projeto",
+        "example": "“Os jogadores erravam o salto na beirada da plataforma. Dei a eles alguns instantes para saltar depois de sair da borda.” Mostre o salto antes e depois da mudança e inclua um link para o código.",
+        "sections": [
+          {
+            "title": "Sua contribuição",
+            "example": "Descreva o que a equipe criou e destaque a sua parte. Se você trabalhou na movimentação, mostre uma cena em que os controles façam diferença."
+          },
+          {
+            "title": "Uma decisão em contexto",
+            "example": "Escolha um problema que os jogadores perceberam. Mostre qual regra você alterou no código e o que mudou no teste seguinte."
+          },
+          {
+            "title": "Do vídeo ao código",
+            "example": "Comece pela página do projeto. Confira se qualquer pessoa consegue assistir ao vídeo, abrir o trecho de código e testar a demo sem pedir acesso."
+          }
+        ]
+      },
+      "python": {
+        "title": "Conte as pontuações acima da meta",
+        "example": "Para uma meta de 10, a lista [8, 10, 12, 15] dá um total de 2. Só 12 e 15 passam de 10. Uma lista vazia retorna 0.",
+        "sections": [
+          {
+            "title": "Pontos e escolhas",
+            "example": "Use um número para somar pontos. Guarde a escolha do jogador como texto para comparar com as jogadas disponíveis."
+          },
+          {
+            "title": "Rodadas do jogo",
+            "example": "Percorra a lista de jogadas. A cada rodada, confira se a jogada é válida antes de atualizar a pontuação."
+          },
+          {
+            "title": "Testes das regras",
+            "example": "Coloque uma regra em uma função. Teste uma pontuação comum, uma exatamente no limite e uma lista vazia."
+          }
+        ]
+      },
+      "game-publishing": {
+        "title": "Prepare uma versão de teste",
+        "example": "Para um jogo de quebra-cabeças no computador, experimente “Gire as ilhas para levar um marinheiro de volta para casa”. Mostre o caminho se formando na imagem. Depois de instalar o jogo do zero, confira se o primeiro desafio abre.",
+        "sections": [
+          {
+            "title": "Lançamento para computador",
+            "example": "Confira quais sistemas operacionais a loja aceita. Teste o jogo em uma máquina sem as ferramentas de desenvolvimento."
+          },
+          {
+            "title": "Lojas de aplicativos",
+            "example": "Mostre a principal interação do jogo na primeira imagem. Teste os controles e a leitura dos textos em uma tela pequena."
+          },
+          {
+            "title": "Versão para navegador",
+            "example": "Abra o link publicado em uma nova sessão do navegador. Observe o carregamento inicial e teste os comandos do jogo com teclado, mouse ou toque."
+          }
+        ]
+      }
+    },
+    "weekTopics": {
+      "syllabus": "Primeiros passos",
+      "goals": "Seus objetivos para o curso",
+      "interviews": "Entrevistas com desenvolvedores de jogos",
+      "tools": "Ferramentas para desenvolver jogos",
+      "flocking": "Movimento em grupo",
+      "states": "Máquinas de estados",
+      "maze": "Geração de labirintos",
+      "paths": "Algoritmos de busca de caminhos",
+      "cat": "Catch the Cat",
+      "space": "Quantização espacial",
+      "smooth": "Suavização de trajetórias",
+      "random": "Geração de números aleatórios",
+      "final": "Projeto final"
+    },
+    "sections": {
+      "navigation": "Seções do curso",
+      "overview": "Visão geral",
+      "curriculum": "Conteúdo",
+      "previewTopics": "Tópicos",
+      "exercise": "Prática",
+      "projects": "Projetos",
+      "path": "Trilha",
+      "faq": "F.A.Q.",
+      "more": "Mais cursos",
+      "top": "Voltar ao título do curso",
+      "expand": "Expandir tudo",
+      "collapse": "Recolher tudo",
+      "topicCount": "{count, plural, =1 {# tópico} other {# tópicos}}",
+      "moduleCount": "{count, plural, =1 {# módulo} other {# módulos}}",
+      "enrollment": "Inscrição"
+    },
+    "checkingAccess": "Verificando acesso…",
+    "sample": "Exemplo do curso",
+    "examples": {
+      "ai4games": {
+        "title": "Catch the Cat",
+        "text": "Programe dois agentes. Um tenta levar o gato até a borda do tabuleiro. O outro bloqueia as saídas."
+      },
+      "intro2gpro": {
+        "title": "Da ideia ao protótipo",
+        "text": "Confira como uma equipe divide o trabalho de programar, testar e ajustar uma mecânica."
+      },
+      "portfolio": {
+        "title": "Por trás de uma mecânica",
+        "text": "Mostre a mudança no jogo e o trecho de código que fez a diferença."
+      },
+      "python": {
+        "title": "Um jogo por turnos",
+        "text": "Use um laço para ler a escolha do jogador e atualizar o placar a cada rodada."
+      },
+      "game-publishing": {
+        "title": "Preparação para o lançamento",
+        "text": "Organize as imagens da loja e os testes da versão que você vai publicar."
+      }
+    },
+    "trySample": "Fazer exercício",
+    "online": "On-line",
+    "inEnglish": "Inglês",
+    "open": "Abertas",
+    "provider": "GameGuild",
+    "accessQuestion": "Preciso de uma conta para me inscrever?",
+    "accessAnswer": "Sim. Selecione Inscreva-se para ver as opções e depois entre ou crie uma conta. Você voltará ao curso para confirmar a inscrição ou continuar os estudos.",
+    "languageQuestion": "Em que idioma são as aulas?",
+    "languageAnswer": "As aulas são em inglês, mesmo quando você navega pelo GameGuild em português.",
+    "closing": "Acesso ao curso",
+    "backToOutline": "Ver conteúdo",
+    "setup": "Ferramentas do curso",
+    "formatLabel": "Formato",
+    "languageLabel": "Idioma das aulas",
+    "providerLabel": "Oferecido por",
+    "enrollmentLabel": "Inscrições",
+    "priceLabel": "Preço",
+    "unavailableEnrollment": "Encerradas",
+    "enroll": "Inscreva-se",
+    "resume": "Continuar",
+    "single": "Curso avulso",
+    "bundle": "Combo de cursos",
+    "options": "Opções de inscrição",
+    "projectsTitle": "Projetos que você vai criar",
+    "projectTitle": "Projeto do curso",
+    "fullPath": "Explorar a trilha completa",
+    "trackPromo": {
+      "ai-systems": "Continue pela trilha de IA e crie um protótipo jogável que mostre como seus agentes tomam decisões.",
+      "programming": "Siga a trilha de programação de jogos, pratique a lógica de cada mecânica e monte um jogo para o seu portfólio."
+    },
+    "studyTime": "Tempo estimado",
+    "contentLabel": "Conteúdo",
+    "openForEnrollment": "Inscrições abertas",
+    "prereqQuestion": "Preciso saber programar?",
+    "softwareQuestion": "Quais ferramentas vou usar?",
+    "sampleQuestion": "Posso experimentar o curso antes de me inscrever?",
+    "sampleAnswer": "Você pode fazer o exercício desta página sem entrar na conta. Abra “Ver exemplo” para comparar as soluções.",
+    "timeQuestion": "Qual é a duração do curso?",
+    "timeAnswer": "A carga horária estimada é de {hours}. Abra os módulos no conteúdo do curso para ver as aulas.",
+    "onlineQuestion": "Posso fazer o curso pela internet?",
+    "onlineAnswer": "Sim. Quando tiver acesso, entre no GameGuild e abra o curso em Meus cursos.",
+    "review": {
+      "signIn": "Entrar",
+      "selected": "Sua escolha",
+      "viewSelected": "Ver oferta selecionada",
+      "join": "Criar conta",
+      "close": "Fechar inscrição",
+      "retry": "Verificar disponibilidade novamente",
+      "checking": "Consultando opções de inscrição…",
+      "free": "Este curso é gratuito. Entre ou crie uma conta e confirme a inscrição para adicioná-lo a Meus cursos.",
+      "paid": "Entre ou crie uma conta para continuar com esta opção. Você poderá conferir o valor total antes de pagar.",
+      "unavailable": "Não foi possível consultar os preços e as opções de inscrição. Tente de novo ou entre para verificar se já tem acesso."
+    }
+  },
+  "creatorApplication": {
+    "title": "Candidate-se para publicar um curso",
+    "backLink": "Como funciona a seleção de criadores",
+    "intro": "Apresente-se, complete seu perfil de criador e faça um esboço do seu primeiro curso. Vamos avaliar as três partes juntas.",
+    "step": "Etapa {step} de 3 — {title}",
+    "steps": {
+      "application": "Candidatura",
+      "profile": "Perfil de criador",
+      "course": "Primeiro curso"
+    },
+    "descriptions": {
+      "application": "Conte um pouco sobre você e o que gostaria de ensinar.",
+      "profile": "Monte o perfil público que as pessoas verão se sua candidatura for aprovada.",
+      "course": "Descreva para quem é o curso e o que a turma vai aprender a criar."
+    },
+    "name": "Nome completo",
+    "email": "E-mail",
+    "emailExample": "voce@exemplo.com",
+    "focusArea": "Área de conteúdo",
+    "choose": "Selecione uma área…",
+    "areas": {
+      "design": "Design de jogos",
+      "programming": "Programação de jogos",
+      "art": "Arte e animação para jogos",
+      "audio": "Áudio e música",
+      "production": "Produção e negócios",
+      "community": "Comunidade e marketing"
+    },
+    "portfolio": "Link do portfólio ou canal (opcional)",
+    "motivation": "Por que você quer criar conteúdo com a gente?",
+    "motivationHint": "Conte sobre sua experiência e o que gosta de ensinar.",
+    "handle": "Nome de usuário",
+    "links": "Site ou redes sociais (opcional)",
+    "bio": "Biografia",
+    "bioHint": "O que você ensina? O que já criou? Como ajuda outras pessoas a aprender?",
+    "formatsLabel": "Formatos de preferência",
+    "formats": {
+      "written": "Cursos em texto",
+      "video": "Videoaulas",
+      "live": "Oficinas ao vivo",
+      "feedback": "Exercícios com avaliação"
+    },
+    "courseTitle": "Título provisório do primeiro curso",
+    "titleExample": "Fundamentos de shaders",
+    "audience": "Para quem é o curso?",
+    "audienceExample": "Quem já usa Unity",
+    "outline": "Esboço do curso",
+    "outlineExample": "Apresentar a renderização, escrever um shader e testar a iluminação. Para concluir, criar um efeito de água estilizada.",
+    "back": "Voltar",
+    "next": "Continuar",
+    "submit": "Enviar candidatura",
+    "sending": "Enviando…",
+    "success": "Recebemos sua candidatura! Vamos avaliá-la e entrar em contato com os próximos passos.",
+    "failure": "Não foi possível enviar a candidatura. Tente novamente.",
+    "errors": {
+      "name": "Informe seu nome com pelo menos 2 caracteres.",
+      "email": "Informe um e-mail válido.",
+      "focusArea": "Escolha uma área de conteúdo.",
+      "motivation": "Conte por que você quer criar conteúdo em pelo menos 20 caracteres.",
+      "creatorHandle": "Escolha um nome de usuário com pelo menos 3 caracteres.",
+      "bio": "Escreva uma biografia com pelo menos 30 caracteres.",
+      "preferredFormats": "Selecione pelo menos um formato.",
+      "courseTitle": "Informe um título com pelo menos 4 caracteres.",
+      "courseAudience": "Descreva para quem é o curso em pelo menos 10 caracteres.",
+      "courseOutline": "Escreva um esboço do curso com pelo menos 20 caracteres."
+    }
+  },
+  "courseCatalog": {
+    "featured": "Cursos em destaque",
+    "otherFeatured": "Outros cursos em destaque",
+    "featuredLabel": "Destaque",
+    "paths": "Trilhas de aprendizado",
+    "pathTitles": {
+      "programming": "Programação de jogos",
+      "ai-systems": "Inteligência artificial"
+    },
+    "pathIntros": {
+      "programming": "Veja como transformar ideias de jogos em protótipos jogáveis.",
+      "ai-systems": "Crie agentes que percorrem uma fase e tomam decisões."
+    },
+    "practice": "Guias práticos",
+    "allGuides": "Todos os guias",
+    "browse": "Todos os cursos",
+    "view": "Ver curso",
+    "metaTitle": "Cursos de desenvolvimento de jogos — GameGuild",
+    "metaDescription": "Conheça os cursos de programação e inteligência artificial para jogos.",
+    "filters": "Filtros",
+    "title": "Cursos",
+    "myCourses": "Meus cursos",
+    "search": "Buscar cursos por título, ferramenta ou objetivo",
+    "placeholder": "Buscar cursos",
+    "program": "Programa",
+    "discipline": "Área",
+    "allPrograms": "Todos os programas",
+    "allDisciplines": "Todas as áreas",
+    "resultCount": "{count, plural, =1 {# curso encontrado} other {# cursos encontrados}}",
+    "reset": "Redefinir filtros",
+    "clear": "Limpar filtros",
+    "empty": "Nenhum curso foi publicado ainda.",
+    "noMatches": "Nenhum curso corresponde a esses filtros.",
+    "noMatchesHint": "Tente outra busca ou limpe os filtros.",
+    "unavailable": "O catálogo de cursos está temporariamente indisponível",
+    "retry": "Tentar de novo",
+    "hours": "{count} h",
+    "untitled": "Curso sem título",
+    "programs": {
+      "programming": "Programação",
+      "ai-systems": "IA e sistemas"
+    },
+    "levels": {
+      "Beginner": "Iniciante",
+      "Intermediate": "Intermediário",
+      "Advanced": "Avançado",
+      "Expert": "Especialista"
+    },
+    "categories": {
+      "programming": "Programação",
+      "design": "Design",
+      "art": "Arte",
+      "audio": "Áudio",
+      "business": "Negócios",
+      "gamedevelopment": "Desenvolvimento de jogos",
+      "general": "Geral",
+      "other": "Outros",
+      "ai": "Inteligência artificial"
+    },
+    "previous": "Destaque anterior",
+    "next": "Próximo destaque",
+    "carousel": "Carrossel",
+    "preview": "Prévia do curso",
+    "viewPreview": "Ver prévia",
+    "previewNotice": "Esta é uma prévia do programa. As inscrições não estão disponíveis aqui.",
+    "exercise": "Na prática",
+    "allPaths": "Todas as trilhas",
+    "pathsIntro": "Escolha uma habilidade e conheça os cursos de cada trilha.",
+    "teachHeading": "Compartilhe o que você sabe",
+    "teachBody": "Participe da comunidade e candidate-se para publicar um curso. Apresente-se, monte seu perfil de criador e descreva seu primeiro curso.",
+    "join": "Participe da comunidade",
+    "propose": "Propor um curso",
+    "previews": {
+      "intro2gpro": {
+        "title": "Introduction to Game Programming",
+        "summary": "Conheça as ferramentas e a rotina de quem programa jogos.",
+        "topics": [
+          "Compare as funções de quem programa mecânicas, ferramentas e motores de jogos.",
+          "Acompanhe como um jogo lê os comandos, atualiza o estado e desenha um quadro.",
+          "Divida uma funcionalidade em tarefas menores para a equipe."
+        ],
+        "task": "Desenhe as etapas de um salto. Marque o comando, a mudança de velocidade vertical e o instante em que o personagem toca o chão. O que afeta a mecânica e o que serve de resposta visual?"
+      },
+      "ai4games": {
+        "title": "AI for Games",
+        "summary": "Programe agentes para achar caminhos e use ruído para criar terrenos.",
+        "topics": [
+          "Combine regras de movimento para guiar um grupo de agentes.",
+          "Encontre um caminho entre obstáculos em uma grade.",
+          "Use funções de ruído para variar o terreno da fase."
+        ],
+        "task": "Desenhe dois caminhos ao redor de uma parede em uma grade. Marque o mais curto e depois atribua um custo para atravessar a água. Repita o teste e explique a mudança de rota."
+      },
+      "portfolio": {
+        "title": "Criação de portfólio",
+        "summary": "Escolha um projeto e mostre no portfólio como você o criou.",
+        "topics": [
+          "Escolha um projeto e explique seu papel na equipe.",
+          "Mostre uma decisão técnica com um trecho de código e um vídeo curto.",
+          "Reúna a demonstração em vídeo, o repositório e a página do projeto."
+        ],
+        "task": "Grave um vídeo curto de uma mecânica que você criou. Escreva uma legenda explicando uma mudança que fez após os testes e inclua o link para o código."
+      },
+      "python": {
+        "title": "Programação em Python",
+        "summary": "Transforme as regras de um jogo em laços e funções em Python.",
+        "topics": [
+          "Represente pontos e escolhas com números e textos.",
+          "Use condições e laços para processar as rodadas.",
+          "Organize as regras em funções e teste os resultados."
+        ],
+        "task": "Comece com uma lista de pontuações. Escreva uma função que conte as que superam uma meta. Teste uma lista vazia e uma pontuação igual à meta."
+      },
+      "game-publishing": {
+        "title": "Publicação de jogos",
+        "summary": "Prepare um jogo para lançar no computador, no celular ou na web.",
+        "topics": [
+          "Compare lojas para computador e os requisitos de cada uma.",
+          "Prepare a página do jogo na loja e teste em um celular.",
+          "Hospede uma versão para a web e confira o desempenho no navegador."
+        ],
+        "task": "Escolha uma plataforma para seu jogo. Escreva uma frase para a página da loja, capture a interação principal e teste uma instalação do zero."
+      }
+    },
+    "previewCount": "{count, plural, =1 {# prévia de curso} other {# prévias de curso}}",
+    "pathDetail": {
+      "missing": "Trilha indisponível",
+      "audience": "Para quem é",
+      "format": "Como você vai aprender",
+      "project": "Projeto para o portfólio",
+      "outcomes": "O que você vai praticar",
+      "included": "Cursos desta trilha",
+      "filter": "Filtrar catálogo",
+      "level": "Nível",
+      "ai-systems": {
+        "audience": "Para quem trabalha com programação ou design técnico de jogos e já conhece os fundamentos da programação.",
+        "level": "Do intermediário ao avançado",
+        "format": "Estude exemplos de código e teste o comportamento dos agentes em uma cena jogável.",
+        "project": "Crie um protótipo que mostre como um agente toma decisões e explique as escolhas por trás desse comportamento.",
+        "skills": [
+          "Encontrar rotas pela fase e desviar de obstáculos.",
+          "Definir regras para os agentes decidirem aonde ir e quando agir.",
+          "Testar o comportamento dos agentes em um protótipo jogável."
+        ]
+      },
+      "programming": {
+        "audience": "Para quem está começando a programar jogos, inclusive artistas e designers que querem tirar suas ideias do papel.",
+        "level": "Do iniciante ao intermediário",
+        "format": "Resolva exercícios curtos de programação e aplique o que aprendeu em um jogo.",
+        "project": "Crie um pequeno jogo e mostre o código de uma das mecânicas.",
+        "skills": [
+          "Escrever a lógica de um jogo com condições e laços de repetição.",
+          "Organizar os dados que o jogo precisa acompanhar.",
+          "Implementar e depurar uma mecânica de jogo."
+        ]
+      }
+    },
+    "loading": "Carregando cursos…"
+  },
+  "authFooter": {
+    "signIn": "Ao entrar, você concorda com nossos <terms>Termos de Serviço</terms> e nossa <privacy>Política de Privacidade</privacy>.",
+    "continue": "Ao continuar, você concorda com nossos <terms>Termos de Serviço</terms> e nossa <privacy>Política de Privacidade</privacy>."
+  },
+  "accountForm": {
+    "signIn": "Entrar",
+    "signUp": {
+      "title": "Crie sua conta",
+      "name": "Nome completo",
+      "namePlaceholder": "Ana Silva",
+      "nameRequired": "Informe seu nome completo.",
+      "passwordHint": "Use pelo menos 8 caracteres.",
+      "shortPassword": "A senha deve ter pelo menos 8 caracteres.",
+      "confirm": "Confirmar senha",
+      "confirmRequired": "Confirme sua senha.",
+      "mismatch": "As senhas não coincidem.",
+      "showConfirm": "Mostrar confirmação da senha",
+      "hideConfirm": "Ocultar confirmação da senha",
+      "submit": "Criar conta",
+      "pending": "Criando conta…",
+      "existing": "Já tem uma conta?",
+      "duplicate": "Este e-mail já está cadastrado. Entre ou redefina sua senha.",
+      "failed": "Não foi possível criar sua conta. Confira os dados e tente de novo."
+    },
+    "reset": {
+      "title": "Escolha uma nova senha",
+      "password": "Nova senha",
+      "submit": "Atualizar senha",
+      "pending": "Atualizando senha…",
+      "updated": "Senha atualizada",
+      "updatedDescription": "Agora você pode entrar com a nova senha.",
+      "signIn": "Continuar para entrar",
+      "invalidTitle": "Este link de redefinição não funcionou",
+      "invalidDescription": "Solicite um novo link para redefinir sua senha.",
+      "request": "Solicitar novo link",
+      "reused": "Escolha uma senha que você não usou recentemente.",
+      "failed": "Não foi possível atualizar sua senha. Tente de novo ou solicite um novo link."
+    },
+    "recovery": {
+      "title": "Redefina sua senha",
+      "description": "Informe o e-mail da sua conta para receber um link de redefinição.",
+      "submit": "Enviar link",
+      "pending": "Enviando…",
+      "back": "Voltar ao login",
+      "sent": "Confira seu e-mail",
+      "sentDescription": "Se houver uma conta com o e-mail <address>{email}</address>, você receberá um link para redefinir a senha.",
+      "retryPrompt": "Não recebeu o e-mail?",
+      "retry": "Tentar de novo",
+      "failed": "Não foi possível enviar o link. Tente de novo em alguns minutos."
+    },
+    "limited": "Muitas tentativas. Aguarde um pouco e tente de novo.",
+    "verificationFailed": "Conclua a verificação de segurança e tente de novo."
+  },
   "signIn": {
+    "passwordForm": {
+      "heading": "Boas-vindas",
+      "email": "E-mail",
+      "password": "Senha",
+      "showPassword": "Mostrar senha",
+      "hidePassword": "Ocultar senha",
+      "forgotPassword": "Esqueceu a senha?",
+      "remember": "Lembrar de mim",
+      "rememberLabel": "Lembrar de mim neste dispositivo",
+      "rememberHelp": "Mantém sua sessão neste dispositivo por até 30 dias.",
+      "requireEmail": "Informe seu e-mail.",
+      "invalidEmail": "Informe um endereço de e-mail válido.",
+      "requirePassword": "Informe sua senha.",
+      "submit": "Entrar",
+      "submitting": "Entrando…",
+      "verification": "Verificação de segurança",
+      "verificationFailure": "Conclua a verificação de segurança e tente entrar novamente.",
+      "incorrectCredentials": "E-mail ou senha incorretos. Tente novamente ou redefina sua senha.",
+      "serviceFailure": "O acesso está temporariamente indisponível. Tente novamente em instantes.",
+      "rateLimited": "Muitas tentativas. Aguarde um momento antes de tentar novamente.",
+      "signInFailure": "Não foi possível entrar. Tente novamente ou use outra forma de entrar."
+    },
+    "socialSignIn": "Entrar com uma conta conectada",
+    "googleExchange": {
+      "pending": "Entrando com o Google…",
+      "rejected": "Não foi possível verificar a entrada com o Google. Tente novamente ou escolha outra forma de entrar.",
+      "unavailable": "O acesso com o Google está temporariamente indisponível. Tente novamente ou escolha outra forma de entrar.",
+      "rateLimited": "Muitas tentativas de login com o Google. Aguarde um momento ou escolha outra forma de entrar."
+    },
+    "googleSignUpExchange": {
+      "pending": "Continuando com o Google…",
+      "rejected": "O Google não conseguiu verificar sua conta. Tente novamente ou cadastre-se com e-mail.",
+      "unavailable": "O Google está temporariamente indisponível. Tente novamente ou cadastre-se com e-mail.",
+      "rateLimited": "Muitas tentativas com o Google. Aguarde um momento ou cadastre-se com e-mail."
+    },
+    "signUpWithEmail": "Ou cadastre-se com e-mail",
+    "signInWithEmail": "Ou continue com",
+    "usePassword": "Usar senha",
+    "submitEmail": "Entrar com e-mail",
+    "emailCodeHelp": "Enviaremos um código de uso único para o seu e-mail.",
+    "useEmailCode": "Usar código por e-mail",
+    "verificationProtection": "Protegido pela Cloudflare",
+    "newAccountPrompt": "Ainda não tem conta?",
+    "signUpLink": "Criar conta",
     "continueWithDiscord": "Continuar com o Discord",
     "passwordless": "Entrar sem senha",
     "continueWithWallet": "Continuar com",
@@ -23,11 +851,18 @@
     "walletSigning": "Assinando…",
     "walletConnected": "Conectado:",
     "walletDisconnect": "Desconectar",
+    "walletErrors": {
+      "rejected": "Você recusou a solicitação na sua carteira.",
+      "notFound": "Sua carteira está indisponível neste navegador.",
+      "challenge": "Não foi possível iniciar a sessão com a carteira. Tente novamente.",
+      "botCheck": "Conclua a verificação de segurança e tente novamente.",
+      "verification": "Não foi possível verificar sua carteira. Tente entrar novamente.",
+      "unauthorized": "Conecte sua carteira primeiro.",
+      "disconnected": "Sua carteira foi desconectada. Reconecte-a para entrar.",
+      "generic": "Não foi possível entrar com a carteira. Tente novamente ou use outra forma de entrar.",
+      "verificationInstruction": "Conclua a verificação de segurança para continuar."
+    },
     "guest": {
-      "continueAsGuest": "Continuar como visitante",
-      "busy": "Entrando como visitante...",
-      "disabledMessage": "O acesso como visitante está desativado no momento.",
-      "errorMessage": "Não foi possível iniciar uma sessão de visitante. Tente novamente.",
       "bannerTitle": "Você está navegando como visitante",
       "bannerDescription": "Você tem acesso limitado ao conteúdo público. Crie uma conta para desbloquear a experiência completa e manter seu progresso.",
       "upgradeCta": "Criar sua conta",
@@ -100,6 +935,7 @@
       "pending": "Enviando...",
       "successTitle": "Verifique seu e-mail",
       "successDescription": "Se houver uma conta com esse e-mail, um código de acesso está a caminho.",
+      "successDescriptionWithEmail": "Se houver uma conta com o e-mail {email}, um código de acesso está a caminho.",
       "error": "Não conseguimos enviar o código de acesso agora. Tente novamente."
     },
     "consume": {
@@ -111,7 +947,10 @@
       "pending": "Verificando...",
       "useDifferentEmail": "Usar outro e-mail",
       "errorTitle": "Este código de acesso não pode ser usado",
-      "error": "Ele pode ter expirado ou já ter sido usado. Solicite um novo código e tente novamente."
+      "error": "Confira o código e tente novamente ou solicite um novo.",
+      "expired": "Este código expirou. Solicite um novo código para continuar.",
+      "resend": "Enviar novo código",
+      "resendWait": "Reenviar em {seconds}s"
     },
     "backToSignIn": "Voltar para o login"
   },
@@ -148,27 +987,26 @@
     "backToSignIn": "Voltar para o login"
   },
   "emailVerification": {
-    "title": "Confira sua caixa de entrada",
-    "description": "Enviamos um link de verificação para {email}. Abra-o para verificar seu endereço.",
-    "descriptionNew": "Sua conta está pronta. Enviamos um link de verificação para {email} — abra-o para verificar seu endereço.",
-    "descriptionSignIn": "O acesso fica pausado até {email} ser verificado. Envie um link de verificação ou cole o token de um e-mail que já enviamos.",
+    "title": "Confira seu e-mail",
+    "description": "Abra o link de verificação que enviamos para {email}.",
+    "descriptionSignIn": "Para continuar, envie um link de verificação para {email}.",
+    "signInTitle": "Verifique seu e-mail",
+    "tokenRequired": "Informe o token que recebeu por e-mail.",
     "tokenLabel": "Token de verificação",
-    "tokenDescription": "Não consegue abrir o link? Copie o token do e-mail e cole aqui.",
-    "tokenRejected": "Esse token não funcionou. Pode ter expirado ou já ter sido usado — peça um novo e-mail.",
+    "tokenDescription": "Se o link não abrir, cole o token do e-mail.",
+    "tokenRejected": "Este token pode ter expirado ou já ter sido usado. Solicite um novo e-mail.",
     "verify": "Verificar",
     "verifying": "Verificando…",
     "resend": "Reenviar e-mail",
     "send": "Enviar e-mail de verificação",
     "resendCountdown": "Novo envio em {seconds}s",
-    "resendSent": "Enviamos um novo e-mail de verificação.",
+    "resendSent": "Confira sua caixa de entrada para encontrar o novo link.",
     "resendFailed": "Não foi possível enviar o e-mail. Tente novamente em instantes.",
     "sending": "Enviando…",
-    "passwordRecoveryNote": "Verificar seu e-mail é necessário para redefinir sua senha.",
     "skip": "Por enquanto, não",
     "wrongEmail": "E-mail errado? Sair da conta",
     "differentAccount": "Usar outra conta",
     "verifiedTitle": "Seu e-mail foi verificado",
-    "verifiedDescription": "Tudo certo.",
     "verifiedDescriptionSignIn": "Entre novamente para continuar.",
     "continue": "Continuar",
     "failedTitle": "Este link de verificação não funcionou",

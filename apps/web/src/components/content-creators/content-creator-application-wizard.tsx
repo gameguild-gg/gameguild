@@ -1,346 +1,308 @@
 'use client';
 
 import { Button } from '@game-guild/ui/components/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
 import { Input } from '@game-guild/ui/components/input';
 import { Label } from '@game-guild/ui/components/label';
 import { Textarea } from '@game-guild/ui/components/textarea';
 import { cn } from '@game-guild/ui/lib/utils';
+import { useTranslations, useLocale } from 'next-intl';
 import { usePathname } from 'next/navigation';
 import React, { type FormEvent, useState, useTransition } from 'react';
 import { submitContentCreatorApplicationAction } from '@/lib/content-creators/actions';
 import { trackVerifiedConversion } from '@/lib/analytics/track-conversion';
-import {
-    validateContentCreatorApplicationStep,
-    type ContentCreatorApplicationInput,
-} from '@/lib/content-creators/validation';
+import { validateContentCreatorApplicationStep, type ContentCreatorApplicationInput } from '@/lib/content-creators/validation';
 
-const focusAreas = [
-    'Game design',
-    'Game programming',
-    'Game art and animation',
-    'Audio and music',
-    'Production and business',
-    'Community and marketing',
-] as const;
-
-const contentFormats = ['Written courses', 'Video lessons', 'Live workshops', 'Assignments and critiques'] as const;
+const focusAreas = {
+  design: 'Game design',
+  programming: 'Game programming',
+  art: 'Game art and animation',
+  audio: 'Audio and music',
+  production: 'Production and business',
+  community: 'Community and marketing',
+} as const;
+const contentFormats = { written: 'Written courses', video: 'Video lessons', live: 'Live workshops', feedback: 'Assignments and critiques' } as const;
 
 const initialInput: ContentCreatorApplicationInput = {
-    name: '',
-    email: '',
-    focusArea: '',
-    portfolioUrl: '',
-    motivation: '',
-    creatorHandle: '',
-    bio: '',
-    links: '',
-    preferredFormats: [],
-    courseTitle: '',
-    courseAudience: '',
-    courseOutline: '',
+  name: '',
+  email: '',
+  focusArea: '',
+  portfolioUrl: '',
+  motivation: '',
+  creatorHandle: '',
+  bio: '',
+  links: '',
+  preferredFormats: [],
+  courseTitle: '',
+  courseAudience: '',
+  courseOutline: '',
 };
 
-const steps = [
-    {
-        index: 1,
-        title: 'Application',
-        description: 'Introduce yourself and tell us why you want to create content with GameGuild.',
-    },
-    {
-        index: 2,
-        title: 'Creator profile',
-        description: 'Set up the public profile your audience will see once you are approved.',
-    },
-    {
-        index: 3,
-        title: 'First course setup',
-        description: 'Sketch the first course you want to publish so reviewers can plan your onboarding.',
-    },
-] as const;
+const steps = ['application', 'profile', 'course'] as const;
 
 /**
  * Multi-step "be a content creator" application wizard (issue #105): application,
  * creator profile, and first course setup, submitted as one course proposal.
  */
 export function ContentCreatorApplicationWizard(): React.JSX.Element {
-    const pathname = usePathname();
-    const [step, setStep] = useState<1 | 2 | 3>(1);
-    const [input, setInput] = useState<ContentCreatorApplicationInput>(initialInput);
-    const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
-    const [isPending, startTransition] = useTransition();
+  const t = useTranslations('creatorApplication');
+  const locale = useLocale();
+  const pathname = usePathname();
+  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [input, setInput] = useState<ContentCreatorApplicationInput>(initialInput);
+  const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [isPending, startTransition] = useTransition();
 
-    function updateField<K extends keyof ContentCreatorApplicationInput>(
-        field: K,
-        value: ContentCreatorApplicationInput[K],
-    ) {
-        setInput((current) => ({ ...current, [field]: value }));
+  function updateField<K extends keyof ContentCreatorApplicationInput>(field: K, value: ContentCreatorApplicationInput[K]) {
+    setInput((current) => ({ ...current, [field]: value }));
+  }
+
+  function toggleFormat(format: string) {
+    setInput((current) => ({
+      ...current,
+      preferredFormats: current.preferredFormats.includes(format)
+        ? current.preferredFormats.filter((candidate) => candidate !== format)
+        : [...current.preferredFormats, format],
+    }));
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const error = validateContentCreatorApplicationStep(step, input, (field) => t('errors.' + field));
+    if (error) {
+      setFeedback({ type: 'error', message: error });
+      return;
+    }
+    setFeedback(null);
+
+    if (step !== 3) {
+      setStep(step === 1 ? 2 : 3);
+      return;
     }
 
-    function toggleFormat(format: string) {
-        setInput((current) => ({
-            ...current,
-            preferredFormats: current.preferredFormats.includes(format)
-                ? current.preferredFormats.filter((candidate) => candidate !== format)
-                : [...current.preferredFormats, format],
-        }));
-    }
+    startTransition(async () => {
+      const result = await submitContentCreatorApplicationAction({ ...input, pagePath: pathname, locale });
 
-    function continueToNextStep() {
-        const error = validateContentCreatorApplicationStep(step, input);
-        if (error) {
-            setFeedback({ type: 'error', message: error });
-            return;
-        }
-        setFeedback(null);
-        setStep((current) => (current < 3 ? ((current + 1) as 1 | 2 | 3) : current));
-    }
+      if (!result.success) {
+        setFeedback({ type: 'error', message: locale === 'pt-BR' ? t('failure') : result.error });
+        return;
+      }
 
-    function handleSubmit(event: FormEvent<HTMLFormElement>) {
-        event.preventDefault();
-        setFeedback(null);
-
-        startTransition(async () => {
-            const result = await submitContentCreatorApplicationAction({ ...input, pagePath: pathname });
-
-            if (!result.success) {
-                setFeedback({ type: 'error', message: result.error });
-                return;
-            }
-
-            // Verified application_submitted conversion (#1222): only when the
-            // backend returned the authoritative proposal id. Consent gating
-            // and dedupe happen inside the tracker, which never throws.
-            if (result.applicationId) {
-                trackVerifiedConversion({
-                    milestone: 'application_submitted',
-                    status: 'completed',
-                    authoritativeId: result.applicationId,
-                });
-            }
-
-            setFeedback({ type: 'success', message: result.message });
-            setInput(initialInput);
-            setStep(1);
+      // Verified application_submitted conversion (#1222): only when the
+      // backend returned the authoritative proposal id. Consent gating
+      // and dedupe happen inside the tracker, which never throws.
+      if (result.applicationId) {
+        trackVerifiedConversion({
+          milestone: 'application_submitted',
+          status: 'completed',
+          authoritativeId: result.applicationId,
         });
-    }
+      }
 
-    const activeStep = steps[step - 1];
+      setFeedback({ type: 'success', message: t('success') });
+      setInput(initialInput);
+      setStep(1);
+    });
+  }
 
-    return (
-        <Card className="mx-auto w-full max-w-3xl" data-testid="content-creator-application">
-            <CardHeader>
-                <div className="mb-4 flex items-center gap-2" aria-label={`Application step ${step} of 3`}>
-                    {steps.map((candidate) => (
-                        <div
-                            key={candidate.index}
-                            className={cn(
-                                'h-1.5 flex-1 rounded-full',
-                                candidate.index <= step ? 'bg-primary' : 'bg-muted',
-                            )}
-                        />
-                    ))}
+  const activeStep = steps[step - 1];
+  const titleRef = React.useRef<HTMLHeadingElement>(null);
+  const previousStep = React.useRef(step);
+  React.useEffect(() => {
+    if (previousStep.current !== step) titleRef.current?.focus();
+    previousStep.current = step;
+  }, [step]);
+
+  return (
+    <Card
+      className="w-full min-w-0 border-white/10 bg-guild-panel text-white shadow-none [&_input:not([type=checkbox])]:h-11 [&_input]:text-base [&_textarea]:text-base [&_label]:leading-snug [&_input]:focus-visible:ring-guild-accent/50 [&_textarea]:focus-visible:ring-guild-accent/50"
+      data-testid="content-creator-application"
+    >
+      <CardHeader className="px-4 sm:px-6">
+        {feedback?.type === 'success' && (
+          <p role="status" className="mb-4 rounded-md bg-emerald-500/10 px-3 py-2 text-sm text-emerald-300">
+            {feedback.message}
+          </p>
+        )}
+        <div className="mb-3 flex items-center gap-2" aria-hidden="true">
+          {steps.map((candidate, index) => (
+            <div key={candidate} className={cn('h-1.5 flex-1 rounded-full', index < step ? 'bg-guild-accent' : 'bg-white/15')} />
+          ))}
+        </div>
+        <h2 ref={titleRef} tabIndex={-1} className="scroll-mt-24 text-xl font-bold tracking-tight text-balance focus-visible:outline-guild-accent sm:text-2xl">
+          {t('step', { step, title: t('steps.' + activeStep) })}
+        </h2>
+        <CardDescription className="leading-relaxed text-zinc-300">{t('descriptions.' + activeStep)}</CardDescription>
+      </CardHeader>
+
+      <CardContent className="px-4 sm:px-6">
+        <form onSubmit={handleSubmit} className="space-y-5" noValidate>
+          {step === 1 ? (
+            <div className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="creator-name">{t('name')}</Label>
+                  <Input
+                    id="creator-name"
+                    value={input.name}
+                    onChange={(event) => updateField('name', event.target.value)}
+                    placeholder="Ada Lovelace"
+                    autoComplete="name"
+                  />
                 </div>
-                <CardTitle className="text-2xl">
-                    Step {activeStep.index} of 3 — {activeStep.title}
-                </CardTitle>
-                <CardDescription>{activeStep.description}</CardDescription>
-            </CardHeader>
+                <div className="space-y-2">
+                  <Label htmlFor="creator-email">{t('email')}</Label>
+                  <Input
+                    id="creator-email"
+                    type="email"
+                    value={input.email}
+                    onChange={(event) => updateField('email', event.target.value)}
+                    placeholder={t('emailExample')}
+                    autoComplete="email"
+                  />
+                </div>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="creator-focus">{t('focusArea')}</Label>
+                  <select
+                    id="creator-focus"
+                    value={input.focusArea}
+                    onChange={(event) => updateField('focusArea', event.target.value)}
+                    className="h-11 w-full min-w-0 rounded-md border border-white/15 bg-guild-panel px-3 text-base focus-visible:outline-guild-accent"
+                  >
+                    <option value="">{t('choose')}</option>
+                    {Object.entries(focusAreas).map(([key, area]) => (
+                      <option key={area} value={area}>
+                        {t('areas.' + key)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="creator-portfolio">{t('portfolio')}</Label>
+                  <Input
+                    id="creator-portfolio"
+                    value={input.portfolioUrl ?? ''}
+                    onChange={(event) => updateField('portfolioUrl', event.target.value)}
+                    placeholder="https://"
+                  />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="creator-motivation">{t('motivation')}</Label>
+                <Textarea
+                  id="creator-motivation"
+                  value={input.motivation}
+                  onChange={(event) => updateField('motivation', event.target.value)}
+                  placeholder={t('motivationHint')}
+                  rows={5}
+                />
+              </div>
+            </div>
+          ) : null}
 
-            <CardContent>
-                <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-                    {step === 1 ? (
-                        <div className="space-y-4">
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                <div className="space-y-2">
-                                    <Label htmlFor="creator-name">Full name</Label>
-                                    <Input
-                                        id="creator-name"
-                                        value={input.name}
-                                        onChange={(event) => updateField('name', event.target.value)}
-                                        placeholder="Ada Lovelace"
-                                        autoComplete="name"
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="creator-email">Email</Label>
-                                    <Input
-                                        id="creator-email"
-                                        type="email"
-                                        value={input.email}
-                                        onChange={(event) => updateField('email', event.target.value)}
-                                        placeholder="you@example.com"
-                                        autoComplete="email"
-                                    />
-                                </div>
-                            </div>
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                <div className="space-y-2">
-                                    <Label htmlFor="creator-focus">Content area</Label>
-                                    <select
-                                        id="creator-focus"
-                                        value={input.focusArea}
-                                        onChange={(event) => updateField('focusArea', event.target.value)}
-                                        className="h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                                    >
-                                        <option value="">Select an area…</option>
-                                        {focusAreas.map((area) => (
-                                            <option key={area} value={area}>
-                                                {area}
-                                            </option>
-                                        ))}
-                                    </select>
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="creator-portfolio">Portfolio or channel URL (optional)</Label>
-                                    <Input
-                                        id="creator-portfolio"
-                                        value={input.portfolioUrl ?? ''}
-                                        onChange={(event) => updateField('portfolioUrl', event.target.value)}
-                                        placeholder="https://"
-                                    />
-                                </div>
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="creator-motivation">Why do you want to create with us?</Label>
-                                <Textarea
-                                    id="creator-motivation"
-                                    value={input.motivation}
-                                    onChange={(event) => updateField('motivation', event.target.value)}
-                                    placeholder="Share your motivation, experience, and the kind of content you love making."
-                                    rows={5}
-                                />
-                            </div>
-                        </div>
-                    ) : null}
+          {step === 2 ? (
+            <div className="space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <div className="space-y-2">
+                  <Label htmlFor="creator-handle">{t('handle')}</Label>
+                  <Input
+                    id="creator-handle"
+                    value={input.creatorHandle}
+                    onChange={(event) => updateField('creatorHandle', event.target.value)}
+                    placeholder="shaderwizard"
+                  />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="creator-links">{t('links')}</Label>
+                  <Input id="creator-links" value={input.links ?? ''} onChange={(event) => updateField('links', event.target.value)} placeholder="https://" />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="creator-bio">{t('bio')}</Label>
+                <Textarea id="creator-bio" value={input.bio} onChange={(event) => updateField('bio', event.target.value)} placeholder={t('bioHint')} rows={5} />
+              </div>
+              <fieldset className="space-y-2">
+                <legend className="text-sm font-medium">{t('formatsLabel')}</legend>
+                <div className="flex flex-wrap gap-2">
+                  {Object.entries(contentFormats).map(([key, format]) => (
+                    <label
+                      key={format}
+                      className={cn(
+                        'inline-flex min-h-11 cursor-pointer items-center rounded-lg border px-3 py-1.5 text-sm transition has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-guild-accent',
+                        input.preferredFormats.includes(format)
+                          ? 'border-guild-accent bg-guild-accent/10 text-guild-accent'
+                          : 'border-white/20 text-zinc-200 hover:bg-white/10',
+                      )}
+                    >
+                      <input type="checkbox" className="sr-only" checked={input.preferredFormats.includes(format)} onChange={() => toggleFormat(format)} />
+                      {t('formats.' + key)}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            </div>
+          ) : null}
 
-                    {step === 2 ? (
-                        <div className="space-y-4">
-                            <div className="grid gap-4 sm:grid-cols-2">
-                                <div className="space-y-2">
-                                    <Label htmlFor="creator-handle">Creator handle</Label>
-                                    <Input
-                                        id="creator-handle"
-                                        value={input.creatorHandle}
-                                        onChange={(event) => updateField('creatorHandle', event.target.value)}
-                                        placeholder="shaderwizard"
-                                    />
-                                </div>
-                                <div className="space-y-2">
-                                    <Label htmlFor="creator-links">Site or social links (optional)</Label>
-                                    <Input
-                                        id="creator-links"
-                                        value={input.links ?? ''}
-                                        onChange={(event) => updateField('links', event.target.value)}
-                                        placeholder="https://"
-                                    />
-                                </div>
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="creator-bio">Creator bio</Label>
-                                <Textarea
-                                    id="creator-bio"
-                                    value={input.bio}
-                                    onChange={(event) => updateField('bio', event.target.value)}
-                                    placeholder="What you teach, what you have shipped, and how you like to work with learners."
-                                    rows={5}
-                                />
-                            </div>
-                            <fieldset className="space-y-2">
-                                <legend className="text-sm font-medium">Preferred formats</legend>
-                                <div className="flex flex-wrap gap-2">
-                                    {contentFormats.map((format) => (
-                                        <label
-                                            key={format}
-                                            className={cn(
-                                                'cursor-pointer rounded-full border px-3 py-1.5 text-sm transition',
-                                                input.preferredFormats.includes(format)
-                                                    ? 'border-primary bg-primary/10 text-primary'
-                                                    : 'border-input text-muted-foreground hover:bg-accent',
-                                            )}
-                                        >
-                                            <input
-                                                type="checkbox"
-                                                className="sr-only"
-                                                checked={input.preferredFormats.includes(format)}
-                                                onChange={() => toggleFormat(format)}
-                                            />
-                                            {format}
-                                        </label>
-                                    ))}
-                                </div>
-                            </fieldset>
-                        </div>
-                    ) : null}
+          {step === 3 ? (
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="creator-course-title">{t('courseTitle')}</Label>
+                <Input
+                  id="creator-course-title"
+                  value={input.courseTitle}
+                  onChange={(event) => updateField('courseTitle', event.target.value)}
+                  placeholder={t('titleExample')}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="creator-course-audience">{t('audience')}</Label>
+                <Input
+                  id="creator-course-audience"
+                  value={input.courseAudience}
+                  onChange={(event) => updateField('courseAudience', event.target.value)}
+                  placeholder={t('audienceExample')}
+                />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="creator-course-outline">{t('outline')}</Label>
+                <Textarea
+                  id="creator-course-outline"
+                  value={input.courseOutline}
+                  onChange={(event) => updateField('courseOutline', event.target.value)}
+                  placeholder={t('outlineExample')}
+                  rows={6}
+                />
+              </div>
+            </div>
+          ) : null}
 
-                    {step === 3 ? (
-                        <div className="space-y-4">
-                            <div className="space-y-2">
-                                <Label htmlFor="creator-course-title">First course working title</Label>
-                                <Input
-                                    id="creator-course-title"
-                                    value={input.courseTitle}
-                                    onChange={(event) => updateField('courseTitle', event.target.value)}
-                                    placeholder="Shader Basics for Game Developers"
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="creator-course-audience">Who is it for?</Label>
-                                <Input
-                                    id="creator-course-audience"
-                                    value={input.courseAudience}
-                                    onChange={(event) => updateField('courseAudience', event.target.value)}
-                                    placeholder="Intermediate developers comfortable with Unity but new to shaders"
-                                />
-                            </div>
-                            <div className="space-y-2">
-                                <Label htmlFor="creator-course-outline">Course outline sketch</Label>
-                                <Textarea
-                                    id="creator-course-outline"
-                                    value={input.courseOutline}
-                                    onChange={(event) => updateField('courseOutline', event.target.value)}
-                                    placeholder="Week 1: rendering pipeline basics; Week 2: first shader; Week 3: lighting models; final project: stylized water."
-                                    rows={6}
-                                />
-                            </div>
-                        </div>
-                    ) : null}
+          {feedback?.type === 'error' && (
+            <p role="alert" className="rounded-md bg-red-400/10 px-3 py-2 text-sm text-red-200">
+              {feedback.message}
+            </p>
+          )}
 
-                    {feedback ? (
-                        <p
-                            role="status"
-                            className={cn(
-                                'rounded-md px-3 py-2 text-sm',
-                                feedback.type === 'success'
-                                    ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                                    : 'bg-destructive/10 text-destructive',
-                            )}
-                        >
-                            {feedback.message}
-                        </p>
-                    ) : null}
-
-                    <div className="flex items-center justify-between">
-                        <Button
-                            type="button"
-                            variant="outline"
-                            onClick={() => setStep((current) => (current > 1 ? ((current - 1) as 1 | 2 | 3) : current))}
-                            disabled={step === 1 || isPending}
-                        >
-                            Back
-                        </Button>
-                        {step < 3 ? (
-                            <Button type="button" onClick={continueToNextStep} disabled={isPending}>
-                                Continue
-                            </Button>
-                        ) : (
-                            <Button type="submit" disabled={isPending}>
-                                {isPending ? 'Submitting…' : 'Submit application'}
-                            </Button>
-                        )}
-                    </div>
-                </form>
-            </CardContent>
-        </Card>
-    );
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="min-h-11"
+              onClick={() => {
+                setFeedback(null);
+                setStep(step === 3 ? 2 : 1);
+              }}
+              disabled={step === 1 || isPending}
+            >
+              {t('back')}
+            </Button>
+            <Button type="submit" className="min-h-11 rounded-xl bg-guild-accent px-4 font-bold text-zinc-950 hover:bg-guild-hover" disabled={isPending}>
+              {step < 3 ? t('next') : isPending ? t('sending') : t('submit')}
+            </Button>
+          </div>
+        </form>
+      </CardContent>
+    </Card>
+  );
 }

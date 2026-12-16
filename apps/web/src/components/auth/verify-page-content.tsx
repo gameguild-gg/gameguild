@@ -1,9 +1,12 @@
 "use client";
 
-import { useEffect, useState, useSyncExternalStore, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@game-guild/client/react";
 import { Link } from "@/i18n/navigation";
+import { AccountCard, accountLinkClassName } from "@/components/auth/account-card";
+import { accountSubmitClassName } from "@/components/auth/sign-in-control-styles";
+import { cn } from "@/lib/utils";
 import { recoverFromStaleServerAction } from "@/lib/auth/server-action-errors";
 import {
   MAX_VERIFICATION_TOKEN_LENGTH,
@@ -16,15 +19,9 @@ import {
 } from "@/lib/auth/password-actions";
 import { Button } from "@game-guild/ui/components/button";
 import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@game-guild/ui/components/card";
-import {
   Field,
   FieldDescription,
+  FieldError,
   FieldGroup,
   FieldLabel,
 } from "@game-guild/ui/components/field";
@@ -49,15 +46,9 @@ export type VerifyPageState =
   /** The token was invalid, expired or already used. */
   | { kind: "failed"; email: string };
 
-type Notice = { tone: "error" | "success"; text: string } | null;
+type Notice = { action: "verify" | "resend"; tone: "error" | "success"; text: string } | null;
 
-const CARD_CLASS = "border-white/10 bg-slate-900/85 text-white shadow-2xl shadow-sky-950/30 backdrop-blur";
-
-const PENDING_DESCRIPTION: Record<VerifyPageOrigin, "descriptionNew" | "descriptionSignIn" | "description"> = {
-  "sign-up": "descriptionNew",
-  "sign-in": "descriptionSignIn",
-  returning: "description",
-};
+const secondaryButtonClassName = "min-h-10 w-full rounded-xl border-white/10 text-zinc-200 hover:bg-white/10 hover:text-white sm:min-h-11";
 
 /**
  * Email-verification page (#1298 J1).
@@ -72,11 +63,15 @@ const PENDING_DESCRIPTION: Record<VerifyPageOrigin, "descriptionNew" | "descript
 export function VerifyPageContent({
   state,
   redirectTo,
+  signInPath = "/sign-in",
+  signUpPath = "/sign-up",
   signedIn,
 }: {
   state: VerifyPageState;
   /** Where "Continue" and "Skip for now" go; already allow-listed by the caller. */
   redirectTo: string;
+  signInPath?: string;
+  signUpPath?: string;
   signedIn: boolean;
 }) {
   const t = useTranslations("emailVerification");
@@ -86,6 +81,7 @@ export function VerifyPageContent({
     () => true,
     () => false,
   );
+  const headingRef = useRef<HTMLHeadingElement>(null);
   const [view, setView] = useState<VerifyPageState>(state);
   const [notice, setNotice] = useState<Notice>(null);
   const [busy, setBusy] = useState<"verify" | "resend" | null>(null);
@@ -108,6 +104,12 @@ export function VerifyPageContent({
     return () => window.clearInterval(timer);
   }, [counting]);
 
+  const previousView = useRef(view.kind);
+  useEffect(() => {
+    if (previousView.current !== view.kind) headingRef.current?.focus();
+    previousView.current = view.kind;
+  }, [view.kind]);
+
   useEffect(() => {
     if (view.kind !== "verified") return;
     // Tell the signed-in session about the new verdict so the reminder banner
@@ -119,16 +121,20 @@ export function VerifyPageContent({
 
   async function handleVerify(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy) return;
+    if (!isHydrated || busy) return;
     const token = (new FormData(event.currentTarget).get("token") as string).trim();
-    if (!token) return;
+    if (!token) {
+      setNotice({ action: "verify", tone: "error", text: t("tokenRequired") });
+      event.currentTarget.querySelector("input")?.focus();
+      return;
+    }
 
     setBusy("verify");
     setNotice(null);
     try {
       const result = await verifyEmailAction(token);
       if (!result.success) {
-        setNotice({ tone: "error", text: t("tokenRejected") });
+        setNotice({ action: "verify", tone: "error", text: t("tokenRejected") });
         return;
       }
       setView({
@@ -138,7 +144,7 @@ export function VerifyPageContent({
       });
     } catch (error) {
       if (recoverFromStaleServerAction(error)) return;
-      setNotice({ tone: "error", text: t("tokenRejected") });
+      setNotice({ action: "verify", tone: "error", text: t("tokenRejected") });
     } finally {
       setBusy(null);
     }
@@ -146,7 +152,7 @@ export function VerifyPageContent({
 
   async function handleResend(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (busy || counting) return;
+    if (!isHydrated || busy || counting) return;
     const email =
       view.kind === "failed"
         ? (new FormData(event.currentTarget).get("email") as string).trim()
@@ -158,16 +164,18 @@ export function VerifyPageContent({
     try {
       const result = await resendVerificationEmailAction(email);
       if (!result.success) {
-        setNotice({ tone: "error", text: t("resendFailed") });
+        setNotice({ action: "resend", tone: "error", text: t("resendFailed") });
         return;
       }
-      setCooldownUntil(Date.now() + VERIFICATION_RESEND_COOLDOWN_MS);
+      const sentAt = Date.now();
+      setNow(sentAt);
+      setCooldownUntil(sentAt + VERIFICATION_RESEND_COOLDOWN_MS);
       setSentHere(true);
-      setNotice({ tone: "success", text: t("resendSent") });
+      setNotice({ action: "resend", tone: "success", text: t("resendSent") });
       if (view.kind === "failed") setView({ kind: "pending", email, origin: "returning" });
     } catch (error) {
       if (recoverFromStaleServerAction(error)) return;
-      setNotice({ tone: "error", text: t("resendFailed") });
+      setNotice({ action: "resend", tone: "error", text: t("resendFailed") });
     } finally {
       setBusy(null);
     }
@@ -177,8 +185,8 @@ export function VerifyPageContent({
   // back to where they were heading.
   function continueTo() {
     window.location.href =
-      view.kind === "verified" && view.signInAgain
-        ? `/sign-in?redirectTo=${encodeURIComponent(redirectTo)}`
+      view.kind === "verified" && (view.signInAgain || !signedIn)
+        ? `${signInPath}?redirectTo=${encodeURIComponent(redirectTo)}`
         : redirectTo;
   }
 
@@ -187,153 +195,169 @@ export function VerifyPageContent({
 
   if (view.kind === "verified") {
     return (
-      <Card role="status" data-testid="email-verification-verified" className={CARD_CLASS}>
-        <CardHeader className="text-center">
-          <CardTitle className="text-2xl">
-            <h1>{t("verifiedTitle")}</h1>
-          </CardTitle>
-          <CardDescription className="text-slate-300">
-            {t(view.signInAgain ? "verifiedDescriptionSignIn" : "verifiedDescription")}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <Button type="button" onClick={continueTo} data-testid="email-verification-continue">
-            {t("continue")}
-          </Button>
-        </CardContent>
-      </Card>
+      <AccountCard
+        screen="verify"
+        data-testid="email-verification-verified"
+        heading={t("verifiedTitle")}
+        headingRef={headingRef}
+        description={view.signInAgain || !signedIn ? t("verifiedDescriptionSignIn") : undefined}
+      >
+        <Button type="button" disabled={!isHydrated} onClick={continueTo} className={accountSubmitClassName} data-testid="email-verification-continue">
+          {t("continue")}
+        </Button>
+      </AccountCard>
     );
   }
 
+  const resendNotice = notice?.action === "resend" && (
+    <p
+      role={notice.tone === "error" ? "alert" : "status"}
+      data-testid={`email-verification-${notice.tone}`}
+      className={cn("text-sm", notice.tone === "error" ? "text-red-300" : "text-zinc-200")}
+    >
+      {notice.text}
+    </p>
+  );
+
+  if (view.kind === "failed") {
+    return (
+      <AccountCard screen="verify" heading={t("failedTitle")} headingRef={headingRef} description={t("failedDescription")}>
+        <form method="post" onSubmit={(event) => void handleResend(event)} aria-busy={resending}>
+          <FieldGroup className="gap-3 sm:gap-4">
+            <Field className="gap-1 sm:gap-2">
+              <FieldLabel htmlFor="email-verification-email">{t("emailLabel")}</FieldLabel>
+              <Input
+                id="email-verification-email"
+                name="email"
+                type="email"
+                autoComplete="email"
+                enterKeyHint="send"
+                defaultValue={view.email}
+                required
+                disabled={resending}
+                className="px-4"
+              />
+            </Field>
+            {resendNotice}
+            <Button type="submit" disabled={!isHydrated || resending} className={accountSubmitClassName} data-testid="email-verification-request">
+              {t(resending ? "sending" : "requestNew")}
+            </Button>
+          </FieldGroup>
+        </form>
+      </AccountCard>
+    );
+  }
+
+  const interruptedSignIn = view.origin === "sign-in";
+  const tokenError = notice?.action === "verify" ? notice.text : undefined;
+  const sendForm = (
+    <form method="post" onSubmit={(event) => void handleResend(event)} aria-busy={resending}>
+      <FieldGroup className="gap-2">
+        {resendNotice}
+        <Button
+          type="submit"
+          variant={interruptedSignIn ? "default" : "outline"}
+          disabled={!isHydrated || busy !== null || counting}
+          className={interruptedSignIn ? accountSubmitClassName : secondaryButtonClassName}
+          data-testid="email-verification-resend"
+        >
+          {resending
+            ? t("sending")
+            : isHydrated && counting
+              ? t("resendCountdown", { seconds: secondsLeft })
+              : view.origin === "sign-up" || sentHere
+                ? t("resend")
+                : t("send")}
+        </Button>
+      </FieldGroup>
+    </form>
+  );
+
+  const footer = (
+    <div className="flex flex-wrap items-center justify-center gap-x-4 text-balance">
+      {view.origin === "sign-up" && (
+        <button type="button" disabled={!isHydrated} className={cn(accountLinkClassName, "min-h-10")} onClick={continueTo} data-testid="email-verification-skip">
+          {t("skip")}
+        </button>
+      )}
+      {signedIn && (
+        <button
+          type="button"
+          className={cn(accountLinkClassName, "min-h-10")}
+          disabled={!isHydrated}
+          onClick={() => void signOut({ redirectTo: signUpPath })}
+          data-testid="email-verification-sign-out"
+        >
+          {t("wrongEmail")}
+        </button>
+      )}
+      {interruptedSignIn && (
+        <Link
+          href={`/sign-in?redirectTo=${encodeURIComponent(redirectTo)}`}
+          className={cn(accountLinkClassName, "min-h-10")}
+          data-testid="email-verification-different-account"
+        >
+          {t("differentAccount")}
+        </Link>
+      )}
+    </div>
+  );
+
   return (
-    <Card className={CARD_CLASS}>
-      <CardHeader className="text-center">
-        <CardTitle className="text-2xl">
-          <h1>{view.kind === "failed" ? t("failedTitle") : t("title")}</h1>
-        </CardTitle>
-        <CardDescription className="text-slate-300">
-          {view.kind === "failed"
-            ? t("failedDescription")
-            : t(PENDING_DESCRIPTION[view.origin], { email: view.email })}
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <FieldGroup>
-          {notice && (
-            <p
-              role={notice.tone === "error" ? "alert" : "status"}
-              data-testid={`email-verification-${notice.tone}`}
-              className="text-sm text-slate-200"
+    <AccountCard
+      screen="verify"
+      heading={t(interruptedSignIn ? "signInTitle" : "title")}
+      headingRef={headingRef}
+      description={t(interruptedSignIn && !sentHere ? "descriptionSignIn" : "description", { email: view.email })}
+      footer={view.origin === "sign-up" || signedIn || interruptedSignIn ? footer : undefined}
+    >
+      <FieldGroup className="gap-4 sm:gap-5 [@media(max-width:639px)_and_(max-height:640px)]:gap-3">
+        {interruptedSignIn && sendForm}
+        <form method="post" onSubmit={(event) => void handleVerify(event)} aria-busy={verifying} noValidate>
+          <FieldGroup className="gap-3 sm:gap-4">
+            <Field className="gap-1 sm:gap-2">
+              <FieldLabel htmlFor="email-verification-token">{t("tokenLabel")}</FieldLabel>
+              <Input
+                id="email-verification-token"
+                name="token"
+                type="text"
+                autoComplete="one-time-code"
+                autoCapitalize="none"
+                spellCheck={false}
+                enterKeyHint="go"
+                maxLength={MAX_VERIFICATION_TOKEN_LENGTH}
+                required
+                disabled={verifying}
+                aria-invalid={Boolean(tokenError)}
+                aria-describedby="email-verification-token-help"
+                className="px-4 font-mono"
+                onChange={() => {
+                  if (tokenError) setNotice(null);
+                }}
+              />
+              {tokenError ? (
+                <FieldError id="email-verification-token-help" className="text-red-300" data-testid="email-verification-error">
+                  {tokenError}
+                </FieldError>
+              ) : (
+                <FieldDescription id="email-verification-token-help" className="text-xs text-zinc-400">
+                  {t("tokenDescription")}
+                </FieldDescription>
+              )}
+            </Field>
+            <Button
+              type="submit"
+              variant={interruptedSignIn ? "outline" : "default"}
+              disabled={!isHydrated || busy !== null}
+              className={interruptedSignIn ? secondaryButtonClassName : accountSubmitClassName}
+              data-testid="email-verification-submit"
             >
-              {notice.text}
-            </p>
-          )}
-
-          {view.kind === "failed" ? (
-            <form onSubmit={(event) => void handleResend(event)}>
-              <FieldGroup>
-                <Field>
-                  <FieldLabel htmlFor="email-verification-email">{t("emailLabel")}</FieldLabel>
-                  <Input
-                    id="email-verification-email"
-                    name="email"
-                    type="email"
-                    autoComplete="email"
-                    defaultValue={view.email}
-                    required
-                    disabled={resending}
-                    className="border-white/10 bg-white/5 text-white"
-                  />
-                </Field>
-                <Button type="submit" disabled={resending} data-testid="email-verification-request">
-                  {resending ? t("sending") : t("requestNew")}
-                </Button>
-              </FieldGroup>
-            </form>
-          ) : (
-            <>
-              <form onSubmit={(event) => void handleVerify(event)}>
-                <FieldGroup>
-                  <Field>
-                    <FieldLabel htmlFor="email-verification-token">{t("tokenLabel")}</FieldLabel>
-                    <Input
-                      id="email-verification-token"
-                      name="token"
-                      type="text"
-                      autoComplete="off"
-                      maxLength={MAX_VERIFICATION_TOKEN_LENGTH}
-                      required
-                      disabled={verifying}
-                      aria-invalid={notice?.tone === "error" || undefined}
-                      className="border-white/10 bg-white/5 font-mono text-white"
-                    />
-                    <FieldDescription className="text-slate-400">{t("tokenDescription")}</FieldDescription>
-                  </Field>
-                  <Button type="submit" disabled={verifying} data-testid="email-verification-submit">
-                    {verifying ? t("verifying") : t("verify")}
-                  </Button>
-                </FieldGroup>
-              </form>
-
-              <form onSubmit={(event) => void handleResend(event)}>
-                <Button
-                  type="submit"
-                  variant="outline"
-                  disabled={resending || verifying || counting}
-                  className="w-full border-white/10 text-slate-200 hover:bg-white/10 hover:text-white"
-                  data-testid="email-verification-resend"
-                >
-                  {resending
-                    ? t("sending")
-                    : isHydrated && counting
-                      ? t("resendCountdown", { seconds: secondsLeft })
-                      : view.origin === "sign-up" || sentHere
-                        ? t("resend")
-                        : t("send")}
-                </Button>
-              </form>
-
-              <p className="text-xs text-slate-400">{t("passwordRecoveryNote")}</p>
-
-              <div className="flex flex-col gap-2 text-center text-sm">
-                {view.origin === "sign-up" && (
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    className="text-sky-200 hover:bg-white/10 hover:text-sky-100"
-                    onClick={continueTo}
-                    data-testid="email-verification-skip"
-                  >
-                    {t("skip")}
-                  </Button>
-                )}
-                {signedIn && (
-                  <Button
-                    type="button"
-                    variant="link"
-                    className="text-slate-400 underline-offset-4 hover:text-white"
-                    onClick={() => {
-                      void signOut({ redirectTo: "/sign-up" });
-                    }}
-                    data-testid="email-verification-sign-out"
-                  >
-                    {t("wrongEmail")}
-                  </Button>
-                )}
-                {view.origin === "sign-in" && (
-                  <Link
-                    href="/sign-in"
-                    className="text-slate-400 underline-offset-4 hover:text-white"
-                    data-testid="email-verification-different-account"
-                  >
-                    {t("differentAccount")}
-                  </Link>
-                )}
-              </div>
-            </>
-          )}
-        </FieldGroup>
-      </CardContent>
-    </Card>
+              {t(verifying ? "verifying" : "verify")}
+            </Button>
+          </FieldGroup>
+        </form>
+        {!interruptedSignIn && sendForm}
+      </FieldGroup>
+    </AccountCard>
   );
 }

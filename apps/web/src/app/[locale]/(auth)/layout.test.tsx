@@ -13,6 +13,9 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/auth', () => ({ auth: mocks.auth }));
 vi.mock('next/headers', () => ({ headers: mocks.headers }));
 vi.mock('next/navigation', () => ({ redirect: mocks.redirect }));
+vi.mock('next-intl/server', () => ({
+  getTranslations: async () => ({ rich: (key: string) => key }),
+}));
 vi.mock('@/components/brand/game-guild-logo', () => ({
   GameGuildLogo: () => <div data-testid="game-guild-logo" />,
 }));
@@ -55,6 +58,17 @@ describe('(auth) layout authenticated redirect (issue #864)', () => {
         params: Promise.resolve({ locale: 'en-US' }),
       } as never),
     ).rejects.toThrow('redirect:/en-US/workspace/settings/security');
+  });
+
+  it.each([
+    ['/pt-BR/feed', '/pt-BR/feed'],
+    ['/pt-BR/blogs/author/post#comments', '/pt-BR/blogs/author/post#comments'],
+    ['/pt-BR/sign-in', '/pt-BR/feed'],
+  ])('applies the locale once for %s and avoids auth loops', async (target, expected) => {
+    mocks.auth.mockResolvedValue({ user: { id: 'u1' } });
+    gameguildPath('/sign-up?redirectTo=' + encodeURIComponent(target));
+    await expect(Layout({ children: <div />, params: Promise.resolve({ locale: 'pt-BR' }) } as never))
+      .rejects.toThrow('redirect:' + expected);
   });
 
   it('honors redirectTo in the forwarded query', async () => {
