@@ -4,7 +4,9 @@ export const CODING_AUTHORING_TASKS = ['problem', 'environment', 'starter', 'tes
 export type CodingAuthoringTask = (typeof CODING_AUTHORING_TASKS)[number];
 export type CodingAuthoringIdentityKind = 'example' | 'file' | 'test' | 'case' | 'solution';
 
-/** The host supplies draft ownership and stable identities; editing has no runtime port. */
+/** The host supplies draft ownership and stable identities; editing has no runtime port.
+ * Server-rendered controls remain disabled until hydration; the host can keep them disabled afterward.
+ */
 export interface CodingAuthoringSurfaceProps {
   readonly contextKey: string;
   readonly draft: CodingAuthoringDraft;
