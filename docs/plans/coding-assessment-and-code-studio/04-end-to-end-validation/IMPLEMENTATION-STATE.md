@@ -6,6 +6,31 @@ not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/REA
 
 ## Current checkpoint
 
+**2026-12-16, E2E-06 / 03-C: authorized develop merge locally qualified.**
+At clean `dce18d8eee`, root contracts pass 739 tests and actual Coding smoke
+passes all 36 original cases. Its [paired proof](../../../testing/coding-grading/profile-entry-evidence.md#pre-integration-core-qualification-2026-12-16)
+retains before-merge identities, compiler-server operator cleanup and the
+47 aborted/twenty uncaught labels. It is not a new C3/full or human result.
+
+Merge `d6ab1cb08e` integrates develop `5d4fcbf89a`; the
+[paired ledger](../../../testing/coding-grading/develop-integration-evidence.md)
+records its single conflict, exact protected/upstream preservation and all
+passing affected gates. Client 1,824, web/host 721, catalog 188, lab/C3 controls
+18, wallet 125, Authentication 4,843/Authorization 2,833/API selection 307 and
+171 Quiz contracts pass. Full backend builds warning-clean; production Web
+passes full types/345 pages. Actual original Quiz smoke passes 10/10, owned
+manifests removed/free ports; twelve aborted/six uncaught labels remain open.
+The initial missing-NuGet-assets build and inherited governance EOF warning
+remain recorded, not hidden or repaired through foreign-source changes.
+
+No post-merge whole Coding smoke/full, C3 waiver or canonical promotion.
+The user confirmed the complete manual academic cycle is not yet performed.
+Remote PR #1492 remains on `dce18d8eee`; publication/official CI-quality review,
+owner-scoped deferred C3 and current integrated full remain required. No push,
+PR/CI mutation or new product/API/SDK/preference/migration/dev-command repair.
+
+### Retained dependency checkpoint
+
 **2026-12-16, D-04-43 / CS-ADR-126: dependency blocker repaired; closure still open.**
 User-approved same-major semver repair on `9047a9dc2e` plus the captured worktree;
 see the [paired ledger](../../../testing/coding-grading/semver-ci-unblock-evidence.md).

@@ -5,6 +5,13 @@ Date: 2026-12-15. Scope: CS-ADR-124 / D-04-41, issue
 Status: local CI repair implemented; current authoring replay fails C3.
 Official CI, full 03/04 and human acceptance remain open.
 
+Latest follow-up, 2026-12-16: the
+[authorized develop integration](./develop-integration-evidence.md) records
+merge `d6ab1cb08e`, exact conflict preservation, passing affected local gates and
+the unchanged remote PR head/checks. Earlier published-head/base observations
+below are historical. A local merge and passing regressions are not a new hosted
+CI result, required C3/full pass or human acceptance.
+
 ## Baseline and boundaries
 
 Integration `df2811e6f4` plus `develop` `28febce94e` merges automatically as

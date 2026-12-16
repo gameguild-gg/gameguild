@@ -7,10 +7,15 @@ Status: core implemented with bounded local evidence; essential acceptance open.
 
 CS-ADR-124 / D-04-41 consolidate the remaining work; do not restart completed
 slices or add another capability matrix. The active integration baseline was
-`df2811e6f4`; reconcile `develop` at `28febce94e` before final source qualification.
+`df2811e6f4`; its `28febce94e` reconciliation is completed as `192f598364`.
+The later authorized [integration](../../testing/coding-grading/develop-integration-evidence.md)
+is `d6ab1cb08e` with develop `5d4fcbf89a`. Affected builds/security/web/Quiz
+regressions pass; the complete Coding smoke retains its pre-merge `dce18d8eee`
+identity. Do not restart completed reconciliation or label it a full/C3 pass.
 
-1. Reconcile the two CI consumers with the current complete core profiles and
-   retain the historical assertion inventory and actual failures. Issue
+1. **Wiring implemented; official execution pending.** The two CI consumers use
+   the current complete core profiles. Retain the historical assertion
+   inventory and actual failures. Issue
    [#1538](https://github.com/gameguild-gg/gameguild/issues/1538) tracks the old
    mixed-family fixture. A valid fixture alone does not qualify its obsolete
    IDE readiness driver. Preserve frozen asset checks, failure exits, runtime
@@ -33,8 +38,8 @@ repairs an independently reproduced owned hydration/input defect (#1571).
 All eight fresh authoring rows complete, but the unchanged whole source fails
 for four uncaught offline rejections. Manifest action IDs identify accessibility
 and editor-global preference reads; their existing global-owner deferral stays
-intact. CI wiring is implemented, while published-head jobs now stop earlier at
-the [separate semver audit](../../testing/coding-grading/ci-closure-evidence.md#published-head-dependency-blocker).
+intact. CI wiring is implemented; that published-head observation stopped
+earlier at the [separate semver audit](../../testing/coding-grading/ci-closure-evidence.md#published-head-dependency-blocker).
 Do not restart completed wiring, blindly rerun full behind C3, edit global
 owners by inference or count the functional rows as a passing complete source.
 
@@ -47,6 +52,11 @@ Affected contracts/consumers, full Web build and actual ten-test Quiz smoke
 pass, with its existing aborted-response diagnostics still open. C3/full were
 not rerun behind the deferred owner; human and actual official CI/Codacy remain
 required. Do not confuse this maintenance with whole 03/04 acceptance.
+
+On 2026-12-16 the user explicitly confirmed the complete manual academic cycle
+is not yet performed. The current [state](./03-coding-surface/IMPLEMENTATION-STATE.md)
+separates that requirement, the deferred C3/full source and unpublished merge
+from passing local regressions. No automated evidence supplies human approval.
 
 ## Current delivery boundary
 

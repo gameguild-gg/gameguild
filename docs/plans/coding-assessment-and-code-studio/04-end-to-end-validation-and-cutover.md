@@ -7,7 +7,15 @@ required authoring/C3, human and final official CI qualification remain open.
 
 ## Current delivery boundary
 
-Current maintenance checkpoint: CS-ADR-126 / D-04-43's
+Latest integration: [merge `d6ab1cb08e`](../../testing/coding-grading/develop-integration-evidence.md)
+brings develop `5d4fcbf89a` without changing protected Coding/Grading/SDK/API
+production source or migrations. Affected contract/security/web gates, full
+backend/Web builds and basic Quiz smoke pass. The 36-case Coding smoke remains
+qualified at pre-merge `dce18d8eee`, not this merge. Human acceptance is explicitly
+undone; C3/global-owner deferral, current full and actual official CI/quality
+remain open. Read the current state before the retained checkpoints below.
+
+Retained maintenance checkpoint: CS-ADR-126 / D-04-43's
 [same-major repair](../../testing/coding-grading/semver-ci-unblock-evidence.md)
 qualifies the separately authorized semver update. Unchanged complete dependency
 checks pass in an isolated clean copy; the developer-store command's four old
@@ -17,7 +25,7 @@ pass with exact source/cleanup evidence. Existing host diagnostics, deferred
 C3, current integrated full, human and actual official CI/Codacy remain open.
 No product/API, SDK/IDE, preference, grading, migration or dev-command change.
 
-Current checkpoint, 2026-12-16: CS-ADR-125 / D-04-42's
+Retained readiness checkpoint, 2026-12-16: CS-ADR-125 / D-04-42's
 [readiness evidence](../../testing/coding-grading/authoring-readiness-evidence.md)
 records an owned SSR/hydration repair, eight completed real-host functional
 rows and four remaining uncaught offline global preference rejections. Exact

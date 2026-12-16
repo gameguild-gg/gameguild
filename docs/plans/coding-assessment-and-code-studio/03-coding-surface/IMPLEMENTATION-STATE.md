@@ -5,6 +5,32 @@ Current scope: CS-ADR-103 / D-04-20. Active: CS-ADR-126 / D-04-43. Historical ex
 
 ## Current checkpoint
 
+**2026-12-16, 03-C / E2E-06: develop integrated; closure remains open.**
+Clean `dce18d8eee` passes the original 739 contracts and complete 36-case Coding
+smoke before integration. The [profile ledger](../../../testing/coding-grading/profile-entry-evidence.md#pre-integration-core-qualification-2026-12-16)
+retains exact receipts, the operator compiler shutdown and 47 aborted/twenty
+uncaught labels; no error-free host or unattended CI claim.
+
+Authorized merge `d6ab1cb08e` integrates develop `5d4fcbf89a`. The
+[integration ledger](../../../testing/coding-grading/develop-integration-evidence.md)
+verifies the current authoring wrapper, both proxy/suppression-removal sets,
+all upstream-only bytes and unchanged Coding/Grading/Quiz/SDK/API production/
+migrations/dev commands. Client 1,824, web/host 721, catalog 188, lab/C3 contracts
+18, wallet 125, backend Authentication 4,843/Authorization 2,833/API selection
+307 and Quiz contracts 171 pass. Full solution is warning-clean; production Web
+passes TypeScript/345 pages; actual Quiz smoke passes 10/10 with owned cleanup.
+Retain the initial missing-NuGet-assets build and inherited governance EOF
+whitespace warning. Quiz's twelve aborted/six uncaught labels stay unclassified.
+
+C3/global-owner deferral and current complete full stay open; Coding smoke was
+not relabeled/repeated after the merge. The user confirmed the full manual
+academic walkthrough is still undone. PR #1492 still publishes `dce18d8eee`,
+not the local merge; CI/Codacy and canonical/whole-plan approval remain open.
+Next: authorized publication/actual CI-quality review, owner-scoped C3/full and
+the human walkthrough. No remote mutation or new product repair in this slice.
+
+### Retained dependency checkpoint
+
 **2026-12-16, CS-ADR-126 / D-04-43: authorized semver repair locally qualified.**
 Source `9047a9dc2e` plus the captured four-file dependency/test worktree. The
 [maintenance ledger](../../../testing/coding-grading/semver-ci-unblock-evidence.md)
