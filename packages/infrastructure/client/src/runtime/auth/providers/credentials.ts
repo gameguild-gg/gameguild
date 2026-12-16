@@ -22,6 +22,7 @@
 import type { CredentialsProviderConfig, ProviderResult, SessionUser } from '../types';
 import {
   AccountLockedError,
+  AuthError,
   AuthServiceUnavailableError,
   CredentialsSignInError,
   EmailVerificationRequiredError,
@@ -168,6 +169,14 @@ export function CredentialsProvider(options: CredentialsProviderOptions = {}): C
 
           if (response.error.status === 423) {
             throw new AccountLockedError(response.error.message);
+          }
+          if (response.error.status === 429) {
+            throw new AuthError('Sign-in rate limited', { type: 'SignInRateLimited', status: 429 });
+          }
+          // The API uses this stable detail marker for a required bot check.
+          if (!mfaInput && response.error.status === 401 &&
+            (response.error.detail?.includes('captcha_required') || response.error.message.includes('captcha_required'))) {
+            throw new AuthError('Bot verification is required', { type: 'BotVerificationRequired', status: 401 });
           }
 
           throw new CredentialsSignInError(response.error.message);

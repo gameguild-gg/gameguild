@@ -16,7 +16,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@game-guild/ui/components/sheet';
-import { CurrencySwitcher } from '@/components/currency/currency-switcher';
 import { reopenConsentBanner } from '@/lib/consent/store';
 import { cn } from '@game-guild/ui/lib/utils';
 import { ChevronDown, Menu } from 'lucide-react';
@@ -229,12 +228,6 @@ export function PublicMobileNav({
             );
           })}
         </nav>
-
-        {/* Mobile currency selector (issue #412 spec E): full-width switcher inside
-            the mobile navigation sheet, same state as the header indicator. */}
-        <div className="mt-6 sm:hidden">
-          <CurrencySwitcher className="w-full" />
-        </div>
 
         <div className="mt-8 grid gap-3">
           {user ? (

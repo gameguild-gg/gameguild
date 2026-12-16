@@ -49,8 +49,8 @@ export function formatRemaining(seconds: number): string {
   return days > 0 ? `${days}d ${clock}` : clock;
 }
 
-const CARD_CLASS = "border-white/10 bg-slate-900/85 text-white shadow-2xl shadow-sky-950/30 backdrop-blur";
-const LINK_CLASS = "text-sky-200 underline-offset-4 hover:underline";
+const CARD_CLASS = "bg-guild-panel text-white ring-white/10";
+const LINK_CLASS = "text-guild-accent underline-offset-4 hover:underline";
 
 export function MfaRecoveryContent({
   stage,
@@ -187,14 +187,14 @@ export function MfaRecoveryContent({
             {t(copy[view.kind].title)}
           </h1>
         </CardTitle>
-        <CardDescription className="text-slate-300">{t(copy[view.kind].description)}</CardDescription>
+        <CardDescription className="text-zinc-300">{t(copy[view.kind].description)}</CardDescription>
       </CardHeader>
       <CardContent>
         {notice && (
           <p
             role={notice.tone === "error" ? "alert" : "status"}
             data-testid={`mfa-recovery-${notice.tone}`}
-            className="mb-4 text-sm text-slate-200"
+            className="mb-4 text-sm text-zinc-200"
           >
             {notice.text}
           </p>
@@ -214,7 +214,6 @@ export function MfaRecoveryContent({
                   onChange={(event) => setEmail(event.target.value)}
                   required
                   disabled={busy !== null}
-                  className="border-white/10 bg-white/5 text-white"
                 />
               </Field>
               <Button type="submit" disabled={busy !== null || email.trim().length === 0} data-testid="mfa-recovery-submit">
@@ -227,7 +226,7 @@ export function MfaRecoveryContent({
         {(view.kind === "cooling-off" || view.kind === "continue-failed") && (
           <div className="space-y-3">
             {view.kind === "cooling-off" && (
-              <p role="status" className="text-center font-mono text-lg text-slate-100" data-testid="mfa-recovery-countdown">
+              <p role="status" className="text-center font-mono text-lg text-zinc-100" data-testid="mfa-recovery-countdown">
                 {formatRemaining(remaining)}
               </p>
             )}
@@ -262,7 +261,7 @@ export function MfaRecoveryContent({
             </Link>
           )}
           {view.kind !== "confirmed" && (
-            <Link href="/sign-in" className={`text-slate-400 ${LINK_CLASS}`} data-testid="mfa-recovery-back">
+            <Link href="/sign-in" className={LINK_CLASS} data-testid="mfa-recovery-back">
               {t("backToSignIn")}
             </Link>
           )}
@@ -271,7 +270,7 @@ export function MfaRecoveryContent({
         {signedIn && (
           <div className="mt-6 space-y-2 rounded-lg border border-white/10 p-3 text-left" data-testid="mfa-recovery-cancel">
             <p className="text-sm font-medium">{t("cancelTitle")}</p>
-            <p className="text-slate-300 text-sm">{t("cancelDescription")}</p>
+            <p className="text-zinc-300 text-sm">{t("cancelDescription")}</p>
             <Button
               type="button"
               variant="outline"

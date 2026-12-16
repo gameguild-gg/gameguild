@@ -873,6 +873,7 @@ async function runLearnerJourney(fixture) {
         url.origin === new URL(webBaseUrl).origin &&
         url.pathname.endsWith("/sign-in"),
     );
+    await page.getByRole("link", { name: "Use a password", exact: true }).click();
     await page.getByLabel("Email").fill(learnerEmail);
     await page.getByLabel("Password", { exact: true }).fill(learnerPassword);
     await page.getByRole("button", { name: "Sign in" }).click();

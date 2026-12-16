@@ -2,7 +2,16 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import type { AnchorHTMLAttributes, ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const { authMock, getTokenMock, requestMock, getPublishedProjectsMock, getPublishedProjectsPageMock, getVisibleProjectMock, publicQueriesMocks, launchPadQueriesMock } = vi.hoisted(() => ({
+const {
+  authMock,
+  getTokenMock,
+  requestMock,
+  getPublishedProjectsMock,
+  getPublishedProjectsPageMock,
+  getVisibleProjectMock,
+  publicQueriesMocks,
+  launchPadQueriesMock,
+} = vi.hoisted(() => ({
   authMock: vi.fn(),
   getTokenMock: vi.fn(),
   requestMock: vi.fn(),
@@ -26,8 +35,20 @@ vi.mock('@/auth', () => ({
   getToken: getTokenMock,
 }));
 
+vi.mock('@/lib/community/industry-jobs', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/community/industry-jobs')>()),
+  getIndustryJobs: vi.fn().mockResolvedValue({ jobs: [], unavailable: [] }),
+}));
+
 vi.mock('next-intl/server', () => ({
-  getTranslations: async (namespace: string) => (key: string) => `${namespace}.${key}`,
+  getLocale: async () => 'en-US',
+  getNow: async () => new Date('2026-12-14'),
+  getTranslations: async (namespace: string) => {
+    if (namespace !== 'home') return (key: string) => key;
+    const { createTranslator } = await import('next-intl');
+    const { default: messages } = await import('@/i18n/messages/en-US.json');
+    return createTranslator({ locale: 'en-US', messages, namespace: 'home' });
+  },
 }));
 
 vi.mock('@game-guild/client', async (importOriginal) => ({
@@ -57,6 +78,15 @@ vi.mock('@/i18n', () => ({
   ),
 }));
 
+vi.mock('@/lib/blogs/queries', () => ({
+  getBlogIndex: vi.fn().mockResolvedValue({ items: [], hasMore: false }),
+}));
+vi.mock('@/lib/testing-lab/events-public-queries', () => ({
+  getPublicTestingEventsDirectory: vi.fn().mockResolvedValue({ events: [], accessIssues: [] }),
+}));
+vi.mock('@/lib/courses/services/course.service', () => ({
+  getPublicCourseCatalog: vi.fn().mockResolvedValue({ success: true, data: [] }),
+}));
 vi.mock('@/lib/projects/public-projects', () => ({
   getPublishedProjects: getPublishedProjectsMock,
   getPublishedProjectsPage: getPublishedProjectsPageMock,
@@ -161,47 +191,31 @@ describe('public community website UX', () => {
       },
     ]);
     requestMock.mockImplementation(async ({ path }: { path: string }) =>
-      path === '/v1/access/capabilities'
-        ? { ok: true, data: { capabilities: [] } }
-        : { ok: true, data: [] },
+      path === '/v1/access/capabilities' ? { ok: true, data: { capabilities: [] } } : { ok: true, data: [] },
     );
   });
 
-  it('exposes a compact community-first information architecture in the header', async () => {
+  it('exposes community projects, editorial, study and community destinations in the header', async () => {
     authMock.mockResolvedValueOnce(null);
 
     render(await PublicWebsiteHeader());
 
     const nav = screen.getByRole('navigation', { name: /main navigation/i });
-    expect(within(nav).getAllByRole('link').map((link) => link.textContent)).toEqual([
-      'Community',
-      'Projects',
-      'Testing Lab',
-      'Launch Pad',
-    ]);
-    expect(within(nav).getAllByRole('button').map((button) => button.textContent)).toEqual(['Learn', 'More']);
-
-    fireEvent.click(within(nav).getByRole('button', { name: /learn/i }));
-    expect((await screen.findAllByRole('menuitem')).map((item) => item.textContent)).toEqual(['Courses']);
-  });
-
-  it('lists every public page in the mobile navigation sheet', async () => {
-    authMock.mockResolvedValueOnce(null);
-
-    render(await PublicWebsiteHeader());
-
-    fireEvent.click(screen.getByRole('button', { name: 'Open public navigation' }));
-    const nav = await screen.findByRole('navigation', { name: 'Mobile navigation' });
-    expect(within(nav).getAllByRole('link').map((link) => [link.textContent, link.getAttribute('href')])).toEqual([
-      ['Community', '/community'],
-      ['Blogs', '/blogs'],
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((link) => [link.textContent, link.getAttribute('href')]),
+    ).toEqual([
+      ['Projects', '/#projects'],
+      ['Stories', '/blogs'],
+      ['Guides', '/#guides'],
       ['Courses', '/courses'],
-      ['Projects', '/projects'],
-      ['Testing Lab', '/testing-lab'],
-      ['Launch Pad', '/launch-pad'],
-      ['Jobs', '/jobs'],
-      ['About', '/about'],
+      ['Community', '/community'],
     ]);
+    expect(within(screen.getByRole('banner')).getByRole('button', { name: 'Menu' })).toHaveAttribute('aria-expanded', 'false');
+    expect(screen.queryByRole('combobox')).not.toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /^Join/ })).toHaveAttribute('href', '/sign-up');
+    expect(screen.getByRole('link', { name: 'Sign in' })).toHaveAttribute('href', '/sign-in');
   });
 
   it('keeps one brand destination for visitors and for members; the root route decides (#1233)', async () => {
@@ -243,7 +257,11 @@ describe('public community website UX', () => {
     expect(profile).toHaveTextContent('maya@gameguild.gg');
     fireEvent.click(profile);
     const menu = await screen.findByRole('menu');
-    expect(within(menu).getAllByRole('menuitem').map((item) => [item.textContent, item.getAttribute('href')])).toEqual([
+    expect(
+      within(menu)
+        .getAllByRole('menuitem')
+        .map((item) => [item.textContent, item.getAttribute('href')]),
+    ).toEqual([
       ['My Workspace', '/workspace'],
       ['Account settings', '/workspace/settings/account'],
       ['Sign out', null],
@@ -286,16 +304,13 @@ describe('public community website UX', () => {
 
     render(await HomePage({ params: Promise.resolve({ locale: 'en-US' }) } as PageProps<'/[locale]'>));
 
-    expect(screen.getByRole('heading', { name: /learn, build & connect/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /latest projects/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Real API Project' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 2, name: 'Real API Project' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'View project' })).toHaveAttribute('href', '#project-real-api-project');
+    expect(screen.getByRole('heading', { name: 'Made by the guild' })).toBeInTheDocument();
     expect(getPublishedProjectsMock).toHaveBeenCalledOnce();
-    expect(screen.getByRole('link', { name: /real api playtest/i })).toBeInTheDocument();
-    expect(screen.getAllByText('Ada Builder').length).toBeGreaterThan(0);
-    expect(screen.getByText(/recently updated the project/i)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /active members/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /upcoming playtests/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /community activity/i })).toBeInTheDocument();
+    expect(screen.getByText('By Ada Builder')).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Join to give feedback' })).toBeNull();
+    expect(document.getElementById('project-real-api-project')).toHaveTextContent('tenant-scoped Projects API');
   });
 
   it('renders Projects as a searchable social gallery and keeps the project detail path', async () => {
@@ -323,9 +338,7 @@ describe('public community website UX', () => {
   it('returns not found when the Projects API hides an inaccessible slug', async () => {
     getVisibleProjectMock.mockResolvedValueOnce(null);
 
-    await expect(
-      ProjectDetailPage({ params: Promise.resolve({ project: 'private-project' }) }),
-    ).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
+    await expect(ProjectDetailPage({ params: Promise.resolve({ slug: 'private-project' }) })).rejects.toThrow('NEXT_HTTP_ERROR_FALLBACK;404');
   });
 
   it('renders the community hub and the social Testing Lab page', async () => {
@@ -334,6 +347,7 @@ describe('public community website UX', () => {
     expect(screen.getByRole('heading', { name: /community hub/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /member spotlights/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /recent activity/i })).toBeInTheDocument();
+    expect(document.querySelector('a[href^="/projects"]')).toBeNull();
 
     render(await TestingLabPage({ searchParams: Promise.resolve({}) }));
     expect(screen.getByRole('heading', { name: 'Test. Play. Earn.', level: 1 })).toBeInTheDocument();
@@ -354,9 +368,11 @@ describe('public community website UX', () => {
     expect(screen.getByRole('link', { name: /your participation/i })).toHaveAttribute('href', '/launch-pad/participation');
   });
 
-  it('replaces the jobs placeholder with a community opportunities page', async () => {
-    render(await JobsPage());
+  it('keeps community opportunities available even without studio listings', async () => {
+    render(await JobsPage({ searchParams: Promise.resolve({}) }));
 
+    expect(screen.getByRole('heading', { name: 'Game industry jobs' })).toBeInTheDocument();
+    expect(screen.getByText('No open positions right now.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /community opportunities/i })).toBeInTheDocument();
     expect(screen.getAllByText(/mentor/i).length).toBeGreaterThan(0);
     expect(screen.queryByText(/show modal immediately/i)).not.toBeInTheDocument();
