@@ -234,3 +234,62 @@ in the linked readiness ledger; this does not attribute every older stack or
 authorize the deferred global repair.
 Code-quality triage remains separately tracked in issue #1539. Do not infer a
 green PR from locally passing workflow configuration tests.
+
+## Published review and quality triage, 2026-12-16
+
+The approved dependency repair is committed as `ca4af929e2`, with its evidence
+in `04e577b2eb`. Committing is not another execution: the previous receipts keep
+their original `9047a9dc2e` plus captured worktree identities. Neither commit
+has been pushed by this continuation. The published draft PR #1492 still has
+head `9047a9dc2e55e6a673880bb3045fe154ecb5fe00`, targeting `develop`, whose API
+base is `28febce94e9e6ae9e975fa26371d158eb04f5de6` at observation. That base is
+not proof of the comparison revision used by the external Codacy analysis.
+
+Read-only [Codacy triage](https://github.com/gameguild-gg/gameguild/issues/1539#issuecomment-7782285268)
+keeps the existing quality owner and all findings open. Check `153618005166`
+reports `action_required`, **2,614 new findings**. Its 50 available GitHub
+annotations contain 18 warnings and 32 notices; this sample is not a complete
+finding inventory. Three prohibit ES2015 modules on native `.mjs` scripts and
+two state that their rule does not work with ESLint 8+. Other examples combine
+`.ts`-only naming with `.mjs` tests and competing typing/runtime requirements.
+Ordinary style/maintainability findings also remain pending. No finding is
+automatically dismissed and no profile, rule, exclusion or source is changed.
+
+Next for the existing quality owner: obtain all findings, their comparison
+revision, rule IDs/options and effective per-file contexts. Review conflicting
+requirements before choosing repairs, then obtain an actual published Codacy
+outcome. Local recommended rules are not equivalent coverage of its patterns.
+
+The published [PR Verify run](https://github.com/gameguild-gg/gameguild/actions/runs/49852412956)
+has successful API verify/security jobs. Repository policy, Web and Coding stop
+in `setup-node-workspace`. The separate
+[cleanup job](https://github.com/gameguild-gg/gameguild/actions/runs/49852413112)
+also stops in setup, before running its contracts. Preserve stage metadata;
+the filtered failed-log read returned no lines/exit 1 and does not establish
+the exact current setup cause. Do not infer another academic/compiler/cleanup
+defect or a passing run of the unpushed semver revision from those statuses.
+
+On clean local `04e577b2eb`, the unchanged root-config and synchronous-cleanup
+contracts pass **22/22**, zero skips:
+
+```bash
+node --test --test-reporter=tap --test-concurrency=1 \
+  scripts/ci/tests/eslint-root-config.test.mjs \
+  tools/emception/scripts/tests/run-with-cleanup.test.mjs
+```
+
+Receipt: `/tmp/coding-closure-triage-cxacV9/report.json`, SHA-256
+`0961e65459ec084b9edb9b113730849e3b55f98e9df5cdcebbbd69d46721953b`;
+log SHA-256 `651769153363dc4fbb2de6dbd5a9038634a2bf3f82af80a55408e78be3ef9938`.
+Thirteen source identities, published head/base and clean worktree are stable.
+The sandbox's first summary counted only two files; only the native TAP run's
+22 actual tests qualify. Retain the collector's initial wrong count (four
+instead of three ESM annotations) and the independent GitHub count confirming
+the correction in `/tmp/coding-closure-triage-first-failure-20261216.json`.
+That is a read-only collection failure, not an application RED or oracle change.
+
+No new heavy build/browser/full replay, scenario reset, preference/SDK/product
+repair, cloud profile change, push, CI dispatch or canonical promotion occurs.
+The required C3/global-owner deferral, integrated full, complete Codacy review
+and human acceptance remain open. This handoff does not authorize an unrelated
+scanner conversion or waive a whole-source gate.
