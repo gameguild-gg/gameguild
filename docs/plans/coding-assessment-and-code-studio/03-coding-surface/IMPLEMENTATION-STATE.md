@@ -44,6 +44,17 @@ profile and CI-preparation changes. No developer credential or fixed shared
 secret is copied. Root CI lint's context advisories and the rejected outside-
 base invocation remain recorded separately; no rule/config was relaxed.
 
+CI policy follow-up on `b69b62f9e7` plus the captured worktree corrects two stale
+report assertions and the shell's old driver expectation. All 163 selected Node
+contracts (including 16 release-policy tests) and 77 shell contracts pass;
+eleven negative controls preserve mandatory execution and safe evidence.
+Exact root-config lint and Bash syntax pass. The workflow/product/SDK is
+unchanged; neither the old hosted failure nor C3 is promoted to a pass. See the
+[closure ledger](../../../testing/coding-grading/ci-closure-evidence.md#ci-policy-follow-up).
+The complete producer script suite also passes 271 tests locally. Hosted Web/
+Coding failures on the old head stop at artifact acquisition after those same
+two producer policy failures; no fresh academic failure or remote pass is inferred.
+
 ### Retained pre-merge qualification at `54300ae566`
 
 **03-C1 / E2E-06: core locally qualified; required full/C3 remains failed.**
