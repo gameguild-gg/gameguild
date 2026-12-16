@@ -16,6 +16,9 @@ function fixture() {
     'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.API.dll',
     'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Assessments.CodeAdapter.dll',
     'apps/web/scripts/coding-authoring-browser-contracts.mts', 'apps/web/scripts/coding-authoring-browser-proof.mts',
+    'packages/features/coding-surface/src/authoring-surface.tsx',
+    'packages/features/coding-surface/src/authoring-fields.tsx',
+    'packages/features/coding-surface/src/authoring-types.ts',
   ].map(path => [path, 'b'.repeat(64)]));
   const environment = { webBaseUrl: 'http://localhost:3000', apiBaseUrl: 'http://localhost:8080' };
   const source = { kind: 'actual-host-coding-authoring', nextHost: true, realApi: true, officialGrading: false,
