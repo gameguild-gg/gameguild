@@ -43,6 +43,54 @@ Each quarter closes with a governors' meeting (Loomio + call):
 
 **Threshold note (unplanned treasury, agreed 2026-11-12)**: "2/3 + majority of governors." At exactly 40/30/30 this means 40+30 = 70% ≥ 66⅔% with 2 governors in favor → **passes over the third's objection**. That is the agreed rule: treasury spend can move with a strong coalition (Tolsta+1) but never with 60% (the two 30s alone, weight-failed) and never with one governor alone. The dual condition stays correct as the cap table changes: a future 51% holder alone still fails the governor-majority condition; three small holders totaling 66% pass only if ≥2 of them… i.e., the formula, not today's arithmetic, is the law. Counsel to draft precisely.
 
+## Full decision matrix
+
+Threshold matches **reversibility × harm × scope**. The two failure modes being balanced: any two people permanently dominating the third, and any one person freezing everything (deadlock clause covers the latter).
+
+| Decision | Threshold | Why |
+|---|---|---|
+| Amend operating agreement / voting rules | Unanimous | Rules about rules — any lower bar self-destructs (win one vote, rewrite everything) |
+| Dissolution, bankruptcy filing | Unanimous | Ultimate irreversible act |
+| Cap table structure (new share classes, splits, reserve re-carve) | Unanimous | Changes the constitution of ownership. Pure *issuance* within existing classes follows its own lane: governance mint = dual condition (row below); revenue issuance = round-approval rules |
+| **Minting NEW governance shares (governor dilution)** | **Dual condition** | Creating new power — qualified majority, never one holder alone |
+| Governor expulsion / for-cause exit terms | Unanimous **excluding the accused** | Accuser can't vote on own target |
+| Sell the company / merger / acquisition | Unanimous | Irreversible, exits everyone |
+| New governor via **transfer** of existing governance shares | No vote — transfer rules apply (ROFR + vested-only, 04) | The holder's property; the class total is unchanged |
+| Taking debt above size cap (>3 months opex) | Dual condition | Binds future cash; small credit within plan = routine |
+| Unplanned treasury spend | Dual condition | (see above) |
+| Founder-loan conversion to equity at round | Dual condition | Cap-table adjacent |
+| Starting an investor round / signing SAFEs | Dual condition | Reserve consented via 04; timing/terms affect all |
+| IP licensing out / exclusive deals | Dual condition | Gives away core-asset upside |
+| Adding offshore layer (Cayman later) | Dual condition | Structural-ish but additive |
+| Distribution % (quarterly) | ≥66⅔% | Reversible next quarter; bounded by runway floor |
+| Quarterly plan approval | ≥66⅔% | Failing = status quo persists |
+| Contract approvals within budget | ≥66⅔% | Bounded by the plan |
+| Product roadmap / pivots | ≥66⅔% + Tolsta tie-break | Reversible, needs speed |
+| Pricing, feature launches | Simple majority | Reversible, low stakes |
+| Hiring/firing staff within plan headcount | CEO discretion | Execution |
+| Spend within approved plan | CEO discretion | The plan carried the vote |
+| Emergency freeze of treasury | Any 2-of-3 | Protecting, not acting |
+| **Emergency action** (breach, lawsuit, exchange freeze) | **CEO acts immediately → ratify by dual condition within 14 days; unratified actions unwound where possible** | Speed first, accountability after |
+| Founder-loan repayment acceleration | ≥66⅔%, interested lenders abstain | Conflicted parties out |
+| Counsel / auditor appointment | ≥66⅔% | Trust-critical, low urgency |
+
+**Size ladder for spend** (scales without rewriting rules): ≤$5k CEO-free / ≤$50k simple majority / within plan CEO discretion / outside plan dual condition.
+
+### New governors (agreed)
+
+Two distinct doors — never confuse them:
+
+1. **Transfer of existing governance shares (even partial)**: no acceptance vote. A vested holder may sell, gift, or split their governance shares to anyone *after ROFR clears* (04). Whoever receives them becomes a governor by ownership — the seller's property is theirs to transfer. Result: total governance weight unchanged; the *people* change.
+2. **Minting new governance shares (governor dilution)**: **dual condition (≥⅔ of voting weight AND a majority of governors)** — same bar as unplanned treasury spend. No single governor can block alone, and no 60% coalition can force it; but unlike transfers, this changes everyone's relative power, so it needs a vote rather than none. Applies to investor-round governance grants too.
+
+### Conflict of interest
+
+An interested party's voting weight is **excluded from both numerator and denominator**: founder-loan votes (lenders abstain on their own repayment terms), expulsion votes (accused abstains), contract votes (a governor abstains on their own contract). Without this, the dual condition is gameable.
+
+### Amendment escape
+
+Unanimous amendment + one permanent blocker = frozen constitution. The deadlock clause (below) explicitly covers operating-agreement amendments: cooling → mediation → shotgun. Alternative if shotgun proves too nuclear in practice: after two failed amendment cycles, an 80% super-qualified majority may pass amendments *except* threshold changes and class definitions, which stay unanimous forever.
+
 The quarterly plan is therefore the master control: planned spend flows freely; anything unplanned needs the dual-condition qualified majority.
 
 ## Coalition table (why these numbers)

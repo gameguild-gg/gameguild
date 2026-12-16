@@ -38,6 +38,11 @@ Canonical record. Append-only. Date format YYYY-MM-DD.
 | 2026-11-12 | **Compensation: contracts only** — voted-performance-payment mechanism removed; all work under contract | decision session |
 | 2026-11-12 | **Emergency freeze: 2-of-3 governors** may freeze non-routine treasury actions pending formal vote | decision session |
 | 2026-11-12 | Consistency sweep: annual/3-year mandate references removed everywhere; quarterly cycle is the only model; residency map corrected (Tolsta US; Matheus/Joel BR) | docs cleanup |
+| 2026-11-12 | **Full decision matrix adopted** (05): thresholds matched to reversibility × harm × scope; emergency-action path (CEO acts → dual-condition ratification in 14d); conflict-of-interest abstention (interested weight excluded from numerator AND denominator); size ladder for spend (≤$5k CEO / ≤$50k simple / in-plan CEO / out-of-plan dual) | decision session |
+| 2026-11-12 | **New governors — two doors**: (1) transfer of existing governance shares (even partial) = no acceptance vote, ROFR + vested-only apply, recipient becomes governor by ownership; (2) minting NEW governance shares (governor dilution) = **dual condition** (≥⅔ weight + governor majority, same bar as unplanned treasury), incl. investor-round governance grants | decision session, amended same day (was unanimous) |
+| 2026-11-12 | **Amendment escape**: deadlock clause explicitly covers operating-agreement amendments; fallback 80% super-qualified for non-threshold amendments after two failed cycles (thresholds + class definitions stay unanimous forever) | decision session |
+| 2026-11-12 | **Governor dilution: dual condition** (≥⅔ weight + governor majority), same-day amendment (was unanimous) | decision session |
+| 2026-11-12 | **Investor governance default**: investors get revenue shares only + contractual protective provisions (consent on sale/dissolution/debt-over-cap/class-rights) + information/pro-rata rights. Governance shares = negotiated strategic exception via dual-condition mint. Voting thresholds computed on governance class only — revenue dilution never touches voting math | decision session |
 
 ## Proposed (awaiting founder sign-off)
 
