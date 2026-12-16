@@ -3,7 +3,7 @@ import { createRequire } from "node:module";
 import { parentPort, workerData } from "node:worker_threads";
 
 const require = createRequire(import.meta.url);
-const { packageName, packageRoot } = workerData;
+const { packageName, packageRoot, probe } = workerData;
 
 if (packageName === "toml") {
   const toml = require(packageRoot);
@@ -36,6 +36,40 @@ if (packageName === "toml") {
     assert.throws(() => new Address6(address));
   }
   assert.throws(() => Address4.fromArpa(`${"1.".repeat(40_000)}in-addr.arpa.`), /at most 32 characters/);
+} else if (packageName === "semver") {
+  const semver = require(packageRoot);
+  if (probe === "comparator-regex") {
+    // The upstream regression preserves regex exports but forbids their use here.
+    const token = semver.tokens?.COMPARATORTRIM ?? semver.src.findIndex(source => source.startsWith("(\\s*)((?:<|>)?=?)"));
+    assert.ok(token >= 0);
+    const regexes = [semver.re[token], semver.safeRe[token]];
+    for (const regex of regexes) {
+      assert.equal("> 1.2.3".replace(regex, "$1$2$3"), ">1.2.3");
+      regex.exec = () => { throw new Error("Range parsing executed COMPARATORTRIM"); };
+    }
+    try {
+      for (const loose of [false, true]) {
+        for (const includePrerelease of [false, true]) {
+          const options = { loose, includePrerelease };
+          assert.equal(new semver.Range(">= 1.2.3 < 2.0.0", options).range, ">=1.2.3 <2.0.0");
+          assert.equal(semver.satisfies("1.5.0", ">= 1.2.3 < 2.0.0", options), true);
+        }
+      }
+    } finally {
+      for (const regex of regexes) delete regex.exec;
+    }
+  } else if (probe === "long-prefix") {
+    const prefix = "v".repeat(500_000);
+    assert.equal(new semver.Range(`>= ${prefix}1`).range, ">=1.0.0");
+    for (const input of [prefix, "=".repeat(500_000)]) {
+      assert.throws(() => new semver.Range(input), TypeError);
+      assert.equal(semver.validRange(input), null);
+      assert.equal(semver.satisfies("1.2.3", input), false);
+      assert.equal(semver.maxSatisfying(["1.2.3"], input), null);
+    }
+  } else {
+    assert.fail(`Unexpected semver probe: ${probe}`);
+  }
 } else {
   assert.fail(`Unexpected parser package: ${packageName}`);
 }
