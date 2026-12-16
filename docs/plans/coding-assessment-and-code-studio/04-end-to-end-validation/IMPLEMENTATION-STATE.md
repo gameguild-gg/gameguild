@@ -29,6 +29,17 @@ not rerun behind the known failed/deferred source. Next: owner-scoped global
 follow-up, unchanged C3/integrated full, human and actual official CI/Codacy.
 Local clean-copy success cannot close 03/04 or erase the distinct host findings.
 
+Commit handoff: `ca4af929e2` contains only the repair; `04e577b2eb` contains its
+evidence. The subsequent
+[published-review triage](../../../testing/coding-grading/ci-closure-evidence.md#published-review-and-quality-triage-2026-12-16)
+passes the 22 existing local root-lint/cleanup contracts with unchanged sources.
+Remote head remains `9047a9dc2e`, not these unpushed commits. Codacy's 2,614
+findings retain their status: the 50 available annotations are only a sample,
+and issue #1539 records the existing quality owner's next review action.
+Published Web/Coding/cleanup jobs fail in setup before their suites; no fresh
+academic failure or repaired-head CI pass is inferred. No scanner/global-owner
+change, complete full replay, human acceptance or whole-plan promotion.
+
 ### Retained readiness checkpoint
 
 **2026-12-16, D-04-42 / CS-ADR-125: owned hydration repair; global C3 still failed.**

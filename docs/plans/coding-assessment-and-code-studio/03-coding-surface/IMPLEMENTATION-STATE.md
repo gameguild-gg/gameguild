@@ -32,6 +32,17 @@ existing deferral. Next: separately scoped global-owner follow-up, unchanged
 C3 and integrated full, human and actual official CI/Codacy acceptance. Do not
 repeat completed maintenance or promote local functional/clean-copy results.
 
+Committed as `ca4af929e2` (repair) and `04e577b2eb` (evidence); original runtime
+receipts keep their worktree identities. The subsequent
+[closure triage](../../../testing/coding-grading/ci-closure-evidence.md#published-review-and-quality-triage-2026-12-16)
+qualifies 22 unchanged local lint/cleanup contracts, not hosted Codacy. PR #1492
+still publishes `9047a9dc2e`; its Codacy reports 2,614 findings, of which only
+50 annotations are exposed by GitHub. Issue #1539 now has the partial inventory
+and next action for its existing quality owner; no finding/profile is ignored
+or changed. Published Web/Coding/cleanup jobs stop in workspace setup before
+their tests. C3/global repair stays deferred; current full/human/CI acceptance
+remains open. No new capability, heavy replay, product change or push.
+
 ### Retained readiness checkpoint
 
 **2026-12-16, CS-ADR-125 / D-04-42: hydration defect repaired; exact global actions identified.**
