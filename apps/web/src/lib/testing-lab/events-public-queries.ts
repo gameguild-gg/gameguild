@@ -110,10 +110,13 @@ export async function getPublicTestingEventsDirectory(
     }),
     "Public events",
   );
-  return {
-    events: result.data ?? [],
-    accessIssues: result.issue ? [result.issue] : [],
-  };
+  if (!Array.isArray(result.data)) {
+    return {
+      events: [],
+      accessIssues: [result.issue ?? "Public events returned an unexpected response."],
+    };
+  }
+  return { events: result.data, accessIssues: [] };
 }
 
 export interface TestingEventGameCard {
