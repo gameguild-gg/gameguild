@@ -1,5 +1,7 @@
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
-import { useState } from 'react';
+import { act, useState } from 'react';
+import { hydrateRoot } from 'react-dom/client';
+import { renderToString } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { compileCodingAuthoringDraft, parseCodingAuthoringDraft, type CodingAuthoringDraft } from '@game-guild/coding';
 import drafts from '../../coding/fixtures/coding-authoring-drafts.json';
@@ -77,6 +79,77 @@ function firstStdio(draft: CodingAuthoringDraft) {
   if (test?.kind !== 'stdio') throw new Error('Standard I/O fixture missing.');
   return test;
 }
+
+function controlDisabled(element: HTMLElement): boolean {
+  if (!(element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement || element instanceof HTMLSelectElement || element instanceof HTMLButtonElement))
+    throw new TypeError('Expected a native authoring control.');
+  return element.disabled;
+}
+
+describe('UX04-C hydration readiness', () => {
+  it.each(['function', 'standard-io'] as const)('protects the first %s replacement until handlers are ready and preserves host locking', async (family) => {
+    const initial = fixture(family);
+    const changed = vi.fn<(draft: CodingAuthoringDraft) => void>();
+    const recoverableErrors: unknown[] = [];
+    function Harness({ locked = false }: { locked?: boolean }) {
+      const [draft, setDraft] = useState(initial);
+      return (
+        <CodingAuthoringSurface
+          contextKey={`hydration-${family}`}
+          draft={draft}
+          disabled={locked}
+          createId={(kind) => `hydration-${kind}`}
+          onChange={(next) => { changed(next); setDraft(next); }}
+        />
+      );
+    }
+    const container = document.createElement('div');
+    const parsed = new DOMParser().parseFromString(renderToString(<Harness />), 'text/html');
+    container.append(...parsed.body.childNodes);
+    document.body.append(container);
+    try {
+      const server = within(container);
+      const statement = server.getByLabelText('Statement', { exact: true });
+      if (!(statement instanceof HTMLTextAreaElement)) throw new TypeError('Expected the statement textarea.');
+      expect(statement.disabled).toBe(true);
+      expect(controlDisabled(server.getByLabelText('Exercise type', { exact: true }))).toBe(true);
+      expect(controlDisabled(server.getByRole('button', { name: 'Check fields' }))).toBe(true);
+      for (const tab of server.getAllByRole('tab')) expect(controlDisabled(tab)).toBe(true);
+      expect(changed).not.toHaveBeenCalled();
+      expect(runtime.boot).not.toHaveBeenCalled();
+
+      const root = await act(async () => hydrateRoot(container, <Harness />, {
+        onRecoverableError: (error: unknown) => { recoverableErrors.push(error); },
+      }));
+      try {
+        expect(statement.isConnected).toBe(true);
+        expect(statement.disabled).toBe(false);
+        expect(controlDisabled(server.getByLabelText('Exercise type', { exact: true }))).toBe(false);
+        expect(controlDisabled(server.getByRole('button', { name: 'Check fields' }))).toBe(false);
+        for (const tab of server.getAllByRole('tab')) expect(controlDisabled(tab)).toBe(false);
+        fireEvent.change(statement, { target: { value: 'Replace the original statement.' } });
+        expect(statement.value).toBe('Replace the original statement.');
+        expect(changed).toHaveBeenCalledTimes(1);
+        expect(changed).toHaveBeenLastCalledWith(expect.objectContaining({
+          problem: expect.objectContaining({ statement: 'Replace the original statement.' }),
+        }));
+        await act(async () => root.render(<Harness locked />));
+        expect(statement.disabled).toBe(true);
+        fireEvent.change(statement, { target: { value: 'A locked edit must not be accepted.' } });
+        expect(changed).toHaveBeenCalledTimes(1);
+        await act(async () => root.render(<Harness />));
+        expect(statement.disabled).toBe(false);
+        expect(statement.value).toBe('Replace the original statement.');
+        expect(recoverableErrors).toEqual([]);
+        expect(runtime.boot).not.toHaveBeenCalled();
+      } finally {
+        await act(async () => root.unmount());
+      }
+    } finally {
+      container.remove();
+    }
+  });
+});
 
 describe('UX04-A controlled instructor authoring', () => {
   it.each(['function', 'standard-io'] as const)('authors a blank %s exercise without a compiler or academic command', (family) => {

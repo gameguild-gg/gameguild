@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore, type KeyboardEvent } from 'react';
 import { BookOpen, Code2, FlaskConical, Settings2, ClipboardCheck } from 'lucide-react';
 import {
   codingDraftOperations,
@@ -45,6 +45,11 @@ export function CodingAuthoringSurface(props: CodingAuthoringSurfaceProps) {
 }
 
 function ReadyAuthoringSurface(props: CodingAuthoringSurfaceProps & { readonly executionOwner: { current: Promise<void> } }) {
+  const isHydrated = useSyncExternalStore(
+    () => () => undefined,
+    () => true,
+    () => false,
+  );
   const draft = useMemo(() => parseCodingAuthoringDraft(props.draft), [props.draft]);
   const [task, setTask] = useState<CodingAuthoringTask>(props.initialTask ?? 'problem');
   const [selectedFileId, selectFile] = useState<string | null>(draft.files[0]?.id ?? null);
@@ -58,7 +63,7 @@ function ReadyAuthoringSurface(props: CodingAuthoringSurfaceProps & { readonly e
   const [showIssues, setShowIssues] = useState(false);
   const issues = useMemo(() => authoringIssues(draft), [draft]);
   const id = useId();
-  const disabled = props.disabled ?? false;
+  const disabled = !isHydrated || (props.disabled ?? false);
   const selectedFile = draft.files.find((file) => file.id === selectedFileId) ?? draft.files[0];
   const selectedTest = draft.tests.find((test) => test.id === selectedTestId) ?? draft.tests[0];
   const selectedCase =
@@ -226,7 +231,7 @@ function ReadyAuthoringSurface(props: CodingAuthoringSurfaceProps & { readonly e
           ]}
           onChange={(exerciseType) => attempt(() => review(codingDraftOperations.planChange(draft, { kind: 'family', exerciseType }), 'Change exercise type'))}
         />
-        <button type="button" className="cs-author-action" onClick={() => setShowIssues(true)}>
+        <button type="button" className="cs-author-action" disabled={!isHydrated} onClick={() => setShowIssues(true)}>
           Check fields
         </button>
       </header>
@@ -241,6 +246,7 @@ function ReadyAuthoringSurface(props: CodingAuthoringSurfaceProps & { readonly e
               id={`${id}-${key}`}
               aria-controls={`${id}-panel`}
               aria-selected={task === key}
+              disabled={!isHydrated}
               tabIndex={task === key ? 0 : -1}
               onClick={() => setTask(key)}
               onKeyDown={(event) => navigate(event, index)}
