@@ -77,6 +77,18 @@ describe('credentials provider generated API contract', () => {
     });
   });
 
+  it.each([
+    [401, 'The security check is required. (captcha_required)', 'BotVerificationRequired'],
+    [401, 'Authentication failed', 'CredentialsSignin'],
+    [429, 'Too many attempts', 'SignInRateLimited'],
+    [503, 'Upstream unavailable', 'AuthServiceUnavailable'],
+  ])('preserves the public failure category for HTTP %s with detail %s', async (status, detail, type) => {
+    respond({ status, title: 'Sign-in failed', detail }, status);
+    const provider = CredentialsProvider({ apiUrl: 'https://api.example.com' });
+
+    await expect(provider.authorize(credentials, undefined)).rejects.toMatchObject({ type, status });
+  });
+
   it('keeps the custom sign-in path supported with the sign-in contract', async () => {
     const fetcher = respond(success);
     const provider = CredentialsProvider({ apiUrl: 'https://api.example.com', signInPath: '/custom/sign-in' });

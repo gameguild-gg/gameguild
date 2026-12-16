@@ -90,6 +90,7 @@ describe("GameGuild internationalization proxy", () => {
     expect(response.headers.get("x-middleware-request-x-gameguild-path")).toBe(
       "/workspace/settings/security",
     );
+    expect(response.headers.get("x-middleware-override-headers")?.split(",")).toContain("x-gameguild-path");
   });
 
   it("removes an explicit default-locale prefix", () => {

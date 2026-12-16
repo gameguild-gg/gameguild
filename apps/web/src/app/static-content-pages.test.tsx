@@ -9,7 +9,14 @@ vi.mock('next/headers', () => ({
   cookies: vi.fn(async () => ({ get: () => undefined })),
 }));
 
+vi.mock('@/lib/community/industry-jobs', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@/lib/community/industry-jobs')>()),
+  getIndustryJobs: vi.fn().mockResolvedValue({ jobs: [], unavailable: [] }),
+}));
+
 vi.mock('next-intl/server', () => ({
+  getLocale: async () => 'en-US',
+  getNow: async () => new Date('2026-12-14'),
   getTranslations: async (namespace: string) => (key: string) => `${namespace}.${key}`,
 }));
 
@@ -36,6 +43,15 @@ vi.mock('@/lib/community/public-community-queries', () => ({
   getPublicPlaytests: vi.fn().mockResolvedValue([]),
 }));
 
+vi.mock('@/lib/blogs/queries', () => ({
+  getBlogIndex: vi.fn().mockResolvedValue({ items: [], hasMore: false }),
+}));
+vi.mock('@/lib/testing-lab/events-public-queries', () => ({
+  getPublicTestingEventsDirectory: vi.fn().mockResolvedValue({ events: [] }),
+}));
+vi.mock('@/lib/courses/services/course.service', () => ({
+  getPublicCourseCatalog: vi.fn().mockResolvedValue({ success: true, data: [] }),
+}));
 vi.mock('@/lib/projects/public-projects', () => ({
   getPublishedProjects: vi.fn().mockResolvedValue([]),
   PUBLIC_PROJECT_PAGE_SIZE: 24,
@@ -53,27 +69,27 @@ import HomePage from './[locale]/(public)/page';
 describe('static legal and project pages', () => {
   it('renders the public home page with a website header and footer', async () => {
     const homeContent = await HomePage({ params: Promise.resolve({ locale: 'en-US' }) } as PageProps<'/[locale]'>);
-    render(await HomeLayout({ children: homeContent }));
+    render(await HomeLayout({ children: homeContent, params: Promise.resolve({ locale: 'en-US' }) }));
     expect(cookies).toHaveBeenCalled();
 
     const banner = screen.getByRole('banner');
-    const mainNavigation = within(banner).getByRole('navigation', { name: /main navigation/i });
+    const mainNavigation = within(banner).getByRole('navigation', { name: /home.navigation/i });
     expect(banner).toBeInTheDocument();
-    expect(within(banner).getByRole('link', { name: /gameguild home/i })).toBeInTheDocument();
-    expect(within(mainNavigation).getByRole('button', { name: /^learn$/i })).toBeInTheDocument();
-    expect(within(mainNavigation).getByRole('link', { name: /^testing lab$/i })).toBeInTheDocument();
-    expect(within(mainNavigation).getByRole('button', { name: /^more$/i })).toBeInTheDocument();
-    expect(within(banner).getByRole('link', { name: /^sign in$/i })).toBeInTheDocument();
+    expect(within(banner).getByRole('link', { name: /home.homeLink/i })).toBeInTheDocument();
+    expect(within(mainNavigation).getByRole('link', { name: 'home.courses' })).toBeInTheDocument();
+    expect(within(mainNavigation).getByRole('link', { name: 'home.community' })).toBeInTheDocument();
+    expect(within(mainNavigation).getAllByRole('link')).toHaveLength(5);
+    expect(within(banner).getByRole('link', { name: 'home.signIn' })).toBeInTheDocument();
 
     expect(screen.getByRole('contentinfo')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /learn, build & connect/i })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: /everything you need to succeed/i })).toBeInTheDocument();
-    expect(screen.getByText(/thriving gaming community dedicated to education/i)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'The price of a shortcut' })).toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: /everything you need to succeed/i })).not.toBeInTheDocument();
+    expect(screen.getByText('home.description')).toBeInTheDocument();
     expect(screen.queryByText(/temporary public home/i)).not.toBeInTheDocument();
   });
 
   it('renders real license guidance instead of a reconstruction placeholder', async () => {
-    render(await LicensesPage());
+    render(await LicensesPage({ params: Promise.resolve({ locale: 'en-US' }), searchParams: Promise.resolve({}) }));
 
     expect(screen.getByRole('heading', { name: /licenses/i })).toBeInTheDocument();
     expect(screen.getAllByText(/third-party packages/i).length).toBeGreaterThan(0);
@@ -105,10 +121,7 @@ describe('static legal and project pages', () => {
     expect(screen.getAllByText(/learn, build, and ship together/i).length).toBeGreaterThan(0);
     expect(screen.getByRole('heading', { name: /how gameguild is built/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: /the team/i })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /gameguild-gg github organization/i })).toHaveAttribute(
-      'href',
-      'https://github.com/gameguild-gg',
-    );
+    expect(screen.getByRole('link', { name: /gameguild-gg github organization/i })).toHaveAttribute('href', 'https://github.com/gameguild-gg');
     expect(screen.getAllByText(/open development/i).length).toBeGreaterThan(0);
     expect(screen.getByRole('link', { name: /contact form/i })).toBeInTheDocument();
   });

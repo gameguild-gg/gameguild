@@ -104,9 +104,11 @@ try {
   assert.equal(response?.status(), 200, 'The real sign-in route must compile and render.');
   await page.getByRole('heading', { name: 'Welcome back', exact: true }).waitFor();
   await page.locator('form[data-auth-ready="true"]').waitFor();
-  await page.getByLabel('Email', { exact: true }).fill('bundler-probe@example.test');
-  assert.equal(await page.getByLabel('Email', { exact: true }).inputValue(), 'bundler-probe@example.test');
+  await page.getByLabel('Email address', { exact: true }).fill('bundler-probe@example.test');
+  assert.equal(await page.getByLabel('Email address', { exact: true }).inputValue(), 'bundler-probe@example.test');
   cases.push({ name: 'Anonymous sign-in compiles, renders and hydrates', outcome: 'Passed' });
+  await page.getByRole('link', { name: 'Use a password', exact: true }).click();
+  assert.equal(await page.getByLabel('Email', { exact: true }).inputValue(), 'bundler-probe@example.test');
   await page.getByRole('button', { name: 'Show password', exact: true }).click();
   assert.equal(await page.locator('#password').getAttribute('type'), 'text');
   await page.getByRole('button', { name: 'Hide password', exact: true }).click();

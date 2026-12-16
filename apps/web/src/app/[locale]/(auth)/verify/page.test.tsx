@@ -72,12 +72,12 @@ describe('verify page (email verification, #1298 J1)', () => {
       expect(mocks.verifyEmailToken).toHaveBeenCalledWith(TOKEN);
     });
 
-    it('drops everything else from the link when it lands, including where it pointed', async () => {
+    it('preserves the validated destination while dropping the token and email', async () => {
       mocks.verifyEmailToken.mockResolvedValue({ ok: true });
 
       await expect(
         renderPage({ token: TOKEN, email: 'member@example.com', new: '1', redirectTo: '/workspace' }),
-      ).rejects.toThrow('redirect:/verify?verified=1');
+      ).rejects.toThrow('redirect:/verify?verified=1&redirectTo=%2Fworkspace');
     });
 
     it('starts on the failed state, on the same address, when the token is refused', async () => {

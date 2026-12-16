@@ -47,6 +47,13 @@ Initial governors hold both classes at 40/30/30. Vesting applies to both classes
 1. **Only vested shares are transferable.** Unvested shares (either class) cannot be sold or transferred — they stay with the holder until vested or reclaimed.
 2. **ROFR on both classes**: existing shareholders of that class may buy at the same terms before any outsider. No transfer to outsiders without the right clearing.
 3. Rationale: prevents outsiders quietly acquiring a quarterly payout stream (revenue class) or voting power (governance class) — while vested holders can still exit.
+4. **Governance transfers need no acceptance vote**: whoever receives governance shares (even a partial stake) becomes a governor by ownership — the seller's property is theirs to transfer (05). Total class weight is unchanged; only the people change.
+5. **Minting NEW governance shares is different: dual condition** (≥⅔ of voting weight AND a majority of governors, 05). Power dilution needs a qualified-majority vote — transfers need none.
+
+**Dilution (two kinds, different rules)**:
+
+- **Governance-class dilution** (new governance shares): dual condition — power is diluted only by qualified-majority consent, never by one holder acting (or blocking) alone.
+- **Revenue/economic dilution** (new revenue shares: investor pool, team pool): per the reserve structure and dilution rules below — planned, pro-rata, no per-issue consent needed beyond the round approvals.
 
 ## Allocation & reserves (proposed — awaiting sign-off)
 

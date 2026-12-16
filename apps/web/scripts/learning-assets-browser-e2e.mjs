@@ -37,7 +37,7 @@ async function apiRequest(path, init = {}, accessToken) {
 
 async function signIn(page, email) {
   console.log(`[learning-assets-e2e] signing in ${email}`);
-  await page.goto(`${webBaseUrl}/sign-in`, { waitUntil: "domcontentloaded" });
+  await page.goto(`${webBaseUrl}/sign-in?method=password`, { waitUntil: "domcontentloaded" });
   const form = await waitForInteractiveCredentials(page, { timeoutMs: 180_000 });
   await form.email.fill(email);
   await form.password.fill(password);

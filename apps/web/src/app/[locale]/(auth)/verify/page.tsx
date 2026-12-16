@@ -10,12 +10,13 @@ export default async function Page({
   params,
   searchParams,
 }: PageProps<'/[locale]/verify'>): Promise<React.JSX.Element> {
-  const [, query] = await Promise.all([params, searchParams]);
+  const [route, query] = await Promise.all([params, searchParams]);
   const errorCode = typeof query?.error === 'string' ? query.error : undefined;
   const token = typeof query?.token === 'string' ? query.token : '';
   const email = typeof query?.email === 'string' ? query.email.trim() : '';
+  const prefix = route?.locale==='pt-BR'?'/pt-BR':'';
   const redirectTo = resolveAllowedAuthRedirect(
-    typeof query?.redirectTo === 'string' ? query.redirectTo : undefined,
+    typeof query?.redirectTo === 'string' ? query.redirectTo : undefined,{fallback: prefix+'/feed'},
   );
 
   // #1298 J1: the API's artifact is the token inside the emailed link, so the
@@ -29,7 +30,10 @@ export default async function Page({
       // The token is single-use and spent: land on an address that no longer
       // carries it, so it stays out of the address bar and of anything that
       // reads the page URL, and a reload never replays it.
-      redirect(`/verify?${new URLSearchParams({ verified: '1' })}`);
+      const clean=new URLSearchParams({ verified:'1' });
+      if(query?.redirectTo)clean.set('redirectTo',redirectTo);
+      if(query?.signIn==='1')clean.set('signIn','1');
+      redirect(`${prefix}/verify?${clean}`);
     }
     state = { kind: 'failed', email };
   } else if (query?.verified === '1') {
@@ -43,14 +47,20 @@ export default async function Page({
       query?.new === '1' ? 'sign-up' : query?.signIn === '1' ? 'sign-in' : 'returning';
     state = { kind: 'pending', email, origin };
   } else {
-    redirect('/sign-in');
+    redirect(prefix+'/sign-in'+(query?.redirectTo?'?redirectTo='+encodeURIComponent(redirectTo):''));
   }
 
   const session = await auth();
   return (
     <>
       <AuthErrorNotice errorCode={errorCode} />
-      <VerifyPageContent state={state} redirectTo={redirectTo} signedIn={session !== null} />
+      <VerifyPageContent
+        state={state}
+        redirectTo={redirectTo}
+        signedIn={session !== null}
+        signInPath={prefix + '/sign-in'}
+        signUpPath={prefix + '/sign-up'}
+      />
     </>
   );
 }

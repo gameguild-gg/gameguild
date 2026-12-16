@@ -14,7 +14,7 @@ const mocks = vi.hoisted(() => ({
   verify: vi.fn(),
   resend: vi.fn(),
   markVerified: vi.fn(),
-  recover: vi.fn(() => false),
+  recover: vi.fn<(error: unknown) => boolean>(() => false),
 }));
 
 vi.mock('next-intl', () => ({
@@ -141,6 +141,7 @@ describe('VerifyPageContent (email verification, #1298 J1)', () => {
       expect(await screen.findByTestId('email-verification-verified')).toHaveTextContent(
         'emailVerification.verifiedTitle',
       );
+      expect(screen.getByRole('heading', { level: 1 })).toHaveFocus();
       expect(mocks.markVerified).toHaveBeenCalledTimes(1);
     });
 
@@ -162,6 +163,9 @@ describe('VerifyPageContent (email verification, #1298 J1)', () => {
       await user.click(screen.getByTestId('email-verification-submit'));
 
       expect(mocks.verify).not.toHaveBeenCalled();
+      const token = screen.getByLabelText('emailVerification.tokenLabel');
+      expect(token).toHaveFocus();
+      expect(token).toHaveAccessibleDescription('emailVerification.tokenRequired');
     });
 
     it('treats a failed verification call as a refused token', async () => {
@@ -244,7 +248,7 @@ describe('VerifyPageContent (email verification, #1298 J1)', () => {
       vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'Date'] });
       const { user } = renderContent(FRESH, { signedIn: true });
 
-      expect(screen.getByText(`emailVerification.descriptionNew:{"email":"${EMAIL}"}`)).toBeInTheDocument();
+      expect(screen.getByText(`emailVerification.description:{"email":"${EMAIL}"}`)).toBeInTheDocument();
       const resend = screen.getByTestId('email-verification-resend');
       expect(resend).toBeDisabled();
       expect(resend).toHaveTextContent(`emailVerification.resendCountdown:{"seconds":${COOLDOWN_SECONDS}}`);
@@ -283,7 +287,7 @@ describe('VerifyPageContent (email verification, #1298 J1)', () => {
       expect(send).toBeEnabled();
       expect(send).toHaveTextContent('emailVerification.send');
       expect(screen.queryByTestId('email-verification-skip')).not.toBeInTheDocument();
-      expect(screen.getByTestId('email-verification-different-account')).toHaveAttribute('href', '/sign-in');
+      expect(screen.getByTestId('email-verification-different-account')).toHaveAttribute('href', '/sign-in?redirectTo=%2Ffeed');
     });
 
     it('calls the email a resend once one was sent from the page', async () => {
@@ -352,12 +356,24 @@ describe('VerifyPageContent (email verification, #1298 J1)', () => {
   });
 
   describe('the verified state', () => {
-    it('continues to the allow-listed target', async () => {
-      const { user } = renderContent(VERIFIED, { redirectTo: '/workspace/settings/security' });
+    it.each([
+      '/workspace/settings/security',
+      ...['', '/pt-BR'].flatMap((prefix) =>
+        ['/feed', '/blogs/author/post#comments', '/testing-lab/events/open#schedule', '/workspace/projects/new'].map((path) => prefix + path),
+      ),
+    ])('resumes %s after verification with a session', async (redirectTo) => {
+      const { user } = renderContent(VERIFIED, { redirectTo, signedIn: true });
 
       await user.click(screen.getByTestId('email-verification-continue'));
 
-      expect(locationHref).toBe('/workspace/settings/security');
+      expect(locationHref).toBe(redirectTo);
+    });
+
+    it('retains the comment destination when verification needs a fresh sign-in', async () => {
+      const redirectTo = '/blogs/author/post#comments';
+      const { user } = renderContent(VERIFIED, { redirectTo });
+      await user.click(screen.getByTestId('email-verification-continue'));
+      expect(locationHref).toBe('/sign-in?redirectTo=' + encodeURIComponent(redirectTo));
     });
 
     it('still marks the session when the server already consumed the token', async () => {
