@@ -366,6 +366,9 @@ export async function runAuthoringHostProof(environment: AuthoringHostEnvironmen
   const sourcePaths = [
     'apps/web/scripts/coding-authoring-browser-contracts.mts',
     'apps/web/scripts/coding-authoring-browser-proof.mts',
+    'packages/features/coding-surface/src/authoring-surface.tsx',
+    'packages/features/coding-surface/src/authoring-fields.tsx',
+    'packages/features/coding-surface/src/authoring-types.ts',
     'apps/web/src/components/learning/authoring/lesson-authoring-workspace.tsx',
     'apps/web/src/lib/coding-assignment/learning-authoring-document.ts',
     'apps/api/Source/Modules/GameGuild.Learning.Assessments.CodeAdapter/CodeProgramContentPublicationParticipant.cs',

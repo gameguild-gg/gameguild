@@ -15,6 +15,9 @@ const sourceHashes = Object.fromEntries([
   'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Assessments.CodeAdapter.dll',
   'apps/web/scripts/coding-authoring-browser-contracts.mts',
   'apps/web/scripts/coding-authoring-browser-proof.mts',
+  'packages/features/coding-surface/src/authoring-surface.tsx',
+  'packages/features/coding-surface/src/authoring-fields.tsx',
+  'packages/features/coding-surface/src/authoring-types.ts',
 ].map(path => [path, 'b'.repeat(64)]));
 
 function fixture() {

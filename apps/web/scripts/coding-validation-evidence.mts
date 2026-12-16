@@ -33,6 +33,9 @@ export const CODING_VALIDATION_SOURCE_PATHS: Readonly<Record<CodingProofKind, re
     ...hostPaths,
     'apps/web/scripts/coding-authoring-browser-contracts.mts',
     'apps/web/scripts/coding-authoring-browser-proof.mts',
+    'packages/features/coding-surface/src/authoring-surface.tsx',
+    'packages/features/coding-surface/src/authoring-fields.tsx',
+    'packages/features/coding-surface/src/authoring-types.ts',
   ],
   'actual-host-coding-solving': [
     ...hostPaths,

@@ -16,6 +16,9 @@ function source() {
       'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.API.dll',
       'apps/api/Source/GameGuild.API/bin/Debug/net10.0/GameGuild.Learning.Assessments.CodeAdapter.dll',
       'apps/web/scripts/coding-authoring-browser-contracts.mts', 'apps/web/scripts/coding-authoring-browser-proof.mts',
+      'packages/features/coding-surface/src/authoring-surface.tsx',
+      'packages/features/coding-surface/src/authoring-fields.tsx',
+      'packages/features/coding-surface/src/authoring-types.ts',
     ].map(path => [path, 'b'.repeat(64)])),
     cases: AUTHORING_HOST_CASE_IDS.map(id => ({ id, passed: true })), compilerRequests: 0, academicBrowserRequests: 0,
     cleanupErrors: [], errors: [], passed: true, token: 'PRIVATE-PROFILE-TOKEN', password: 'PRIVATE-PROFILE-PASSWORD' };

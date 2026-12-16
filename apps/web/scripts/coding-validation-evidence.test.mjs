@@ -27,6 +27,9 @@ const hashes = Object.fromEntries([
   'apps/api/Source/Modules/GameGuild.Learning.Courses/Services/ProgramWriteService.cs',
   'apps/web/scripts/coding-authoring-browser-contracts.mts',
   'apps/web/scripts/coding-authoring-browser-proof.mts',
+  'packages/features/coding-surface/src/authoring-surface.tsx',
+  'packages/features/coding-surface/src/authoring-fields.tsx',
+  'packages/features/coding-surface/src/authoring-types.ts',
   'apps/web/scripts/coding-learner-browser-contracts.mts',
   'apps/web/scripts/coding-learner-browser-proof.mts',
   'apps/web/scripts/coding-response-privacy.mts',
@@ -745,6 +748,15 @@ test('authoring and solving keep their own gates and cannot certify academic cas
     assert.ok(result.cases.filter((entry) => CORE_CODING_CASE_IDS.some((id) => id === entry.id)).every((entry) => entry.evidence === 'not-observed'));
   }
   assert.equal(createCodingValidationCandidate({ ...author, compilerRequests: 1 }).cases.filter((entry) => entry.status === 'pass').length, 0);
+  for (const path of [
+    'packages/features/coding-surface/src/authoring-surface.tsx',
+    'packages/features/coding-surface/src/authoring-fields.tsx',
+    'packages/features/coding-surface/src/authoring-types.ts',
+  ]) {
+    const incomplete = { ...author.hashes };
+    Reflect.deleteProperty(incomplete, path);
+    assert.throws(() => createCodingValidationCandidate({ ...author, hashes: incomplete }), /hash/i);
+  }
   assert.equal(createCodingValidationCandidate({ ...solving, academicMutationsDuringPractice: 1 }).cases.filter((entry) => entry.status === 'pass').length, 0);
   for (const diagnostics of [undefined, [], solving.diagnostics.slice(1), solving.diagnostics.map(value => ({ ...value, contrastRatio: 1.9 }))]) {
     assert.equal(createCodingValidationCandidate({ ...solving, diagnostics }).cases.filter(entry => entry.status === 'pass').length, 0);
