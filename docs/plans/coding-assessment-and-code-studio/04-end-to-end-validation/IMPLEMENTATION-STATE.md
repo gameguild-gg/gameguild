@@ -1,10 +1,36 @@
 # Part-04 implementation state
 
-Updated: 2026-12-15. Current scope: D-04-20 / CS-ADR-103. Active: D-04-41 / CS-ADR-124.
+Updated: 2026-12-16. Current scope: D-04-20 / CS-ADR-103. Active: D-04-42 / CS-ADR-125.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
+
+**2026-12-16, D-04-42 / CS-ADR-125: owned hydration repair; global C3 still failed.**
+Source `f876932a8c` plus captured readiness/provenance worktree; use the
+[paired ledger](../../../testing/coding-grading/authoring-readiness-evidence.md)
+for all four failed sources, causal setter trace, typed REDs and scoped repair.
+474 surface, 188 catalog/controller, four original C3 and 309 host/bridge tests
+pass, with strict package/validation/full-web types and unsuppressed lint.
+API project build has zero warnings/errors; no new full/build/Quiz certification.
+
+Actual `host-authoring-x6NIY6` completes all eight functional rows but retains
+four uncaught offline rejections, exit 1 and zero verified cases. Manifest IDs
+identify two accessibility and two editor-global preference reads; the owned
+save error is caught and recovery/persistence completes. Keep the global-owner
+deferral and all original assertions. Audit matches ten source/built hashes,
+eight inspected captures, the exact failed candidate and successful owned
+cleanup/free ports. Issue #1571 tracks the owned readiness repair; Project
+fields remain unverified because `read:project` is absent.
+
+Next: owner-scoped global follow-up, then unchanged C3 and final full/build/Quiz,
+human/CI acceptance. Do not blindly repeat full or promote functional rows.
+Published-head CI also stops at the separate
+[semver audit](../../../testing/coding-grading/ci-closure-evidence.md#published-head-dependency-blocker),
+before Coding execution. No preference, dependency/audit, SDK/IDE or academic
+policy change is made here.
+
+### Retained CI checkpoint
 
 **2026-12-15, D-04-41 / CS-ADR-124: local CI repair; required C3 still fails.**
 Active source: merge `192f598364` (develop `28febce94e`) plus captured closure

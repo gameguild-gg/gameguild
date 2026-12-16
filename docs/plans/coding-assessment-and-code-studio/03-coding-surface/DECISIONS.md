@@ -3842,6 +3842,27 @@ Recorded: 2026-12-11. Status: aceita. Paired D-04-34.
   closure slice. Paired D-04-41.
 - Evidence: [CI closure ledger](../../../testing/coding-grading/ci-closure-evidence.md).
 
+## `CS-ADR-125`. Authoring readiness belongs to the surface, not a test delay
+
+- Date: 2026-12-16. Status: scoped repair implemented and locally verified;
+  complete C3 remains failed. Paired D-04-42; issue #1571.
+- Three real-host failures and the native setter trace identify hydration
+  collapsing the selected statement before text insertion. Render native
+  authoring controls disabled until their handlers hydrate, using the existing
+  React external-store hydration pattern; retain host locking afterward.
+- Require independent both-family SSR/first-edit/lock controls before the
+  implementation and unchanged complete host assertions afterward. Exact
+  source hashes must include the surface, native field owner and props contract.
+  No sleep, retry, browser-offline narrowing or ignored rejection is permitted.
+- The fresh proof completes eight functional rows but still fails for four
+  uncaught offline errors. Match failed action IDs to the generated manifest:
+  accessibility/editor-global reads remain with their unmodified global owners
+  under CS-ADR-050/062. Do not use inherited initiator frames to assign queued
+  actions or retroactively explain every older failure.
+- Preserve the three failed pre-repair sources, the failed post-repair candidate,
+  cleanup, human/CI and canonical boundaries. No SDK/IDE, persistence or academic
+  policy change. See the [evidence](../../../testing/coding-grading/authoring-readiness-evidence.md).
+
 ## Modelo para novas decisoes
 
 ```text

@@ -189,11 +189,41 @@ above. This qualifies the corrected script suite, not the producer's later SDK,
 type, release, browser or full CI steps. The new commit still needs publication
 and a new hosted run; Codacy and the separate C3/human gates are not waived.
 
+## Published-head dependency blocker
+
+Read-only verification on 2026-12-16 confirms PR #1492 now publishes
+`f876932a8c`. The current
+[Emception job](https://github.com/gameguild-gg/gameguild/actions/runs/49684031200/job/153040738796),
+[Repository policy](https://github.com/gameguild-gg/gameguild/actions/runs/49684031132/job/153040626135)
+and [Coding job](https://github.com/gameguild-gg/gameguild/actions/runs/49684031132/job/153041006114)
+all stop during workspace dependency preparation on
+`Unmitigated dependency advisory: GHSA-rfgr-cjwv-66j6`.
+The frozen install and the producer's preceding 57 dependency controls pass;
+the audit then rejects the advisory. Coding does not reach the academic profile.
+This is distinct from the old two policy assertions corrected by `f876932a8c`;
+later producer steps have not yet run on this published head.
+
+The [reviewed semver advisory](https://github.com/advisories/GHSA-rfgr-cjwv-66j6)
+was published on 2026-12-15 and identifies fixed major-line releases 5.7.3,
+6.3.2 and 7.8.6. The branch and current remote `develop` (`28febce94e`) both
+still resolve affected 5.7.2/6.3.1/7.7.2/7.8.5. No newer develop correction was
+found. Repository dependency maintenance needs its own scoped upgrade and
+consumer/audit proof; no dependency, patch or audit exception is changed by the
+current coding-readiness repair. Codacy/#1539 remains separate.
+
+The [readiness ledger](./authoring-readiness-evidence.md) records the subsequent
+owned hydration correction and exact current C3 action attribution. Required
+C3 still fails. No remote push, rerun/dispatch or PR-description change was made
+by this diagnostic/repair slice; issue #1571 was created for the owned bug.
+
 ## Remaining acceptance
 
 Required authoring/C3, the final integrated full profile, affected build/Quiz
 regressions, the human academic walkthrough and actual official CI stay open.
 Keep the named global-preference investigation deferred; repeated generic fetch
 errors alone do not prove their exact action or waive the error-free oracle.
+Current failed action IDs are now matched to accessibility/editor-global reads
+in the linked readiness ledger; this does not attribute every older stack or
+authorize the deferred global repair.
 Code-quality triage remains separately tracked in issue #1539. Do not infer a
 green PR from locally passing workflow configuration tests.

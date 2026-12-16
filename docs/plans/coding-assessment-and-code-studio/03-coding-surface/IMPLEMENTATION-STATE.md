@@ -1,9 +1,42 @@
 # Coding surface implementation state
 
-Updated: 2026-12-15. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Current scope: CS-ADR-103 / D-04-20. Active: CS-ADR-124 / D-04-41. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Updated: 2026-12-16. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
+Current scope: CS-ADR-103 / D-04-20. Active: CS-ADR-125 / D-04-42. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
+
+**2026-12-16, CS-ADR-125 / D-04-42: hydration defect repaired; exact global actions identified.**
+Baseline `f876932a8c` plus captured readiness/provenance worktree. The
+[evidence ledger](../../../testing/coding-grading/authoring-readiness-evidence.md)
+owns allowed files, contract/RED sequence, all failed sources and exact receipts.
+Issue [#1571](https://github.com/gameguild-gg/gameguild/issues/1571) tracks the
+owned form accepting edits before hydration. The minimal native-control guard
+preserves host locking; no React, SDK/IDE, persistence or global-owner repair.
+
+- Strict package/validation/full-web types and exact ten-file unsuppressed lint
+  pass. Surface 474, catalog/controller 188, original C3 four and host/bridge
+  309 tests pass. API project build is warning-clean. No new whole-solution,
+  production Web, browser Quiz, complete automatic profile or human pass.
+- Actual `host-authoring-x6NIY6` completes all eight functional rows, but four
+  uncaught offline rejections keep exit 1, zero verified cases and whole C3
+  failed. Cleanup/free ports pass; compiler/academic requests are zero.
+- Exact failed action IDs match the generated manifest: two accessibility and
+  two editor-global preference reads, plus the caught owned save/retry failure.
+  Do not infer ownership from inherited sequential-dispatch frames alone.
+  Both global initializers stay unchanged/user-deferred under CS-ADR-050/062;
+  this does not retroactively attribute every historical error.
+- Audit matches ten source/built hashes, eight inspected captures and the exact
+  nonpassing candidate. The source proof diff adds only three mandatory owner
+  hashes; all assertions/offline timing remain unchanged. Canonical files stay
+  untouched. Project #6 fields are blocked by missing `read:project`, not updated.
+
+Next: separately scoped global-owner follow-up, not another blind full replay
+or renewed request to waive the existing deferral. Required C3/full/build/Quiz,
+human and CI remain open. Published `f876932a8c` also encounters a separate
+[semver dependency-audit blocker](../../../testing/coding-grading/ci-closure-evidence.md#published-head-dependency-blocker)
+before Coding runs; dependencies and audit policy are unchanged by this slice.
+
+### Retained CI checkpoint
 
 **2026-12-15, CS-ADR-124 / D-04-41: CI repair implemented; C3 replay fails.**
 Baseline: automatic merge of `develop` `28febce94e` as `192f598364`, followed by

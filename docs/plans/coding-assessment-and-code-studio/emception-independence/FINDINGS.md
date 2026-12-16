@@ -717,6 +717,16 @@ The owned save/retry retains and persists the authoring draft;
 no compiler/academic call or cleanup failure is recorded. Do not call this a
 passing C3 run, suppress browser errors or use timing to avoid a real failure.
 
+2026-12-16 follow-up, CS-ADR-125 / D-04-42:
+[exact current action attribution](../../../testing/coding-grading/authoring-readiness-evidence.md)
+matches two failed accessibility and two editor-global preference reads to the
+generated action manifest; the separate owned save is caught and recovered.
+All eight functional rows complete but the whole oracle still fails for four
+uncaught rejections. These global consumers remain unchanged/user-deferred;
+no general attribution of older stacks, theme repair or SDK defect is inferred.
+The separate owned pre-hydration statement-corruption defect (#1571) has a
+minimal readiness guard and regressions, not a workaround for these rejections.
+
 Current-code rerun on 2026-12-05: `host-authoring-vMJTDX/report.json` again
 completes all eight functional rows with zero compiler requests, academic
 commands and cleanup errors, but records three uncaught offline Server Action

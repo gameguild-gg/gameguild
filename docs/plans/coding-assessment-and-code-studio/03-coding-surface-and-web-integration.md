@@ -1,6 +1,6 @@
 # Part 03. Complete the coding surface and web integration
 
-Rebuilt: 2026-12-04. Scope: CS-ADR-103 / D-04-20. Checkpoint: 2026-12-15.
+Rebuilt: 2026-12-04. Scope: CS-ADR-103 / D-04-20. Checkpoint: 2026-12-16.
 Status: core implemented with bounded local evidence; essential acceptance open.
 
 ## Closure queue, 2026-12-15
@@ -27,6 +27,16 @@ slices or add another capability matrix. The active integration baseline was
 New tests are limited to reproduced defects or missing coverage in this queue.
 Environments/canvas, broad UX, languages and advanced shared grading keep their
 existing later owners. All current essential failures remain blocking.
+
+CS-ADR-125 / D-04-42's [current evidence](../../testing/coding-grading/authoring-readiness-evidence.md)
+repairs an independently reproduced owned hydration/input defect (#1571).
+All eight fresh authoring rows complete, but the unchanged whole source fails
+for four uncaught offline rejections. Manifest action IDs identify accessibility
+and editor-global preference reads; their existing global-owner deferral stays
+intact. CI wiring is implemented, while published-head jobs now stop earlier at
+the [separate semver audit](../../testing/coding-grading/ci-closure-evidence.md#published-head-dependency-blocker).
+Do not restart completed wiring, blindly rerun full behind C3, edit global
+owners by inference or count the functional rows as a passing complete source.
 
 ## Current delivery boundary
 

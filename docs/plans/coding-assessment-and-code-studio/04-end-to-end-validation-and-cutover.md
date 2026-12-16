@@ -7,6 +7,18 @@ required authoring/C3, human and final official CI qualification remain open.
 
 ## Current delivery boundary
 
+Current checkpoint, 2026-12-16: CS-ADR-125 / D-04-42's
+[readiness evidence](../../testing/coding-grading/authoring-readiness-evidence.md)
+records an owned SSR/hydration repair, eight completed real-host functional
+rows and four remaining uncaught offline global preference rejections. Exact
+action IDs establish the current accessibility/editor owners, not permission
+to modify them or waive their existing deferral. C3 remains failed with zero
+verified cases. The
+[published-head dependency audit](../../testing/coding-grading/ci-closure-evidence.md#published-head-dependency-blocker)
+also blocks CI before academic Coding execution; final full/build/Quiz,
+human and official CI acceptance remain open. Do not recreate completed CI
+wiring or relabel historical receipts as new runs.
+
 [GRADING-VALIDATION-SCOPE.md](./GRADING-VALIDATION-SCOPE.md) owns the current
 required scope. Retain complete existing Code oracles and the exact-source
 bounded gradebook/Quiz evidence; re-run affected sources. Advanced groups, regrade/override,
