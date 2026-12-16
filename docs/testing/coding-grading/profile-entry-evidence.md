@@ -202,3 +202,57 @@ gate in its separately scoped owner follow-up; complete the
 official run ID/source/artifacts. The old cycle is not the new full profile.
 No remote push, PR, CI dispatch or acceptance has been performed by this work.
 Parts 03/04 therefore remain open despite passing core flows and both builds.
+
+## Pre-integration core qualification, 2026-12-16
+
+The user published clean `dce18d8eeea627823de818fa108eddc01d177a9e` after the
+semver/CI handoff. The unchanged root commands execute serially on that source:
+`pnpm coding:validation:contracts` passes all **739** tests and strict types
+(147 Coding, 16 adapter, 188 catalog, 72 TS parity/publication, 316 C# adapter),
+139,185 ms. Actual `pnpm coding:validation:smoke` passes all **36** selected
+cases, 4,109,203 ms, with no skipped or filtered source requirements.
+
+Receipt: `/tmp/coding-current-core-CTHwZW/report.json`, SHA-256
+`8c34fed4828248a298e28a6ffbf411ab4a5629682e05c623ed781eb7e988fdcd`.
+Original profile: `profile-smoke-ASZdeG/report.json`, SHA-256
+`8c0c0fbb23b63e29b9103b118177891d082f744d02d82bd62b2ea6f87873998d`.
+The two original complete sources are retained, not replaced by row summaries:
+
+- Practice `host-solving-4IXIjN`: eight cases; original report SHA-256
+  `249620b35dfc972d5a234a304077dcc5a54d8f6014818bfbb10c8a46b9de25a1`.
+- Official `host-official-qvbfKq`: 28 cases; original report SHA-256
+  `c68bcfbb7ef039388b01de1a91b4ec9a6c646f0ed2fd525acd70fcf3e98ed1af`.
+  Four normal plus four technical academic flows retain both families, twenty
+  gradebook/ten privacy stages and twelve authoring-access contexts. Original
+  negatives, revocation, concurrency, release, inactive/other-tenant and
+  retry/timeout/cancellation assertions remain mandatory.
+
+Both source oracles record zero errors/cleanup errors/private leaks/surviving
+workers. Owned reset removes the manifest and frees API/web ports. Source
+hashes/canonical files remain unchanged. The pre-merge self-audit reruns the
+original pure oracles, matches exact source/candidate/profile/log hashes and
+every selected result; it does not rerun the application:
+`/tmp/coding-current-core-CTHwZW/audit.json`, SHA-256
+`f5e22b865e30c78fc8e2f08226b3253ba48de363b094eea69bd87b224e6b11ce`.
+
+Retain `/tmp/coding-current-core-aTYKQc/report.json`: the first temporary
+invocation omitted pnpm's `bin` directory from PATH and launched no tests.
+Only the disposable invocation environment was corrected. The successful run's
+API build is warning-clean. Its observed compiler server retained a large
+working set after compiling; before browser work, the installed native
+`dotnet build-server shutdown --vbcscompiler` command gracefully stopped that
+single observed server, exit 0. No user application or program budget changed.
+Record that operator intervention; do not certify unattended CI execution.
+
+The successful private host log still prints **47 `Error: aborted` occurrences
+and twenty `uncaughtException` labels**. These counts do not establish request
+identity, error-free host, preference ownership or repaired C3. Preserve the
+original log and all earlier failed sources. Human acceptance is explicitly
+`not-observed`; the user confirmed the complete manual cycle remains undone.
+C3 and full were not rerun or waived; the older five-obligation isolated proof
+retains its own source. No canonical or whole-plan status changes.
+
+Only after this smoke did the authorized
+[develop integration](./develop-integration-evidence.md) occur. Its post-merge
+build/security/web/Quiz regressions have their own committed identity
+`d6ab1cb08e`. They do not relabel this Coding smoke as post-merge qualification.

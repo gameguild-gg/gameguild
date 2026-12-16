@@ -35,6 +35,9 @@ it is not a wrong learner answer and must not produce a zero grade.
 
 ## Prepare through the lab
 
+For the generated lab credentials, choose password sign-in at
+`http://localhost:3000/sign-in?method=password`; complete MFA when requested.
+
 1. Sign in locally as SystemAdmin and open
    `http://localhost:3000/workspace/learning/grading-validation`.
 2. Select **Coding grading**, then **Basic coding: function and input/output**.

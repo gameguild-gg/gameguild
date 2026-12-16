@@ -170,3 +170,20 @@ not ten proven requests. `CS-HOST-QUIZ-AUTHORING-RESET` stays open/unclassified;
 no preference/transport/SDK cause or repair is inferred. Basic functional Quiz
 regression passes; error-free host, separate C3, human, official CI, canonical
 promotion and whole 03/04 acceptance remain unproved.
+
+## Develop integration regression, 2026-12-16
+
+Clean merge `d6ab1cb08e` passes all 171 contracts and the unchanged basic
+`pnpm grading:validation:smoke`: **10/10**, no skips, one worker. Both review
+flows and all eight selected authoring/question-type tests retain their original
+oracles. The [integration ledger](../coding-grading/develop-integration-evidence.md)
+owns exact source/build/security evidence and the initial NuGet preparation
+failure. Receipt: `/tmp/coding-develop-integration-heavy-t3VmVX/report.json`;
+smoke log SHA-256
+`5990a3da6e531f3dc1aa4da35507f81d3163bc7b33dbe3c4899557f09d95cc6f`.
+
+Both manifests are initially absent and removed through the web lab afterward;
+owned API/web ports are free. Twelve `Error: aborted` occurrences and six
+`uncaughtException` labels remain open/unclassified, not proven request counts
+or an error-free-host/C3 repair. No full Quiz/AI run, post-merge complete Coding
+profile, human/CI approval or canonical status promotion is inferred.

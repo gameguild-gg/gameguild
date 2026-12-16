@@ -52,14 +52,18 @@ six sources. Human acceptance remains explicitly not observed and whole-plan
 certification false. Neither is a scenario lifecycle CLI; humans keep using
 the protected web lab. All original source oracles and required failures remain.
 
-Current local qualification at clean `54300ae566`: actual smoke passes all
-36 cases; separate isolated runtime/parity/consumer sources qualify five more
-obligations at their distinct layers. Both full builds, affected regressions
-and basic Quiz pass. Actual full still fails required authoring/C3, with zero
-verified cases/five groups not run. The ledger retains that failure, current
-host diagnostics, exact receipts and unchanged canonical status. Do not replay
-reports as new execution, repeat passing heavy gates for prose-only changes,
-or mistake 41/49 local automatic obligations for full/human/CI acceptance.
+Latest core qualification at clean `dce18d8eee`: 739 contracts and actual smoke
+pass all 36 cases before the authorized develop merge. Its original receipts
+and operator compiler shutdown remain in the profile ledger. Subsequent
+[integration `d6ab1cb08e`](./develop-integration-evidence.md) qualifies affected
+client/web/security/build/Quiz regressions, not another whole Coding smoke/full.
+The separate five-obligation isolated proof retains older `54300ae566` and its
+distinct layers. Required authoring/C3 remains failed; no current full pass is
+claimed. The user explicitly confirmed human acceptance is incomplete. The
+ledgers retain host diagnostics, exact receipts and unchanged canonical status.
+Do not replay reports as new execution, repeat passing heavy gates for
+prose-only changes, or combine these source identities into current
+full/human/CI acceptance.
 
 ```bash
 pnpm coding:validation:smoke
