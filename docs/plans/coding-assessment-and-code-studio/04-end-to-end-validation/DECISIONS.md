@@ -705,6 +705,20 @@ override cases remain unchanged. Use the
 [closure ledger](../../../testing/coding-grading/ci-closure-evidence.md) for
 current checks and retained failures, not a claim that CI has already rerun.
 
+## D-04-42. Distinguish repaired hydration from deferred global rejection handling
+
+Date: 2026-12-16. Status: scoped owned repair verified; whole C3 remains failed.
+Paired CS-ADR-125 and the
+[single evidence ledger](../../../testing/coding-grading/authoring-readiness-evidence.md)
+record the actual input corruption, independent SSR REDs, minimal readiness
+guard and exact owner hashes. Keep all eight host assertions/offline timing.
+Completing their functional rows cannot waive four uncaught global rejections;
+exact manifest action IDs establish the current failed preference requests,
+not a new permission to alter their deferred owners or assign every historical
+error. Preserve failed sources, zero verified cases, cleanup and human/CI gates.
+The published-head semver audit is a separate repository dependency blocker,
+not evidence of an academic failure or permission to suppress audit checks.
+
 ## Como atualizar
 
 Registrar aqui somente decisoes que alterem fronteiras, oracles, privacidade,
