@@ -38,6 +38,12 @@ overrides:
   "@hono/node-server@>=2.0.0 <2.1.6": "2.1.6"
   "@modelcontextprotocol/sdk": "1.32.1"
   "@tootallnate/once": "2.0.1"
+  "@babel/cli@>=7 <8.0.6": "8.0.6"
+  "jest-runtime@29>glob": "14.0.6"
+  "jest-config@29>glob": "14.0.6"
+  "@jest/reporters@29>glob": "14.0.6"
+  "@jest/transform@29>babel-plugin-istanbul": "8.0.2"
+  "babel-jest@29>babel-plugin-istanbul": "8.0.2"
   "body-parser@>=2.0.0 <2.4.0": "2.4.0"
   "brace-expansion@<1.1.21": "1.1.21"
   "brace-expansion@>=2.0.0 <2.1.7": "2.1.7"
@@ -89,7 +95,6 @@ patchedDependencies:
   "braces@3.0.3": "patches/braces@3.0.3.patch"
   "deepmerge@4.3.1": "patches/deepmerge@4.3.1.patch"
   "eslint-plugin-import@2.32.0": "patches/eslint-plugin-import@2.32.0.patch"
-  "glob@7.2.3": "patches/glob@7.2.3.patch"
   "minimatch@11.0.10": "patches/minimatch@11.0.10.patch"
   picomatch@2.3.2: patches/picomatch@2.3.2.patch
   picomatch@4.0.7: patches/picomatch@4.0.7.patch
