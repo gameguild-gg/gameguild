@@ -218,6 +218,13 @@ by this diagnostic/repair slice; issue #1571 was created for the owned bug.
 
 ## Remaining acceptance
 
+CS-ADR-126 / D-04-43's separately user-approved
+[semver repair](./semver-ci-unblock-evidence.md) now passes local clean-install
+qualification with no audit exception or unrelated lock drift. Preserve its
+developer-store orphan-link failure separately. Affected regressions, full Web
+build and basic Quiz smoke also pass; no current hosted run, C3/full or human
+acceptance follows. The published failure above keeps its original identity.
+
 Required authoring/C3, the final integrated full profile, affected build/Quiz
 regressions, the human academic walkthrough and actual official CI stay open.
 Keep the named global-preference investigation deferred; repeated generic fetch

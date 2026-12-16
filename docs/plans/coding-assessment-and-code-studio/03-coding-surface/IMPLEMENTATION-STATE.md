@@ -1,9 +1,38 @@
 # Coding surface implementation state
 
 Updated: 2026-12-16. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Current scope: CS-ADR-103 / D-04-20. Active: CS-ADR-125 / D-04-42. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Current scope: CS-ADR-103 / D-04-20. Active: CS-ADR-126 / D-04-43. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
+
+**2026-12-16, CS-ADR-126 / D-04-43: authorized semver repair locally qualified.**
+Source `9047a9dc2e` plus the captured four-file dependency/test worktree. The
+[maintenance ledger](../../../testing/coding-grading/semver-ci-unblock-evidence.md)
+owns scope, REDs, exact receipts and all retained failed attempts.
+
+- Keep majors 5/6/7 and upgrade only semver; 44 importers, eight security patches
+  and all unrelated resolutions are preserved. Node independently resolves
+  all 32 active consumers to the corrected versions.
+- Complete unchanged dependency gate passes in a clean private source copy:
+  57/136/31 tests. The same gate in the existing developer store still fails
+  four unchanged glob/minimatch checks on abandoned old links; do not call it
+  green, weaken its tests or delete the developer's dependencies. The owned
+  2.5 GB copy is removed after verifying hashes; evidence remains.
+- All nine affected gates pass: 739 Coding contracts, 474 surface, 309 host,
+  27 IDE/19 executor consumers, 171 Quiz and 45 adjacent security tests, plus
+  strict types/exact unsuppressed lint. Counts retain their actual layers.
+- Full production Web/TypeScript passes with 331 static pages. Actual Quiz
+  smoke passes 10/10, real sessions and owned cleanup/free ports. Its ten
+  aborted-error occurrences/two uncaught labels remain open/unclassified.
+
+No product/API, preferences, SDK/IDE, grading, schema, migration or dev-command
+change. Issue #1575 tracks only this approved maintenance; Project fields
+remain unavailable without `read:project`. C3/full were not rerun behind the
+existing deferral. Next: separately scoped global-owner follow-up, unchanged
+C3 and integrated full, human and actual official CI/Codacy acceptance. Do not
+repeat completed maintenance or promote local functional/clean-copy results.
+
+### Retained readiness checkpoint
 
 **2026-12-16, CS-ADR-125 / D-04-42: hydration defect repaired; exact global actions identified.**
 Baseline `f876932a8c` plus captured readiness/provenance worktree. The

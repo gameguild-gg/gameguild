@@ -38,6 +38,16 @@ the [separate semver audit](../../testing/coding-grading/ci-closure-evidence.md#
 Do not restart completed wiring, blindly rerun full behind C3, edit global
 owners by inference or count the functional rows as a passing complete source.
 
+CS-ADR-126 / D-04-43 then separately qualifies the user-approved
+[semver maintenance](../../testing/coding-grading/semver-ci-unblock-evidence.md).
+Only same-major resolution and security probes change; all unrelated lock and
+patch identities remain. The unchanged dependency gate passes in a clean copy;
+the developer-store command's four stale glob/minimatch failures remain visible.
+Affected contracts/consumers, full Web build and actual ten-test Quiz smoke
+pass, with its existing aborted-response diagnostics still open. C3/full were
+not rerun behind the deferred owner; human and actual official CI/Codacy remain
+required. Do not confuse this maintenance with whole 03/04 acceptance.
+
 ## Current delivery boundary
 
 Apply [GRADING-VALIDATION-SCOPE.md](./GRADING-VALIDATION-SCOPE.md) before the
