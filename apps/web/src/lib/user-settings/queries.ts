@@ -9,6 +9,7 @@
  */
 
 import type { IdentityUsersUserProfileDto } from '@game-guild/client';
+import { cache } from 'react';
 
 import { getAuthenticatedUserId, getUserSettingsApiClient } from './api-client';
 import {
@@ -119,8 +120,7 @@ export async function getCommunityProfile(): Promise<CommunityProfile | null> {
   };
 }
 
-export async function getLocalizationPreference(): Promise<LocalizationPreferenceData> {
-  const userId = await getAuthenticatedUserId();
+export async function getLocalizationPreference(): Promise<LocalizationPreferenceData> {  const userId = await getAuthenticatedUserId();
   if (!userId) return normalizeLocalization(null);
 
   const client = getUserSettingsApiClient();
@@ -138,8 +138,30 @@ export async function getLocalizationPreference(): Promise<LocalizationPreferenc
   return normalizeLocalization(result.data);
 }
 
-export async function getPrivacyPreference(): Promise<PrivacyPreferenceData> {
+/**
+ * Display currency the signed-in visitor actually saved, or null when they
+ * never chose one. The resolved preferences bag default-fills `Currency: USD`,
+ * so only the API's persisted-preference field distinguishes a real choice.
+ *
+ * Cached per request: the locale layout and any page that needs it share one call.
+ */
+export const getSavedDisplayCurrency = cache(async (): Promise<string | null> => {
   const userId = await getAuthenticatedUserId();
+  if (!userId) return null;
+
+  const result = await getUserSettingsApiClient()
+    .request<{ localizationCurrencyPreference?: unknown }>({
+      method: 'GET',
+      path: `/v1/users/${userId}/preferences`,
+      requiresAuth: true,
+    })
+    .catch(() => null);
+
+  const currency = result?.ok ? result.data?.localizationCurrencyPreference : null;
+  return typeof currency === 'string' && currency.length > 0 ? currency : null;
+});
+
+export async function getPrivacyPreference(): Promise<PrivacyPreferenceData> {  const userId = await getAuthenticatedUserId();
   if (!userId) return normalizePrivacy(null);
 
   const client = getUserSettingsApiClient();

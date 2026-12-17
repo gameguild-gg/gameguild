@@ -1,16 +1,14 @@
 /**
  * Currency display preference (issue #412 spec E): client-side storage and
- * formatting helpers shared by the currency provider, the navigation switcher
- * and the transparent price displays. The preference is remembered across
- * sessions in local storage; the account-level preference (workspace settings)
- * remains the server-side source synced through the localization settings.
+ * formatting helpers shared by the currency provider and the transparent price
+ * displays. The preference is remembered across sessions in local storage as
+ * the visitor's explicit choice; the account-level preference (workspace
+ * settings) is served by the currency proxy and wins for signed-in users until
+ * an explicit choice exists in this browser.
  */
 
 /** Local-storage key holding the visitor's selected display currency. */
 export const CURRENCY_STORAGE_KEY = 'gg.currency-preference';
-
-/** Local-storage key marking a dismissed currency suggestion (per currency). */
-export const SUGGESTION_DISMISSED_KEY = 'gg.currency-suggestion-dismissed';
 
 export interface CurrencyOption {
   readonly code: string;
@@ -92,26 +90,6 @@ export function subscribeCurrencyPreference(listener: CurrencyPreferenceListener
       window.removeEventListener('storage', onStorage);
     }
   };
-}
-
-/** Whether the visitor dismissed the suggestion for the given currency. */
-export function isSuggestionDismissed(code: string): boolean {
-  if (typeof window === 'undefined') return true;
-  try {
-    return window.localStorage.getItem(SUGGESTION_DISMISSED_KEY) === code;
-  } catch {
-    return true;
-  }
-}
-
-/** Marks the suggestion as dismissed for the given currency. */
-export function dismissSuggestionFor(code: string): void {
-  if (typeof window === 'undefined') return;
-  try {
-    window.localStorage.setItem(SUGGESTION_DISMISSED_KEY, code);
-  } catch {
-    // Best-effort only.
-  }
 }
 
 const formatterCache = new Map<string, Intl.NumberFormat>();
