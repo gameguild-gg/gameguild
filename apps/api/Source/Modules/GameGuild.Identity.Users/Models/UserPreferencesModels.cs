@@ -26,7 +26,15 @@ public sealed record UserPreferencesDto(
     DateTimeOffset CreatedAt,
     DateTimeOffset? UpdatedAt,
     byte[ ] Version
-);
+)
+{
+    /// <summary>
+    ///     Display currency the user actually persisted, or null when they never chose one.
+    ///     <see cref="LocalizationPreferences" /> is default-filled (Currency: USD), so callers
+    ///     that must distinguish "chose USD" from "never chose" need this instead.
+    /// </summary>
+    public string? LocalizationCurrencyPreference { get; init; }
+}
 
 /// <summary>
 ///     Request model for updating user preferences

@@ -18467,6 +18467,10 @@ export interface IdentityUsersUserPreferencesDto {
   createdAt?: string;
   /** General user preferences */
   generalPreferences?: Record<string, Record<string, unknown>> | null;
+  /** Display currency the user actually persisted, or null when they never chose one.
+GameGuild.Identity.Users.UserPreferencesDto.LocalizationPreferences is default-filled (Currency: USD), so callers
+that must distinguish "chose USD" from "never chose" need this instead. */
+  localizationCurrencyPreference?: string | null;
   /** Localization-specific preferences */
   localizationPreferences?: Record<string, Record<string, unknown>> | null;
   /** Notification-specific preferences */
@@ -47139,6 +47143,7 @@ IdentityUsersUserPreferencesDtoSchema = z.object({
   accessibilityPreferences: z.record(z.string(), z.record(z.string(), z.unknown())).nullable().optional(),
   createdAt: z.string().datetime({ offset: true }).optional(),
   generalPreferences: z.record(z.string(), z.record(z.string(), z.unknown())).nullable().optional(),
+  localizationCurrencyPreference: z.string().nullable().optional(),
   localizationPreferences: z.record(z.string(), z.record(z.string(), z.unknown())).nullable().optional(),
   notificationPreferences: z.record(z.string(), z.record(z.string(), z.unknown())).nullable().optional(),
   privacyPreferences: z.record(z.string(), z.record(z.string(), z.unknown())).nullable().optional(),
