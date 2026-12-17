@@ -1,4 +1,5 @@
 import { getRequestAuthContext } from "@/auth";
+import { createServerClient } from "@game-guild/client";
 import { NextRequest } from "next/server";
 
 const apiBaseUrl = (
@@ -23,29 +24,32 @@ export async function GET(
 
   const { courseId, contentId, runId } = await context.params;
   const lastEventId = request.headers.get("last-event-id");
-  const response = await fetch(
-    `${apiBaseUrl}/v1/courses/${encodeURIComponent(courseId)}/content/${encodeURIComponent(contentId)}/authoring/ai/runs/${encodeURIComponent(runId)}/stream`,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-        "X-Tenant-Id": tenantId,
-        Accept: "text/event-stream",
-        ...(lastEventId ? { "Last-Event-ID": lastEventId } : {}),
-      },
-      cache: "no-store",
-      signal: request.signal,
+  const client = createServerClient({
+    baseUrl: apiBaseUrl,
+    auth: { getAccessToken: () => Promise.resolve(token) },
+    tenant: { getTenantId: () => Promise.resolve(tenantId) },
+  });
+  const result = await client.requestRaw<ReadableStream<Uint8Array> | null>({
+    method: "GET",
+    path: `/v1/courses/${encodeURIComponent(courseId)}/content/${encodeURIComponent(contentId)}/authoring/ai/runs/${encodeURIComponent(runId)}/stream`,
+    headers: {
+      Accept: "text/event-stream",
+      ...(lastEventId ? { "Last-Event-ID": lastEventId } : {}),
     },
-  );
+    responseType: "stream",
+    cache: "no-store",
+    signal: request.signal,
+  });
 
-  if (!response.ok || !response.body) {
+  if (!result.ok || !result.data.data) {
     return Response.json(
       { code: "AI_STREAM_UNAVAILABLE", detail: "The AI stream is unavailable." },
-      { status: response.status || 502 },
+      { status: result.ok ? 502 : result.error.status || 502 },
     );
   }
 
-  return new Response(response.body, {
-    status: response.status,
+  return new Response(result.data.data, {
+    status: result.data.status,
     headers: {
       "Content-Type": "text/event-stream",
       "Cache-Control": "no-cache, no-transform",

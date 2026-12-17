@@ -259,20 +259,20 @@ Every request the web app makes — to the GameGuild API **and** to its own same
 - browser code uses `createClient` / `createBrowserApiClient()`, so the browser → BFF hop
   is a typed client call too (`src/lib/api/browser-client.ts`).
 
-A hand-written `fetch()` survives only where the generated transport cannot serve the
-call:
+Streaming works through the same transport: `request({ responseType: 'stream' })` hands
+back the unread body, so SSE passthrough routes and their consumers use the client, and
+`redirect: 'follow'` is an explicit per-request opt-in for the media route that 30x-es to
+a signed storage/CDN URL.
 
-- **stream** — SSE / last-event-ID passthrough routes and their consumers (the transport
-  buffers bodies, which would break streaming).
-- **binary stream** — the asset content route that forwards media bytes plus
-  `Range`/`Content-Range` headers.
+A hand-written `fetch()` survives only for calls that never target the GameGuild API or
+its BFF routes:
+
 - **third-party** — Google Drive REST, Cloudflare Turnstile, GitHub REST, telemetry
-  collectors, the block editor's own service client, and browser asset loads
-  (pyodide/WASM). These never target the GameGuild API.
+  collectors, and the block editor's own service client.
 - **browser asset** — pyodide runtime and WASM module loads.
 
-Current tree: 17 raw `fetch()` calls in 15 files, all in the categories above. Zero raw
-calls to a GameGuild backend URL.
+Current tree: 11 raw `fetch()` calls in 9 files, all in those two categories. Zero raw
+calls to a GameGuild backend or `/api` BFF URL.
 
 `scripts/api-client-fetch.mjs` (run in PR Verify as "API client raw-fetch ratchet") keeps
 it that way. It reads `scripts/api-client-fetch-baseline.json`, where every raw `fetch()`

@@ -566,3 +566,58 @@ describe('createFetchTransport — text passthrough', () => {
     if (result.ok) expect(result.data.data).toBe(raw);
   });
 });
+
+describe('createFetchTransport — stream passthrough', () => {
+  let originalFetch: typeof globalThis.fetch;
+
+  beforeEach(() => {
+    originalFetch = globalThis.fetch;
+  });
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+    vi.restoreAllMocks();
+  });
+
+  it('returns the unread body stream for responseType stream', async () => {
+    globalThis.fetch = vi.fn(async () => new Response('data: chunk\n\n', {
+      status: 200,
+      headers: { 'Content-Type': 'text/event-stream' },
+    }));
+
+    const transport = createFetchTransport({ baseUrl: 'http://localhost:8080' });
+    const result = await transport.request<ReadableStream<Uint8Array>>({ path: '/sse', method: 'GET', responseType: 'stream' });
+
+    expect(result.ok).toBe(true);
+    if (!result.ok || !result.data.data) throw new Error('expected a stream');
+    const text = await new Response(result.data.data).text();
+    expect(text).toBe('data: chunk\n\n');
+  });
+});
+
+describe('createFetchTransport — redirect policy', () => {
+  let originalFetch: typeof globalThis.fetch;
+
+  beforeEach(() => {
+    originalFetch = globalThis.fetch;
+  });
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+    vi.restoreAllMocks();
+  });
+
+  it('defaults to refusing redirects and forwards an explicit follow opt-in', async () => {
+    const fetchMock = vi.fn(async () => new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } }));
+    globalThis.fetch = fetchMock;
+    const transport = createFetchTransport({ baseUrl: 'http://localhost:8080' });
+
+    await transport.request({ path: '/a', method: 'GET' });
+    await transport.request({ path: '/b', method: 'GET', redirect: 'follow' });
+
+    const [, first] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    const [, second] = fetchMock.mock.calls[1] as unknown as [string, RequestInit];
+    expect(first.redirect).toBe('error');
+    expect(second.redirect).toBe('follow');
+  });
+});

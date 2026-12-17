@@ -130,8 +130,9 @@ async function executeRequest<T>(transportConfig: TransportConfig, requestConfig
   // Build request options
   const options: RequestInit & { next?: { revalidate?: number | false; tags?: string[] } } = {
     method: requestConfig.method,
-    // Origin validation applies to this request, not an unvalidated redirect target.
-    redirect: 'error',
+    // Origin validation applies to this request; redirects stay refused unless
+    // the caller opts in for endpoints that hand off to a signed CDN URL.
+    redirect: requestConfig.redirect ?? 'error',
     cache: requestConfig.cache ?? transportConfig.cache,
     headers,
     signal: requestConfig.signal,
@@ -190,6 +191,9 @@ async function executeRequest<T>(transportConfig: TransportConfig, requestConfig
       data = undefined as T;
     } else if (requestConfig.responseType === 'blob') {
       data = (await response.blob()) as T;
+    } else if (requestConfig.responseType === 'stream') {
+      // Unbuffered passthrough for SSE / Range media: the caller owns the stream.
+      data = (response.body ?? null) as T;
     } else if (requestConfig.responseType === 'text') {
       // Raw body passthrough: callers that verify a server-side digest need the
       // exact bytes, not a round-tripped JSON re-serialization.
