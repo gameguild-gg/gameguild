@@ -1,10 +1,26 @@
 # Part-04 implementation state
 
-Updated: 2026-12-16. Current scope: D-04-20 / CS-ADR-103. Active: D-04-43 / CS-ADR-126.
+Updated: 2026-12-17. Current scope: D-04-20 / CS-ADR-103. Active: D-04-43 / CS-ADR-126.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
+
+**2026-12-17, E2E-06 / 03-C: actual published checks; Vite prerequisite pending.**
+PR #1492 publishes `a31f18b359`. PR Verify API/security pass; native Coding,
+Emception producer and cleanup logs stop in dependency preparation on the
+separate Vite advisory `GHSA-p4f5-76q4-ffq7`, after 57 passing dependency
+controls. None reaches its Coding/SDK/cleanup test. Codacy still requires action:
+2,714 reported findings, 50 available annotations; no blanket disposition.
+The [paired triage](../../../testing/coding-grading/ci-closure-evidence.md#published-integration-and-vite-prerequisite-2026-12-17)
+records the actual synthetic checkout, upstream correction and three-conflict
+preview. Develop's patch also carries unrelated dependency changes; further
+integration awaits authorization. No actual merge, local heavy replay, source
+repair, scanner exception, push or CI dispatch occurs in this diagnostic slice.
+Required C3/full, host diagnostics, human walkthrough and final same-source
+official qualification remain open; the previous proof keeps its source.
+
+### Retained integration checkpoint
 
 **2026-12-16, E2E-06 / 03-C: authorized develop merge locally qualified.**
 At clean `dce18d8eee`, root contracts pass 739 tests and actual Coding smoke
