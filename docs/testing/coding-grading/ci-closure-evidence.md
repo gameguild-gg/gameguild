@@ -300,3 +300,75 @@ repair, cloud profile change, push, CI dispatch or canonical promotion occurs.
 The required C3/global-owner deferral, integrated full, complete Codacy review
 and human acceptance remain open. This handoff does not authorize an unrelated
 scanner conversion or waive a whole-source gate.
+
+## Published integration and Vite prerequisite, 2026-12-17
+
+PR #1492 now publishes `a31f18b359d4766986629e0b8a47ba5161811e8a`.
+[PR Verify 49956015091](https://github.com/gameguild-gg/gameguild/actions/runs/49956015091)
+passes **API verify** and **API mandatory security**. Its Coding job stops in
+workspace setup, not in an academic case. Native logs identify the actual
+checkout as synthetic merge `014284b188d1c7c6dc641eff6182ac62545b5bb3`
+(tree `40f56081d34898c13e5a9d687ad897c98b45969f`), with parents develop
+`5d4fcbf89a` and the published PR head. Keep that source distinct from local
+`d6ab1cb08e` qualification and later develop updates. The producer uses the
+same synthetic checkout; the cleanup job explicitly checks out `a31f18b359`
+instead. Its identical prerequisite failure does not make the sources equal.
+
+The native [Coding log](https://github.com/gameguild-gg/gameguild/actions/runs/49956015091/job/153979620831),
+[Emception producer log](https://github.com/gameguild-gg/gameguild/actions/runs/49956015164/job/153979441271)
+and [cleanup log](https://github.com/gameguild-gg/gameguild/actions/runs/49956015228/job/153979250112)
+each show 57 passing dependency controls followed by
+`Unmitigated dependency advisory: GHSA-p4f5-76q4-ffq7`, exit 1. This is a new
+Vite prerequisite, not the corrected semver advisory and not a newly observed
+Coding, compiler or cleanup-test defect. Stage metadata for other failed jobs
+does not alone establish their exact cause. Filtered `gh run view` reads
+returned empty output; direct job-log API reads provide this diagnosis.
+
+The [reviewed advisory](https://github.com/advisories/GHSA-p4f5-76q4-ffq7)
+identifies Vite 8.3.7 as the fixed 8.3.x release. Existing Bug
+[#1580](https://github.com/gameguild-gg/gameguild/issues/1580) tracks the
+workspace update. Develop already contains repair
+`192c73ebda4575c6707c9160b844f8a20bbe4642`
+([PR #1582](https://github.com/gameguild-gg/gameguild/pull/1582)), followed by
+public-smoke fixes `aab81c3183` and `24aea7b4b3`. The repair PR's passing checks
+do not qualify this Coding integration.
+
+Read-only diff review finds eight upstream paths. In addition to Vite and the
+public smoke, the dependency PR adds `@runno/wasi`, registers
+`test:browser:block-editor` and downgrades `@excalidraw/mermaid-to-excalidraw`
+from 3.6.0 to 3.1.0. These are not merely a Vite patch and must not be imported
+or silently discarded without reviewing the authorized integration scope.
+`git merge-tree --write-tree HEAD 24aea7b4b3` reports prospective conflicts in
+`apps/web/package.json`, `tools/emception/package.json` and `pnpm-lock.yaml`.
+The object-only simulation changes no branch, index or worktree. Its initial
+sandbox attempt failed to create Git objects; the native retry produces the
+conflict preview, not a completed merge or a failed product test.
+
+Codacy check `153980583566` is `action_required`, reporting **2,714 new
+findings**, not the earlier 2,614. The complete exposed annotation page has
+**50 entries: 18 warnings, 30 notices and two failures**, not a complete export
+of 2,714 findings. The two failures flag URL use in the owned authoring proof;
+they still need call-path/guard review and are not automatically dismissed.
+The sample also retains conflicting ESM/runtime/naming rules and ordinary
+C# maintainability findings. Existing issue #1539 owns quality triage; do not
+change its cloud profile, suppress findings or claim the sample resolves it.
+
+Private read-only artifacts: `/tmp/coding-ci-a31-critical-flow-native.log`,
+`/tmp/coding-ci-a31-emception-install-native.log`,
+`/tmp/coding-ci-a31-cleanup-native.log` and
+`/tmp/coding-ci-a31-codacy-annotations.json`.
+
+Next: obtain the requested integration decision, validate its actual resolved
+source and audit without exceptions, then obtain same-source official checks.
+Do not repeat full behind the unchanged deferred C3 owner, promote the 36-case
+pre-merge smoke to this source or certify the human walkthrough. This slice
+changes documentation only; no application/SDK/auth/schema/migration/launcher,
+catalog/canonical, scanner, remote issue/PR/CI state or tracked dependency change.
+
+G-DOC audit: `/tmp/coding-ci-a31-triage-audit.mjs`, receipt
+`/tmp/coding-ci-a31-triage-audit.json`, exit 0. Three changed documents retain
+126 valid local file links and 153 distinct gate/case IDs counted per document;
+all four retained remote artifacts match their recorded hashes. The initial
+auditor incorrectly required the synthetic checkout in the cleanup log; its
+failure is retained as a collection mistake, corrected to that job's explicit
+published-head checkout. No product test or acceptance oracle was relaxed.

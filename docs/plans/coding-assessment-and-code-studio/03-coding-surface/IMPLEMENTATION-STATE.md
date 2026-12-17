@@ -1,9 +1,29 @@
 # Coding surface implementation state
 
-Updated: 2026-12-16. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
+Updated: 2026-12-17. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
 Current scope: CS-ADR-103 / D-04-20. Active: CS-ADR-126 / D-04-43. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
+
+**2026-12-17, 03-C / E2E-06: published integration; a new dependency prerequisite blocks CI.**
+PR #1492 now publishes `a31f18b359`, including the qualified develop merge
+below. Actual PR Verify passes API verification and mandatory security, but
+Coding stops before its academic profile. Native Coding, Emception producer
+and cleanup logs identify `GHSA-p4f5-76q4-ffq7` (Vite), not the repaired semver
+advisory; their preceding 57 dependency controls pass. The
+[current triage](../../../testing/coding-grading/ci-closure-evidence.md#published-integration-and-vite-prerequisite-2026-12-17)
+retains exact head/synthetic checkout identities and the separate Codacy result:
+2,714 findings, only 50 exposed annotations, no quality waiver.
+
+Develop `24aea7b4b3` contains the Vite repair and two public-smoke updates.
+Read-only review also finds unrelated manifest additions/downgrade and three
+prospective conflicts. Integration authorization is pending; only Git objects
+were fetched/simulated, with no branch/index/product changes. Do not interpret
+upstream's passing checks as qualification of our merged source. C3/global-owner
+deferral, current full, host diagnostics and the unperformed human academic
+walkthrough remain open. No heavy suite replay, push or remote mutation.
+
+### Retained integration checkpoint
 
 **2026-12-16, 03-C / E2E-06: develop integrated; closure remains open.**
 Clean `dce18d8eee` passes the original 739 contracts and complete 36-case Coding
