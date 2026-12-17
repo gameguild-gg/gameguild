@@ -659,11 +659,6 @@
       "count": 1
     }
   },
-  "src/components/input-otp-form.tsx": {
-    "@typescript-eslint/no-misused-promises": {
-      "count": 2
-    }
-  },
   "src/components/learning/authoring/lesson-authoring-workspace.tsx": {
     "@typescript-eslint/no-redundant-type-constituents": {
       "count": 1

@@ -30,7 +30,10 @@ const SKIP_DIRS = new Set(['__tests__', 'test', 'node_modules', 'public', '.next
 const SKIP_FILE = (name) =>
   /\.(test|spec)\.(ts|tsx|mts|cts)$/.test(name) || /\.d\.ts$/.test(name) || !/\.(ts|tsx)$/.test(name);
 
-const FETCH_CALL = /(?<![\w.$])fetch\s*\(/g;
+// Matches `fetch(`, `globalThis.fetch(`, and `fetch /* comment */ (`. The word
+// boundary plus `\s*(?:/\*...*/\s*)*` gap keeps member calls like `http.fetch(`
+// out (preceded by `.`) while tolerating inline comments inside the call head.
+const FETCH_CALL = /(?<![\w.$])(?:globalThis\s*\.\s*)?fetch\s*(?:\/\*[\s\S]*?\*\/\s*)*\(/g;
 
 /** Blank out comments (newlines kept) so prose like "profile fetch (" never counts. */
 function stripComments(source) {
