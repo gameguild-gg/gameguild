@@ -44,13 +44,9 @@ function Probe() {
   return (
     <div>
       <span data-testid="probe-currency">{context.currency}</span>
-      <span data-testid="probe-suggestion">{context.suggestion?.code ?? 'none'}</span>
       <span data-testid="probe-count">{context.currencies.length}</span>
       <button type="button" data-testid="probe-select" onClick={() => context.selectCurrency('JPY')}>
         select
-      </button>
-      <button type="button" data-testid="probe-accept" onClick={() => context.acceptSuggestion()}>
-        accept
       </button>
       <span data-testid="probe-format">{context.format(12.5)}</span>
     </div>
@@ -104,7 +100,7 @@ describe('CurrencyProvider', () => {
     vi.useRealTimers();
   });
 
-  it('loads the tenant currencies and the location-based suggestion', async () => {
+  it('uses the country-detected currency as the initial display currency', async () => {
     render(
       <CurrencyProvider>
         <Probe />
@@ -112,7 +108,73 @@ describe('CurrencyProvider', () => {
     );
 
     await waitFor(() => expect(screen.getByTestId('probe-count').textContent).toBe('3'));
-    expect(screen.getByTestId('probe-suggestion').textContent).toBe('EUR');
+    expect(screen.getByTestId('probe-currency').textContent).toBe('EUR');
+  });
+
+  it('does not persist the detected currency as an explicit choice', async () => {
+    render(
+      <CurrencyProvider>
+        <Probe />
+      </CurrencyProvider>,
+    );
+
+    await waitFor(() => expect(screen.getByTestId('probe-currency').textContent).toBe('EUR'));
+    expect(readStoredCurrency()).toBeNull();
+  });
+
+  it('prefers the server-supplied account preference over detection', async () => {
+    mocks.currenciesPayload = {
+      currencies: [{ currencyCode: 'BRL', displaySymbol: 'R$', englishName: 'Brazilian Real', isEnabled: true }],
+      suggestion: { suggestedCurrency: 'EUR', privacyNotice: 'nothing stored' },
+    };
+
+    render(
+      <CurrencyProvider initialCurrency="BRL">
+        <Probe />
+      </CurrencyProvider>,
+    );
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(screen.getByTestId('probe-currency').textContent).toBe('BRL');
+  });
+
+  it('keeps an explicit browser choice above the account preference and detection', async () => {
+    storeCurrency('JPY');
+    mocks.currenciesPayload = {
+      currencies: [{ currencyCode: 'BRL', displaySymbol: 'R$', englishName: 'Brazilian Real', isEnabled: true }],
+      suggestion: { suggestedCurrency: 'EUR', privacyNotice: 'nothing stored' },
+    };
+
+    render(
+      <CurrencyProvider initialCurrency="BRL">
+        <Probe />
+      </CurrencyProvider>,
+    );
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(screen.getByTestId('probe-currency').textContent).toBe('JPY');
+  });
+
+  it('ignores an unset account preference', async () => {
+    render(
+      <CurrencyProvider initialCurrency={null}>
+        <Probe />
+      </CurrencyProvider>,
+    );
+
+    await waitFor(() => expect(screen.getByTestId('probe-currency').textContent).toBe('EUR'));
+  });
+
+  it('falls back to USD only when every preference source is unavailable', async () => {
+    mocks.currenciesPayload = { currencies: [], suggestion: null };
+
+    render(
+      <CurrencyProvider>
+        <Probe />
+      </CurrencyProvider>,
+    );
+
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
     expect(screen.getByTestId('probe-currency').textContent).toBe('USD');
   });
 
@@ -130,24 +192,6 @@ describe('CurrencyProvider', () => {
 
     expect(screen.getByTestId('probe-currency').textContent).toBe('JPY');
     expect(readStoredCurrency()).toBe('JPY');
-    // Selecting a currency also resolves the suggestion.
-    expect(screen.getByTestId('probe-suggestion').textContent).toBe('none');
-  });
-
-  it('accepts the suggestion in one click', async () => {
-    render(
-      <CurrencyProvider>
-        <Probe />
-      </CurrencyProvider>,
-    );
-    await waitFor(() => expect(screen.getByTestId('probe-suggestion').textContent).toBe('EUR'));
-
-    await act(async () => {
-      screen.getByTestId('probe-accept').click();
-    });
-
-    expect(screen.getByTestId('probe-currency').textContent).toBe('EUR');
-    expect(readStoredCurrency()).toBe('EUR');
   });
 
   it('restores the cross-session preference from local storage', async () => {
@@ -174,7 +218,7 @@ describe('CurrencyProvider', () => {
     expect(screen.getByTestId('probe-count').textContent).toBe(String(6)); // static fallback
   });
 
-  it('renders the navigation switcher with an accessible currency trigger', async () => {
+  it('renders the switcher with an accessible currency trigger', async () => {
     render(
       <CurrencyProvider>
         <CurrencySwitcher />
@@ -183,7 +227,8 @@ describe('CurrencyProvider', () => {
 
     const trigger = await screen.findByTestId('currency-switcher-trigger');
     expect(trigger).toBeInTheDocument();
-    expect(trigger.textContent).toContain('USD');
+    expect(trigger.textContent).toContain('EUR'); // detected currency, no banner
+    expect(screen.queryByTestId('currency-suggestion')).toBeNull();
   });
 });
 

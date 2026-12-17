@@ -2006,13 +2006,9 @@
   "currency": {
     "label": "Moeda de exibição",
     "switchLabel": "Moeda",
-    "suggested": "Sugerido: {code}",
-    "apply": "Usar {code}",
-    "dismiss": "Descartar sugestão",
     "original": "Preço original",
     "conversionNote": "≈ {converted} no câmbio atual",
-    "conversionUnavailable": "Conversão indisponível em {code}",
-    "privacyNote": "A sugestão de moeda usa apenas o seu país; nada é armazenado."
+    "conversionUnavailable": "Conversão indisponível em {code}"
   },
   "emailDeliverability": {
     "title": "Entregabilidade de e-mail",
