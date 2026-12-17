@@ -29,11 +29,15 @@ export interface RequestConfig {
   /** Additional headers */
   headers?: Record<string, string>;
   /** Parse a binary success response without decoding its bytes as text. */
-  responseType?: 'blob';
+  responseType?: 'blob' | 'text';
   /** Request timeout in milliseconds */
   timeout?: number;
   /** Fetch cache policy for this request */
   cache?: RequestCache;
+  /** Next.js per-request cache directives (ISR); forwarded verbatim to fetch. */
+  next?: { revalidate?: number | false; tags?: string[] };
+  /** Cookie mode for browser calls against a cross-origin API. */
+  credentials?: RequestCredentials;
   /** Whether this request requires authentication */
   requiresAuth?: boolean;
   /** AbortSignal for request cancellation */

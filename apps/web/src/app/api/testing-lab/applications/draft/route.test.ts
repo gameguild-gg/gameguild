@@ -105,12 +105,9 @@ describe("Testing Lab application draft route", () => {
     expect(mocks.getRequestAuthContext).toHaveBeenCalledOnce();
     expect(fetchMock).toHaveBeenCalledTimes(3);
     for (const [, options] of fetchMock.mock.calls) {
-      expect(options).toMatchObject({
-        headers: expect.objectContaining({
-          Authorization: "Bearer access-token",
-          "X-Tenant-Id": "tenant-id",
-        }),
-      });
+      const headers = new Headers((options as RequestInit).headers);
+      expect(headers.get("authorization")).toBe("Bearer access-token");
+      expect(headers.get("x-tenant-id")).toBe("tenant-id");
     }
   });
 });

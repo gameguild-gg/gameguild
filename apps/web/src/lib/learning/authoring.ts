@@ -1,7 +1,7 @@
 "use server";
 
 import { getRequestAuthContext } from "@/auth";
-import { assertSafeServiceUrl } from "@/lib/security/safe-remote-url";
+import { createServerClient } from "@game-guild/client";
 import type {
   LearningCoursesLessonContentFormat,
   LearningCoursesProgramContentType,
@@ -127,7 +127,7 @@ export type AuthoringActionResult<T> =
 
 async function authoringRequest<T>(
   path: string,
-  init?: RequestInit,
+  init?: { method?: "GET" | "POST" | "PUT" | "DELETE"; body?: string },
 ): Promise<AuthoringActionResult<T>> {
   const { token, tenantId } = await getRequestAuthContext();
   if (!token || !tenantId) {
@@ -138,31 +138,32 @@ async function authoringRequest<T>(
     };
   }
 
-  const response = await fetch(assertSafeServiceUrl(`${apiBaseUrl}${path}`, apiBaseUrl), {
-    ...init,
-    redirect: "error",
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "X-Tenant-Id": tenantId,
-      ...(init?.body ? { "Content-Type": "application/json" } : {}),
-      ...init?.headers,
-    },
+  const client = createServerClient({
+    baseUrl: apiBaseUrl,
+    auth: { getAccessToken: () => Promise.resolve(token) },
+    tenant: { getTenantId: () => Promise.resolve(tenantId) },
+  });
+  const result = await client.requestRaw<T | null>({
+    method: init?.method ?? "GET",
+    path,
+    ...(init?.body ? { body: JSON.parse(init.body) as unknown } : {}),
     cache: "no-store",
   });
-  const body = (await response.json().catch(() => null)) as
-    | Record<string, unknown>
-    | T
-    | null;
-  if (!response.ok) {
-    const details = (body ?? {}) as Record<string, unknown>;
+
+  if (!result.ok) {
+    // Transport failures (refused redirect, offline) stay exceptions, not results.
+    if (result.error.code === "NETWORK_ERROR" || result.error.code === "TIMEOUT") {
+      throw result.error.cause instanceof Error ? result.error.cause : new Error(result.error.message);
+    }
+    const details = (result.error.metadata?.problem ?? {}) as Record<string, unknown>;
     return {
       success: false,
       error:
         (typeof details.detail === "string" && details.detail) ||
         (typeof details.title === "string" && details.title) ||
-        response.statusText ||
+        (result.error.message !== "Unknown error" ? result.error.message : "") ||
         "Authoring request failed.",
-      status: response.status,
+      status: result.error.status,
       code: typeof details.code === "string" ? details.code : undefined,
       currentRevision:
         typeof details.currentRevision === "number"
@@ -170,7 +171,12 @@ async function authoringRequest<T>(
           : undefined,
     };
   }
-  return { success: true, data: body as T };
+  // A non-JSON success body degrades to null, matching the previous contract.
+  const parsed: unknown = result.data.data;
+  return {
+    success: true,
+    data: (parsed !== null && typeof parsed === "object" ? parsed : null) as T,
+  };
 }
 
 function path(courseId: string, contentId: string, suffix = "") {

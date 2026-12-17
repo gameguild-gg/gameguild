@@ -34,7 +34,7 @@ describe("createMagicLinkCredentialsAuthorize", () => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({
       success: false, requiresMfa: true, mfaToken: "x".repeat(43),
       availableMethods: ["Totp", "BackupCode"], accessToken: "", refreshToken: "",
-    }), { status: 200 })));
+    }), { status: 200, headers: { "Content-Type": "application/json" } })));
     const fallback = vi.fn();
     const authorize = createMagicLinkCredentialsAuthorize(fallback, "https://api.gameguild.example");
     const error = await authorize({ magicLinkToken: "verified-link" }).catch((caught: unknown) => caught);
@@ -71,7 +71,7 @@ describe("createMagicLinkCredentialsAuthorize", () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValue(
-        new Response(JSON.stringify(signInResponse), { status: 200 }),
+        new Response(JSON.stringify(signInResponse), { status: 200, headers: { "Content-Type": "application/json" } }),
       );
     vi.stubGlobal("fetch", fetchMock);
     const authorize = createMagicLinkCredentialsAuthorize(
@@ -90,22 +90,17 @@ describe("createMagicLinkCredentialsAuthorize", () => {
       }),
     );
 
-    expect(fetchMock).toHaveBeenCalledWith(
-      new URL("https://api.gameguild.example/v1/auth/magic-link:consume"),
-      expect.objectContaining({
-        method: "POST",
-        cache: "no-store",
-        credentials: "omit",
-        headers: {
-          "Content-Type": "application/json",
-          "User-Agent": "GameGuild test browser",
-        },
-        body: JSON.stringify({
-          token: "one-time-token",
-          tenantId: "tenant-789",
-        }),
-      }),
-    );
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(String(url)).toBe("https://api.gameguild.example/v1/auth/magic-link:consume");
+    expect(init).toMatchObject({ method: "POST", cache: "no-store", credentials: "omit" });
+    const headers = new Headers(init.headers);
+    expect(headers.get("content-type")).toBe("application/json");
+    expect(headers.get("user-agent")).toBe("GameGuild test browser");
+    expect(JSON.parse(init.body as string)).toEqual({
+      token: "one-time-token",
+      tenantId: "tenant-789",
+    });
     expect(result).toMatchObject({
       user: { id: "user-123", email: "player@example.com" },
       tokens: { accessToken: "access-token", refreshToken: "refresh-token" },
@@ -135,7 +130,7 @@ describe("createMagicLinkCredentialsAuthorize", () => {
       .mockResolvedValue(
         new Response(
           JSON.stringify({ detail: "private token validation internals" }),
-          { status: 401 },
+          { status: 401, headers: { "Content-Type": "application/json" } },
         ),
       );
     vi.stubGlobal("fetch", fetchMock);

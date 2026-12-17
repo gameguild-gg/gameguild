@@ -2,6 +2,7 @@ import { PermissionPatternConsole } from '@/components/compliance/permission-pat
 import { buildPermissionChangeQueryText, buildPermissionPatternDataset, normalizePermissionWindowDays, orderPermissionAlertsFirst, type PermissionPatternsAlertPayload, type PermissionPatternsQueryPayload } from '@/lib/audit/permission-patterns';
 import { redirect } from '@/i18n/navigation';
 import { getRequestAuthContext, auth } from '@/auth';
+import { createServerClient } from '@game-guild/client';
 
 /** Server-side data loader for the permission-pattern dashboard (issue #297). The
  * caller's session token authorizes both reads; audit query authorization, data masking
@@ -11,20 +12,28 @@ async function loadPermissionPatterns(days: number, token: string): Promise<{
   alerts: PermissionPatternsAlertPayload[];
 } | null> {
   const baseUrl = (process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080').replace(/\/$/, '');
-  const headers = { authorization: `Bearer ${token}`, accept: 'application/json', 'content-type': 'application/json' };
-  const queryText = buildPermissionChangeQueryText(days);
-  const queryFetch = fetch(`${baseUrl}/v1/audit-queries/:execute`, {
-    method: 'POST',
-    headers,
-    cache: 'no-store',
-    body: JSON.stringify({ queryText, skip: 0, take: 200 }),
+  const client = createServerClient({
+    baseUrl,
+    auth: { getAccessToken: () => Promise.resolve(token) },
   });
-  const alertsFetch = fetch(`${baseUrl}/api/audit/security-events/alerts?take=50`, { headers, cache: 'no-store' });
-  const queryResult = await queryFetch;
+  const queryText = buildPermissionChangeQueryText(days);
+  const [queryResult, alertsResult] = await Promise.all([
+    client.request<unknown>({
+      method: 'POST',
+      path: '/v1/audit-queries/:execute',
+      body: { queryText, skip: 0, take: 200 },
+      cache: 'no-store',
+    }),
+    client.request<unknown>({
+      method: 'GET',
+      path: '/api/audit/security-events/alerts',
+      params: { take: 50 },
+      cache: 'no-store',
+    }),
+  ]);
   if (!queryResult.ok) return null;
-  const queryPayload: unknown = await queryResult.json().catch(() => null);
-  const alertsResult = await alertsFetch;
-  const alertsPayload: unknown = alertsResult.ok ? await alertsResult.json().catch(() => null) : null;
+  const queryPayload: unknown = queryResult.data;
+  const alertsPayload: unknown = alertsResult.ok ? alertsResult.data : null;
   return {
     query: queryPayload ?? {},
     alerts: Array.isArray(alertsPayload) ? (alertsPayload as PermissionPatternsAlertPayload[]) : [],

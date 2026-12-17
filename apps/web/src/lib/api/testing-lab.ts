@@ -1,4 +1,4 @@
-import { assertSafeServiceUrl } from '@/lib/security/safe-remote-url';
+import { createClient } from '@game-guild/client';
 import type { TestingLocation } from './testing-types';
 
 function getApiBaseUrl(): string {
@@ -6,27 +6,17 @@ function getApiBaseUrl(): string {
 }
 
 export async function getTestingLocations(skip = 0, take = 50): Promise<TestingLocation[]> {
-  const apiBaseUrl = getApiBaseUrl();
-  const endpoint = apiBaseUrl
-    ? `${apiBaseUrl}/v1/testing/locations?skip=${skip}&take=${take}`
-    : `/v1/testing/locations?skip=${skip}&take=${take}`;
-
   try {
-    const response = await fetch(assertSafeServiceUrl(endpoint, apiBaseUrl), {
-      redirect: 'error',
-      headers: {
-        Accept: 'application/json',
-      },
+    const client = createClient({ baseUrl: getApiBaseUrl() });
+    const result = await client.request<TestingLocation[]>({
+      method: 'GET',
+      path: '/v1/testing/locations',
+      params: { skip, take },
       credentials: 'include',
       cache: 'no-store',
     });
 
-    if (!response.ok) {
-      return [];
-    }
-
-    const data = await response.json();
-    return Array.isArray(data) ? (data as TestingLocation[]) : [];
+    return result.ok && Array.isArray(result.data) ? result.data : [];
   } catch {
     return [];
   }

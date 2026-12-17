@@ -94,6 +94,16 @@ describe('api-client-fetch ratchet', () => {
     assert.match(output, /baseline entry without a note/);
   });
 
+  it('ignores fetch mentions inside comments', async () => {
+    const root = await fixtureTree({
+      sources: {
+        'src/lib/a.ts': "// a profile fetch (read-only)\n/* a failing fetch (e.g. 401) */\nexport const a = 1;\n",
+      },
+    });
+
+    assert.equal((await ratchet(root)).code, 0);
+  });
+
   it('ignores test files and `.fetch()` method calls', async () => {
     const root = await fixtureTree({
       sources: {

@@ -36,10 +36,10 @@ describe('useAuthState', () => {
     const { result } = renderHook(() => useAuthState());
 
     await waitFor(() => expect(result.current.loading).toBe(false));
-    expect(fetchMock).toHaveBeenCalledWith('/api/auth/session-state', {
-      credentials: 'same-origin',
-      cache: 'no-store',
-    });
+    expect(fetchMock).toHaveBeenCalledWith(
+      '/api/auth/session-state',
+      expect.objectContaining({ method: 'GET', cache: 'no-store' }),
+    );
     expect(result.current.error).toBeNull();
     expect(result.current.state?.sessionValid).toBe(true);
     expect(result.current.state?.activeSessionCount).toBe(2);

@@ -5,7 +5,7 @@ import {
   buildContentActivityPayload,
   type LearnerContentActivityKind,
 } from "@/lib/learner/activity-contracts";
-import { assertSafeServiceUrl } from "@/lib/security/safe-remote-url";
+
 import {
   createServerClient,
   GeneratedApi,
@@ -64,33 +64,29 @@ async function uploadAssessmentFile(
   if (file.size === 0) throw new Error("Choose a file before submitting.");
   const upload = new FormData();
   upload.set("file", file, file.name);
-  const apiUrl = getApiUrl();
-  let endpoint: URL;
-  try {
-    endpoint = new URL("/v1/assets", apiUrl);
-    assertSafeServiceUrl(endpoint, apiUrl);
-  } catch {
-    throw new Error("The file could not be uploaded.");
-  }
-  endpoint.searchParams.set("accessPolicy", "Private");
-  endpoint.searchParams.set("parentResourceType", "AssessmentSubmission");
-  endpoint.searchParams.set("parentResourceId", submissionId);
-  const response = await fetch(endpoint, {
+  const result = await createServerClient({
+    baseUrl: getApiUrl(),
+    auth: { getAccessToken: () => Promise.resolve(token) },
+  }).requestRaw<{ assetReferenceId?: string; title?: string; detail?: string } | null>({
     method: "POST",
-    redirect: "error",
-    headers: { Authorization: `Bearer ${token}` },
+    path: "/v1/assets",
+    params: {
+      accessPolicy: "Private",
+      parentResourceType: "AssessmentSubmission",
+      parentResourceId: submissionId,
+    },
     body: upload,
     cache: "no-store",
   });
-  const data = (await response.json().catch(() => ({}))) as {
-    assetReferenceId?: string;
-    title?: string;
-    detail?: string;
-  };
-  if (!response.ok || !data.assetReferenceId)
-    throw new Error(
-      data.detail || data.title || "The file could not be uploaded.",
-    );
+
+  if (!result.ok) {
+    const problem = (result.error.metadata?.problem ?? {}) as { title?: string; detail?: string };
+    throw new Error(problem.detail || problem.title || "The file could not be uploaded.");
+  }
+
+  const data = result.data.data;
+  if (!data?.assetReferenceId)
+    throw new Error(data?.detail || data?.title || "The file could not be uploaded.");
   return data.assetReferenceId;
 }
 

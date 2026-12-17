@@ -1,5 +1,6 @@
 "use client";
 
+import { createBrowserApiClient } from "@/lib/api/browser-client";
 import type { FeedScope, SocialFeedPage } from "./contracts";
 
 export class SocialFeedPaginationError extends Error {
@@ -21,10 +22,12 @@ export async function loadSocialFeedPage(input: {
   const params = new URLSearchParams({ scope: input.scope, cursor: input.cursor });
   if (input.tag) params.set("tag", input.tag);
 
-  const response = await fetch(`/api/social/feed?${params.toString()}`, {
-    headers: { Accept: "application/json" },
+  const result = await createBrowserApiClient().request<SocialFeedPage>({
+    method: "GET",
+    path: "/api/social/feed",
+    params: Object.fromEntries(params),
     signal: input.signal,
   });
-  if (!response.ok) throw new SocialFeedPaginationError(response.status);
-  return response.json() as Promise<SocialFeedPage>;
+  if (!result.ok) throw new SocialFeedPaginationError(result.error.status);
+  return result.data;
 }

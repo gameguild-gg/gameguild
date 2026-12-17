@@ -1,3 +1,5 @@
+import { createClient } from "@game-guild/client";
+
 const DEFAULT_API_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080";
 
@@ -10,16 +12,17 @@ export async function requestEmailCode(
   email: string,
   apiUrl = DEFAULT_API_URL,
 ): Promise<boolean> {
-  const response = await fetch(
-    `${apiUrl.replace(/\/+$/, "")}/v1/auth/email-code:request`,
-    {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email: email.trim() }),
-      credentials: "omit",
-      cache: "no-store",
-    },
-  );
+  const result = await createClient({ baseUrl: apiUrl.replace(/\/+$/, "") }).request<unknown>({
+    method: "POST",
+    path: "/v1/auth/email-code:request",
+    body: { email: email.trim() },
+    credentials: "omit",
+    cache: "no-store",
+  });
 
-  return response.ok;
+  if (!result.ok && (result.error.code === "NETWORK_ERROR" || result.error.code === "TIMEOUT")) {
+    throw result.error.cause instanceof Error ? result.error.cause : new Error(result.error.message);
+  }
+
+  return result.ok;
 }

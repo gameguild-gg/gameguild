@@ -48,10 +48,9 @@ describe("authoring server actions", () => {
     });
 
     const [, init] = fetchMock.mock.calls[0]!;
-    expect(init?.headers).toMatchObject({
-      Authorization: "Bearer signed-token",
-      "X-Tenant-Id": "tenant-1",
-    });
+    const headers = new Headers(init?.headers);
+    expect(headers.get("authorization")).toBe("Bearer signed-token");
+    expect(headers.get("x-tenant-id")).toBe("tenant-1");
     const body = JSON.parse(String(init?.body)) as Record<string, unknown>;
     expect(body).not.toHaveProperty("actorId");
     expect(body).not.toHaveProperty("userId");
@@ -132,18 +131,14 @@ describe("authoring server actions", () => {
 
     await cancelAiAuthoringRun("course-1", "lesson-1", "run-1");
 
-    expect(fetchMock).toHaveBeenCalledWith(
-      expect.stringContaining(
-        "/v1/courses/course-1/content/lesson-1/authoring/ai/runs/run-1/cancel",
-      ),
-      expect.objectContaining({
-        method: "POST",
-        headers: expect.objectContaining({
-          Authorization: "Bearer signed-token",
-          "X-Tenant-Id": "tenant-1",
-        }),
-      }),
+    const [url, init] = fetchMock.mock.calls[0]!;
+    expect(String(url)).toContain(
+      "/v1/courses/course-1/content/lesson-1/authoring/ai/runs/run-1/cancel",
     );
+    expect(init?.method).toBe("POST");
+    const headers = new Headers(init?.headers);
+    expect(headers.get("authorization")).toBe("Bearer signed-token");
+    expect(headers.get("x-tenant-id")).toBe("tenant-1");
   });
 
   it("routes every authoring operation through its encoded scoped endpoint", async () => {
@@ -199,10 +194,8 @@ describe("authoring server actions", () => {
       expect.stringContaining("/authoring/ai/proposals/proposal%2Fone"),
       expect.objectContaining({ method: "DELETE" }),
     ]);
-    expect(calls[0]?.[1]?.headers).not.toHaveProperty("Content-Type");
-    expect(calls[1]?.[1]?.headers).toMatchObject({
-      "Content-Type": "application/json",
-    });
+    expect(new Headers(calls[0]?.[1]?.headers).get("content-type")).toBe("application/json");
+    expect(new Headers(calls[1]?.[1]?.headers).get("content-type")).toBe("application/json");
   });
 
   it("returns successful empty data when the server response has no JSON body", async () => {

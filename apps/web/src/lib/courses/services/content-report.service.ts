@@ -1,4 +1,4 @@
-import { assertSafeRemoteUrl } from '@/lib/security/safe-remote-url';
+import { createBrowserApiClient } from '@/lib/api/browser-client';
 
 export interface ContentReport {
   id: string;
@@ -32,24 +32,21 @@ interface ContentReportFailure {
 
 type ContentReportResult = ContentReportSuccess | ContentReportFailure;
 
-async function parseError(response: Response): Promise<string> {
-  try {
-    const data = await response.json();
-    if (typeof data?.error === 'string') return data.error;
-    if (typeof data?.message === 'string') return data.message;
-    if (typeof data?.title === 'string') return data.title;
-  } catch {
-    // Ignore JSON parse failures and use the status line below.
+function parseError(error: { message: string; metadata?: Record<string, unknown> }): string {
+  const problem = error.metadata?.problem as
+    | { error?: unknown; message?: unknown; title?: unknown }
+    | undefined;
+  for (const candidate of [problem?.error, problem?.message, problem?.title]) {
+    if (typeof candidate === 'string' && candidate.length > 0) return candidate;
   }
-
-  return response.statusText || 'Unable to submit content report.';
+  return error.message || 'Unable to submit content report.';
 }
 
 export async function reportContent(data: ReportPayload): Promise<ContentReportResult> {
-  const response = await fetch('/api/courses/content-reports', {
+  const result = await createBrowserApiClient().request<{ id?: unknown; reportId?: unknown }>({
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
+    path: '/api/courses/content-reports',
+    body: {
       contentType: data.contentType,
       contentId: data.contentId,
       contentTitle: data.contentTitle,
@@ -57,45 +54,44 @@ export async function reportContent(data: ReportPayload): Promise<ContentReportR
       reason: data.reason,
       description: data.description,
       turnstileToken: data.turnstileToken,
-    }),
+    },
   });
 
-  if (!response.ok) {
-    return { success: false, error: await parseError(response) };
+  if (!result.ok) {
+    return { success: false, error: parseError(result.error) };
   }
 
-  const result = await response.json();
+  const payload = result.data;
   return {
     success: true,
     message: 'Report submitted for moderation.',
-    reportId: typeof result?.id === 'string' ? result.id : typeof result?.reportId === 'string' ? result.reportId : undefined,
+    reportId: typeof payload?.id === 'string' ? payload.id : typeof payload?.reportId === 'string' ? payload.reportId : undefined,
   };
 }
 
 export async function getContentReports(contentType: string, contentId: string) {
-  const query = new URLSearchParams({ contentType, contentId });
-  const response = await fetch(assertSafeRemoteUrl(`/api/courses/content-reports?${query.toString()}`), {
-    redirect: 'error',
+  const result = await createBrowserApiClient().request<ContentReport[]>({
     method: 'GET',
+    path: '/api/courses/content-reports',
+    params: { contentType, contentId },
   });
 
-  if (!response.ok) {
-    return { data: [] as ContentReport[], error: await parseError(response) };
+  if (!result.ok) {
+    return { data: [] as ContentReport[], error: parseError(result.error) };
   }
 
-  const data = await response.json();
-  return { data: Array.isArray(data) ? data as ContentReport[] : [], error: null };
+  return { data: Array.isArray(result.data) ? result.data : [], error: null };
 }
 
 export async function updateReportStatus(reportId: string, status: ContentReport['status']) {
-  const response = await fetch('/api/courses/content-reports', {
+  const result = await createBrowserApiClient().request<unknown>({
     method: 'PATCH',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ reportId, status }),
+    path: '/api/courses/content-reports',
+    body: { reportId, status },
   });
 
-  if (!response.ok) {
-    return { success: false, error: await parseError(response) };
+  if (!result.ok) {
+    return { success: false, error: parseError(result.error) };
   }
 
   return { success: true };

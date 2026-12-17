@@ -25,16 +25,12 @@ describe("requestEmailCode", () => {
       ),
     ).resolves.toBe(true);
 
-    expect(fetchMock).toHaveBeenCalledWith(
-      "https://api.gameguild.example/v1/auth/email-code:request",
-      expect.objectContaining({
-        method: "POST",
-        credentials: "omit",
-        cache: "no-store",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: "player@example.com" }),
-      }),
-    );
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(String(url)).toBe("https://api.gameguild.example/v1/auth/email-code:request");
+    expect(init).toMatchObject({ method: "POST", credentials: "omit", cache: "no-store" });
+    expect(new Headers(init.headers).get("content-type")).toBe("application/json");
+    expect(JSON.parse(init.body as string)).toEqual({ email: "player@example.com" });
   });
 
   it("returns false when the API rejects the request", async () => {

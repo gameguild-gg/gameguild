@@ -19,6 +19,8 @@ interface ProblemDetails {
   traceId?: string;
   errors?: Record<string, string[]>;
   stepUpRequired?: boolean;
+  /** Endpoint-specific fields (e.g. blog revision-conflict revisions) reach callers via metadata.problem. */
+  [field: string]: unknown;
 }
 
 /**
@@ -44,11 +46,14 @@ export async function createApiError(response: Response): Promise<ApiError> {
     code,
     detail: body?.detail,
     traceId: body?.traceId,
+    // Keep the raw ProblemDetails so callers can read endpoint-specific fields
+    // (e.g. the blog editor's expectedRevision/currentRevision conflict payload).
+    ...(body ? { metadata: { problem: body } } : {}),
   };
 
   // Preserve the verification demand for callers; HTTP 403 remains an authorization error.
   if (status === 403 && body?.stepUpRequired === true) {
-    return { ...error, metadata: { stepUp: body } };
+    return { ...error, metadata: { problem: body, stepUp: body } };
   }
 
   // Add field errors for validation errors

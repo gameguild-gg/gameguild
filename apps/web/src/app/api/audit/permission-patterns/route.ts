@@ -1,5 +1,6 @@
 import { getRequestAuthContext } from "@/auth";
 import { buildPermissionChangeQueryText, normalizePermissionWindowDays } from "@/lib/audit/permission-patterns";
+import { createServerClient } from "@game-guild/client";
 import { type NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -23,32 +24,37 @@ export async function GET(request: NextRequest): Promise<Response> {
     Number(new URL(request.url).searchParams.get("days") ?? Number.NaN),
   );
   const queryText = buildPermissionChangeQueryText(days);
-  const headers = { authorization: `Bearer ${token}`, accept: "application/json", "content-type": "application/json" };
+  const client = createServerClient({
+    baseUrl: apiBaseUrl(),
+    auth: { getAccessToken: () => Promise.resolve(token) },
+  });
 
-  const queryFetch = fetch(`${apiBaseUrl()}/v1/audit-queries/:execute`, {
-    method: "POST",
-    headers,
-    cache: "no-store",
-    signal: request.signal,
-    body: JSON.stringify({ queryText, skip: 0, take: 200 }),
-  });
-  const alertsFetch = fetch(`${apiBaseUrl()}/api/audit/security-events/alerts?take=50`, {
-    headers,
-    cache: "no-store",
-    signal: request.signal,
-  });
-  const queryResult = await queryFetch;
-  const alertsResult = await alertsFetch;
+  const [queryResult, alertsResult] = await Promise.all([
+    client.request<unknown>({
+      method: "POST",
+      path: "/v1/audit-queries/:execute",
+      body: { queryText, skip: 0, take: 200 },
+      cache: "no-store",
+      signal: request.signal,
+    }),
+    client.request<unknown>({
+      method: "GET",
+      path: "/api/audit/security-events/alerts",
+      params: { take: 50 },
+      cache: "no-store",
+      signal: request.signal,
+    }),
+  ]);
 
   if (!queryResult.ok) {
-    return new Response(await queryResult.text() || null, {
-      status: queryResult.status,
-      headers: { "content-type": queryResult.headers.get("content-type") ?? "application/json", "cache-control": "no-store" },
-    });
+    return NextResponse.json(
+      queryResult.error.metadata?.problem ?? { error: queryResult.error.message },
+      { status: queryResult.error.status, headers: { "cache-control": "no-store" } },
+    );
   }
 
-  const queryPayload: unknown = await queryResult.json().catch(() => null);
-  const alertsPayload: unknown = alertsResult.ok ? await alertsResult.json().catch(() => null) : null;
+  const queryPayload: unknown = queryResult.data;
+  const alertsPayload: unknown = alertsResult.ok ? alertsResult.data : null;
 
   return NextResponse.json(
     {

@@ -101,7 +101,12 @@ const versions = [
 ];
 
 function fetchResult(result: unknown) {
-  return Promise.resolve({ json: () => Promise.resolve(result) });
+  return Promise.resolve(
+    new Response(JSON.stringify(result), {
+      status: 200,
+      headers: { "content-type": "application/json" },
+    }),
+  );
 }
 
 describe("TestingProjectApplication extended workflow", () => {
@@ -190,11 +195,8 @@ describe("TestingProjectApplication extended workflow", () => {
       feedbackQuestionnaire: { questions: [{ id: "feedback-1" }] },
       eventApplicationResponse: { answers: [{ questionId: "event-1" }] },
     });
-    expect(request).toMatchObject({
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "Content-Type": "application/json" },
-    });
+    expect(request).toMatchObject({ method: "POST" });
+    expect(new Headers(request.headers).get("content-type")).toBe("application/json");
   });
 
   it("moves backward through the wizard without crossing the first step", async () => {
@@ -253,9 +255,9 @@ describe("TestingProjectApplication extended workflow", () => {
 
   it("handles an unreadable JSON response while saving a draft", async () => {
     const user = userEvent.setup();
-    mocks.fetch.mockResolvedValueOnce({
-      json: () => Promise.reject(new SyntaxError("Invalid JSON")),
-    });
+    mocks.fetch.mockResolvedValueOnce(
+      new Response("{not-json", { status: 200, headers: { "content-type": "application/json" } }),
+    );
     render(
       <TestingProjectApplication
         eventId="event-1"
