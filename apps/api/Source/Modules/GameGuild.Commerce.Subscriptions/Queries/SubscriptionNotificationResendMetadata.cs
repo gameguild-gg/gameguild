@@ -24,7 +24,10 @@ internal static class SubscriptionNotificationResendMetadata
         try
         {
             var metadata = Read(notification);
-            if (metadata["resend"] is not JsonObject trace) return null;
+            if (metadata["resend"] is not JsonObject trace)
+            {
+                return null;
+            }
             using var document = JsonDocument.Parse(trace.ToJsonString());
             var value = document.RootElement;
             if (!value.TryGetProperty("notificationId", out var source) || source.ValueKind != JsonValueKind.String ||
@@ -32,7 +35,10 @@ internal static class SubscriptionNotificationResendMetadata
                 !value.TryGetProperty("requestedByUserId", out var actor) || actor.ValueKind != JsonValueKind.String ||
                 !actor.TryGetGuid(out var user) || user == Guid.Empty ||
                 !value.TryGetProperty("requestedAtUtc", out var at) || at.ValueKind != JsonValueKind.String ||
-                !at.TryGetDateTime(out var timestamp) || timestamp.Kind != DateTimeKind.Utc) return null;
+                !at.TryGetDateTime(out var timestamp) || timestamp.Kind != DateTimeKind.Utc)
+            {
+                return null;
+            }
             return new(id, user, timestamp);
         }
         catch (JsonException)
@@ -45,7 +51,10 @@ internal static class SubscriptionNotificationResendMetadata
     private static JsonObject Read(Notification notification)
     {
         var metadata = notification.Metadata;
-        if (string.IsNullOrWhiteSpace(metadata)) return new();
+        if (string.IsNullOrWhiteSpace(metadata))
+        {
+            return new();
+        }
         // Protected payloads without their configured reader fail parsing rather than being copied to a new row.
         return JsonNode.Parse(metadata) as JsonObject
             ?? throw new JsonException("Subscription notification metadata must be an object.");

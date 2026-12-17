@@ -77,7 +77,9 @@ public sealed class PostgreSqlDurableAdRewardPolicyReader : IDurableAdRewardPoli
                              await _signatureVerifier.VerifyAsync(
                                  row.CanonicalPayload, row.KeyId, row.Signature, cancellationToken);
         if (!signatureValid || row.ProposedBy == row.ApprovedBy || row.SubjectKey != network)
+        {
             throw new AdNetworkPolicyUnavailableException("The ad network policy is invalid or not effective.");
+        }
 
         var policy = new AdNetworkPolicy(
             row.SubjectKey!,

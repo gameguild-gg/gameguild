@@ -264,8 +264,24 @@ namespace GameGuild.API.Database.Migrations
             // wherever the legacy table had one; the two tables keyed another
             // way (provider dispute events by ProviderEventId, admin withdrawal
             // audit entries by RunId + Sequence) get a fresh Id — neither is
-            // ever read back through Id.
+            // ever read back through Id. The legacy tables are locked first: a
+            // concurrent SECURITY DEFINER writer appending between the carry
+            // and the drop would have its row silently lost, and the lock
+            // blocks writers for the duration of the carry.
             migrationBuilder.Sql("""
+                LOCK TABLE public.economy_source_stamp_events,
+                           public.economy_provider_dispute_events,
+                           public.economy_wallet_debt_events,
+                           public.economy_hold_events,
+                           public.economy_risk_review_events,
+                           public.economy_compliance_hold_events,
+                           public.economy_legacy_cutover_audit,
+                           public.economy_marketplace_events,
+                           public.economy_ad_reward_session_timeline,
+                           public.economy_admin_withdrawal_audit_events,
+                           public.economy_bounty_expiration_events
+                    IN SHARE ROW EXCLUSIVE MODE;
+
                 INSERT INTO public.economy_events (
                     "Id", "StreamKind", "SourceStampId", "Sequence", "Kind", "EvidenceHash", "OccurredAt")
                 SELECT "Id", 1, "SourceStampId", "Sequence", "State", "EvidenceHash", "OccurredAt"
@@ -371,9 +387,13 @@ namespace GameGuild.API.Database.Migrations
             // once: a writer whose shape has drifted aborts the migration
             // instead of silently keeping a statement that addresses a table
             // this migration drops. The rewrites keep the original statement
-            // layout, and Down applies their exact inverses.
+            // layout, and Down applies their exact inverses. The helper is
+            // replaced rather than created: when this migration is applied in
+            // the same session as an earlier one that defined it (a fresh
+            // database, or a downgrade run that already recreated it), that
+            // copy of the session-local helper already exists.
             migrationBuilder.Sql("""
-                CREATE FUNCTION pg_temp.rewrite_economy_function_text_v1(
+                CREATE OR REPLACE FUNCTION pg_temp.rewrite_economy_function_text_v1(
                     p_definition text, p_pattern text, p_replacement text, p_label text)
                 RETURNS text
                 LANGUAGE plpgsql
@@ -991,6 +1011,12 @@ namespace GameGuild.API.Database.Migrations
             // Rows written through the ledger after the upgrade are carried
             // back as well: every kind stays representable in its legacy shape.
 
+            // Block ledger appends for the duration of the carry-back so no
+            // row written after the SELECT scans its kind is lost.
+            migrationBuilder.Sql("""
+                LOCK TABLE public.economy_events IN SHARE ROW EXCLUSIVE MODE;
+                """);
+
             migrationBuilder.Sql("""
                 INSERT INTO public.economy_source_stamp_events (
                     "Id", "SourceStampId", "Sequence", "State", "EvidenceHash", "OccurredAt")
@@ -1094,9 +1120,12 @@ namespace GameGuild.API.Database.Migrations
 
             // Restore the SECURITY DEFINER writers to their legacy targets: the
             // exact inverse of every Up rewrite, which puts the original
-            // function text back byte for byte.
+            // function text back byte for byte. The helper is replaced rather
+            // than created: when the downgrade runs in the same session as one
+            // that applied this migration, the session-local helper already
+            // exists.
             migrationBuilder.Sql("""
-                CREATE FUNCTION pg_temp.rewrite_economy_function_text_v1(
+                CREATE OR REPLACE FUNCTION pg_temp.rewrite_economy_function_text_v1(
                     p_definition text, p_pattern text, p_replacement text, p_label text)
                 RETURNS text
                 LANGUAGE plpgsql

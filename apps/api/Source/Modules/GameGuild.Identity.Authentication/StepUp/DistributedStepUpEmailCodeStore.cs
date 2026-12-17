@@ -91,7 +91,7 @@ public sealed class DistributedStepUpEmailCodeStore(IDistributedCache cache) : I
         var expiresAt = now.Add(CodeLifetime);
         await WriteAsync(
             CodeKey(challengeId),
-            new EmailCodeEntry(SHA256.HashData(Encoding.UTF8.GetBytes(code)), expiresAt.ToUnixTimeMilliseconds(), 0),
+            new EmailCodeEntry(DigestSha256(code), expiresAt.ToUnixTimeMilliseconds(), 0),
             CodeLifetime + EvictionSlack,
             cancellationToken).ConfigureAwait(false);
         await WriteAsync(
@@ -109,7 +109,7 @@ public sealed class DistributedStepUpEmailCodeStore(IDistributedCache cache) : I
         DateTimeOffset now,
         CancellationToken cancellationToken = default)
     {
-        var suppliedDigest = Digest(code);
+        var suppliedDigest = DigestSha256(code);
         var codeKey = CodeKey(challengeId);
         var entry = await ReadAsync<EmailCodeEntry>(codeKey, cancellationToken).ConfigureAwait(false);
 
@@ -150,7 +150,7 @@ public sealed class DistributedStepUpEmailCodeStore(IDistributedCache cache) : I
     public Task RemoveAsync(Guid challengeId, CancellationToken cancellationToken = default) =>
         cache.RemoveAsync(CodeKey(challengeId), cancellationToken);
 
-    private static byte[] Digest(string code) =>
+    private static byte[] DigestSha256(string code) =>
         SHA256.HashData(Encoding.UTF8.GetBytes(string.IsNullOrWhiteSpace(code) ? string.Empty : code.Trim()));
 
     private async Task<T?> ReadAsync<T>(string key, CancellationToken cancellationToken)
