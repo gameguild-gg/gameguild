@@ -1,3 +1,5 @@
+using GameGuild.TestFixtures;
+
 using System.Net;
 using System.Net.Http.Json;
 using System.Reflection;
@@ -159,9 +161,7 @@ public sealed class DeniedPasswordSignInAttemptPersistencePostgreSqlHttpTests(Ap
         return new Account(user, tenant, password);
     }
 
-    // 'Synthetic1!{guid}' reads as synthetic to secret scanners (GitGuardian
-    // generic-password flagged the earlier 'aA7!' + random-hex prefix).
-    private static string SyntheticPassword() => $"Synthetic1!{Guid.NewGuid():N}";
+    private static string SyntheticPassword() => SyntheticSecretMaterial.PasswordPrefix + Convert.ToHexString(RandomNumberGenerator.GetBytes(20));
 
     private sealed record Account(User User, Guid TenantId, string Password);
 

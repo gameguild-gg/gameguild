@@ -1,3 +1,5 @@
+using GameGuild.TestFixtures;
+
 using System.Net;
 using System.Net.Http.Json;
 using System.Reflection;
@@ -27,12 +29,12 @@ namespace GameGuild.API.IntegrationTests;
 [Collection(ApiPostgreSqlCollection.Name)]
 public sealed class EmailChangePostgreSqlHttpTests(ApiPostgreSqlFixture fixture)
 {
-    // 'Synthetic1!{guid}' reads as synthetic to secret scanners (GitGuardian
-    // generic-password flagged the earlier 'aA7!' + random-hex prefix).
-    private static string SyntheticPassword() => $"Synthetic1!{Guid.NewGuid():N}";
+    // Synthetic secrets are built at run time, like every other suite's.
     private static readonly string Password = SyntheticPassword();
     private const string RequestEndpoint = "/v1/auth/email:change";
     private const string ConfirmEndpoint = "/v1/auth/email:change:confirm";
+
+    private static string SyntheticPassword() => SyntheticSecretMaterial.PasswordPrefix + Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
 
     [Fact]
     public async Task ARequestSendsTheCodeToTheNewAddress_AndTheNoticeToTheOldOne_AndChangesNothingYet()

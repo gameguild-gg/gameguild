@@ -1,3 +1,5 @@
+using GameGuild.TestFixtures;
+
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
 using System.Net.Http.Json;
@@ -45,7 +47,7 @@ public sealed class MfaSignInCompletionPostgreSqlTests(ApiPostgreSqlFixture fixt
             services.AddSingleton(risk.Object);
         }));
         var marker = Guid.NewGuid().ToString("N");
-        var password = "aA7!" + Convert.ToHexString(RandomNumberGenerator.GetBytes(20));
+        var password = SyntheticSecretMaterial.PasswordPrefix + Convert.ToHexString(RandomNumberGenerator.GetBytes(20));
         var backupCode = Convert.ToHexString(RandomNumberGenerator.GetBytes(6));
         var tenantId = Guid.NewGuid();
         User user;
