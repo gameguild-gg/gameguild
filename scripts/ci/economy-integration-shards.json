@@ -25,7 +25,7 @@
     "GameGuild.API.IntegrationTests.PasswordSignInCaptchaAdmissionPostgreSqlTests",
     "GameGuild.API.IntegrationTests.PaymentMethodRegistryPostgreSqlTests",
     "GameGuild.API.IntegrationTests.PaymentOutcomePostgreSqlTests",
-    "GameGuild.API.IntegrationTests.PermissionAuditTenantQueryPostgreSqlHttpTests",
+    "GameGuild.API.IntegrationTests.PermissionAuditTenantQueryPostgreSqlTests",
     "GameGuild.API.IntegrationTests.PermissionExpirationAdministrationPostgreSqlHttpTests",
     "GameGuild.API.IntegrationTests.PermissionExpirationRecoveryPostgreSqlTests",
     "GameGuild.API.IntegrationTests.PermissionLifecycleContractPostgreSqlTests",

@@ -159,7 +159,9 @@ public sealed class DeniedPasswordSignInAttemptPersistencePostgreSqlHttpTests(Ap
         return new Account(user, tenant, password);
     }
 
-    private static string SyntheticPassword() => "aA7!" + Convert.ToHexString(RandomNumberGenerator.GetBytes(20));
+    // 'Synthetic1!{guid}' reads as synthetic to secret scanners (GitGuardian
+    // generic-password flagged the earlier 'aA7!' + random-hex prefix).
+    private static string SyntheticPassword() => $"Synthetic1!{Guid.NewGuid():N}";
 
     private sealed record Account(User User, Guid TenantId, string Password);
 
