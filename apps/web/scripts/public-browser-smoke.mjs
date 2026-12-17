@@ -19,7 +19,7 @@ const publicRoutes = [
   ['Jobs', '/jobs'],
   ['About', '/about'],
   ['Sign in', '/sign-in', 'Welcome back'],
-  ['Sign up', '/sign-up', 'Create your GameGuild account'],
+  ['Sign up', '/sign-up', 'Create your account'],
 ];
 
 const footerRoutes = [
@@ -267,7 +267,7 @@ async function main() {
     await page.getByLabel('Password', { exact: true }).waitFor();
 
     await page.goto(routeUrl('/sign-up'), { waitUntil: 'domcontentloaded' });
-    await page.getByRole('heading', { name: /Create your GameGuild account/i }).waitFor();
+    await page.getByRole('heading', { name: /Create your account/i }).waitFor();
     await page.getByLabel('Full Name').waitFor();
     await page.getByLabel('Email').waitFor();
     await page.getByLabel('Password', { exact: true }).waitFor();
