@@ -1,9 +1,15 @@
 # Part 03. Complete the coding surface and web integration
 
-Rebuilt: 2026-12-04. Scope: CS-ADR-103 / D-04-20. Checkpoint: 2026-12-16.
+Rebuilt: 2026-12-04. Scope: CS-ADR-103 / D-04-20. Checkpoint: 2026-12-17.
 Status: core implemented with bounded local evidence; essential acceptance open.
 
 ## Closure queue, 2026-12-15
+
+Current maintenance: [authorized Vite merge `c3cfd86893`](../../testing/coding-grading/ci-closure-evidence.md#authorized-vite-integration-2026-12-17)
+integrates develop through `24aea7b4b3`. Clean dependency CI, affected
+contracts/consumers/types/lint and the full Web build pass locally. This does
+not qualify a new browser smoke/full/C3, human review or hosted CI/Codacy.
+The closure queue and deferred-owner boundary below remain unchanged.
 
 CS-ADR-124 / D-04-41 consolidate the remaining work; do not restart completed
 slices or add another capability matrix. The active integration baseline was

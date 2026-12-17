@@ -1,10 +1,32 @@
 # Part-04 implementation state
 
-Updated: 2026-12-17. Current scope: D-04-20 / CS-ADR-103. Active: D-04-43 / CS-ADR-126.
+Updated: 2026-12-17. Current scope: D-04-20 / CS-ADR-103. Active: E2E-06 / 03-C.
 Read the [coordinator](../04-end-to-end-validation-and-cutover.md) and active row,
 not the [archived chronology](../archive/part-04-before-alignment-2026-12-04/README.md).
 
 ## Current checkpoint
+
+**2026-12-17, E2E-06 / 03-C: Vite prerequisite integrated and locally qualified.**
+Authorized merge `c3cfd86893` integrates develop through `24aea7b4b3`;
+its tree exactly matches the nine-file tested worktree. The
+[paired maintenance ledger](../../../testing/coding-grading/ci-closure-evidence.md#authorized-vite-integration-2026-12-17)
+records preservation, all failed preparation attempts and actual source hashes.
+Clean complete dependency CI passes 56/137/34 controls without a new exception;
+all 44 importers/eight patches remain and all active Vite copies are 8.3.7.
+All seventeen serial regression/build steps pass, including 739 Coding,
+474 surface, 309 host, 27 IDE/19 executor, 271 Emception, 171 Quiz and
+45 adjacent tests, strict types/lint, three Vite demo bundles and production
+Web TypeScript/345 pages. The existing Turbopack guard passes three tests.
+
+No production API, schema/migration, SDK/IDE source, global preference, grading
+policy, dev launcher, catalog or canonical change. No new full-solution,
+authentication/security-suite, real browser smoke/full/C3 or human acceptance
+is inferred. Inherited block-editor command/build warnings remain visible.
+Only local integration/maintenance is qualified; no push or hosted rerun.
+Existing C3/global-owner deferral, full, host diagnostics, human and CI/Codacy
+remain open. Do not relabel earlier receipts or restart completed CI wiring.
+
+### Retained published-head triage
 
 **2026-12-17, E2E-06 / 03-C: actual published checks; Vite prerequisite pending.**
 PR #1492 publishes `a31f18b359`. PR Verify API/security pass; native Coding,
