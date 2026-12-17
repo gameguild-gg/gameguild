@@ -1,9 +1,34 @@
 # Coding surface implementation state
 
 Updated: 2026-12-17. Current plan: [part 03](../03-coding-surface-and-web-integration.md).
-Current scope: CS-ADR-103 / D-04-20. Active: CS-ADR-126 / D-04-43. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
+Current scope: CS-ADR-103 / D-04-20. Active: 03-C / E2E-06. Historical execution: [archived ledger](../archive/part-03-before-rebuild-2026-12-04/03-coding-surface/IMPLEMENTATION-STATE.md).
 
 ## Current checkpoint
+
+**2026-12-17, 03-C / E2E-06: authorized Vite integration locally qualified.**
+Merge `c3cfd86893` brings the three reviewed develop commits through
+`24aea7b4b3`, resolving three conflicts without removing our commands/packages
+or independent Emception lint setup. The
+[maintenance proof](../../../testing/coding-grading/ci-closure-evidence.md#authorized-vite-integration-2026-12-17)
+retains the tested tree, rejected resolution attempts and exact receipts.
+All 44 importers/eight patches remain; every active Vite copy is 8.3.7.
+Our four Coding test graphs keep Vitest 5.0.5, and the executor also declares
+the corrected minimum. No unreviewed registry upgrade is retained.
+
+Clean unchanged dependency CI passes 56/137/34 controls. All seventeen selected
+regression/build steps pass: 739 Coding contracts, 474 surface, 309 host,
+27 IDE/19 executor consumers, 271 Emception scripts, 171 Quiz and 45 adjacent
+tests; strict types, unsuppressed lint, three Vite demo bundles and full Web
+TypeScript/345 pages pass. The existing Turbopack dependency guard passes 3/3.
+These are scoped maintenance results, not a fresh Coding/Quiz browser smoke,
+full/C3, human or hosted-CI result. The inherited absent block-editor command
+target and demo build warnings are recorded, not repaired or hidden.
+API production/migrations, SDK/IDE source, global preferences, grading rules,
+dev commands and canonical statuses are unchanged. No push or remote mutation.
+Next: publication/actual CI-quality review and the existing owner-scoped C3/full
+and human acceptance queue; no whole-plan promotion.
+
+### Retained published-head triage
 
 **2026-12-17, 03-C / E2E-06: published integration; a new dependency prerequisite blocks CI.**
 PR #1492 now publishes `a31f18b359`, including the qualified develop merge

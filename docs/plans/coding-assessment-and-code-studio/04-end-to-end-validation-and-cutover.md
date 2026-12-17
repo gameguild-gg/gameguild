@@ -1,13 +1,19 @@
 # Part 04. End-to-end validation and coding grading acceptance
 
-Aligned: 2026-12-16. Scope: D-04-20 / CS-ADR-103. Active: D-04-43 / CS-ADR-126.
+Aligned: 2026-12-17. Scope: D-04-20 / CS-ADR-103. Active: E2E-06 / 03-C.
 Status: catalog, shared web lab and automatic profiles implemented;
 actual smoke/isolated sources, basic Quiz and both builds locally qualified;
 required authoring/C3, human and final official CI qualification remain open.
 
 ## Current delivery boundary
 
-Latest integration: [merge `d6ab1cb08e`](../../testing/coding-grading/develop-integration-evidence.md)
+Latest maintenance: [merge `c3cfd86893`](../../testing/coding-grading/ci-closure-evidence.md#authorized-vite-integration-2026-12-17)
+integrates develop through `24aea7b4b3` and the Vite repair. Clean dependency CI,
+affected contracts/consumers/types/lint, three demo bundles and the full Web
+build pass locally. Existing browser/full/C3, human and hosted quality gates
+are not promoted. Read the current state for inherited warnings and exact scope.
+
+Retained integration: [merge `d6ab1cb08e`](../../testing/coding-grading/develop-integration-evidence.md)
 brings develop `5d4fcbf89a` without changing protected Coding/Grading/SDK/API
 production source or migrations. Affected contract/security/web gates, full
 backend/Web builds and basic Quiz smoke pass. The 36-case Coding smoke remains

@@ -372,3 +372,105 @@ all four retained remote artifacts match their recorded hashes. The initial
 auditor incorrectly required the synthetic checkout in the cleanup log; its
 failure is retained as a collection mistake, corrected to that job's explicit
 published-head checkout. No product test or acceptance oracle was relaxed.
+
+## Authorized Vite integration, 2026-12-17
+
+The user authorized bringing the reviewed correction after the triage above.
+Native merge `c3cfd86893a79d77360ea6ae11d1cf524d0a6f72` has parents
+`40f77f48a504e928ead9e4264ff299d692363a74` and develop
+`24aea7b4b3479288ec2000a030cc9961207d3fdc`. Its tree
+`d164d678e4f5bbe3cdb91faa633ad0a6e3558deb` exactly matches the tested worktree;
+receipts retain their original baseline-plus-staged-tree identities.
+This integrates the Vite PR #1582 and public-smoke PRs #1583/#1584, not any
+later unreviewed develop commit. Existing Bug #1580 owns the dependency repair.
+
+### Resolution and rejected attempts
+
+Resolve the two manifest conflicts semantically: keep our Coding commands and
+workspace dependencies while accepting upstream's Vite minimum, `@runno/wasi`,
+mermaid conversion downgrade and block-editor command registration. Emception
+keeps its independent linter dependencies; no Next-specific config is restored
+there. The five upstream-only files remain exact incoming bytes. Our executor
+also needs `vite: ^8.3.7`, because its importer is absent from develop. Its four
+owned Coding graphs retain Vitest 5.0.5 and use reviewed 26.6.12 Node typings.
+
+The initial plain lockfile merge retains dangling old Vite references. A pnpm
+update then introduces sixteen unreviewed metadata versions, including Vitest
+5.1.1 and Playwright Core 1.65.1; the strict audit rejects them. None is retained.
+Generate the final graph structurally from incoming YAML plus the necessary
+owned importers and dependency closure, using only metadata from the two
+reviewed graphs. Temporary duplicate/auto-peer model mistakes and the first
+rejected frozen install remain preparation failures, not product REDs. The
+offline normalization's missing cached web3 metadata is also retained; no
+Web3 source or registry-policy workaround follows. Resolver warnings remain.
+
+The final original frozen install succeeds with resolution skipped. Independent
+audit verifies 44 importers, eight unchanged patches, 2,814 package metadata
+entries, 2,879 snapshots and 8,151 valid references. All metadata comes from the
+reviewed graphs, all semantic manifest changes match their owners, and the
+workspace overrides remain unchanged. The actual pnpm/installed graph confirms
+44 workspaces and three active Vite copies, all 8.3.7. Old orphan directories
+are not mistaken for active dependencies or pruned to obtain a pass.
+
+### Local qualification
+
+Archive the exact staged tree into a private clean copy without `.env`, caches
+or local dependencies. The unchanged complete `pnpm ci:dependencies` passes:
+56 patch/attestation, 137 dependency/origin and 34 glob/matcher tests, zero
+failures/skips. The existing single glob attestation is verified; no Vite
+exception, ignored advisory or policy change is added. Source/lock hashes remain
+unchanged. Remove only that newly owned snapshot afterward; retain logs/receipt.
+This does not certify the complete command in the developer's old store.
+
+All seventeen subsequent serial gates pass on the same tree:
+
+| Layer | Actual result |
+| --- | --- |
+| Adjacent security | 45 tests |
+| Coding contracts | 739: 147 coding, 16 adapter, 188 catalog/controller, 72 TS parity/publication, 316 C# adapter; strict types |
+| Coding surface / Learning host | 474 / 309 tests; surface strict types |
+| Preserved UI / executor consumers | 27 / 19 tests |
+| Emception scripts | 271 tests |
+| Quiz contracts | 171 tests, their original component/support/domain/backend layers |
+| Incoming public smoke | syntax and exact unsuppressed/no-inline-config lint; no actual public-browser run |
+| Dotnet WASM | strict type check only, not a new runtime/language proof |
+| Vite consumers | three real demo bundles using 8.3.7; no prebuild CDN copy, publication or browser/canvas proof |
+| Full Web production | TypeScript passes, 345 static pages, exit 0 |
+
+These suite counts overlap other source inventories and do not add or promote
+catalog capabilities. The existing Code Studio/Turbopack dependency guard also
+passes 3/3, preserving the absence of the problematic VS Code API dependency.
+Heavy checks are serial: .NET uses two processors/no shared compiler, Rayon
+at most four, existing Next build one worker. The Web heap ceiling is 9,536 MiB
+from 13,630 MiB available, not allocation of all RAM/swap. No launcher is changed.
+
+Private receipts (SHA-256):
+
+- `/tmp/coding-vite-clean-ci-VqcJ7P/report.json`: `f602e8c1e2d4b62d516a176de90790be34669a771f717fa5b42e0b6da96c6415`.
+- `/tmp/coding-vite-regressions-HjaDNV/report.json`: `509a017c72560e69ceb8527985a1e47036bf77796afed9b6ff6e7c364de8b84f`.
+- `/tmp/coding-vite-merge-audit-20261217.json`: `73a293c85f238ece34d076a70ec2b7f4492b84f8b35c01ed6ee34e7c2a8310bf`.
+- `/tmp/coding-vite-turbopack-guard-20261217.log`: `a366de5716c660da24234c82034d72a64134411d2ee3a0a5c05684a869ce2853`.
+
+### Remaining boundaries and inherited finding
+
+The incoming `test:browser:block-editor` command points to absent
+`apps/web/scripts/block-content-editor-browser-e2e.mjs`; no other repository
+invocation was found. This inherited web/block-editor harness gap was not
+executed, repaired or represented as passing. Its owner must supply/correct
+that entry before using it. Demo builds retain service-worker/non-module and
+chunk-size warnings; no threshold or bundler policy is weakened.
+
+No production API, table/schema/migration, SDK/IDE implementation, authentication,
+global preference, grading rule, dev command, catalog or canonical status changes.
+No new whole-solution/security-suite or actual Coding/Quiz browser smoke/full/C3
+is claimed. Their previous receipts keep their exact sources. Human acceptance
+remains unperformed; C3/global-owner deferral, host diagnostics and actual
+published CI/Codacy still require their separate closure. No push, issue/PR
+mutation, CI dispatch, release or deployment is performed by this integration.
+
+Final G-DOC/source audit: `/tmp/coding-vite-final-audit-20261217.mjs`, receipt
+`/tmp/coding-vite-final-audit-20261217.json`, exit 0. Five documents retain
+233 valid local file links and 252 distinct gate/case IDs counted per document;
+all nine product hashes, seventeen step/log identities, complete clean gate,
+snapshot cleanup and exact merge tree match. Documentation-only follow-up does
+not re-execute or relabel any application source, human or hosted-CI proof.
