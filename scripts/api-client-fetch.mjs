@@ -109,10 +109,14 @@ async function readBaseline() {
 }
 
 const COMMENT =
-  'Raw fetch() sites in apps/web/src. `fetch` is the recorded call count; `note` says why the ' +
-  'generated @game-guild/client cannot serve it (third-party API, binary/stream transport, or a ' +
-  'same-origin BFF hop still awaiting migration to the generated client — issue #1587). ' +
+  'Raw fetch() sites in apps/web/src. Every GameGuild API call and same-origin /api BFF hop goes ' +
+  'through @game-guild/client; this file only pins traffic the generated client cannot serve, and ' +
+  'each note must start with "third-party:" or "browser asset:" (maintainer scope decision on ' +
+  'issue #1587: external SDK-less integrations and script/WASM loads stay on the platform fetch). ' +
   'Regenerate with `node scripts/api-client-fetch.mjs --update`; never add an entry without a note.';
+
+/** Notes must name one of the two accepted out-of-scope categories. */
+const ALLOWED_NOTE = /^(?:third-party|browser asset):/;
 
 const { mode } = parseArgs(process.argv.slice(2));
 const current = await scan(scanned);
@@ -132,6 +136,7 @@ if (mode === 'update') {
   if (missing.length > 0) {
     console.error(`Add a note for ${missing.length} new entr${missing.length === 1 ? 'y' : 'ies'}:`);
     for (const file of missing) console.error(`  ${file}`);
+    console.error('A new raw fetch() must either move to @game-guild/client or be third-party/browser-asset traffic.');
     process.exit(1);
   }
   process.exit(0);
@@ -155,6 +160,11 @@ for (const [file, lines] of current) {
     continue;
   }
   if (!entry.note) failures.push(`baseline entry without a note: ${file}`);
+  else if (!ALLOWED_NOTE.test(entry.note)) {
+    failures.push(
+      `${file}: note must start with "third-party:" or "browser asset:" — GameGuild API and BFF calls belong on @game-guild/client`,
+    );
+  }
   if (lines.length > entry.fetch) {
     failures.push(`${file}: ${entry.fetch} recorded fetch() calls, ${lines.length} now (add lines ${lines.slice(entry.fetch).join(',')})`);
   }

@@ -83,6 +83,17 @@ describe('api-client-fetch ratchet', () => {
     assert.match(output, /baseline entry is stale/);
   });
 
+  it('rejects a note that is not an accepted out-of-scope category', async () => {
+    const root = await fixtureTree({
+      sources: { 'src/lib/a.ts': callers(1) },
+      baseline: { $comment: 'test', allow: { 'src/lib/a.ts': { fetch: 1, note: 'backend: direct API call' } } },
+    });
+
+    const { code, output } = await ratchet(root);
+    assert.equal(code, 1);
+    assert.match(output, /note must start with "third-party:" or "browser asset:"/);
+  });
+
   it('fails on a baseline entry without a note', async () => {
     const root = await fixtureTree({
       sources: { 'src/lib/a.ts': callers(1) },
