@@ -1,3 +1,4 @@
+using System.Text.Json;
 using GameGuild.CQRS;
 
 namespace GameGuild.Identity.Users;
@@ -20,10 +21,13 @@ public sealed class GetUserPreferencesQueryHandler(
 
         var preferences = await preferencesRepository.GetByUserIdAsync(request.UserId, cancellationToken).ConfigureAwait(false);
 
+        var storedLocalization = preferences?.GetLocalizationPreferences();
+        var savedCurrencyKey = storedLocalization?.Keys.FirstOrDefault(key => string.Equals(key, "Currency", StringComparison.OrdinalIgnoreCase));
+        var savedCurrency = savedCurrencyKey != null ? ReadStoredString(storedLocalization![savedCurrencyKey]) : null;
+
         return new UserPreferencesDto(
             Id: preferences?.Id ?? Guid.NewGuid(),
-            UserId: user.Id,
-            GeneralPreferences: BuildPreferences(
+            UserId: user.Id,            GeneralPreferences: BuildPreferences(
                 new Dictionary<string, object?>
                 {
                     ["theme"] = "system",
@@ -84,7 +88,26 @@ public sealed class GetUserPreferencesQueryHandler(
             CreatedAt: preferences?.CreatedAt ?? user.CreatedAt,
             UpdatedAt: preferences?.UpdatedAt ?? user.UpdatedAt,
             Version: BitConverter.GetBytes(preferences?.Version ?? 1)
-        );
+        )
+        {
+            LocalizationCurrencyPreference = savedCurrency
+        };
+    }
+
+    /// <summary>
+    ///     Stored preference values round-trip through JSON, so they arrive as
+    ///     <see cref="JsonElement" /> on the read path and as plain strings when set in-process.
+    /// </summary>
+    private static string? ReadStoredString(object? value)
+    {
+        var text = value switch
+        {
+            string stored => stored,
+            JsonElement { ValueKind: JsonValueKind.String } element => element.GetString(),
+            _ => null
+        };
+
+        return string.IsNullOrWhiteSpace(text) ? null : text;
     }
 
     private static Dictionary<string, System.Text.Json.JsonElement> BuildPreferences(

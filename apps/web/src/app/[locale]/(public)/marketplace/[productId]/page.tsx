@@ -5,6 +5,7 @@ import {
   type MarketplaceSubscriptionTierOption,
 } from '@/components/marketplace/marketplace-subscription-checkout';
 import { CurrencyPriceDisplay } from '@/components/currency/currency-price-display';
+import { CurrencySwitcher } from '@/components/currency/currency-switcher';
 import { Link } from '@/i18n/navigation';
 import { getMarketplaceProduct } from '@/lib/marketplace/queries';
 import { buildProductJsonLd, JsonLd } from '@/lib/seo/jsonld';
@@ -106,7 +107,10 @@ export default async function MarketplaceProductPage({ params }: { params: Promi
               <span className="flex flex-col gap-1">
                 <span>{`${price.currentPrice} ${price.currency}`}</span>
                 {typeof price.currentPrice === 'number' ? (
-                  <CurrencyPriceDisplay amount={price.currentPrice} currency={price.currency ?? 'USD'} />
+                  <>
+                    <CurrencyPriceDisplay amount={price.currentPrice} currency={price.currency ?? 'USD'} />
+                    <CurrencySwitcher className="pt-1" />
+                  </>
                 ) : null}
               </span>
             ) : t('priceUnavailable')}

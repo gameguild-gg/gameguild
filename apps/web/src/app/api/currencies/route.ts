@@ -9,10 +9,13 @@ function apiBaseUrl(): string {
 
 /**
  * Browser-facing currency surface (issue #412 spec E). One authenticated fetch
- * returns the tenant's enabled currencies (selector list) and the GDPR-minimized
- * location-based suggestion. Anonymous callers keep the suggestion — it consumes
- * only the edge-proxy country code — and receive an empty enabled list, which the
- * client replaces with its static fallback.
+ * returns the tenant's enabled currencies (selector list) and the
+ * GDPR-minimized location-based suggestion. Anonymous callers keep the
+ * suggestion — it consumes only the edge-proxy country code — and receive an
+ * empty enabled list, which the client replaces with its static fallback.
+ *
+ * `currencies: null` means an authenticated caller's tenant catalog could not
+ * be read; an empty array is a real answer (the tenant enables no currencies).
  */
 export async function GET(request: NextRequest): Promise<Response> {
   const { token } = (await getRequestAuthContext()) as { token: string | null };
@@ -50,7 +53,9 @@ export async function GET(request: NextRequest): Promise<Response> {
     : null;
   const currencies: unknown = currenciesResult?.ok
     ? await currenciesResult.json().catch(() => null)
-    : [];
+    : token
+      ? null
+      : [];
 
   return NextResponse.json(
     { currencies, suggestion },

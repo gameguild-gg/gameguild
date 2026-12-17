@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
@@ -233,6 +233,9 @@ describe('contextual root page', () => {
     fireEvent.submit(form);
     expect(await within(form).findByRole('alert')).toHaveTextContent('try again');
     expect(input).toHaveValue('test@example.invalid');
+    // The retry is a transition: the next submit is dropped while it is still
+    // pending, so wait for the form to settle before resubmitting.
+    await waitFor(() => expect(form).toHaveAttribute('aria-busy', 'false'));
     expect(mocks.subscribe).toHaveBeenCalledWith({ email: 'test@example.invalid', locale: 'en-US', turnstileToken: null });
     fireEvent.submit(form);
     await within(form).findByText(/received your newsletter signup/);
