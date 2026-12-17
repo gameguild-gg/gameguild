@@ -4,8 +4,6 @@ import { createBrowserApiClient } from '@/lib/api/browser-client';
 import {
   FALLBACK_CURRENCY_OPTIONS,
   type CurrencyOption,
-  dismissSuggestionFor,
-  isSuggestionDismissed,
   normalizeCurrencyCode,
   readStoredCurrency,
   storeCurrency,
@@ -16,25 +14,27 @@ import * as React from 'react';
 
 /**
  * Currency display state for the whole app (issue #412 spec E): the selected
- * display currency, the tenant's enabled currency list and the location-based
- * suggestion. Switching updates every consumer on the spot — no page reload —
- * and the choice is remembered across sessions via local storage.
+ * display currency and the tenant's enabled currency list. Switching updates
+ * every consumer on the spot — no page reload — and an explicit choice is
+ * remembered across sessions via local storage.
+ *
+ * Resolution order (first match wins):
+ *   1. explicit choice in this browser (local storage)
+ *   2. saved account preference (server-rendered prop)
+ *   3. currency detected from the visitor's country (Cloudflare `CF-IPCountry`,
+ *      resolved through the tenant-aware suggestion endpoint)
+ *   4. `USD`, only when every tier above is unavailable
+ *
+ * The detected currency is deliberately never persisted: it re-resolves per
+ * visitor and must never be mistaken for a choice the user made.
  */
 export interface CurrencyContextValue {
-  /** Currently selected display currency (ISO 4217), defaults to "USD". */
+  /** Currently selected display currency (ISO 4217). */
   currency: string;
   /** Enabled currencies for the tenant; falls back to a static common set. */
   currencies: readonly CurrencyOption[];
-  /** Whether the enabled list came from the tenant (vs. the static fallback). */
-  currenciesFromTenant: boolean;
-  /** Location-based suggestion, when one was produced and not dismissed. */
-  suggestion: CurrencyOption | null;
-  /** Selects a display currency and persists it. */
+  /** Selects a display currency and persists it as the explicit choice. */
   selectCurrency: (code: string) => void;
-  /** Accepts the location-based suggestion. */
-  acceptSuggestion: () => void;
-  /** Dismisses the suggestion for this browser. */
-  ignoreSuggestion: () => void;
   /** Formats an amount in the selected display currency. */
   format: (amount: number, code?: string) => string;
 }
@@ -64,36 +64,38 @@ function toOptions(payload: CurrencyApiResponse): readonly CurrencyOption[] {
 }
 
 /**
- * Mounts the currency display state. One provider per app shell; the enabled
- * list and suggestion load lazily from the authenticated proxy so anonymous
- * visitors still get the (GDPR-minimized) suggestion.
+ * Mounts the currency display state. One provider per app shell; the tenant's
+ * enabled list and the country-detected currency load lazily from the
+ * authenticated proxy so anonymous visitors still get the (GDPR-minimized)
+ * country detection, and the signed-in visitor's saved currency arrives from
+ * the server so it is right on the first render.
  */
 export function CurrencyProvider({
   children,
   initialCurrency,
 }: {
   children: React.ReactNode;
-  initialCurrency?: string;
+  /** Saved account preference supplied by the server; null when unset. */
+  initialCurrency?: string | null;
 }) {
   const locale = useLocale();
-  // The selected display currency lives in local storage as external state:
-  // the server render sees no preference (hydration-safe "USD" default), the
-  // client picks the stored one up after mount, and every write — same tab or
-  // cross-tab — re-renders all consumers without a page reload.
+  // The explicit choice lives in local storage as external state: the server
+  // render sees no preference (hydration-safe), the client picks the stored one
+  // up after mount, and every write — same tab or cross-tab — re-renders all
+  // consumers without a page reload.
   const storedCurrency = React.useSyncExternalStore(
     subscribeCurrencyPreference,
     readStoredCurrency,
     () => null,
   );
-  const currency = storedCurrency ?? initialCurrency ?? 'USD';
+  const accountCurrency = normalizeCurrencyCode(initialCurrency);
+  const [detectedCurrency, setDetectedCurrency] = React.useState<string | null>(null);
+  const currency = storedCurrency ?? accountCurrency ?? detectedCurrency ?? 'USD';
   const [currencies, setCurrencies] = React.useState<readonly CurrencyOption[]>(FALLBACK_CURRENCY_OPTIONS);
-  const [currenciesFromTenant, setCurrenciesFromTenant] = React.useState(false);
-  const [suggestionCode, setSuggestionCode] = React.useState<string | null>(null);
-  const [suggestionDismissed, setSuggestionDismissed] = React.useState(true);
 
-  // Enrich with the tenant list and the location-based suggestion (single
-  // fetch through the proxy). Anonymous or offline callers keep the static
-  // fallback, which leaves the switcher usable.
+  // Enrich with the tenant list and the country-detected currency (single fetch
+  // through the proxy). Anonymous or offline callers keep the static fallback,
+  // which leaves the selector usable.
   React.useEffect(() => {
     let cancelled = false;
     createBrowserApiClient()
@@ -104,26 +106,16 @@ export function CurrencyProvider({
         const options = toOptions(payload);
         if (options.length > 0) {
           setCurrencies(options);
-          setCurrenciesFromTenant(true);
         }
-        const suggested = normalizeCurrencyCode(payload.suggestion?.suggestedCurrency);
-        if (suggested) {
-          setSuggestionCode(suggested);
-          setSuggestionDismissed(isSuggestionDismissed(suggested));
-        }
+        setDetectedCurrency(normalizeCurrencyCode(payload.suggestion?.suggestedCurrency));
       })
       .catch(() => {
-        // Anonymous or offline: the static fallback keeps the switcher usable.
+        // Anonymous or offline: the static fallback keeps the selector usable.
       });
     return () => {
       cancelled = true;
     };
   }, []);
-
-  const suggestion = React.useMemo(() => {
-    if (!suggestionCode || suggestionDismissed || suggestionCode === currency) return null;
-    return currencies.find((option) => option.code === suggestionCode) ?? { code: suggestionCode, symbol: '', name: suggestionCode };
-  }, [currencies, currency, suggestionCode, suggestionDismissed]);
 
   const value = React.useMemo<CurrencyContextValue>(() => {
     const format = (amount: number, code?: string) => {
@@ -137,27 +129,14 @@ export function CurrencyProvider({
     return {
       currency,
       currencies,
-      currenciesFromTenant,
-      suggestion,
       selectCurrency: (code: string) => {
         const normalized = normalizeCurrencyCode(code);
         if (!normalized) return;
         storeCurrency(normalized);
-        setSuggestionDismissed(true);
-      },
-      acceptSuggestion: () => {
-        if (!suggestionCode) return;
-        storeCurrency(suggestionCode);
-        setSuggestionDismissed(true);
-      },
-      ignoreSuggestion: () => {
-        if (!suggestionCode) return;
-        dismissSuggestionFor(suggestionCode);
-        setSuggestionDismissed(true);
       },
       format,
     };
-  }, [currencies, currenciesFromTenant, currency, locale, suggestion, suggestionCode]);
+  }, [currencies, currency, locale]);
 
   return <CurrencyContext.Provider value={value}>{children}</CurrencyContext.Provider>;
 }
