@@ -1,22 +1,6 @@
 {
   "$comment": "Raw fetch() sites in apps/web/src. `fetch` is the recorded call count; `note` says why the generated @game-guild/client cannot serve it (third-party API, binary/stream transport, or a same-origin BFF hop still awaiting migration to the generated client — issue #1587). Regenerate with `node scripts/api-client-fetch.mjs --update`; never add an entry without a note.",
   "allow": {
-    "src/app/api/assets/[assetId]/content/route.ts": {
-      "fetch": 1,
-      "note": "binary stream: forwards media bytes and Range/content-range headers; the generated transport buffers bodies."
-    },
-    "src/app/api/blogs/authoring/[postId]/ai/[...aiPath]/route.ts": {
-      "fetch": 1,
-      "note": "stream: AI proxy passthrough that must not buffer; the generated transport buffers bodies."
-    },
-    "src/app/api/blogs/authoring/[postId]/runs/[runId]/stream/route.ts": {
-      "fetch": 1,
-      "note": "stream: SSE passthrough with Last-Event-ID resumption; the generated transport buffers bodies."
-    },
-    "src/app/api/learning/authoring/[courseId]/[contentId]/runs/[runId]/stream/route.ts": {
-      "fetch": 1,
-      "note": "stream: SSE passthrough with Last-Event-ID resumption; the generated transport buffers bodies."
-    },
     "src/components/block-content-editor/extras/code-studio/runners/pyodide-worker/pyodide-runtime.ts": {
       "fetch": 1,
       "note": "browser asset: pyodide runtime script load, not a JSON API."
@@ -36,14 +20,6 @@
     "src/components/block-content-editor/utils/editor/google-drive-security.ts": {
       "fetch": 1,
       "note": "third-party: Google Drive REST."
-    },
-    "src/components/blogs/editor/blog-copilot-panel.tsx": {
-      "fetch": 1,
-      "note": "stream: SSE consumer of the same-origin authoring stream route; the generated transport buffers bodies."
-    },
-    "src/components/learning/authoring/lesson-authoring-workspace.tsx": {
-      "fetch": 1,
-      "note": "stream: SSE consumer of the same-origin authoring stream route; the generated transport buffers bodies."
     },
     "src/instrumentation-client.ts": {
       "fetch": 1,

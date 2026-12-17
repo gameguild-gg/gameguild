@@ -1864,7 +1864,7 @@ describe("LessonAuthoringWorkspace", () => {
     expect(mocks.getRun).toHaveBeenCalledTimes(3);
     expect(
       fetchMock.mock.calls.some(([, init]) =>
-        JSON.stringify(init).includes('"Last-Event-ID":"9"'),
+        new Headers((init as RequestInit).headers).get("last-event-id") === "9",
       ),
     ).toBe(true);
     expect(
@@ -1873,8 +1873,8 @@ describe("LessonAuthoringWorkspace", () => {
   });
 
   it.each([
-    [{ ok: false, body: null }, "The Copilot stream could not be opened."],
-    [{ ok: true, body: null }, "The Copilot stream could not be opened."],
+    [new Response(null, { status: 503 }), "The Copilot stream could not be opened."],
+    [new Response(null, { status: 200 }), "The Copilot stream could not be opened."],
   ])(
     "stops after repeated stream connection failures",
     async (response, message) => {
