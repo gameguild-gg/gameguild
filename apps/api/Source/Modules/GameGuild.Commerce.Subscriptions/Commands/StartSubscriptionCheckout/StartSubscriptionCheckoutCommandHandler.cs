@@ -147,9 +147,11 @@ public sealed class StartSubscriptionCheckoutCommandHandler(
         if (creationAssessment is { Decision: FraudDecision.Review })
         {
             var evidence = creationAssessment.ToEvidenceJson();
+            // Wrap so stored metadata stays valid JSON even when evidence is truncated:
+            // lifecycle guards parse Subscription.Metadata.
             subscription.UpdateMetadata(evidence.Length <= MaxFraudMetadataLength
                 ? evidence
-                : evidence[..MaxFraudMetadataLength]);
+                : SerializeTruncatedEvidence(evidence));
             await subscriptionRepository.UpdateAsync(subscription, cancellationToken).ConfigureAwait(false);
         }
 
@@ -250,10 +252,15 @@ public sealed class StartSubscriptionCheckoutCommandHandler(
                         "Promo code redemption limit was reached while completing subscription checkout.");
                 }
             }
+            catch (OperationCanceledException)
+            {
+                throw;
+            }
             catch
             {
                 subscription.Cancel(CancellationReason.PaymentFailed, "Promo code usage recording failed.");
-                await subscriptionRepository.UpdateAsync(subscription, cancellationToken).ConfigureAwait(false);
+                // Compensation must survive the (possibly cancelled) token so the Cancel is persisted.
+                await subscriptionRepository.UpdateAsync(subscription, CancellationToken.None).ConfigureAwait(false);
                 throw;
             }
         }
@@ -271,6 +278,18 @@ public sealed class StartSubscriptionCheckoutCommandHandler(
                     .ConfigureAwait(false);
             }
         }
+    }
+
+    private string SerializeTruncatedEvidence(string evidence)
+    {
+        // Wrapper overhead budget: {"truncated":true,"evidence":...} ≈ 30 chars + JSON-escaping.
+        var innerBudget = Math.Max(0, MaxFraudMetadataLength - 40);
+        var inner = evidence.Length <= innerBudget ? evidence : evidence[..innerBudget];
+        var payload = System.Text.Json.JsonSerializer.Serialize(new { truncated = true, evidence = inner });
+        // Final guard: JSON escaping can inflate the wrapper past the cap.
+        return payload.Length <= MaxFraudMetadataLength
+            ? payload
+            : System.Text.Json.JsonSerializer.Serialize(new { truncated = true });
     }
 
     private async Task<FraudAssessment?> AssessCreationAsync(

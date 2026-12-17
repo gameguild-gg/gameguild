@@ -241,6 +241,11 @@ public sealed class ChoiceCastService(
 
         // The cast still open is the one to act on; when every next week is already decided,
         // the nearest one shows what is coming.
+        if (ordered.Length == 0)
+        {
+            return null;
+        }
+
         var current = ordered.FirstOrDefault(cycle => !cycle.IsFinal) ?? ordered[0];
         await AdvanceOnReadAsync(current, series, nowUtc, cancellationToken).ConfigureAwait(false);
         return await MapAsync(current, viewerUserId, cancellationToken).ConfigureAwait(false);
@@ -298,8 +303,13 @@ public sealed class ChoiceCastService(
         }
 
         var occurrence = await dbContext.Set<EventOccurrence>()
-            .SingleAsync(candidate => candidate.Id == cycle.OccurrenceId, cancellationToken)
+            .SingleOrDefaultAsync(candidate => candidate.Id == cycle.OccurrenceId, cancellationToken)
             .ConfigureAwait(false);
+        if (occurrence is null)
+        {
+            return false;
+        }
+
         if (!occurrence.IsUpcoming(nowUtc))
         {
             cycle.Void(OccurrencePassedNote, nowUtc);

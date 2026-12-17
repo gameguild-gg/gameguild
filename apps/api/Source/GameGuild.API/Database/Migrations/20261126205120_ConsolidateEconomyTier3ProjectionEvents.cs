@@ -81,8 +81,11 @@ namespace GameGuild.API.Database.Migrations
 
             // Carry every reconciliation record into the ledger. The legacy Id
             // is kept; DetectedAt is the row's OccurredAt, and Sequence — a
-            // column the stream never had — is 0.
+            // column the stream never had — is 0. The legacy table is locked
+            // first so a concurrent SECURITY DEFINER writer cannot append a
+            // row that the drop would lose.
             migrationBuilder.Sql("""
+                LOCK TABLE public.economy_projection_reconciliation_events IN SHARE ROW EXCLUSIVE MODE;
                 INSERT INTO public.economy_events (
                     "Id", "StreamKind", "Sequence", "ProjectionWalletId", "PreviousHash", "RebuiltHash",
                     "SourceJournalSequence", "OccurredAt")

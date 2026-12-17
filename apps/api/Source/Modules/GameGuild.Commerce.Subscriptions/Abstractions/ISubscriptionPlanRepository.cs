@@ -102,7 +102,10 @@ public interface ISubscriptionPlanRepository
     /// </summary>
     async Task<IReadOnlyList<SubscriptionPlan>> GetByIdsAsync(IReadOnlyCollection<Guid> ids, CancellationToken cancellationToken = default)
     {
-        if (ids.Count == 0) return [];
+        if (ids.Count == 0)
+        {
+            return [];
+        }
         var all = await GetAllAsync(cancellationToken).ConfigureAwait(false);
         var idSet = ids.ToHashSet();
         return all.Where(p => idSet.Contains(p.Id)).ToList();

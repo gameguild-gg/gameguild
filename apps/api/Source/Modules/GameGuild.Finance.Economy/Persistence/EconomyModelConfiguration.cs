@@ -324,6 +324,12 @@ public sealed class EconomyModelConfiguration : IModelConfiguration
                 .IsUnique()
                 .HasFilter("\"StreamKind\" = 15")
                 .HasDatabaseName("ux_economy_events_risk_evidence");
+            builder.HasIndex(row => new { row.RefundId, row.OccurredAt })
+                .HasFilter("\"StreamKind\" = 16")
+                .HasDatabaseName("ix_economy_events_refund_shortfall_refund");
+            builder.HasIndex(row => new { row.TenantId, row.ResponsibleWalletId, row.OccurredAt })
+                .HasFilter("\"StreamKind\" = 16")
+                .HasDatabaseName("ix_economy_events_refund_shortfall_wallet");
 
             builder.HasOne<EconomySourceStampRow>()
                 .WithMany()
@@ -915,10 +921,10 @@ public sealed class EconomyModelConfiguration : IModelConfiguration
                     "ck_economy_policy_versions_dual_control", "\"ProposedBy\" <> \"ApprovedBy\"");
                 table.HasCheckConstraint(
                     "ck_economy_policy_versions_marketplace_shape",
-                    "(\"PolicyDomain\" = 2) OR (\"SubjectId\" IS NOT NULL AND \"SellerId\" IS NOT NULL AND \"Mode\" IS NOT NULL AND \"PlatformFeeWalletId\" IS NOT NULL AND \"RefundHoldTicks\" IS NOT NULL AND \"PlatformFeePpm\" BETWEEN 0 AND 999999 AND \"RefundHoldTicks\" > 0 AND ((\"Mode\" = 1 AND \"HardPriceUnits\" > 0 AND \"SoftPriceUnits\" = 0) OR (\"Mode\" = 2 AND \"HardPriceUnits\" = 0 AND \"SoftPriceUnits\" > 0) OR (\"Mode\" IN (3, 4) AND \"HardPriceUnits\" > 0 AND \"SoftPriceUnits\" > 0)))");
+                    "(\"PolicyDomain\" = 2) OR (\"SubjectId\" IS NOT NULL AND \"SellerId\" IS NOT NULL AND \"Mode\" IS NOT NULL AND \"PlatformFeeWalletId\" IS NOT NULL AND \"RefundHoldTicks\" IS NOT NULL AND \"PlatformFeePpm\" IS NOT NULL AND \"HardPriceUnits\" IS NOT NULL AND \"SoftPriceUnits\" IS NOT NULL AND \"PlatformFeePpm\" BETWEEN 0 AND 999999 AND \"RefundHoldTicks\" > 0 AND ((\"Mode\" = 1 AND \"HardPriceUnits\" > 0 AND \"SoftPriceUnits\" = 0) OR (\"Mode\" = 2 AND \"HardPriceUnits\" = 0 AND \"SoftPriceUnits\" > 0) OR (\"Mode\" IN (3, 4) AND \"HardPriceUnits\" > 0 AND \"SoftPriceUnits\" > 0)))");
                 table.HasCheckConstraint(
                     "ck_economy_policy_versions_adnetwork_shape",
-                    "(\"PolicyDomain\" = 1) OR (\"SubjectKey\" IS NOT NULL AND \"IssuanceMode\" IS NOT NULL AND \"YieldState\" IS NOT NULL AND \"ReportsCurrentThrough\" IS NOT NULL AND \"ProviderHash\" IS NOT NULL AND \"ProviderCertified\" IS NOT NULL AND \"ContractedRevenueSharePpm\" BETWEEN 0 AND 1000000 AND \"SafetyBufferPpm\" BETWEEN 0 AND 999999 AND \"MinimumVisiblePpm\" BETWEEN 0 AND 1000000 AND \"EstimatedNetEcpmUsdNanos\" > 0 AND \"MaximumRewardSoftUnits\" > 0 AND \"MaximumFocusLossTicks\" >= 0 AND \"ReportStaleAfterTicks\" > 0 AND \"Ranking\" >= 0 AND \"BudgetWindowTicks\" > 0 AND \"MaximumUserSoftUnits\" > 0 AND \"MaximumDeviceSoftUnits\" > 0 AND \"MaximumIpSoftUnits\" > 0 AND \"MaximumAsnSoftUnits\" > 0 AND \"MaximumNetworkSoftUnits\" > 0 AND \"MaximumGlobalSoftUnits\" > 0 AND \"FundedLossBudgetUsdNanos\" > 0)");
+                    "(\"PolicyDomain\" = 1) OR (\"SubjectKey\" IS NOT NULL AND \"IssuanceMode\" IS NOT NULL AND \"YieldState\" IS NOT NULL AND \"ReportsCurrentThrough\" IS NOT NULL AND \"ProviderHash\" IS NOT NULL AND \"ProviderCertified\" IS NOT NULL AND \"ContractedRevenueSharePpm\" IS NOT NULL AND \"EstimatedNetEcpmUsdNanos\" IS NOT NULL AND \"ContractedRevenueSharePpm\" BETWEEN 0 AND 1000000 AND \"SafetyBufferPpm\" BETWEEN 0 AND 999999 AND \"MinimumVisiblePpm\" BETWEEN 0 AND 1000000 AND \"EstimatedNetEcpmUsdNanos\" > 0 AND \"MaximumRewardSoftUnits\" > 0 AND \"MaximumFocusLossTicks\" >= 0 AND \"ReportStaleAfterTicks\" > 0 AND \"Ranking\" >= 0 AND \"BudgetWindowTicks\" > 0 AND \"MaximumUserSoftUnits\" > 0 AND \"MaximumDeviceSoftUnits\" > 0 AND \"MaximumIpSoftUnits\" > 0 AND \"MaximumAsnSoftUnits\" > 0 AND \"MaximumNetworkSoftUnits\" > 0 AND \"MaximumGlobalSoftUnits\" > 0 AND \"FundedLossBudgetUsdNanos\" > 0)");
             });
             builder.HasKey(row => row.Id);
             builder.Property(row => row.Id).HasDefaultValueSql("gen_random_uuid()");
@@ -960,7 +966,7 @@ public sealed class EconomyModelConfiguration : IModelConfiguration
                     "(\"OperationKind\" = 1 AND \"State\" BETWEEN 1 AND 6) OR (\"OperationKind\" = 2 AND \"State\" BETWEEN 1 AND 7)");
                 table.HasCheckConstraint(
                     "ck_economy_operations_positive_values",
-                    "\"AmountUnits\" > 0 AND \"Version\" > 0 AND \"FencingToken\" > 0 AND \"ReserveVersion\" > 0 AND \"ReserveAuthorizationEpoch\" > 0 AND \"PolicyVersion\" > 0 AND ((\"OperationKind\" = 1 AND \"KillSwitchEpoch\" >= 0) OR (\"OperationKind\" = 2 AND \"KillSwitchEpoch\" IS NULL AND \"ExecutionEpoch\" > 0))");
+                    "\"AmountUnits\" > 0 AND \"Version\" > 0 AND \"FencingToken\" > 0 AND \"ReserveVersion\" > 0 AND \"ReserveAuthorizationEpoch\" > 0 AND \"PolicyVersion\" > 0 AND ((\"OperationKind\" = 1 AND \"KillSwitchEpoch\" IS NOT NULL AND \"KillSwitchEpoch\" >= 0) OR (\"OperationKind\" = 2 AND \"KillSwitchEpoch\" IS NULL AND \"ExecutionEpoch\" > 0))");
                 table.HasCheckConstraint(
                     "ck_economy_operations_timestamps", "\"UpdatedAt\" >= \"CreatedAt\"");
                 table.HasCheckConstraint(

@@ -875,9 +875,15 @@ namespace GameGuild.API.Database.Migrations
                         SELECT p.proname INTO function_name
                         FROM pg_proc p WHERE p.oid = function_oid;
                         IF function_name IN ('create_payout_operation_v1', 'create_payout_operation_v2',
-                                             'create_admin_withdrawal_run_v1', 'create_admin_withdrawal_run_v2')
-                           AND strpos(definition, '"OperationKind"') = 0 THEN
-                            RAISE EXCEPTION 'an operation create writer did not gain its kind discriminator';
+                                             'create_admin_withdrawal_run_v1', 'create_admin_withdrawal_run_v2') THEN
+                            IF strpos(definition, '"OperationKind"') = 0 THEN
+                                RAISE EXCEPTION 'an operation create writer did not gain its kind discriminator';
+                            END IF;
+                            -- The column alone is not enough: the VALUES head
+                            -- must carry the kind literal, not a placeholder.
+                            IF definition !~ 'p_id,\s+(1|2),\s' THEN
+                                RAISE EXCEPTION 'an operation create writer does not write its kind literal';
+                            END IF;
                         END IF;
                     END LOOP;
                 END
@@ -901,6 +907,14 @@ namespace GameGuild.API.Database.Migrations
                     BEFORE UPDATE OR DELETE ON public.economy_unit_consumptions
                     FOR EACH ROW
                     WHEN (OLD."ConsumptionKind" = 2)
+                    EXECUTE FUNCTION economy_private.deny_immutable_mutation_v1();
+                -- A row cannot be *converted* into the risk-decision kind
+                -- (kind 2); that would bypass the validate_risk_consumption
+                -- INSERT-time guard entirely.
+                CREATE TRIGGER deny_risk_consumption_adoption
+                    BEFORE UPDATE ON public.economy_unit_consumptions
+                    FOR EACH ROW
+                    WHEN (OLD."ConsumptionKind" <> 2 AND NEW."ConsumptionKind" = 2)
                     EXECUTE FUNCTION economy_private.deny_immutable_mutation_v1();
                 """);
 
@@ -975,6 +989,24 @@ namespace GameGuild.API.Database.Migrations
                 principalColumn: "Id",
                 onDelete: ReferentialAction.Restrict);
 
+            // The legacy payout/withdrawal wallet bindings survive the
+            // consolidation on the unified table.
+            migrationBuilder.AddForeignKey(
+                name: "FK_economy_operations_economy_wallets_WalletId",
+                table: "economy_operations",
+                column: "WalletId",
+                principalTable: "economy_wallets",
+                principalColumn: "Id",
+                onDelete: ReferentialAction.Restrict);
+
+            migrationBuilder.AddForeignKey(
+                name: "FK_economy_operations_economy_wallets_PlatformFeeWalletId",
+                table: "economy_operations",
+                column: "PlatformFeeWalletId",
+                principalTable: "economy_wallets",
+                principalColumn: "Id",
+                onDelete: ReferentialAction.Restrict);
+
             // The legacy tables are retired only after every row has been
             // carried over and every writer has been retargeted.
             migrationBuilder.DropTable(
@@ -1033,6 +1065,14 @@ namespace GameGuild.API.Database.Migrations
             migrationBuilder.DropForeignKey(
                 name: "FK_economy_provider_events_economy_operations_RunId",
                 table: "economy_provider_events");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_economy_operations_economy_wallets_PlatformFeeWalletId",
+                table: "economy_operations");
+
+            migrationBuilder.DropForeignKey(
+                name: "FK_economy_operations_economy_wallets_WalletId",
+                table: "economy_operations");
 
             migrationBuilder.CreateTable(
                 name: "economy_ad_network_policy_versions",
@@ -1852,6 +1892,8 @@ namespace GameGuild.API.Database.Migrations
                 DROP TRIGGER IF EXISTS validate_risk_consumption
                     ON public.economy_unit_consumptions;
                 DROP TRIGGER IF EXISTS deny_risk_consumption_mutation
+                    ON public.economy_unit_consumptions;
+                DROP TRIGGER IF EXISTS deny_risk_consumption_adoption
                     ON public.economy_unit_consumptions;
                 CREATE TRIGGER validate_risk_consumption
                     BEFORE INSERT ON public.economy_risk_decision_consumptions

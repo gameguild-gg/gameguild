@@ -195,6 +195,29 @@ namespace GameGuild.API.Database.Migrations
                 onDelete: ReferentialAction.Restrict);
 
             // Last: their rows are carried, and nothing else references them.
+            // A batch claim that is not exactly derivable from its report
+            // would be lost by the drop.
+            migrationBuilder.Sql("""
+                DO $fold_batch_claims$
+                DECLARE
+                    non_derivable_claims bigint;
+                BEGIN
+                    SELECT count(*)
+                    INTO non_derivable_claims
+                    FROM public.economy_ad_reward_provider_batch_claims AS claim
+                    JOIN public.economy_ad_provider_reports AS report
+                        ON report."Id" = claim."ProviderReportId"
+                    WHERE claim."BatchId" IS DISTINCT FROM report."BatchId"
+                       OR claim."ClaimedAt" IS DISTINCT FROM report."ReceivedAt"
+                       OR NOT report."VerifiedSessionIds" ? claim."SessionId"::text;
+                    IF non_derivable_claims > 0 THEN
+                        RAISE EXCEPTION '% ad reward batch claims are not derivable from their provider report',
+                            non_derivable_claims;
+                    END IF;
+                END
+                $fold_batch_claims$;
+                """);
+
             migrationBuilder.DropTable(
                 name: "economy_ad_reward_pending_claims");
 

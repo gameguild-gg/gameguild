@@ -16,10 +16,24 @@ function selected(filter, name) {
 }
 
 function integrationTestClasses() {
+  // Recursive walk (skipping build output): subfolder classes declare a
+  // matching nested namespace (e.g. HealthChecks), so the prefix is derived
+  // from the file's relative directory, not hardcoded flat.
   const directory = new URL("../../../apps/api/tests/GameGuild.API.IntegrationTests/", import.meta.url);
-  return readdirSync(directory).filter((file) => file.endsWith(".cs")).flatMap((file) =>
-    [...readFileSync(new URL(file, directory), "utf8").matchAll(/public\s+(?:sealed\s+)?class\s+([A-Za-z0-9_]+Tests?)/gu)]
-      .map((match) => `GameGuild.API.IntegrationTests.${match[1]}`));
+  const classRegex = /public\s+(?:sealed\s+)?class\s+([A-Za-z0-9_]+Tests?)/gu;
+  const collect = (dirUrl, relativeSegments) =>
+    readdirSync(dirUrl, { withFileTypes: true }).flatMap((entry) => {
+      const entryUrl = new URL(`${entry.name}/`, dirUrl);
+      if (entry.isDirectory()) {
+        if (entry.name === "bin" || entry.name === "obj") return [];
+        return collect(entryUrl, [...relativeSegments, entry.name]);
+      }
+      if (!entry.name.endsWith(".cs")) return [];
+      const namespace = ["GameGuild.API.IntegrationTests", ...relativeSegments].join(".");
+      return [...readFileSync(new URL(entry.name, dirUrl), "utf8").matchAll(classRegex)]
+        .map((match) => `${namespace}.${match[1]}`);
+    });
+  return collect(directory, []);
 }
 
 test("every configured class belongs to exactly its declared shard", () => {

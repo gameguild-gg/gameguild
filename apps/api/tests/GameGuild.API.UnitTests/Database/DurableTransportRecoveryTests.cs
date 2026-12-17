@@ -123,7 +123,10 @@ public sealed class DurableTransportRecoveryTests
         services.AddScoped<IOutboxDispatcher, OutboxDispatcher>();
         services.AddScoped<IEventReplayService, EventReplayService>();
         services.AddLogging();
-        if (consumer is not null) services.AddSingleton<IIntegrationEventHandler<TestEvent>>(consumer);
+        if (consumer is not null)
+        {
+            services.AddSingleton<IIntegrationEventHandler<TestEvent>>(consumer);
+        }
         return services.BuildServiceProvider();
     }
 
@@ -164,6 +167,7 @@ public sealed class DurableTransportRecoveryTests
     private sealed class RecoveryCounter(CancellationTokenSource? cancelFirst = null) : IIntegrationEventHandler<TestEvent>
     {
         public int Calls { get; private set; }
+        // Interface-mandated parameters intentionally unused: the counter only records invocation count.
         public Task HandleAsync(TestEvent integrationEvent, CancellationToken cancellationToken = default)
         {
             Calls++;
