@@ -46,7 +46,6 @@ describe('StripeSubscriptionSetupElement', () => {
         onCompleted={onCompleted}
         publishableKey="pk_test"
         subscriptionId="sub-1"
-        tenantId="tenant-1"
       />,
     );
 
@@ -54,7 +53,6 @@ describe('StripeSubscriptionSetupElement', () => {
 
     await waitFor(() => expect(onCompleted).toHaveBeenCalledWith('sub-1'));
     expect(mocks.completeAction).toHaveBeenCalledWith({
-      tenantId: 'tenant-1',
       subscriptionId: 'sub-1',
       paymentMethodId: 'pm_card_visa',
     });
@@ -82,7 +80,6 @@ describe('StripeSubscriptionSetupElement', () => {
         onCompleted={onCompleted}
         publishableKey="pk_test"
         subscriptionId="sub-trial"
-        tenantId="tenant-1"
       />,
     );
 
@@ -111,11 +108,34 @@ describe('StripeSubscriptionSetupElement', () => {
         onCompleted={onCompleted}
         publishableKey="pk_test"
         subscriptionId="sub-trial"
-        tenantId="tenant-1"
       />,
     );
     expect(screen.getByRole('button')).toBeDisabled();
     fireEvent.submit(screen.getByRole('button').closest('form')!);
     expect(mocks.confirmSetup).toHaveBeenCalledTimes(5);
+  });
+
+  it('resets the pending state and surfaces an error when confirmSetup rejects (#1570)', async () => {
+    const user = userEvent.setup();
+    const onCompleted = vi.fn();
+    mocks.confirmSetup.mockRejectedValue(new Error('stripe blew up'));
+
+    render(
+      <StripeSubscriptionSetupElement
+        clientSecret="seti_secret"
+        isTrial={false}
+        locale="en"
+        onCompleted={onCompleted}
+        publishableKey="pk_test"
+        subscriptionId="sub-1"
+      />,
+    );
+
+    const button = screen.getByRole('button', { name: 'subscriptions.checkout.confirmCard' });
+    await user.click(button);
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('subscriptions.checkout.cardConfirmationFailed');
+    await waitFor(() => expect(button).toBeEnabled());
+    expect(onCompleted).not.toHaveBeenCalled();
   });
 });

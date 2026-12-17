@@ -155,6 +155,25 @@ describe('StepUpGate (#1380 §D.2)', () => {
     expect(await screen.findByLabelText('Authenticator code')).toBeInTheDocument();
   });
 
+  it('surfaces a rejected challenge action as the challengeFailed error with retry (#1570)', async () => {
+    mocks.createStepUpChallengeAction
+      .mockRejectedValueOnce(new Error('action threw'))
+      .mockResolvedValueOnce({ success: true, challengeId: 'chg-2' });
+
+    renderGate({
+      requirement: {
+        binding: BINDING,
+        availableMethods: ['Totp'],
+      },
+    });
+
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not start verification. Please try again.');
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }));
+
+    await waitFor(() => expect(mocks.createStepUpChallengeAction).toHaveBeenCalledTimes(2));
+    expect(await screen.findByLabelText('Authenticator code')).toBeInTheDocument();
+  });
+
   it('honors Retry-After cooldown and displays the API error when sending an email code is throttled', async () => {
     mocks.sendStepUpEmailCodeAction.mockResolvedValue({
       success: false,

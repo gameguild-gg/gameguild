@@ -41,6 +41,9 @@ export default async function Page({ params, searchParams }: PageProps<'/[locale
     throw new Error('Authenticated home redirect');
   }
 
+  // All public fetches here use anonymous public API clients; only
+  // getPublishedProjects attaches the visitor's token, and it retries
+  // anonymously on a 401 so an expired token cannot blank the page (#1570).
   const [t, signIn, blog, catalog, projects, directory, industry, requestTime] = await Promise.all([
     getTranslations('home'),
     getTranslations('signIn'),

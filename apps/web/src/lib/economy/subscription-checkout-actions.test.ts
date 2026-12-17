@@ -129,7 +129,6 @@ describe('subscription checkout actions', () => {
   it('completes checkout after Stripe SetupIntent confirmation and handles refusals/errors', async () => {
     mocks.postComplete.mockResolvedValueOnce({ ok: true, data: { success: true } });
     await expect(completeSubscriptionCheckoutAction({
-      tenantId: 'tenant-1',
       subscriptionId: 'sub-1',
       paymentMethodId: 'pm_card_visa',
     })).resolves.toEqual({
@@ -138,53 +137,63 @@ describe('subscription checkout actions', () => {
       detail: null,
       subscriptionId: 'sub-1',
     });
+    expect(mocks.postComplete).toHaveBeenCalledWith({
+      tenantId: 'tenant-1',
+      subscriptionId: 'sub-1',
+      paymentMethodId: 'pm_card_visa',
+    });
     expect(mocks.revalidatePath).toHaveBeenCalledWith('/', 'layout');
+
+    mocks.auth.mockResolvedValueOnce(null);
+    await expect(completeSubscriptionCheckoutAction({
+      subscriptionId: 'sub-1',
+      paymentMethodId: 'pm_card_visa',
+    })).resolves.toMatchObject({ success: false, outcome: 'signIn' });
+
+    mocks.auth.mockResolvedValueOnce({ user: { id: 'u' } });
+    await expect(completeSubscriptionCheckoutAction({
+      subscriptionId: 'sub-1',
+      paymentMethodId: 'pm_card_visa',
+    })).resolves.toMatchObject({ success: false, outcome: 'signIn' });
 
     mocks.createClient.mockResolvedValueOnce(null);
     await expect(completeSubscriptionCheckoutAction({
-      tenantId: 'tenant-1',
       subscriptionId: 'sub-1',
       paymentMethodId: 'pm_card_visa',
     })).resolves.toMatchObject({ success: false, outcome: 'signIn' });
 
     mocks.postComplete.mockResolvedValueOnce({ ok: false, error: { status: 409, message: 'conflict' } });
     await expect(completeSubscriptionCheckoutAction({
-      tenantId: 'tenant-1',
       subscriptionId: 'sub-1',
       paymentMethodId: 'pm_card_visa',
     })).resolves.toMatchObject({ success: false, outcome: 'familyConflict', detail: 'conflict' });
 
     mocks.postComplete.mockResolvedValueOnce({ ok: false, error: { status: 500 } });
     await expect(completeSubscriptionCheckoutAction({
-      tenantId: 'tenant-1',
       subscriptionId: 'sub-1',
       paymentMethodId: 'pm_card_visa',
     })).resolves.toMatchObject({ success: false, outcome: 'failed', detail: null });
 
     mocks.postComplete.mockResolvedValueOnce({ ok: true, data: { success: false, failureReason: 'Card declined' } });
     await expect(completeSubscriptionCheckoutAction({
-      tenantId: 'tenant-1',
       subscriptionId: 'sub-1',
       paymentMethodId: 'pm_card_visa',
     })).resolves.toMatchObject({ success: false, outcome: 'failed', detail: 'Card declined' });
 
     mocks.postComplete.mockResolvedValueOnce({ ok: true, data: { success: false } });
     await expect(completeSubscriptionCheckoutAction({
-      tenantId: 'tenant-1',
       subscriptionId: 'sub-1',
       paymentMethodId: 'pm_card_visa',
     })).resolves.toMatchObject({ success: false, outcome: 'failed', detail: null });
 
     mocks.postComplete.mockRejectedValueOnce(new Error('timeout'));
     await expect(completeSubscriptionCheckoutAction({
-      tenantId: 'tenant-1',
       subscriptionId: 'sub-1',
       paymentMethodId: 'pm_card_visa',
     })).resolves.toMatchObject({ success: false, outcome: 'failed', detail: 'timeout' });
 
     mocks.postComplete.mockRejectedValueOnce('unknown');
     await expect(completeSubscriptionCheckoutAction({
-      tenantId: 'tenant-1',
       subscriptionId: 'sub-1',
       paymentMethodId: 'pm_card_visa',
     })).resolves.toMatchObject({ success: false, outcome: 'failed', detail: null });

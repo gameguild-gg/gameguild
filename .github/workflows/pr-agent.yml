@@ -45,7 +45,7 @@ jobs:
       # PYTHONPATH=/app keeps `import pr_agent...` resolvable from that cwd.
       # shortcut: :latest is a mutable tag and bypasses digest pinning; when
       # upstream fixes the entrypoint, revert to a pinned digest.
-      - uses: docker://pragent/pr-agent:latest
+      - uses: docker://pragent/pr-agent@sha256:efc0620032694a336ab3d66720fed59507f5098c0a403244e200b1d976538007
         with:
           entrypoint: python
           args: /app/pr_agent/servers/github_action_runner.py

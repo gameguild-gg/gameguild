@@ -126,6 +126,20 @@ describe('community events server actions', () => {
     expect(mocks.postApiSocialEventsSeries).not.toHaveBeenCalled();
   });
 
+  it('maps an invalid IANA time zone to the invalid-schedule error instead of throwing (#1570)', async () => {
+    const result = await createCommunityEventSeries({
+      title: 'Zone test',
+      weekday: 'Friday',
+      firstDate: '2026-12-08',
+      localTime: '19:00',
+      timeZoneId: 'Mars/Olympus',
+      durationMinutes: 60,
+    });
+
+    expect(result).toEqual({ success: false, error: COMMUNITY_EVENTS_INVALID_SCHEDULE });
+    expect(mocks.postApiSocialEventsSeries).not.toHaveBeenCalled();
+  });
+
   it('creates a weekly series with the first matching weekday in UTC', async () => {
     mocks.postApiSocialEventsSeries.mockResolvedValue({ ok: true, data: { id: 's-new' } });
 

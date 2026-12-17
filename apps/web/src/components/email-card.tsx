@@ -207,6 +207,19 @@ export function EmailCard() {
     try {
       const result = await askForCode(form, stage.newEmail);
       if (result.success) {
+        // The resent code has a fresh life; keep the confirming step in step
+        // with it so a stale deadline cannot kill a valid code (#1570).
+        const seconds = 'expiresInSeconds' in result ? result.expiresInSeconds : undefined;
+        setCodeExpired(false);
+        setStage((current) =>
+          current.kind === 'confirming'
+            ? {
+                ...current,
+                minutes: minutesLive(seconds),
+                codeExpiresAt: seconds ? Date.now() + seconds * 1000 : null,
+              }
+            : current,
+        );
         openResendWindow(resendWaitOf(result));
         return;
       }

@@ -57,8 +57,13 @@ public sealed partial class CreateEventSeriesCommandValidator : AbstractValidato
     [GeneratedRegex("^[A-Za-z0-9-]*$")]
     private static partial Regex SlugPattern();
 
-    private static bool BeKnownTimeZone(string timeZoneId)
+    private static bool BeKnownTimeZone(string? timeZoneId)
     {
+        if (string.IsNullOrWhiteSpace(timeZoneId))
+        {
+            return false;
+        }
+
         try
         {
             TimeZoneInfo.FindSystemTimeZoneById(timeZoneId.Trim());
@@ -72,7 +77,7 @@ public sealed partial class CreateEventSeriesCommandValidator : AbstractValidato
 
     private static bool FallOnASeriesDay(CreateEventSeriesCommand command, DateTime firstStartsAtUtc)
     {
-        if (command.DaysOfWeek is null)
+        if (command.DaysOfWeek is null || string.IsNullOrWhiteSpace(command.TimeZoneId))
         {
             return false;
         }

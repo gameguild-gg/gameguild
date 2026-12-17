@@ -137,7 +137,10 @@ public class ProductsController(IMediator mediator, IActorContextAccessor actorC
         else
         {
             var product = await mediator.Send(new GetProductByIdQuery(productId, IncludePricing: false, IncludeUnpublished: false)).ConfigureAwait(false);
-            if (product is null) return NotFound();
+            if (product is null)
+            {
+                return NotFound();
+            }
         }
 
         var plans = await mediator.Send(new GetProductSubscriptionPlansQuery(productId, canIncludeInactive)).ConfigureAwait(false);

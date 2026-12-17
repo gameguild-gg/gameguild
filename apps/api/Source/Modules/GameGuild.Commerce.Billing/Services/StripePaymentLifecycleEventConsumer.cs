@@ -211,7 +211,10 @@ public sealed class StripePaymentLifecycleEventConsumer(
         }
         else if (outcome != ProviderSettledOrderOutcome.AlreadyFulfilled)
         {
-            logger.LogWarning(
+            // The money moved and the buyer has nothing here either: NotEligible (order
+            // cancelled/expired between intent and confirmation) and BoundToAnotherPayment
+            // meet the same "must be seen" bar as the error branch above.
+            logger.LogError(
                 "Stripe succeeded event {EventId} left order {OrderId} unfulfilled: {Outcome}",
                 verifiedEvent.EventId,
                 orderId,
