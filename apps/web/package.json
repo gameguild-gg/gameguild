@@ -18,6 +18,7 @@
     "test:economy:coverage": "vitest run -c vitest.economy.config.mts --coverage",
     "test:browser:economy": "node scripts/economy-browser-e2e.mjs",
     "test:browser:public": "node scripts/public-browser-smoke.mjs",
+    "test:browser:block-editor": "node scripts/block-content-editor-browser-e2e.mjs",
     "test:browser:learning-checkout": "node scripts/learning-checkout-browser-e2e.mjs",
     "test:browser:learning-student": "node scripts/learning-student-browser-e2e.mjs",
     "test:browser:learning-professor": "node scripts/learning-professor-browser-e2e.mjs",
@@ -99,6 +100,7 @@
     "@radix-ui/react-toggle-group": "^1.2.1",
     "@radix-ui/react-tooltip": "^1.4.1",
     "@reduxjs/toolkit": "^2.13",
+    "@runno/wasi": "^0.10.0",
     "@shikijs/monaco": "^4.5.0",
     "@stripe/react-stripe-js": "^7.0.0",
     "@stripe/stripe-js": "^10.1.0",
@@ -165,7 +167,7 @@
   },
   "devDependencies": {
     "@eslint/compat": "^2.1.1",
-    "@excalidraw/mermaid-to-excalidraw": "3.6.0",
+    "@excalidraw/mermaid-to-excalidraw": "3.1.0",
     "@tailwindcss/postcss": "^4",
     "@testing-library/jest-dom": "^7.0.0",
     "@testing-library/react": "^16.3.3",
@@ -188,7 +190,7 @@
     "tar": "8.0.5",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.71.2",
-    "vite": "^8.3.2",
+    "vite": "^8.3.7",
     "vitest": "^5.0.5"
   }
 }
