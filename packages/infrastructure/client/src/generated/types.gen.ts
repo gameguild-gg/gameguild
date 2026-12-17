@@ -410,11 +410,6 @@ export interface APIControllersApproveEconomyPolicyInput {
   stepUpReceipt?: string | null;
 }
 
-/** Data model for API Controllers Approve Legacy Economy Cutover Request. */
-export interface APIControllersApproveLegacyEconomyCutoverInput {
-  stepUpReceipt?: string | null;
-}
-
 /** Data model for API Controllers Approve Treasury Withdrawal Request. */
 export interface APIControllersApproveTreasuryWithdrawalInput {
   expectedVersion?: number;
@@ -431,24 +426,11 @@ export interface APIControllersAssignTrustSafetyAppealInput {
   expectedVersion?: number;
 }
 
-/** Data model for API Controllers Backfill Legacy Economy Wallet Request. */
-export interface APIControllersBackfillLegacyEconomyWalletInput {
-  legacyWalletId?: string;
-  operationFingerprint?: string | null;
-  riskDecisionId?: string;
-}
-
 /** Build details */
 export interface APIControllersBuildDetails {
   configuration?: string | null;
   framework?: string | null;
   timestamp?: string | null;
-}
-
-/** Data model for API Controllers Capture Legacy Economy Migration Request. */
-export interface APIControllersCaptureLegacyEconomyMigrationInput {
-  batchId?: string;
-  jurisdictionCode?: string | null;
 }
 
 /** Data model for API Controllers Complete My Ad Reward Session Request. */
@@ -690,12 +672,6 @@ export interface APIControllersProposeEconomyReserveInput {
   version?: number;
 }
 
-/** Data model for API Controllers Propose Legacy Economy Cutover Request. */
-export interface APIControllersProposeLegacyEconomyCutoverInput {
-  reason?: string | null;
-  stepUpReceipt?: string | null;
-}
-
 /** Data model for API Controllers Propose Treasury Withdrawal Request. */
 export interface APIControllersProposeTreasuryWithdrawalInput {
   amountUnits?: number;
@@ -742,12 +718,6 @@ export interface APIControllersReserveApprovedPayoutExecutionInput {
 export interface APIControllersResolveEconomyRiskReviewInput {
   decisionCode?: FinanceEconomyRiskRiskManualDecisionCode;
   resolution?: string | null;
-}
-
-/** Data model for API Controllers Rollback Legacy Economy Cutover Request. */
-export interface APIControllersRollbackLegacyEconomyCutoverInput {
-  reason?: string | null;
-  stepUpReceipt?: string | null;
 }
 
 /** Runtime details */
@@ -6602,6 +6572,8 @@ export interface CommerceProductsProductDto {
   referralCommissionPercentage?: number;
   /** Short description */
   shortDescription?: string | null;
+  /** Subscription plan tiers for Subscription-type products (#1298 J3 Slice 2) */
+  subscriptionPlans?: CommerceProductsProductSubscriptionPlanDto[] | null;
   type?: CommerceProductsProductType;
   /** Last update timestamp */
   updatedAt?: string;
@@ -6649,6 +6621,35 @@ export interface CommerceProductsProductPricingDto {
   salePrice?: number | null;
   /** Sale start date */
   saleStartDate?: string | null;
+}
+
+/** Marketplace product subscription tier DTO (#1298 J3 Slice 2). */
+export interface CommerceProductsProductSubscriptionPlanDto {
+  /** Product subscription plan tier ID */
+  id?: string;
+  billingInterval?: BillingCycle;
+  /** ISO 4217 currency code */
+  currency?: string | null;
+  /** Optional tier description */
+  description?: string | null;
+  /** Number of billing intervals per charge */
+  intervalCount?: number;
+  /** Whether this tier is open for new subscriptions */
+  isActive?: boolean;
+  /** Whether this tier is highlighted as the default choice for the product */
+  isDefault?: boolean;
+  /** Tier display name */
+  name?: string | null;
+  /** Effective plan-family exclusivity key on the backing SubscriptionPlan */
+  planFamily?: string | null;
+  /** Cycle price in major currency units */
+  price?: number;
+  /** Associated marketplace product ID */
+  productId?: string;
+  /** Backing authoritative SubscriptionPlan ID passed to POST /api/v1/subscriptions:checkout */
+  subscriptionPlanId?: string | null;
+  /** Optional trial period in days (card on file required before trial starts) */
+  trialPeriodDays?: number | null;
 }
 
 /** Product type enumeration */
@@ -7119,6 +7120,31 @@ export interface CommerceProductsUpdatePromoStackingRuleInput {
   priority?: number | null;
 }
 
+/** Request model for creating or updating a marketplace product subscription tier (#1298 J3 Slice 2). */
+export interface CommerceProductsUpsertProductSubscriptionPlanInput {
+  billingInterval?: BillingCycle;
+  /** ISO 4217 currency code */
+  currency?: string | null;
+  /** Optional tier description */
+  description?: string | null;
+  /** Number of billing intervals per charge */
+  intervalCount?: number;
+  /** Whether new subscribers can purchase this tier */
+  isActive?: boolean;
+  /** Whether this tier is the default selection for the product */
+  isDefault?: boolean;
+  /** Tier display name */
+  name?: string | null;
+  /** Optional exclusivity family key (defaults to product:{productId}) */
+  planFamily?: string | null;
+  /** Cycle price in major currency units */
+  price?: number;
+  /** Existing tier ID when updating */
+  productSubscriptionPlanId?: string | null;
+  /** Optional trial days (requires card on file before trial begins) */
+  trialPeriodDays?: number | null;
+}
+
 /** Request to validate a promo code */
 export interface CommerceProductsValidatePromoCodeInput {
   captchaToken?: string | null;
@@ -7220,6 +7246,26 @@ export interface CommerceSubscriptionsPreviewSubscriptionPlanChangeInput {
   promoCodes?: string[] | null;
 }
 
+/** Outcome of starting a composite subscription checkout (#1298 J3). */
+export interface CommerceSubscriptionsStartSubscriptionCheckoutResult {
+  amount?: number;
+  appliedPromoCode?: string | null;
+  clientSecret?: string | null;
+  currency?: string | null;
+  discountAmount?: number;
+  isTrial?: boolean;
+  originalAmount?: number;
+  planFamily?: string | null;
+  planId?: string;
+  productId?: string | null;
+  requiresPaymentMethod?: boolean;
+  setupIntentId?: string | null;
+  status?: string | null;
+  stripeCustomerId?: string | null;
+  subscriptionId?: string;
+  trialDays?: number;
+}
+
 /** Represents a subscription linking a tenant to a subscription plan */
 export interface CommerceSubscriptionsSubscription {
   /** Unique identifier for the entity.
@@ -7295,6 +7341,10 @@ If null, the subscription uses the current plan price on renewal. */
 bill this subscription. Plain reference — no cross-module FK; guarded by the
 Payments module's delete rule. */
   paymentMethodId?: string | null;
+  /** Pending trial days awaiting card-on-file verification during composite checkout
+(issue #1298 J3: trial only starts after Stripe confirms the SetupIntent and saves
+the payment method). Cleared to 0 when M:GameGuild.Commerce.Subscriptions.Subscription.BeginVerifiedTrial(System.DateTime) runs. */
+  pendingTrialDays?: number;
   plan?: CommerceSubscriptionsSubscriptionPlan;
   /** Reference to the subscription plan */
   planId: string;
@@ -7304,6 +7354,11 @@ Prevents payment processing race conditions (e.g., concurrent renewal and cancel
   /** When the subscription started/became active */
   startDate?: string;
   status?: CommerceSubscriptionsSubscriptionStatus;
+  /** The reason recorded when the subscription was suspended by M:GameGuild.Commerce.Subscriptions.Subscription.Suspend(System.String), or
+null when none was or when the metadata is not JSON. The suspension bookkeeping is
+written by M:GameGuild.Commerce.Subscriptions.Subscription.Suspend(System.String) and removed by M:GameGuild.Commerce.Subscriptions.Subscription.Reactivate; the payment
+recovery lifecycle records its well-known reasons there (issue #415). */
+  suspensionReason?: string | null;
   tenantId?: string | null;
   /** Trial end date (if applicable) */
   trialEndDate?: string | null;
@@ -7345,6 +7400,21 @@ export interface CommerceSubscriptionsSubscriptionDowngradeResult {
   rejectedPromoCodes?: CommerceSubscriptionPromoRejectedCode[] | null;
   success?: boolean;
   updatedSubscription?: CommerceSubscriptionsSubscription;
+}
+
+/** DTO for subscription invoice */
+export interface CommerceSubscriptionsSubscriptionInvoiceDto {
+  id?: string;
+  amount?: number;
+  currency?: string | null;
+  dueDate?: string | null;
+  externalInvoiceId?: string | null;
+  invoiceDate?: string;
+  invoiceNumber?: string | null;
+  paidDate?: string | null;
+  paymentMethod?: string | null;
+  status?: string | null;
+  subscriptionId?: string;
 }
 
 /** Data model for Commerce Subscriptions Subscription Lifecycle Controller+Auto Renew Request. */
@@ -7416,6 +7486,9 @@ export interface CommerceSubscriptionsSubscriptionNotificationDto {
   isSent?: boolean;
   message?: string | null;
   recipientId?: string;
+  resendOfNotificationId?: string | null;
+  resentAtUtc?: string | null;
+  resentByUserId?: string | null;
   sentAt?: string | null;
   subscriptionId?: string | null;
   tenantId?: string | null;
@@ -7482,6 +7555,13 @@ Protected setter — use M:GameGuild.EntityBase`1.SoftDelete/M:GameGuild.EntityB
   monthlyPriceInCents?: number;
   /** Display name of the plan */
   name: string;
+  /** Optional family key grouping mutually exclusive plans (issue #1298 J3: one active
+subscription per plan family per tenant). When null or whitespace, the plan is its
+own family keyed by its identifier. */
+  planFamily?: string | null;
+  /** Optional marketplace product identifier when this plan backs a
+`ProductSubscriptionPlan` tier (#1298 J3 Slice 2). Null for platform plans. */
+  productId?: string | null;
   /** URL-friendly slug for the plan */
   slug: string;
   /** Display order for sorting plans */
@@ -7573,6 +7653,7 @@ export interface CommerceSubscriptionsSubscriptionPlansCrudControllerCreatePlanI
   maxUsers?: number | null;
   monthlyPriceInCents?: number;
   name?: string | null;
+  planFamily?: string | null;
   slug?: string | null;
   type?: CommerceSubscriptionsSubscriptionPlanType;
 }
@@ -7591,6 +7672,7 @@ export interface CommerceSubscriptionsSubscriptionPlansCrudControllerPutSubscrip
   maxUsers?: number | null;
   monthlyPriceInCents?: number;
   name?: string | null;
+  planFamily?: string | null;
   slug?: string | null;
   sortOrder?: number | null;
   trialPeriodDays?: number | null;
@@ -7651,6 +7733,19 @@ export interface CommerceSubscriptionsSubscriptionsControllerPutSubscriptionInpu
   externalCustomerId?: string | null;
   externalSubscriptionId?: string | null;
   planId?: string;
+}
+
+/** Buyer-facing request to start composite subscription checkout (#1298 J3) */
+export interface CommerceSubscriptionsSubscriptionsControllerStartSubscriptionCheckoutInput {
+  billingCycle?: BillingCycle;
+  cardBin?: string | null;
+  country?: string | null;
+  customerEmail?: string | null;
+  customerName?: string | null;
+  idempotencyKey?: string | null;
+  planId?: string;
+  productId?: string | null;
+  promoCode?: string | null;
 }
 
 /** Subscription status enumeration */
@@ -11744,12 +11839,6 @@ export interface FinanceEconomyOperationsEconomyOperationalPageEconomyReservePro
   nextCursor?: string | null;
 }
 
-/** Data model for Finance Economy Operations Economy Operational Page Legacy Economy Shadow Batch Summary. */
-export interface FinanceEconomyOperationsEconomyOperationalPageLegacyEconomyShadowBatchSummary {
-  items?: FinanceEconomyOperationsLegacyEconomyShadowBatchSummary[] | null;
-  nextCursor?: string | null;
-}
-
 /** Data model for Finance Economy Operations Economy Operational Page Marketplace Outbox Operational Status. */
 export interface FinanceEconomyOperationsEconomyOperationalPageMarketplaceOutboxOperationalStatus {
   items?: FinanceEconomyMarketplaceMarketplaceOutboxOperationalStatus[] | null;
@@ -11860,65 +11949,6 @@ export interface FinanceEconomyOperationsEconomyReserveProposalOperationalStatus
   snapshotHash?: string | null;
   status?: string | null;
   version?: number;
-}
-
-/** Data model for Finance Economy Operations Legacy Economy Shadow Batch Summary. */
-export interface FinanceEconomyOperationsLegacyEconomyShadowBatchSummary {
-  id?: string;
-  backfilledHardUnits?: number;
-  capturedAt?: string;
-  expectedHardUnits?: number;
-  failureCode?: string | null;
-  financialLedgerEntryCount?: number;
-  jurisdictionCode?: string | null;
-  policyVersion?: number;
-  reconciledHardUnits?: number;
-  state?: FinanceEconomyOperationsLegacyEconomyShadowState;
-  tenantId?: string;
-  transactionCount?: number;
-  updatedAt?: string;
-  version?: number;
-  walletCount?: number;
-}
-
-/** Data model for Finance Economy Operations Legacy Economy Shadow Batch View. */
-export interface FinanceEconomyOperationsLegacyEconomyShadowBatchView {
-  id?: string;
-  backfilledHardUnits?: number;
-  expectedHardUnits?: number;
-  failureCode?: string | null;
-  financialLedgerEntryCount?: number;
-  financialLedgerSnapshotHash?: string | null;
-  policyVersion?: number;
-  reconciledHardUnits?: number;
-  state?: FinanceEconomyOperationsLegacyEconomyShadowState;
-  tenantId?: string;
-  transactionCount?: number;
-  transactionSnapshotHash?: string | null;
-  walletCount?: number;
-  wallets?: FinanceEconomyOperationsLegacyEconomyShadowWalletView[] | null;
-  walletSnapshotHash?: string | null;
-}
-
-/** OpenAPI schema for Finance Economy Operations Legacy Economy Shadow State. */
-export type FinanceEconomyOperationsLegacyEconomyShadowState =
-  'Captured' | 'Backfilling' | 'Backfilled' | 'Reconciled' | 'CutoverProposed' | 'CutoverActive' | 'RolledBack' | 'Failed';
-
-/** Data model for Finance Economy Operations Legacy Economy Shadow Wallet View. */
-export interface FinanceEconomyOperationsLegacyEconomyShadowWalletView {
-  completedCreditsMinorUnits?: number;
-  completedDebitsMinorUnits?: number;
-  creditLotId?: string;
-  economyWalletId?: string | null;
-  failureCode?: string | null;
-  journalSequence?: number | null;
-  legacyBalanceMinorUnits?: number;
-  legacyWalletId?: string;
-  ownerId?: string;
-  postingId?: string;
-  sourceStampId?: string;
-  state?: string | null;
-  transactionCount?: number;
 }
 
 /** Data model for Finance Economy Payouts Commands Create My Payout Request Request. */
@@ -13103,6 +13133,11 @@ export interface IdentityAuthenticationCompleteAccountRecoveryResetInput {
   resetToken: string | null;
 }
 
+/** Completes email-codes enrollment with its one-time mailed proof, without an authenticator secret. */
+export interface IdentityAuthenticationCompleteEmailMfaSetupInput {
+  code: string;
+}
+
 /** Request to complete MFA setup */
 export interface IdentityAuthenticationCompleteMfaSetupInput {
   code: string;
@@ -13319,6 +13354,33 @@ export interface IdentityAuthenticationDiscordSignInOutput {
   /** CSRF state parameter embedded in the authorization URL (also returned separately
 so the caller can stash it in its state cookie) */
   state: string | null;
+}
+
+/** The answer to a confirmed change. */
+export interface IdentityAuthenticationEmailChangeConfirmation {
+  emailMasked?: string | null;
+}
+
+/** Confirms a requested email change with the code that went to the new address. */
+export interface IdentityAuthenticationEmailChangeConfirmInput {
+  code: string;
+}
+
+/** Asks to change the signed-in account's email (#1380, part D.3). A code goes to
+the new address and a notice to the current one. Nothing changes until the code
+is confirmed. */
+export interface IdentityAuthenticationEmailChangeInput {
+  /** The account's current password: the proof that the caller may ask. */
+  currentPassword: string;
+  /** The address the account wants to sign in with from now on. */
+  newEmail: string;
+}
+
+/** The answer to a request for a change: what the account is told about it. */
+export interface IdentityAuthenticationEmailChangeOutput {
+  emailMasked?: string | null;
+  expiresInSeconds?: number;
+  retryAfterSeconds?: number;
 }
 
 /** Data model for Identity Authentication Email Code Request Result. */
@@ -14265,6 +14327,11 @@ identity provider for this sign-in. Null for non-federated flows. */
   availableTenants?: TenantInfo[] | null;
   /** User email */
   email?: string | null;
+  /** True when the password was accepted but the sign-in policy requires a verified
+email address and the account's is not. No credentials are issued. Like
+GameGuild.Identity.Authentication.SignInResponse.RequiresMfa, this is only reachable after a valid password proof,
+so it says nothing about whether an unknown account exists. */
+  emailVerificationRequired?: boolean;
   /** Backward compatible field: originally represented refresh token expiry (or conflated); prefer using AccessTokenExpiresAt / RefreshTokenExpiresAt. */
   expiresAt?: string;
   /** Expiration in seconds */
@@ -14379,6 +14446,13 @@ export interface IdentityAuthenticationStepUpAuthenticationRequiredOutput {
 export interface IdentityAuthenticationStepUpChallengeOutput {
   challengeId?: string;
   expiresAt?: string;
+}
+
+/** An emailed step-up code that was just sent (#1380): where it went, masked, and
+for how long it is live. The same shape the email-MFA setup returns. */
+export interface IdentityAuthenticationStepUpEmailCodeOutput {
+  emailMasked?: string | null;
+  expiresInSeconds?: number;
 }
 
 /** Data model for Identity Authentication Step Up Operation Binding. */
@@ -23018,6 +23092,29 @@ export interface PagedResultSubscription {
 
 /** Represents a paginated result set with full pagination metadata.
 This is the single canonical pagination type — use it everywhere. */
+export interface PagedResultSubscriptionInvoiceDto {
+  /** Whether there are more items after this page. */
+  hasNextPage?: boolean;
+  /** Whether there are pages before this one. */
+  hasPreviousPage?: boolean;
+  /** The items in the current page. */
+  items?: CommerceSubscriptionsSubscriptionInvoiceDto[] | null;
+  /** Current page number (1-based). */
+  pageNumber?: number;
+  /** Number of items per page. */
+  pageSize?: number;
+  /** Number of items skipped (offset). */
+  skip?: number;
+  /** Number of items requested per page (alias for GameGuild.PagedResult`1.PageSize). */
+  take?: number;
+  /** Total number of items across all pages. */
+  totalCount?: number;
+  /** Total number of pages. */
+  totalPages?: number;
+}
+
+/** Represents a paginated result set with full pagination metadata.
+This is the single canonical pagination type — use it everywhere. */
 export interface PagedResultSubscriptionNotificationDto {
   /** Whether there are more items after this page. */
   hasNextPage?: boolean;
@@ -25158,6 +25255,146 @@ export interface SocialBlogServicesGhostImportReport {
   skippedNoAuthor?: number;
   skippedNonPost?: number;
 }
+
+/** State of one week's choice cast. The cycle opens for proposals, moves to voting, and ends
+either with the winning proposal adopted as the occurrence's content or void. */
+export type SocialEventsChoiceCycleStatus = 'Open' | 'Voting' | 'Adopted' | 'Void' | 'Cancelled';
+
+/** One cycle with its live tally, ordered by votes and then by submission time. */
+export interface SocialEventsContractsChoiceCycleDto {
+  id?: string;
+  occurrenceId?: string;
+  occurrenceStartsAtUtc?: string;
+  proposals?: SocialEventsContractsEventProposalDto[] | null;
+  proposalsOpenAt?: string;
+  resolutionNote?: string | null;
+  seriesId?: string;
+  status?: SocialEventsChoiceCycleStatus;
+  viewerVoteProposalId?: string | null;
+  voteCount?: number;
+  votingClosesAt?: string;
+  votingOpensAt?: string;
+  winningProposalId?: string | null;
+}
+
+/** One week of a series. GameGuild.Social.Events.Contracts.EventOccurrenceDto.Title stays null until a cast adopts an option onto
+the week. */
+export interface SocialEventsContractsEventOccurrenceDto {
+  id?: string;
+  adoptedProposalId?: string | null;
+  cancellationReason?: string | null;
+  choiceCycleId?: string | null;
+  choiceCycleStatus?: SocialEventsChoiceCycleStatus | null;
+  description?: string | null;
+  dstAdjusted?: boolean;
+  endsAtUtc?: string;
+  localStartDate?: string;
+  occurrenceNo?: number;
+  seriesId?: string;
+  startsAtUtc?: string;
+  status?: SocialEventsEventOccurrenceStatus;
+  title?: string | null;
+}
+
+/** An option proposed for one week, with the votes it has so far. */
+export interface SocialEventsContractsEventProposalDto {
+  id?: string;
+  authorUserId?: string;
+  cycleId?: string;
+  description?: string | null;
+  estimatedMinutes?: number | null;
+  format?: string | null;
+  isMine?: boolean;
+  status?: SocialEventsEventProposalStatus;
+  title?: string | null;
+  voteCount?: number;
+}
+
+/** A recurring community event series with the settings of its cast. */
+export interface SocialEventsContractsEventSeriesDto {
+  id?: string;
+  createdAt?: string;
+  daysOfWeek?: string[] | null;
+  description?: string | null;
+  durationMinutes?: number;
+  firstStartsAtUtc?: string;
+  horizonWeeks?: number;
+  hostUserId?: string;
+  intervalWeeks?: number;
+  maxProposalsPerMember?: number;
+  minProposals?: number;
+  proposalWindowDays?: number;
+  slug?: string | null;
+  status?: SocialEventsEventSeriesStatus;
+  tenantId?: string | null;
+  timeZoneId?: string | null;
+  title?: string | null;
+  updatedAt?: string;
+  voteWindowDays?: number;
+}
+
+/** The vote of one member on one cast. */
+export interface SocialEventsContractsProposalVoteDto {
+  id?: string;
+  cycleId?: string;
+  proposalId?: string;
+}
+
+/** Cancels one week; the reason is kept on the week. */
+export interface SocialEventsControllersCancelEventOccurrenceInput {
+  reason?: string | null;
+}
+
+/** Casts the member's vote, or changes it while the voting is open. */
+export interface SocialEventsControllersCastProposalVoteInput {
+  proposalId?: string;
+}
+
+/** Creates a draft series. The first occurrence anchors the rule and must fall on one of the
+weekdays, at the local time of the series. */
+export interface SocialEventsControllersCreateEventSeriesInput {
+  daysOfWeek?: SystemDayOfWeek[] | null;
+  description?: string | null;
+  durationMinutes?: number;
+  firstStartsAtUtc?: string;
+  horizonWeeks?: number;
+  hostUserId?: string | null;
+  intervalWeeks?: number;
+  maxProposalsPerMember?: number;
+  minProposals?: number;
+  proposalWindowDays?: number;
+  slug?: string | null;
+  timeZoneId?: string | null;
+  title?: string | null;
+  voteWindowDays?: number;
+}
+
+/** Publish (also resumes a paused series), pause or conclude. */
+export interface SocialEventsControllersSetEventSeriesStatusInput {
+  status?: SocialEventsEventSeriesStatus;
+}
+
+/** Proposes an option for the week. */
+export interface SocialEventsControllersSubmitEventProposalInput {
+  description?: string | null;
+  estimatedMinutes?: number | null;
+  format?: string | null;
+  title?: string | null;
+}
+
+/** Ends the cast without a winner; the reason is kept on the cast. */
+export interface SocialEventsControllersVoidChoiceCycleInput {
+  reason?: string | null;
+}
+
+/** Lifecycle of one materialized occurrence of a series. */
+export type SocialEventsEventOccurrenceStatus = 'Scheduled' | 'Completed' | 'Cancelled';
+
+/** Outcome of a proposal once its cycle has been resolved. */
+export type SocialEventsEventProposalStatus = 'Active' | 'Won' | 'Lost';
+
+/** Lifecycle of a recurring community event series. */
+export type SocialEventsEventSeriesStatus = 'Draft' | 'Published' | 'Paused' | 'Concluded';
 
 /** Data model for Social Feed Add Feed Item Request. */
 export interface SocialFeedAddFeedItemInput {
@@ -28002,13 +28239,10 @@ export let APIControllersAdRewardProtectedOperationFailureOutputSchema: z.ZodTyp
 export let APIControllersApplicationDetailsSchema: z.ZodType<APIControllersApplicationDetails>;
 export let APIControllersApplicationInfoOutputSchema: z.ZodType<APIControllersApplicationInfoOutput>;
 export let APIControllersApproveEconomyPolicyInputSchema: z.ZodType<APIControllersApproveEconomyPolicyInput>;
-export let APIControllersApproveLegacyEconomyCutoverInputSchema: z.ZodType<APIControllersApproveLegacyEconomyCutoverInput>;
 export let APIControllersApproveTreasuryWithdrawalInputSchema: z.ZodType<APIControllersApproveTreasuryWithdrawalInput>;
 export let APIControllersAssignFinancialCrimeCaseInputSchema: z.ZodType<APIControllersAssignFinancialCrimeCaseInput>;
 export let APIControllersAssignTrustSafetyAppealInputSchema: z.ZodType<APIControllersAssignTrustSafetyAppealInput>;
-export let APIControllersBackfillLegacyEconomyWalletInputSchema: z.ZodType<APIControllersBackfillLegacyEconomyWalletInput>;
 export let APIControllersBuildDetailsSchema: z.ZodType<APIControllersBuildDetails>;
-export let APIControllersCaptureLegacyEconomyMigrationInputSchema: z.ZodType<APIControllersCaptureLegacyEconomyMigrationInput>;
 export let APIControllersCompleteMyAdRewardSessionInputSchema: z.ZodType<APIControllersCompleteMyAdRewardSessionInput>;
 export let APIControllersCompleteMyBountyInputSchema: z.ZodType<APIControllersCompleteMyBountyInput>;
 export let APIControllersCreateMyBountyInputSchema: z.ZodType<APIControllersCreateMyBountyInput>;
@@ -28035,7 +28269,6 @@ export let APIControllersPlatformKpisOutputSchema: z.ZodType<APIControllersPlatf
 export let APIControllersProcessDetailsSchema: z.ZodType<APIControllersProcessDetails>;
 export let APIControllersProposeEconomyPolicyInputSchema: z.ZodType<APIControllersProposeEconomyPolicyInput>;
 export let APIControllersProposeEconomyReserveInputSchema: z.ZodType<APIControllersProposeEconomyReserveInput>;
-export let APIControllersProposeLegacyEconomyCutoverInputSchema: z.ZodType<APIControllersProposeLegacyEconomyCutoverInput>;
 export let APIControllersProposeTreasuryWithdrawalInputSchema: z.ZodType<APIControllersProposeTreasuryWithdrawalInput>;
 export let APIControllersPublishEconomyAnchorInputSchema: z.ZodType<APIControllersPublishEconomyAnchorInput>;
 export let APIControllersReadinessOutputSchema: z.ZodType<APIControllersReadinessOutput>;
@@ -28043,7 +28276,6 @@ export let APIControllersRecordRegulatoryReferenceInputSchema: z.ZodType<APICont
 export let APIControllersRefundMarketplaceSettlementInputSchema: z.ZodType<APIControllersRefundMarketplaceSettlementInput>;
 export let APIControllersReserveApprovedPayoutExecutionInputSchema: z.ZodType<APIControllersReserveApprovedPayoutExecutionInput>;
 export let APIControllersResolveEconomyRiskReviewInputSchema: z.ZodType<APIControllersResolveEconomyRiskReviewInput>;
-export let APIControllersRollbackLegacyEconomyCutoverInputSchema: z.ZodType<APIControllersRollbackLegacyEconomyCutoverInput>;
 export let APIControllersRuntimeDetailsSchema: z.ZodType<APIControllersRuntimeDetails>;
 export let APIControllersSettleMyMarketplaceOrderInputSchema: z.ZodType<APIControllersSettleMyMarketplaceOrderInput>;
 export let APIControllersStartMyAdRewardSessionInputSchema: z.ZodType<APIControllersStartMyAdRewardSessionInput>;
@@ -28494,6 +28726,7 @@ export let CommerceProductsProductCategoryDtoSchema: z.ZodType<CommerceProductsP
 export let CommerceProductsProductDtoSchema: z.ZodType<CommerceProductsProductDto>;
 export let CommerceProductsProductInventoryDtoSchema: z.ZodType<CommerceProductsProductInventoryDto>;
 export let CommerceProductsProductPricingDtoSchema: z.ZodType<CommerceProductsProductPricingDto>;
+export let CommerceProductsProductSubscriptionPlanDtoSchema: z.ZodType<CommerceProductsProductSubscriptionPlanDto>;
 export let CommerceProductsProductTypeSchema: z.ZodType<CommerceProductsProductType>;
 export let CommerceProductsPromoCampaignDtoSchema: z.ZodType<CommerceProductsPromoCampaignDto>;
 export let CommerceProductsPromoCampaignStatusSchema: z.ZodType<CommerceProductsPromoCampaignStatus>;
@@ -28524,6 +28757,7 @@ export let CommerceProductsUpdateProductInputSchema: z.ZodType<CommerceProductsU
 export let CommerceProductsUpdatePromoCampaignInputSchema: z.ZodType<CommerceProductsUpdatePromoCampaignInput>;
 export let CommerceProductsUpdatePromoCodeInputSchema: z.ZodType<CommerceProductsUpdatePromoCodeInput>;
 export let CommerceProductsUpdatePromoStackingRuleInputSchema: z.ZodType<CommerceProductsUpdatePromoStackingRuleInput>;
+export let CommerceProductsUpsertProductSubscriptionPlanInputSchema: z.ZodType<CommerceProductsUpsertProductSubscriptionPlanInput>;
 export let CommerceProductsValidatePromoCodeInputSchema: z.ZodType<CommerceProductsValidatePromoCodeInput>;
 export let CommerceSubscriptionPromoCodeApplicationSchema: z.ZodType<CommerceSubscriptionPromoCodeApplication>;
 export let CommerceSubscriptionPromoRejectedCodeSchema: z.ZodType<CommerceSubscriptionPromoRejectedCode>;
@@ -28534,9 +28768,11 @@ export let CommerceSubscriptionsCancellationReasonSchema: z.ZodType<CommerceSubs
 export let CommerceSubscriptionsClientModulesOutputSchema: z.ZodType<CommerceSubscriptionsClientModulesOutput>;
 export let CommerceSubscriptionsCreateClientInputSchema: z.ZodType<CommerceSubscriptionsCreateClientInput>;
 export let CommerceSubscriptionsPreviewSubscriptionPlanChangeInputSchema: z.ZodType<CommerceSubscriptionsPreviewSubscriptionPlanChangeInput>;
+export let CommerceSubscriptionsStartSubscriptionCheckoutResultSchema: z.ZodType<CommerceSubscriptionsStartSubscriptionCheckoutResult>;
 export let CommerceSubscriptionsSubscriptionSchema: z.ZodType<CommerceSubscriptionsSubscription>;
 export let CommerceSubscriptionsSubscriptionChurnReportDtoSchema: z.ZodType<CommerceSubscriptionsSubscriptionChurnReportDto>;
 export let CommerceSubscriptionsSubscriptionDowngradeResultSchema: z.ZodType<CommerceSubscriptionsSubscriptionDowngradeResult>;
+export let CommerceSubscriptionsSubscriptionInvoiceDtoSchema: z.ZodType<CommerceSubscriptionsSubscriptionInvoiceDto>;
 export let CommerceSubscriptionsSubscriptionLifecycleControllerAutoRenewInputSchema: z.ZodType<CommerceSubscriptionsSubscriptionLifecycleControllerAutoRenewInput>;
 export let CommerceSubscriptionsSubscriptionLifecycleControllerCancelInputSchema: z.ZodType<CommerceSubscriptionsSubscriptionLifecycleControllerCancelInput>;
 export let CommerceSubscriptionsSubscriptionLifecycleControllerDowngradeInputSchema: z.ZodType<CommerceSubscriptionsSubscriptionLifecycleControllerDowngradeInput>;
@@ -28564,6 +28800,7 @@ export let CommerceSubscriptionsSubscriptionPlanTypeSchema: z.ZodType<CommerceSu
 export let CommerceSubscriptionsSubscriptionsControllerCreateSubscriptionInputSchema: z.ZodType<CommerceSubscriptionsSubscriptionsControllerCreateSubscriptionInput>;
 export let CommerceSubscriptionsSubscriptionsControllerPatchSubscriptionInputSchema: z.ZodType<CommerceSubscriptionsSubscriptionsControllerPatchSubscriptionInput>;
 export let CommerceSubscriptionsSubscriptionsControllerPutSubscriptionInputSchema: z.ZodType<CommerceSubscriptionsSubscriptionsControllerPutSubscriptionInput>;
+export let CommerceSubscriptionsSubscriptionsControllerStartSubscriptionCheckoutInputSchema: z.ZodType<CommerceSubscriptionsSubscriptionsControllerStartSubscriptionCheckoutInput>;
 export let CommerceSubscriptionsSubscriptionStatusSchema: z.ZodType<CommerceSubscriptionsSubscriptionStatus>;
 export let CommerceSubscriptionsSubscriptionUpgradeResultSchema: z.ZodType<CommerceSubscriptionsSubscriptionUpgradeResult>;
 export let CommerceSubscriptionsSubscriptionUsageDtoSchema: z.ZodType<CommerceSubscriptionsSubscriptionUsageDto>;
@@ -28963,7 +29200,6 @@ export let FinanceEconomyOperationsEconomyOperationalPageEconomyCustodyObservati
 export let FinanceEconomyOperationsEconomyOperationalPageEconomyJournalVerificationRunDetailsSchema: z.ZodType<FinanceEconomyOperationsEconomyOperationalPageEconomyJournalVerificationRunDetails>;
 export let FinanceEconomyOperationsEconomyOperationalPageEconomyProjectionGenerationOperationalDetailsSchema: z.ZodType<FinanceEconomyOperationsEconomyOperationalPageEconomyProjectionGenerationOperationalDetails>;
 export let FinanceEconomyOperationsEconomyOperationalPageEconomyReserveProposalOperationalStatusSchema: z.ZodType<FinanceEconomyOperationsEconomyOperationalPageEconomyReserveProposalOperationalStatus>;
-export let FinanceEconomyOperationsEconomyOperationalPageLegacyEconomyShadowBatchSummarySchema: z.ZodType<FinanceEconomyOperationsEconomyOperationalPageLegacyEconomyShadowBatchSummary>;
 export let FinanceEconomyOperationsEconomyOperationalPageMarketplaceOutboxOperationalStatusSchema: z.ZodType<FinanceEconomyOperationsEconomyOperationalPageMarketplaceOutboxOperationalStatus>;
 export let FinanceEconomyOperationsEconomyOperationalPageMarketplaceRefundOperationalStatusSchema: z.ZodType<FinanceEconomyOperationsEconomyOperationalPageMarketplaceRefundOperationalStatus>;
 export let FinanceEconomyOperationsEconomyOperationalPageMarketplaceSettlementOperationalSummarySchema: z.ZodType<FinanceEconomyOperationsEconomyOperationalPageMarketplaceSettlementOperationalSummary>;
@@ -28975,10 +29211,6 @@ export let FinanceEconomyOperationsEconomyProjectionOperationalStatusSchema: z.Z
 export let FinanceEconomyOperationsEconomyReserveAssetAllocationOperationalStatusSchema: z.ZodType<FinanceEconomyOperationsEconomyReserveAssetAllocationOperationalStatus>;
 export let FinanceEconomyOperationsEconomyReserveOperationalStatusSchema: z.ZodType<FinanceEconomyOperationsEconomyReserveOperationalStatus>;
 export let FinanceEconomyOperationsEconomyReserveProposalOperationalStatusSchema: z.ZodType<FinanceEconomyOperationsEconomyReserveProposalOperationalStatus>;
-export let FinanceEconomyOperationsLegacyEconomyShadowBatchSummarySchema: z.ZodType<FinanceEconomyOperationsLegacyEconomyShadowBatchSummary>;
-export let FinanceEconomyOperationsLegacyEconomyShadowBatchViewSchema: z.ZodType<FinanceEconomyOperationsLegacyEconomyShadowBatchView>;
-export let FinanceEconomyOperationsLegacyEconomyShadowStateSchema: z.ZodType<FinanceEconomyOperationsLegacyEconomyShadowState>;
-export let FinanceEconomyOperationsLegacyEconomyShadowWalletViewSchema: z.ZodType<FinanceEconomyOperationsLegacyEconomyShadowWalletView>;
 export let FinanceEconomyPayoutsCommandsCreateMyPayoutRequestInputSchema: z.ZodType<FinanceEconomyPayoutsCommandsCreateMyPayoutRequestInput>;
 export let FinanceEconomyPayoutsCommandsReviewPayoutRequestInputSchema: z.ZodType<FinanceEconomyPayoutsCommandsReviewPayoutRequestInput>;
 export let FinanceEconomyPayoutsConnectAccountSnapshotSchema: z.ZodType<FinanceEconomyPayoutsConnectAccountSnapshot>;
@@ -29094,6 +29326,7 @@ export let IdentityAuthenticationCleanupKeysInputSchema: z.ZodType<IdentityAuthe
 export let IdentityAuthenticationCleanupResultSchema: z.ZodType<IdentityAuthenticationCleanupResult>;
 export let IdentityAuthenticationClientCredentialsTokenOutputSchema: z.ZodType<IdentityAuthenticationClientCredentialsTokenOutput>;
 export let IdentityAuthenticationCompleteAccountRecoveryResetInputSchema: z.ZodType<IdentityAuthenticationCompleteAccountRecoveryResetInput>;
+export let IdentityAuthenticationCompleteEmailMfaSetupInputSchema: z.ZodType<IdentityAuthenticationCompleteEmailMfaSetupInput>;
 export let IdentityAuthenticationCompleteMfaSetupInputSchema: z.ZodType<IdentityAuthenticationCompleteMfaSetupInput>;
 export let IdentityAuthenticationCompleteMfaSignInInputSchema: z.ZodType<IdentityAuthenticationCompleteMfaSignInInput>;
 export let IdentityAuthenticationCompletePasskeyApprovalInputSchema: z.ZodType<IdentityAuthenticationCompletePasskeyApprovalInput>;
@@ -29118,6 +29351,10 @@ export let IdentityAuthenticationDiscordLinkAuthorizeInputSchema: z.ZodType<Iden
 export let IdentityAuthenticationDiscordLinkAuthorizeOutputSchema: z.ZodType<IdentityAuthenticationDiscordLinkAuthorizeOutput>;
 export let IdentityAuthenticationDiscordLinkCallbackInputSchema: z.ZodType<IdentityAuthenticationDiscordLinkCallbackInput>;
 export let IdentityAuthenticationDiscordSignInOutputSchema: z.ZodType<IdentityAuthenticationDiscordSignInOutput>;
+export let IdentityAuthenticationEmailChangeConfirmationSchema: z.ZodType<IdentityAuthenticationEmailChangeConfirmation>;
+export let IdentityAuthenticationEmailChangeConfirmInputSchema: z.ZodType<IdentityAuthenticationEmailChangeConfirmInput>;
+export let IdentityAuthenticationEmailChangeInputSchema: z.ZodType<IdentityAuthenticationEmailChangeInput>;
+export let IdentityAuthenticationEmailChangeOutputSchema: z.ZodType<IdentityAuthenticationEmailChangeOutput>;
 export let IdentityAuthenticationEmailCodeRequestResultSchema: z.ZodType<IdentityAuthenticationEmailCodeRequestResult>;
 export let IdentityAuthenticationEmailMfaChallengeInputSchema: z.ZodType<IdentityAuthenticationEmailMfaChallengeInput>;
 export let IdentityAuthenticationEmailMfaSetupOutputSchema: z.ZodType<IdentityAuthenticationEmailMfaSetupOutput>;
@@ -29225,6 +29462,7 @@ export let IdentityAuthenticationSmsMfaSetupInputSchema: z.ZodType<IdentityAuthe
 export let IdentityAuthenticationSmsMfaSetupOutputSchema: z.ZodType<IdentityAuthenticationSmsMfaSetupOutput>;
 export let IdentityAuthenticationStepUpAuthenticationRequiredOutputSchema: z.ZodType<IdentityAuthenticationStepUpAuthenticationRequiredOutput>;
 export let IdentityAuthenticationStepUpChallengeOutputSchema: z.ZodType<IdentityAuthenticationStepUpChallengeOutput>;
+export let IdentityAuthenticationStepUpEmailCodeOutputSchema: z.ZodType<IdentityAuthenticationStepUpEmailCodeOutput>;
 export let IdentityAuthenticationStepUpOperationBindingSchema: z.ZodType<IdentityAuthenticationStepUpOperationBinding>;
 export let IdentityAuthenticationStepUpReceiptOutputSchema: z.ZodType<IdentityAuthenticationStepUpReceiptOutput>;
 export let IdentityAuthenticationTrustDeviceInputSchema: z.ZodType<IdentityAuthenticationTrustDeviceInput>;
@@ -29960,6 +30198,7 @@ export let PagedResultRevenueAnomalyAlertSchema: z.ZodType<PagedResultRevenueAno
 export let PagedResultRevenueReconciliationDiscrepancySchema: z.ZodType<PagedResultRevenueReconciliationDiscrepancy>;
 export let PagedResultRevenueReconciliationRunSchema: z.ZodType<PagedResultRevenueReconciliationRun>;
 export let PagedResultSubscriptionSchema: z.ZodType<PagedResultSubscription>;
+export let PagedResultSubscriptionInvoiceDtoSchema: z.ZodType<PagedResultSubscriptionInvoiceDto>;
 export let PagedResultSubscriptionNotificationDtoSchema: z.ZodType<PagedResultSubscriptionNotificationDto>;
 export let PagedResultSupportTicketDtoSchema: z.ZodType<PagedResultSupportTicketDto>;
 export let PagedResultTenantSchema: z.ZodType<PagedResultTenant>;
@@ -30101,6 +30340,21 @@ export let SocialBlogQueriesBlogRouteResolutionDtoSchema: z.ZodType<SocialBlogQu
 export let SocialBlogServicesGhostImportPostOutcomeSchema: z.ZodType<SocialBlogServicesGhostImportPostOutcome>;
 export let SocialBlogServicesGhostImportPostResultSchema: z.ZodType<SocialBlogServicesGhostImportPostResult>;
 export let SocialBlogServicesGhostImportReportSchema: z.ZodType<SocialBlogServicesGhostImportReport>;
+export let SocialEventsChoiceCycleStatusSchema: z.ZodType<SocialEventsChoiceCycleStatus>;
+export let SocialEventsContractsChoiceCycleDtoSchema: z.ZodType<SocialEventsContractsChoiceCycleDto>;
+export let SocialEventsContractsEventOccurrenceDtoSchema: z.ZodType<SocialEventsContractsEventOccurrenceDto>;
+export let SocialEventsContractsEventProposalDtoSchema: z.ZodType<SocialEventsContractsEventProposalDto>;
+export let SocialEventsContractsEventSeriesDtoSchema: z.ZodType<SocialEventsContractsEventSeriesDto>;
+export let SocialEventsContractsProposalVoteDtoSchema: z.ZodType<SocialEventsContractsProposalVoteDto>;
+export let SocialEventsControllersCancelEventOccurrenceInputSchema: z.ZodType<SocialEventsControllersCancelEventOccurrenceInput>;
+export let SocialEventsControllersCastProposalVoteInputSchema: z.ZodType<SocialEventsControllersCastProposalVoteInput>;
+export let SocialEventsControllersCreateEventSeriesInputSchema: z.ZodType<SocialEventsControllersCreateEventSeriesInput>;
+export let SocialEventsControllersSetEventSeriesStatusInputSchema: z.ZodType<SocialEventsControllersSetEventSeriesStatusInput>;
+export let SocialEventsControllersSubmitEventProposalInputSchema: z.ZodType<SocialEventsControllersSubmitEventProposalInput>;
+export let SocialEventsControllersVoidChoiceCycleInputSchema: z.ZodType<SocialEventsControllersVoidChoiceCycleInput>;
+export let SocialEventsEventOccurrenceStatusSchema: z.ZodType<SocialEventsEventOccurrenceStatus>;
+export let SocialEventsEventProposalStatusSchema: z.ZodType<SocialEventsEventProposalStatus>;
+export let SocialEventsEventSeriesStatusSchema: z.ZodType<SocialEventsEventSeriesStatus>;
 export let SocialFeedAddFeedItemInputSchema: z.ZodType<SocialFeedAddFeedItemInput>;
 export let SocialFeedCreateStoryInputSchema: z.ZodType<SocialFeedCreateStoryInput>;
 export let SocialFeedFeedAuthorDtoSchema: z.ZodType<SocialFeedFeedAuthorDto>;
@@ -30752,11 +31006,6 @@ APIControllersApproveEconomyPolicyInputSchema = z.object({
   stepUpReceipt: z.string().nullable().optional(),
 });
 
-/** Zod schema for APIControllersApproveLegacyEconomyCutoverInput. Data model for API Controllers Approve Legacy Economy Cutover Request. */
-APIControllersApproveLegacyEconomyCutoverInputSchema = z.object({
-  stepUpReceipt: z.string().nullable().optional(),
-});
-
 /** Zod schema for APIControllersApproveTreasuryWithdrawalInput. Data model for API Controllers Approve Treasury Withdrawal Request. */
 APIControllersApproveTreasuryWithdrawalInputSchema = z.object({
   expectedVersion: z.number().int().optional(),
@@ -30773,24 +31022,11 @@ APIControllersAssignTrustSafetyAppealInputSchema = z.object({
   expectedVersion: z.number().int().optional(),
 });
 
-/** Zod schema for APIControllersBackfillLegacyEconomyWalletInput. Data model for API Controllers Backfill Legacy Economy Wallet Request. */
-APIControllersBackfillLegacyEconomyWalletInputSchema = z.object({
-  legacyWalletId: z.string().uuid().optional(),
-  operationFingerprint: z.string().nullable().optional(),
-  riskDecisionId: z.string().uuid().optional(),
-});
-
 /** Zod schema for APIControllersBuildDetails. Build details */
 APIControllersBuildDetailsSchema = z.object({
   configuration: z.string().nullable().optional(),
   framework: z.string().nullable().optional(),
   timestamp: z.string().datetime({ offset: true }).nullable().optional(),
-});
-
-/** Zod schema for APIControllersCaptureLegacyEconomyMigrationInput. Data model for API Controllers Capture Legacy Economy Migration Request. */
-APIControllersCaptureLegacyEconomyMigrationInputSchema = z.object({
-  batchId: z.string().uuid().optional(),
-  jurisdictionCode: z.string().nullable().optional(),
 });
 
 /** Zod schema for APIControllersCompleteMyAdRewardSessionInput. Data model for API Controllers Complete My Ad Reward Session Request. */
@@ -31047,12 +31283,6 @@ APIControllersProposeEconomyReserveInputSchema = z.object({
   version: z.number().int().optional(),
 });
 
-/** Zod schema for APIControllersProposeLegacyEconomyCutoverInput. Data model for API Controllers Propose Legacy Economy Cutover Request. */
-APIControllersProposeLegacyEconomyCutoverInputSchema = z.object({
-  reason: z.string().nullable().optional(),
-  stepUpReceipt: z.string().nullable().optional(),
-});
-
 /** Zod schema for APIControllersProposeTreasuryWithdrawalInput. Data model for API Controllers Propose Treasury Withdrawal Request. */
 APIControllersProposeTreasuryWithdrawalInputSchema = z.object({
   amountUnits: z.number().int().optional(),
@@ -31099,12 +31329,6 @@ APIControllersReserveApprovedPayoutExecutionInputSchema = z.object({
 APIControllersResolveEconomyRiskReviewInputSchema = z.object({
   decisionCode: z.lazy(() => FinanceEconomyRiskRiskManualDecisionCodeSchema).optional(),
   resolution: z.string().nullable().optional(),
-});
-
-/** Zod schema for APIControllersRollbackLegacyEconomyCutoverInput. Data model for API Controllers Rollback Legacy Economy Cutover Request. */
-APIControllersRollbackLegacyEconomyCutoverInputSchema = z.object({
-  reason: z.string().nullable().optional(),
-  stepUpReceipt: z.string().nullable().optional(),
 });
 
 /** Zod schema for APIControllersRuntimeDetails. Runtime details */
@@ -35965,6 +36189,10 @@ CommerceProductsProductDtoSchema = z.object({
     .optional(),
   referralCommissionPercentage: z.number().optional(),
   shortDescription: z.string().nullable().optional(),
+  subscriptionPlans: z
+    .array(z.lazy(() => CommerceProductsProductSubscriptionPlanDtoSchema))
+    .nullable()
+    .optional(),
   type: z.lazy(() => CommerceProductsProductTypeSchema).optional(),
   updatedAt: z.string().datetime({ offset: true }).optional(),
 });
@@ -35993,6 +36221,23 @@ CommerceProductsProductPricingDtoSchema = z.object({
   saleEndDate: z.string().datetime({ offset: true }).nullable().optional(),
   salePrice: z.number().nullable().optional(),
   saleStartDate: z.string().datetime({ offset: true }).nullable().optional(),
+});
+
+/** Zod schema for CommerceProductsProductSubscriptionPlanDto. Marketplace product subscription tier DTO (#1298 J3 Slice 2). */
+CommerceProductsProductSubscriptionPlanDtoSchema = z.object({
+  id: z.string().uuid().optional(),
+  billingInterval: z.lazy(() => BillingCycleSchema).optional(),
+  currency: z.string().nullable().optional(),
+  description: z.string().nullable().optional(),
+  intervalCount: z.number().int().optional(),
+  isActive: z.boolean().optional(),
+  isDefault: z.boolean().optional(),
+  name: z.string().nullable().optional(),
+  planFamily: z.string().nullable().optional(),
+  price: z.number().optional(),
+  productId: z.string().uuid().optional(),
+  subscriptionPlanId: z.string().uuid().nullable().optional(),
+  trialPeriodDays: z.number().int().nullable().optional(),
 });
 
 /** Zod schema for CommerceProductsProductType. Product type enumeration */
@@ -36404,6 +36649,21 @@ CommerceProductsUpdatePromoStackingRuleInputSchema = z.object({
   priority: z.number().int().nullable().optional(),
 });
 
+/** Zod schema for CommerceProductsUpsertProductSubscriptionPlanInput. Request model for creating or updating a marketplace product subscription tier (#1298 J3 Slice 2). */
+CommerceProductsUpsertProductSubscriptionPlanInputSchema = z.object({
+  billingInterval: z.lazy(() => BillingCycleSchema).optional(),
+  currency: z.string().nullable().optional(),
+  description: z.string().nullable().optional(),
+  intervalCount: z.number().int().optional(),
+  isActive: z.boolean().optional(),
+  isDefault: z.boolean().optional(),
+  name: z.string().nullable().optional(),
+  planFamily: z.string().nullable().optional(),
+  price: z.number().optional(),
+  productSubscriptionPlanId: z.string().uuid().nullable().optional(),
+  trialPeriodDays: z.number().int().nullable().optional(),
+});
+
 /** Zod schema for CommerceProductsValidatePromoCodeInput. Request to validate a promo code */
 CommerceProductsValidatePromoCodeInputSchema = z.object({
   captchaToken: z.string().nullable().optional(),
@@ -36505,6 +36765,26 @@ CommerceSubscriptionsPreviewSubscriptionPlanChangeInputSchema = z.object({
   promoCodes: z.array(z.string()).nullable().optional(),
 });
 
+/** Zod schema for CommerceSubscriptionsStartSubscriptionCheckoutResult. Outcome of starting a composite subscription checkout (#1298 J3). */
+CommerceSubscriptionsStartSubscriptionCheckoutResultSchema = z.object({
+  amount: z.number().optional(),
+  appliedPromoCode: z.string().nullable().optional(),
+  clientSecret: z.string().nullable().optional(),
+  currency: z.string().nullable().optional(),
+  discountAmount: z.number().optional(),
+  isTrial: z.boolean().optional(),
+  originalAmount: z.number().optional(),
+  planFamily: z.string().nullable().optional(),
+  planId: z.string().uuid().optional(),
+  productId: z.string().uuid().nullable().optional(),
+  requiresPaymentMethod: z.boolean().optional(),
+  setupIntentId: z.string().nullable().optional(),
+  status: z.string().nullable().optional(),
+  stripeCustomerId: z.string().nullable().optional(),
+  subscriptionId: z.string().uuid().optional(),
+  trialDays: z.number().int().optional(),
+});
+
 /** Zod schema for CommerceSubscriptionsSubscription. Represents a subscription linking a tenant to a subscription plan */
 CommerceSubscriptionsSubscriptionSchema = z.object({
   id: z.string().uuid().optional(),
@@ -36550,11 +36830,13 @@ CommerceSubscriptionsSubscriptionSchema = z.object({
   metadata: z.string().max(2000).nullable().optional(),
   nextBillingDate: z.string().datetime({ offset: true }).optional(),
   paymentMethodId: z.string().uuid().nullable().optional(),
+  pendingTrialDays: z.number().int().optional(),
   plan: z.lazy(() => CommerceSubscriptionsSubscriptionPlanSchema).optional(),
   planId: z.string().uuid(),
   rowVersion: z.string().nullable().optional(),
   startDate: z.string().datetime({ offset: true }).optional(),
   status: z.lazy(() => CommerceSubscriptionsSubscriptionStatusSchema).optional(),
+  suspensionReason: z.string().nullable().optional(),
   tenantId: z.string().uuid().nullable().optional(),
   trialEndDate: z.string().datetime({ offset: true }).nullable().optional(),
   updatedAt: z.string().datetime({ offset: true }),
@@ -36593,6 +36875,21 @@ CommerceSubscriptionsSubscriptionDowngradeResultSchema = z.object({
     .optional(),
   success: z.boolean().optional(),
   updatedSubscription: z.lazy(() => CommerceSubscriptionsSubscriptionSchema).optional(),
+});
+
+/** Zod schema for CommerceSubscriptionsSubscriptionInvoiceDto. DTO for subscription invoice */
+CommerceSubscriptionsSubscriptionInvoiceDtoSchema = z.object({
+  id: z.string().uuid().optional(),
+  amount: z.number().optional(),
+  currency: z.string().nullable().optional(),
+  dueDate: z.string().datetime({ offset: true }).nullable().optional(),
+  externalInvoiceId: z.string().nullable().optional(),
+  invoiceDate: z.string().datetime({ offset: true }).optional(),
+  invoiceNumber: z.string().nullable().optional(),
+  paidDate: z.string().datetime({ offset: true }).nullable().optional(),
+  paymentMethod: z.string().nullable().optional(),
+  status: z.string().nullable().optional(),
+  subscriptionId: z.string().uuid().optional(),
 });
 
 /** Zod schema for CommerceSubscriptionsSubscriptionLifecycleControllerAutoRenewInput. Data model for Commerce Subscriptions Subscription Lifecycle Controller+Auto Renew Request. */
@@ -36664,6 +36961,9 @@ CommerceSubscriptionsSubscriptionNotificationDtoSchema = z.object({
   isSent: z.boolean().optional(),
   message: z.string().nullable().optional(),
   recipientId: z.string().uuid().optional(),
+  resendOfNotificationId: z.string().uuid().nullable().optional(),
+  resentAtUtc: z.string().datetime({ offset: true }).nullable().optional(),
+  resentByUserId: z.string().uuid().nullable().optional(),
   sentAt: z.string().datetime({ offset: true }).nullable().optional(),
   subscriptionId: z.string().uuid().nullable().optional(),
   tenantId: z.string().uuid().nullable().optional(),
@@ -36711,6 +37011,8 @@ CommerceSubscriptionsSubscriptionPlanSchema = z.object({
   metadata: z.string().max(4000).nullable().optional(),
   monthlyPriceInCents: z.number().int().optional(),
   name: z.string().min(1).max(100),
+  planFamily: z.string().max(100).nullable().optional(),
+  productId: z.string().uuid().nullable().optional(),
   slug: z.string().min(1).max(50),
   sortOrder: z.number().int().optional(),
   subscriptions: z
@@ -36797,6 +37099,7 @@ CommerceSubscriptionsSubscriptionPlansCrudControllerCreatePlanInputSchema = z.ob
   maxUsers: z.number().int().nullable().optional(),
   monthlyPriceInCents: z.number().int().optional(),
   name: z.string().nullable().optional(),
+  planFamily: z.string().nullable().optional(),
   slug: z.string().nullable().optional(),
   type: z.lazy(() => CommerceSubscriptionsSubscriptionPlanTypeSchema).optional(),
 });
@@ -36815,6 +37118,7 @@ CommerceSubscriptionsSubscriptionPlansCrudControllerPutSubscriptionPlanInputSche
   maxUsers: z.number().int().nullable().optional(),
   monthlyPriceInCents: z.number().int().optional(),
   name: z.string().nullable().optional(),
+  planFamily: z.string().nullable().optional(),
   slug: z.string().nullable().optional(),
   sortOrder: z.number().int().nullable().optional(),
   trialPeriodDays: z.number().int().nullable().optional(),
@@ -36867,6 +37171,19 @@ CommerceSubscriptionsSubscriptionsControllerPutSubscriptionInputSchema = z.objec
   externalCustomerId: z.string().nullable().optional(),
   externalSubscriptionId: z.string().nullable().optional(),
   planId: z.string().uuid().optional(),
+});
+
+/** Zod schema for CommerceSubscriptionsSubscriptionsControllerStartSubscriptionCheckoutInput. Buyer-facing request to start composite subscription checkout (#1298 J3) */
+CommerceSubscriptionsSubscriptionsControllerStartSubscriptionCheckoutInputSchema = z.object({
+  billingCycle: z.lazy(() => BillingCycleSchema).optional(),
+  cardBin: z.string().nullable().optional(),
+  country: z.string().nullable().optional(),
+  customerEmail: z.string().nullable().optional(),
+  customerName: z.string().nullable().optional(),
+  idempotencyKey: z.string().nullable().optional(),
+  planId: z.string().uuid().optional(),
+  productId: z.string().uuid().nullable().optional(),
+  promoCode: z.string().nullable().optional(),
 });
 
 /** Zod schema for CommerceSubscriptionsSubscriptionStatus. Subscription status enumeration */
@@ -41235,15 +41552,6 @@ FinanceEconomyOperationsEconomyOperationalPageEconomyReserveProposalOperationalS
   nextCursor: z.string().nullable().optional(),
 });
 
-/** Zod schema for FinanceEconomyOperationsEconomyOperationalPageLegacyEconomyShadowBatchSummary. Data model for Finance Economy Operations Economy Operational Page Legacy Economy Shadow Batch Summary. */
-FinanceEconomyOperationsEconomyOperationalPageLegacyEconomyShadowBatchSummarySchema = z.object({
-  items: z
-    .array(z.lazy(() => FinanceEconomyOperationsLegacyEconomyShadowBatchSummarySchema))
-    .nullable()
-    .optional(),
-  nextCursor: z.string().nullable().optional(),
-});
-
 /** Zod schema for FinanceEconomyOperationsEconomyOperationalPageMarketplaceOutboxOperationalStatus. Data model for Finance Economy Operations Economy Operational Page Marketplace Outbox Operational Status. */
 FinanceEconomyOperationsEconomyOperationalPageMarketplaceOutboxOperationalStatusSchema = z.object({
   items: z
@@ -41363,76 +41671,6 @@ FinanceEconomyOperationsEconomyReserveProposalOperationalStatusSchema = z.object
   snapshotHash: z.string().nullable().optional(),
   status: z.string().nullable().optional(),
   version: z.number().int().optional(),
-});
-
-/** Zod schema for FinanceEconomyOperationsLegacyEconomyShadowBatchSummary. Data model for Finance Economy Operations Legacy Economy Shadow Batch Summary. */
-FinanceEconomyOperationsLegacyEconomyShadowBatchSummarySchema = z.object({
-  id: z.string().uuid().optional(),
-  backfilledHardUnits: z.number().int().optional(),
-  capturedAt: z.string().datetime({ offset: true }).optional(),
-  expectedHardUnits: z.number().int().optional(),
-  failureCode: z.string().nullable().optional(),
-  financialLedgerEntryCount: z.number().int().optional(),
-  jurisdictionCode: z.string().nullable().optional(),
-  policyVersion: z.number().int().optional(),
-  reconciledHardUnits: z.number().int().optional(),
-  state: z.lazy(() => FinanceEconomyOperationsLegacyEconomyShadowStateSchema).optional(),
-  tenantId: z.string().uuid().optional(),
-  transactionCount: z.number().int().optional(),
-  updatedAt: z.string().datetime({ offset: true }).optional(),
-  version: z.number().int().optional(),
-  walletCount: z.number().int().optional(),
-});
-
-/** Zod schema for FinanceEconomyOperationsLegacyEconomyShadowBatchView. Data model for Finance Economy Operations Legacy Economy Shadow Batch View. */
-FinanceEconomyOperationsLegacyEconomyShadowBatchViewSchema = z.object({
-  id: z.string().uuid().optional(),
-  backfilledHardUnits: z.number().int().optional(),
-  expectedHardUnits: z.number().int().optional(),
-  failureCode: z.string().nullable().optional(),
-  financialLedgerEntryCount: z.number().int().optional(),
-  financialLedgerSnapshotHash: z.string().nullable().optional(),
-  policyVersion: z.number().int().optional(),
-  reconciledHardUnits: z.number().int().optional(),
-  state: z.lazy(() => FinanceEconomyOperationsLegacyEconomyShadowStateSchema).optional(),
-  tenantId: z.string().uuid().optional(),
-  transactionCount: z.number().int().optional(),
-  transactionSnapshotHash: z.string().nullable().optional(),
-  walletCount: z.number().int().optional(),
-  wallets: z
-    .array(z.lazy(() => FinanceEconomyOperationsLegacyEconomyShadowWalletViewSchema))
-    .nullable()
-    .optional(),
-  walletSnapshotHash: z.string().nullable().optional(),
-});
-
-/** Zod schema for FinanceEconomyOperationsLegacyEconomyShadowState. OpenAPI schema for Finance Economy Operations Legacy Economy Shadow State. */
-FinanceEconomyOperationsLegacyEconomyShadowStateSchema = z.enum([
-  'Captured',
-  'Backfilling',
-  'Backfilled',
-  'Reconciled',
-  'CutoverProposed',
-  'CutoverActive',
-  'RolledBack',
-  'Failed',
-]);
-
-/** Zod schema for FinanceEconomyOperationsLegacyEconomyShadowWalletView. Data model for Finance Economy Operations Legacy Economy Shadow Wallet View. */
-FinanceEconomyOperationsLegacyEconomyShadowWalletViewSchema = z.object({
-  completedCreditsMinorUnits: z.number().int().optional(),
-  completedDebitsMinorUnits: z.number().int().optional(),
-  creditLotId: z.string().uuid().optional(),
-  economyWalletId: z.string().uuid().nullable().optional(),
-  failureCode: z.string().nullable().optional(),
-  journalSequence: z.number().int().nullable().optional(),
-  legacyBalanceMinorUnits: z.number().int().optional(),
-  legacyWalletId: z.string().uuid().optional(),
-  ownerId: z.string().uuid().optional(),
-  postingId: z.string().uuid().optional(),
-  sourceStampId: z.string().uuid().optional(),
-  state: z.string().nullable().optional(),
-  transactionCount: z.number().int().optional(),
 });
 
 /** Zod schema for FinanceEconomyPayoutsCommandsCreateMyPayoutRequestInput. Data model for Finance Economy Payouts Commands Create My Payout Request Request. */
@@ -42618,6 +42856,11 @@ IdentityAuthenticationCompleteAccountRecoveryResetInputSchema = z.object({
   resetToken: z.string().nullable(),
 });
 
+/** Zod schema for IdentityAuthenticationCompleteEmailMfaSetupInput. Completes email-codes enrollment with its one-time mailed proof, without an authenticator secret. */
+IdentityAuthenticationCompleteEmailMfaSetupInputSchema = z.object({
+  code: z.string().min(1).max(64),
+});
+
 /** Zod schema for IdentityAuthenticationCompleteMfaSetupInput. Request to complete MFA setup */
 IdentityAuthenticationCompleteMfaSetupInputSchema = z.object({
   code: z.string().min(1),
@@ -42793,6 +43036,31 @@ IdentityAuthenticationDiscordLinkCallbackInputSchema = z.object({
 IdentityAuthenticationDiscordSignInOutputSchema = z.object({
   authUrl: z.string().nullable(),
   state: z.string().nullable(),
+});
+
+/** Zod schema for IdentityAuthenticationEmailChangeConfirmation. The answer to a confirmed change. */
+IdentityAuthenticationEmailChangeConfirmationSchema = z.object({
+  emailMasked: z.string().nullable().optional(),
+});
+
+/** Zod schema for IdentityAuthenticationEmailChangeConfirmInput. Confirms a requested email change with the code that went to the new address. */
+IdentityAuthenticationEmailChangeConfirmInputSchema = z.object({
+  code: z.string().min(1).max(64),
+});
+
+/** Zod schema for IdentityAuthenticationEmailChangeInput. Asks to change the signed-in account's email (#1380, part D.3). A code goes to
+the new address and a notice to the current one. Nothing changes until the code
+is confirmed. */
+IdentityAuthenticationEmailChangeInputSchema = z.object({
+  currentPassword: z.string().min(1),
+  newEmail: z.string().email().min(1).max(255),
+});
+
+/** Zod schema for IdentityAuthenticationEmailChangeOutput. The answer to a request for a change: what the account is told about it. */
+IdentityAuthenticationEmailChangeOutputSchema = z.object({
+  emailMasked: z.string().nullable().optional(),
+  expiresInSeconds: z.number().int().optional(),
+  retryAfterSeconds: z.number().int().optional(),
 });
 
 /** Zod schema for IdentityAuthenticationEmailCodeRequestResult. Data model for Identity Authentication Email Code Request Result. */
@@ -43575,6 +43843,7 @@ IdentityAuthenticationSignInOutputSchema = z.object({
     .nullable()
     .optional(),
   email: z.string().nullable().optional(),
+  emailVerificationRequired: z.boolean().optional(),
   expiresAt: z.string().datetime({ offset: true }).optional(),
   expiresIn: z.number().int().optional(),
   message: z.string().nullable().optional(),
@@ -43652,6 +43921,13 @@ IdentityAuthenticationStepUpAuthenticationRequiredOutputSchema = z
 IdentityAuthenticationStepUpChallengeOutputSchema = z.object({
   challengeId: z.string().uuid().optional(),
   expiresAt: z.string().datetime({ offset: true }).optional(),
+});
+
+/** Zod schema for IdentityAuthenticationStepUpEmailCodeOutput. An emailed step-up code that was just sent (#1380): where it went, masked, and
+for how long it is live. The same shape the email-MFA setup returns. */
+IdentityAuthenticationStepUpEmailCodeOutputSchema = z.object({
+  emailMasked: z.string().nullable().optional(),
+  expiresInSeconds: z.number().int().optional(),
 });
 
 /** Zod schema for IdentityAuthenticationStepUpOperationBinding. Data model for Identity Authentication Step Up Operation Binding. */
@@ -51695,6 +51971,23 @@ PagedResultSubscriptionSchema = z.object({
   totalPages: z.number().int().optional(),
 });
 
+/** Zod schema for PagedResultSubscriptionInvoiceDto. Represents a paginated result set with full pagination metadata.
+This is the single canonical pagination type — use it everywhere. */
+PagedResultSubscriptionInvoiceDtoSchema = z.object({
+  hasNextPage: z.boolean().optional(),
+  hasPreviousPage: z.boolean().optional(),
+  items: z
+    .array(z.lazy(() => CommerceSubscriptionsSubscriptionInvoiceDtoSchema))
+    .nullable()
+    .optional(),
+  pageNumber: z.number().int().optional(),
+  pageSize: z.number().int().optional(),
+  skip: z.number().int().optional(),
+  take: z.number().int().optional(),
+  totalCount: z.number().int().optional(),
+  totalPages: z.number().int().optional(),
+});
+
 /** Zod schema for PagedResultSubscriptionNotificationDto. Represents a paginated result set with full pagination metadata.
 This is the single canonical pagination type — use it everywhere. */
 PagedResultSubscriptionNotificationDtoSchema = z.object({
@@ -53590,6 +53883,155 @@ SocialBlogServicesGhostImportReportSchema = z.object({
   skippedNoAuthor: z.number().int().optional(),
   skippedNonPost: z.number().int().optional(),
 });
+
+/** Zod schema for SocialEventsChoiceCycleStatus. State of one week's choice cast. The cycle opens for proposals, moves to voting, and ends
+either with the winning proposal adopted as the occurrence's content or void. */
+SocialEventsChoiceCycleStatusSchema = z.enum(['Open', 'Voting', 'Adopted', 'Void', 'Cancelled']);
+
+/** Zod schema for SocialEventsContractsChoiceCycleDto. One cycle with its live tally, ordered by votes and then by submission time. */
+SocialEventsContractsChoiceCycleDtoSchema = z.object({
+  id: z.string().uuid().optional(),
+  occurrenceId: z.string().uuid().optional(),
+  occurrenceStartsAtUtc: z.string().datetime({ offset: true }).optional(),
+  proposals: z
+    .array(z.lazy(() => SocialEventsContractsEventProposalDtoSchema))
+    .nullable()
+    .optional(),
+  proposalsOpenAt: z.string().datetime({ offset: true }).optional(),
+  resolutionNote: z.string().nullable().optional(),
+  seriesId: z.string().uuid().optional(),
+  status: z.lazy(() => SocialEventsChoiceCycleStatusSchema).optional(),
+  viewerVoteProposalId: z.string().uuid().nullable().optional(),
+  voteCount: z.number().int().optional(),
+  votingClosesAt: z.string().datetime({ offset: true }).optional(),
+  votingOpensAt: z.string().datetime({ offset: true }).optional(),
+  winningProposalId: z.string().uuid().nullable().optional(),
+});
+
+/** Zod schema for SocialEventsContractsEventOccurrenceDto. One week of a series. GameGuild.Social.Events.Contracts.EventOccurrenceDto.Title stays null until a cast adopts an option onto
+the week. */
+SocialEventsContractsEventOccurrenceDtoSchema = z.object({
+  id: z.string().uuid().optional(),
+  adoptedProposalId: z.string().uuid().nullable().optional(),
+  cancellationReason: z.string().nullable().optional(),
+  choiceCycleId: z.string().uuid().nullable().optional(),
+  choiceCycleStatus: z
+    .lazy(() => SocialEventsChoiceCycleStatusSchema)
+    .nullable()
+    .optional(),
+  description: z.string().nullable().optional(),
+  dstAdjusted: z.boolean().optional(),
+  endsAtUtc: z.string().datetime({ offset: true }).optional(),
+  localStartDate: z.string().date().optional(),
+  occurrenceNo: z.number().int().optional(),
+  seriesId: z.string().uuid().optional(),
+  startsAtUtc: z.string().datetime({ offset: true }).optional(),
+  status: z.lazy(() => SocialEventsEventOccurrenceStatusSchema).optional(),
+  title: z.string().nullable().optional(),
+});
+
+/** Zod schema for SocialEventsContractsEventProposalDto. An option proposed for one week, with the votes it has so far. */
+SocialEventsContractsEventProposalDtoSchema = z.object({
+  id: z.string().uuid().optional(),
+  authorUserId: z.string().uuid().optional(),
+  cycleId: z.string().uuid().optional(),
+  description: z.string().nullable().optional(),
+  estimatedMinutes: z.number().int().nullable().optional(),
+  format: z.string().nullable().optional(),
+  isMine: z.boolean().optional(),
+  status: z.lazy(() => SocialEventsEventProposalStatusSchema).optional(),
+  title: z.string().nullable().optional(),
+  voteCount: z.number().int().optional(),
+});
+
+/** Zod schema for SocialEventsContractsEventSeriesDto. A recurring community event series with the settings of its cast. */
+SocialEventsContractsEventSeriesDtoSchema = z.object({
+  id: z.string().uuid().optional(),
+  createdAt: z.string().datetime({ offset: true }).optional(),
+  daysOfWeek: z.array(z.string()).nullable().optional(),
+  description: z.string().nullable().optional(),
+  durationMinutes: z.number().int().optional(),
+  firstStartsAtUtc: z.string().datetime({ offset: true }).optional(),
+  horizonWeeks: z.number().int().optional(),
+  hostUserId: z.string().uuid().optional(),
+  intervalWeeks: z.number().int().optional(),
+  maxProposalsPerMember: z.number().int().optional(),
+  minProposals: z.number().int().optional(),
+  proposalWindowDays: z.number().int().optional(),
+  slug: z.string().nullable().optional(),
+  status: z.lazy(() => SocialEventsEventSeriesStatusSchema).optional(),
+  tenantId: z.string().uuid().nullable().optional(),
+  timeZoneId: z.string().nullable().optional(),
+  title: z.string().nullable().optional(),
+  updatedAt: z.string().datetime({ offset: true }).optional(),
+  voteWindowDays: z.number().int().optional(),
+});
+
+/** Zod schema for SocialEventsContractsProposalVoteDto. The vote of one member on one cast. */
+SocialEventsContractsProposalVoteDtoSchema = z.object({
+  id: z.string().uuid().optional(),
+  cycleId: z.string().uuid().optional(),
+  proposalId: z.string().uuid().optional(),
+});
+
+/** Zod schema for SocialEventsControllersCancelEventOccurrenceInput. Cancels one week; the reason is kept on the week. */
+SocialEventsControllersCancelEventOccurrenceInputSchema = z.object({
+  reason: z.string().nullable().optional(),
+});
+
+/** Zod schema for SocialEventsControllersCastProposalVoteInput. Casts the member's vote, or changes it while the voting is open. */
+SocialEventsControllersCastProposalVoteInputSchema = z.object({
+  proposalId: z.string().uuid().optional(),
+});
+
+/** Zod schema for SocialEventsControllersCreateEventSeriesInput. Creates a draft series. The first occurrence anchors the rule and must fall on one of the
+weekdays, at the local time of the series. */
+SocialEventsControllersCreateEventSeriesInputSchema = z.object({
+  daysOfWeek: z
+    .array(z.lazy(() => SystemDayOfWeekSchema))
+    .nullable()
+    .optional(),
+  description: z.string().nullable().optional(),
+  durationMinutes: z.number().int().optional(),
+  firstStartsAtUtc: z.string().datetime({ offset: true }).optional(),
+  horizonWeeks: z.number().int().optional(),
+  hostUserId: z.string().uuid().nullable().optional(),
+  intervalWeeks: z.number().int().optional(),
+  maxProposalsPerMember: z.number().int().optional(),
+  minProposals: z.number().int().optional(),
+  proposalWindowDays: z.number().int().optional(),
+  slug: z.string().nullable().optional(),
+  timeZoneId: z.string().nullable().optional(),
+  title: z.string().nullable().optional(),
+  voteWindowDays: z.number().int().optional(),
+});
+
+/** Zod schema for SocialEventsControllersSetEventSeriesStatusInput. Publish (also resumes a paused series), pause or conclude. */
+SocialEventsControllersSetEventSeriesStatusInputSchema = z.object({
+  status: z.lazy(() => SocialEventsEventSeriesStatusSchema).optional(),
+});
+
+/** Zod schema for SocialEventsControllersSubmitEventProposalInput. Proposes an option for the week. */
+SocialEventsControllersSubmitEventProposalInputSchema = z.object({
+  description: z.string().nullable().optional(),
+  estimatedMinutes: z.number().int().nullable().optional(),
+  format: z.string().nullable().optional(),
+  title: z.string().nullable().optional(),
+});
+
+/** Zod schema for SocialEventsControllersVoidChoiceCycleInput. Ends the cast without a winner; the reason is kept on the cast. */
+SocialEventsControllersVoidChoiceCycleInputSchema = z.object({
+  reason: z.string().nullable().optional(),
+});
+
+/** Zod schema for SocialEventsEventOccurrenceStatus. Lifecycle of one materialized occurrence of a series. */
+SocialEventsEventOccurrenceStatusSchema = z.enum(['Scheduled', 'Completed', 'Cancelled']);
+
+/** Zod schema for SocialEventsEventProposalStatus. Outcome of a proposal once its cycle has been resolved. */
+SocialEventsEventProposalStatusSchema = z.enum(['Active', 'Won', 'Lost']);
+
+/** Zod schema for SocialEventsEventSeriesStatus. Lifecycle of a recurring community event series. */
+SocialEventsEventSeriesStatusSchema = z.enum(['Draft', 'Published', 'Paused', 'Concluded']);
 
 /** Zod schema for SocialFeedAddFeedItemInput. Data model for Social Feed Add Feed Item Request. */
 SocialFeedAddFeedItemInputSchema = z.object({
@@ -56388,6 +56830,8 @@ export interface CommerceProductsProductInventory extends CommerceProductsProduc
 export { CommerceProductsProductInventoryDtoSchema as CommerceProductsProductInventorySchema };
 export interface CommerceProductsProductPricing extends CommerceProductsProductPricingDto {}
 export { CommerceProductsProductPricingDtoSchema as CommerceProductsProductPricingSchema };
+export interface CommerceProductsProductSubscriptionPlan extends CommerceProductsProductSubscriptionPlanDto {}
+export { CommerceProductsProductSubscriptionPlanDtoSchema as CommerceProductsProductSubscriptionPlanSchema };
 export interface CommerceProductsPromoCampaign extends CommerceProductsPromoCampaignDto {}
 export { CommerceProductsPromoCampaignDtoSchema as CommerceProductsPromoCampaignSchema };
 export interface CommerceProductsPromoCode extends CommerceProductsPromoCodeDto {}
@@ -56408,6 +56852,8 @@ export interface CommerceSubscriptionsBillingHistory extends CommerceSubscriptio
 export { CommerceSubscriptionsBillingHistoryDtoSchema as CommerceSubscriptionsBillingHistorySchema };
 export interface CommerceSubscriptionsSubscriptionChurnReport extends CommerceSubscriptionsSubscriptionChurnReportDto {}
 export { CommerceSubscriptionsSubscriptionChurnReportDtoSchema as CommerceSubscriptionsSubscriptionChurnReportSchema };
+export interface CommerceSubscriptionsSubscriptionInvoice extends CommerceSubscriptionsSubscriptionInvoiceDto {}
+export { CommerceSubscriptionsSubscriptionInvoiceDtoSchema as CommerceSubscriptionsSubscriptionInvoiceSchema };
 export interface CommerceSubscriptionsSubscriptionNotification extends CommerceSubscriptionsSubscriptionNotificationDto {}
 export { CommerceSubscriptionsSubscriptionNotificationDtoSchema as CommerceSubscriptionsSubscriptionNotificationSchema };
 export interface CommerceSubscriptionsSubscriptionUsage extends CommerceSubscriptionsSubscriptionUsageDto {}
@@ -56910,6 +57356,8 @@ export interface PagedResultPromoCampaign extends PagedResultPromoCampaignDto {}
 export { PagedResultPromoCampaignDtoSchema as PagedResultPromoCampaignSchema };
 export interface PagedResultPromoCode extends PagedResultPromoCodeDto {}
 export { PagedResultPromoCodeDtoSchema as PagedResultPromoCodeSchema };
+export interface PagedResultSubscriptionInvoice extends PagedResultSubscriptionInvoiceDto {}
+export { PagedResultSubscriptionInvoiceDtoSchema as PagedResultSubscriptionInvoiceSchema };
 export interface PagedResultSubscriptionNotification extends PagedResultSubscriptionNotificationDto {}
 export { PagedResultSubscriptionNotificationDtoSchema as PagedResultSubscriptionNotificationSchema };
 export interface PagedResultSupportTicket extends PagedResultSupportTicketDto {}
@@ -56960,6 +57408,16 @@ export interface SocialBlogQueriesBlogPostSummary extends SocialBlogQueriesBlogP
 export { SocialBlogQueriesBlogPostSummaryDtoSchema as SocialBlogQueriesBlogPostSummarySchema };
 export interface SocialBlogQueriesBlogRouteResolution extends SocialBlogQueriesBlogRouteResolutionDto {}
 export { SocialBlogQueriesBlogRouteResolutionDtoSchema as SocialBlogQueriesBlogRouteResolutionSchema };
+export interface SocialEventsContractsChoiceCycle extends SocialEventsContractsChoiceCycleDto {}
+export { SocialEventsContractsChoiceCycleDtoSchema as SocialEventsContractsChoiceCycleSchema };
+export interface SocialEventsContractsEventOccurrence extends SocialEventsContractsEventOccurrenceDto {}
+export { SocialEventsContractsEventOccurrenceDtoSchema as SocialEventsContractsEventOccurrenceSchema };
+export interface SocialEventsContractsEventProposal extends SocialEventsContractsEventProposalDto {}
+export { SocialEventsContractsEventProposalDtoSchema as SocialEventsContractsEventProposalSchema };
+export interface SocialEventsContractsEventSeries extends SocialEventsContractsEventSeriesDto {}
+export { SocialEventsContractsEventSeriesDtoSchema as SocialEventsContractsEventSeriesSchema };
+export interface SocialEventsContractsProposalVote extends SocialEventsContractsProposalVoteDto {}
+export { SocialEventsContractsProposalVoteDtoSchema as SocialEventsContractsProposalVoteSchema };
 export interface SocialFeedFeedAuthor extends SocialFeedFeedAuthorDto {}
 export { SocialFeedFeedAuthorDtoSchema as SocialFeedFeedAuthorSchema };
 export interface SocialFeedFeedEngagement extends SocialFeedFeedEngagementDto {}

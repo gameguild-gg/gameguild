@@ -1,5 +1,6 @@
 'use server';
 
+import { getPublicCourseProducts } from '../services/course-products';
 import { auth, getToken } from '@/auth';
 import { createServerClient, GeneratedApi, type ApiError } from '@game-guild/client';
 import { getLearnerCourseContentHref } from '@/lib/learner/paths';
@@ -30,6 +31,7 @@ export interface Product {
 export interface EnrollmentResult {
     success: boolean;
     message: string;
+    /** Authoritative enrollment record id returned by the backend on success (#1222). */
     enrollmentId?: string;
     learningUrl?: string;
 }
@@ -37,6 +39,11 @@ export interface EnrollmentResult {
 export interface CourseCheckoutResult {
     success: boolean;
     message: string;
+    /**
+     * `paymentRequired`: the course is priced and the server found no completed
+     * purchase for this learner.
+     */
+    status?: 'paymentRequired';
     learningUrl?: string;
     amount?: number;
     currency?: string;
@@ -45,7 +52,6 @@ export interface CourseCheckoutResult {
 }
 
 type PublicCourseDto = GeneratedApi.LearningCoursesProgram;
-type PublicProductDto = GeneratedApi.CommerceProductsProduct;
 
 const DEFAULT_API_URL = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
 
@@ -83,41 +89,6 @@ function createAuthenticatedClient(accessToken: string) {
         baseUrl: getApiUrl(),
         auth: { getAccessToken: async () => accessToken },
     });
-}
-
-function createPublicProductsModule() {
-    const client = createServerClient({
-        baseUrl: getApiUrl(),
-    });
-
-    return new GeneratedApi.CommerceProductsModule(client);
-}
-
-function mapStorefrontProduct(product: PublicProductDto): Product | null {
-    if (!product.id || !product.name) {
-        return null;
-    }
-
-    const pricing = product.pricing ?? [];
-    const primaryPricing =
-        pricing.find((entry) => entry.isDefault) ??
-        pricing.find((entry) => typeof entry.currentPrice === 'number') ??
-        pricing[0];
-
-    const price =
-        primaryPricing?.currentPrice ??
-        primaryPricing?.salePrice ??
-        primaryPricing?.basePrice ??
-        0;
-
-    return {
-        id: product.id,
-        name: product.name,
-        type: product.type,
-        price,
-        currency: primaryPricing?.currency ?? 'USD',
-        description: product.description ?? product.shortDescription ?? undefined,
-    };
 }
 
 async function resolvePublishedCourseBySlug(courseSlug: string): Promise<{ course?: PublicCourseDto; error?: string }> {
@@ -203,36 +174,8 @@ export async function getCourseEnrollmentStatus(courseSlug: string): Promise<Enr
 }
 
 export async function getProductsContainingCourse(courseSlug: string): Promise<Product[]> {
-    try {
-        const { course } = await resolvePublishedCourseBySlug(courseSlug);
-        if (!course?.id) {
-            return [];
-        }
-
-        const programs = createPublicProgramsModule();
-        const products = createPublicProductsModule();
-        const courseProductsResult = await programs.getCoursesProducts(course.id);
-
-        if (!courseProductsResult.ok) {
-            return [];
-        }
-
-        const productIds = [...new Set(courseProductsResult.data.filter((productId): productId is string => typeof productId === 'string' && productId.length > 0))];
-        if (productIds.length === 0) {
-            return [];
-        }
-
-        const productResults = await Promise.all(
-            productIds.map(async (productId) => {
-                const result = await products.getProductsForGetProductsByProductId(productId, { includePricing: true });
-                return result.ok ? mapStorefrontProduct(result.data) : null;
-            })
-        );
-
-        return productResults.filter((product): product is Product => product !== null);
-    } catch {
-        return [];
-    }
+    const { course } = await resolvePublishedCourseBySlug(courseSlug);
+    return course?.id ? (await getPublicCourseProducts(course.id)) ?? [] : [];
 }
 
 export async function enrollInFreeCourse(courseSlug: string): Promise<EnrollmentResult> {
@@ -273,6 +216,8 @@ export async function enrollInFreeCourse(courseSlug: string): Promise<Enrollment
         return {
             success: true,
             message: 'Enrollment complete. You can continue in the learning app now.',
+            // Authoritative enrollment id for verified conversion tracking (#1222).
+            enrollmentId: enrollmentResult.data.enrollmentId ?? undefined,
             learningUrl: getLearnerCourseContentHref(courseSlug),
         };
     } catch (error) {
@@ -283,6 +228,11 @@ export async function enrollInFreeCourse(courseSlug: string): Promise<Enrollment
     }
 }
 
+/**
+ * Opens the classroom for a course product. The server grants a free product itself
+ * and opens a priced one only against a completed purchase (#1298 J3): nothing sent
+ * from here proves a payment, so nothing of the kind is sent.
+ */
 export async function completeCourseCheckout(courseSlug: string, productId: string): Promise<CourseCheckoutResult> {
     try {
         const accessToken = await getAuthenticatedAccessToken();
@@ -318,14 +268,21 @@ export async function completeCourseCheckout(courseSlug: string, productId: stri
         }>({
             method: 'POST',
             path: `/v1/courses/${course.id}/checkout/complete`,
-            body: {
-                productId,
-                paymentProviderReference: `gameguild-checkout-${course.id}-${productId}`,
-                paymentMethod: 'test_card',
-            },
+            body: { productId },
         });
 
         if (!result.ok) {
+            // A purchase that was just paid may not be confirmed yet, so the learner
+            // is told to try again rather than sent away.
+            if (result.error?.status === 402) {
+                return {
+                    success: false,
+                    status: 'paymentRequired',
+                    message:
+                        'No completed purchase was found for this course yet. If you have just paid, wait a moment and try again.',
+                };
+            }
+
             return {
                 success: false,
                 message: formatApiError(result.error),

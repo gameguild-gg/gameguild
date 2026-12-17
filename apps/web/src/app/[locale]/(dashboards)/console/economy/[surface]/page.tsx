@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 
 const allowed = new Set<EconomyConsoleSurface>([
   'payout-operations', 'risk-reviews', 'policies', 'reserves', 'ledger', 'kill-switches',
-  'ad-rewards', 'marketplace', 'bounties', 'treasury', 'legacy-migration',
+  'ad-rewards', 'marketplace', 'bounties', 'treasury',
 ]);
 
 export default async function EconomyConsoleSurfacePage({ params }: { params: Promise<{ surface: string }> }) {

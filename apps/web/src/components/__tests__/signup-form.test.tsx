@@ -1,8 +1,8 @@
 import { afterEach, beforeEach, describe, it, expect, vi } from 'vitest';
+import { renderAccountForm } from '@/test/render-account-form';
 import { screen, waitFor } from '@testing-library/react';
 import {
   createMockUseAuth,
-  renderWithUser,
   type MockUseAuthReturn,
 } from '@/test/auth-test-helpers';
 
@@ -27,27 +27,6 @@ vi.mock('@game-guild/client/react', () => ({
   useAuth: () => mockAuth,
 }));
 
-vi.mock('@/i18n/navigation', () => ({
-  Link: ({
-    children,
-    href,
-    locale,
-    ...rest
-  }: {
-    children: React.ReactNode;
-    href: string;
-    locale?: string;
-  }) => (
-    <a href={locale ? `/${locale}${href}` : href} data-locale={locale} {...rest}>
-      {children}
-    </a>
-  ),
-}));
-
-vi.mock('next-intl', () => ({
-  useLocale: () => 'en-US',
-}));
-
 const { SignupForm } = await import('@/components/signup-form');
 
 /* ------------------------------------------------------------------ */
@@ -63,29 +42,49 @@ describe('SignupForm', () => {
   /* ---------- Rendering ---------- */
 
   it('renders the signup form with all required elements', () => {
-    renderWithUser(<SignupForm />);
+    renderAccountForm(<SignupForm />);
 
-    expect(screen.getByText('Create your GameGuild account')).toBeInTheDocument();
-    expect(screen.getByLabelText('Full Name')).toBeInTheDocument();
+    expect(screen.getByText('Create your account')).toBeInTheDocument();
+    expect(screen.getByLabelText('Full name')).toBeInTheDocument();
     expect(screen.getByLabelText('Email')).toBeInTheDocument();
     expect(screen.getByLabelText('Password')).toBeInTheDocument();
-    expect(screen.getByLabelText('Confirm Password')).toBeInTheDocument();
+    expect(screen.getByLabelText('Confirm password')).toBeInTheDocument();
     expect(
       screen.getByRole('button', { name: /create account$/i })
     ).toBeInTheDocument();
   });
 
   it('renders navigation links', () => {
-    renderWithUser(<SignupForm />);
+    renderAccountForm(<SignupForm />);
 
-    expect(screen.getByText('Sign in')).toHaveAttribute('href', '/en-US/sign-in?redirectTo=%2F');
+    expect(screen.getByText('Sign in')).toHaveAttribute('href', '/sign-in?redirectTo=%2F');
     // Terms of Service / Privacy Policy moved to the shared (auth) layout footer.
+  });
+
+  it('keeps password visibility controls distinct and localizes the return path', async () => {
+    const { user } = renderAccountForm(<SignupForm redirectTo="/pt-BR/feed" />, 'pt-BR');
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Crie sua conta');
+    expect(screen.getByText('Entrar')).toHaveAttribute('href', '/pt-BR/sign-in?redirectTo=%2Fpt-BR%2Ffeed');
+    await user.click(screen.getByRole('button', { name: 'Mostrar confirmação da senha' }));
+    expect(screen.getByLabelText('Confirmar senha')).toHaveAttribute('type', 'text');
+    expect(screen.getByLabelText('Senha')).toHaveAttribute('type', 'password');
+  });
+
+  it('focuses the first invalid field and associates the email error', async () => {
+    const { user } = renderAccountForm(<SignupForm />);
+    await user.type(screen.getByLabelText('Full name'), 'Alex');
+    const email = screen.getByLabelText('Email');
+    await user.type(email, 'alex@');
+    await user.click(screen.getByRole('button', { name: 'Create account' }));
+    expect(email).toHaveFocus();
+    expect(email).toHaveAccessibleDescription('Enter a valid email address.');
+    expect(mockAuth.signUp).not.toHaveBeenCalled();
   });
 
   /* ---------- Client-side validation ---------- */
 
   it('shows error when name is empty on submit', async () => {
-    const { user } = renderWithUser(<SignupForm />);
+    const { user } = renderAccountForm(<SignupForm />);
 
     await user.click(
       screen.getByRole('button', { name: /create account$/i })
@@ -96,9 +95,9 @@ describe('SignupForm', () => {
   });
 
   it('shows error when email is empty on submit', async () => {
-    const { user } = renderWithUser(<SignupForm />);
+    const { user } = renderAccountForm(<SignupForm />);
 
-    await user.type(screen.getByLabelText('Full Name'), 'Jo');
+    await user.type(screen.getByLabelText('Full name'), 'Jo');
     await user.click(
       screen.getByRole('button', { name: /create account$/i })
     );
@@ -108,9 +107,9 @@ describe('SignupForm', () => {
   });
 
   it('shows error when password is empty on submit', async () => {
-    const { user } = renderWithUser(<SignupForm />);
+    const { user } = renderAccountForm(<SignupForm />);
 
-    await user.type(screen.getByLabelText('Full Name'), 'Jo');
+    await user.type(screen.getByLabelText('Full name'), 'Jo');
     await user.type(screen.getByLabelText('Email'), 'j@e.co');
     await user.click(
       screen.getByRole('button', { name: /create account$/i })
@@ -120,12 +119,12 @@ describe('SignupForm', () => {
   });
 
   it('shows error when password is less than 8 characters', async () => {
-    const { user } = renderWithUser(<SignupForm />);
+    const { user } = renderAccountForm(<SignupForm />);
 
-    await user.type(screen.getByLabelText('Full Name'), 'Jo');
+    await user.type(screen.getByLabelText('Full name'), 'Jo');
     await user.type(screen.getByLabelText('Email'), 'j@e.co');
     await user.type(screen.getByLabelText('Password'), 'short');
-    await user.type(screen.getByLabelText('Confirm Password'), 'short');
+    await user.type(screen.getByLabelText('Confirm password'), 'short');
     await user.click(
       screen.getByRole('button', { name: /create account$/i })
     );
@@ -136,9 +135,9 @@ describe('SignupForm', () => {
   });
 
   it('shows error when confirm password is empty', async () => {
-    const { user } = renderWithUser(<SignupForm />);
+    const { user } = renderAccountForm(<SignupForm />);
 
-    await user.type(screen.getByLabelText('Full Name'), 'Jo');
+    await user.type(screen.getByLabelText('Full name'), 'Jo');
     await user.type(screen.getByLabelText('Email'), 'j@e.co');
     await user.type(screen.getByLabelText('Password'), '12345678');
     await user.click(
@@ -151,12 +150,12 @@ describe('SignupForm', () => {
   });
 
   it('shows error when passwords do not match', async () => {
-    const { user } = renderWithUser(<SignupForm />);
+    const { user } = renderAccountForm(<SignupForm />);
 
-    await user.type(screen.getByLabelText('Full Name'), 'Jo');
+    await user.type(screen.getByLabelText('Full name'), 'Jo');
     await user.type(screen.getByLabelText('Email'), 'j@e.co');
     await user.type(screen.getByLabelText('Password'), '12345678');
-    await user.type(screen.getByLabelText('Confirm Password'), '12345679');
+    await user.type(screen.getByLabelText('Confirm password'), '12345679');
     await user.click(
       screen.getByRole('button', { name: /create account$/i })
     );
@@ -165,7 +164,7 @@ describe('SignupForm', () => {
   }, 10000);
 
   it('shows multiple field errors simultaneously', async () => {
-    const { user } = renderWithUser(<SignupForm />);
+    const { user } = renderAccountForm(<SignupForm />);
 
     // Submit with all fields empty
     await user.click(
@@ -178,7 +177,7 @@ describe('SignupForm', () => {
   });
 
   it('clears individual field error when user starts typing', async () => {
-    const { user } = renderWithUser(<SignupForm />);
+    const { user } = renderAccountForm(<SignupForm />);
 
     // Trigger errors
     await user.click(
@@ -187,7 +186,7 @@ describe('SignupForm', () => {
     expect(screen.getByText('Full name is required.')).toBeInTheDocument();
 
     // Typing in name clears only name error
-    await user.type(screen.getByLabelText('Full Name'), 'J');
+    await user.type(screen.getByLabelText('Full name'), 'J');
     expect(
       screen.queryByText('Full name is required.')
     ).not.toBeInTheDocument();
@@ -198,12 +197,12 @@ describe('SignupForm', () => {
   /* ---------- Successful submission ---------- */
 
   it('calls signUp with correct data on valid submission', async () => {
-    const { user } = renderWithUser(<SignupForm />);
+    const { user } = renderAccountForm(<SignupForm />);
 
-    await user.type(screen.getByLabelText('Full Name'), 'Jo Do');
+    await user.type(screen.getByLabelText('Full name'), 'Jo Do');
     await user.type(screen.getByLabelText('Email'), 'jo@e.co');
     await user.type(screen.getByLabelText('Password'), '12345678');
-    await user.type(screen.getByLabelText('Confirm Password'), '12345678');
+    await user.type(screen.getByLabelText('Confirm password'), '12345678');
     await user.click(
       screen.getByRole('button', { name: /create account$/i })
     );
@@ -215,21 +214,45 @@ describe('SignupForm', () => {
       password: '12345678',
       firstName: 'Jo',
       lastName: 'Do',
-      redirectTo: '/',
+      // #1298 J1: the new account lands on the verification page.
+      redirectTo: '/verify?email=jo%40e.co&new=1&redirectTo=%2F',
       turnstileToken: null,
     });
   }, 10000);
 
-  it('derives username from email prefix', async () => {
-    const { user } = renderWithUser(<SignupForm />);
+  it('sends the new account to verify its email, remembering where the visitor was heading', async () => {
+    const { user } = renderAccountForm(<SignupForm redirectTo="/workspace/learn?tab=courses" />);
 
-    await user.type(screen.getByLabelText('Full Name'), 'Jan');
+    await user.type(screen.getByLabelText('Full name'), 'Jo Do');
+    await user.type(screen.getByLabelText('Email'), 'jo@e.co');
+    await user.type(screen.getByLabelText('Password'), '12345678');
+    await user.type(screen.getByLabelText('Confirm password'), '12345678');
+    await user.click(screen.getByRole('button', { name: /create account$/i }));
+
+    expect(mockAuth.signUp).toHaveBeenCalledWith(
+      expect.objectContaining({
+        email: 'jo@e.co',
+        redirectTo:
+          '/verify?email=jo%40e.co&new=1&redirectTo=%2Fworkspace%2Flearn%3Ftab%3Dcourses',
+      }),
+    );
+    // The sign-in link keeps pointing at the original target.
+    expect(screen.getByText('Sign in')).toHaveAttribute(
+      'href',
+      '/sign-in?redirectTo=%2Fworkspace%2Flearn%3Ftab%3Dcourses',
+    );
+  }, 10000);
+
+  it('derives username from email prefix', async () => {
+    const { user } = renderAccountForm(<SignupForm />);
+
+    await user.type(screen.getByLabelText('Full name'), 'Jan');
     await user.type(
       screen.getByLabelText('Email'),
       'j.s@e.co'
     );
     await user.type(screen.getByLabelText('Password'), '12345678');
-    await user.type(screen.getByLabelText('Confirm Password'), '12345678');
+    await user.type(screen.getByLabelText('Confirm password'), '12345678');
     await user.click(
       screen.getByRole('button', { name: /create account$/i })
     );
@@ -242,12 +265,12 @@ describe('SignupForm', () => {
   }, 10000);
 
   it('handles single name (no last name)', async () => {
-    const { user } = renderWithUser(<SignupForm />);
+    const { user } = renderAccountForm(<SignupForm />);
 
-    await user.type(screen.getByLabelText('Full Name'), 'Mdn');
+    await user.type(screen.getByLabelText('Full name'), 'Mdn');
     await user.type(screen.getByLabelText('Email'), 'm@t.co');
     await user.type(screen.getByLabelText('Password'), '12345678');
-    await user.type(screen.getByLabelText('Confirm Password'), '12345678');
+    await user.type(screen.getByLabelText('Confirm password'), '12345678');
     await user.click(
       screen.getByRole('button', { name: /create account$/i })
     );
@@ -264,15 +287,15 @@ describe('SignupForm', () => {
 
   it('shows loading text and disables inputs while loading', () => {
     mockAuth = createMockUseAuth({ isLoading: true });
-    renderWithUser(<SignupForm />);
+    renderAccountForm(<SignupForm />);
 
     expect(
       screen.getByRole('button', { name: /creating account/i })
     ).toBeDisabled();
-    expect(screen.getByLabelText('Full Name')).toBeDisabled();
+    expect(screen.getByLabelText('Full name')).toBeDisabled();
     expect(screen.getByLabelText('Email')).toBeDisabled();
     expect(screen.getByLabelText('Password')).toBeDisabled();
-    expect(screen.getByLabelText('Confirm Password')).toBeDisabled();
+    expect(screen.getByLabelText('Confirm password')).toBeDisabled();
   });
 
   /* ---------- Error display ---------- */
@@ -281,9 +304,9 @@ describe('SignupForm', () => {
     mockAuth = createMockUseAuth({
       error: new Error('Email already registered'),
     });
-    renderWithUser(<SignupForm />);
+    renderAccountForm(<SignupForm />);
 
-    expect(screen.getByText('Email already registered')).toBeInTheDocument();
+    expect(screen.getByText('This email is already registered. Sign in or reset your password.')).toBeInTheDocument();
   });
 
   /* ---------- Handles signUp rejection ---------- */
@@ -292,12 +315,12 @@ describe('SignupForm', () => {
     mockAuth = createMockUseAuth({
       signUp: vi.fn().mockRejectedValue(new Error('Server error')),
     });
-    const { user } = renderWithUser(<SignupForm />);
+    const { user } = renderAccountForm(<SignupForm />);
 
-    await user.type(screen.getByLabelText('Full Name'), 'Jo');
+    await user.type(screen.getByLabelText('Full name'), 'Jo');
     await user.type(screen.getByLabelText('Email'), 'j@e.co');
     await user.type(screen.getByLabelText('Password'), '12345678');
-    await user.type(screen.getByLabelText('Confirm Password'), '12345678');
+    await user.type(screen.getByLabelText('Confirm password'), '12345678');
 
     // Should not throw
     await user.click(
@@ -308,13 +331,13 @@ describe('SignupForm', () => {
   /* ---------- Accessibility ---------- */
 
   it('sets aria-invalid on fields when validation fails', async () => {
-    const { user } = renderWithUser(<SignupForm />);
+    const { user } = renderAccountForm(<SignupForm />);
 
     await user.click(
       screen.getByRole('button', { name: /create account$/i })
     );
 
-    expect(screen.getByLabelText('Full Name')).toHaveAttribute(
+    expect(screen.getByLabelText('Full name')).toHaveAttribute(
       'aria-invalid',
       'true'
     );
@@ -327,7 +350,7 @@ describe('SignupForm', () => {
   /* ---------- className forwarding ---------- */
 
   it('forwards className prop', () => {
-    const { container } = renderWithUser(
+    const { container } = renderAccountForm(
       <SignupForm className="custom-class" />
     );
 
@@ -365,19 +388,19 @@ describe('SignupForm guest upgrade', () => {
   }
 
   async function submitValidForm() {
-    const { user } = renderWithUser(
+    const { user } = renderAccountForm(
       <SignupForm guestSessionId={guestSessionId} />,
     );
 
-    await user.type(screen.getByLabelText('Full Name'), 'Jo Do');
+    await user.type(screen.getByLabelText('Full name'), 'Jo Do');
     await user.type(screen.getByLabelText('Email'), 'jo@e.co');
     await user.type(screen.getByLabelText('Password'), '12345678');
-    await user.type(screen.getByLabelText('Confirm Password'), '12345678');
+    await user.type(screen.getByLabelText('Confirm password'), '12345678');
     await user.click(screen.getByRole('button', { name: /create account$/i }));
   }
 
   it('renders the guest upgrade notice when arriving from the guest banner', () => {
-    renderWithUser(
+    renderAccountForm(
       <SignupForm
         guestSessionId={guestSessionId}
         guestUpgradeNotice="Your guest session will be linked to your new account."
@@ -419,7 +442,7 @@ describe('SignupForm guest upgrade', () => {
       password: '12345678',
       firstName: 'Jo',
       lastName: 'Do',
-      redirectTo: '/',
+      redirectTo: '/verify?email=jo%40e.co&new=1&redirectTo=%2F',
       turnstileToken: null,
     });
   }, 10000);
@@ -430,14 +453,14 @@ describe('SignupForm guest upgrade', () => {
       signUp: vi.fn().mockRejectedValue(new Error('Email taken')),
     });
 
-    const { user } = renderWithUser(
+    const { user } = renderAccountForm(
       <SignupForm guestSessionId={guestSessionId} />,
     );
 
-    await user.type(screen.getByLabelText('Full Name'), 'Jo Do');
+    await user.type(screen.getByLabelText('Full name'), 'Jo Do');
     await user.type(screen.getByLabelText('Email'), 'jo@e.co');
     await user.type(screen.getByLabelText('Password'), '12345678');
-    await user.type(screen.getByLabelText('Confirm Password'), '12345678');
+    await user.type(screen.getByLabelText('Confirm password'), '12345678');
     await user.click(screen.getByRole('button', { name: /create account$/i }));
 
     expect(
@@ -457,14 +480,14 @@ describe('SignupForm Turnstile', () => {
   });
 
   it('renders nothing when the site key is unset and still submits with a null token', async () => {
-    const { user } = renderWithUser(<SignupForm />);
+    const { user } = renderAccountForm(<SignupForm />);
 
     expect(screen.queryByRole('group', { name: /bot verification/i })).not.toBeInTheDocument();
 
-    await user.type(screen.getByLabelText('Full Name'), 'Jo Do');
+    await user.type(screen.getByLabelText('Full name'), 'Jo Do');
     await user.type(screen.getByLabelText('Email'), 'jo@e.co');
     await user.type(screen.getByLabelText('Password'), '12345678');
-    await user.type(screen.getByLabelText('Confirm Password'), '12345678');
+    await user.type(screen.getByLabelText('Confirm password'), '12345678');
     await user.click(screen.getByRole('button', { name: /create account$/i }));
 
     expect(mockAuth.signUp).toHaveBeenCalledWith(
@@ -479,15 +502,15 @@ describe('SignupForm Turnstile', () => {
         .mockRejectedValueOnce(new Error('Email already exists'))
         .mockResolvedValue(undefined),
     });
-    const { user } = renderWithUser(<SignupForm />);
+    const { user } = renderAccountForm(<SignupForm />);
 
     expect(turnstileHarness.captured).not.toBeNull();
     turnstileHarness.captured!.onToken('tok-signup');
 
-    await user.type(screen.getByLabelText('Full Name'), 'Jo Do');
+    await user.type(screen.getByLabelText('Full name'), 'Jo Do');
     await user.type(screen.getByLabelText('Email'), 'jo@e.co');
     await user.type(screen.getByLabelText('Password'), '12345678');
-    await user.type(screen.getByLabelText('Confirm Password'), '12345678');
+    await user.type(screen.getByLabelText('Confirm password'), '12345678');
     await user.click(screen.getByRole('button', { name: /create account$/i }));
 
     await waitFor(() => {

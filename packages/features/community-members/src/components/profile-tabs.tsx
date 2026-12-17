@@ -46,21 +46,21 @@ export function ProfileTabs({
   return (
     <Tabs defaultValue={defaultTab} className="space-y-6">
       <TabsList className="bg-slate-800/50 border-purple-500/20">
-        <TabsTrigger value="portfolio" className="data-[state=active]:bg-purple-600">
+        <TabsTrigger value="portfolio" className="data-active:bg-purple-600">
           Portfolio
         </TabsTrigger>
         {myProjectsSlot ? (
-          <TabsTrigger value="projects" className="data-[state=active]:bg-purple-600">
+          <TabsTrigger value="projects" className="data-active:bg-purple-600">
             My Projects
           </TabsTrigger>
         ) : null}
-        <TabsTrigger value="skills" className="data-[state=active]:bg-purple-600">
+        <TabsTrigger value="skills" className="data-active:bg-purple-600">
           Skills
         </TabsTrigger>
-        <TabsTrigger value="activity" className="data-[state=active]:bg-purple-600">
+        <TabsTrigger value="activity" className="data-active:bg-purple-600">
           Activity
         </TabsTrigger>
-        <TabsTrigger value="about" className="data-[state=active]:bg-purple-600">
+        <TabsTrigger value="about" className="data-active:bg-purple-600">
           About
         </TabsTrigger>
       </TabsList>

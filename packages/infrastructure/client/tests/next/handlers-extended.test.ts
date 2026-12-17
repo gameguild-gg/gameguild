@@ -215,8 +215,30 @@ describe('Handlers — signIn extended', () => {
     });
 
     const response = await POST(request);
-    // signIn returning string → redirect
     expect(response.status).toBe(302);
+    expect(response.headers.get('location')).toBe('http://redirect.example.com/path');
+  });
+
+  it('falls back to the app when the sign-in redirect policy returns a non-HTTP destination', async () => {
+    const config = makeConfig();
+    config.callbacks.redirect = () => 'mailto:admin@example.test';
+    const { POST } = createHandlers(config);
+
+    const request = buildRequest('/api/auth/signin', {
+      method: 'POST',
+      body: JSON.stringify({
+        csrfToken: 'csrf-token-value',
+        provider: 'credentials',
+        email: 'test@test.com',
+        password: 'pw',
+        redirectTo: '/dashboard',
+      }),
+      cookies: { '__me.csrf-token': 'csrf-cookie-value' },
+    });
+
+    const response = await POST(request);
+    expect(response.status).toBe(302);
+    expect(response.headers.get('location')).toBe(new URL(request.url).origin);
   });
 
   it('should redirect with redirectTo after successful signin', async () => {

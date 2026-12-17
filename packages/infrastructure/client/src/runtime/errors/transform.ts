@@ -15,6 +15,8 @@ interface ProblemDetails {
   status?: number;
   detail?: string;
   message?: string;
+  /** A bare `{ error: "..." }` body, as the MFA endpoints answer instead of ProblemDetails. */
+  error?: string;
   instance?: string;
   traceId?: string;
   errors?: Record<string, string[]>;
@@ -37,7 +39,13 @@ export async function createApiError(response: Response): Promise<ApiError> {
   }
 
   const code = statusToErrorCode(status, body);
-  const message = body?.title || body?.detail || (typeof body?.message === 'string' ? body.message : '') || response.statusText || 'Unknown error';
+  const message =
+    body?.title ||
+    body?.detail ||
+    (typeof body?.message === 'string' ? body.message : '') ||
+    (typeof body?.error === 'string' ? body.error : '') ||
+    response.statusText ||
+    'Unknown error';
 
   const error: ApiError = {
     name: 'ApiError',
@@ -51,9 +59,16 @@ export async function createApiError(response: Response): Promise<ApiError> {
     ...(body ? { metadata: { problem: body } } : {}),
   };
 
-  // Preserve the verification demand for callers; HTTP 403 remains an authorization error.
-  if (status === 403 && body?.stepUpRequired === true) {
+  // Preserve the verification demand for callers; HTTP 403/423 step-up challenges carry
+  // the operation binding and enrolled methods the UI needs to complete fresh verification.
+  if ((status === 403 || status === 423) && body?.stepUpRequired === true) {
     return { ...error, metadata: { problem: body, stepUp: body } };
+  }
+
+  // Preserve the cooling-off payload: the MFA recovery "continue" endpoint answers HTTP 425
+  // with the remaining wait, which is the only thing a caller can act on.
+  if (status === 425 && body) {
+    return { ...error, metadata: { body } };
   }
 
   // Add field errors for validation errors

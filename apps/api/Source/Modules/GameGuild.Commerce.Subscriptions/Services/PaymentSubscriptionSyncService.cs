@@ -1,4 +1,5 @@
 using GameGuild.Commerce.Payments;
+using GameGuild.CQRS;
 using Microsoft.Extensions.Logging;
 
 namespace GameGuild.Commerce.Subscriptions;
@@ -12,7 +13,10 @@ public sealed class PaymentSubscriptionSyncService(
     ISubscriptionRepository subscriptionRepository,
     ISubscriptionInvoiceMaterializer invoiceMaterializer,
     ISubscriptionLifecycleService lifecycleService,
-    ILogger<PaymentSubscriptionSyncService> logger) : IPaymentSubscriptionSyncService
+    ILogger<PaymentSubscriptionSyncService> logger,
+    ISubscriptionPlanRepository? planRepository = null,
+    ISubscriptionPlanFamilyGuard? planFamilyGuard = null,
+    IPublisher? publisher = null) : IPaymentSubscriptionSyncService
 {
     public Task SyncSuccessfulPaymentAsync(
         Guid paymentId,
@@ -78,9 +82,11 @@ public sealed class PaymentSubscriptionSyncService(
 
         if (result.IsSuccess)
         {
+            var activated = false;
             if (subscription.Status == SubscriptionStatus.PendingActivation)
             {
                 subscription.Activate();
+                activated = true;
             }
 
             await subscriptionRepository.UpdateAsync(subscription, cancellationToken).ConfigureAwait(false);
@@ -88,6 +94,28 @@ public sealed class PaymentSubscriptionSyncService(
                 "Payment {PaymentId} synced to subscription {SubscriptionId}",
                 paymentId,
                 subscriptionId.Value);
+
+            if (publisher is not null && subscription.TenantId.HasValue)
+            {
+                if (activated)
+                {
+                    await publisher
+                        .Publish(new SubscriptionActivatedEvent(subscription.Id, subscription.TenantId.Value), cancellationToken)
+                        .ConfigureAwait(false);
+                }
+                else
+                {
+                    await publisher
+                        .Publish(
+                            new SubscriptionRenewedEvent(
+                                subscription.Id,
+                                subscription.TenantId.Value,
+                                billingCycleNumber.Value,
+                                new Money(amount, currency)),
+                            cancellationToken)
+                        .ConfigureAwait(false);
+                }
+            }
 
             await MaterializeInvoiceAsync(
                 subscription.Id,
@@ -254,5 +282,106 @@ public sealed class PaymentSubscriptionSyncService(
             "Subscription {SubscriptionId} suspended after a full refund of payment {PaymentId}",
             subscriptionId,
             paymentId);
+    }
+
+    public async Task EnsurePlanFamilyAvailableForActivationAsync(
+        Guid subscriptionId,
+        CancellationToken cancellationToken = default)
+    {
+        if (planFamilyGuard is null || planRepository is null)
+        {
+            return;
+        }
+
+        var subscription = await subscriptionRepository.GetByIdAsync(subscriptionId, cancellationToken)
+            .ConfigureAwait(false);
+        if (subscription is null || !subscription.TenantId.HasValue)
+        {
+            return;
+        }
+
+        var plan = await planRepository.GetByIdAsync(subscription.PlanId, cancellationToken)
+            .ConfigureAwait(false);
+        if (plan is null)
+        {
+            return;
+        }
+
+        await planFamilyGuard
+            .EnsureNoConflictingFamilySubscriptionAsync(
+                subscription.TenantId.Value,
+                plan,
+                excludingSubscriptionId: subscription.Id,
+                cancellationToken: cancellationToken)
+            .ConfigureAwait(false);
+    }
+
+    public async Task<SubscriptionTrialActivationResult> StartVerifiedTrialAsync(
+        Guid subscriptionId,
+        DateTime startedAtUtc,
+        CancellationToken cancellationToken = default)
+    {
+        var subscription = await subscriptionRepository.GetByIdAsync(subscriptionId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new SubscriptionNotFoundException(subscriptionId);
+
+        if (subscription.Status == SubscriptionStatus.Trialing && subscription.TrialEndDate.HasValue)
+        {
+            return new SubscriptionTrialActivationResult(
+                subscription.Id,
+                subscription.TrialEndDate.Value,
+                AlreadyTrialing: true);
+        }
+
+        await EnsurePlanFamilyAvailableForActivationAsync(subscriptionId, cancellationToken)
+            .ConfigureAwait(false);
+
+        var trialEndDate = subscription.BeginVerifiedTrial(startedAtUtc);
+        await subscriptionRepository.UpdateAsync(subscription, cancellationToken).ConfigureAwait(false);
+
+        if (publisher is not null && subscription.TenantId.HasValue)
+        {
+            await publisher
+                .Publish(new TrialStartedEvent(subscription.Id, subscription.TenantId.Value, trialEndDate), cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        logger.LogInformation(
+            "Subscription {SubscriptionId} started verified card-backed trial ending {TrialEndDate}",
+            subscription.Id,
+            trialEndDate);
+
+        return new SubscriptionTrialActivationResult(subscription.Id, trialEndDate, AlreadyTrialing: false);
+    }
+
+    public async Task ActivateZeroAmountSubscriptionAsync(
+        Guid subscriptionId,
+        CancellationToken cancellationToken = default)
+    {
+        var subscription = await subscriptionRepository.GetByIdAsync(subscriptionId, cancellationToken)
+            .ConfigureAwait(false)
+            ?? throw new SubscriptionNotFoundException(subscriptionId);
+
+        if (subscription.Status == SubscriptionStatus.Active)
+        {
+            return;
+        }
+
+        await EnsurePlanFamilyAvailableForActivationAsync(subscriptionId, cancellationToken)
+            .ConfigureAwait(false);
+
+        subscription.Activate();
+        await subscriptionRepository.UpdateAsync(subscription, cancellationToken).ConfigureAwait(false);
+
+        if (publisher is not null && subscription.TenantId.HasValue)
+        {
+            await publisher
+                .Publish(new SubscriptionActivatedEvent(subscription.Id, subscription.TenantId.Value), cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        logger.LogInformation(
+            "Subscription {SubscriptionId} activated after card verification with zero cycle-1 charge",
+            subscription.Id);
     }
 }

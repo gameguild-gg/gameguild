@@ -19,7 +19,7 @@ const publicRoutes = [
   ['Jobs', '/jobs'],
   ['About', '/about'],
   ['Sign in', '/sign-in', 'Welcome back'],
-  ['Sign up', '/sign-up', 'Create your GameGuild account'],
+  ['Sign up', '/sign-up', 'Create your account'],
 ];
 
 const footerRoutes = [
@@ -102,6 +102,45 @@ async function waitForClientHydration(page) {
   await page.waitForTimeout(750);
 }
 
+async function assertSignInFits(page) {
+  for (const route of ['/sign-in', '/pt-BR/sign-in']) {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto(routeUrl(route), { waitUntil: 'domcontentloaded' });
+    await page.locator('form[data-auth-ready="true"]').waitFor();
+
+    if (await page.getByRole('button', { name: /continue as guest|continuar como visitante/i }).count()) {
+      throw new Error(`${route}: public sign-in still offers a guest action`);
+    }
+
+    for (const [width, height] of [[320, 568], [390, 844], [430, 932], [1280, 844], [320, 568]]) {
+      if (page.viewportSize().width !== width || page.viewportSize().height !== height) {
+        await page.setViewportSize({ width, height });
+      }
+      await page.waitForFunction((isShortPhone) => {
+        const card = document.querySelector('form[data-auth-ready]')?.closest('[data-slot="card"]');
+        const viewportWidth = document.documentElement.clientWidth;
+        if (!card || document.documentElement.scrollWidth > viewportWidth + 1) return false;
+
+        const { left, right, bottom } = card.getBoundingClientRect();
+        if (left < 0 || right > viewportWidth + 1) return false;
+        const form = card.querySelector('form');
+        const social = card.querySelector('[data-testid="discord-sign-in-button"]');
+        if (!form || !social || social.getBoundingClientRect().top < form.getBoundingClientRect().bottom) return false;
+        const challengeHeight = card.querySelector('#sign-in-turnstile-container')?.getBoundingClientRect().height ?? 0;
+        const hasWalletOptions = card.querySelector('[data-testid="wallet-sign-in-buttons"] button');
+        if (isShortPhone && !challengeHeight && !hasWalletOptions && bottom > window.innerHeight) return false;
+        return Array.from(card.querySelectorAll('input, button, a, iframe')).every((control) => {
+          const bounds = control.getBoundingClientRect();
+          return !bounds.width || !bounds.height || (bounds.left >= left - 1 && bounds.right <= right + 1);
+        });
+      }, height === 568, { timeout: 8000 }).catch((error) => {
+        throw new Error(`${route}: sign-in controls overflow at ${width} × ${height}px`, { cause: error });
+      });
+    }
+  }
+  await page.context().clearCookies({ name: 'NEXT_LOCALE' });
+}
+
 async function assertSignedInDashboard(page, label) {
   await page.waitForURL('**/dashboard**', { timeout: 20_000 });
   await assertNoErrorOverlay(page, label);
@@ -128,6 +167,7 @@ async function runRealAuthFlow(page) {
   await page.waitForURL('**/sign-in', { timeout: 20_000 });
   await page.getByRole('heading', { name: 'Welcome back', exact: true, level: 1 }).waitFor({ timeout: 20_000 });
 
+  await page.getByRole('link', { name: 'Use a password', exact: true }).click();
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await waitForClientHydration(page);
@@ -193,20 +233,24 @@ async function main() {
 
     await page.goto(routeUrl('/'), { waitUntil: 'domcontentloaded' });
     await waitForClientHydration(page);
+    // #1553 replaced the home page's PublicWebsiteShell with the marketing
+    // Masthead (nav links, no dropdowns). Exercise the Masthead's own desktop
+    // nav; the 'Learn' dropdown lives in the app-shell header, not on `/`.
     const desktopNav = page.getByRole('navigation', { name: 'Main navigation' });
-    await desktopNav.getByRole('button', { name: 'Learn', exact: true }).click();
-    await page.getByRole('menu').getByRole('menuitem', { name: 'Courses', exact: true }).click();
+    await desktopNav.getByRole('link', { name: 'Courses', exact: true }).click();
     await page.waitForURL('**/courses');
-    await page.getByRole('heading', { name: /Build the game development portfolio/i }).waitFor();
+    // The catalog heading is the CourseShelf h2 (courseCatalog.title).
+    await page.getByRole('heading', { name: 'Courses', exact: true }).waitFor();
     await assertSingleVerticalScrollbar(page, 'Courses (desktop 1440px)');
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(routeUrl('/'), { waitUntil: 'domcontentloaded' });
     await waitForClientHydration(page);
-    await page.getByRole('button', { name: 'Open public navigation' }).click();
-    await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'Testing Lab' }).click();
-    await page.waitForURL('**/testing-lab');
-    await page.getByRole('heading', { name: 'Test. Play. Earn.', exact: true, level: 1 }).waitFor();
+    // Masthead mobile menu (aria-label "Menu"), not the shell's Sheet nav.
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await page.getByRole('menu').getByRole('menuitem', { name: 'Community', exact: true }).click();
+    await page.waitForURL('**/community');
+    await page.getByRole('heading', { name: 'Community hub', exact: true, level: 1 }).waitFor();
 
     // Issue #97 was reported at a ~428px mobile width: keep the single-
     // scrollbar guarantee on the courses catalog at mobile size too.
@@ -214,14 +258,20 @@ async function main() {
     await assertNoErrorOverlay(page, 'Courses (mobile 390px)');
     await assertSingleVerticalScrollbar(page, 'Courses (mobile 390px)');
 
+    await assertSignInFits(page);
+
     await page.setViewportSize({ width: 1280, height: 900 });
     await page.goto(routeUrl('/sign-in'), { waitUntil: 'domcontentloaded' });
     await page.getByRole('heading', { name: 'Welcome back', exact: true, level: 1 }).waitFor();
-    await page.getByLabel('Email').waitFor();
+    await page.getByLabel('Email address', { exact: true }).waitFor();
+    if (await page.getByLabel('Password', { exact: true }).count()) {
+      throw new Error('The password field was visible in the default sign-in form');
+    }
+    await page.getByRole('link', { name: 'Use a password', exact: true }).click();
     await page.getByLabel('Password', { exact: true }).waitFor();
 
     await page.goto(routeUrl('/sign-up'), { waitUntil: 'domcontentloaded' });
-    await page.getByRole('heading', { name: /Create your GameGuild account/i }).waitFor();
+    await page.getByRole('heading', { name: /Create your account/i }).waitFor();
     await page.getByLabel('Full Name').waitFor();
     await page.getByLabel('Email').waitFor();
     await page.getByLabel('Password', { exact: true }).waitFor();

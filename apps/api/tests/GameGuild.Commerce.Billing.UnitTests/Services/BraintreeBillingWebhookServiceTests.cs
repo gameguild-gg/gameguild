@@ -174,6 +174,52 @@ public class BraintreeBillingWebhookServiceTests
         restored.CurrencyIsoCode.Should().Be(notification.CurrencyIsoCode);
     }
 
+    // MinimizePayload stores TimestampUtc as the round-trip form of a UTC instant. Read back
+    // with a culture-default parse, the trailing "Z" becomes local time and the instant shifts
+    // by the host offset. The round-trip test above therefore passes on a UTC host when the
+    // read regresses. The tests below assert the kind as well as the ticks, so they fail on
+    // any host (issue #1474).
+    [Fact]
+    public void ParseMinimizedPayload_Should_Read_The_Stored_Timestamp_As_Utc_On_Any_Host()
+    {
+        var notification = ChargedNotification();
+
+        var restored = BraintreeBillingWebhookService.ParseMinimizedPayload(
+            BraintreeBillingWebhookService.MinimizePayload(notification));
+
+        restored.Should().NotBeNull();
+        restored!.TimestampUtc.Should().NotBeNull();
+        restored.TimestampUtc!.Value.Ticks.Should().Be(notification.TimestampUtc!.Value.Ticks);
+        restored.TimestampUtc.Value.Kind.Should().Be(DateTimeKind.Utc);
+    }
+
+    [Theory]
+    [InlineData("{\"kind\":\"subscription_charged_successfully\",\"timestampUtc\":\"2026-12-06T15:00:00Z\"}")]
+    [InlineData("{\"kind\":\"subscription_charged_successfully\",\"timestampUtc\":\"2026-12-06T17:00:00+02:00\"}")]
+    [InlineData("{\"kind\":\"subscription_charged_successfully\",\"timestampUtc\":\"2026-12-06T15:00:00\"}")]
+    public void ParseMinimizedPayload_Should_Read_Every_Timestamp_Form_As_The_Same_Utc_Instant(string payload)
+    {
+        var restored = BraintreeBillingWebhookService.ParseMinimizedPayload(payload);
+
+        restored.Should().NotBeNull();
+        restored!.TimestampUtc.Should().NotBeNull();
+        restored.TimestampUtc!.Value.Ticks.Should().Be(new DateTime(2026, 12, 6, 15, 0, 0, DateTimeKind.Utc).Ticks);
+        restored.TimestampUtc.Value.Kind.Should().Be(DateTimeKind.Utc);
+    }
+
+    [Theory]
+    [InlineData("{}")]
+    [InlineData("{\"kind\":\"subscription_charged_successfully\",\"timestampUtc\":null}")]
+    [InlineData("{\"kind\":\"subscription_charged_successfully\",\"timestampUtc\":1765027200}")]
+    [InlineData("{\"kind\":\"subscription_charged_successfully\",\"timestampUtc\":\"not-an-instant\"}")]
+    public void ParseMinimizedPayload_Should_Leave_A_Missing_Or_Malformed_Timestamp_Null(string payload)
+    {
+        var restored = BraintreeBillingWebhookService.ParseMinimizedPayload(payload);
+
+        restored.Should().NotBeNull();
+        restored!.TimestampUtc.Should().BeNull();
+    }
+
     [Fact]
     public async Task ReplayBraintreeWebhookAsync_Should_Refuse_Unverified_Rows()
     {
@@ -224,6 +270,52 @@ public class BraintreeBillingWebhookServiceTests
 
         result.Processed.Should().BeTrue();
         row.IsProcessed.Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task ReplayBraintreeWebhookAsync_Should_Record_The_Payment_At_The_Stored_Utc_Instant()
+    {
+        var notification = ChargedNotification();
+        var row = new BillingWebhookEvent
+        {
+            ExternalEventId = BraintreeBillingWebhookService.DeriveEventId(notification),
+            Provider = PaymentProviders.Braintree,
+            EventType = notification.Kind,
+            Payload = BraintreeBillingWebhookService.MinimizePayload(notification)
+        };
+        row.MarkSignatureVerified();
+
+        var repository = new Mock<IBillingWebhookRepository>();
+        repository
+            .Setup(r => r.UpdateAsync(It.IsAny<BillingWebhookEvent>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((BillingWebhookEvent e, CancellationToken _) => e);
+
+        var subscription = new Subscription(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), BillingCycle.Monthly, new Money(10m, "USD"), DateTime.UtcNow);
+        var query = new Mock<ISubscriptionQueryService>();
+        query.Setup(q => q.GetByExternalIdAsync(notification.SubscriptionId!, It.IsAny<CancellationToken>())).ReturnsAsync(subscription);
+        var billing = new Mock<ISubscriptionBillingService>();
+
+        var service = new BraintreeBillingWebhookService(
+            repository.Object,
+            Mock.Of<IBraintreeWebhookVerificationService>(),
+            NullLogger<BraintreeBillingWebhookService>.Instance,
+            Mock.Of<ISubscriptionLifecycleService>(),
+            query.Object,
+            billing.Object,
+            Mock.Of<ISubscriptionExternalIdService>());
+
+        var result = await service.ReplayBraintreeWebhookAsync(row, CancellationToken.None);
+
+        result.Processed.Should().BeTrue();
+        var paidAt = notification.TimestampUtc!.Value;
+        billing.Verify(
+            b => b.RecordPaymentAsync(
+                subscription.Id,
+                notification.Amount!.Value,
+                notification.CurrencyIsoCode!,
+                It.Is<DateTime>(at => at.Ticks == paidAt.Ticks && at.Kind == DateTimeKind.Utc),
+                It.IsAny<CancellationToken>()),
+            Times.Once);
     }
 
     private static IBraintreeWebhookVerificationService Verified(BraintreeWebhookNotification notification)

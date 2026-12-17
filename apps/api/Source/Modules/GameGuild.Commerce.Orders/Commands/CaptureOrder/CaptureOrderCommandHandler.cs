@@ -60,12 +60,9 @@ public sealed class CaptureOrderCommandHandler(
                     "The order does not contain authoritative payable line-item snapshots."));
         }
 
-        if (order.LineItems.Any(lineItem => lineItem.IsSubscription))
+        if (SubscriptionLineOrderGuard.HoldsSubscriptionLine(order))
         {
-            return Result.Failure<OrderOperationResult>(
-                Error.Forbidden(
-                    "Orders.SubscriptionAuthorityRequired",
-                    "Subscription products require the authoritative subscription checkout."));
+            return Result.Failure<OrderOperationResult>(SubscriptionLineOrderGuard.Refusal());
         }
 
         var paymentMethodError = paymentProcessor.GetPaymentMethodValidationError(request.PaymentMethodId);

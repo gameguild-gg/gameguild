@@ -8,10 +8,11 @@ interface Props {
 
 export default async function ResetPasswordPage({ searchParams }: Props) {
   const query = await searchParams;
+  const token = typeof query?.token === 'string' ? query.token.trim() : '';
   return (
     <>
       <AuthErrorNotice errorCode={query?.error} />
-      <ResetPasswordForm token={query?.token ?? ''} onReset={completePasswordResetAction} />
+      <ResetPasswordForm token={token} onReset={completePasswordResetAction} />
     </>
   );
 }

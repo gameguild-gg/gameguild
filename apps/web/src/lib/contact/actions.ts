@@ -2,6 +2,7 @@
 
 import { verifyTurnstileToken } from '@/lib/antibot/turnstile';
 import { forwardedIpHeaders } from '@/lib/server/forwarded-headers';
+import { assertSafeServiceUrl } from '@/lib/security/safe-remote-url';
 import { createServerClient } from '@game-guild/client';
 
 type ContactLeadInput = {
@@ -56,6 +57,35 @@ function getFirstProblemDetailError(payload: unknown): string | null {
     return null;
 }
 
+async function postLead(body: Record<string, string | undefined>) {
+    const url = getApiUrl();
+    return fetch(assertSafeServiceUrl(`${url}/v1/marketing/leads`, url), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', ...(await forwardedIpHeaders()) },
+        body: JSON.stringify(body),
+        cache: 'no-store',
+    });
+}
+
+export async function subscribeNewsletterAction(input: { email: string; locale: string; turnstileToken: string | null }): Promise<'success' | 'invalid' | 'error'> {
+    const email = typeof input?.email === 'string' ? input.email.trim() : '';
+    if (!email || email.length > 200 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return 'invalid';
+    const locale = input.locale === 'pt-BR' ? 'pt-BR' : 'en-US';
+    try {
+        const verification = await verifyTurnstileToken(input.turnstileToken);
+        if (!verification.success) return 'error';
+        const response = await postLead({
+            source: 'newsletter',
+            email,
+            locale,
+            pagePath: locale === 'pt-BR' ? '/pt-BR' : '/',
+        });
+        return response.ok ? 'success' : 'error';
+    } catch {
+        return 'error';
+    }
+}
+
 export async function submitContactLeadAction(input: ContactLeadInput): Promise<ActionResult> {
     const verification = await verifyTurnstileToken(input.turnstileToken);
     if (!verification.success) {
@@ -79,6 +109,8 @@ export async function submitContactLeadAction(input: ContactLeadInput): Promise<
     }
 
     try {
+        // The generated client replaces develop's hand-rolled postLead for the
+        // contact surface; subscribeNewsletterAction still uses postLead below.
         const result = await createServerClient({ baseUrl: getApiUrl() }).request<unknown>({
             method: 'POST',
             path: '/v1/marketing/leads',

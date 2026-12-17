@@ -1,6 +1,7 @@
 #pragma warning disable CS8600, CS8602, CS8604
 
 using System.IdentityModel.Tokens.Jwt;
+using System.Globalization;
 using System.Net;
 using System.Reflection;
 using System.Security.Claims;
@@ -1398,8 +1399,12 @@ public sealed class AuthorizationCoverageCompletionTests
             CustomAttributes: new Dictionary<string, string> { ["department"] = "sales" });
 
         InvokePrivate<bool>(conditional, "EvaluateTimeConditions", "not-json").Should().BeTrue();
-        InvokePrivate<bool>(conditional, "EvaluateTimeConditions", JsonSerializer.Serialize(new { DaysOfWeek = new[] { ((int)SystemClock.UtcNow.DayOfWeek + 1) % 7 } })).Should().BeFalse();
-        InvokePrivate<bool>(conditional, "EvaluateTimeConditions", JsonSerializer.Serialize(new { StartTime = "23:59", EndTime = "00:00" })).Should().BeFalse();
+        // Both read the clock: at a fixed instant the day cannot turn between them, and the last minute of a day is not "23:59".
+        AtFixedClock(NoonOfAnOrdinaryDay, () =>
+        {
+            InvokePrivate<bool>(conditional, "EvaluateTimeConditions", JsonSerializer.Serialize(new { DaysOfWeek = new[] { ((int)SystemClock.UtcNow.DayOfWeek + 1) % 7 } })).Should().BeFalse();
+            InvokePrivate<bool>(conditional, "EvaluateTimeConditions", JsonSerializer.Serialize(new { StartTime = "23:59", EndTime = "00:00" })).Should().BeFalse();
+        });
         InvokePrivate<bool>(conditional, "EvaluateEnvironmentConditions", JsonSerializer.Serialize(new { RequireMfa = true }), conditionalContext with { IsMfaVerified = false }).Should().BeFalse();
         InvokePrivate<bool>(conditional, "EvaluateEnvironmentConditions", JsonSerializer.Serialize(new { MaxRiskScore = 5 }), conditionalContext).Should().BeFalse();
         InvokePrivate<bool>(conditional, "EvaluateEnvironmentConditions", JsonSerializer.Serialize(new { MaxSessionAgeMinutes = 1 }), conditionalContext with { AuthenticationTime = SystemClock.UtcNow.AddMinutes(-5) }).Should().BeFalse();
@@ -1943,7 +1948,9 @@ public sealed class AuthorizationCoverageCompletionTests
             RiskScore: null,
             CustomAttributes: null);
         InvokePrivate<bool>(conditional, "EvaluateTimeConditions", "null").Should().BeTrue();
-        InvokePrivate<bool>(conditional, "EvaluateTimeConditions", """{"StartTime":"00:00","EndTime":"23:59"}""").Should().BeTrue();
+        // The last minute of a day is past "23:59", so this window is checked at a fixed instant.
+        AtFixedClock(NoonOfAnOrdinaryDay, () =>
+            InvokePrivate<bool>(conditional, "EvaluateTimeConditions", """{"StartTime":"00:00","EndTime":"23:59"}""").Should().BeTrue());
         InvokePrivate<bool>(conditional, "EvaluateTimeConditions", """{"StartTime":"bad","EndTime":"23:59"}""").Should().BeTrue();
         var currentTime = TimeOnly.FromDateTime(SystemClock.UtcNow);
         var overnightStart = currentTime.Add(TimeSpan.FromHours(1));
@@ -2305,7 +2312,9 @@ public sealed class AuthorizationCoverageCompletionTests
             .Should().NotThrow();
 
         InvokePrivate<bool>(conditional, "EvaluateTimeConditions", """{"StartTime":"","EndTime":"23:59"}""").Should().BeTrue();
-        InvokePrivate<bool>(conditional, "EvaluateTimeConditions", """{"StartTime":"00:00","EndTime":"00:01"}""").Should().BeFalse();
+        // The window is active right after midnight, so the clock is pinned instead of assumed.
+        AtFixedClock(NoonOfAnOrdinaryDay, () =>
+            InvokePrivate<bool>(conditional, "EvaluateTimeConditions", """{"StartTime":"00:00","EndTime":"00:01"}""").Should().BeFalse());
         var nullParseResult = InvokePrivate<(List<string> Values, bool IsValid)>(
             rulesetProvider,
             "ParseJsonArray",
@@ -2677,12 +2686,16 @@ public sealed class AuthorizationCoverageCompletionTests
         var conditional = new ConditionalPolicyEvaluator(
             Mock.Of<IConditionalPolicyRepository>(),
             NullLogger<ConditionalPolicyEvaluator>.Instance);
-        var futureStart = TimeOnly.FromDateTime(SystemClock.UtcNow.AddSeconds(5));
-        InvokePrivate<bool>(
-                conditional,
-                "EvaluateTimeConditions",
-                $$"""{"StartTime":"{{futureStart:HH:mm:ss}}","EndTime":"23:59:59"}""")
-            .Should().BeFalse();
+        // Five seconds ahead crosses midnight at the end of a day, so the start is taken at a fixed instant.
+        AtFixedClock(NoonOfAnOrdinaryDay, () =>
+        {
+            var futureStart = TimeOnly.FromDateTime(SystemClock.UtcNow.AddSeconds(5));
+            InvokePrivate<bool>(
+                    conditional,
+                    "EvaluateTimeConditions",
+                    $$"""{"StartTime":"{{futureStart:HH:mm:ss}}","EndTime":"23:59:59"}""")
+                .Should().BeFalse();
+        });
 
         var merger = new DefaultPolicyMerger();
         var merged = merger.Merge(
@@ -3016,6 +3029,50 @@ public sealed class AuthorizationCoverageCompletionTests
 
         value = null;
         return false;
+    }
+
+    [Theory]
+    [InlineData("00:00:00", "00:00", "00:01", true)]
+    [InlineData("00:01:00", "00:00", "00:01", true)]
+    [InlineData("00:01:01", "00:00", "00:01", false)]
+    [InlineData("00:02:00", "00:00", "00:01", false)]
+    [InlineData("23:59:30", "22:00", "06:00", true)]
+    [InlineData("03:00:00", "22:00", "06:00", true)]
+    [InlineData("12:00:00", "22:00", "06:00", false)]
+    [InlineData("09:00:00", "09:00", "17:00", true)]
+    [InlineData("17:00:00", "09:00", "17:00", true)]
+    [InlineData("08:59:00", "09:00", "17:00", false)]
+    [InlineData("17:00:01", "09:00", "17:00", false)]
+    public void Time_conditions_follow_the_clock_at_the_edges_of_a_day(string timeOfDay, string start, string end, bool active)
+    {
+        var conditional = new ConditionalPolicyEvaluator(
+            Mock.Of<IConditionalPolicyRepository>(),
+            NullLogger<ConditionalPolicyEvaluator>.Instance);
+        var instant = NoonOfAnOrdinaryDay.Date.Add(TimeSpan.Parse(timeOfDay, CultureInfo.InvariantCulture));
+
+        AtFixedClock(instant, () =>
+            InvokePrivate<bool>(conditional, "EvaluateTimeConditions", $$"""{"StartTime":"{{start}}","EndTime":"{{end}}"}""")
+                .Should().Be(active));
+    }
+
+    private static readonly DateTime NoonOfAnOrdinaryDay = new(2026, 6, 15, 12, 0, 0, DateTimeKind.Utc);
+
+    private static void AtFixedClock(DateTime utcNow, Action assertion)
+    {
+        SystemClock.SetProvider(new FixedTimeProvider(utcNow));
+        try
+        {
+            assertion();
+        }
+        finally
+        {
+            SystemClock.Reset();
+        }
+    }
+
+    private sealed class FixedTimeProvider(DateTime utcNow) : TimeProvider
+    {
+        public override DateTimeOffset GetUtcNow() => new(utcNow, TimeSpan.Zero);
     }
 
     private static ActorContext PrivateActor(object handler)

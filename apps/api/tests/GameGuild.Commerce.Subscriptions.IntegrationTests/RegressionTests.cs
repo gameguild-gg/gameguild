@@ -1,6 +1,7 @@
 using FluentAssertions;
 using GameGuild.API.Database;
 using GameGuild.Commerce.Orders;
+using GameGuild.Identity.Tenants;
 
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Hosting;
@@ -83,7 +84,8 @@ public class RegressionTests : IClassFixture<WebApplicationFactory<GameGuild.API
     public async Task ProcessRenewal_RequiresPayment_And_DoesNotAdvanceBillingPeriod()
     {
         // Arrange
-        var subscriptionId = await SeedActiveSubscriptionAsync();
+        var tenantId = Guid.NewGuid();
+        var subscriptionId = await SeedActiveSubscriptionAsync(tenantId);
         DateTime initialPeriodStart;
         DateTime initialPeriodEnd;
         DateTime initialNextBillingDate;
@@ -96,8 +98,15 @@ public class RegressionTests : IClassFixture<WebApplicationFactory<GameGuild.API
             initialNextBillingDate = subscription.NextBillingDate;
         }
 
+        // The owning tenant asks: an endpoint addressed by a subscription id is scoped
+        // to the caller's tenant (#1298 J3), so the handler's own refusal is reached
+        // only by the tenant the subscription belongs to.
+        using var owner = _factory.CreateClient();
+        owner.DefaultRequestHeaders.Add("Authorization", "Bearer test_integration_token");
+        owner.DefaultRequestHeaders.Add("X-Tenant-Id", tenantId.ToString());
+
         // Act
-        var response = await _client.PostAsync($"/api/v1/subscriptions/{subscriptionId}:renew", null);
+        var response = await owner.PostAsync($"/api/v1/subscriptions/{subscriptionId}:renew", null);
 
         response.StatusCode.Should().Be(HttpStatusCode.BadRequest);
 
@@ -300,15 +309,16 @@ public class RegressionTests : IClassFixture<WebApplicationFactory<GameGuild.API
 
     #region Helper Methods
 
-    private async Task<Guid> SeedActiveSubscriptionAsync()
+    private async Task<Guid> SeedActiveSubscriptionAsync(Guid tenantId)
     {
         using var scope = _factory.Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 
+        await EnsureTenantMembershipAsync(dbContext, tenantId);
         var planId = await SeedSubscriptionPlanAsync(dbContext);
 
         var subscription = new Subscription(
-            tenantId: Guid.NewGuid(),
+            tenantId: tenantId,
             planId: planId,
             createdByUserId: Guid.NewGuid(),
             billingCycle: BillingCycle.Monthly,
@@ -321,6 +331,30 @@ public class RegressionTests : IClassFixture<WebApplicationFactory<GameGuild.API
         await dbContext.SaveChangesAsync();
 
         return subscription.Id;
+    }
+
+    // The test actor becomes a member of the tenant, so a request carrying that
+    // tenant is answered as the tenant's own.
+    private static async Task EnsureTenantMembershipAsync(ApplicationDbContext dbContext, Guid tenantId)
+    {
+        dbContext.Set<Tenant>().Add(new Tenant
+        {
+            Id = tenantId,
+            Name = $"Subscription regression tenant {tenantId:N}",
+            Slug = $"subscription-regression-{tenantId:N}",
+            AdminEmail = "subscriptions-regression-admin@example.test",
+            IsActive = true
+        });
+        dbContext.Set<TenantMember>().Add(new TenantMember
+        {
+            Id = Guid.NewGuid(),
+            TenantId = tenantId,
+            UserId = TestAuthHandler.DefaultUserId,
+            Role = "Member",
+            IsActive = true
+        });
+
+        await dbContext.SaveChangesAsync();
     }
 
     private async Task<Guid> SeedSubscriptionPlanAsync()

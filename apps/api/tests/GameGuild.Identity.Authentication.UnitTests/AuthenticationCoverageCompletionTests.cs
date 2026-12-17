@@ -106,7 +106,7 @@ public sealed class AuthenticationCoverageCompletionTests
         var hash = InvokePrivateStatic<string>(
             typeof(ApiKeyAuthenticationHandler),
             "ComputeHash",
-            "modu-api-key");
+            "sample-api-key");
 
         hash.Should().HaveLength(64);
         hash.Should().MatchRegex("^[a-f0-9]{64}$");

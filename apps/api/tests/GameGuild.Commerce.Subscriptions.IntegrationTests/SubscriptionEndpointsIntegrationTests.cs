@@ -75,6 +75,10 @@ public class SubscriptionEndpointsIntegrationTests : IClassFixture<WebApplicatio
                     options.DefaultAuthenticateScheme = TestAuthHandler.SchemeName;
                     options.DefaultChallengeScheme = TestAuthHandler.SchemeName;
                 }).AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, _ => { });
+
+                // Creating a subscription is a back-office operation (issue #1434): these tests
+                // exercise it as one, through the X-Test-Permissions header.
+                SubscriptionTestPermissions.Register(services);
             });
         });
 
@@ -82,12 +86,13 @@ public class SubscriptionEndpointsIntegrationTests : IClassFixture<WebApplicatio
         _client.DefaultRequestHeaders.Authorization =
             new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", "test");
         _client.DefaultRequestHeaders.Add("X-Tenant-Id", _tenantId.ToString());
+        _client.ActAsBackOffice(TestAuthHandler.DefaultUserId);
+        // The client names a GUID subject, so the tenant middleware requires its membership.
+        SubscriptionTestTenantSeeder.EnsureTenantMembership(_factory.Services, _tenantId, TestAuthHandler.DefaultUserId);
     }
 
     private async Task<Guid> SeedSubscriptionPlanAsync()
     {
-        SubscriptionTestTenantSeeder.EnsureTenantExists(_factory.Services, _tenantId);
-
         using var scope = _factory.Services.CreateScope();
         var dbContext = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
 

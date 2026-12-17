@@ -3,13 +3,25 @@ using Microsoft.Extensions.Configuration;
 
 namespace GameGuild.Identity.Tenants;
 
+/// <summary>
+///     Handler for membership invite actions (resend, cancel, accept).
+/// </summary>
+/// <remarks>
+///     Invite updates are gated inside the handler (parity with the
+///     <see cref="UserMembershipsController"/> checks): Resend/Cancel require a manager
+///     of the target tenant (issue #294 members:manage tier), while Accept is also
+///     available to the invited user acting on their own invite.
+/// </remarks>
 public sealed class UpdateTenantMemberInviteCommandHandler(
     ITenantMemberRepository memberRepository,
+    ITenantAdministrationGuard administrationGuard,
     IConfiguration? configuration = null)
     : ICommandHandler<UpdateTenantMemberInviteCommand, UpdateTenantMemberInviteResponse>
 {
     public async Task<UpdateTenantMemberInviteResponse> Handle(UpdateTenantMemberInviteCommand request, CancellationToken cancellationToken)
     {
+        await administrationGuard.EnsureCanManageInviteAsync(request.TenantId, request.UserId, request.Action, cancellationToken).ConfigureAwait(false);
+
         var member = await memberRepository
             .GetByUserAndTenantAsync(request.UserId, request.TenantId, cancellationToken)
             .ConfigureAwait(false);

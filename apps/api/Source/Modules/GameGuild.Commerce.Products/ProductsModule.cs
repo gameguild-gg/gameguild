@@ -22,6 +22,7 @@ public static class ProductsModule
         services.AddScoped<IProductCategoryRepository, ProductCategoryRepository>();
         services.AddScoped<IProductInventoryRepository, ProductInventoryRepository>();
         services.AddScoped<IProductPricingRepository, ProductPricingRepository>();
+        services.AddScoped<IProductSubscriptionPlanRepository, ProductSubscriptionPlanRepository>();
         services.AddScoped<IPromoCodeRepository, PromoCodeRepository>();
         services.AddScoped<IPromoStackingRuleRepository, PromoStackingRuleRepository>();
         services.AddScoped<IPromoCampaignRepository, PromoCampaignRepository>();
@@ -269,6 +270,7 @@ public static class ProductsModule
         {
             entity.HasKey(e => e.Id);
             entity.HasIndex(e => e.ProductId);
+            entity.HasIndex(e => e.SubscriptionPlanId);
             entity.HasIndex(e => e.IsActive);
             entity.Property(e => e.Name).IsRequired().HasMaxLength(100);
             entity.Property(e => e.Price).HasPrecision(10, 2);

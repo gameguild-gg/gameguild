@@ -51,6 +51,119 @@ public class AuthControllerTests
     }
 
     [Fact]
+    public async Task RequestEmailChange_ShouldUseMappedNameIdentifierClaim()
+    {
+        var userId = Guid.NewGuid();
+        var sender = new Mock<ISender>();
+        sender
+            .Setup(s => s.Send(
+                It.Is<RequestEmailChangeCommand>(command =>
+                    command.UserId == userId && command.NewEmail == "new@example.com" && command.CurrentPassword == "Current!123"),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new EmailChangeResponse("n***@example.com", 600, 60));
+
+        var result = await SignedInAs(userId, sender).RequestEmailChange(new EmailChangeRequest
+        {
+            NewEmail = "new@example.com",
+            CurrentPassword = "Current!123"
+        }, CancellationToken.None);
+
+        result.Should().BeOfType<OkObjectResult>().Which.Value.Should().Be(new EmailChangeResponse("n***@example.com", 600, 60));
+        sender.VerifyAll();
+    }
+
+    [Fact]
+    public async Task ConfirmEmailChange_ShouldUseMappedNameIdentifierClaim()
+    {
+        var userId = Guid.NewGuid();
+        var sender = new Mock<ISender>();
+        sender
+            .Setup(s => s.Send(
+                It.Is<ConfirmEmailChangeCommand>(command => command.UserId == userId && command.Code == "123456"),
+                It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new EmailChangeConfirmation("n***@example.com"));
+
+        var result = await SignedInAs(userId, sender).ConfirmEmailChange(new EmailChangeConfirmRequest { Code = "123456" }, CancellationToken.None);
+
+        result.Should().BeOfType<OkObjectResult>().Which.Value.Should().Be(new EmailChangeConfirmation("n***@example.com"));
+        sender.VerifyAll();
+    }
+
+    [Fact]
+    public async Task EmailChange_WithoutACaller_ShouldBeUnauthorizedAndSendNothing()
+    {
+        var sender = new Mock<ISender>(MockBehavior.Strict);
+        var controller = SignedInAs(null, sender);
+
+        var request = await controller.RequestEmailChange(new EmailChangeRequest
+        {
+            NewEmail = "new@example.com",
+            CurrentPassword = "Current!123"
+        }, CancellationToken.None);
+        var confirmation = await controller.ConfirmEmailChange(new EmailChangeConfirmRequest { Code = "123456" }, CancellationToken.None);
+
+        request.Should().BeOfType<UnauthorizedObjectResult>();
+        confirmation.Should().BeOfType<UnauthorizedObjectResult>();
+    }
+
+    [Fact]
+    public async Task RequestEmailChange_ShouldAnswerARefusalWithItsReason_AndATakenAddressAsAConflict()
+    {
+        var sender = new Mock<ISender>();
+        sender.SetupSequence(s => s.Send(It.IsAny<RequestEmailChangeCommand>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new EmailChangeRejectedException("Your current password is incorrect."))
+            .ThrowsAsync(new EmailChangeRejectedException("That email address is already in use.", StatusCodes.Status409Conflict));
+        var controller = SignedInAs(Guid.NewGuid(), sender);
+
+        var refused = await controller.RequestEmailChange(new EmailChangeRequest
+        {
+            NewEmail = "new@example.com",
+            CurrentPassword = "wrong"
+        }, CancellationToken.None) as ObjectResult;
+        var conflict = await controller.RequestEmailChange(new EmailChangeRequest
+        {
+            NewEmail = "taken@example.com",
+            CurrentPassword = "Current!123"
+        }, CancellationToken.None) as ObjectResult;
+
+        refused!.StatusCode.Should().Be(StatusCodes.Status400BadRequest);
+        (refused.Value as ProblemDetails)!.Detail.Should().Be("Your current password is incorrect.");
+        conflict!.StatusCode.Should().Be(StatusCodes.Status409Conflict);
+        (conflict.Value as ProblemDetails)!.Title.Should().Be("That email address cannot be used");
+    }
+
+    [Fact]
+    public async Task RequestEmailChange_ShouldAnswerAThrottleWith429AndTheWindowToWait()
+    {
+        var sender = new Mock<ISender>();
+        sender.Setup(s => s.Send(It.IsAny<RequestEmailChangeCommand>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new EmailChangeThrottledException("A confirmation code was sent recently."));
+        var controller = SignedInAs(Guid.NewGuid(), sender);
+
+        var throttled = await controller.RequestEmailChange(new EmailChangeRequest
+        {
+            NewEmail = "new@example.com",
+            CurrentPassword = "Current!123"
+        }, CancellationToken.None) as ObjectResult;
+
+        throttled!.StatusCode.Should().Be(StatusCodes.Status429TooManyRequests);
+        controller.Response.Headers.RetryAfter.ToString().Should().Be("60");
+    }
+
+    private static AuthController SignedInAs(Guid? userId, Mock<ISender> sender) => new(sender.Object)
+    {
+        ControllerContext = new ControllerContext
+        {
+            HttpContext = new DefaultHttpContext
+            {
+                User = userId is { } id
+                    ? new ClaimsPrincipal(new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, id.ToString())], "Bearer"))
+                    : new ClaimsPrincipal(new ClaimsIdentity())
+            }
+        }
+    };
+
+    [Fact]
     public async Task RefreshToken_ShouldReturnUnauthorized_WhenSenderThrowsUnauthorizedAccessException()
     {
         var sender = new Mock<ISender>();

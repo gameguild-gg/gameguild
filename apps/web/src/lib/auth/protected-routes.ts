@@ -2,7 +2,7 @@
  * Proxy-level protected-route policy (auth expiry UX): the `authorized`
  * callback bounces anonymous visitors off these route roots before the
  * first render, while everything else (public site, legal, auth pages,
- * block-content-editor, speedgrader, learn, api) stays reachable —
+ * speedgrader, learn, api) stays reachable —
  * those surfaces own their own, finer-grained guards.
  */
 

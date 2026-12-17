@@ -244,7 +244,7 @@ test('Node compatibility follows root and package engines while preserving unsup
   const eslint = new ESLint(repositoryProfile(await projection()));
   const root = await eslint.calculateConfigForFile('/src/tools/emception/grading/browser-launch-options.test.mjs');
   const client = await eslint.calculateConfigForFile('/src/packages/infrastructure/client/src/index.ts');
-  assert.equal(root.settings.node.version, '>=20.0.0');
+  assert.equal(root.settings.node.version, '>=22.0.0');
   assert.equal(client.settings.node.version, '>=18.0.0');
   const ruleId = 'n/no-unsupported-features/node-builtins';
   const check = (source, settings) => {
@@ -261,11 +261,13 @@ test('Node compatibility follows root and package engines while preserving unsup
   const oldSettings = { ...root.settings, node: { ...root.settings.node, version: '>=16.0.0' } };
   assert(check(nodeTest, oldSettings).some((issue) => issue.ruleId === ruleId && /20\.0\.0/u.test(issue.message)));
   assert.deepEqual(check(nodeTest, root.settings), []);
+  assert.deepEqual(check('import { styleText } from "node:util";\nstyleText("bold", "text");', root.settings), [],
+    'The builtin that exceeded the earlier Node20.0 minimum is now supported');
   assert(check(nodeTest, client.settings).some((issue) => issue.ruleId === ruleId),
     'The independently supported Node18 client must retain its stricter compatibility check');
-  assert(check('import { styleText } from "node:util";\nstyleText("bold", "text");', root.settings)
-    .some((issue) => issue.ruleId === ruleId && /20\.12\.0/u.test(issue.message)),
-  'A newer builtin must still fail for the declared Node20.0 minimum');
+  assert(check('import { crc32 } from "node:zlib";\ncrc32("text");', root.settings)
+    .some((issue) => issue.ruleId === ruleId && /22\.2\.0/u.test(issue.message)),
+  'A newer builtin must still fail for the declared Node22.0 minimum');
 });
 
 test('configuration comments cannot hide the requested code diagnostics', async () => {

@@ -1,0 +1,221 @@
+.stage {
+  position: relative;
+  isolation: isolate;
+  background: var(--color-guild-footer);
+  overflow-wrap: anywhere;
+}
+
+.visual {
+  position: relative;
+  z-index: -1;
+  height: min(52vw, 22rem);
+  overflow: hidden;
+}
+.stage[data-detail] .visual {
+  height: min(54vw, 22rem);
+}
+.stage[data-detail] .actions {
+  column-gap: clamp(0.75rem, 4vw, 1.5rem);
+}
+@media (max-width: 22.49rem) {
+  .stage:not([data-detail]) .visual {
+    height: 43vw;
+  }
+}
+.stage:not([data-detail]) .visual img {
+  object-position: 72% 35%;
+}
+.visual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, var(--color-guild-footer) 0%, transparent 51%);
+}
+.stage[data-detail] .visual::after {
+  background: linear-gradient(to top, var(--color-guild-footer), transparent 50%), linear-gradient(165deg, rgb(0 0 0 / 0.8), transparent 40%);
+}
+.back {
+  position: absolute;
+  top: 0.25rem;
+}
+
+.copy {
+  position: relative;
+  margin-top: -1rem;
+  padding-bottom: 1.5rem;
+}
+.title {
+  margin-block: 0.65rem 0.9rem;
+  font-size: clamp(1.65rem, 8.4vw, 3.2rem);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+.summary {
+  max-width: 46ch;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 1.5rem;
+  margin-top: 1.25rem;
+}
+
+@media (min-width: 48rem), (min-width: 32rem) and (max-height: 30rem) {
+  .stage {
+    background: transparent;
+  }
+  .frame {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-height: clamp(28rem, 60svh, 46rem);
+  }
+  .visual {
+    position: absolute;
+    inset: 0 0 auto;
+    margin-inline: auto;
+    max-width: 128rem;
+    height: 100%;
+  }
+  .stage[data-detail] .visual img {
+    width: 82% !important;
+    margin-left: auto;
+    object-position: 62% 32%;
+    filter: saturate(0.9) brightness(0.86);
+  }
+
+  .stage[data-detail] .frame {
+    min-height: clamp(26rem, 53svh, 39rem);
+  }
+  .stage[data-detail] .visual {
+    height: 100%;
+  }
+  .stage[data-detail] .visual::after {
+    background:
+      linear-gradient(to top, var(--color-guild-canvas), transparent 23%),
+      linear-gradient(to right, var(--color-guild-canvas) 19%, rgb(20 20 22 / 0.88) 35%, rgb(20 20 22 / 0.58) 53%, transparent 73%);
+  }
+  .back {
+    top: 0.9rem;
+  }
+  .copy {
+    width: 62%;
+    margin-top: 0;
+    padding-block: 5.5rem 3rem;
+  }
+  .title {
+    font-size: clamp(2.4rem, 4.8vw, 5.5rem);
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    margin-block: 1rem 1.5rem;
+  }
+  .summary {
+    width: 80%;
+    font-size: clamp(1rem, 1.5vw, 1.25rem);
+  }
+  .actions {
+    margin-top: 1.8rem;
+  }
+}
+.stage:not([data-detail]) .copy {
+  padding-bottom: 4.75rem;
+}
+.stage:not([data-detail]) .title {
+  max-width: 11em;
+}
+@media (max-width: 47.999rem), (max-height: 30rem) {
+  .stage:not([data-detail]) .title {
+    display: grid;
+    align-content: center;
+    min-height: 2lh;
+  }
+  .stage:not([data-detail]) .summary {
+    min-height: 2lh;
+  }
+}
+.stage:not([data-detail]) .visual::after {
+  background: linear-gradient(to top, var(--color-guild-footer), transparent 48%);
+}
+@media (min-width: 48rem), (min-width: 32rem) and (max-height: 30rem) {
+  .stage:not([data-detail]) .visual::after {
+    background:
+      linear-gradient(to top, var(--color-guild-footer), transparent 30%),
+      linear-gradient(to right, var(--color-guild-footer) 0%, rgb(14 14 16 / 0.83) 32%, rgb(14 14 16 / 0.52) 54%, transparent 74%);
+  }
+  .stage:not([data-detail]) .frame {
+    padding-inline: clamp(4rem, 8vw, 5rem);
+  }
+  .stage:not([data-detail]) .copy {
+    padding-block: 3.5rem 6rem;
+  }
+  .stage:not([data-detail]) .summary {
+    min-height: 3.1em;
+  }
+}
+@media (min-width: 32rem) and (max-height: 30rem) {
+  .stage:not([data-detail]) .copy {
+    width: max(66%, 19rem);
+    padding-block: 1rem 4rem;
+  }
+  .stage:not([data-detail]) .summary {
+    width: 100%;
+  }
+}
+@media (min-width: 32rem) and (max-width: 40rem) and (max-height: 30rem) {
+  .stage:not([data-detail]) .visual::after {
+    background:
+      linear-gradient(to top, var(--color-guild-footer), transparent 30%),
+      linear-gradient(to right, var(--color-guild-footer), rgb(14 14 16 / 0.64) 62%, transparent 95%);
+  }
+}
+@media (max-width: 22.49rem) {
+  .stage:not([data-detail]) .copy {
+    padding-bottom: 3.25rem;
+  }
+  .stage:not([data-detail]) .actions {
+    gap: 0.25rem 0.75rem;
+  }
+}
+@media (min-width: 106rem) {
+  .visual {
+    mask-image: linear-gradient(to left, transparent, black 10%, black 90%, transparent);
+  }
+}
+@media (max-height: 30rem) and (min-width: 32rem) {
+  .frame,
+  .stage[data-detail] .frame {
+    min-height: 17rem;
+  }
+  .copy {
+    width: 66%;
+    padding-block: 2rem 1rem;
+  }
+  .stage[data-detail] .copy {
+    padding-top: 3.4rem;
+  }
+  .title {
+    font-size: clamp(1.6rem, 4vw, 2.5rem);
+    margin-block: 0.5rem;
+  }
+  .back {
+    top: 0;
+  }
+  .summary {
+    font-size: 0.875rem;
+  }
+  .actions {
+    margin-top: 0.75rem;
+  }
+}
+@media (max-width: 22.49rem) {
+  .actions {
+    gap: 0.5rem 1rem;
+    margin-top: 1rem;
+  }
+  .summary {
+    font-size: 0.875rem;
+  }
+}

@@ -110,6 +110,7 @@
         <ProjectReference Include="..\Modules\GameGuild.Social.Ratings\GameGuild.Social.Ratings.csproj" />
         <ProjectReference Include="..\Modules\GameGuild.Social.Assets\GameGuild.Social.Assets.csproj" />
         <ProjectReference Include="..\Modules\GameGuild.Social.Blog\GameGuild.Social.Blog.csproj" />
+        <ProjectReference Include="..\Modules\GameGuild.Social.Events\GameGuild.Social.Events.csproj" />
         <ProjectReference Include="..\Modules\GameGuild.Social.Groups\GameGuild.Social.Groups.csproj" />
         <ProjectReference Include="..\Modules\GameGuild.Social.Posts\GameGuild.Social.Posts.csproj" />
         <ProjectReference Include="..\Modules\GameGuild.Social.Reactions\GameGuild.Social.Reactions.csproj" />

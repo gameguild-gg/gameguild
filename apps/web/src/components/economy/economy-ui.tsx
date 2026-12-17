@@ -52,3 +52,24 @@ export function formatEconomyDate(value?: string | null) {
 export function formatEconomyUnits(value?: number | null) {
   return new Intl.NumberFormat(undefined, { maximumFractionDigits: 0 }).format(value ?? 0);
 }
+
+export function formatEconomyMoney(amount?: number | null, currency?: string | null) {
+  if (amount == null || Number.isNaN(amount)) return 'Not available';
+  const code = currency || 'USD';
+  try {
+    return new Intl.NumberFormat(undefined, { style: 'currency', currency: code }).format(amount);
+  } catch {
+    return `${code} ${amount}`;
+  }
+}
+
+const attentionStatuses = new Set(['PastDue', 'Suspended']);
+const pendingStatuses = new Set(['PendingActivation', 'Trialing']);
+
+// A status that needs the reader's action reads as a warning; the text says which.
+export function statusVariant(status: string): 'default' | 'secondary' | 'destructive' | 'outline' {
+  if (attentionStatuses.has(status)) return 'destructive';
+  if (status === 'Active') return 'default';
+  if (pendingStatuses.has(status)) return 'secondary';
+  return 'outline';
+}

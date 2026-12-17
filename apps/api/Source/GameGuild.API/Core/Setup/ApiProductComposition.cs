@@ -44,6 +44,7 @@ using GameGuild.Projects;
 using GameGuild.Social.Assets;
 using GameGuild.Social.Posts;
 using GameGuild.Social.Blog;
+using GameGuild.Social.Events;
 using GameGuild.Social.Follows;
 using GameGuild.Social.Feed;
 using GameGuild.Social.Groups;
@@ -100,6 +101,7 @@ internal sealed class ApiProductComposition : IApiProductComposition
         "Social.Announcements",
         "Social.Assets",
         "Social.Blog",
+        "Social.Events",
         "Social.Feed",
         "Social.Follows",
         "Social.Groups",
@@ -208,6 +210,7 @@ internal sealed class ApiProductComposition : IApiProductComposition
         builder.Services.AddPostsModule();
         builder.Services.AddSocialBlogModule();        builder.Services.AddSocialFeedModule();
         builder.Services.AddSocialGroupsModule();
+        builder.Services.AddSocialEventsModule(builder.Configuration);
         builder.Services.AddMentorshipModule();
         builder.Services.AddSocialReactionsModule();
         builder.Services.AddRatingsModule();

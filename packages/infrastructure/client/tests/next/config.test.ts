@@ -244,12 +244,9 @@ describe('resolveConfig', () => {
       expect(output).toBe('http://localhost:3000/profile');
     });
 
-    it('redirect callback should block cross-origin URLs', async () => {
+    it.each(['https://outside.example.test/path', '//outside.example.test/path'])('redirect callback rejects %s outside the app origin', async (url) => {
       const result = resolveConfig(makeMinimalConfig());
-      const output = await result.callbacks.redirect({
-        url: 'http://evil.com/phish',
-        baseUrl: 'http://localhost:3000',
-      });
+      const output = await result.callbacks.redirect({ url, baseUrl: 'http://localhost:3000' });
       expect(output).toBe('http://localhost:3000');
     });
 
