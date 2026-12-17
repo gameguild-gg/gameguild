@@ -37,9 +37,20 @@ jobs:
       group: pr-agent
       cancel-in-progress: false
     steps:
-      # pr-agent v0.48.0, verified against the publisher's release attestation.
-      - uses: docker://pragent/pr-agent@sha256:80edef71baa3df28c129d858d4b53784abfc14704c235efb32b6c461d5399a6d
+      # pr-agent :latest (post-v0.48 upstream image regression: ENTRYPOINT is
+      # ["python","pr_agent/cli.py"] — a RELATIVE path, but GitHub docker
+      # actions force cwd /github/workspace, so it dies with "can't open file
+      # pr_agent/cli.py" (run 50163368375). Override the entrypoint to the
+      # same absolute-path server runner the old image's /entrypoint.sh used;
+      # PYTHONPATH=/app keeps `import pr_agent...` resolvable from that cwd.
+      # shortcut: :latest is a mutable tag and bypasses digest pinning; when
+      # upstream fixes the entrypoint, revert to a pinned digest.
+      - uses: docker://pragent/pr-agent:latest
+        with:
+          entrypoint: python
+          args: /app/pr_agent/servers/github_action_runner.py
         env:
+          PYTHONPATH: /app
           # NOTE: Actions GITHUB_TOKEN cannot call GET /user, so the log shows
           # "_resolve_user_login ... Resource not accessible by integration: 403".
           # Expected: pr-agent falls back to github-actions[bot]. Harmless.
