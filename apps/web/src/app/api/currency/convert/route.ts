@@ -1,4 +1,5 @@
 import { getRequestAuthContext } from '@/auth';
+import { createServerClient, GeneratedApi } from '@game-guild/client';
 import { type NextRequest, NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
@@ -27,24 +28,29 @@ export async function POST(request: NextRequest): Promise<Response> {
     return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 });
   }
 
-  const upstream = await fetch(`${apiBaseUrl()}/api/v1/currency/convert`, {
-    method: 'POST',
-    headers: { authorization: `Bearer ${token}`, accept: 'application/json', 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-    cache: 'no-store',
-    signal: request.signal,
-  }).catch(() => null);
-
-  if (!upstream) {
-    return NextResponse.json({ error: 'Currency service unavailable.' }, { status: 502 });
-  }
-
-  const payload = await upstream.text();
-  return new Response(payload || null, {
-    status: upstream.status,
-    headers: {
-      'content-type': upstream.headers.get('content-type') ?? 'application/json',
-      'cache-control': 'no-store',
-    },
+  const client = createServerClient({
+    baseUrl: apiBaseUrl(),
+    auth: { getAccessToken: () => Promise.resolve(token) },
   });
+
+  try {
+    const result = await new GeneratedApi.CommercePaymentsCurrencyModule(client)
+      .postCurrencyConvert(body as GeneratedApi.CommercePaymentsConvertCurrencyInput);
+
+    if (!result.ok) {
+      return NextResponse.json(
+        { error: result.error.message, detail: result.error.detail },
+        { status: result.error.status, headers: { 'cache-control': 'no-store' } },
+      );
+    }
+
+    return NextResponse.json(result.data, { headers: { 'cache-control': 'no-store' } });
+  } catch (error) {
+    // The generated module throws a translated ApiError for request-schema mismatches.
+    const status = (error as { status?: number }).status ?? 500;
+    if (status >= 500) {
+      return NextResponse.json({ error: 'Currency service unavailable.' }, { status: 502 });
+    }
+    return NextResponse.json({ error: (error as { message?: string }).message ?? 'Invalid conversion request.' }, { status });
+  }
 }

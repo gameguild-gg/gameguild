@@ -1,5 +1,6 @@
 import { getToken } from "@/auth";
-import { type NextRequest, NextResponse } from "next/server";
+import { createServerClient, GeneratedApi } from "@game-guild/client";
+import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
@@ -11,22 +12,24 @@ function apiBaseUrl(): string {
  * Browser-facing session-state proxy (issue #221). The caller's session token
  * authenticates the upstream request; the API answers with the caller's own session
  * validity, expiry, token version, active-session count and MFA enrollment state.
+ * Goes through the generated client so the response is contract-validated.
  */
-export async function GET(request: NextRequest): Promise<Response> {
+export async function GET(): Promise<Response> {
   const token = await getToken();
   if (!token) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-  const upstream = await fetch(`${apiBaseUrl()}/v1/auth/session-state`, {
-    headers: { authorization: `Bearer ${token}` },
-    cache: "no-store",
-    signal: request.signal,
+
+  const client = createServerClient({
+    baseUrl: apiBaseUrl(),
+    auth: { getAccessToken: () => Promise.resolve(token) },
   });
-  const body = await upstream.text();
-  return new Response(upstream.status === 204 || upstream.status === 304 ? null : body, {
-    status: upstream.status,
-    statusText: upstream.statusText,
-    headers: {
-      "content-type": upstream.headers.get("content-type") || "application/json",
-      "cache-control": "no-store",
-    },
-  });
+  const result = await new GeneratedApi.AuthModule(client).getAuthSessionState();
+
+  if (!result.ok) {
+    return NextResponse.json(
+      { error: result.error.message, detail: result.error.detail },
+      { status: result.error.status, headers: { "cache-control": "no-store" } },
+    );
+  }
+
+  return NextResponse.json(result.data, { headers: { "cache-control": "no-store" } });
 }
