@@ -298,4 +298,29 @@ describe('ScheduleBuilderSheet', () => {
       screen.queryByRole('checkbox', { name: 'I reviewed the advisory conflicts' }),
     ).not.toBeInTheDocument();
   });
+
+  it('marks checked meeting days with the attribute their highlight looks for', async () => {
+    // Each day chip highlights its checkbox with a `has-data-checked:` style on
+    // the wrapping label. Base UI marks the checked checkbox with `data-checked`
+    // and sets no `data-state` on it. The fixture meets on Tue/Thu.
+    const user = await openBuilder();
+
+    const tuesday = screen.getByRole('checkbox', { name: 'Tue' });
+    const monday = screen.getByRole('checkbox', { name: 'Mon' });
+
+    expect(tuesday).toHaveAttribute('data-checked');
+    expect(tuesday).not.toHaveAttribute('data-state');
+    expect(tuesday.closest('label')).toHaveClass(
+      'has-data-checked:border-primary',
+      'has-data-checked:bg-primary/5',
+    );
+
+    expect(monday).not.toHaveAttribute('data-checked');
+    expect(monday).not.toHaveAttribute('data-state');
+
+    await user.click(monday);
+
+    expect(monday).toHaveAttribute('data-checked');
+    expect(monday).not.toHaveAttribute('data-state');
+  });
 });

@@ -43,6 +43,10 @@ public abstract class SubscriptionPlanDto
 
     public int TrialPeriodDays { get; set; }
 
+    public string? PlanFamily { get; set; }
+
+    public Guid? ProductId { get; set; }
+
     public DateTime CreatedAt { get; set; }
 
     public DateTime? UpdatedAt { get; set; }

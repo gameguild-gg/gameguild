@@ -50,7 +50,7 @@ public class EmailCodeService(
         var throttleKey = ThrottleKeyPrefix + emailDigest;
 
         var lastIssuedRaw = await cache.GetStringAsync(throttleKey).ConfigureAwait(false);
-        if (DateTime.TryParse(lastIssuedRaw, out var lastIssued) &&
+        if (TryReadIssuedAt(lastIssuedRaw, out var lastIssued) &&
             SystemClock.UtcNow - lastIssued < ResendThrottleWindow)
         {
             logger.LogWarning(
@@ -170,6 +170,17 @@ public class EmailCodeService(
 
     private static string EmailDigest(string normalizedEmail) =>
         Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(normalizedEmail)));
+
+    /// <summary>
+    ///     Reads the instant a previous issue stored for an address. That value is the
+    ///     round-trip form of a UTC instant, so it must be read with
+    ///     <see cref="System.Globalization.DateTimeStyles.RoundtripKind"/>: a culture-default
+    ///     parse turns the trailing "Z" into local time, which shifts the instant by the host
+    ///     offset and leaves <see cref="ResendThrottleWindow"/> without effect on any host
+    ///     outside UTC.
+    /// </summary>
+    internal static bool TryReadIssuedAt(string? raw, out DateTime issuedAt) =>
+        DateTime.TryParse(raw, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.RoundtripKind, out issuedAt);
 
     /// <summary>
     ///     Stored state of an issued one-time email sign-in code. The code itself is never

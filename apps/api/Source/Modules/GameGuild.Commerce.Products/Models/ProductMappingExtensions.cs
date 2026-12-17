@@ -193,4 +193,27 @@ public static class ProductMappingExtensions
             pricing.GetCurrentActiveVersion()?.Id
         );
     }
+
+    /// <summary>
+    /// Maps a ProductSubscriptionPlan entity to ProductSubscriptionPlanDto (#1298 J3 Slice 2)
+    /// </summary>
+    public static ProductSubscriptionPlanDto ToDto(
+        this ProductSubscriptionPlan plan,
+        string? planFamily = null)
+    {
+        return new ProductSubscriptionPlanDto(
+            plan.Id,
+            plan.ProductId,
+            plan.SubscriptionPlanId,
+            plan.Name,
+            plan.Description,
+            plan.Price,
+            plan.Currency,
+            plan.BillingInterval,
+            plan.IntervalCount,
+            plan.TrialPeriodDays,
+            plan.IsActive,
+            plan.IsDefault,
+            planFamily ?? $"product:{plan.ProductId:N}");
+    }
 }

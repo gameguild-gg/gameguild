@@ -1,6 +1,6 @@
 # J2 — Email-MFA Settings + MFA Account Recovery UI: Design Proposal
 
-Status: proposed (docs-only; no code in this PR).
+Status: **Parts A, B, C, and D implemented** — email-MFA settings, the first recovery set, email codes at sign-in, the lost-second-factor recovery journey, the emailed step-up code API (§D.1), the economy console email step-up option, the email-change API and card (§D.3), and the shared verification panel `<EmailCodeVerifyPanel>` + `<StepUpGate>` wired into the live step-up settings consumer (`SessionsManager` trusted-device grant) with legacy `EmailCodeFlow` retired (§D.2). Re-audited against `develop` (`70e5e9944d`) before the first phase was built — see "Delivery status" at the end: GAP-1 and GAP-2 had already landed, and one contract could not be called as designed.
 Issue: #1298 item J2. Implementation tracker for the email-code repurpose: [#1380](https://github.com/gameguild-gg/gameguild/issues/1380)
 (owner decision on #1236 — email-code retired as a sign-in method by PR #1379, repurposed as
 the step-up channel; this design absorbs that decision as its Part D). Companions:
@@ -251,21 +251,53 @@ The existing pipeline gains a fourth factor; nothing about receipts changes:
 1. **Challenge creation** unchanged: `POST /v1/auth/step-up/challenges` with the operation
    binding (`StepUpContracts.cs:9-30`) — same call the economy console makes
    (`lib/economy/console-actions.ts:150-166`).
-2. **New (proposal, GAP-3)**: `POST /v1/auth/step-up/challenges/{id}:send-email-code`
+2. **Implemented — the send endpoint (GAP-3, closed)**: `POST /v1/auth/step-up/challenges/{id}:send-email-code`
    (authorized) — mirrors `BeginWebAuthnAsync`'s challenge-bound shape
-   (`StepUpReceiptService.cs:44-68`): issues a six-digit code to the address on file,
+   (`StepUpReceiptService.cs:44-68`): issues a six-digit code
    **bound to (challenge, subject, session)**, mechanics cloned from `EmailMfaService`
    (crypto-random digits, SHA-256 digest, 10-min TTL, 5 attempts, 60 s throttle,
    constant-time compare) but keyed by challenge, in `IDistributedCache` (the #1272 lesson:
    process-local caches reset throttles per node). Delivery through the same durable-outbox
-   handler pattern (`SendEmailMfaCodeRequestedHandler.cs`). Response: masked address +
+   handler pattern (`SendStepUpEmailCodeRequestedHandler`). Response: masked address +
    `expiresInSeconds` — the same shape `email:setup` returns, so the UI substrate is reused.
-3. **Verify**: `StepUpVerification.Method` allowlist gains `Email`
-   (`StepUpReceiptService.cs:75-78`); evidence = the typed code; the existing attempt
-   reservation, 5-minute challenge TTL and receipt minting apply verbatim.
-4. **423 advertisement**: `StepUpRequiredResponder.cs:85-97` gains an
-   `EmailMfaAddress`-driven `Email` branch (only when enrolled with an address on file), so
-   interrupts offer it.
+   **As built, three things the design left open are settled:**
+   - *Which address.* "The address on file" is the **enrolled email-MFA address**
+     (`UserMfaConfiguration.EmailMfaAddress`), not the sign-in address. Step-up offers the
+     factors an account is enrolled in — the rule the 423 response already follows — and
+     the enrolled address was verified when that factor was set up; the sign-in address
+     may be unverified, and an unverified address proves nothing. An account without the
+     email factor gets HTTP 409 and nothing is sent. The notification row names that
+     address as its recipient, and it has to: the dispatch sweep takes the address from
+     the row and falls back to the account's sign-in address when a row names none. The
+     first version of this endpoint left it unnamed, so the code went to the sign-in
+     address while the response masked the enrolled one. The email-MFA sign-in code had
+     the same flaw and the same fix.
+   - *Guessing is capped durably.* The store's own attempt count is a read-modify-write on
+     the cache, so it is a second line only: every verification first reserves a durable
+     attempt on the challenge row (`MaximumVerificationAttempts` = 5), and a spent challenge
+     refuses every method before the code is consulted.
+   - *The resend window is told.* A second request inside the 60 s window answers HTTP 429
+     with `Retry-After: 60`, so the web can count down from the API's own number (#1197's
+     rule, as the sign-in cooldown and the recovery cooling-off do).
+   - *Two requests cannot race the window.* Issuing is a check-then-set on the cache —
+     read the throttle, write the code, write the throttle — and the cache has no
+     compare-and-swap. Two simultaneous requests could both pass the check and each queue
+     an email, and only the later code would verify. The send now holds one advisory lock
+     per challenge in PostgreSQL across the issue step (`IStepUpChallengeLock`, the
+     `KeyRotationService` fence pattern): it is waited on by every node, and it ends with
+     the transaction, so it cannot outlive a crashed node. The second request finds the
+     open window and answers the same 429. A retried transaction keeps what the first
+     attempt issued, since the cache write survived the failure that caused the retry.
+     *Known limit, older than the lock:* the code lives in the cache, outside the
+     command's transaction, so a rollback after the send leaves behind a code that was
+     never mailed and an open resend window. The cost is a wait of up to 60 s.
+3. **Implemented — verify**: `StepUpVerification.Method` allowlist gains `Email`
+   (`StepUpReceiptService.cs`); evidence = the typed code, consumed by a match; the
+   existing attempt reservation, 5-minute challenge TTL and receipt minting apply
+   verbatim, and the challenge records `Email` as its verification method.
+4. **Implemented — 423 advertisement**: `StepUpRequiredResponder.cs` gains an
+   `EmailMfaAddress`-driven `Email` branch (only when MFA is enabled and set up and an
+   address is enrolled), so interrupts offer it.
 5. **Sensitive-action wiring (web)**: a shared `<StepUpGate>` dialog — create challenge →
    method picker (enrolled methods) → factor panel (TOTP input / backup code / **email:
    send-code + 6-digit input**) → `postAuthStepUpChallengesVerify` → receipt → re-issue the
@@ -275,6 +307,16 @@ The existing pipeline gains a fourth factor; nothing about receipts changes:
    credential mutations"), account deletion and wallet operations (the economy console's
    method picker simply gains Email). Whether the receipt **replaces** or **accompanies**
    the current-password proof is an open question (#1349 semantics).
+   **Delivered in part — the economy console.** Its step-up box — the one live step-up
+   consumer — now offers "Email me a code" beside the authenticator input: the request
+   goes to the challenge the console already created, the answer names the masked
+   destination and how long the code lives, and a resend waits for the API's own number
+   of seconds (its `Retry-After` when it refuses, its window when it sends). The factor
+   follows what the user asked for — the code verifies with `Email` once one was
+   requested, with `Totp` otherwise — and the user can fall back to the authenticator. An
+   account without the email factor sees the API's refusal and keeps the authenticator
+   path. **Still pending:** the shared `<StepUpGate>` and its settings consumers, on the
+   owner's answer to the open question above.
 
 #### D.2 The verification UI substrate: repurposed `EmailCodeFlow`
 
@@ -309,6 +351,56 @@ Today there is **no** email-change endpoint (GAP-4). Proposal under #1380:
 - UI: an **EmailCard** on account settings (`account/page.tsx`, beside `PasswordCard`)
   composed from the same `<EmailCodeVerifyPanel>`; address input → "send code to new
   address" → typed code → success. Failure states per the standard table below.
+
+**As built — the API leg (implemented).** Three things the proposal left open are settled,
+and one point departs from it on purpose:
+
+- *Which recipient, and why it has to be named.* The code goes to the new address and the
+  notice to the old one because each notification row names its recipient. The dispatch
+  sweep takes the address from the row and falls back to the account's **current sign-in
+  address** when a row names none; it never reads the metadata for it. Both rows are
+  addressed explicitly, and the HTTP tests resolve the recipient with the resolver the
+  sweep uses.
+- *The notice goes once, and says what cancels the request.* A resend to the address
+  already pending is not a new request, so the old mailbox is not told twice. The notice
+  names only the masked new address and says that nothing changes unless the request is
+  confirmed, and that resetting the password cancels it. That last sentence is enforced:
+  the pending change carries a digest of the password hash it was requested with, and a
+  confirmation is refused when the password has changed since.
+- *One pending change per account*, kept in the distributed cache with the step-up code's
+  mechanics (digest only, ten-minute life, five attempts, sixty-second resend window), and
+  issued under a per-account advisory lock so two requests cannot both pass the resend
+  check. The store is a read and then a write, so it is safe only under that lock, and
+  its interface says so. An address that belongs to another account is a 409 at the
+  request, and again at the confirmation if it was taken in between; a write that loses
+  the race on the email's unique index is answered with the same 409 and told to start
+  again, because the code is spent by then. Reserved includes a deleted account: the
+  email index is unfiltered, so its address can never be written again, and the request
+  refuses it instead of sending a code that could not be confirmed.
+- **Departure from the proposal: the new address counts as verified.** The proposal reset
+  `IsEmailVerified` so J1's banner re-arms. Receiving the code *is* the proof of the new
+  mailbox, and an unverified flag has costs the proposal did not weigh: password reset is
+  refused for an unverified account, and sign-in is interrupted under a tenant policy that
+  requires verification. The confirmation sets the flag instead. This is one line to flip
+  if a second, separate verification is wanted.
+- *Not covered:* an account without a password cannot change its email yet, because the
+  password is the only proof this leg takes. Whether a step-up receipt should also be
+  accepted is the open question of §D.1 item 5. The email-MFA address does not follow.
+
+**As built — the card (implemented).** An **EmailCard** on the account settings page,
+ahead of the password card: the current address, then the new address and the current
+password, then the code.
+
+- The resend button waits for the number of seconds the API names, after a send and
+  after a refusal alike, so the user never meets the throttle by clicking early.
+- The step ends with the code. Once its life is over, the card says the code expired and
+  offers a resend, instead of a confirmation that cannot succeed.
+- The API's reason is shown as written when it gives one. It never names another account.
+- After a confirmed change the card writes the new address into the session through
+  `useSession().update()`, so the page shows it without a sign-in. Access tokens issued
+  before the change keep the previous address in their claim until they are refreshed.
+- It does not compose a shared `<EmailCodeVerifyPanel>`. That extraction belongs with
+  the step-up gate (§D.2); the card is self-contained until then.
 
 ```mermaid
 sequenceDiagram
@@ -529,3 +621,68 @@ Explicit gap proposals (each lands under #1380 / follow-ups, none smuggled into 
 8. **Promote code constants to options** — when the step-up channel clones the email-MFA
    constants, move TTL/throttle/attempts into `MfaOptions`-style configuration so the two
    consumers share one knob-set?
+
+## Delivery status
+
+Re-audited against `develop` (`70e5e9944d`) before phase 1 was built. Two things the audit
+above predates:
+
+- **GAP-1 and GAP-2 are already on `develop`** (`c560932265`): the sign-in completion
+  accepts an Email proof, and `MfaRequiredError` carries the `userId` and `email` the
+  pending response returns. What was still missing for an email-only account was the web
+  side of it — the 2FA page did not offer the Email challenge. Phase 2 delivers that.
+- **`email:complete` could not be called as designed.** It reused the authenticator's
+  request model, whose `SecretKey` is required, so a client had to send a secret that the
+  handler ignores. Phase 1 gives the endpoint its own request model,
+  `CompleteEmailMfaSetupRequest` (the code alone), as SMS already had.
+
+### Phase 1 — email-MFA settings and the first recovery set — implemented
+
+| Piece | Where | Notes |
+| --- | --- | --- |
+| Email enrollment | `components/settings/mfa-methods-manager.tsx`, `lib/auth/mfa-actions.ts` | Start (the server resolves the account's address) → enter the mailed code → verify. Resend waits out a minute; a resend the server refuses puts the minute back, so the server's throttle stays the authority. A refused code keeps the panel open and shows the server's reason. |
+| Email as an additional factor only | same | **Deviation from the design.** Part A asked for a warning when Email would be the only factor. The button is withheld until an authenticator or SMS is enrolled, and the page says why. Two reasons held at first: the enrollment service attaches the address to an existing MFA configuration, and an email-only account could not sign in from the web. Phase 2 removes the second; the first remains, and so does the rule. |
+| First recovery set | same | The setup's `backupCodes` are kept and revealed once `completeTotpEnrollmentAction` succeeds, under the same "shown exactly once" contract as the sign-in enrollment screen. |
+| Empty regenerated set | `lib/auth/mfa-actions.ts` | The action marks it `emptySet`; the manager reports a failure instead of a success toast over an empty grid. |
+| One-time reveal | `components/auth/backup-codes-reveal.tsx` | Shared by both settings reveals, with a copy button that never claims a copy the browser refused. The 2FA page keeps its own full-page reveal for now. |
+| Server reasons | `lib/auth/mfa-actions.ts`; client `createApiError` | Two latent defects fixed on the way. `resultFrom` accepted a message and dropped it on failure, and the client never read the `error` field the MFA endpoints answer with. Together, every MFA failure reached the UI as a generic message. |
+| `email:complete` contract | `DTOs/CompleteEmailMfaSetupRequest.cs` | See above. The client is regenerated through the real pipeline. |
+
+### Phase 2 — email codes at sign-in — implemented
+
+| Piece | Where | Notes |
+| --- | --- | --- |
+| Method selector | `components/auth/mfa-challenge-form.tsx` | Offers the authenticator app, recovery codes and email codes as the pending challenge allows, instead of assuming the authenticator and showing a selector only when a recovery code was possible. For an email-only account, email is selected by default and the authenticator is not offered. |
+| Email code on request | same; `lib/auth/mfa-sign-in-actions.ts` | Choosing email shows "Send a code to my email". The code goes to the enrolled address and the page names it, masked. A resend waits out the API's minute, and a resend the API refuses puts the minute back — the API's throttle stays the authority. The sign-in then completes with `method: Email`. |
+| The challenge carries its subject | client `useAuth` (`MfaChallenge.userId`) | Persisted with the challenge in `sessionStorage`, because the email challenge endpoint is addressed by it. Post-password-proof data only. A challenge stored before the field existed does not offer email; "start again" refreshes it. |
+
+Enumeration is unchanged: the endpoint is anonymous but needs a subject that only a valid
+password produces, and its answers stay generic.
+
+A follow-up (#1413) corrected the selector: when a challenge offers a recovery code without
+the authenticator, the form had gone on posting the authenticator as the method. The posted
+method is now always one the challenge offers.
+
+### Part C — the lost-second-factor recovery journey — implemented
+
+| Piece | Where | Notes |
+| --- | --- | --- |
+| The route | `app/[locale]/(auth)/auth/mfa-recovery/page.tsx` | Mounted at the literal path the recovery emails already build, so no email copy changed and no shim was needed. Each email lands with its stage chosen by its token, and the token is used before anything renders. |
+| Stage machine | `components/auth/mfa-recovery-content.tsx` | Request → confirmation → confirm, with the cooling-off wait in between. The countdown is seeded from the API's own `retryAfterSeconds` and measured against a deadline. |
+| Server actions | `lib/auth/mfa-recovery-actions.ts` | The API's ceremony consumed as it is. The "continue" endpoint answers a valid request still cooling off with HTTP 425; the client keeps that body on the error, so the page reads the remaining wait. |
+| Entry points | the 2FA page, below "start again"; the sign-in page, under "Forgot your password?" | Someone who lost every factor reaches the 2FA page after their password; that is the natural way out. |
+| Owner cancel | same component | Offered only with a live session. The `(auth)` layout exempts the route, so an owner who is still signed in on a surviving device can reach it. |
+| Shared anonymous client | `lib/auth/anonymous-api.ts` | No bearer, the visitor's address forwarded when a trusted edge provides it; the emailed sign-in code uses it too. |
+
+Three things the design called for, as built:
+
+- **One generic denial.** An unknown, expired, consumed or cancelled token reads the same.
+- **Transient failures never borrow the denial's words.** When the API cannot be reached, the
+  token is kept and the page offers a retry, because the token is still good.
+- **Spent tokens leave the address bar.** A used request token lands on `?sent=1`, a used
+  confirmation token on `?confirmed=1`, so a reload never replays either. The cooling-off
+  stage keeps `?token=` on purpose: it is what lets the page continue once the wait is over.
+
+Not delivered yet: Part D (the email step-up channel, GAP-3; the email change, GAP-4), and
+the design's open questions 3–5 (a recovery-status read, the recovery email's cancel copy,
+and a route alias).

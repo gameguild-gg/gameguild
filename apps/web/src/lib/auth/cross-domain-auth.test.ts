@@ -91,6 +91,7 @@ describe("cross-domain auth", () => {
     expect(resolveAllowedAuthRedirect("/\\evil.example/path", options)).toBe(
       "/dashboard",
     );
+    expect(resolveAllowedAuthRedirect("/post/..//example.invalid", options)).toBe("/dashboard");
     expect(resolveAllowedAuthRedirect("not a url", options)).toBe("/dashboard");
   });
 });

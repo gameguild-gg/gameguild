@@ -5,6 +5,7 @@ import {
   type SettingsBanner,
 } from '@/components/connected-accounts-card';
 import { PasswordCard } from '@/components/password-card';
+import { EmailCard } from '@/components/email-card';
 import { SessionStateCard } from '@/components/auth/session-state-card';
 import type { AuthSessionState } from '@/hooks/use-auth-state';
 import { parseGrantedScopesHeader } from '@/lib/auth/external-login-consent';
@@ -137,6 +138,7 @@ export default async function AccountSettingsPage({
       </header>
       <ConnectedAccountsCard linkedAccounts={linkedAccounts} banner={banner} />
       <SessionStateCard initialState={sessionState} />
+      <EmailCard />
       <PasswordCard />
     </div>
   );

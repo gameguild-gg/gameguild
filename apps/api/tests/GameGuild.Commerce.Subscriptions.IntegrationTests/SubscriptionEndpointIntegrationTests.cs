@@ -65,19 +65,25 @@ public class SubscriptionEndpointIntegrationTests : IClassFixture<WebApplication
                     options.DefaultAuthenticateScheme = TestAuthHandler.SchemeName;
                     options.DefaultChallengeScheme = TestAuthHandler.SchemeName;
                 }).AddScheme<AuthenticationSchemeOptions, TestAuthHandler>(TestAuthHandler.SchemeName, _ => { });
+
+                // Creating a subscription is a back-office operation (issue #1434): the client
+                // acts as one, through the X-Test-Permissions header.
+                SubscriptionTestPermissions.Register(services);
             });
         });
 
         _client = _factory.CreateClient();
         _client.DefaultRequestHeaders.Authorization =
             new System.Net.Http.Headers.AuthenticationHeaderValue("Bearer", "test");
+        _client.ActAsBackOffice(TestAuthHandler.DefaultUserId);
     }
 
     [Fact]
     public async Task GetSubscriptions_ShouldReturn200_WithEmptyList_WhenNoSubscriptions()
     {
-        // Arrange
+        // Arrange: a tenant the caller is a member of, holding nothing yet
         var tenantId = Guid.NewGuid();
+        SubscriptionTestTenantSeeder.EnsureTenantMembership(_factory.Services, tenantId, TestAuthHandler.DefaultUserId);
         _client.DefaultRequestHeaders.Add("X-Tenant-Id", tenantId.ToString());
 
         // Act
@@ -103,10 +109,15 @@ public class SubscriptionEndpointIntegrationTests : IClassFixture<WebApplication
     [Fact]
     public async Task CreateSubscription_ShouldReturnBadRequest_WithInvalidBillingCycle()
     {
-        // Arrange
+        // Arrange: the caller is back office of the tenant, so the permission check passes
+        // and what is under test is the refused billing cycle
+        var tenantId = Guid.NewGuid();
+        SubscriptionTestTenantSeeder.EnsureTenantMembership(_factory.Services, tenantId, TestAuthHandler.DefaultUserId);
+        _client.DefaultRequestHeaders.Add("X-Tenant-Id", tenantId.ToString());
+
         var createRequest = new
         {
-            TenantId = Guid.NewGuid(),
+            TenantId = tenantId,
             PlanId = Guid.NewGuid(),
             CreatedByUserId = Guid.NewGuid(),
             BillingCycle = "InvalidCycle", // Invalid billing cycle

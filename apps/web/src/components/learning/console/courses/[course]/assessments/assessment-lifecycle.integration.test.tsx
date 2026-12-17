@@ -166,11 +166,6 @@ vi.mock("../content/[contentId]/lesson-code-editor", () => ({
     />
   ),
 }));
-vi.mock("@/components/block-content-editor/engines/blocks/block-array-editor", () => ({
-  BlockArrayEditor: ({ blocks }: { blocks: unknown[] }) => (
-    <div data-testid="block-array-editor">Blocks: {blocks.length}</div>
-  ),
-}));
 
 Object.defineProperties(HTMLElement.prototype, {
   hasPointerCapture: { value: vi.fn(() => false) },

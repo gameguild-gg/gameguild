@@ -512,7 +512,7 @@ async function assertAuthenticatedBrowserSession(page, label) {
 async function signIn(page, email = adminEmail, password = adminPassword) {
   await visit(
     page,
-    "/sign-in?redirectTo=%2Fworkspace",
+    "/sign-in?redirectTo=%2Fworkspace&method=password",
     "sign in",
   );
   await waitForClientHydration(page);

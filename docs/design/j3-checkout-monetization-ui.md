@@ -1,6 +1,7 @@
 # J3 — Checkout & Monetization UI: Design Proposal
 
-Status: proposed (docs-only; no code in this PR).
+Status: delivered (Slice 1 platform-plan checkout + Slice 2 marketplace `ProductSubscriptionPlan` checkout).
+Delivered slices on `develop`: course checkout gate (#1425), read-only and interactive billing/dunning workspace (#1428, #1430), Stripe order capture/webhook fulfillment (#1431, #1432, #1433), back-office subscription write permissions (#1434 / PR #1436), subscription-line order guard (#1435 / PR #1437), platform-plan `PlanFamily` + buyer-facing composite `POST /api/v1/subscriptions:checkout` with card-backed trials, server-side promo application, and `/workspace/economy/subscriptions/plans` UI (PR #1450), and marketplace `ProductSubscriptionPlan` tiers linked to authoritative `SubscriptionPlan` (`PlanFamily = product:{productId}`) with Seller Studio management, storefront `/marketplace` + `/marketplace/[productId]` subscription checkout, and automatic `UserProduct` entitlement sync on subscription lifecycle events (Slice 2). Remaining follow-up: optional Economy coin payment rail for subscriptions.
 Issue: #1298 item J3. Companions: #1290 (promo totals on subscription create, fixed
 server-side), #1217 / matrix F2 (promo console raw-fetch break, fix pending),
 [Journey 3](../ui/journeys/03-checkout-subscription-promo-payment.md) (the audit that found
@@ -49,10 +50,10 @@ existing endpoints.
 | Cart | `MarketplaceCartWorkspace`, generated `getVMarketplaceCart` (`queries.ts:67-68`) | works; one-shot only |
 | Checkout | `MarketplaceCheckoutWorkspace` (`components/marketplace/marketplace-checkout-workspace.tsx:12`) | economy settlement or Stripe `PaymentElement` per order; currency-policy toggle lacks `aria-pressed` (`:28-33`) |
 | Orders workspace | `(dashboards)/workspace/economy/orders/page.tsx` via `getOrdersForGetOrders()` | works; status badge raw enum |
-| Course checkout | `CourseCheckoutButton` → `completeCourseCheckout` (`lib/courses/actions/enrollment.actions.ts:286-352`) | `paymentMethod: 'test_card'` hardcoded (`:326`); `paymentProviderReference` is a fabricated string (`:325`) |
+| Course checkout | `CourseCheckoutButton` → `completeCourseCheckout` (`lib/courses/actions/enrollment.actions.ts`) | **Fixed 2026-11-29 (#1298 J3, D5):** the page sends no payment claim. A free product enrolls on the spot; a paid one goes to the marketplace checkout, and "I already purchased this" enters the classroom once the purchase is confirmed. The server grants a free product itself and opens a priced one only against a completed purchase (402 otherwise) |
 | Promo console (staff) | `(dashboards)/console/economy/promo-campaigns/page.tsx:19-21` | raw fetch to wrong prefix `/api/v1/promo-campaigns` → silent empty list (F2, fix pending on `fix/client-broken-calls`) |
-| Subscriptions / billing | — | **no route exists** under `(dashboards)/workspace` (economy has orders, wallet, top-ups, payouts, transfers only) |
-| Dunning / PastDue | — | zero references in `apps/web/src` |
+| Subscriptions / billing | `(dashboards)/workspace/economy/subscriptions` and `[subscriptionId]` | **Delivered 2026-11-30 (#1298 J3, D4):** PR #1428 (list and detail: status, period, invoices, billing history, usage) and PR #1430 (cancel, automatic renewal, pause, resume, retry payment) |
+| Dunning / PastDue | `components/economy/economy-subscription-detail-workspace.tsx`, `economy-subscription-actions.tsx` | **Delivered 2026-11-30 (#1298 J3, D4):** PastDue and Suspended carry a notice in words, by reason, and each open or overdue invoice has a payment retry |
 
 ### Backend inventory the UI can build on (all shipped)
 
@@ -216,37 +217,76 @@ subscription checkout step 2, and course checkout dialog.
 
 ### D4. Billing workspace — subscriptions list, detail, and dunning recovery
 
-New `(dashboards)/workspace/economy/subscriptions` (alongside orders/wallet/top-ups):
+New `(dashboards)/workspace/economy/subscriptions` (alongside orders/wallet/top-ups).
 
-- **List** — `getSubscriptionsForGetSubscriptions()` filtered to the actor tenant; columns:
-  plan, status badge, next billing date, auto-renew indicator; `expiring=true` quick filter
-  maps to the server's expiring query (`SubscriptionsController.cs:135-137`).
+**Delivered 2026-11-30, in two steps, over the endpoints as they are:** the read-only list
+and detail page in PR #1428, and the actions in PR #1430. Building them meant reading the
+handlers, and that corrected four assumptions of the first proposal; the list below is the
+corrected one.
+
+- **List** — every page of the caller's subscriptions (`GET …/billing/subscriptions`,
+  scoped to the tenant since #1427), with plan, status badge, price and cycle, what happens
+  next, and an "expiring soon" filter computed by the same rule as the server's expiring
+  query (active, end date inside 30 days).
 - **Detail** — status, period window (`CurrentPeriodStart/End`, `NextBillingDate`),
-  amount + cycle, payment method (external ids when present), invoices
-  (`GET …/invoices`), billing history, usage; actions:
-  - `:auto-renew` toggle (persisted optimistic with server truth on failure — the
-    `expectedVersion` house pattern from cart edits);
-  - **Cancel** (`:cancel`) with reason picker + "end of period" vs "immediate"
-    (`EffectiveDate`) explained in copy — backend treats both as terminal Cancelled with
-    `EndDate` honored;
-  - **Upgrade/Downgrade** via `pricing:preview` first (proration quote shown pre-confirm),
-    then `:upgrade`/`:downgrade`; saga-based changes surface the
-    `plan-change:saga` status while pending;
-  - **Pause/Resume** where the plan allows.
-- **Dunning recovery state (the PastDue leg)** — status `PastDue` or `Suspended(reason =
-  RetryExhausted)` renders an **action panel**, not a badge: "Your last payment failed on
-  {date}: {reason}. Retry now or update your card." Retry re-runs the failed payment (the
-  backend's recovery path reactivates on success, guarded by the recorded suspension
-  reason); card update follows the payment-method-change flow, which pauses scheduled
-  retries while a new instrument is confirmed
-  (`PaymentRetryMethodChangeService`, `docs/billing/payment-retry-and-dunning.md`).
-  The panel states the next scheduled retry window when the queue has one pending
-  (`GET /v1/payments/{id}:retry-attempts` for history).
-- **Status vocabulary** — every `SubscriptionStatus` value gets human copy + badge variant;
-  `Expired`/`Suspended` distinctions are explained in a tooltip (the state machine is the
-  authority, `Entities/Subscription.cs:26-42`).
+  amount + cycle, invoices (`GET …/invoices`), billing history, usage; each read names its
+  own failure instead of passing for empty.
+- **Actions**, each offered only where the server's state machine accepts it:
+  - **Cancel** (`:cancel`) asks first, and says that cancelling ends the subscription now
+    and cannot be undone. **There is no "end of period" choice, because the server has
+    none**: `EffectiveDate` only stamps `EndDate`, the status turns to `Cancelled` at once
+    and the plan's features stop with it (the Features module gates on `Status == Active`).
+    `Cancelled` is terminal — `:reactivate` answers 422, whatever the action's doc and the
+    cancellation email say.
+  - **Automatic renewal** (`:auto-renew`) is a switch that sends the new value; the action
+    takes no version, so there is no `expectedVersion` to thread. It is offered while the
+    subscription is Active, Trialing, PendingActivation or PastDue: on a Cancelled one the
+    server answers 500, and on a Suspended one resuming restores the preference recorded
+    before the suspension, so a change made meanwhile would be undone.
+  - **Pause** (`:pause`) suspends the subscription and turns automatic renewal off;
+    `PauseUntil` is ignored and no plan allows or forbids it. Offered only on **Active**.
+  - **Resume** (`:resume`) is offered only for a suspension the buyer asked for, and only
+    while no invoice is open or overdue. Both limits are deliberate: the server lets a
+    suspended subscription return to Active without a payment (`ResumeSubscriptionHandler`
+    and the reactivate handler call `Subscription.Reactivate()`, which checks nothing, and
+    `:pause` accepts PastDue), so a page that offered more would be the way around the
+    guarded recovery path. That hole is #1429; a suspension over a payment recovers by
+    paying the invoice, which lifts it through the guarded path.
+  - **Retry payment** on each `Open` or `PastDue` invoice
+    (`POST …/billing/invoices/{id}/retry`) charges the saved payment method again,
+    synchronously — the 202 is nominal. When the server refuses, it says why (no bound
+    payment, retries exhausted), and the page shows it. A debt outlives the subscription:
+    an invoice left open by a cancelled or expired one can still be paid from its page.
+  - A refused transition (422) reaches the client as a generic "Domain Rule Violation", so
+    the page names the case from the status, in the reader's language, and keeps the
+    server's words only for a refused payment retry.
+- **Not delivered yet:** upgrade and downgrade (after the plan list is typed), "update your
+  card" and the next scheduled retry window (neither has a typed read or a UI).
+- **Dunning recovery state (the PastDue leg)** — status `PastDue` or `Suspended` with a
+  payment reason renders a notice in words, and the retry above. The rest of the first
+  proposal stands: card update follows the payment-method-change flow, which pauses
+  scheduled retries while a new instrument is confirmed
+  (`PaymentRetryMethodChangeService`, `docs/billing/payment-retry-and-dunning.md`), and the
+  panel states the next retry window once there is a typed read for it.
+- **Status vocabulary** — every `SubscriptionStatus` value has copy and a badge variant
+  (the state machine is the authority, `Entities/Subscription.cs`).
 
 ### D5. Course checkout honesty (interim)
+
+**Status: delivered 2026-11-29 (#1298 J3).** The audit had it as a display problem; the
+root was on the server. `POST /v1/courses/{id}/checkout/complete` granted the entitlement
+and the enrolment for a priced product with no payment check — `PaymentMethod` was bound
+and dropped, `PaymentProviderReference` only echoed — so the page's dialog was not
+display-only, it was a free pass for anyone who called the endpoint. The handler now grants
+a free product itself and, for a priced one, requires that the learner already hold the
+entitlement a paid order or a settled marketplace purchase grants (`HasAccessAsync`), then
+enrols on it; otherwise it answers 402, "Purchase required". On the page, a free product
+enrolls on the spot, a paid one goes to the marketplace checkout (Stripe or economy), and
+"I already purchased this" enters the classroom; the learner who paid a moment ago is told
+to try again, since the economy grant is asynchronous. The request and response shapes did
+not change. A subscription product linked to a course cannot be bought yet: the order
+pipeline refuses subscription lines until D2 exists, so the classroom answers 402. Promo
+entry attaches once course products are real products.
 
 Until courses move to real products: keep the dialog but replace the fabricated
 `paymentMethod: 'test_card'` + invented `paymentProviderReference`
@@ -303,8 +343,10 @@ attaches once course products are real products.
 ## Test plan
 
 - **Component**: plan picker (cycles, trial banner, manage-vs-subscribe CTA), promo entry
-  (applied/discount/trial/free-months/rejected/stacking outcomes), dunning panel copy per
-  status × reason, cancel dialog (end-of-period vs immediate).
+  (applied/discount/trial/free-months/rejected/stacking outcomes). Delivered with the
+  billing workspace: the dunning notice per status × reason, the rules for which action each
+  state offers, the cancel and pause dialogs (there is no end-of-period choice), the
+  renewal switch and the retry button.
 - **E2E (Playwright)**: subscribe happy path (Stripe test card + economy), promo applied →
   discounted create, promo rejected → fail-closed copy, PastDue → retry → Active, cancel →
   list reflects terminal state, plan upgrade preview → confirm → saga complete, unconfigured
@@ -320,7 +362,8 @@ attaches once course products are real products.
 ## Rollout plan
 
 1. **Foundation (web, no backend dep)**: promo entry component + cart validation preview;
-   billing workspace read-only (list/detail/invoices); orders workspace unchanged.
+   billing workspace (list/detail/invoices, PR #1428) with its lifecycle actions and the
+   payment retry (PR #1430); orders workspace unchanged.
 2. **Storefront**: Subscription-type product pages render the plan picker; subscribe CTA
    behind a runtime flag until step 3.
 3. **Backend dependency**: `POST /v1/subscriptions:checkout` (D2a) in a dedicated PR with
@@ -329,7 +372,8 @@ attaches once course products are real products.
 4. **Checkout GA**: flag on; course checkout honesty fix rides along or follows
    immediately.
 5. **Dunning recovery UI**: once retry-queue telemetry exists in a pilot env; the panel is
-   additive (read + retry actions), so it can precede or follow GA.
+   additive (read + retry actions), so it can precede or follow GA. The retry action
+   shipped with step 1; the card update and the retry window wait on typed reads.
 
 Each step is independently mergeable and none changes existing cart behavior.
 

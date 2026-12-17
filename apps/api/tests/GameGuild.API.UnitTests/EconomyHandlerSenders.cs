@@ -53,13 +53,11 @@ internal static class EconomyHandlerSenders
 
     public static DirectHandlerSender Funds(
         IDurableAdminWithdrawalApplicationService? withdrawals = null,
-        ILegacyEconomyShadowMigration? legacyMigration = null,
         IDurablePayoutApplicationService? payouts = null,
         IEconomyStepUpExecutor? stepUp = null,
         TimeProvider? timeProvider = null) =>
         new(new EconomyFundsEndpointCommandHandler(
             withdrawals ?? Mock.Of<IDurableAdminWithdrawalApplicationService>(),
-            legacyMigration ?? Mock.Of<ILegacyEconomyShadowMigration>(),
             payouts ?? Mock.Of<IDurablePayoutApplicationService>(),
             stepUp ?? Mock.Of<IEconomyStepUpExecutor>(),
             timeProvider ?? TimeProvider.System));

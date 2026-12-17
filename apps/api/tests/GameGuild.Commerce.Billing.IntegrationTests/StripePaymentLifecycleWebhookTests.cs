@@ -167,6 +167,142 @@ public class StripePaymentLifecycleWebhookTests
     }
 
     [Fact]
+    public async Task TryConsumeAsync_SucceededIntent_FulfilsTheOrderBoundToThePayment()
+    {
+        // Issue #1426: the provider's confirmation completes the order itself, so fulfilment no
+        // longer depends on the buyer's browser surviving a redirect for authentication.
+        var orderId = Guid.NewGuid();
+        var tenantId = Guid.NewGuid();
+        var payment = Payment.Create(tenantId, 50m, "USD", $"idem-{Guid.NewGuid():N}", orderId: orderId);
+        payment.MarkAsProcessing();
+        var consumer = CreateConsumerWithOrderHandler(out var paymentRepository, out _, out var orderHandler);
+        paymentRepository
+            .Setup(repo => repo.GetByProviderMappingAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(payment);
+        orderHandler
+            .Setup(handler => handler.SettleAsync(It.IsAny<ProviderSettledOrderPayment>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(ProviderSettledOrderOutcome.Fulfilled);
+
+        var handled = await consumer.TryConsumeAsync(
+            VerifiedEvent("payment_intent.succeeded", "pi_redirect", chargeId: "ch_redirect", paymentIntent: "pi_redirect"),
+            CancellationToken.None);
+
+        handled.Should().BeTrue();
+        payment.Status.Should().Be(PaymentStatus.Succeeded);
+        orderHandler.Verify(handler => handler.SettleAsync(
+            It.Is<ProviderSettledOrderPayment>(settled =>
+                settled.OrderId == orderId &&
+                settled.TenantId == tenantId &&
+                settled.PaymentId == payment.Id &&
+                settled.ExternalPaymentId == "pi_redirect"),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task TryConsumeAsync_SucceededIntent_ForAnAlreadySettledPayment_StillAsksForTheOrder()
+    {
+        // An order left paid without fulfilment completes on the next delivery of its event.
+        var payment = OrderBoundPayment();
+        payment.MarkAsSucceeded("pi_stuck", "ch_stuck");
+        var consumer = CreateConsumerWithOrderHandler(out var paymentRepository, out _, out var orderHandler);
+        paymentRepository
+            .Setup(repo => repo.GetByProviderMappingAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(payment);
+
+        var handled = await consumer.TryConsumeAsync(
+            VerifiedEvent("payment_intent.succeeded", "pi_stuck", chargeId: "ch_stuck", paymentIntent: "pi_stuck"),
+            CancellationToken.None);
+
+        handled.Should().BeTrue();
+        paymentRepository.Verify(repo => repo.UpdateAsync(payment, It.IsAny<CancellationToken>()), Times.Never);
+        orderHandler.Verify(handler => handler.SettleAsync(
+            It.Is<ProviderSettledOrderPayment>(settled =>
+                settled.OrderId == payment.OrderId &&
+                settled.PaymentId == payment.Id &&
+                settled.ExternalPaymentId == "pi_stuck"),
+            It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task TryConsumeAsync_SucceededIntent_PaymentWithoutAnOrder_DoesNotAskForOne()
+    {
+        var payment = ProcessingPayment();
+        var consumer = CreateConsumerWithOrderHandler(out var paymentRepository, out _, out var orderHandler);
+        paymentRepository
+            .Setup(repo => repo.GetByProviderMappingAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(payment);
+
+        var handled = await consumer.TryConsumeAsync(
+            VerifiedEvent("payment_intent.succeeded", "pi_ok"),
+            CancellationToken.None);
+
+        handled.Should().BeTrue();
+        orderHandler.Verify(handler => handler.SettleAsync(It.IsAny<ProviderSettledOrderPayment>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task TryConsumeAsync_FailedIntent_DoesNotAskForTheOrder()
+    {
+        var payment = OrderBoundPayment();
+        var consumer = CreateConsumerWithOrderHandler(out var paymentRepository, out var retryPolicy, out var orderHandler);
+        paymentRepository
+            .Setup(repo => repo.GetByProviderMappingAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(payment);
+        retryPolicy
+            .Setup(resolver => resolver.ComputeSchedule(null, payment.RetryCount, null))
+            .Returns(new PaymentRetrySchedule(true, SystemClock.UtcNow.AddDays(1), 4, "default"));
+
+        var handled = await consumer.TryConsumeAsync(
+            VerifiedEvent("payment_intent.payment_failed", "pi_bad", status: "failed"),
+            CancellationToken.None);
+
+        handled.Should().BeTrue();
+        payment.Status.Should().Be(PaymentStatus.Failed);
+        orderHandler.Verify(handler => handler.SettleAsync(It.IsAny<ProviderSettledOrderPayment>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task TryConsumeAsync_SucceededIntent_OrderFailure_PropagatesForInboxRedelivery()
+    {
+        var payment = OrderBoundPayment();
+        var consumer = CreateConsumerWithOrderHandler(out var paymentRepository, out _, out var orderHandler);
+        paymentRepository
+            .Setup(repo => repo.GetByProviderMappingAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(payment);
+        orderHandler
+            .Setup(handler => handler.SettleAsync(It.IsAny<ProviderSettledOrderPayment>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new InvalidOperationException("transient database failure"));
+
+        var act = async () =>
+        {
+            _ = await consumer.TryConsumeAsync(
+                VerifiedEvent("payment_intent.succeeded", "pi_ok"),
+                CancellationToken.None);
+        };
+
+        await act.Should().ThrowAsync<InvalidOperationException>()
+            .WithMessage("transient database failure");
+    }
+
+    [Fact]
+    public async Task TryConsumeAsync_SucceededIntent_WithoutAnOrderHandler_StillSettlesThePayment()
+    {
+        // A host that composes Billing without Orders must not lose the payment reconciliation.
+        var consumer = CreateConsumer(out var paymentRepository, out _, out _);
+        var payment = OrderBoundPayment();
+        paymentRepository
+            .Setup(repo => repo.GetByProviderMappingAsync(It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync(payment);
+
+        var handled = await consumer.TryConsumeAsync(
+            VerifiedEvent("payment_intent.succeeded", "pi_ok"),
+            CancellationToken.None);
+
+        handled.Should().BeTrue();
+        payment.Status.Should().Be(PaymentStatus.Succeeded);
+    }
+
+    [Fact]
     public async Task TryConsumeAsync_FailedIntent_FailsProcessingPaymentAndSchedulesRetry()
     {
         var consumer = CreateConsumer(out var paymentRepository, out _, out var retryPolicy);
@@ -369,6 +505,31 @@ public class StripePaymentLifecycleWebhookTests
 
     private static StripePaymentLifecycleEventConsumer CreateConsumer() =>
         CreateConsumer(out _, out _, out _);
+
+    private static StripePaymentLifecycleEventConsumer CreateConsumerWithOrderHandler(
+        out Mock<IPaymentRepository> paymentRepository,
+        out Mock<IPaymentRetryPolicyResolver> retryPolicy,
+        out Mock<IProviderSettledOrderHandler> orderHandler)
+    {
+        paymentRepository = new Mock<IPaymentRepository>();
+        retryPolicy = new Mock<IPaymentRetryPolicyResolver>();
+        orderHandler = new Mock<IProviderSettledOrderHandler>();
+        return new StripePaymentLifecycleEventConsumer(
+            paymentRepository.Object,
+            new Mock<IRefundRepository>().Object,
+            new Mock<IRefundProcessingService>().Object,
+            retryPolicy.Object,
+            Options.Create(new PaymentRetryOptions()),
+            NullLogger<StripePaymentLifecycleEventConsumer>.Instance,
+            orderHandler.Object);
+    }
+
+    private static Payment OrderBoundPayment(Guid? orderId = null)
+    {
+        var payment = Payment.Create(Guid.NewGuid(), 50m, "USD", $"idem-{Guid.NewGuid():N}", orderId: orderId ?? Guid.NewGuid());
+        payment.MarkAsProcessing();
+        return payment;
+    }
 
     private static Payment ProcessingPayment()
     {

@@ -183,4 +183,15 @@ describe('consent store', () => {
     expect(document.cookie).not.toContain('_ga=');
     unsubscribe();
   });
+
+  it('purges stored first-touch and session campaign attribution on consent revocation (#1222)', () => {
+    window.localStorage.setItem('gg:attribution:first', '{"capturedAt":"2026-12-03T00:00:00Z"}');
+    window.sessionStorage.setItem('gg:attribution:session', '{"capturedAt":"2026-12-03T00:00:00Z"}');
+    saveConsent({ analytics: true, marketing: false });
+
+    saveConsent({ analytics: false, marketing: false });
+
+    expect(window.localStorage.getItem('gg:attribution:first')).toBeNull();
+    expect(window.sessionStorage.getItem('gg:attribution:session')).toBeNull();
+  });
 });

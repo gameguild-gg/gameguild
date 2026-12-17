@@ -11,6 +11,7 @@ import {
   verifyStateCookie,
   type OAuthStatePayload,
 } from '../../src/integrations/next/oauth-state.js';
+import type { OAuthProviderWithMethods } from '../../src/integrations/next/oauth-helpers.js';
 import type { ResolvedAuthConfig } from '../../src/runtime/auth/types.js';
 
 vi.mock('../../src/runtime/auth/jwt.js', () => ({
@@ -46,20 +47,24 @@ vi.mock('../../src/runtime/auth/session.js', () => ({
 const SECRET = 'test-secret-min-32-chars-long-ok';
 const AUTH_URL = 'https://discord.com/oauth2/authorize?client_id=x&scope=identify+email&state=st4t3';
 
-function makeDiscordProvider() {
+function makeDiscordProvider(): OAuthProviderWithMethods {
   return {
     id: 'discord',
     name: 'Discord',
     type: 'oauth',
+    clientId: 'test-client',
+    clientSecret: 'test-secret',
     getAuthorizeUrl: vi.fn(async () => AUTH_URL),
     handleCallback: vi.fn(async () => ({
       tokens: { accessToken: 'at', refreshToken: 'rt', tokenType: 'Bearer' as const },
       user: { id: '1', email: 'discord@example.com', name: 'Discord User', image: null },
     })),
-  } as any;
+  };
 }
 
-function makeConfig(overrides?: Partial<ResolvedAuthConfig>): ResolvedAuthConfig {
+type OAuthTestConfig = Omit<ResolvedAuthConfig, 'providers'> & { providers: OAuthProviderWithMethods[] };
+
+function makeConfig(overrides?: Partial<OAuthTestConfig>): OAuthTestConfig {
   return {
     providers: [makeDiscordProvider()],
     callbacks: {
@@ -204,7 +209,7 @@ describe('GET /api/auth/signin/:provider (OAuth redirect flow)', () => {
 
   it('returns 400 for a provider without getAuthorizeUrl', async () => {
     const config = makeConfig({
-      providers: [{ id: 'google', name: 'Google', type: 'oidc' } as any],
+      providers: [{ id: 'google', name: 'Google', type: 'oidc', clientId: 'test-client', clientSecret: 'test-secret' }],
     });
     const { GET } = createHandlers(config);
 
@@ -248,6 +253,35 @@ describe('GET /api/auth/callback/:provider (state cookie verification)', () => {
     }
     return new Request(`http://localhost:3000/api/auth/callback/discord?${query}`, { headers });
   }
+
+  it('keeps the language and destination after a player cancels a valid provider attempt', async () => {
+    const config = makeConfig({ pages: { error: '/sign-in' } });
+    const { GET } = createHandlers(config);
+    const cookie = await makeStateCookie({ locale: 'pt-BR', redirectTo: '/courses?tab=saved' });
+    const response = await GET(callbackRequest(cookie, 'error=access_denied&state=st4t3'));
+
+    const returnPage = new URL(response.headers.get('location')!);
+    expect(returnPage.pathname).toBe('/sign-in');
+    expect(returnPage.searchParams.get('error')).toBe('access_denied');
+    expect(returnPage.searchParams.get('locale')).toBe('pt-BR');
+    expect(returnPage.searchParams.get('redirectTo')).toBe('/courses?tab=saved');
+    expect(findStateCookie(response)).toContain('Max-Age=0');
+    expect(config.providers[0].handleCallback).not.toHaveBeenCalled();
+  });
+
+  it('returns to sign-in with retry context when the provider exchange fails', async () => {
+    const config = makeConfig({ pages: { error: '/sign-in' } });
+    vi.mocked(config.providers[0].handleCallback!).mockRejectedValueOnce(new TypeError('Provider offline'));
+    const { GET } = createHandlers(config);
+    const response = await GET(callbackRequest(await makeStateCookie({ locale: 'pt-BR' })));
+
+    const returnPage = new URL(response.headers.get('location')!);
+    expect(returnPage.searchParams.get('error')).toBe('callback_failed');
+    expect(returnPage.searchParams.get('redirectTo')).toBe('/dashboard');
+    expect(returnPage.searchParams.get('locale')).toBe('pt-BR');
+    expect(findStateCookie(response)).toContain('Max-Age=0');
+    expect(getSetCookies(response).some((cookie) => cookie.startsWith('__gg.session-token='))).toBe(false);
+  });
 
   it('rejects a missing state cookie with state_mismatch', async () => {
     const config = makeConfig();

@@ -47,16 +47,6 @@ public sealed class EconomyWalletBalanceProjectionRow
     public DateTimeOffset RebuiltAt { get; set; }
 }
 
-internal sealed class EconomyProjectionReconciliationEventRow
-{
-    public Guid Id { get; set; }
-    public Guid WalletId { get; set; }
-    public string PreviousHash { get; set; } = string.Empty;
-    public string RebuiltHash { get; set; } = string.Empty;
-    public long SourceJournalSequence { get; set; }
-    public DateTimeOffset DetectedAt { get; set; }
-}
-
 internal sealed class EconomyAccountRow
 {
     public Guid Id { get; set; }
@@ -85,16 +75,6 @@ internal sealed class EconomySourceStampRow
     public long AuthoritativeUnits { get; set; }
     public DateTimeOffset ObservedAt { get; set; }
     public DateTimeOffset? ConfirmedAt { get; set; }
-}
-
-internal sealed class EconomySourceStampEventRow
-{
-    public Guid Id { get; set; }
-    public Guid SourceStampId { get; set; }
-    public long Sequence { get; set; }
-    public SourceConfirmationState State { get; set; }
-    public string EvidenceHash { get; set; } = string.Empty;
-    public DateTimeOffset OccurredAt { get; set; }
 }
 
 internal sealed class EconomyFundingClaimRow
@@ -164,18 +144,6 @@ internal sealed class EconomyProviderDisputeRow
     public long Version { get; set; }
 }
 
-internal sealed class EconomyProviderDisputeEventRow
-{
-    public string ProviderEventId { get; set; } = string.Empty;
-    public string ProviderDisputeReference { get; set; } = string.Empty;
-    public Guid SourceStampId { get; set; }
-    public long ProviderSequence { get; set; }
-    public ProviderDisputeStatus Status { get; set; }
-    public long CumulativeDisputedHardUnits { get; set; }
-    public string RequestHash { get; set; } = string.Empty;
-    public DateTimeOffset OccurredAt { get; set; }
-}
-
 internal sealed class EconomyDisputeFragmentFreezeRow
 {
     public Guid Id { get; set; }
@@ -205,17 +173,6 @@ internal sealed class EconomyWalletDebtRow
     public long OutstandingHardUnits { get; set; }
     public DateTimeOffset UpdatedAt { get; set; }
     public long Version { get; set; }
-}
-
-internal sealed class EconomyWalletDebtEventRow
-{
-    public Guid Id { get; set; }
-    public Guid WalletId { get; set; }
-    public Guid SourceStampId { get; set; }
-    public long Sequence { get; set; }
-    public long DeltaHardUnits { get; set; }
-    public long OutstandingHardUnits { get; set; }
-    public DateTimeOffset OccurredAt { get; set; }
 }
 
 internal sealed class EconomyPostingGroupRow
@@ -450,14 +407,8 @@ internal sealed class EconomyRegisteredCapabilityRow
     public DateTimeOffset? RevokedAt { get; set; }
 }
 
-internal sealed class EconomyRiskDecisionConsumptionRow
-{
-    public Guid Id { get; set; }
-    public Guid RiskDecisionId { get; set; }
-    public Guid PostingGroupId { get; set; }
-    public string OperationFingerprint { get; set; } = string.Empty;
-    public DateTimeOffset ConsumedAt { get; set; }
-}
+// #1092 Tier 2.2: EconomyRiskDecisionConsumptionRow merged into
+// EconomyUnitConsumptionRow (ConsumptionKind = RiskDecision).
 
 internal sealed class EconomyRiskCounterRow
 {
@@ -531,17 +482,6 @@ internal sealed class EconomyHoldRow
     public DateTimeOffset? ReleasedAt { get; set; }
 }
 
-internal sealed class EconomyHoldEventRow
-{
-    public Guid Id { get; set; }
-    public Guid HoldId { get; set; }
-    public long Sequence { get; set; }
-    public HoldEventKind Kind { get; set; }
-    public Guid ActorId { get; set; }
-    public string EvidenceHash { get; set; } = string.Empty;
-    public DateTimeOffset OccurredAt { get; set; }
-}
-
 internal sealed class EconomyRiskReviewCaseRow
 {
     public Guid Id { get; set; }
@@ -555,30 +495,6 @@ internal sealed class EconomyRiskReviewCaseRow
     public string? Resolution { get; set; }
     public int RequiredApprovals { get; set; }
     public Guid? AppealOf { get; set; }
-}
-
-internal sealed class EconomyRiskReviewEventRow
-{
-    public Guid Id { get; set; }
-    public Guid RiskReviewCaseId { get; set; }
-    public long Sequence { get; set; }
-    public RiskReviewEventKind Kind { get; set; }
-    public Guid ActorId { get; set; }
-    public string EvidenceHashes { get; set; } = string.Empty;
-    public string? Resolution { get; set; }
-    public RiskManualDecisionCode? DecisionCode { get; set; }
-    public DateTimeOffset OccurredAt { get; set; }
-}
-
-internal sealed class EconomyRiskAuditEvidenceRow
-{
-    public Guid Id { get; set; }
-    public Guid RiskDecisionId { get; set; }
-    public string EventKind { get; set; } = string.Empty;
-    public string OperationFingerprint { get; set; } = string.Empty;
-    public string EvidenceHash { get; set; } = string.Empty;
-    public string Payload { get; set; } = string.Empty;
-    public DateTimeOffset RecordedAt { get; set; }
 }
 
 internal sealed class EconomyCapabilityPolicyRow
@@ -628,16 +544,8 @@ internal sealed class EconomyCapabilityReceiptRow
     public string Signature { get; set; } = string.Empty;
 }
 
-internal sealed class EconomyCapabilityReceiptConsumptionRow
-{
-    public Guid Id { get; set; }
-    public Guid ReceiptId { get; set; }
-    public Guid TenantId { get; set; }
-    public Guid ActorId { get; set; }
-    public string OperationFingerprint { get; set; } = string.Empty;
-    public long KillSwitchEpoch { get; set; }
-    public DateTimeOffset ConsumedAt { get; set; }
-}
+// #1092 Tier 2.2: EconomyCapabilityReceiptConsumptionRow merged into
+// EconomyUnitConsumptionRow (ConsumptionKind = CapabilityReceipt).
 
 internal sealed class EconomyKillSwitchRow
 {
@@ -726,17 +634,6 @@ internal sealed class EconomyComplianceHoldRow
     public string? ReleasePolicyEvidenceHash { get; set; }
     public Guid? ReleasedBy { get; set; }
     public DateTimeOffset? ReleasedAt { get; set; }
-}
-
-internal sealed class EconomyComplianceHoldEventRow
-{
-    public Guid Id { get; set; }
-    public Guid HoldId { get; set; }
-    public int Sequence { get; set; }
-    public string Kind { get; set; } = string.Empty;
-    public Guid ActorId { get; set; }
-    public string EvidenceHash { get; set; } = string.Empty;
-    public DateTimeOffset OccurredAt { get; set; }
 }
 
 internal sealed class EconomyCustodyObservationRow
@@ -855,20 +752,6 @@ internal sealed class EconomyWalletProjectionGenerationRow
     public DateTimeOffset RebuiltAt { get; set; }
 }
 
-internal sealed class EconomyAnchorVerificationRow
-{
-    public Guid Id { get; set; }
-    public Guid ExternalAnchorId { get; set; }
-    public string KeyId { get; set; } = string.Empty;
-    public string ObjectVersion { get; set; } = string.Empty;
-    public string ETag { get; set; } = string.Empty;
-    public DateTimeOffset RetainUntil { get; set; }
-    public string ObjectHash { get; set; } = string.Empty;
-    public bool SignatureValid { get; set; }
-    public bool ObjectMatches { get; set; }
-    public DateTimeOffset VerifiedAt { get; set; }
-}
-
 internal sealed class EconomyWorkerLeaseRow
 {
     public string Name { get; set; } = string.Empty;
@@ -876,120 +759,6 @@ internal sealed class EconomyWorkerLeaseRow
     public long FencingToken { get; set; }
     public DateTimeOffset AcquiredAt { get; set; }
     public DateTimeOffset ExpiresAt { get; set; }
-}
-
-internal enum EconomyLegacyShadowBatchState
-{
-    Captured = 1,
-    Backfilling = 2,
-    Backfilled = 3,
-    Reconciled = 4,
-    CutoverProposed = 5,
-    CutoverActive = 6,
-    RolledBack = 7,
-    Failed = 8
-}
-
-internal enum EconomyLegacyShadowItemState
-{
-    Captured = 1,
-    Observed = 2,
-    Posted = 3,
-    Reconciled = 4,
-    Blocked = 5
-}
-
-internal enum EconomyLegacyCutoverState
-{
-    Proposed = 1,
-    FirstApproved = 2,
-    Active = 3,
-    RolledBack = 4
-}
-
-internal sealed class EconomyLegacyShadowBatchRow
-{
-    public Guid Id { get; set; }
-    public Guid TenantId { get; set; }
-    public Guid RequestedBy { get; set; }
-    public string JurisdictionCode { get; set; } = string.Empty;
-    public long PolicyVersion { get; set; }
-    public EconomyLegacyShadowBatchState State { get; set; }
-    public int WalletCount { get; set; }
-    public int TransactionCount { get; set; }
-    public int FinancialLedgerEntryCount { get; set; }
-    public long ExpectedHardUnits { get; set; }
-    public long BackfilledHardUnits { get; set; }
-    public long ReconciledHardUnits { get; set; }
-    public string WalletSnapshotHash { get; set; } = string.Empty;
-    public string TransactionSnapshotHash { get; set; } = string.Empty;
-    public string FinancialLedgerSnapshotHash { get; set; } = string.Empty;
-    public string RequestHash { get; set; } = string.Empty;
-    public string? FailureCode { get; set; }
-    public DateTimeOffset CapturedAt { get; set; }
-    public DateTimeOffset UpdatedAt { get; set; }
-    public long Version { get; set; }
-}
-
-internal sealed class EconomyLegacyShadowWalletRow
-{
-    public Guid Id { get; set; }
-    public Guid BatchId { get; set; }
-    public Guid TenantId { get; set; }
-    public Guid LegacyWalletId { get; set; }
-    public Guid? EconomyWalletId { get; set; }
-    public Guid OwnerId { get; set; }
-    public long LegacyBalanceMinorUnits { get; set; }
-    public long CompletedCreditsMinorUnits { get; set; }
-    public long CompletedDebitsMinorUnits { get; set; }
-    public int TransactionCount { get; set; }
-    public string SnapshotHash { get; set; } = string.Empty;
-    public Guid SourceStampId { get; set; }
-    public Guid PostingId { get; set; }
-    public Guid CreditLotId { get; set; }
-    public EconomyLegacyShadowItemState State { get; set; }
-    public long? JournalSequence { get; set; }
-    public string? JournalHash { get; set; }
-    public string? ReconciliationHash { get; set; }
-    public string? FailureCode { get; set; }
-    public DateTimeOffset CapturedAt { get; set; }
-    public DateTimeOffset? ObservedAt { get; set; }
-    public DateTimeOffset? PostedAt { get; set; }
-    public DateTimeOffset? ReconciledAt { get; set; }
-    public long Version { get; set; }
-}
-
-internal sealed class EconomyLegacyCutoverRow
-{
-    public Guid TenantId { get; set; }
-    public Guid BatchId { get; set; }
-    public EconomyLegacyCutoverState State { get; set; }
-    public Guid ProposedBy { get; set; }
-    public Guid? FirstApprovedBy { get; set; }
-    public Guid? SecondApprovedBy { get; set; }
-    public Guid? RolledBackBy { get; set; }
-    public string ReauthenticationHash { get; set; } = string.Empty;
-    public string Reason { get; set; } = string.Empty;
-    public DateTimeOffset ProposedAt { get; set; }
-    public DateTimeOffset? FirstApprovedAt { get; set; }
-    public DateTimeOffset? ActivatedAt { get; set; }
-    public DateTimeOffset? RolledBackAt { get; set; }
-    public long Epoch { get; set; }
-    public long Version { get; set; }
-}
-
-internal sealed class EconomyLegacyCutoverAuditRow
-{
-    public Guid Id { get; set; }
-    public Guid TenantId { get; set; }
-    public Guid BatchId { get; set; }
-    public long Sequence { get; set; }
-    public EconomyLegacyCutoverState State { get; set; }
-    public Guid ActorId { get; set; }
-    public string Reason { get; set; } = string.Empty;
-    public string ReauthenticationHash { get; set; } = string.Empty;
-    public string EvidenceHash { get; set; } = string.Empty;
-    public DateTimeOffset RecordedAt { get; set; }
 }
 
 internal sealed class RegisteredPostingReceiptRow

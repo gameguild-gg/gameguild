@@ -4,28 +4,10 @@ using Microsoft.EntityFrameworkCore;
 
 namespace GameGuild.Finance.Economy.Marketplace.Persistence;
 
-internal sealed class MarketplaceCurrencyPolicyVersionRow
-{
-    public Guid TenantId { get; set; }
-    public Guid ProductId { get; set; }
-    public long Version { get; set; }
-    public Guid SellerId { get; set; }
-    public ProductCurrencyMode Mode { get; set; }
-    public long HardPriceUnits { get; set; }
-    public long SoftPriceUnits { get; set; }
-    public int PlatformFeePpm { get; set; }
-    public DateTimeOffset EffectiveAt { get; set; }
-    public DateTimeOffset ExpiresAt { get; set; }
-    public Guid PlatformFeeWalletId { get; set; }
-    public long RefundHoldTicks { get; set; }
-    public string CanonicalPayload { get; set; } = string.Empty;
-    public string PayloadHash { get; set; } = string.Empty;
-    public string KeyId { get; set; } = string.Empty;
-    public string Signature { get; set; } = string.Empty;
-    public Guid ProposedBy { get; set; }
-    public Guid ApprovedBy { get; set; }
-    public DateTimeOffset PublishedAt { get; set; }
-}
+// #1092 Tier 2.3: MarketplaceCurrencyPolicyVersionRow merged into the shared
+// EconomyPolicyVersionRow (PolicyDomain = MarketplaceCurrency). The module
+// re-asserts the unified table below so module-only fixture contexts address
+// the merged table instead of a CLR-name convention table.
 
 internal sealed class MarketplaceSettlementRow
 {
@@ -152,29 +134,9 @@ internal sealed class MarketplaceRefundRow
     public DateTimeOffset RefundedAt { get; set; }
 }
 
-internal sealed class MarketplaceRefundDebtRow
-{
-    public Guid Id { get; set; }
-    public Guid TenantId { get; set; }
-    public Guid RefundId { get; set; }
-    public Guid SettlementId { get; set; }
-    public Guid ResponsibleWalletId { get; set; }
-    public CurrencyCode Currency { get; set; }
-    public long AmountUnits { get; set; }
-    public string EvidenceHash { get; set; } = string.Empty;
-    public DateTimeOffset RecordedAt { get; set; }
-}
+// MarketplaceRefundDebtRow (economy_marketplace_refund_debts) was retired by
+// #1092 Tier 3: the record is StreamKind = 16 of economy_events.
 
-internal sealed class MarketplaceEventRow
-{
-    public Guid Id { get; set; }
-    public Guid TenantId { get; set; }
-    public Guid SettlementId { get; set; }
-    public long Sequence { get; set; }
-    public string EventKind { get; set; } = string.Empty;
-    public string EvidenceHash { get; set; } = string.Empty;
-    public DateTimeOffset OccurredAt { get; set; }
-}
 
 
 public sealed class MarketplaceModelConfiguration : IModelConfiguration
@@ -183,22 +145,25 @@ public sealed class MarketplaceModelConfiguration : IModelConfiguration
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
 
-        modelBuilder.Entity<MarketplaceCurrencyPolicyVersionRow>(builder =>
+        // #1092 Tier 2.3: economy_marketplace_currency_policy_versions merged
+        // into the shared economy_policy_versions table (PolicyDomain = 1 =
+        // MarketplaceCurrency). The module re-asserts the unified table so
+        // contexts composing only this configuration address the merged
+        // table instead of a CLR-name convention table. The Marketplace
+        // domain keeps its (TenantId, product, Version) uniqueness and its
+        // effective-window index through the partial indexes declared with
+        // the unified registration in the Economy module.
+        modelBuilder.Entity<EconomyPolicyVersionRow>(builder =>
         {
-            builder.ToTable("economy_marketplace_currency_policy_versions", table =>
-            {
-                table.HasCheckConstraint("ck_economy_marketplace_currency_policy_versions_version", "\"Version\" > 0");
-                table.HasCheckConstraint("ck_economy_marketplace_currency_policy_versions_fee", "\"PlatformFeePpm\" BETWEEN 0 AND 999999");
-                table.HasCheckConstraint("ck_economy_marketplace_currency_policy_versions_prices", "(\"Mode\" = 1 AND \"HardPriceUnits\" > 0 AND \"SoftPriceUnits\" = 0) OR (\"Mode\" = 2 AND \"HardPriceUnits\" = 0 AND \"SoftPriceUnits\" > 0) OR (\"Mode\" IN (3, 4) AND \"HardPriceUnits\" > 0 AND \"SoftPriceUnits\" > 0)");
-                table.HasCheckConstraint("ck_economy_marketplace_currency_policy_versions_window", "\"ExpiresAt\" > \"EffectiveAt\" AND \"RefundHoldTicks\" > 0");
-                table.HasCheckConstraint("ck_economy_marketplace_currency_policy_versions_dual_control", "\"ProposedBy\" <> \"ApprovedBy\"");
-            });
-            builder.HasKey(row => new { row.TenantId, row.ProductId, row.Version });
-            builder.Property(row => row.CanonicalPayload).HasColumnType("text");
-            builder.Property(row => row.PayloadHash).HasMaxLength(128);
-            builder.Property(row => row.KeyId).HasMaxLength(256);
-            builder.Property(row => row.Signature).HasColumnType("text");
-            builder.HasIndex(row => new { row.TenantId, row.ProductId, row.EffectiveAt, row.ExpiresAt });
+            builder.ToTable("economy_policy_versions");
+            builder.HasKey(row => row.Id);
+            builder.HasIndex(row => new { row.TenantId, row.SubjectId, row.Version })
+                .IsUnique()
+                .HasFilter("\"PolicyDomain\" = 1")
+                .HasDatabaseName("ux_economy_policy_versions_marketplace_version");
+            builder.HasIndex(row => new { row.TenantId, row.SubjectId, row.EffectiveAt, row.ExpiresAt })
+                .HasFilter("\"PolicyDomain\" = 1")
+                .HasDatabaseName("ix_economy_policy_versions_marketplace_window");
         });
 
         modelBuilder.Entity<MarketplaceSettlementRow>(builder =>
@@ -314,26 +279,60 @@ public sealed class MarketplaceModelConfiguration : IModelConfiguration
         // economy_marketplace_refund_legs merged into economy_marketplace_value_legs
         // (#1092 Tier 1.6) — see the MarketplaceValueLegRow configuration above.
 
-        modelBuilder.Entity<MarketplaceRefundDebtRow>(builder =>
-        {
-            builder.ToTable("economy_marketplace_refund_debts", table =>
-                table.HasCheckConstraint("ck_economy_marketplace_refund_debts_amount", "\"AmountUnits\" > 0"));
-            builder.HasKey(row => row.Id);
-            builder.Property(row => row.EvidenceHash).HasMaxLength(128);
-            builder.HasIndex(row => new { row.TenantId, row.ResponsibleWalletId, row.RecordedAt });
-            builder.HasOne<MarketplaceRefundRow>().WithMany().HasForeignKey(row => row.RefundId).OnDelete(DeleteBehavior.Restrict);
-            builder.HasOne<MarketplaceSettlementRow>().WithMany().HasForeignKey(row => row.SettlementId).OnDelete(DeleteBehavior.Restrict);
-        });
+        // economy_marketplace_refund_debts merged into the shared economy_events
+        // table (#1092 Tier 3, StreamKind = 16 = MarketplaceRefundShortfall) —
+        // see the ledger configuration below.
 
-        modelBuilder.Entity<MarketplaceEventRow>(builder =>
+        // #1092 Tier 2.1: economy_marketplace_events merged into the shared
+        // economy_events table (StreamKind = 8 = MarketplaceSettlement; the
+        // former EventKind is the row's KindText). The Marketplace module
+        // re-asserts the unified table with its column facets and the
+        // settlement binding of its rows, so contexts composing only this
+        // configuration (the PostgreSQL fixtures reuse the migrated template
+        // schema) address the unified ledger instead of the CLR-name
+        // convention table and type the jsonb columns as the template does.
+        // The settlement stream keeps its dedupe index as a partial (declared
+        // with the unified registration in the Economy module and re-asserted
+        // here).
+        modelBuilder.Entity<EconomyEventRow>(builder =>
         {
-            builder.ToTable("economy_marketplace_events", table =>
-                table.HasCheckConstraint("ck_economy_marketplace_events_sequence", "\"Sequence\" > 0"));
+            builder.ToTable("economy_events");
             builder.HasKey(row => row.Id);
-            builder.Property(row => row.EventKind).HasMaxLength(100);
+            builder.Property(row => row.ProviderEventId).HasMaxLength(256);
+            builder.Property(row => row.ProviderDisputeReference).HasMaxLength(256);
+            builder.Property(row => row.RequestHash).HasMaxLength(128);
             builder.Property(row => row.EvidenceHash).HasMaxLength(128);
-            builder.HasIndex(row => new { row.SettlementId, row.Sequence }).IsUnique();
-            builder.HasOne<MarketplaceSettlementRow>().WithMany().HasForeignKey(row => row.SettlementId).OnDelete(DeleteBehavior.Restrict);
+            builder.Property(row => row.EvidenceHashes).HasColumnType("jsonb");
+            builder.Property(row => row.Payload).HasColumnType("jsonb");
+            builder.Property(row => row.KindText).HasMaxLength(100);
+            builder.Property(row => row.Reason).HasMaxLength(500);
+            builder.Property(row => row.ReauthenticationHash).HasMaxLength(128);
+            builder.Property(row => row.PreviousHash).HasMaxLength(128);
+            builder.Property(row => row.Hash).HasMaxLength(128);
+            builder.HasIndex(row => new { row.SettlementId, row.Sequence })
+                .IsUnique()
+                .HasFilter("\"StreamKind\" = 8")
+                .HasDatabaseName("ux_economy_events_settlement_sequence");
+            builder.HasOne<MarketplaceSettlementRow>()
+                .WithMany()
+                .HasForeignKey(row => row.SettlementId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // #1092 Tier 3: the refund-shortfall stream (kind 16) — one
+            // record per refund, responsible wallet and currency, ordered by
+            // when it happened, with the refund's reason hash as its
+            // evidence. A refund lists its shortfalls; a tenant lists a
+            // wallet's. Nothing is unique but the row's own id.
+            builder.HasIndex(row => new { row.RefundId, row.OccurredAt })
+                .HasFilter("\"StreamKind\" = 16")
+                .HasDatabaseName("ix_economy_events_refund_shortfall_refund");
+            builder.HasIndex(row => new { row.TenantId, row.ResponsibleWalletId, row.OccurredAt })
+                .HasFilter("\"StreamKind\" = 16")
+                .HasDatabaseName("ix_economy_events_refund_shortfall_wallet");
+            builder.HasOne<MarketplaceRefundRow>()
+                .WithMany()
+                .HasForeignKey(row => row.RefundId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         // #1092 Tier 1.1: economy_marketplace_outbox merged into the shared

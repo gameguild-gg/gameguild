@@ -169,6 +169,12 @@ public class BulkTenantsCommandHandlerTests
         result.TotalRequested.Should().Be(3);
         result.SuccessfulOperations.Should().Be(1);
         result.FailedOperations.Should().Be(2);
+
+        // Issue #1468: every resolved target still reaches DeleteAsync(Tenant) — the
+        // deletion contract (archived, no persisted active members) is enforced inside
+        // the real repository, so a refusal surfaces here as a failed item.
+        repo.Verify(r => r.DeleteAsync(deletedTenant, It.IsAny<CancellationToken>()), Times.Once);
+        repo.Verify(r => r.DeleteAsync(brokenTenant, It.IsAny<CancellationToken>()), Times.Once);
     }
 
     [Fact]
@@ -239,6 +245,300 @@ public class BulkTenantsCommandHandlerTests
         result.FailedOperations.Should().Be(2);
         existingTenant.Name.Should().Be("Updated");
         existingTenant.Description.Should().Be("updated description");
+    }
+
+    // ── Guard consultation (issue #1287 T1): every bulk verb authorizes over every
+    //    resolved target BEFORE the first mutation, in target order; a denial anywhere
+    //    fails closed with nothing changed. Missing tenants never reach the guard. ──
+
+    [Fact]
+    public async Task BulkActivate_Should_ConsultTheMutationGuardForEveryResolvedTargetInOrder()
+    {
+        var repo = new Mock<ITenantRepository>();
+        var guard = new Mock<ITenantAdministrationGuard>();
+        var ids = new[] { Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid() };
+        var first = new Tenant { Id = ids[1], Name = "First", Slug = "first" };
+        var second = new Tenant { Id = ids[2], Name = "Second", Slug = "second" };
+        repo.Setup(r => r.GetByIdAsync(ids[0], It.IsAny<CancellationToken>())).ReturnsAsync((Tenant?)null);
+        repo.Setup(r => r.GetByIdAsync(ids[1], It.IsAny<CancellationToken>())).ReturnsAsync(first);
+        repo.Setup(r => r.GetByIdAsync(ids[2], It.IsAny<CancellationToken>())).ReturnsAsync(second);
+        var sequence = new MockSequence();
+        guard.InSequence(sequence).Setup(g => g.EnsureCanMutateAsync(first.Id, It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+        guard.InSequence(sequence).Setup(g => g.EnsureCanMutateAsync(second.Id, It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+
+        var handler = new BulkActivateTenantsCommandHandler(repo.Object, guard.Object);
+        await handler.Handle(new TestBulkActivateTenantsCommand(ids), CancellationToken.None);
+
+        guard.Verify(g => g.EnsureCanMutateAsync(first.Id, It.IsAny<CancellationToken>()), Times.Once);
+        guard.Verify(g => g.EnsureCanMutateAsync(second.Id, It.IsAny<CancellationToken>()), Times.Once);
+        guard.Verify(g => g.EnsureCanMutateAsync(ids[0], It.IsAny<CancellationToken>()), Times.Never,
+            "a missing tenant is not a mutation target and must not reach the guard");
+    }
+
+    [Fact]
+    public async Task BulkActivate_WhenTheGuardDeniesAnyTarget_ShouldFailClosedWithoutMutating()
+    {
+        var repo = new Mock<ITenantRepository>();
+        var guard = new Mock<ITenantAdministrationGuard>();
+        var ids = new[] { Guid.NewGuid(), Guid.NewGuid() };
+        var first = new Tenant { Id = ids[0], Name = "First", Slug = "first", IsActive = false };
+        var second = new Tenant { Id = ids[1], Name = "Second", Slug = "second", IsActive = false };
+        repo.Setup(r => r.GetByIdAsync(ids[0], It.IsAny<CancellationToken>())).ReturnsAsync(first);
+        repo.Setup(r => r.GetByIdAsync(ids[1], It.IsAny<CancellationToken>())).ReturnsAsync(second);
+        guard.SetupSequence(g => g.EnsureCanMutateAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .Returns(Task.CompletedTask)
+            .ThrowsAsync(new AccessDeniedException("denied"));
+
+        var handler = new BulkActivateTenantsCommandHandler(repo.Object, guard.Object);
+        var act = () => handler.Handle(new TestBulkActivateTenantsCommand(ids), CancellationToken.None);
+
+        await act.Should().ThrowAsync<AccessDeniedException>();
+        repo.Verify(r => r.UpdateAsync(It.IsAny<Tenant>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task BulkDeactivate_WhenTheGuardDeniesAnyTarget_ShouldFailClosedWithoutMutating()
+    {
+        var repo = new Mock<ITenantRepository>();
+        var guard = new Mock<ITenantAdministrationGuard>();
+        var ids = new[] { Guid.NewGuid(), Guid.NewGuid() };
+        repo.Setup(r => r.GetByIdAsync(ids[0], It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Tenant { Id = ids[0], Name = "First", Slug = "first", IsActive = true });
+        repo.Setup(r => r.GetByIdAsync(ids[1], It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Tenant { Id = ids[1], Name = "Second", Slug = "second", IsActive = true });
+        guard.Setup(g => g.EnsureCanMutateAsync(ids[1], It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new AccessDeniedException("denied"));
+
+        var handler = new BulkDeactivateTenantsCommandHandler(repo.Object, guard.Object);
+        var act = () => handler.Handle(new TestBulkDeactivateTenantsCommand(ids), CancellationToken.None);
+
+        await act.Should().ThrowAsync<AccessDeniedException>();
+        repo.Verify(r => r.UpdateAsync(It.IsAny<Tenant>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task BulkDeactivate_Should_ConsultTheMutationGuardForEveryResolvedTarget()
+    {
+        var repo = new Mock<ITenantRepository>();
+        var guard = new Mock<ITenantAdministrationGuard>();
+        var ids = new[] { Guid.NewGuid(), Guid.NewGuid() };
+        repo.Setup(r => r.GetByIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Guid id, CancellationToken _) => new Tenant { Id = id, Name = "Tenant", Slug = "tenant", IsActive = true });
+
+        var handler = new BulkDeactivateTenantsCommandHandler(repo.Object, guard.Object);
+        await handler.Handle(new TestBulkDeactivateTenantsCommand(ids), CancellationToken.None);
+
+        guard.Verify(g => g.EnsureCanMutateAsync(ids[0], It.IsAny<CancellationToken>()), Times.Once);
+        guard.Verify(g => g.EnsureCanMutateAsync(ids[1], It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task BulkArchive_WhenTheGuardDeniesAnyTarget_ShouldFailClosedWithoutMutating()
+    {
+        var repo = new Mock<ITenantRepository>();
+        var guard = new Mock<ITenantAdministrationGuard>();
+        var ids = new[] { Guid.NewGuid(), Guid.NewGuid() };
+        repo.Setup(r => r.GetByIdAsync(ids[0], It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Tenant { Id = ids[0], Name = "First", Slug = "first" });
+        repo.Setup(r => r.GetByIdAsync(ids[1], It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Tenant { Id = ids[1], Name = "Second", Slug = "second" });
+        guard.Setup(g => g.EnsureCanMutateAsync(ids[1], It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new AccessDeniedException("denied"));
+
+        var handler = new BulkArchiveTenantsCommandHandler(repo.Object, guard.Object);
+        var act = () => handler.Handle(new TestBulkArchiveTenantsCommand(ids), CancellationToken.None);
+
+        await act.Should().ThrowAsync<AccessDeniedException>();
+        repo.Verify(r => r.UpdateAsync(It.IsAny<Tenant>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task BulkArchive_Should_ConsultTheMutationGuardForEveryResolvedTarget()
+    {
+        var repo = new Mock<ITenantRepository>();
+        var guard = new Mock<ITenantAdministrationGuard>();
+        var ids = new[] { Guid.NewGuid(), Guid.NewGuid() };
+        repo.Setup(r => r.GetByIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Guid id, CancellationToken _) => new Tenant { Id = id, Name = "Tenant", Slug = "tenant" });
+
+        var handler = new BulkArchiveTenantsCommandHandler(repo.Object, guard.Object);
+        await handler.Handle(new TestBulkArchiveTenantsCommand(ids), CancellationToken.None);
+
+        guard.Verify(g => g.EnsureCanMutateAsync(ids[0], It.IsAny<CancellationToken>()), Times.Once);
+        guard.Verify(g => g.EnsureCanMutateAsync(ids[1], It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public async Task BulkDelete_Should_ConsultTheTierMatchingTheDeleteKind(bool hardDelete)
+    {
+        var repo = new Mock<ITenantRepository>();
+        var guard = new Mock<ITenantAdministrationGuard>();
+        var ids = new[] { Guid.NewGuid(), Guid.NewGuid() };
+        repo.Setup(r => r.GetByIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Guid id, CancellationToken _) => new Tenant { Id = id, Name = "Tenant", Slug = "tenant" });
+
+        var handler = new BulkDeleteTenantsCommandHandler(repo.Object, guard.Object);
+        await handler.Handle(new TestBulkDeleteTenantsCommand(ids, HardDelete: hardDelete), CancellationToken.None);
+
+        var expectedPurgeTimes = hardDelete ? Times.Exactly(2) : Times.Exactly(0);
+        var expectedMutateTimes = hardDelete ? Times.Exactly(0) : Times.Exactly(2);
+        guard.Verify(g => g.EnsureCanPurgeAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), expectedPurgeTimes,
+            "hard deletes are the destructive tier (purge guard); soft deletes are the management tier");
+        guard.Verify(g => g.EnsureCanMutateAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), expectedMutateTimes);
+    }
+
+    [Fact]
+    public async Task BulkDelete_WhenTheGuardDeniesAnyTarget_ShouldFailClosedWithoutMutating()
+    {
+        var repo = new Mock<ITenantRepository>();
+        var guard = new Mock<ITenantAdministrationGuard>();
+        var ids = new[] { Guid.NewGuid(), Guid.NewGuid() };
+        var second = new Tenant { Id = ids[1], Name = "Second", Slug = "second" };
+        typeof(EntityBase).GetProperty(nameof(EntityBase.Version))!.SetValue(second, 1);
+        repo.Setup(r => r.GetByIdAsync(ids[0], It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Tenant { Id = ids[0], Name = "First", Slug = "first" });
+        repo.Setup(r => r.GetByIdAsync(ids[1], It.IsAny<CancellationToken>())).ReturnsAsync(second);
+        guard.Setup(g => g.EnsureCanMutateAsync(ids[1], It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new AccessDeniedException("denied"));
+
+        var handler = new BulkDeleteTenantsCommandHandler(repo.Object, guard.Object);
+        var act = () => handler.Handle(new TestBulkDeleteTenantsCommand(ids, HardDelete: false), CancellationToken.None);
+
+        await act.Should().ThrowAsync<AccessDeniedException>();
+        repo.Verify(r => r.UpdateAsync(It.IsAny<Tenant>(), It.IsAny<CancellationToken>()), Times.Never);
+        repo.Verify(r => r.DeleteAsync(It.IsAny<Tenant>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task BulkPurge_Should_ConsultThePurgeGuardForEveryResolvedTarget()
+    {
+        var repo = new Mock<ITenantRepository>();
+        var guard = new Mock<ITenantAdministrationGuard>();
+        var ids = new[] { Guid.NewGuid(), Guid.NewGuid() };
+        repo.Setup(r => r.GetByIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Guid id, CancellationToken _) => new Tenant { Id = id, Name = "Tenant", Slug = "tenant" });
+
+        var handler = new BulkPurgeTenantsCommandHandler(repo.Object, guard.Object);
+        await handler.Handle(new BulkPurgeTenantsCommand(ids), CancellationToken.None);
+
+        guard.Verify(g => g.EnsureCanPurgeAsync(ids[0], It.IsAny<CancellationToken>()), Times.Once,
+            "hard purge is the destructive tier and must be gated per tenant");
+        guard.Verify(g => g.EnsureCanPurgeAsync(ids[1], It.IsAny<CancellationToken>()), Times.Once);
+        guard.Verify(g => g.EnsureCanMutateAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task BulkPurge_WhenTheGuardDeniesAnyTarget_ShouldFailClosedWithoutMutating()
+    {
+        var repo = new Mock<ITenantRepository>();
+        var guard = new Mock<ITenantAdministrationGuard>();
+        var ids = new[] { Guid.NewGuid(), Guid.NewGuid() };
+        var second = new Tenant { Id = ids[1], Name = "Second", Slug = "second" };
+        repo.Setup(r => r.GetByIdAsync(ids[0], It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Tenant { Id = ids[0], Name = "First", Slug = "first" });
+        repo.Setup(r => r.GetByIdAsync(ids[1], It.IsAny<CancellationToken>())).ReturnsAsync(second);
+        guard.Setup(g => g.EnsureCanPurgeAsync(ids[1], It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new AccessDeniedException("denied"));
+
+        var handler = new BulkPurgeTenantsCommandHandler(repo.Object, guard.Object);
+        var act = () => handler.Handle(new BulkPurgeTenantsCommand(ids), CancellationToken.None);
+
+        await act.Should().ThrowAsync<AccessDeniedException>();
+        repo.Verify(r => r.DeleteAsync(It.IsAny<Tenant>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task BulkUndelete_WhenTheGuardDeniesAnyTarget_ShouldFailClosedWithoutMutating()
+    {
+        var repo = new Mock<ITenantRepository>();
+        var guard = new Mock<ITenantAdministrationGuard>();
+        var ids = new[] { Guid.NewGuid(), Guid.NewGuid() };
+        var second = new Tenant { Id = ids[1], Name = "Second", Slug = "second" };
+        typeof(EntityBase).GetProperty(nameof(EntityBase.Version))!.SetValue(second, 1);
+        second.SoftDelete();
+        repo.Setup(r => r.GetByIdAsync(ids[0], It.IsAny<CancellationToken>()))
+            .ReturnsAsync(new Tenant { Id = ids[0], Name = "First", Slug = "first" });
+        repo.Setup(r => r.GetByIdAsync(ids[1], It.IsAny<CancellationToken>())).ReturnsAsync(second);
+        repo.Setup(r => r.UpdateAsync(second, It.IsAny<CancellationToken>())).ReturnsAsync(second);
+        guard.Setup(g => g.EnsureCanMutateAsync(ids[1], It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new AccessDeniedException("denied"));
+
+        var handler = new BulkUndeleteTenantsCommandHandler(repo.Object, guard.Object);
+        var act = () => handler.Handle(new BulkUndeleteTenantsCommand(ids), CancellationToken.None);
+
+        await act.Should().ThrowAsync<AccessDeniedException>();
+        repo.Verify(r => r.UpdateAsync(It.IsAny<Tenant>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task BulkUndelete_Should_ConsultTheMutationGuardForEveryResolvedTarget()
+    {
+        var repo = new Mock<ITenantRepository>();
+        var guard = new Mock<ITenantAdministrationGuard>();
+        var ids = new[] { Guid.NewGuid(), Guid.NewGuid() };
+        repo.Setup(r => r.GetByIdAsync(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Guid id, CancellationToken _) => new Tenant { Id = id, Name = "Tenant", Slug = "tenant" });
+
+        var handler = new BulkUndeleteTenantsCommandHandler(repo.Object, guard.Object);
+        await handler.Handle(new BulkUndeleteTenantsCommand(ids), CancellationToken.None);
+
+        guard.Verify(g => g.EnsureCanMutateAsync(ids[0], It.IsAny<CancellationToken>()), Times.Once);
+        guard.Verify(g => g.EnsureCanMutateAsync(ids[1], It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task BulkUpdate_Should_ConsultTheMutationGuardForEveryResolvedTargetInOrder()
+    {
+        var repo = new Mock<ITenantRepository>();
+        var guard = new Mock<ITenantAdministrationGuard>();
+        var first = new Tenant { Id = Guid.NewGuid(), Name = "First", Slug = "first" };
+        var second = new Tenant { Id = Guid.NewGuid(), Name = "Second", Slug = "second" };
+        var updates = new[]
+        {
+            new BulkUpdateTenantItem(first.Id, "First Updated"),
+            new BulkUpdateTenantItem(second.Id, "Second Updated")
+        };
+        repo.Setup(r => r.GetByIdAsync(first.Id, It.IsAny<CancellationToken>())).ReturnsAsync(first);
+        repo.Setup(r => r.GetByIdAsync(second.Id, It.IsAny<CancellationToken>())).ReturnsAsync(second);
+        repo.Setup(r => r.UpdateAsync(It.IsAny<Tenant>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((Tenant tenant, CancellationToken _) => tenant);
+        var sequence = new MockSequence();
+        guard.InSequence(sequence).Setup(g => g.EnsureCanMutateAsync(first.Id, It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+        guard.InSequence(sequence).Setup(g => g.EnsureCanMutateAsync(second.Id, It.IsAny<CancellationToken>())).Returns(Task.CompletedTask);
+
+        var handler = new BulkUpdateTenantsCommandHandler(repo.Object, guard.Object);
+        await handler.Handle(new BulkUpdateTenantsCommand(updates), CancellationToken.None);
+
+        guard.Verify(g => g.EnsureCanMutateAsync(first.Id, It.IsAny<CancellationToken>()), Times.Once);
+        guard.Verify(g => g.EnsureCanMutateAsync(second.Id, It.IsAny<CancellationToken>()), Times.Once);
+    }
+
+    [Fact]
+    public async Task BulkUpdate_WhenTheGuardDeniesAnyTarget_ShouldFailClosedWithoutMutating()
+    {
+        var repo = new Mock<ITenantRepository>();
+        var guard = new Mock<ITenantAdministrationGuard>();
+        var first = new Tenant { Id = Guid.NewGuid(), Name = "First", Slug = "first" };
+        var second = new Tenant { Id = Guid.NewGuid(), Name = "Second", Slug = "second" };
+        var updates = new[]
+        {
+            new BulkUpdateTenantItem(first.Id, "First Updated"),
+            new BulkUpdateTenantItem(second.Id, "Second Updated")
+        };
+        repo.Setup(r => r.GetByIdAsync(first.Id, It.IsAny<CancellationToken>())).ReturnsAsync(first);
+        repo.Setup(r => r.GetByIdAsync(second.Id, It.IsAny<CancellationToken>())).ReturnsAsync(second);
+        guard.Setup(g => g.EnsureCanMutateAsync(second.Id, It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new AccessDeniedException("denied"));
+
+        var handler = new BulkUpdateTenantsCommandHandler(repo.Object, guard.Object);
+        var act = () => handler.Handle(new BulkUpdateTenantsCommand(updates), CancellationToken.None);
+
+        await act.Should().ThrowAsync<AccessDeniedException>();
+        repo.Verify(r => r.UpdateAsync(It.IsAny<Tenant>(), It.IsAny<CancellationToken>()), Times.Never);
+        first.Name.Should().Be("First");
+        second.Name.Should().Be("Second");
     }
 
     private sealed record TestBulkActivateTenantsCommand(IEnumerable<Guid> TenantIds) : BulkActivateTenantsCommand(TenantIds);

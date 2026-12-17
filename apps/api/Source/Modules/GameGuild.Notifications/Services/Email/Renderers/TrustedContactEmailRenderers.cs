@@ -155,6 +155,8 @@ public sealed class TrustedContactRecoveryCodeRenderer(
 /// Renders the account-owner notice that a delegated recovery was requested (issue #1145).
 /// TRANSACTIONAL: never unsubscribable, no footer. Carries no bearer material in metadata:
 /// <c>{ "ownerEmail": string, "windowStart": string, "windowEnd": string }</c>.
+/// A second notice shares the type (#1380, part D.3), selected by <c>notice</c>:
+/// <c>{ "notice": "email-change", "ownerEmail": string, "newEmailMasked": string, "expiresAt": string }</c>.
 /// </summary>
 public sealed class AccountRecoveryOwnerNoticeRenderer(
     IEmailFooterService footerService,
@@ -174,6 +176,33 @@ public sealed class AccountRecoveryOwnerNoticeRenderer(
             throw new InvalidOperationException("Notification metadata is invalid or unavailable.");
         }
         var appBaseUrl = ResolveBaseUrl();
+
+        if (meta.Notice == "email-change")
+        {
+            // Someone who holds this account's password asked to make another address its
+            // sign-in email. Nothing changes unless a code sent to that address is
+            // confirmed, and a password change on this account voids the request.
+            var expiresAt = DateTimeOffset.TryParse(
+                meta.ExpiresAt, System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.RoundtripKind, out var parsed)
+                ? parsed
+                : (DateTimeOffset?)null;
+            var until = expiresAt is { } endsAt
+                ? endsAt.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss 'UTC'", System.Globalization.CultureInfo.InvariantCulture)
+                : "soon";
+            const string advice = "If this was not you, reset your password now. A password change cancels the request, and nothing changes if you simply let it expire.";
+            var changePlain =
+                "A request was made to change the sign-in email of your GameGuild account.\n\n" +
+                $"The new address starts with {meta.NewEmailMasked}. Nothing changes unless the request is confirmed, and it expires at {until} if it is not.\n\n" +
+                $"{advice} You can do that at {appBaseUrl}.";
+            var changeHtml =
+                "<p>A request was made to change the sign-in email of your GameGuild account.</p>" +
+                $"<p>The new address starts with <strong>{WebUtility.HtmlEncode(meta.NewEmailMasked ?? string.Empty)}</strong>. " +
+                $"Nothing changes unless the request is confirmed, and it expires at {until} if it is not.</p>" +
+                $"<p>{advice} You can do that at <a href=\"{WebUtility.HtmlEncode(appBaseUrl)}\">{WebUtility.HtmlEncode(appBaseUrl)}</a>.</p>";
+            return Task.FromResult<EmailMessage?>(new EmailMessage(string.Empty, "Your sign-in email is being changed", changePlain, changeHtml));
+        }
+
         var link = $"{appBaseUrl}/auth/account-recovery/cancel";
         var encodedLink = WebUtility.HtmlEncode(link);
 
@@ -212,8 +241,8 @@ public sealed class AccountRecoveryOwnerNoticeRenderer(
         }
     }
 
-    private sealed record NoticeMetadata(string? OwnerEmail, string? WindowStart, string? WindowEnd)
+    private sealed record NoticeMetadata(string? OwnerEmail, string? WindowStart, string? WindowEnd, string? Notice, string? NewEmailMasked, string? ExpiresAt)
     {
-        public static NoticeMetadata Empty { get; } = new(null, null, null);
+        public static NoticeMetadata Empty { get; } = new(null, null, null, null, null, null);
     }
 }

@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const mocks = vi.hoisted(() => ({
   add: vi.fn(), checkout: vi.fn(), create: vi.fn(), prepare: vi.fn(), publish: vi.fn(),
   remove: vi.fn(), setPricing: vi.fn(), setQuantity: vi.fn(), stripeProps: [] as Array<Record<string, unknown>>,
+  deactivateTier: vi.fn(), upsertTier: vi.fn(),
 }));
 vi.mock('@/lib/marketplace/actions', () => ({
   addMarketplaceCartItemAction: mocks.add,
@@ -14,6 +15,8 @@ vi.mock('@/lib/marketplace/actions', () => ({
   setMarketplaceCartQuantityAction: mocks.setQuantity,
   setSellerProductPricingAction: mocks.setPricing,
   setSellerProductPublishedAction: mocks.publish,
+  upsertSellerSubscriptionTierAction: mocks.upsertTier,
+  deactivateSellerSubscriptionTierAction: mocks.deactivateTier,
 }));
 vi.mock('next-intl', () => ({ useTranslations: () => (key: string) => key }));
 vi.mock('./stripe-payment-element', () => ({ StripePaymentElement: ({ clientSecret, locale, orderId, publishableKey }: Record<string, unknown>) => {
@@ -33,7 +36,7 @@ describe('Marketplace workspaces', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.stripeProps = [];
-    for (const mock of [mocks.add, mocks.checkout, mocks.create, mocks.publish, mocks.remove, mocks.setPricing, mocks.setQuantity]) mock.mockResolvedValue(success);
+    for (const mock of [mocks.add, mocks.checkout, mocks.create, mocks.deactivateTier, mocks.publish, mocks.remove, mocks.setPricing, mocks.setQuantity, mocks.upsertTier]) mock.mockResolvedValue(success);
     mocks.prepare.mockResolvedValue({ success: true, message: 'prepared', data: { orderIds: ['one', 'two'], clientActionTokens: ['secret'] } });
   });
 
@@ -142,5 +145,94 @@ describe('Marketplace workspaces', () => {
     pricingForm.querySelector('[name="currency"]')?.remove();
     fireEvent.submit(pricingForm);
     await waitFor(() => expect(mocks.setPricing).toHaveBeenCalledWith(expect.objectContaining({ name: 'Default', currency: 'USD' })));
+  });
+
+  it('lets sellers manage subscription tiers on Subscription products', async () => {
+    const studioLabels = {
+      create: 'create', defaultPrice: 'default price', draft: 'draft', name: 'name', pricing: 'pricing',
+      publish: 'publish', published: 'published', shortDescription: 'description', title: 'studio',
+      unpublish: 'unpublish', deactivateTier: 'deactivate tier', planFamilyOptional: 'plan family',
+      saveSubscriptionTier: 'save tier', tierName: 'tier name', tierPrice: 'cycle price',
+      trialDays: 'trial days', activeTier: 'active', inactiveTier: 'inactive',
+    };
+    render(<SellerStudioWorkspace labels={studioLabels} products={[
+      {
+        id: 'sub-prod',
+        name: 'Coaching club',
+        isPublished: true,
+        type: 'Subscription',
+        subscriptionPlans: [
+          { id: 'tier-1', subscriptionPlanId: 'plan-1', name: 'VIP', price: 19.99, currency: 'USD', billingInterval: 'Monthly', trialPeriodDays: 7, isActive: true, isDefault: true },
+          { id: 'tier-2', subscriptionPlanId: 'plan-2', name: 'Legacy', price: 9.99, currency: 'USD', billingInterval: 'Monthly', trialPeriodDays: 0, isActive: false, isDefault: false },
+        ],
+      },
+    ] as never} />);
+    expect(screen.getByText('VIP')).toBeInTheDocument();
+    expect(screen.getByText('active')).toBeInTheDocument();
+    expect(screen.getByText('inactive')).toBeInTheDocument();
+    fireEvent.change(screen.getByPlaceholderText('tier name'), { target: { value: 'Pro' } });
+    fireEvent.change(screen.getByPlaceholderText('cycle price'), { target: { value: '29.99' } });
+    fireEvent.change(screen.getByPlaceholderText('trial days'), { target: { value: '14' } });
+    fireEvent.submit(screen.getByRole('button', { name: 'save tier' }).closest('form')!);
+    await waitFor(() => expect(mocks.upsertTier).toHaveBeenCalledWith(expect.objectContaining({
+      productId: 'sub-prod',
+      name: 'Pro',
+      price: 29.99,
+      currency: 'USD',
+      billingInterval: 'Monthly',
+      trialPeriodDays: 14,
+    })));
+    await waitFor(() => expect(screen.getByRole('button', { name: 'deactivate tier' })).toBeEnabled());
+    fireEvent.click(screen.getByRole('button', { name: 'deactivate tier' }));
+    await waitFor(() => expect(mocks.deactivateTier).toHaveBeenCalledWith('sub-prod', 'tier-1'));
+  });
+
+  it('covers Subscription product defaults and fallback labels in SellerStudioWorkspace', async () => {
+    const baseLabels = {
+      create: 'create', defaultPrice: 'default price', draft: 'draft', name: 'name', pricing: 'pricing',
+      publish: 'publish', published: 'published', shortDescription: 'description', title: 'studio', unpublish: 'unpublish',
+    };
+    const { rerender } = render(<SellerStudioWorkspace labels={baseLabels} products={[
+      {
+        id: 'sub-empty',
+        name: 'Empty Sub',
+        isPublished: false,
+        type: 'Subscription',
+        subscriptionPlans: undefined,
+      },
+    ] as never} />);
+
+    const form = screen.getByRole('button', { name: 'Save subscription tier' }).closest('form')!;
+    form.querySelector('[name="name"]')?.remove();
+    form.querySelector('[name="price"]')?.remove();
+    form.querySelector('[name="currency"]')?.remove();
+    form.querySelector('[name="billingInterval"]')?.remove();
+    form.querySelector('[name="trialPeriodDays"]')?.remove();
+    form.querySelector('[name="planFamily"]')?.remove();
+    fireEvent.submit(form);
+    await waitFor(() => expect(mocks.upsertTier).toHaveBeenCalledWith(expect.objectContaining({
+      productId: 'sub-empty',
+      name: 'default price',
+      price: 0,
+      currency: 'USD',
+      billingInterval: 'Monthly',
+      isDefault: true,
+    })));
+
+    rerender(<SellerStudioWorkspace labels={baseLabels} products={[
+      {
+        id: 'sub-fallback',
+        name: 'Fallback Sub',
+        isPublished: true,
+        type: 'Subscription',
+        subscriptionPlans: [
+          { id: 't-active', name: 'A' },
+          { id: 't-inactive', name: 'B', isActive: false },
+        ],
+      },
+    ] as never} />);
+    expect(screen.getByText('Active')).toBeInTheDocument();
+    expect(screen.getByText('Inactive')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Deactivate tier' })).toBeInTheDocument();
   });
 });

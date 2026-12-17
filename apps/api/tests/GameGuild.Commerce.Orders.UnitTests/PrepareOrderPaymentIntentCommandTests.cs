@@ -40,6 +40,29 @@ public sealed class PrepareOrderPaymentIntentCommandTests
     }
 
     [Fact]
+    public async Task Handle_RefusesASubscriptionLineBeforeAnythingMoves()
+    {
+        // Once an intent exists the buyer can confirm it, and no rail delivers such a line
+        // (issue #1435): refused here, and the order is left as it was.
+        var order = OrderTestFactory.CreatePendingOrder();
+        OrderTestFactory.AddLineItem(order, Guid.NewGuid(), "Studio monthly", 30m, isSubscription: true);
+        var repository = Repository(order);
+        var preparer = new Mock<IOrderPaymentIntentPreparer>();
+        var handler = new PrepareOrderPaymentIntentCommandHandler(
+            repository.Object, preparer.Object, OrderTestFactory.CreateActor(order));
+
+        var result = await handler.Handle(new PrepareOrderPaymentIntentCommand(order.Id), default);
+
+        result.IsFailure.Should().BeTrue();
+        result.Error.Code.Should().Be("Orders.SubscriptionAuthorityRequired");
+        result.Error.Description.Should().Be("Subscription products require the authoritative subscription checkout.");
+        order.Status.Should().Be(OrderStatus.Pending);
+        repository.Verify(item => item.UpdateAsync(It.IsAny<Order>(), It.IsAny<CancellationToken>()), Times.Never);
+        repository.Verify(item => item.SaveChangesAsync(It.IsAny<CancellationToken>()), Times.Never);
+        preparer.VerifyNoOtherCalls();
+    }
+
+    [Fact]
     public async Task Handle_ReservesPendingOrderAndUsesOnlyAuthoritativeFacts()
     {
         var order = PayableOrder();

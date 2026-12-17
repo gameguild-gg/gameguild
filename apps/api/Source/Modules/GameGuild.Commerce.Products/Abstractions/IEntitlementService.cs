@@ -51,6 +51,22 @@ public interface IEntitlementService
         CancellationToken cancellationToken = default);
 
     /// <summary>
+    /// Synchronizes a user's marketplace product entitlement with authoritative subscription lifecycle
+    /// transitions (activation, verified trial start, suspension, cancellation; #1298 J3 Slice 2).
+    /// </summary>
+    Task<EntitlementResult> SyncSubscriptionEntitlementAsync(
+        Guid userId,
+        Guid productId,
+        Guid subscriptionId,
+        EntitlementSubscriptionStatus subscriptionStatus,
+        DateTime? currentPeriodStart,
+        DateTime? currentPeriodEnd,
+        decimal pricePaid = 0,
+        string currency = "USD",
+        string? reason = null,
+        CancellationToken cancellationToken = default);
+
+    /// <summary>
     /// Validate subscription status and update if expired
     /// </summary>
     Task<bool> ValidateSubscriptionAsync(

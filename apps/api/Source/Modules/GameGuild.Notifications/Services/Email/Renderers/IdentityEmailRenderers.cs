@@ -90,9 +90,9 @@ public sealed class EmailVerificationRenderer(
         var recipientName = string.IsNullOrWhiteSpace(meta.UserName) ? meta.Email : meta.UserName;
 
         var plain =
-            $"Hi {recipientName},\n\nPlease verify your GameGuild email address by visiting:\n{verificationLink}\n\nIf you did not request this, you can ignore this email.";
+            $"Hi {recipientName},\n\nPlease verify your GameGuild email address by visiting:\n{verificationLink}\n\nIf the link does not work, copy this verification token and paste it on the verification page:\n{meta.Token}\n\nIf you did not request this, you can ignore this email.";
         var html =
-            $"<p>Hi {WebUtility.HtmlEncode(recipientName)},</p><p>Please verify your GameGuild email address by visiting the link below:</p><p><a href=\"{WebUtility.HtmlEncode(verificationLink)}\">Verify your email address</a></p><p>If you did not request this, you can ignore this email.</p>";
+            $"<p>Hi {WebUtility.HtmlEncode(recipientName)},</p><p>Please verify your GameGuild email address by visiting the link below:</p><p><a href=\"{WebUtility.HtmlEncode(verificationLink)}\">Verify your email address</a></p><p>If the link does not work, copy this verification token and paste it on the verification page:</p><p><code>{WebUtility.HtmlEncode(meta.Token)}</code></p><p>If you did not request this, you can ignore this email.</p>";
 
         var (finalPlain, finalHtml) = MergeFooter(plain, html, footerService.Build(notification));
         var message = new EmailMessage(string.Empty, "Verify your GameGuild email address", finalPlain, finalHtml, recipientName);
@@ -287,6 +287,51 @@ public sealed class EmailCodeRenderer(
 
         if (!string.IsNullOrWhiteSpace(meta.Purpose))
         {
+            if (meta.Purpose == "step-up")
+            {
+                // #1380: a code typed in a live session to confirm a sensitive change. It is
+                // not a sign-in code, and an unexpected one means an authenticated session —
+                // possibly not the owner's — asked for the change.
+                if (meta.ExpiresAt is not { } stepUpExpiry || stepUpExpiry.Offset != TimeSpan.Zero)
+                {
+                    throw new InvalidOperationException("Notification credential metadata is invalid or unavailable.");
+                }
+                var stepUpUntil = stepUpExpiry.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture);
+                var warning = "If you did not ask for this code, someone with access to your account did: " +
+                    "sign out of your other sessions and change your password.";
+                var stepUpPlain =
+                    $"Use this one-time code to confirm the change you just asked for: {meta.Code}. " +
+                    $"It expires at {stepUpUntil}. Never share this code.\n\n{warning}";
+                var stepUpHtml =
+                    $"<p>Use this one-time code to confirm the change you just asked for:</p>" +
+                    $"<p><code>{WebUtility.HtmlEncode(meta.Code)}</code></p>" +
+                    $"<p>It expires at {stepUpUntil}. Never share this code.</p><p>{warning}</p>";
+                // The renderer names no recipient: the dispatch sweep fills in the
+                // address named on the notification row.
+                return Task.FromResult<EmailMessage?>(new EmailMessage(string.Empty, "Confirm your change", stepUpPlain, stepUpHtml));
+            }
+
+            if (meta.Purpose == "email-change")
+            {
+                // #1380, part D.3: the code that lets an account adopt this address as its
+                // sign-in email. Receiving it is the proof of this mailbox.
+                if (meta.ExpiresAt is not { } changeExpiry || changeExpiry.Offset != TimeSpan.Zero)
+                {
+                    throw new InvalidOperationException("Notification credential metadata is invalid or unavailable.");
+                }
+
+                var changeUntil = changeExpiry.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss 'UTC'", CultureInfo.InvariantCulture);
+                var changeWarning = "If you did not ask for this, ignore this email: nothing changes unless the code is confirmed.";
+                var changePlain =
+                    $"Use this one-time code to confirm that {meta.Email} is your new GameGuild sign-in email: {meta.Code}. " +
+                    $"It expires at {changeUntil}. Never share this code.\n\n{changeWarning}";
+                var changeHtml =
+                    $"<p>Use this one-time code to confirm that <strong>{WebUtility.HtmlEncode(meta.Email)}</strong> is your new GameGuild sign-in email:</p>" +
+                    $"<p><code>{WebUtility.HtmlEncode(meta.Code)}</code></p>" +
+                    $"<p>It expires at {changeUntil}. Never share this code.</p><p>{changeWarning}</p>";
+                return Task.FromResult<EmailMessage?>(new EmailMessage(string.Empty, "Confirm your new sign-in email", changePlain, changeHtml));
+            }
+
             if (meta.Purpose != "orchestrated-risk" || meta.ExpiresAt is not { } expiry || expiry.Offset != TimeSpan.Zero)
             {
                 throw new InvalidOperationException("Notification credential metadata is invalid or unavailable.");
