@@ -1,0 +1,273 @@
+{
+  "$comment": "Raw fetch() sites in apps/web/src. `fetch` is the recorded call count; `note` says why the generated @game-guild/client cannot serve it (third-party API, binary/stream transport, or a same-origin BFF hop still awaiting migration to the generated client — issue #1587). Regenerate with `node scripts/api-client-fetch.mjs --update`; never add an entry without a note.",
+  "allow": {
+    "src/app/[locale]/(dashboards)/console/compliance/permission-patterns/page.tsx": {
+      "fetch": 2,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/app/[locale]/(dashboards)/console/economy/pricing-insights/page.tsx": {
+      "fetch": 2,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/app/[locale]/(dashboards)/console/economy/revenue-currencies/page.tsx": {
+      "fetch": 3,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/app/[locale]/(public)/unsubscribe/page.tsx": {
+      "fetch": 1,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/app/api/assets/[assetId]/content/route.ts": {
+      "fetch": 1,
+      "note": "binary: asset content byte passthrough."
+    },
+    "src/app/api/assets/[assetId]/route.ts": {
+      "fetch": 3,
+      "note": "binary: asset byte passthrough."
+    },
+    "src/app/api/assets/route.ts": {
+      "fetch": 2,
+      "note": "binary: asset upload/download byte passthrough (multipart)."
+    },
+    "src/app/api/audit/permission-patterns/route.ts": {
+      "fetch": 2,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/app/api/audit/replay/route.ts": {
+      "fetch": 1,
+      "note": "backend: needs the X-Audit-Snapshot-SHA256 response header; generated module methods return the body only."
+    },
+    "src/app/api/auth/guest-session/route.ts": {
+      "fetch": 2,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/app/api/auth/web3/challenge/route.ts": {
+      "fetch": 1,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/app/api/billing/pricing-insights/route.ts": {
+      "fetch": 2,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/app/api/billing/revenue-currencies/route.ts": {
+      "fetch": 4,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/app/api/blogs/authoring/[postId]/ai/[...aiPath]/route.ts": {
+      "fetch": 1,
+      "note": "stream: AI proxy passthrough, no generated endpoint and bodies are not buffered JSON."
+    },
+    "src/app/api/blogs/authoring/[postId]/runs/[runId]/stream/route.ts": {
+      "fetch": 1,
+      "note": "stream: SSE passthrough with Last-Event-ID resumption."
+    },
+    "src/app/api/courses/certificates/route.ts": {
+      "fetch": 2,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/app/api/courses/content-reports/route.ts": {
+      "fetch": 3,
+      "note": "spec gap: /v1/assets/{id}:report and :review are absent from the generated client - regenerate first (issue #1587)."
+    },
+    "src/app/api/currencies/route.ts": {
+      "fetch": 2,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/app/api/learning/authoring/[courseId]/[contentId]/runs/[runId]/stream/route.ts": {
+      "fetch": 1,
+      "note": "stream: SSE passthrough with Last-Event-ID resumption."
+    },
+    "src/app/api/social/media/route.ts": {
+      "fetch": 1,
+      "note": "binary: social-media multipart upload passthrough."
+    },
+    "src/app/api/testing-lab/applications/draft/route.ts": {
+      "fetch": 1,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/components/billing/pricing-insights-console.tsx": {
+      "fetch": 1,
+      "note": "BFF hop: browser calls a same-origin /api route; migrate the route handler, not this component (issue #1587)."
+    },
+    "src/components/billing/promo-campaigns-console.tsx": {
+      "fetch": 3,
+      "note": "BFF hop: browser calls a same-origin /api route; migrate the route handler, not this component (issue #1587)."
+    },
+    "src/components/billing/revenue-currencies-console.tsx": {
+      "fetch": 1,
+      "note": "BFF hop: browser calls a same-origin /api route; migrate the route handler, not this component (issue #1587)."
+    },
+    "src/components/block-content-editor/extras/code-studio/runners/pyodide-worker/pyodide-runtime.ts": {
+      "fetch": 1,
+      "note": "browser asset: pyodide runtime script load (not a JSON API)."
+    },
+    "src/components/block-content-editor/extras/code-studio/runners/wasm-loader.ts": {
+      "fetch": 3,
+      "note": "browser asset: WASM/WASM-sidecar module load (not a JSON API)."
+    },
+    "src/components/block-content-editor/lib/api/editor/api-client.ts": {
+      "fetch": 1,
+      "note": "third-party: block-editor service client with its own baseUrl, outside the GameGuild API."
+    },
+    "src/components/block-content-editor/services/editor/google-drive-service.ts": {
+      "fetch": 1,
+      "note": "third-party: Google Drive REST."
+    },
+    "src/components/block-content-editor/utils/editor/google-drive-security.ts": {
+      "fetch": 1,
+      "note": "third-party: Google Drive REST."
+    },
+    "src/components/blogs/blog-view-beacon.tsx": {
+      "fetch": 1,
+      "note": "backend: best-effort view counter posted straight to the API from the browser; migrate with an anonymous generated client."
+    },
+    "src/components/blogs/editor/blog-copilot-panel.tsx": {
+      "fetch": 2,
+      "note": "stream/BFF hop: blog copilot AI + SSE calls a same-origin /api route (issue #1587)."
+    },
+    "src/components/compliance/audit-replay-console.tsx": {
+      "fetch": 1,
+      "note": "BFF hop: browser calls a same-origin /api route; migrate the route handler, not this component (issue #1587)."
+    },
+    "src/components/compliance/permission-pattern-console.tsx": {
+      "fetch": 1,
+      "note": "BFF hop: browser calls a same-origin /api route; migrate the route handler, not this component (issue #1587)."
+    },
+    "src/components/currency/currency-price-display.tsx": {
+      "fetch": 1,
+      "note": "BFF hop: browser calls a same-origin /api route; migrate the route handler, not this component (issue #1587)."
+    },
+    "src/components/currency/currency-provider.tsx": {
+      "fetch": 1,
+      "note": "BFF hop: browser calls a same-origin /api route; migrate the route handler, not this component (issue #1587)."
+    },
+    "src/components/guest-access-entry.tsx": {
+      "fetch": 1,
+      "note": "BFF hop: browser calls a same-origin /api route; migrate the route handler, not this component (issue #1587)."
+    },
+    "src/components/learning/authoring/lesson-authoring-workspace.tsx": {
+      "fetch": 1,
+      "note": "stream: SSE consumer of the same-origin authoring stream route."
+    },
+    "src/components/testing-lab/testing-project-application.tsx": {
+      "fetch": 1,
+      "note": "BFF hop: browser calls a same-origin /api route; migrate the route handler, not this component (issue #1587)."
+    },
+    "src/components/wallet-sign-in-buttons.tsx": {
+      "fetch": 1,
+      "note": "BFF hop: browser calls a same-origin /api route; migrate the route handler, not this component (issue #1587)."
+    },
+    "src/hooks/use-auth-state.ts": {
+      "fetch": 2,
+      "note": "BFF hop: browser calls a same-origin /api route; migrate the route handler, not this component (issue #1587)."
+    },
+    "src/instrumentation-client.ts": {
+      "fetch": 1,
+      "note": "third-party: telemetry collector endpoint."
+    },
+    "src/instrumentation.ts": {
+      "fetch": 1,
+      "note": "third-party: telemetry collector endpoint."
+    },
+    "src/lib/antibot/turnstile.ts": {
+      "fetch": 1,
+      "note": "third-party: Cloudflare Turnstile siteverify."
+    },
+    "src/lib/api/testing-lab.ts": {
+      "fetch": 1,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/lib/auth/email-code-credentials.ts": {
+      "fetch": 1,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/lib/auth/email-code-request.ts": {
+      "fetch": 1,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/lib/auth/magic-link-credentials.ts": {
+      "fetch": 1,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/lib/auth/magic-link-request.ts": {
+      "fetch": 1,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/lib/auth/web3-credentials.ts": {
+      "fetch": 1,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/lib/blogs/actions.ts": {
+      "fetch": 6,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/lib/blogs/admin.ts": {
+      "fetch": 1,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/lib/blogs/legacy-redirect.ts": {
+      "fetch": 1,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/lib/blogs/queries.ts": {
+      "fetch": 2,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/lib/community/github-star-prompt.ts": {
+      "fetch": 1,
+      "note": "third-party: GitHub REST stargazer lookup."
+    },
+    "src/lib/contact/actions.ts": {
+      "fetch": 1,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/lib/content-creators/actions.ts": {
+      "fetch": 1,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/lib/courses/services/certificate.service.ts": {
+      "fetch": 4,
+      "note": "BFF hop: browser calls a same-origin /api route; migrate the route handler, not this component (issue #1587)."
+    },
+    "src/lib/courses/services/content-report.service.ts": {
+      "fetch": 3,
+      "note": "BFF hop to /api/courses/content-reports; that route is a spec gap (issue #1587)."
+    },
+    "src/lib/feed/pagination.ts": {
+      "fetch": 1,
+      "note": "BFF hop: browser calls a same-origin /api route; migrate the route handler, not this component (issue #1587)."
+    },
+    "src/lib/launch-pad/actions.ts": {
+      "fetch": 1,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/lib/launch-pad/queries.ts": {
+      "fetch": 1,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/lib/learner/activity-actions.ts": {
+      "fetch": 1,
+      "note": "binary: multipart assessment-submission upload (FormData); the generated client serializes JSON."
+    },
+    "src/lib/learning/assets/game-guild-remote-asset-provider.ts": {
+      "fetch": 8,
+      "note": "BFF hop: browser calls a same-origin /api route; migrate the route handler, not this component (issue #1587)."
+    },
+    "src/lib/learning/authoring.ts": {
+      "fetch": 1,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/lib/mentorship/actions.ts": {
+      "fetch": 1,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/lib/proposals/actions.ts": {
+      "fetch": 3,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    },
+    "src/lib/workspace-actions.ts": {
+      "fetch": 1,
+      "note": "backend: direct GameGuild API call - migrate to @game-guild/client (issue #1587)."
+    }
+  }
+}

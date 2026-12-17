@@ -248,3 +248,38 @@ The package is built with **tsup** and generates:
 - Production-ready for use in the web app
 
 The API client is now ready to replace any existing API call implementations in the web app with type-safe, tested, and well-structured client code.
+
+## Raw fetch policy (issue #1587)
+
+Every call to the GameGuild API goes through `@game-guild/client`. Hand-written
+`fetch()` is allowed only where the client cannot serve the call:
+
+- **third-party** — Cloudflare Turnstile, GitHub REST, Google Drive, telemetry, browser
+  asset loads (pyodide/WASM), the block-editor's own service client.
+- **stream** — SSE/AI passthrough routes that resend `Last-Event-ID` and do not buffer JSON.
+- **binary** — asset/social-media byte passthrough and multipart uploads the client
+  serializes as JSON.
+- **BFF hop** — a browser component posting to a same-origin `/api` route. The component
+  stays; the route handler still owes the migration, unless that route is a listed
+  exception itself.
+- **spec gap** — a backend endpoint missing from the generated client. Regenerate the
+  client from the OpenAPI artifact first; do not hand-type the contract.
+
+The ratchet (`scripts/api-client-fetch.mjs`, run in PR Verify as
+"API client raw-fetch ratchet") reads `scripts/api-client-fetch-baseline.json`. Every
+raw `fetch()` file is listed there with its call count and a note naming its category and
+why. The check fails when:
+
+- an unlisted file gains a `fetch()`;
+- a listed file gains another one;
+- a noted entry loses its note;
+- a listed file no longer has any `fetch()` (stale entry — the list must shrink with the code).
+
+```bash
+node scripts/api-client-fetch.mjs --check    # what CI runs
+node scripts/api-client-fetch.mjs --update   # record the current tree; fill in the new notes it lists
+node scripts/api-client-fetch.mjs --table    # render the reviewed per-site inventory
+```
+
+Do not raise a count without a note. Migrating a site to the client means deleting its
+call and re-running `--update` so the entry disappears.
