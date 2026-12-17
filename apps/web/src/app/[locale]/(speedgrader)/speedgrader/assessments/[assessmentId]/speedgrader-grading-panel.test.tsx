@@ -200,6 +200,51 @@ describe('runtime GradingPanel', () => {
     actions.get.mockResolvedValue({ success: true, data: runtimeSubmission() });
   });
 
+  it('reports a rejected submission load without leaving a pending or gradable form', async () => {
+    actions.get.mockRejectedValue(new Error('Synthetic transport failure.'));
+    render(<GradingPanel item={individualItem} assessment={assessment} />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Submission could not be loaded.');
+    expect(screen.queryByTestId('resolve-instructor-review')).not.toBeInTheDocument();
+    expect(screen.queryByTestId('release-result')).not.toBeInTheDocument();
+    expect(router.refresh).not.toHaveBeenCalled();
+  });
+
+  it.each(['review', 'release'] as const)('identifies a %s permission denial without losing the existing form or claiming a mutation', async (operation) => {
+    const user = userEvent.setup();
+    const changed = vi.fn();
+    const action = operation === 'review' ? actions.resolve : actions.release;
+    action.mockResolvedValue({ success: false, status: 403, error: 'An unexpected error occurred.' });
+    if (operation === 'release') actions.get.mockResolvedValue({ success: true, data: finalSubmission() });
+    render(<GradingPanel item={individualItem} assessment={assessment} onReviewStateChanged={changed} />);
+    await screen.findByTestId('item-score-q1');
+    if (operation === 'review') {
+      await user.type(screen.getByTestId('item-score-q2'), '1.5');
+      await user.clear(screen.getByLabelText('Overall feedback'));
+      await user.type(screen.getByLabelText('Overall feedback'), 'Keep this review draft.');
+    }
+    const feedback = operation === 'review' ? 'Keep this review draft.' : 'Done';
+    await user.click(screen.getByTestId(operation === 'review' ? 'resolve-instructor-review' : 'release-result'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('You no longer have permission to review or release this submission.');
+    expect(screen.getByLabelText('Overall feedback')).toHaveValue(feedback);
+    expect(screen.getByTestId('item-score-q1')).toHaveValue(1);
+    if (operation === 'review') expect(screen.getByTestId('item-score-q2')).toHaveValue(1.5);
+    expect(action).toHaveBeenCalledOnce();
+    expect(actions.get).toHaveBeenCalledOnce();
+    expect(changed).not.toHaveBeenCalled();
+    expect(router.refresh).not.toHaveBeenCalled();
+    if (operation === 'release') expect(screen.getByTestId('result-release-status')).toHaveTextContent('Ready to release');
+  });
+
+  it.each([401, 409, 500, undefined])('does not misclassify HTTP %s as revoked review access', async (status) => {
+    const user = userEvent.setup();
+    actions.resolve.mockResolvedValue({ success: false, status, error: 'Existing classified failure.' });
+    render(<GradingPanel item={individualItem} assessment={assessment} />);
+    await user.type(await screen.findByTestId('item-score-q2'), '1.5');
+    await user.click(screen.getByTestId('resolve-instructor-review'));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Existing classified failure.');
+    expect(screen.getByRole('alert')).not.toHaveTextContent('no longer have permission');
+  });
+
   it('prefills deterministic evidence and sends one resolution per manifest item', async () => {
     const user = userEvent.setup();
     actions.resolve.mockResolvedValue({ success: true, data: finalSubmission() });

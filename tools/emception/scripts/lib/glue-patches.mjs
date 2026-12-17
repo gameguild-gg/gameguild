@@ -60,6 +60,11 @@ function replaceRequired(content, patch, filename, applied) {
   return content.replace(patch.needle, patch.replacement);
 }
 
+/**
+ * @param {string} source
+ * @param {string} filename
+ * @returns {{ content: string, applied: string[] }}
+ */
 export function applyCanvasRuntimePatches(source, filename) {
   const applied = [];
   let content = source;

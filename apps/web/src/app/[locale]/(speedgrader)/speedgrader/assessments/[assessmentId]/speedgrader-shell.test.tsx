@@ -13,6 +13,10 @@ const routerMocks = vi.hoisted(() => ({
   forward: vi.fn(),
   prefetch: vi.fn(),
 }));
+const queryMock = vi.hoisted(() => ({ value: "course=prog-1" }));
+const mobileMock = vi.hoisted(() => ({ value: false }));
+
+vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => mobileMock.value }));
 
 Object.defineProperties(HTMLElement.prototype, {
   hasPointerCapture: { value: vi.fn(() => false) },
@@ -42,7 +46,7 @@ vi.mock("@/i18n/navigation", () => ({
 }));
 
 vi.mock("next/navigation", () => ({
-  useSearchParams: () => new URLSearchParams("course=prog-1"),
+  useSearchParams: () => new URLSearchParams(queryMock.value),
 }));
 
 // react-resizable-panels mounts a document-level capture pointerdown listener
@@ -50,8 +54,8 @@ vi.mock("next/navigation", () => ({
 // event, breaking Radix Select interaction. The shell test targets navigation,
 // not resizing.
 vi.mock("@game-guild/ui/components/resizable", () => ({
-  ResizablePanelGroup: ({ children }: { children: React.ReactNode }) => (
-    <div data-testid="resizable-stub">{children}</div>
+  ResizablePanelGroup: ({ children, orientation }: { children: React.ReactNode; orientation: "horizontal" | "vertical" }) => (
+    <div data-testid="resizable-stub" data-orientation={orientation}>{children}</div>
   ),
   ResizablePanel: ({ children }: { children?: React.ReactNode }) => (
     <div>{children}</div>
@@ -137,6 +141,130 @@ function renderShell(
 describe("SpeedgraderShell", () => {
   beforeEach(() => {
     vi.clearAllMocks();
+    queryMock.value = "course=prog-1";
+    mobileMock.value = false;
+  });
+
+  it("stacks narrow review panels without remounting drafts or changing the selected learner", async () => {
+    const user = userEvent.setup();
+    const props = {
+      assessmentTitle: "Final Project", assessmentId: "assessment-1", courseSlug: "prog-1",
+      items: individualItems, needsGrading: 2, initialIndex: 1,
+      renderViewer: (item: LearningAssessmentsGradingQueueItem) => <div data-testid="frozen-submission">{item.submissionId}</div>,
+      renderGrading: () => <input aria-label="Unsaved feedback fixture" defaultValue="Not saved" />,
+    };
+    const view = render(<SpeedgraderShell {...props} />);
+    const feedback = screen.getByRole("textbox", { name: "Unsaved feedback fixture" });
+    await user.type(feedback, " draft");
+    expect(screen.getByTestId("resizable-stub")).toHaveAttribute("data-orientation", "horizontal");
+
+    mobileMock.value = true;
+    view.rerender(<SpeedgraderShell {...props} />);
+    expect(screen.getByTestId("resizable-stub")).toHaveAttribute("data-orientation", "vertical");
+    expect(screen.getByRole("textbox", { name: "Unsaved feedback fixture" })).toBe(feedback);
+    expect(feedback).toHaveValue("Not saved draft");
+    expect(screen.getByTestId("frozen-submission")).toHaveTextContent("sub-2");
+    expect(screen.getByRole("combobox", { name: "Select submission" })).toHaveTextContent("Grace Hopper");
+
+    mobileMock.value = false;
+    view.rerender(<SpeedgraderShell {...props} />);
+    expect(screen.getByTestId("resizable-stub")).toHaveAttribute("data-orientation", "horizontal");
+    expect(screen.getByRole("textbox", { name: "Unsaved feedback fixture" })).toBe(feedback);
+    expect(feedback).toHaveValue("Not saved draft");
+    expect(screen.getByTestId("frozen-submission")).toHaveTextContent("sub-2");
+    expect(routerMocks.replace).not.toHaveBeenCalled();
+  });
+
+  it("identifies the learner in the closed picker before opening it", () => {
+    renderShell(individualItems);
+
+    expect(screen.getByRole("combobox", { name: /submission/i })).toHaveTextContent(
+      "Ada Lovelace — attempt 1 — Submitted",
+    );
+  });
+
+  it("keeps the closed label and both rendered slots on the keyboard-selected submission", async () => {
+    const user = userEvent.setup();
+    renderShell(individualItems, {
+      renderViewer: (item) => <div data-testid="frozen-submission">{item.submissionId}</div>,
+      renderGrading: (item) => <div data-testid="review-submission">{item.submissionId}</div>,
+    });
+    const picker = screen.getByRole("combobox", { name: /submission/i });
+
+    picker.focus();
+    await user.keyboard("[Enter]");
+    await screen.findByRole("option", { name: /Grace Hopper/i });
+    await user.keyboard("[ArrowDown][Enter]");
+
+    expect(picker).toHaveTextContent("Grace Hopper — attempt 2 — Graded");
+    expect(screen.getByTestId("frozen-submission")).toHaveTextContent("sub-2");
+    expect(screen.getByTestId("review-submission")).toHaveTextContent("sub-2");
+    expect(picker).toHaveFocus();
+  });
+
+  it("keeps the existing submission URL in sync with the next selected item", async () => {
+    queryMock.value = "course=prog-1&submission=sub-1&nav=0&context=retained";
+    const user = userEvent.setup();
+    renderShell(individualItems);
+
+    await user.click(screen.getByRole("button", { name: /next submission/i }));
+
+    expect(routerMocks.replace).toHaveBeenCalledWith(
+      "/speedgrader/assessments/assessment-1?course=prog-1&submission=sub-2&nav=1&context=retained",
+      { scroll: false },
+    );
+  });
+
+  it("updates a direct submission link when selecting another learner by keyboard", async () => {
+    queryMock.value = "course=prog-1&submission=sub-1";
+    const user = userEvent.setup();
+    renderShell(individualItems);
+    const picker = screen.getByRole("combobox", { name: /submission/i });
+
+    picker.focus();
+    await user.keyboard("[Enter]");
+    await screen.findByRole("option", { name: /Grace Hopper/i });
+    await user.keyboard("[ArrowDown][Enter]");
+
+    expect(routerMocks.replace).toHaveBeenCalledWith(
+      "/speedgrader/assessments/assessment-1?course=prog-1&submission=sub-2&nav=1",
+      { scroll: false },
+    );
+  });
+
+  it("keeps a direct submission link aligned when wrapping to the previous learner", async () => {
+    queryMock.value = "course=prog-1&submission=sub-1";
+    const user = userEvent.setup();
+    renderShell(individualItems);
+
+    await user.click(screen.getByRole("button", { name: /previous submission/i }));
+
+    expect(screen.getByRole("combobox", { name: /submission/i })).toHaveTextContent("Alan Turing");
+    expect(routerMocks.replace).toHaveBeenCalledWith(
+      "/speedgrader/assessments/assessment-1?course=prog-1&submission=sub-3&nav=2",
+      { scroll: false },
+    );
+  });
+
+  it("does not retain a foreign submission parameter when an item has no submission ID", async () => {
+    queryMock.value = "course=prog-1&submission=sub-1";
+    const user = userEvent.setup();
+    renderShell([individualItems[0], { displayName: "Unidentified submission" }]);
+
+    await user.click(screen.getByRole("button", { name: /next submission/i }));
+
+    expect(routerMocks.replace).toHaveBeenCalledWith(
+      "/speedgrader/assessments/assessment-1?course=prog-1&nav=1",
+      { scroll: false },
+    );
+  });
+
+  it("identifies group members and attempt counts without opening the picker", () => {
+    renderShell(groupItems);
+
+    expect(screen.getByRole("combobox", { name: /submission/i })).toHaveTextContent(
+      "Group: Team Rocket (Ada Lovelace, Grace Hopper) — attempt 1 — Submitted",
+    );
   });
 
   it("renders all items in the picker with name — attempt — status labels", async () => {
@@ -257,7 +385,7 @@ describe("SpeedgraderShell", () => {
     expect(screen.getByTestId("speedgrader-empty")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /back to submissions/i })).toHaveAttribute(
       "href",
-      "/dashboard/learning/courses/prog-1/assessments/assessment-1/submissions",
+      "/workspace/learning/courses/prog-1/assessments/assessment-1/submissions",
     );
     expect(screen.queryByRole("combobox", { name: /submission/i })).not.toBeInTheDocument();
   });
@@ -267,7 +395,7 @@ describe("SpeedgraderShell", () => {
 
     expect(screen.getByRole("link", { name: /back/i })).toHaveAttribute(
       "href",
-      "/dashboard/learning/courses/prog-1/assessments/assessment-1/submissions",
+      "/workspace/learning/courses/prog-1/assessments/assessment-1/submissions",
     );
   });
 

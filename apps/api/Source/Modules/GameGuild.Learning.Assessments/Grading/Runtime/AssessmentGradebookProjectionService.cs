@@ -2,8 +2,10 @@ using System.Numerics;
 using System.Text.Json;
 using GameGuild.Learning.Assessments.Grading.Contracts;
 using GameGuild.Learning.Assessments.Grading.Persistence;
+using GameGuild.Learning.Courses;
 using GameGuild.Learning.Grading.Contracts;
 using Microsoft.EntityFrameworkCore;
+using LearningEnrollment = GameGuild.Learning.Enrollments.Enrollment;
 
 namespace GameGuild.Learning.Assessments.Grading.Runtime;
 
@@ -221,13 +223,19 @@ public sealed class AssessmentGradebookProjectionService(
         bool learnerView,
         CancellationToken cancellationToken = default)
     {
+        var enrollmentIds = await ResolveRelatedEnrollmentIdsAsync(courseId, enrollmentId, cancellationToken)
+            .ConfigureAwait(false);
         var entries = await context.Set<AssessmentGradebookEntry>()
             .AsNoTracking()
-            .Where(value => value.CourseId == courseId && value.EnrollmentId == enrollmentId)
+            .Where(value => value.CourseId == courseId && enrollmentIds.Contains(value.EnrollmentId))
             .OrderBy(value => value.AssessmentGroupId)
             .ThenBy(value => value.AssessmentId)
             .ToArrayAsync(cancellationToken)
             .ConfigureAwait(false);
+        if (entries.GroupBy(value => value.AssessmentId).Any(group => group.Count() > 1))
+        {
+            throw new InvalidOperationException("Ambiguous gradebook contributions exist for related course memberships.");
+        }
         var currentReleasedRoundIds = entries.Length == 0
             ? new HashSet<Guid>()
             : (await context.Set<GradeResultRelease>()
@@ -272,6 +280,40 @@ public sealed class AssessmentGradebookProjectionService(
             withheld,
             coursePercentUnits,
             groups);
+    }
+
+    private async Task<Guid[]> ResolveRelatedEnrollmentIdsAsync(
+        Guid courseId,
+        Guid enrollmentId,
+        CancellationToken cancellationToken)
+    {
+        var learning = context.Set<LearningEnrollment>().AsNoTracking()
+            .Where(value => value.CourseId == courseId && value.DeletedAt == null);
+        var enrollments = context.Set<ProgramEnrollment>().AsNoTracking()
+            .Where(value => value.ProgramId == courseId && value.DeletedAt == null);
+        var progress = context.Set<ProgramUser>().AsNoTracking()
+            .Where(value => value.ProgramId == courseId && value.DeletedAt == null);
+        var owners = await learning.Where(value => value.Id == enrollmentId).Select(value => value.UserId)
+            .Union(enrollments.Where(value => value.Id == enrollmentId).Select(value => value.UserId))
+            .Union(progress.Where(value => value.Id == enrollmentId).Select(value => value.UserId))
+            .Take(2)
+            .ToArrayAsync(cancellationToken)
+            .ConfigureAwait(false);
+        if (owners.Length == 0)
+        {
+            return [enrollmentId];
+        }
+        if (owners.Length != 1)
+        {
+            throw new InvalidOperationException("Ambiguous course membership identity cannot resolve academic contributions.");
+        }
+
+        var userId = owners[0];
+        return await learning.Where(value => value.UserId == userId).Select(value => value.Id)
+            .Union(enrollments.Where(value => value.UserId == userId).Select(value => value.Id))
+            .Union(progress.Where(value => value.UserId == userId).Select(value => value.Id))
+            .ToArrayAsync(cancellationToken)
+            .ConfigureAwait(false);
     }
 
     private async Task<(GradebookEntrySnapshot[] Entries, bool HasUnavailableContribution)> ResolveLearnerEntriesAsync(

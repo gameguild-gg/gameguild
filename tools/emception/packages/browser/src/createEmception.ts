@@ -25,7 +25,7 @@
  * `boot()` / `bootInWorker()` exports remain available for advanced use.
  */
 
-import { HeadlessIOProvider, ToolchainPreset } from 'emception';
+import { HeadlessIOProvider, RuntimeFeatureUnavailableError, ToolchainPreset } from 'emception';
 import type {
     EmceptionAPI,
     EmceptionEventListener,
@@ -42,7 +42,8 @@ import type {
 import { DEFAULT_MANIFEST_URL } from './manifest.js';
 import { createCanvasAPI } from './canvas.js';
 import type { CanvasAPI } from './canvas.js';
-import type { RunOptions as WorkerRunOptions } from './tool-runner.js';
+import { compileAndRun as pipeline, TOOLCHAIN_PRESETS } from './presets.js';
+import type { WorkerClientRunOptions as WorkerRunOptions } from './worker-client.js';
 import { WorkerClient } from './worker-client.js';
 
 /**
@@ -128,15 +129,21 @@ export async function createEmception(opts: CreateEmceptionOptions = {}): Promis
         type: 'module',
         name: 'emception-toolchain-headless',
     });
-    const client = new WorkerClient(worker, io);
-    const absoluteManifestUrl = new URL(manifestUrl, self.location.href).href;
-    await client.boot(absoluteManifestUrl);
-    return wrap(client);
+    let client: WorkerClient | undefined;
+    try {
+        client = new WorkerClient(worker, io);
+        const absoluteManifestUrl = new URL(manifestUrl, self.location.href).href;
+        await client.boot(absoluteManifestUrl);
+        return wrap(client);
+    } catch (error) {
+        if (client) client.terminate();
+        else worker.terminate();
+        throw error;
+    }
 }
 
 function wrap(client: WorkerClient): BrowserEmceptionAPI {
     const encoder = new TextEncoder();
-    const decoder = new TextDecoder();
     const toBytes = (data: Uint8Array | string): Uint8Array =>
         typeof data === 'string' ? encoder.encode(data) : data;
 
@@ -172,16 +179,15 @@ function wrap(client: WorkerClient): BrowserEmceptionAPI {
             const fn = opts.stderr;
             browser.onStderr = (text: string) => { (fn as (c: Uint8Array) => void)(encoder.encode(text)); };
         }
+        if (typeof opts.onProgramStart === 'function') browser.onProgramStart = opts.onProgramStart;
         if (typeof opts.stdin === 'string') {
-            const bytes = encoder.encode(opts.stdin.endsWith('\n') ? opts.stdin : opts.stdin + '\n');
-            let i = 0;
-            browser.stdin = () => (i < bytes.length ? bytes[i++] : null);
+            browser.stdinBytes = encoder.encode(opts.stdin === 'none' ? '' : opts.stdin);
         } else if (opts.stdin instanceof Uint8Array) {
-            const bytes = opts.stdin;
-            let i = 0;
-            browser.stdin = () => (i < bytes.length ? bytes[i++] : null);
+            browser.stdinBytes = new Uint8Array(opts.stdin);
         } else if (typeof opts.stdin === 'function') {
             browser.stdin = opts.stdin as () => number | null | Promise<number>;
+        } else if (opts.stdin !== undefined) {
+            throw new RuntimeFeatureUnavailableError('Browser stdin supports finite string/Uint8Array input or an interactive byte reader; stream inputs are unavailable.');
         }
         return browser;
     }
@@ -220,23 +226,25 @@ function wrap(client: WorkerClient): BrowserEmceptionAPI {
         switch: async (name: string) => { currentWorkspaceName = name; },
         reset: async () => client.resetVfs(),
         readFile: (path: string) => client.getFile(path),
-        writeFile: async (path: string, data: Uint8Array | string, _meta?: Partial<FileEntry>) =>
+        writeFile: async (path: string, data: Uint8Array | string) =>
             client.writeFile(path, toBytes(data)),
         deleteFile: (path: string) => client.deleteFile(path),
-        listFiles: async (_opts?) => walkDir(mountPath()),
-        setVisibility: async (_path: string, _v: FileEntry['visibility']) => { /* metadata-only, no-op */ },
+        listFiles: async () => walkDir(mountPath()),
+        setVisibility: async () => { /* metadata-only, no-op */ },
         getBuild: async () => currentBuild,
         setBuild: async (build: WorkspaceBuildConfig) => { currentBuild = build; },
         exportZip: async () => { throw new Error('exportZip is not supported in the browser embedder'); },
-        importZip: async (_blob: Blob) => { throw new Error('importZip is not supported in the browser embedder'); },
+        importZip: async () => { throw new Error('importZip is not supported in the browser embedder'); },
     };
 
     const api: EmceptionAPI = {
         workspace,
         run,
         compileAndRun: async (sourceOrFiles?, opts?) => {
-            const { compileAndRun: pipeline, TOOLCHAIN_PRESETS } = await import('./presets.js');
-            const stdinStr = typeof opts?.stdin === 'string' && opts.stdin !== 'none' ? opts.stdin : undefined;
+            const stdin = opts?.stdin;
+            if (stdin !== undefined && typeof stdin !== 'string' && !(stdin instanceof Uint8Array)) {
+                throw new RuntimeFeatureUnavailableError('Browser compileAndRun stdin requires finite string or Uint8Array input.');
+            }
             let stdoutBuf = '';
             let stderrBuf = '';
             const onStdout = sinkToCallback(opts?.stdout, encoder, (s) => { stdoutBuf += s; });
@@ -283,6 +291,7 @@ function wrap(client: WorkerClient): BrowserEmceptionAPI {
                         await Promise.allSettled([client.deleteFile(wasmPath)]);
                     }
 
+                    opts?.onPhase?.('compile');
                     for (let index = 0; index < sourcePaths.length; index++) {
                         const compile = await run(
                             preset.compileTool,
@@ -292,7 +301,7 @@ function wrap(client: WorkerClient): BrowserEmceptionAPI {
                             }),
                             runOptions,
                         );
-                        if (compile.exitCode !== 0) return compile;
+                        if (compile.exitCode !== 0) return { ...compile, phase: 'compile' };
                     }
 
                     const linkArgs = preset.linkArgv({
@@ -304,13 +313,17 @@ function wrap(client: WorkerClient): BrowserEmceptionAPI {
                         throw new Error('compileAndRun: preset linker argv does not contain its object path');
                     }
                     linkArgs.splice(firstObjectIndex, 1, ...objectPaths);
+                    opts?.onPhase?.('link');
                     const link = await run(preset.linkTool, linkArgs, runOptions);
-                    if (link.exitCode !== 0) return link;
+                    if (link.exitCode !== 0) return { ...link, phase: 'link' };
 
-                    return await run('wasi-run', ['wasi-run', wasmPath], {
+                    opts?.onPhase?.('run');
+                    const executed = await run('wasi-run', ['wasi-run', wasmPath], {
                         ...runOptions,
-                        ...(stdinStr === undefined ? {} : { stdin: stdinStr }),
+                        ...(opts?.onProgramStart ? { onProgramStart: opts.onProgramStart } : {}),
+                        ...(stdin === undefined ? {} : { stdin }),
                     });
+                    return { ...executed, phase: 'run' };
                 } finally {
                     await Promise.allSettled(scratchPaths.map((path) => client.deleteFile(path)));
                 }
@@ -327,16 +340,27 @@ function wrap(client: WorkerClient): BrowserEmceptionAPI {
                         ? sourceOrFiles[0]!
                         : (opts?.sources?.[0] ?? ''),
                 cwd: opts?.cwd,
-                stdin: stdinStr,
+                stdin,
                 onStdout,
                 onStderr,
+                onPhase: (phase: import('./presets.js').CompilePhase) => {
+                    if (phase !== 'write') opts?.onPhase?.(phase);
+                },
             };
-            const result = await pipeline(api, pipelineOpts);
+            const pipelineApi: EmceptionAPI = opts?.onProgramStart ? {
+                ...api,
+                run: (command, argv, runOptions) => api.run(command, argv, {
+                    ...runOptions,
+                    ...(command === 'wasi-run' ? { onProgramStart: opts.onProgramStart } : {}),
+                }),
+            } : api;
+            const result = await pipeline(pipelineApi, pipelineOpts);
             if (result.finalPhase === 'run' && result.run) {
                 // presets types `.run` as the browser ToolResult (no timing);
                 // api.run actually enriches it at runtime, so cast is sound.
                 const r = result.run as ToolResult;
                 return {
+                    phase: 'run',
                     exitCode: r.exitCode,
                     stdout: stdoutBuf || r.stdout,
                     stderr: stderrBuf || r.stderr,
@@ -344,8 +368,12 @@ function wrap(client: WorkerClient): BrowserEmceptionAPI {
                     timedOut: r.timedOut,
                 };
             }
-            const failed = (result.compile ?? result.link ?? result.run) as ToolResult | undefined;
+            if (result.finalPhase !== 'compile' && result.finalPhase !== 'link') {
+                throw new Error('compileAndRun: pipeline ended without an execution result');
+            }
+            const failed = (result.finalPhase === 'compile' ? result.compile : result.link) as ToolResult | undefined;
             return {
+                phase: result.finalPhase,
                 exitCode: result.exitCode,
                 stdout: stdoutBuf || failed?.stdout || '',
                 stderr: stderrBuf || failed?.stderr || '',

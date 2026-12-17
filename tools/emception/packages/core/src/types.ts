@@ -216,11 +216,24 @@ export interface RunOptions {
   signal?: AbortSignal;
   workspace?: string;
   preloadBundles?: string[];
+  /**
+   * Optional browser-native WASI notification after module preparation and
+   * before constructors/entry execute. Other runtimes may not acknowledge it.
+   * Does not change stage callbacks, execution results or timeout policy.
+   */
+  onProgramStart?: () => void;
 }
 
 export interface CompileOptions extends RunOptions {
   sources?: string[];
   build?: Partial<WorkspaceBuildConfig>;
+  /**
+   * Optional synchronous notification before each build/execution stage starts.
+   * Multi-source compilation emits `compile` once, not once per source file.
+   * Stages after a failure are not emitted. A thrown callback stops the pipeline.
+   * Observation only: this does not change timeout policy for existing callers.
+   */
+  onPhase?: (phase: 'compile' | 'link' | 'run') => void;
 }
 
 /**
@@ -243,6 +256,10 @@ export interface CompileOptions extends RunOptions {
  *   SHOULD reflect the abort (commonly non-zero).
  * - `signal` is set when execution was terminated by a signal (timeout,
  *   abort, or external kill). It is omitted on normal exit.
+ * - `phase`, when supplied by a compile-and-run pipeline, identifies the
+ *   terminal stage. A compile/link failure is not a completed program, even
+ *   if its output/exit matches a test. Raw tools and existing adapters may
+ *   omit it; absence alone does not prove that a program executed.
  *
  * Adapters MUST NOT throw to indicate a tool failure: a non-zero exit, a
  * crash, or a timeout is still a successful adapter call that returns a
@@ -256,6 +273,7 @@ export interface ToolResult {
   durationMs: number;
   timedOut: boolean;
   signal?: string;
+  phase?: 'compile' | 'link' | 'run';
 }
 
 /**

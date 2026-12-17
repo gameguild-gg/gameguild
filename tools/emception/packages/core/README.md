@@ -116,6 +116,28 @@ Each tool runs as an **isolated WASM process** with its own 2 GB linear memory. 
 
 ## Constraints
 
+### Filesystem capabilities
+
+`IFileSystem` requires only the asynchronous operations. Backends may also
+implement the typed `readFileSync`, `writeFileSync`, `existsSync`, `statSync`,
+`readdirSync`, `deleteFileSync` and `mkdirSync` cache operations, independently.
+`OverlayFS` checks each capability before calling it with the original backend
+receiver. Missing sync capabilities never trigger asynchronous I/O: reads and
+stat return `null`, existence/deletion return `false`, and writes/mkdir do
+nothing. Directory listings still include immediate mount children.
+
+Reads/stat/existence prefer the write layer, then the longest matching mount.
+Writes/mkdir use the routed backend when capable, otherwise the full-path write
+layer. Deletion only targets the routed backend. Backend errors propagate.
+An optional `clear(): void | Promise<void>` allows `clearMount()` to clear only
+the selected mount; asynchronous clearing is awaited and errors propagate.
+
+`WorkerHandle` registration and removal share event-specific overloads for
+`message` and `error`, compatible with native browser workers. Headless I/O
+continues accepting echo changes without acquiring a terminal or emitting data.
+
+### Core boundaries
+
 - **No DOM**. Compiles under `lib: ['esnext']`. Uses platform-neutral types (`unknown[]` instead of `Transferable[]`, duck-typed feature guards, etc.). Don't import `lib.dom` types in this package.
 - **Pure ESM**. Relative imports use `.js` extensions so emitted output runs under raw Node.
 - **No side effects**. `sideEffects: false`. Importing a symbol only pulls in what tree-shaking can't elide.

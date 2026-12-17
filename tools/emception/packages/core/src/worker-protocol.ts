@@ -29,6 +29,12 @@ export interface RunMessage {
         env?: Record<string, string>;
         cwd?: string;
         wantStdin?: boolean;
+        /** Finite byte input copied per invocation; mutually exclusive with wantStdin. */
+        stdinBytes?: Uint8Array;
+        /** Terminal CR normalization is the legacy default; finite bytes always use raw mode. */
+        stdinMode?: 'raw' | 'terminal';
+        /** Opt in to a correlated native program-start notification. */
+        wantProgramStart?: boolean;
         /** Opaque hints forwarded to ToolRunner (e.g. which CDN bundles are needed). */
         hints?: { bundlesNeeded?: string[] };
     };
@@ -116,6 +122,12 @@ export interface StderrMessage {
     text: string;
 }
 
+/** Native WASI preparation completed; constructors/entry are about to execute. */
+export interface ProgramStartMessage {
+    type: 'programStart';
+    id: number;
+}
+
 /** Worker needs stdin bytes for a run (enables exclusive stdin on main). */
 export interface StdinRequestMessage {
     type: 'stdinRequest';
@@ -142,6 +154,14 @@ export interface RunResultMessage {
     exitCode: number;
     stdout: string;
     stderr: string;
+}
+
+/** Transport/runtime failure, distinct from a completed program's exit code. */
+export interface RunErrorMessage {
+    type: 'runError';
+    id: number;
+    error: string;
+    name: 'CrossOriginIsolationError' | 'EmceptionError';
 }
 
 /** getFile result. data is null when file not found. */
@@ -229,9 +249,11 @@ export type WorkerToMainMessage =
     | BootErrorMessage
     | StdoutMessage
     | StderrMessage
+    | ProgramStartMessage
     | StdinRequestMessage
     | ShellStdinRequestMessage
     | RunResultMessage
+    | RunErrorMessage
     | GetFileResultMessage
     | WriteFileResultMessage
     | DeleteFileResultMessage

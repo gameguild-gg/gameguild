@@ -381,7 +381,9 @@ test_testing_lab_workflow_routes_evidence_to_its_upload_directory() {
   local workflow="$repository_root/.github/workflows/pr-verify.yml"
   local testing_lab
 
-  testing_lab="$(sed -n '/name: Testing Lab critical flow/,/  openapi:/p' "$workflow")"
+  # The range ends at the key of the next job, whichever job it is: another job may sit between this one and openapi.
+  # A job key may use letters, digits, "_" and "-".
+  testing_lab="$(sed -n '/name: Testing Lab critical flow/,/^  [A-Za-z0-9_-]*:$/p' "$workflow")"
   grep -Fq 'TESTING_LAB_E2E_ARTIFACTS: ${{ github.workspace }}/artifacts/test-results/testing-lab' <<< "$testing_lab" || return 1
   grep -Fq 'path: artifacts/test-results' <<< "$testing_lab" || return 1
   grep -Fq 'if-no-files-found: error' <<< "$testing_lab" || return 1
@@ -515,8 +517,9 @@ test_emception_ci_validates_develop_pull_requests() {
 
   grep -A 3 '^  push:' "$workflow" | grep -Fx '      - develop' || return 1
   grep -A 3 '^  pull_request:' "$workflow" | grep -Fx '      - develop' || return 1
-  grep -Fq 'apps/web/(Dockerfile|scripts/(sync-emception-cdn|coding-cycle-browser-e2e)\.mjs|src/lib/emception/)' "$workflow"
-  grep -Fq 'pnpm --dir apps/web run test:browser:coding-cycle' "$workflow"
+  grep -Fq 'scripts/(sync-emception-cdn|coding-cycle-' "$workflow" || return 1
+  grep -Fq 'src/lib/emception/' "$workflow" || return 1
+  grep -Fxq '        run: pnpm coding:validation:full' "$workflow"
 }
 
 test_web_vitest_uses_direct_exec_for_json_evidence() {

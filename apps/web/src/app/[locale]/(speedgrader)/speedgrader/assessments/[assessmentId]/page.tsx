@@ -46,7 +46,7 @@ export default async function SpeedgraderAssessmentPage({
           <h1 className="text-lg font-semibold text-foreground">Grading queue unavailable</h1>
           <p className="mt-2 text-sm text-muted-foreground">{queue.message}</p>
           <Link
-            href={`/dashboard/learning/courses/${courseParam}/assessments/${assessmentId}/submissions`}
+            href={`/workspace/learning/courses/${courseParam}/assessments/${assessmentId}/submissions`}
             className="mt-4 inline-block text-sm text-primary underline-offset-4 hover:underline"
           >
             Back to submissions

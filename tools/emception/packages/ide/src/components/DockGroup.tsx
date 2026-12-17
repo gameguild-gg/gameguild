@@ -123,22 +123,16 @@ function DockGroupPanelInner({
         (zone: DropZone, e: React.DragEvent) => {
             // Read tab id from dataTransfer (works for cross-panel drags),
             // fall back to local draggingTabId for same-panel drags.
-            const tabId = e.dataTransfer.getData('text/tab-id') || draggingTabId || lastDataTransferTabRef.current;
+            const tabId = e.dataTransfer.getData('text/tab-id') || draggingTabId;
             if (!tabId) return;
             const targetGroup = dropZoneToGroup(zone, group);
             onMoveTab(tabId, targetGroup);
             setDraggingTabId(null);
             setIsDragOver(false);
             dragCounterRef.current = 0;
-            lastDataTransferTabRef.current = null;
         },
         [draggingTabId, group, onMoveTab, setDraggingTabId],
     );
-
-    /** Stash the tab id from dataTransfer for cross-panel drops (dragOver fires
-     *  before drop, so we can read it there for Firefox; Chrome restricts reads
-     *  to the drop event only, but we fall back to the stashed value). */
-    const lastDataTransferTabRef = useRef<string | null>(null);
 
     return (
         <div
@@ -175,11 +169,10 @@ function DockGroupPanelInner({
                 setDraggingTabId(null);
                 setIsDragOver(false);
                 dragCounterRef.current = 0;
-                lastDataTransferTabRef.current = null;
             }}
         >
             {/* VS Code–style drop zone overlay */}
-            <DockDropOverlay visible={isDragOver} currentGroup={group} onDrop={handleOverlayDrop} />
+            <DockDropOverlay visible={isDragOver} onDrop={handleOverlayDrop} />
             {/* Tab strip */}
             <div
                 style={{

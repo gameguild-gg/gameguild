@@ -16,7 +16,8 @@ public sealed record GetLearnerDashboardQuery(Guid UserId) : IQuery<LearnerDashb
 
 public sealed class GetLearnerDashboardQueryHandler(
     IApplicationDbContext context,
-    IAssessmentGradebookProjectionService gradebookProjection)
+    IAssessmentGradebookProjectionService gradebookProjection,
+    ICourseAccessEvaluator courseAccess)
     : IQueryHandler<GetLearnerDashboardQuery, LearnerDashboardDto>
 {
     public async Task<LearnerDashboardDto> Handle(
@@ -44,13 +45,28 @@ public sealed class GetLearnerDashboardQueryHandler(
             return EmptyDashboard();
         }
 
-        var courseIds = enrollments.Select(enrollment => enrollment.ProgramId).Distinct().ToArray();
-        var enrollmentIds = enrollments.Select(enrollment => enrollment.Id).ToArray();
-        var courses = await context.Set<Program>()
+        var enrolledCourseIds = enrollments.Select(enrollment => enrollment.ProgramId).Distinct().ToArray();
+        var enrolledCourses = await context.Set<Program>()
             .AsNoTracking()
-            .Where(course => courseIds.Contains(course.Id) && course.DeletedAt == null)
+            .Where(course => enrolledCourseIds.Contains(course.Id) && course.DeletedAt == null)
             .ToArrayAsync(cancellationToken)
             .ConfigureAwait(false);
+        var courses = new List<Program>();
+        foreach (var course in enrolledCourses)
+        {
+            if ((await courseAccess.GetCapabilitiesAsync(course, cancellationToken).ConfigureAwait(false)).CanLearn)
+            {
+                courses.Add(course);
+            }
+        }
+        if (courses.Count == 0)
+        {
+            return EmptyDashboard();
+        }
+
+        var courseIds = courses.Select(course => course.Id).ToArray();
+        enrollments = enrollments.Where(enrollment => courseIds.Contains(enrollment.ProgramId)).ToArray();
+        var enrollmentIds = enrollments.Select(enrollment => enrollment.Id).ToArray();
         var content = await context.Set<ProgramContent>()
             .AsNoTracking()
             .Where(item => courseIds.Contains(item.ProgramId) && item.DeletedAt == null)

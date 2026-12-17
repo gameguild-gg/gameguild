@@ -10,7 +10,7 @@ using GameGuild.Identity.Users;
 using GameGuild.Learning.Assessments;
 using GameGuild.Learning.Assessments.Grading.Authoring;
 using GameGuild.Learning.Assessments.Grading.Contracts;
-using GameGuild.Learning.Assessments.Grading.Code;
+using GameGuild.Learning.Assessments.CodeAdapter;
 using GameGuild.Learning.Assessments.Grading.Persistence;
 using GameGuild.Learning.Assessments.Grading.Runtime;
 using GameGuild.Learning.Courses;
@@ -700,6 +700,7 @@ public sealed class AssessmentGradingPostgreSqlHttpTests(ApiPostgreSqlFixture fi
 
     private static JsonElement CodeDefinition(string source) => JsonSerializer.SerializeToElement(new CodingAssignmentContent
     {
+        ExerciseType = "standard-io",
         Environment = new CodingEnvironment { Language = "cpp", Tools = "clang" },
         Data = new WorkspaceData { Files = new Dictionary<string, BundleFileMeta>
         {

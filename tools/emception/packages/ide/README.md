@@ -50,6 +50,25 @@ const emception = await createEmception({ tty: 'none' });
 The caller owns disposal of an injected API. When no API is provided, the IDE
 creates and disposes its own `BrowserEmceptionAPI` instance.
 
+The IDE reads foreground input from the same TTY bridge as its worker boot.
+Each run owns a fresh line reader: shell text and unused prior-run bytes do
+not become the next answer. Empty/whitespace-only lines are valid input, EOF
+ends pending reads, and Stop/unmount release IDE-owned terminal input without
+disposing an injected API. Existing workspace storage keys and draft format
+are preserved; drafts are restored before the first persistence write.
+
+After building the public packages, the standalone local browser proof runs
+the actual IDE, Monaco, shell and pinned native compiler:
+
+```bash
+pnpm --filter @gameguild/emception-ide test:input:browser
+```
+
+It covers shell/program handoff, empty and repeated input, Stop/recovery,
+unmount, draft restoration and caller-owned API reuse. It creates only an
+ephemeral local asset server and browser; it does not start a product stack
+or qualify graphical memory stability, every language or every IDE workflow.
+
 ## Custom element
 
 ```html
@@ -69,9 +88,13 @@ creates and disposes its own `BrowserEmceptionAPI` instance.
 | `manifestUrl` | opt into a self-hosted canonical release |
 | `workspaceConfig` / `workspaceUrl` | provide the vanilla workspace |
 | `workspaceName` | isolate browser storage as `emception:ws:<name>` |
-| `enableFileExplorer`, `enableTabs`, `enableTerminal`, `enableCanvas` | select IDE panels |
+| `enableFileExplorer`, `enableTerminal`, `enableCanvas` | select IDE panels |
 | `readOnly`, `showHiddenFiles`, `showSolutionFiles` | control editing and visibility |
-| `onStdout`, `onStderr`, `stdin` | use terminal-free stream callbacks |
+| `onStdout`, `onStderr`, `stdin` | declared contracts; not yet wired by the standalone component |
+
+`enableTabs`, `enableDocking`, `theme` and `onFullscreenChange` also remain
+declared but are not yet consumed by the standalone component. The input
+lifecycle repair does not implement these options or terminal-free IDE mode.
 
 ## Exports
 

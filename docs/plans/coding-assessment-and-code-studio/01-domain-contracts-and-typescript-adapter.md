@@ -1,6 +1,13 @@
 # Parte 1. Dominio coding e adapter TypeScript
 
-Status: planejado.
+Status: implementado em 2026-11-18; contrato canonicalizado em 2026-11-19.
+
+Ownership update, 2026-11-30: this completed phase retains its original scope
+and evidence below. CS-ADR-054 now schedules a separate
+[independence checkpoint](./EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md) to
+review pure contract exports and necessary `ui-emception` integration changes.
+Its earlier no-edit constraint is not a veto on that checkpoint, nor a reason
+to rerun this phase from scratch.
 
 ## Objetivo
 
@@ -127,8 +134,8 @@ Implementacao:
 - registrar cada sobreposicao conhecida em
   [`DUPLICATION-REGISTER.md`](./DUPLICATION-REGISTER.md);
 - capturar fixtures validas e invalidas atualmente aceitas;
-- registrar versoes `1`, `2` e `3` que ja possam aparecer em snapshots ou
-  manifests backend;
+- registrar identidades observadas e provar se alguma delas pertence a dado
+  oficial; variantes apenas de desenvolvimento nao recebem compatibilidade;
 - registrar diferencas reais entre DTO web, definicao backend e plano do
   Emception;
 - adicionar testes que comprovem redacao de testes privados e normalizacao de
@@ -150,7 +157,7 @@ Implementacao:
 - definir limites, overflow, arredondamento e distribuicao de score;
 - definir IDs estaveis de arquivo, teste, item e evidencia;
 - documentar quais campos podem aparecer para author, learner e grader;
-- definir a politica de leitura das versoes congeladas existentes.
+- definir a identidade canonica corrente e rejeitar versoes desconhecidas.
 
 Gate:
 
@@ -244,3 +251,36 @@ O build amplo nao substitui os testes de redacao e roundtrip.
 - `@game-guild/emception-ui` permanece inalterado e independente;
 - duplicacoes conhecidas estao registradas para revisao futura;
 - nenhuma tabela, migration ou fonte do Emception foi alterada.
+
+## Resultado da implementacao
+
+| Etapa | Estado | Evidencia |
+| --- | --- | --- |
+| `CODE-PKG-01` | concluida | inventario e classificacao em `DUPLICATION-REGISTER.md`; fixtures validas e invalidas versionadas |
+| `CODE-PKG-02` | concluida | schemas estritos, paths canonicos, `weightUnits` e alocacao Hamilton somente com inteiros |
+| `CODE-PKG-03` | concluida | `@game-guild/coding` com exports publico/testing, parsers, redaction e testes isolados |
+| `CODE-PKG-04` | concluida | `@game-guild/grading-adapter-code` com projecao, delivery, response, report mapping, capabilities e evidencias |
+| `CODE-PKG-05` | concluida no escopo desta fase | somente o novo adapter consome os contratos; apps e `emception-ui` permanecem preservados para as partes 2 e 3 |
+
+A decisao de execucao esta em
+[`ADR-20261118-coding-grading-external-execution.md`](../../architecture/ADR-20261118-coding-grading-external-execution.md).
+O adapter e o handler usam a identidade canonica `version: "1"`, e o payload
+de submission usa `code-files`. Nao existem variantes historicas de code porque
+nao ha snapshot oficial que exija compatibilidade. Nenhuma porta assincrona foi
+adicionada ao core TypeScript de grading porque ainda nao existe segundo
+consumidor generico.
+
+Validacoes executaveis:
+
+```bash
+pnpm --filter @game-guild/coding test
+pnpm --filter @game-guild/coding typecheck
+pnpm --filter @game-guild/grading-adapter-code test
+pnpm --filter @game-guild/grading-adapter-code typecheck
+pnpm --filter @game-guild/grading test
+pnpm --filter @game-guild/grading typecheck
+```
+
+A parte 2 adotou as fixtures no backend sem levar vocabulario de code ao core
+generico. A consolidacao corretiva da parte 3.5 tornou o contrato resultante a
+primeira versao efetiva do fluxo antes do lancamento.

@@ -14,9 +14,10 @@
  * Each tool is compiled as a standalone Emscripten module (MODULARIZE + EXPORT_ES6).
  */
 
+import { RuntimeFeatureUnavailableError } from 'emception';
 import { SUBPROCESS_SHIM } from './emscripten/subprocess-shim.js';
 import { loadModuleFactory } from './loader/wasm-module.js';
-import { mountVFSFS, type VFSFSRuntime } from './vfs/emscripten-vfsfs.js';
+import { mountVFSFS, type EmscriptenFS, type VFSFSRuntime } from './vfs/emscripten-vfsfs.js';
 import type { VFSManager } from './vfs/index.js';
 import { runNodeTool, type NodeToolVfs } from './node-tool.js';
 
@@ -73,7 +74,11 @@ export interface RunOptions {
   cwd?: string;
   onStdout?: (text: string) => void;
   onStderr?: (text: string) => void;
+  /** Native WASI only: after preparation, before constructors/entry. */
+  onProgramStart?: () => void;
   stdin?: () => number | null | Promise<number>;
+  /** Preserve input bytes; the existing terminal mode normalizes CR to LF. */
+  stdinMode?: 'raw' | 'terminal';
   /**
    * When true, the tool invocation is an info/version query (e.g. --version).
    * setupProcessFS will skip mounting VFSFS since the tool doesn't need
@@ -351,7 +356,7 @@ type ModuleFactory = (config: Record<string, unknown>) => Promise<EmscriptenInst
 
 /** Minimal shape of an Emscripten-generated module instance */
 interface EmscriptenInstance {
-  FS: {
+  FS: EmscriptenFS & {
     writeFile(path: string, data: string | Uint8Array): void;
     readFile(path: string, opts?: { encoding?: string }): Uint8Array;
     readdir(path: string): string[];
@@ -362,6 +367,10 @@ interface EmscriptenInstance {
     unlink(path: string): void;
     isDir(mode: number): boolean;
     symlink(target: string, path: string): void;
+    streams?: Array<{
+      tty?: { output: number[] };
+      stream_ops: Record<string, unknown>;
+    } | undefined>;
   };
   callMain?(argv: string[]): number;
   EXITSTATUS?: number;
@@ -1613,8 +1622,7 @@ export class ToolRunner {
     // onStdout/onStderr immediately, giving the user a live terminal.
     if (isInteractive) {
       try {
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const streams = (instance.FS as any).streams;
+        const streams = instance.FS.streams;
         if (streams) {
           for (const fd of [1, 2]) {
             const stream = streams[fd];
@@ -1626,8 +1634,8 @@ export class ToolRunner {
             const origOps = stream.stream_ops;
             stream.stream_ops = {
               ...origOps,
-              // eslint-disable-next-line @typescript-eslint/no-explicit-any
-              write: (s: any, buffer: Uint8Array, offset: number, length: number) => {
+              write: (stream: unknown, buffer: Uint8Array, offset: number, length: number) => {
+                void stream;
                 if (!length) return 0;
                 const text = new TextDecoder().decode(buffer.subarray(offset, offset + length));
                 console.log(`${LOG_PREFIX}   [TTY-fd${fd}] write ${length}B: ${JSON.stringify(text.slice(0, 120))}`);
@@ -2214,9 +2222,6 @@ sys.excepthook = _hook
       // calls Module["subprocessDispatch"]() via Asyncify.handleAsync.
       // After it resolves, the glue opens the file normally (FS.open).
       {
-        // eslint-disable-next-line @typescript-eslint/no-this-alias
-        const toolRunner = this;
-
         moduleConfig['subprocessDispatch'] = async (): Promise<void> => {
           if (!instanceRef) {
             console.error(`${LOG_PREFIX}   [dispatch] No instance ref — cannot dispatch subprocess`);
@@ -2237,7 +2242,7 @@ sys.excepthook = _hook
 
           console.log(`${LOG_PREFIX}   [subprocess] Dispatching: ${request.cmd.slice(0, 120)}...`);
 
-          const parts = toolRunner.parseCommand(request.cmd);
+          const parts = this.parseCommand(request.cmd);
           if (parts.length === 0) {
             instanceRef.FS.writeFile('/tmp/__dispatch_subprocess__', '0');
             instanceRef.FS.writeFile('/tmp/.subprocess_stdout', '');
@@ -2261,7 +2266,7 @@ sys.excepthook = _hook
           const subStdout: string[] = [];
           const subStderr: string[] = [];
           try {
-            const subResult = await toolRunner.run(parts[0], parts, {
+            const subResult = await this.run(parts[0], parts, {
               cwd: request.cwd || options.cwd,
               onStdout: (t: string) => subStdout.push(t),
               onStderr: (t: string) => subStderr.push(t),
@@ -2308,8 +2313,7 @@ sys.excepthook = _hook
         // CRITICAL: also set on the live instance Module — moduleConfig was
         // copied during factory() init, so post-init mutations don't reach
         // the Module object captured by the glue's closure.
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        (instance as any)['subprocessDispatch'] = moduleConfig['subprocessDispatch'];
+        instance['subprocessDispatch'] = moduleConfig['subprocessDispatch'];
 
         console.log(
           `${LOG_PREFIX}   Installed subprocess dispatch via subprocessDispatch hook (Module["subprocessDispatch"] = ${typeof (instance as unknown as Record<string, unknown>)['subprocessDispatch']})`,
@@ -2819,9 +2823,8 @@ sys.excepthook = _hook
    *
    * When emcc compiles to a .wasm output, it produces a standalone binary that
    * uses WASI (WebAssembly System Interface) imports for I/O.  This method
-   * provides fd_write (stdout/stderr), proc_exit, and stubs for the remaining
-   * WASI snapshot_preview1 imports so that simple programs (printf, return 0)
-   * can execute directly in the browser without Node.js.
+   * provides the declared WASI functions and supported environment imports.
+   * Unknown imports fail instead of fabricating successful function returns.
    */
   private async runWasi(argv: string[], options: RunOptions = {}): Promise<ToolResult> {
     const tTotal = performance.now();
@@ -2924,7 +2927,7 @@ sys.excepthook = _hook
     console.log(`${LOG_PREFIX}   [WASI-STDIN] stdinProvider=${stdinProvider ? 'SET' : 'NULL'}`);
 
     // Synchronous fd_read for standalone WASI binaries.
-    // The worker provides stdin through a SharedArrayBuffer-backed callback,
+    // The worker provides a finite reader or a SharedArrayBuffer-backed callback,
     // so a call here can block until a byte is available without falling
     // through to EOF or leaking the keystrokes back to the shell.
     const fd_read = (fd: number, iovsPtr: number, iovsLen: number, nreadPtr: number): number => {
@@ -2959,7 +2962,7 @@ sys.excepthook = _hook
           return 0;
         }
 
-        out[0] = byte === 13 ? 10 : byte;
+        out[0] = options.stdinMode !== 'raw' && byte === 13 ? 10 : byte;
         mem.setUint32(nreadPtr, 1, true);
         return 0;
       }
@@ -3064,6 +3067,14 @@ sys.excepthook = _hook
       sock_send: () => 63,
       sock_shutdown: () => 63,
     };
+    const environmentImports: Record<string, WasiImportFn> = {
+      exit: proc_exit,
+      // Emscripten expects 0 when this runtime refuses heap growth.
+      emscripten_resize_heap: () => 0,
+      __cxa_throw: () => { throw new RuntimeFeatureUnavailableError('C++ exceptions are unavailable in the standalone WASI runtime'); },
+      _abort_js: () => { throw new WebAssembly.RuntimeError('Native code called abort()'); },
+      _tzset_js: () => { throw new RuntimeFeatureUnavailableError('Timezone initialization is unavailable in the standalone WASI runtime'); },
+    };
 
     // 3. Compile and instantiate
 
@@ -3119,34 +3130,26 @@ sys.excepthook = _hook
       const importObject: Record<string, Record<string, WebAssembly.ImportValue>> = {};
 
       for (const imp of importDescs) {
-        if (!importObject[imp.module]) {
-          importObject[imp.module] = {};
-        }
-        if (imp.module === 'wasi_snapshot_preview1' || imp.module === 'wasi_unstable') {
-          const fn: WasiImportFn =
-            wasiImports[imp.name] ??
-            (() => {
-              console.warn(`${LOG_PREFIX}   WASI stub called: ${imp.module}.${imp.name}`);
-              return 0;
-            });
-          importObject[imp.module][imp.name] = fn;
-        } else if (imp.kind === 'memory') {
+        let value: WebAssembly.ImportValue;
+        if (imp.kind === 'function' && (imp.module === 'wasi_snapshot_preview1' || imp.module === 'wasi_unstable')
+          && Object.hasOwn(wasiImports, imp.name)) {
+          value = wasiImports[imp.name];
+        } else if (imp.module === 'env' && imp.kind === 'function' && Object.hasOwn(environmentImports, imp.name)) {
+          value = environmentImports[imp.name];
+        } else if (imp.module === 'env' && imp.kind === 'memory' && imp.name === 'memory') {
           const mem = new WebAssembly.Memory({ initial: 256, maximum: 16384 });
-          importObject[imp.module][imp.name] = mem;
+          value = mem;
           memory = mem;
-        } else if (imp.kind === 'table') {
-          importObject[imp.module][imp.name] = new WebAssembly.Table({
+        } else if (imp.module === 'env' && imp.kind === 'table' && imp.name === '__indirect_function_table') {
+          value = new WebAssembly.Table({
             initial: 0,
             element: 'anyfunc',
           });
         } else {
-          // Stub unknown import (Emscripten env functions, etc.)
-          importObject[imp.module][imp.name] = () => {
-            // Only warn once per import to avoid log spam
-            console.warn(`${LOG_PREFIX}   Unknown import stub: ${imp.module}.${imp.name}`);
-            return 0;
-          };
+          throw new Error(`Unsupported WASI import: ${imp.module}.${imp.name} (${imp.kind})`);
         }
+        importObject[imp.module] ??= {};
+        importObject[imp.module][imp.name] = value;
       }
 
       console.log(`${LOG_PREFIX}   Instantiating WASM...`);
@@ -3164,18 +3167,21 @@ sys.excepthook = _hook
       console.log(`${LOG_PREFIX}   WASM exports: [${exportNames.join(', ')}]`);
 
       // 4. Call _start (WASI entry point) or main
-      const startFn = instance.exports._start as (() => unknown) | undefined;
-      const mainFn = instance.exports.main as ((argc: number, argv: number) => number) | undefined;
-      const initFn = instance.exports.__wasm_call_ctors as (() => void) | undefined;
+      const startFn = instance.exports._start;
+      const mainFn = instance.exports.main;
+      const initFn = instance.exports.__wasm_call_ctors;
+      if ((startFn !== undefined && typeof startFn !== 'function')
+        || (mainFn !== undefined && typeof mainFn !== 'function')
+        || (initFn !== undefined && typeof initFn !== 'function')) {
+        throw new Error('WASI entry and constructor exports must be functions');
+      }
+      if (!startFn && !mainFn) throw new Error('WASI executable has no _start or main entry');
+
+      // Module preparation is infrastructure; constructors are already user code.
+      options.onProgramStart?.();
 
       // Call global constructors if present
-      if (initFn) {
-        try {
-          initFn();
-        } catch {
-          /* ok */
-        }
-      }
+      if (initFn) initFn();
 
       // The entry point may return a Promise when Asyncify is used
       // (e.g. fd_read blocking on stdin)
@@ -3210,13 +3216,14 @@ sys.excepthook = _hook
             throw e;
           }
         }
-      } else {
-        console.warn(`${LOG_PREFIX}   No _start or main export found`);
-        exitCode = 0;
       }
 
       console.log(`${LOG_PREFIX} ===== WASI COMPLETE: exitCode=${exitCode}, total=${elapsed(tTotal)} =====`);
     } catch (e) {
+      if (e instanceof RuntimeFeatureUnavailableError) {
+        options.onStderr?.(e.message);
+        throw e;
+      }
       if (e instanceof WasiExit) {
         exitCode = e.code;
         console.log(`${LOG_PREFIX} ===== WASI COMPLETE (proc_exit): exitCode=${exitCode}, total=${elapsed(tTotal)} =====`);

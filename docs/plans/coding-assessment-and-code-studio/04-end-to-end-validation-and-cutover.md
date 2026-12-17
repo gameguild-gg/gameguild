@@ -1,288 +1,415 @@
-# Parte 4. Validacao end-to-end e cutover de coding grading
+# Part 04. End-to-end validation and coding grading acceptance
 
-Status: planejado.
+Aligned: 2026-12-17. Scope: D-04-20 / CS-ADR-103. Active: E2E-06 / 03-C.
+Status: catalog, shared web lab and automatic profiles implemented;
+actual smoke/isolated sources, basic Quiz and both builds locally qualified;
+required authoring/C3, human and final official CI qualification remain open.
 
-## Objetivo
+## Current delivery boundary
 
-Provar o fluxo oficial de coding assessment por contratos, API, browser e
-personas reais antes de considerar a extracao concluida. A validacao deve dizer
-o que funciona, o que falta e a qual modulo pertence cada falha.
+Latest maintenance: [merge `c3cfd86893`](../../testing/coding-grading/ci-closure-evidence.md#authorized-vite-integration-2026-12-17)
+integrates develop through `24aea7b4b3` and the Vite repair. Clean dependency CI,
+affected contracts/consumers/types/lint, three demo bundles and the full Web
+build pass locally. Existing browser/full/C3, human and hosted quality gates
+are not promoted. Read the current state for inherited warnings and exact scope.
 
-Pre-requisitos:
+Retained integration: [merge `d6ab1cb08e`](../../testing/coding-grading/develop-integration-evidence.md)
+brings develop `5d4fcbf89a` without changing protected Coding/Grading/SDK/API
+production source or migrations. Affected contract/security/web gates, full
+backend/Web builds and basic Quiz smoke pass. The 36-case Coding smoke remains
+qualified at pre-merge `dce18d8eee`, not this merge. Human acceptance is explicitly
+undone; C3/global-owner deferral, current full and actual official CI/quality
+remain open. Read the current state before the retained checkpoints below.
 
-- [`01`](./01-domain-contracts-and-typescript-adapter.md) concluido;
-- [`02`](./02-backend-code-adapter-boundary.md) concluido;
-- [`03`](./03-coding-surface-and-web-integration.md) concluido.
+Retained maintenance checkpoint: CS-ADR-126 / D-04-43's
+[same-major repair](../../testing/coding-grading/semver-ci-unblock-evidence.md)
+qualifies the separately authorized semver update. Unchanged complete dependency
+checks pass in an isolated clean copy; the developer-store command's four old
+glob/minimatch failures are preserved, not hidden or repaired here. All affected
+contract/consumer gates, full Web build and the unchanged ten-test Quiz smoke
+pass with exact source/cleanup evidence. Existing host diagnostics, deferred
+C3, current integrated full, human and actual official CI/Codacy remain open.
+No product/API, SDK/IDE, preference, grading, migration or dev-command change.
 
-## Principios
+Retained readiness checkpoint, 2026-12-16: CS-ADR-125 / D-04-42's
+[readiness evidence](../../testing/coding-grading/authoring-readiness-evidence.md)
+records an owned SSR/hydration repair, eight completed real-host functional
+rows and four remaining uncaught offline global preference rejections. Exact
+action IDs establish the current accessibility/editor owners, not permission
+to modify them or waive their existing deferral. C3 remains failed with zero
+verified cases. The
+[published-head dependency audit](../../testing/coding-grading/ci-closure-evidence.md#published-head-dependency-blocker)
+also blocks CI before academic Coding execution; final full/build/Quiz,
+human and official CI acceptance remain open. Do not recreate completed CI
+wiring or relabel historical receipts as new runs.
 
-- testes publicos ajudam o learner, mas o servidor continua autoritativo;
-- testes privados nao chegam ao browser learner;
-- `AuthorTest` e `OfficialSubmission` sao execucoes diferentes;
-- `AutomatedReview` avalia o que seu adapter suporta;
-- `InstructorReview`, quando configurado depois de automated, revisa o resultado
-  anterior e pode altera-lo com auditoria;
-- grade so fica learner-visible depois da politica de release;
-- uma falha de infraestrutura nunca e convertida em resposta errada;
-- cada persona usa sessao e contexto independentes.
+[GRADING-VALIDATION-SCOPE.md](./GRADING-VALIDATION-SCOPE.md) owns the current
+required scope. Retain complete existing Code oracles and the exact-source
+bounded gradebook/Quiz evidence; re-run affected sources. Advanced groups, regrade/override,
+policy combinations and contention are pending in the
+[shared Code + Quiz program](../grading-cross-adapter-validation/README.md),
+which follows coding-core acceptance independently of roadmap 05-08.
+E2E-01's typed delivery selection/reporting is locally qualified under
+D-04-21 / CS-ADR-104: 59 cases/56 technical core, 50 coding-completion, six
+shared-grading and three later/limitation obligations. The two bounded gradebook
+cases now bind to D-04-26's complete 23-case/20-row actual source. D-04-27's
+[Quiz proof](../../testing/quiz-grading/core-result-readback-evidence.md) passes
+171 contracts and the full ten-test smoke; its unclassified authoring reset
+diagnostics remain open. Original 57 IDs/oracles and canonical statuses remain
+intact. D-04-29 connects [actual host transport](../../testing/coding-grading/host-transport-evidence.md)
+and retains a failed complete authoring source, not a passing C3 gate.
+D-04-30 registers the contract-only root entry and
+[reconciles the eleven unmapped obligations](../../testing/coding-grading/contract-entry-evidence.md)
+without promoting any case. Its 600-test actual command and required security/
+type/lint gates pass. D-04-31 binds only `CG-AUTHOR-VALIDATE-001` to the full
+original six-case [runtime source](../../testing/coding-grading/runtime-source-evidence.md).
+Its distinct layer cannot certify host/API persistence or grading. Retain
+D-04-32's [transaction extension](../../testing/coding-grading/authoring-transactions-evidence.md).
+That same source now requires all six real fresh-check/cancel/confirm rows;
+host edit-port observations are not API persistence. D-04-33 qualifies only
+`CG-CONTRACT-PARITY-001` through the complete original TS/C# suites and the
+actual controller's distinct [contract source](../../testing/coding-grading/parity-source-evidence.md).
+Preserve the first failed source and original rows; the owning fix uses real
+test IDs instead of truncated display labels. D-04-34 extends that complete
+source with `CG-CONTRACT-IDENTITY-001`'s
+[actual backend SubmitAsync proof](../../testing/coding-grading/identity-source-evidence.md):
+two canonical positives and 32 no-grade negatives, retaining every original
+row in the 72/316 suites. This is service integration, not HTTP/auth or runtime.
+Current eligibility is 49 automatic mapped cases; D-04-39 registers the strict
+smoke/full profiles with 31 new/187 catalog controls. Human acceptance stays
+separate. At clean source `54300ae566`, actual smoke qualifies all 36 cases
+(eight practice/28 official). Three separate isolated runtime/parity/consumer
+groups qualify five further obligations, with their actual layer/provenance;
+41/49 local automatic obligations is not a passing full invocation. Both full
+builds, strict types/lint, surface/web/consumer/security regressions and basic
+Quiz smoke pass. D-04-40's minimal observer-lifetime repair has independent REDs
+and fresh whole-source qualification. All historical failed sources remain.
 
-## Baseline de regressao existente
+At retained source `54300ae566`, required root full exits 1 on authoring/C3: eight functional rows but
+three browser fetch errors, zero verified cases and five groups not run. The
+[profile ledger](../../testing/coding-grading/profile-entry-evidence.md) owns
+exact receipts/hashes and unresolved diagnostics. Next: actual-owner host/C3
+follow-up respecting the named user deferral, full human academic walkthrough
+and actual integrated CI/source/artifact qualification. D-04-41 now implements
+the profile wiring locally; use the
+[closure ledger](../../testing/coding-grading/ci-closure-evidence.md) and the
+[single queue](./03-coding-surface-and-web-integration.md#closure-queue-2026-12-15)
+for current work rather than repeating historical preparation. Actual full,
+human and remote CI acceptance remain open. Automation never promotes canonical
+or human status or whole 03/04.
 
-Este plano evolui, e nao substitui de imediato, o ciclo de coding presente na
-`develop`:
+## Invariants first
 
-- `coding-cycle-browser-e2e.mjs` cobre o ciclo integrado atual;
-- `coding-cycle-web-runtime.mjs` prepara uma build web de producao isolada para
-  a jornada browser;
-- `coding-cycle-grading-observer.mjs` observa o acknowledgement causal de
-  grading sem depender do transporte RSC concreto;
-- os testes de observer, transport e web runtime protegem o harness;
-- a consulta direta de `RubricScoresPayload` e um diagnostico transitorio do
-  runner atual, nao um oracle aceitavel para o catalogo final.
+1. Part 03 completes or repairs the product; part 04 owns independent evidence.
+   A missing test is not a missing feature. A product defect is not repaired
+   by relaxing its test. Use the existing contracts and migrated consumers.
+2. Interactive practice runs in the client. The existing server-controlled
+   official executor supplies technical evidence; backend grading owns academic
+   results, permissions, review and release. Local practice and **Validate
+   exercise** never create an official attempt, gradebook entry or release.
+3. Private cases/reference solutions never reach learner delivery, VFS, storage,
+   logs or public artifacts. Actor and tenant come from authenticated contexts.
+   Each instructor, learner and negative persona uses its own real session.
+4. Preserve canonical identities, frozen revisions/submissions, integer scores,
+   ownership-scoped cleanup and historical migrations. Unknown identities fail
+   closed; technical failures do not become wrong answers or arbitrary zero grades.
+5. Emception remains independent. Generic SDK-first repairs and surgical internal
+   fixes are authorized with compatibility evidence, not product coupling.
+   Preserve its IDE and `@game-guild/emception-ui`. Keep the product worker in
+   `@game-guild/grading-executor-code`; never restore `tools/emception/grading`.
+6. Use official APIs and the shared web lab. No direct database setup/oracle,
+   second seeder, coding lifecycle CLI, parallel lab or authentication shortcut.
+   Necessary product schema changes require their migration; the harness itself
+   neither authorizes nor performs such a change.
+7. No hidden skips, fake passes, speculative compatibility, loose types, lint
+   suppressions, swallowed failures or automatic canonical status promotion.
 
-O runner monolitico permanece como regressao enquanto o novo catalogo nao
-demonstrar paridade. Sua remocao ou simplificacao exige evidencia de cobertura
-equivalente, nao apenas a existencia de novos testes.
+Apply [governance](./03-coding-surface/GOVERNANCE.md), root/app `AGENTS.md` and
+the existing [coding validation protocol](../../testing/coding-grading/AGENT_PROTOCOL.md).
+Changes shared with Quiz/Grading also follow its
+[protocol](../../testing/quiz-grading/AGENT_PROTOCOL.md).
 
-## Artefatos de validacao
+## Delivery and boundaries
 
-Criar uma area equivalente ao programa de quiz, sem compartilhar catalogo de
-capabilities especificas:
+Prove one course containing scalar integer addition (`function`) and a
+two-integer sum (`standard-io`) in C++/WASI. Each family must independently
+cover correct/wrong solutions, zero/negative values, essential technical/access
+negatives, frozen official review, withholding/release, refreshed/new-session
+learner feedback and basic gradebook agreement. A basic Quiz automatic/instructor
+review regression also remains required before final acceptance. Human and
+automated journeys use the same owned definitions and lifecycle.
 
-```text
-docs/testing/coding-grading/
-  AGENT_PROTOCOL.md
-  capability-catalog.*
-  capability-status.md
-  product-heuristics.md
-  reports/
-```
+Execution alone, an IDE demo or a local compiler pass does not close this
+delivery. Canvas/additional environments belong to 05, broader UI/UX to 06,
+languages to 07 and Code Studio to 08. Basic usable controls, readable feedback,
+recovery, privacy and affected SDK/IDE regressions remain required in 03/04.
+There is no revived polishing phase or blanket ban on upstream repairs.
 
-O catalogo executavel possui IDs estaveis. Reports gerados sao candidatos e nao
-alteram o status canonico sem revisao humana.
+| Location | Responsibility |
+| --- | --- |
+| `apps/web/scripts/coding-validation-*` | existing catalog, selection, source mapping and sanitized candidates |
+| `apps/web/scripts/coding-*-browser-*` and related contract tests | actual-host drivers and independent assertions |
+| `apps/web/src/lib/grading-scenarios/adapters/code/` | existing code adapter to the shared scenario lifecycle |
+| `apps/web/src/lib/grading-scenarios/registry.server.ts` and protected lab | compose independent Quiz/Code adapters, not their domain rules |
+| `docs/testing/coding-grading/` | protocol, human walkthrough, reviewed capability status and reports |
+| existing coding/adapter/API test projects | contract, authorization and official-result evidence |
+| product packages, web/API owners and independent SDK | demonstrated repairs through the appropriate part-03 row |
 
-## Matriz minima
+Dependency direction is unchanged: host -> surface -> coding/adapter/public SDK;
+CodeAdapter -> generic grading contracts; product executor -> coding/public SDK.
+The independent SDK/IDE never imports product features. Validation consumes
+these boundaries; it does not add policy to generic grading or app imports to
+reusable packages. The full topology remains in governance.
 
-| ID inicial | Fluxo | Persona principal | Oracle |
-| --- | --- | --- | --- |
-| `CG-AUTHOR-001` | criar e reabrir definicao | instructor | roundtrip canonico |
-| `CG-AUTHOR-002` | private/public tests | instructor | projecoes distintas |
-| `CG-TESTRUN-001` | executar revisao candidata | instructor | nenhum efeito academico |
-| `CG-LEARNER-001` | abrir atividade publicada | learner | somente delivery publica |
-| `CG-LEARNER-002` | preview de public tests | learner | resultado local, sem grade |
-| `CG-SUBMIT-001` | enviar arquivos oficiais | learner | submission e snapshot congelados |
-| `CG-REVIEW-AUTO-001` | revisar deterministicamente | system | report e score coerentes |
-| `CG-REVIEW-INSTRUCTOR-001` | revisar manualmente | instructor | override auditado |
-| `CG-RELEASE-001` | publicar resultado | instructor/system | learner ve grade e feedback permitidos |
-| `CG-SECURITY-001` | tentar obter private tests | learner/outsider | acesso negado sem vazamento |
-| `CG-SECURITY-002` | revisar sem grant | learner/outsider | comando negado e auditavel |
-| `CG-VERSION-001` | regrade congelado | instructor | mesma revisao, handler e submission |
+## Preserve the implemented baseline
 
-A matriz inicial usa apenas toolchains ja suportadas e estaveis. C#,
-JavaScript, TypeScript, SQL e Ruby nao bloqueiam este gate; cada uma entra
-somente depois de atingir o estado exigido em seu subplano da parte 5.
+- E2E-01 contains 57 catalog cases, including 54 core obligations, all 25 original
+  host IDs, 22 CS-REF requirement mappings and 39 legacy assertion dispositions.
+  Catalog/report contracts are locally qualified, not full product acceptance.
+- The three host entrypoints emit sanitized candidate reports. Failed complete
+  source oracles cannot promote their individually successful rows.
+- The shared `basic-coding` lab already supports individual/combined families,
+  `authoring-ready` and unanswered enrolled `learner-ready`.
+- `host-solving-QrGu39`, `host-official-vuxUxn` and
+  `host-official-7Dnuif` retain bounded local proof at their recorded sources.
+  They do not establish the missing named negatives, current CI or human sign-off.
+- The user confirmed instructor/learner code execution only. Complete manual
+  grading, release and gradebook acceptance is still open.
+- `CS-HOST-OFFLINE-PREFERENCES` leaves the complete C3 authoring oracle failed,
+  despite eight completed functional rows. CS-ADR-050 permits independent work,
+  not a passing gate. Retain the owner and unchanged reproducer.
 
-## Etapas
+Use the compact [state](./04-end-to-end-validation/IMPLEMENTATION-STATE.md)
+for the current checkpoint and the [archive](./archive/part-04-before-alignment-2026-12-04/README.md)
+for earlier chronology. Do not recreate implemented structures.
 
-### `CODE-E2E-01`. Fechar oracles e catalogo
+## Coordination with the rebuilt part 03
 
-Implementacao:
+| Product completion row | Evidence owned by part 04 | Handoff |
+| --- | --- | --- |
+| 03-A1: canonical contracts and identity | E2E-03 maps existing TS/C# assertions to parity, identity and private-projection catalog cases | qualified assertions/source identity, or a reproduced divergence in its owner |
+| 03-A2/A3: candidate, publication and authoring failure | E2E-04 retains all eight authoring cases and complete error/cleanup oracle | exact persistence/publication proof; failed C3 stays failed |
+| 03-B: learner, review, access and basic usability | E2E-03/04 close essential technical/access and basic gradebook evidence; preserve existing wider tests | fix demonstrated causes in product owners; keep one evidence stream |
+| 03-C1: evidence reconciliation | E2E-01 mappings and E2E-06 orchestration contracts | selected cases, provenance and nonzero failure propagation |
+| 03-C2: human academic acceptance | E2E-02/05 shared lab and E2E-04 journeys | one recorded walkthrough, not a second course/lifecycle or inferred approval |
+| 03-C3: final branch/CI | E2E-00 baseline and official coding lane; E2E-06 acceptance | same CI evidence closes `CODE-UI-07`; E2E-07 then prepares the integrated PR |
 
-- definir expected state para UI, API, grade result, release e auditoria;
-- mapear cada caso para owner: coding, adapter, assessments, surface, app ou
-  Emception;
-- definir status `pass`, `bug`, `partial`, `missing`, `decision-needed`,
-  `harness-gap`, `external-blocker` e `not-applicable`;
-- definir evidencia sanitizada e politica de retencao de reports;
-- registrar commit, ambiente e versoes dos adapters em cada run;
-- mapear cada assertiva do runner existente para um case ID ou classifica-la
-  explicitamente como diagnostico transitorio.
+03-A1's E2E-03 contract qualification passes locally; the
+[named evidence](../../testing/coding-grading/contract-evidence.md) retains the
+three catalog IDs and their unexecuted HTTP/runtime obligations.
+03-A2's [authoring qualification](../../testing/coding-grading/authoring-evidence.md)
+passes its contract/component/native-runtime checks. The fresh complete C3
+attempt still exits 1 despite eight completed functional rows, preserving the
+recorded offline exception and nonpassing candidate. **03-B1's named official
+application negatives, 03-B2's named feedback repairs and 03-B3's bounded
+navigation/access slice qualify locally with E2E-03/04; remaining active row:
+03-B3**. The technical/recovery/submission
+[bounded repair and replay](../../testing/coding-grading/technical-recovery-evidence.md)
+pass. The [application extension](../../testing/coding-grading/technical-application-evidence.md)
+qualifies both families' COMPILE/RUNTIME cases in the existing official driver,
+requiring 13 cases while preserving all nine original cases/four flows.
+The [submission qualification](../../testing/coding-grading/submission-application-evidence.md)
+adds both SUBMISSION cases and requires 15 cases in the complete oracle, with
+unchanged academic state and valid recovery after 24 HTTP rejections.
+The [worker extension](../../testing/coding-grading/worker-application-evidence.md)
+adds both WORKER obligations to its recorded complete 17-case oracle, retaining
+failed attempts and qualifying its actual source separately. The
+[timeout extension](../../testing/coding-grading/timeout-application-evidence.md)
+passes its recorded 19 official cases and the unchanged eight-case practice
+oracle, with no-grade HTTP/UI errors, preserved academic state and corrected
+new-intent recovery through review/release. The shared lab now owns all four
+learners; no runner-owned enrollment or weaker architecture test is used.
+The [cancellation extension](../../testing/coding-grading/cancellation-application-evidence.md)
+passes all 21 official cases/eight flows and eight unchanged practice cases.
+Both authenticated request aborts require owned worker/browser start/cleanup,
+unchanged academic state and complete same-intent review/release recovery;
+this adds no official Cancel button. Its first failed observer attempt and
+retitled-renderer RED remain retained; no SDK/backend or deadline change.
+The [feedback qualification](../../testing/coding-grading/feedback-application-evidence.md)
+retains all 21 official/eight practice cases and adds both families' truthful
+unchanged-starter/read-only observations and twelve theme/state contrasts.
+The standalone fallback repair is qualified separately by final Chrome/practice
+gates; no source report or canonical status is relabeled. The subsequent
+[navigation/access qualification](../../testing/coding-grading/navigation-access-evidence.md)
+preserves all 21 official/eight practice cases and B2 rows, adding four real
+navigation rows per host, 28 same-tenant API denials and four supported-theme
+rows. The reviewer back-link repair and three retained harness failures are
+qualified separately. The subsequent [reviewer-selection qualification](../../testing/coding-grading/reviewer-selection-evidence.md)
+repairs closed labels and stale submission queries, preserving both families/
+locales' frozen source/score, keyboard and reload/return identity. The
+[same-tenant UI qualification](../../testing/coding-grading/ui-access-evidence.md)
+adds 36 actual denial views, retaining all previous official requirements and
+API-403 observations. Failed/incomplete runs and minimal harness repairs remain
+visible. The [inactive-enrollment qualification](../../testing/coding-grading/inactive-enrollment-evidence.md)
+adds both families' 16 actual API-403 and 20 UI denials, then restores original
+IDs/academic state before full review/release and fresh-session feedback.
+Its stale-session harness repair uses the same real Member, without changing
+auth policy or accepting 401 as a permission denial. The
+[reviewer viewport qualification](../../testing/coding-grading/reviewer-viewport-evidence.md)
+retains all complete oracles and adds four narrow family/locale contexts,
+frozen identity/reload/return, reachable idle output/controls and restored wide
+layout without academic mutations. Its 51/31 scoped hashes, 120/40 captures
+and exact private candidates are independently audited after all regressions.
+The [other-tenant API qualification](../../testing/coding-grading/other-tenant-evidence.md)
+adds fourteen strict API denials with real original/foreign-tenant identity
+contrasts, preserving both complete hosts and verified archive cleanup. It
+also retains the observed `/learn` course/progress discrepancy at its recorded
+source. CS-ADR-093's [follow-up ledger](../../testing/coding-grading/learner-aggregate-tenant-evidence.md)
+traces direct API versus SSR and the separate own-progress/content path,
+requires the existing Learn decision and extends those same complete hosts.
+Its current qualification stays explicit in the paired state; neither slice
+is whole tenant-UI acceptance or a phase-06 cosmetic waiver. CS-ADR-094's
+[tenant release qualification](../../testing/coding-grading/other-tenant-release-evidence.md)
+passes 32 protected API/40 UI denials before review/after actual release, with
+both complete original hosts and normal identity controls. The failed first
+source and minimal stored-course helper repair remain visible; its bounded
+outcome stays explicit in the paired state. CS-ADR-095's
+[reviewer execution qualification](../../testing/coding-grading/reviewer-local-execution-evidence.md)
+adds eight actual family/route/response observations, full frozen tests,
+real console input/output, clean selection and unchanged academic state.
+Both complete original hosts and exact audits pass; the failed observer and
+bounded presentation/capability limitations remain explicit. No product/SDK
+repair is claimed. CS-ADR-096's
+[stale-session slice](../../testing/coding-grading/reviewer-stale-session-evidence.md)
+extends the strict whole oracle with four ordered conflicting-review
+observations, not simultaneous requests or group acceptance. Its initial
+learner-readiness failure and bounded diagnostics remain recorded separately;
+consult the paired state for current qualification, not an inferred startup
+repair. Essential authoring access, full 03-A3, failed-editor/boot, basic gradebook and
+human/CI gates stay open in 03/04. Groups, wider simultaneous operations and
+the full regrade/override/weighted matrix transfer to the shared program under
+CS-ADR-103; their prior evidence and pending status remain unchanged.
+CS-ADR-097 separately addresses the shared request-error hook's privacy blocker;
+the [current evidence](../../testing/coding-grading/request-error-privacy-evidence.md)
+owns its actual qualification. It is neither a waived C3 error nor an inferred
+privacy audit of every logger, and does not relabel earlier failed sources.
 
-Gate:
+E2E-00 has an early inspection/preflight and a final CI closure. Its final gate
+consumes local 03-A/B and 03-C1/C2 evidence; it does not require 03-C3 to have
+already passed the same CI gate. E2E-01 through E2E-05 scoped work and E2E-06
+orchestration preparation may proceed to supply that evidence. Final acceptance
+of parts 03/04 still requires the current essential scope, including C3 and
+G-QUIZ-CORE; transferred matrix obligations retain separate pending gates.
+This is not a restart or a waiver.
 
-- nenhum caso depende de inspecao direta do banco para passar;
-- `RubricScoresPayload` possui um oracle autorizado por API ou UI antes que o
-  probe direto existente deixe de ser apenas diagnostico;
-- cada skip possui ID, motivo e tracking;
-- answer keys, private tests, cookies e tokens nao entram em artifacts.
+## Remaining subplans
 
-### `CODE-E2E-02`. Criar fixtures e lifecycle isolado
+Numbers and `CODE-E2E-*` IDs stay stable; they are ownership labels, not a
+requirement to finish final CI before producing the evidence it needs.
 
-Implementacao:
+| Subplan | Current delivery | Remaining work |
+| --- | --- | --- |
+| [4.0 Baseline and final CI](./04-end-to-end-validation/00-entry-baseline-and-part-3-closure.md) | scoped local preflight exists | fresh branch assessment, applicable provenance and official coding coverage; `CODE-E2E-00` / `CODE-UI-07` |
+| [4.1 Catalog and oracles](./04-end-to-end-validation/01-capability-catalog-and-oracles.md) | catalog, strict delivery selection, summaries and bounded gradebook source locally qualified | final integrated evidence and reviewed outcomes; `CODE-E2E-01` |
+| [4.2 Scenario lifecycle](./04-end-to-end-validation/02-scenario-lifecycle.md) | basic shared lifecycle implemented | essential ownership/partial-failure recovery; additional matrix checkpoints transfer; `CODE-E2E-02` |
+| [4.3 Contracts, API and security](./04-end-to-end-validation/03-contract-api-and-security.md) | contracts plus bounded HTTP/privacy, technical/access, normal review and basic gradebook locally qualified | affected regressions and final integrated source qualification; `CODE-E2E-03` |
+| [4.4 Browser personas](./04-end-to-end-validation/04-browser-personas.md) | complete bounded practice/official core proved | authoring/C3, startup disposition, human and source-matching acceptance; `CODE-E2E-04` |
+| [4.5 Web lab](./04-end-to-end-validation/05-web-validation-lab.md) | basic lab and real shared replay proved | remaining lifecycle UI, diagnostic/recovery and human acceptance; `CODE-E2E-05` |
+| [4.6 Acceptance and develop integration](./04-end-to-end-validation/06-acceptance-and-develop-integration.md) | open | root orchestration, reviewed evidence and integrated PR readiness; `CODE-E2E-06` / `CODE-E2E-07` |
 
-- criar personas instructor, learner, reviewer autorizado e outsider;
-- preparar curso, enrollment, assessment, revisao e grading group pela API/UI
-  oficial;
-- executar explicitamente author -> submit -> approve -> publish nos cenarios
-  que exigem atividade learner; nao depender do worker de publicacao agendada;
-- usar nomes deterministas e ownership manifest para cleanup;
-- permitir checkpoint humano depois de authoring, learner-ready, review-ready e
-  released;
-- resetar somente recursos pertencentes ao manifest do run;
-- tornar o setup idempotente e diagnosticar residuos sem apagar dados alheios.
+For each remaining row execute **Specification -> Contract/schema -> Test ->
+Minimal implementation -> Quality gate**. First record cases, expected results,
+allowed files and applicable commands. Prove missing/wrong behavior independently;
+repair only its cause. The Auditor then runs the unchanged oracle and affected
+regressions. Existing correct behavior needs qualification, not a rewrite.
 
-Gate:
+## Canonical identities and evidence
 
-- setup nao escreve diretamente no banco;
-- reset nao remove recurso sem ownership comprovado;
-- uma falha no meio pode ser retomada ou limpa com diagnostico;
-- o estado publicado e confirmado antes de abrir a jornada learner;
-- persona admin nao substitui os papeis testados.
+| Contract | Accepted value |
+| --- | --- |
+| assessment type / version | `code-assessment-type@1` |
+| review handler / version | `code-wasm-review@1` |
+| submission payload schema | `code-files` |
+| exercise families | `function`, `standard-io` |
 
-### `CODE-E2E-03`. Automatizar contratos e API
+Use the [executable catalog](../../../apps/web/scripts/coding-validation-catalog.mts)
+and [CS-REF matrix](./03-coding-surface/reference/ACCEPTANCE-MATRIX.md).
+Only authorized API, real-persona UI, official result/audit contracts and trusted
+execution evidence tied to submission/revision/handler/round close academic cases.
+The old `RubricScoresPayload` database probe is diagnostic only.
 
-Implementacao:
+Keep the old browser cycle until every required assertion has qualified
+equivalent coverage, not merely a mapping. Preserve its observer, transport and
+runtime regressions. Do not revive intermediate payload compatibility.
 
-- testar paridade das fixtures TypeScript/C#;
-- testar schemas, limites e redacao;
-- testar resolucao de versoes congeladas;
-- testar submission invalida, timeout, cancellation e worker indisponivel;
-- testar automated result, instructor override, release e regrade;
-- testar autorizacao negativa e tenant isolation.
+Candidates remain under `apps/web/test-results/coding-grading-validation/`.
+Record commit/worktree, selected case IDs, source/artifact identity, command/exits
+and sanitized observations. `expectedBinding` is a declared harness contract,
+not newly observed API evidence. Report replay is not a fresh application run.
+Tokens, cookies, credentials, private tests/solutions and raw payloads stay out.
+Only human review promotes canonical capability status.
 
-Gate:
+## Terminal gates and command availability
 
-- erro tecnico permanece erro tecnico;
-- score usa somente inteiros e conserva `maxScore`;
-- private tests nao aparecem em response, logs ou evidence learner;
-- core de assessments nao precisa conhecer code para os casos passarem.
+The [shared command recipes](./03-coding-surface/QUALITY-GATES.md) are the
+single executable gate reference. Each subplan selects from:
 
-### `CODE-E2E-04`. Automatizar browser por persona
+| Work | Existing gates |
+| --- | --- |
+| catalog/report/selection | `G-CATALOG`, `G-DOC` |
+| parity, identity and official API | `G-CONTRACT`, applicable `G-API` |
+| real authoring / learner / official cycle | `G-AUTHOR-HOST`, `G-LEARNER-HOST`, `G-OFFICIAL-HOST` |
+| shared lab and web consumers | `G-CORE-LAB`, `G-WEB` |
+| independent consumers and final builds | `G-REGRESSION`, `G-FINAL`, applicable `G-API` |
+| human acceptance | `G-HUMAN` plus relevant automated gates, never terminal success alone |
 
-Implementacao:
+The package commands `typecheck:coding:validation` and
+`test:coding:validation:catalog` already exist. Root
+`coding:validation:contracts` is registered under D-04-30 with direct serial/
+failure tests and separate actual qualification in its linked ledger. Root
+`coding:validation:smoke` and `coding:validation:full` are registered under
+D-04-39. The [profile ledger](../../testing/coding-grading/profile-entry-evidence.md)
+records passing smoke and separately qualified isolated groups, but a failed
+required full. E2E-06 now owns closure and official CI integration, not creation
+of these commands. Preserve their selection, whole-source, provenance and
+nonzero-failure controls. Fixed host groups do not support arbitrary per-case
+execution merely because catalog selection exists.
 
-- usar contextos de browser separados;
-- provar autoria e reabertura;
-- provar que author test nao afeta gradebook;
-- provar tentativa learner, submission e estado aguardando review;
-- provar revisao instructor e release;
-- provar que refresh learner carrega a correcao publicada;
-- executar a jornada pesada sobre o runtime web de producao isolado ja
-  caracterizado, ou substituto com paridade comprovada;
-- manter a observacao de acknowledgement desacoplada do transporte concreto;
-- incluir screenshots/trace apenas em falha e sanitizar artifacts.
+Final full coverage includes coding, both adapters, surface, owned executor,
+affected Courses/Assessments, applicable PostgreSQL/HTTP integration, observer/
+transport/runtime, mandatory architecture/security suites, warning-clean API
+build and web build. Missing/empty/required-skipped tests leave gates open.
+Use one heavy run at a time, one browser worker, OS headroom and at least two
+free CPU cores where practical. Do not change `dev:fast` or stop the user's stack.
 
-Gate:
+## Final source and artifact acceptance
 
-- nenhum teste troca persona alterando apenas props ou localStorage;
-- UI e API concordam sobre estado e score;
-- refresh e nova sessao observam o mesmo resultado publicado;
-- negativos de acesso nao dependem de esconder botoes;
-- testes unitarios do observer, transport e web runtime passam separadamente
-  antes da jornada integrada;
-- a jornada de build/browser possui limite de concorrencia e nao disputa
-  memoria com outra suite pesada.
+Inspect `develop` differences early; reconcile the integration branch before
+final acceptance, with the actual source identity recorded. This planning edit
+does not merge, push, dispatch or open a PR.
 
-### `CODE-E2E-05`. Disponibilizar laboratorio humano
+The recorded failed `PR Verify` run invokes the older driver. The local D-04-41
+wiring instead invokes the complete `coding:validation:full` in both workflows;
+the existing web cycle recipe also delegates to that profile after preflight.
+Keep the historical driver and 39-assertion inventory for audit. Four unchanged-
+score review acknowledgements map to normal frozen review, not unobserved
+advanced override. Actual full and official same-source runs remain required;
+green configuration tests or old/new local reports alone cannot close CI.
 
-Implementacao:
+Schema-2 assets must match frozen executable/ABI/lock identity. Existing matching
+published packages are valid when allowed by the classifier; exact HEAD/tree
+producer provenance remains required for classified source changes. No fabricated
+manifest, schema-1 substitute or unconditional IDE build/publication. An authorized
+`workflow_dispatch` or draft PR can supply intermediate consumer evidence, not
+replace the final integrated 01-04 PR.
 
-- integrar coding ao laboratorio web de validacao por um provider registrado,
-  sem introduzir condicionais de code no fluxo de quiz;
-- permitir preparar, atualizar, verificar e resetar cenarios pela interface;
-- oferecer URLs e credenciais locais curtas para cada persona;
-- mostrar checkpoint, recursos criados, capability e diagnosticos;
-- manter comandos destrutivos limitados ao manifest do cenario.
+## Completion and handoff
 
-Gate:
+Close only when both families have reviewed official and human academic evidence,
+required technical/access/basic-gradebook checks, preserved regressions, basic usable views,
+affected-consumer regressions, source-matching builds and official CI. Preserve
+the failed C3 gate if its owner repair has not passed the original oracle.
+No required core failure can be accepted as an optional post-plan issue.
 
-- o fluxo humano nao exige CLI especifica de coding;
-- quiz e code podem contribuir cenarios sem depender um do outro;
-- a interface nao exibe segredo ou private test;
-- cleanup e verificacao usam as mesmas regras do E2E.
+Use the [single findings register](./emception-independence/FINDINGS.md) for
+upstream findings; keep owner, reproducer, technical result and repair gate.
+Broader capability/UX work retains its 05/06 owner without a false pass.
+A necessary generic SDK repair follows standing authorization; only a real
+structural ambiguity, incompatible contract, undeclared library or unrelated/
+destructive action needs another decision.
 
-### `CODE-E2E-06`. Cutover e auditoria final
-
-Implementacao:
-
-- executar o catalogo completo;
-- revisar reports e promover status manualmente;
-- atualizar o registro de duplicacoes com os arquivos efetivamente clonados;
-- remover somente implementacoes transitorias criadas dentro do novo fluxo;
-- preservar `@game-guild/emception-ui`, seus testes e seus consumidores;
-- preservar `tools/emception/**`, suas capabilities e todos os consumidores
-  que nao pertencem ao novo fluxo de grading;
-- atualizar documentos de tipos e arquitetura;
-- registrar blockers no subplano da linguagem correspondente na parte 5;
-- registrar questoes de Code Studio no plano 06, sem mistura-las ao aceite;
-- manter o runner anterior ate que todos os seus checks tenham case ID e oracle
-  equivalente, registrando qualquer probe de banco restante como divida do
-  harness e nunca como prova de aceite.
-
-Gate:
-
-- todos os casos obrigatorios estao `pass` ou possuem blocker externo aceito;
-- os fluxos de grading selecionados usam `coding-surface`;
-- consumidores de `emception-ui` fora do corte continuam funcionais;
-- toda duplicacao conhecida esta registrada e classificada;
-- nao existem condicionais de code no core generico;
-- validacao humana e automatica exercitam o mesmo produto;
-- CI executa o ciclo para mudancas nos novos packages e no `CodeAdapter`, sem
-  classifica-las automaticamente como mudanca de artifact Emception.
-
-### `CODE-E2E-07`. Integrar as partes 01 a 04 em `develop`
-
-Executar somente depois que todos os gates das partes 01, 02, 03 e 04 estiverem
-fechados.
-
-Implementacao:
-
-- atualizar a branch de trabalho com a `develop` mais recente e resolver
-  conflitos preservando os contratos e ownership definidos neste roadmap;
-- executar novamente contratos, testes backend, testes dos packages, ciclo
-  browser e verificacoes de arquitetura sobre o diff final;
-- revisar o diff completo para excluir trabalho das partes 05 e 06 e mudancas
-  alheias ao programa;
-- abrir um unico PR para `develop` cobrindo conjuntamente as partes 01 a 04;
-- anexar ao PR os comandos executados, resultados, case IDs, riscos residuais e
-  blockers externos aceitos.
-
-Gate:
-
-- todas as partes 01 a 04 estao concluidas, nao apenas implementadas;
-- o diff do PR corresponde ao dominio, adapter, backend, superficie e E2E
-  aprovados por estes planos;
-- a suite final passa sobre a branch ja reconciliada com `develop`;
-- o PR nao inclui expansao de linguagem nem refundacao do Code Studio;
-- nenhuma falha da parte alterada e mascarada como preexistente.
-
-## Validacao sugerida
-
-Os comandos finais devem ser consolidados em scripts estaveis, por exemplo:
-
-```bash
-pnpm --filter @game-guild/coding test
-pnpm --filter @game-guild/grading-adapter-code test
-pnpm --filter @game-guild/coding-surface test
-pnpm --filter @game-guild/emception-ui test
-dotnet test apps/api/tests/GameGuild.Learning.Assessments.UnitTests/GameGuild.Learning.Assessments.UnitTests.csproj --filter FullyQualifiedName~Code
-node --test apps/web/scripts/coding-cycle-grading-observer.test.mjs apps/web/scripts/coding-cycle-grading-transport.test.mjs apps/web/scripts/coding-cycle-web-runtime.test.mjs
-pnpm --filter @game-guild/web test:browser:coding-cycle
-dotnet build apps/api/GameGuild.sln
-pnpm --filter @game-guild/web build
-```
-
-Quando a nova suite existir, o repositorio deve oferecer comandos separados de
-contracts, smoke e full. O smoke nao pode substituir o full no cutover.
-O ciclo browser, por construir e iniciar a aplicacao isoladamente, deve rodar
-como job pesado unico ou com concorrencia explicitamente limitada.
-
-## Criterios de conclusao
-
-- fluxo author -> publish -> learner -> review -> release -> learner esta
-  comprovado;
-- author test nao gera efeitos academicos;
-- automated e instructor review possuem evidencia e auditoria;
-- privacidade e autorizacao tem casos negativos;
-- versoes congeladas continuam executaveis;
-- o ciclo anterior permanece verde ate existir paridade comprovada no catalogo;
-- nenhum aceite final depende de leitura direta do banco;
-- laboratorio humano e Playwright usam lifecycle oficial;
-- catalogo registra gaps sem mascarar falhas;
-- cutover ativou a nova superficie de grading sem alterar ou remover
-  `@game-guild/emception-ui`;
-- nenhuma fonte, capability ou comportamento default do Emception foi alterado
-  pelo cutover;
-- registro de duplicacoes esta completo e pronto para revisao com seu
-  responsavel;
-- as partes 01 a 04 estao prontas em um PR unico e validado para `develop`.
+Read this coordinator, compact state, active subplan and relevant contracts/ADRs,
+not the entire archive. Record Builder/Auditor results and one next action after
+each slice. Archive extended chronology instead of appending conflicting
+instructions. No new gate, canonical status or product behavior is introduced
+by this alignment.

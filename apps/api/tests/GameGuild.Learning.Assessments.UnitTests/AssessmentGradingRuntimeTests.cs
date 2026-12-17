@@ -3,7 +3,7 @@ using FluentAssertions;
 using GameGuild.Learning.Assessments.Grading.Abstractions;
 using GameGuild.Learning.Assessments.Grading.Authoring;
 using GameGuild.Learning.Assessments.Grading.Capabilities;
-using GameGuild.Learning.Assessments.Grading.Code;
+using GameGuild.Learning.Assessments.CodeAdapter;
 using GameGuild.Learning.Assessments.Grading.Contracts;
 using GameGuild.Learning.Assessments.Grading.Persistence;
 using GameGuild.Learning.Assessments.Grading.Runtime;
@@ -25,6 +25,72 @@ namespace GameGuild.Learning.Assessments.Tests;
 
 public sealed class AssessmentGradingRuntimeTests
 {
+    [Theory]
+    [InlineData("function", false)]
+    [InlineData("standard-io", false)]
+    [InlineData("function", true)]
+    [InlineData("standard-io", true)]
+    public async Task OfficialCode_UnavailableOrCancelledExecutionCannotCreateAnAcademicResult(string family, bool cancelled)
+    {
+        Exception failure = cancelled ? new OperationCanceledException("Owned execution cancelled.") : new InvalidOperationException("Worker unavailable.");
+        await using var harness = await RuntimeHarness.CreateAsync(new RuntimeOptions(
+            ReviewMethods.AutomatedReview, CodeFamilyDefinition(family), ContentType: ProgramContentType.Code,
+            CodeExecutor: new UnavailableCodeExecutor(failure)));
+        var started = await harness.StartIndividualAsync("code-unavailable-start");
+        Func<Task> submit = async () => await harness.Runtime.SubmitOfficialAsync(started.SubmissionId, harness.Learner1Id,
+            new SubmitAssessmentResponseCommand(CodeAnswer(), "code-unavailable-submit"));
+        if (cancelled)
+        {
+            await submit.Should().ThrowAsync<OperationCanceledException>();
+        }
+        else
+        {
+            await submit.Should().ThrowAsync<InvalidOperationException>().WithMessage("Worker unavailable.");
+        }
+
+        var instructor = await harness.Runtime.GetSubmissionAsync(started.SubmissionId, harness.InstructorId, true);
+        instructor.Status.Should().NotBe(SubmissionStatus.Graded);
+        instructor.Execution.InstructorVisibleResult.Should().BeNull();
+        instructor.Execution.Released.Should().BeFalse();
+        var learner = await harness.Runtime.GetSubmissionAsync(started.SubmissionId, harness.Learner1Id, false);
+        learner.Execution.LearnerVisibleResult.Should().BeNull();
+        learner.Execution.Released.Should().BeFalse();
+    }
+
+    [Theory]
+    [InlineData("function", CodeTestOutcome.CompileError, "Compilation error")]
+    [InlineData("standard-io", CodeTestOutcome.CompileError, "Compilation error")]
+    [InlineData("function", CodeTestOutcome.LinkError, "Linking error")]
+    [InlineData("standard-io", CodeTestOutcome.LinkError, "Linking error")]
+    [InlineData("function", CodeTestOutcome.RuntimeError, "Runtime error")]
+    [InlineData("standard-io", CodeTestOutcome.RuntimeError, "Runtime error")]
+    public async Task OfficialCode_StudentFailureCategorySurvivesInstructorReviewAndRelease(string family, CodeTestOutcome outcome, string category)
+    {
+        await using var harness = await RuntimeHarness.CreateAsync(new RuntimeOptions(
+            ReviewMethods.AutomatedReview | ReviewMethods.InstructorReview, CodeFamilyDefinition(family), ContentType: ProgramContentType.Code,
+            CodeExecutor: new OutcomeCodeExecutor(outcome)));
+        var started = await harness.StartIndividualAsync("code-category-start");
+        await harness.Runtime.SubmitOfficialAsync(started.SubmissionId, harness.Learner1Id,
+            new SubmitAssessmentResponseCommand(CodeAnswer(), "code-category-submit"));
+        var withheld = await harness.Runtime.GetSubmissionAsync(started.SubmissionId, harness.Learner1Id, false);
+        withheld.Execution.LearnerVisibleResult.Should().BeNull();
+
+        var reviewed = await harness.Runtime.ResolveOfficialInstructorReviewAsync(started.SubmissionId, harness.InstructorId,
+            new InstructorReviewResolutionV1(1, [new(CodeAssessmentContracts.ItemId, ScoreValue.Zero)]), "code-category-review");
+        reviewed.Execution.InstructorVisibleResult!.Feedback.Should().Contain(category);
+        reviewed.Execution.InstructorVisibleResult.Items.Single().Feedback.Should().Contain(category);
+        reviewed.Execution.LearnerVisibleResult.Should().BeNull();
+        reviewed.Execution.InstructorVisibleResult.Score.Should().Be(ScoreValue.Zero);
+
+        await harness.Release.ReleaseByActorAsync(started.SubmissionId, reviewed.Execution.ActiveRoundId!.Value,
+            reviewed.Version, harness.InstructorId, "code-category-release", "Release categorized student failure");
+        var learner = await harness.Runtime.GetSubmissionAsync(started.SubmissionId, harness.Learner1Id, false);
+        learner.Execution.LearnerVisibleResult!.Score.Should().Be(ScoreValue.Zero);
+        learner.Execution.LearnerVisibleResult.Feedback.Should().Contain(category);
+        JsonSerializer.Serialize(learner.Execution.LearnerVisibleResult, GradingJson.Options)
+            .Should().NotContain("SYNTHETIC-").And.NotContain("hidden.h");
+    }
+
     [Theory]
     [InlineData(null, null)]
     [InlineData("", "")]
@@ -2032,6 +2098,7 @@ public sealed class AssessmentGradingRuntimeTests
 
     private static JsonElement CodeDefinition() => JsonSerializer.SerializeToElement(new CodingAssignmentContent
     {
+        ExerciseType = "standard-io",
         Environment = new CodingEnvironment { Language = "cpp", Tools = "clang" },
         Data = new WorkspaceData { Files = new Dictionary<string, BundleFileMeta>
         {
@@ -2046,6 +2113,14 @@ public sealed class AssessmentGradingRuntimeTests
         Grading = new GradingConfig { MaxScore = 2 },
     }, CodeAssessmentContracts.ContentJson);
 
+    private static JsonElement CodeFamilyDefinition(string family)
+    {
+        using var stream = typeof(AssessmentGradingRuntimeTests).Assembly.GetManifestResourceStream(
+            "GameGuild.Coding.Fixtures.coding-publication-cases.json") ?? throw new InvalidOperationException("The shared coding fixture is required.");
+        using var document = JsonDocument.Parse(stream);
+        return document.RootElement.GetProperty(family).Clone();
+    }
+
     private static AssessmentResponseEnvelopeV1 CodeAnswer() => new(1,
         CodeAssessmentContracts.ContentType, CodeAssessmentContracts.PayloadSchema,
         JsonSerializer.SerializeToElement(new { files = new Dictionary<string, object>
@@ -2059,13 +2134,31 @@ public sealed class AssessmentGradingRuntimeTests
             CodeToolchainIdentity toolchain, CancellationToken cancellationToken)
         {
             cancellationToken.ThrowIfCancellationRequested();
-            toolchain.Should().Be(CodeToolchainIdentity.Version3);
+            toolchain.Should().Be(CodeToolchainIdentity.Current);
             definition.Tests.Private.Should().ContainSingle().Which.Should().BeOfType<StandardTest>()
                 .Which.Stdout.Should().Be("private-code-secret");
             files.GetProperty("main.cpp").GetProperty("content").GetString().Should().Contain("submitted-code");
             return Task.FromResult(new CodeExecutionReceipt(
-                definition.Tests.Public.Concat(definition.Tests.Private).Select(_ => true).ToArray(), new string('a', 64)));
+                definition.Tests.Public.Concat(definition.Tests.Private).Select(_ => CodeTestOutcome.Passed).ToArray(), new string('a', 64)));
         }
+    }
+
+    private sealed class OutcomeCodeExecutor(CodeTestOutcome outcome) : ICodeAssessmentExecutor
+    {
+        public Task<CodeExecutionReceipt> ExecuteAsync(CodingAssignmentContent definition, JsonElement files,
+            CodeToolchainIdentity toolchain, CancellationToken cancellationToken)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            toolchain.Should().Be(CodeToolchainIdentity.Current);
+            return Task.FromResult(new CodeExecutionReceipt(
+                definition.Tests.Public.Concat(definition.Tests.Private).Select(_ => outcome).ToArray(), new string('b', 64)));
+        }
+    }
+
+    private sealed class UnavailableCodeExecutor(Exception failure) : ICodeAssessmentExecutor
+    {
+        public Task<CodeExecutionReceipt> ExecuteAsync(CodingAssignmentContent definition, JsonElement files,
+            CodeToolchainIdentity toolchain, CancellationToken cancellationToken) => Task.FromException<CodeExecutionReceipt>(failure);
     }
 
     private sealed class ControlledAIReviewProvider : IAIReviewProvider, IAIReviewProviderReadiness
@@ -2149,7 +2242,8 @@ public sealed class AssessmentGradingRuntimeTests
         int? GradebookWeightUnits = null,
         bool Publish = true,
         bool Collective = false,
-        ProgramContentType ContentType = ProgramContentType.Questionnaire);
+        ProgramContentType ContentType = ProgramContentType.Questionnaire,
+        ICodeAssessmentExecutor? CodeExecutor = null);
 
     private sealed class RuntimeHarness : IAsyncDisposable
     {
@@ -2253,9 +2347,10 @@ public sealed class AssessmentGradingRuntimeTests
                 new QuizDeliveryGenerator(),
                 new QuizAnswerDecoder(),
                 new QuizDeterministicReviewAlgorithm());
-            var instructorHandler = new InstructorReviewStageHandler();
+            var codeInstructorExtension = new CodeAssessmentInstructorReviewExtension();
+            var instructorHandler = new InstructorReviewStageHandler([codeInstructorExtension]);
             var automatedHandler = new QuizAutomatedReviewStageHandler(quizAdapter);
-            var codeAdapter = new CodeAssessmentTypeAdapter(new PassingCodeExecutor());
+            var codeAdapter = new CodeAssessmentTypeAdapter(options.CodeExecutor ?? new PassingCodeExecutor());
             var aiProvider = new ControlledAIReviewProvider();
             var aiProviders = new AIReviewProviderRegistry([aiProvider]);
             IReviewStageHandler[] handlers =
@@ -2280,6 +2375,7 @@ public sealed class AssessmentGradingRuntimeTests
                 stages,
                 aiProviders,
                 handlers,
+                [new CodeAssessmentAuthoringProjectionEnricher(context)],
                 outbox,
                 NullLogger<AssessmentAuthoringService>.Instance);
             var saved = await authoring.SaveDraftAsync(
@@ -2355,7 +2451,13 @@ public sealed class AssessmentGradingRuntimeTests
             var gradebook = new AssessmentGradebookProjectionService(context, outbox);
             var sink = new OfficialGradingFinalizationSink(context, outbox, gradebook);
             var orchestrator = new GradingExecutionOrchestrator(context, adapters, stages, sink, outbox);
-            var runtime = new AssessmentGradingRuntimeService(context, orchestrator, authoring, sink);
+            var runtime = new AssessmentGradingRuntimeService(
+                context,
+                orchestrator,
+                authoring,
+                sink,
+                [new CodeAssessmentSubmissionPayloadProjector()],
+                [codeInstructorExtension]);
             var release = new GradeReleaseService(context, outbox, sink);
             var clock = new MutableTimeProvider(DateTimeOffset.UtcNow.AddHours(-1));
             var releaseSchedules = new GradeResultReleaseScheduleService(
@@ -2536,7 +2638,7 @@ public sealed class AssessmentGradingRuntimeTests
         {
             new AssessmentsModelConfiguration().Configure(modelBuilder);
             new GradingPersistenceModelConfiguration().Configure(modelBuilder);
-            new EnrollmentConfiguration().Configure(modelBuilder.Entity<Enrollment>());
+            AssessmentEnrollmentIdentityTestModel.Configure(modelBuilder);
             new NotificationConfiguration().Configure(modelBuilder.Entity<Notification>());
             modelBuilder.Entity<ProgramContent>(entity =>
             {

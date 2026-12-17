@@ -48,6 +48,7 @@ import { startCodingCycleWeb } from "./coding-cycle-web-runtime.mjs";
 import { randomUUID } from "node:crypto";
 import { createMfaSignInContinuation, E2E_ADMIN_TOTP_SECRET } from "./sign-in-mfa-support.mjs";
 import { verifyCodingCycleToolchain } from "./coding-cycle-toolchain-support.mjs";
+import { buildCodingContent } from "./coding-cycle-fixture.mjs";
 import { assertRenderedEditorSource } from "./coding-cycle-editor-support.mjs";
 import { evaluateGradingTransport } from "./coding-cycle-grading-transport.mjs";
 import { observeGradingAcknowledgement } from "./coding-cycle-grading-observer.mjs";
@@ -56,7 +57,6 @@ import { existsSync, readFileSync, writeFileSync, createWriteStream, rmSync, app
 import { resolve } from "node:path";
 import { createClient, GeneratedApi } from "@game-guild/client";
 import { chromium } from "playwright";
-import { scoreValueFromPoints } from "../../../packages/features/grading/src/values.ts";
 import { resolveChromiumExecutablePath } from "./browser-executable.mjs";
 import {
   assertSharedAuthCookie,
@@ -84,6 +84,7 @@ if (CODE_GRADING_BROWSER_CHANNEL !== undefined && CODE_GRADING_BROWSER_CHANNEL !
 const PG_USER = "gameguild_e2e";
 const PG_PASSWORD = "gameguild_e2e_password";
 const PG_DB = "gameguild_e2e";
+const ACADEMIC_VALUE_SCALE = 100;
 const PG_IMAGE = process.env.GAMEGUILD_TEST_POSTGRES_17_IMAGE || "postgres:17-alpine";
 const PG_CONTAINER = `gg-e2e-pg-coding-${process.pid}-${Date.now()}`;
 
@@ -285,12 +286,6 @@ function readTail(file, lines) {
 }
 
 async function bootStack() {
-  // Build the runtime used by official Code submissions. The existing release
-  // gate stages verified compiler artifacts before this isolated browser cycle.
-  const gradingBuild = spawnSync(process.execPath, ["grading/build.mjs"], {
-    cwd: resolve(REPO_ROOT, "tools/emception"), stdio: "inherit",
-  });
-  if (gradingBuild.status !== 0) throw new Error("Trusted Code runtime build failed.");
   await mkdir(ARTIFACTS, { recursive: true });
   await mkdir(EVIDENCE, { recursive: true });
   await mkdir(RUNTIME, { recursive: true });
@@ -311,6 +306,13 @@ async function bootStack() {
 
   await verifyCodingCycleToolchain(resolve(WEB_DIR, "public/emception/manifest.json"));
   log("verified deployment artifacts against the frozen Code toolchain");
+
+  // Reject unusable compiler artifacts before building the grading runtime or
+  // creating the isolated application stack.
+  const gradingBuild = spawnSync(process.execPath, ["build.mjs"], {
+    cwd: resolve(REPO_ROOT, "packages/features/grading-executor-code"), stdio: "inherit",
+  });
+  if (gradingBuild.status !== 0) throw new Error("Trusted Code runtime build failed.");
 
   // --- disposable postgres ---
   log(`starting disposable postgres on ${PG_PORT} (${PG_IMAGE})`);
@@ -376,8 +378,8 @@ async function bootStack() {
     `Authentication__JwtSecretKey=coding-cycle-e2e-jwt-secret-key-at-least-32-characters`,
     `EmailDelivery__Enabled=false`,
     `CodeGradingWorker__NodeExecutable=${process.execPath}`,
-    `CodeGradingWorker__ScriptPath=${resolve(REPO_ROOT, "tools/emception/grading/worker.mjs")}`,
-    `CodeGradingWorker__RuntimeDirectory=${resolve(REPO_ROOT, "tools/emception/artifacts/grading/runtime")}`,
+    `CodeGradingWorker__ScriptPath=${resolve(REPO_ROOT, "packages/features/grading-executor-code/dist/node/worker.mjs")}`,
+    `CodeGradingWorker__RuntimeDirectory=${resolve(REPO_ROOT, "packages/features/grading-executor-code/dist/runtime")}`,
     `CodeGradingWorker__CdnDirectory=${resolve(REPO_ROOT, "apps/web/public/emception")}`,
     ...(CODE_GRADING_BROWSER_CHANNEL ? [`CodeGradingWorker__BrowserChannel=${CODE_GRADING_BROWSER_CHANNEL}`] : []),
     ...(process.env.PLAYWRIGHT_BROWSERS_PATH
@@ -506,93 +508,6 @@ async function rawRequest(client, path, init = {}) {
 // ---------------------------------------------------------------------------
 // Phase 1 — seed
 // ---------------------------------------------------------------------------
-
-/**
- * The v1 coding-assignment content payload (PascalCase + lowercase `kind`).
- * main.cpp starter FAILS every test; the student edits `add` to return a+b.
- *
- *   Public[0] stdio 'prints-sum'   : stdout '5\\n' (starter prints '0\\n' → fail)
- *   Public[1] functional 'add-fn'  : CHECK(add(2,3)==5) (starter 0 → fail)
- *   Private[0] stdio 'secret-exit' : stdout '5\\n' + exit 5 (starter 0/exit 0 → fail)
- *
- * No stdin on any stdio case → works without SharedArrayBuffer (SpeedGrader
- * route is not cross-origin-isolated; stdin degrades to EOF there).
- */
-function buildCodingContent(maxScore) {
-  return {
-    Type: "coding-assignment",
-    Version: 1,
-    Environment: {
-      Language: "cpp",
-      Tools: "clang",
-      LibBundle: null,
-      AllowStudentCreateFiles: false,
-    },
-    Data: {
-      Files: {
-        "/user/main.cpp": {
-          Content:
-            "extern \"C\" int printf(const char*, ...);\n" +
-            "extern \"C\" int add(int a, int b) {\n" +
-            "    return 0; // TODO: replace with your implementation\n" +
-            "}\n" +
-            "\n" +
-            "int main() {\n" +
-            "    printf(\"%d\\n\", add(2, 3));\n" +
-            "    return add(2, 3);\n" +
-            "}\n",
-          Encoding: "text",
-          Visibility: "Public",
-          Modifiable: true,
-        },
-      },
-    },
-    Tests: {
-      Public: [
-        {
-          kind: "standard",
-          Name: "prints-sum",
-          Stdin: "",
-          Stdout: "5\n",
-          Weight: 1,
-        },
-        {
-          kind: "functional",
-          Name: "add-fn",
-          Function: {
-            FunctionName: "add",
-            Parameters: [
-              { Type: "integer", Name: "a" },
-              { Type: "integer", Name: "b" },
-            ],
-            ReturnType: { Type: "integer" },
-          },
-          Cases: [
-            {
-              Inputs: [
-                { Type: "integer", Content: 2 },
-                { Type: "integer", Content: 3 },
-              ],
-              Expected: { Type: "integer", Content: 5 },
-            },
-          ],
-          Weight: 1,
-        },
-      ],
-      Private: [
-        {
-          kind: "standard",
-          Name: "secret-exit",
-          Stdin: "",
-          Stdout: "5\n",
-          ExitCode: 5,
-          Weight: 1,
-        },
-      ],
-    },
-    Grading: { MaxScore: maxScore },
-  };
-}
 
 /** The corrected program the student types into Monaco. */
 const STUDENT_FIX_SOURCE =
@@ -1540,7 +1455,7 @@ async function gradeCheck(fixture) {
   record("submission status Graded", sub?.status === "Graded", sub?.status ?? "no submission");
   // Keep the exact 100-point requirement. The API's ScoreValue wire contract
   // contains hundredths, so the required stored value is 10,000 units.
-  record("submission score == 100", sub?.score === scoreValueFromPoints(String(fixture.maxScore)),
+  record("submission score == 100", sub?.score === wholePointsToScoreUnits(fixture.maxScore),
     `scoreUnits=${sub?.score}; expectedPoints=${fixture.maxScore}`);
   record("submission feedback non-null", Boolean(sub?.feedback), `feedback=${sub?.feedback ? "present" : "null"}`);
 
@@ -1560,6 +1475,13 @@ async function gradeCheck(fixture) {
   const payloadNonEmpty = Boolean(rubricPayload) && rubricPayload !== "NULL" && rubricPayload !== "";
   record("DB RubricScoresPayload non-null", payloadNonEmpty, rubricPayload ?? dbError ?? "no row");
   return result;
+}
+
+function wholePointsToScoreUnits(points) {
+  if (!Number.isSafeInteger(points) || points < 0) {
+    throw new TypeError("The coding-cycle fixture score must be a non-negative integer point value.");
+  }
+  return points * ACADEMIC_VALUE_SCALE;
 }
 
 function queryPg(container, user, db, sql) {

@@ -18,6 +18,11 @@ public sealed class CodingAssignmentContentValidator : AbstractValidator<CodingA
         "Public", "Private"
     };
 
+    private static readonly HashSet<string> s_validExerciseTypes = new(StringComparer.Ordinal)
+    {
+        "function", "standard-io"
+    };
+
     private static readonly HashSet<string> s_validParamTypes = new(StringComparer.Ordinal)
     {
         nameof(FunctionParameterType.String),
@@ -31,11 +36,30 @@ public sealed class CodingAssignmentContentValidator : AbstractValidator<CodingA
 
     public CodingAssignmentContentValidator()
     {
+        RuleFor(x => x)
+            .Must(CodingExecutionConfigurationValidator.IsValid)
+            .WithMessage("Coding execution configuration is incomplete, unsupported or inconsistent.")
+            .WithErrorCode("invalid_coding_execution_configuration");
+
+        RuleFor(x => x)
+            .Must(CodingPublicationMetadataValidator.IsValid)
+            .WithMessage("Coding publication problem, reference replacements or stable identities are invalid.")
+            .WithErrorCode("invalid_coding_publication_metadata");
+
         RuleFor(x => x.Type)
             .Equal("coding-assignment").WithErrorCode("invalid_type");
 
         RuleFor(x => x.Version)
             .Equal(1).WithErrorCode("invalid_version");
+
+        RuleFor(x => x.ExerciseType)
+            .Cascade(CascadeMode.Stop)
+            .NotEmpty()
+            .WithMessage("ExerciseType is required")
+            .WithErrorCode("exercise_type_required")
+            .Must(type => s_validExerciseTypes.Contains(type ?? string.Empty))
+            .WithMessage("ExerciseType must be one of: function, standard-io")
+            .WithErrorCode("invalid_exercise_type");
 
         RuleFor(x => x.Environment.Language)
             .Must(lang => s_validLanguages.Contains(lang ?? string.Empty))

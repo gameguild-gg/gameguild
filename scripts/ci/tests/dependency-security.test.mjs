@@ -5,15 +5,94 @@ import { createHash, randomBytes } from "node:crypto";
 import { createServer, request as httpRequest } from "node:http";
 import { deflateSync, gzipSync } from "node:zlib";
 import { once } from "node:events";
+import { execFileSync } from "node:child_process";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { test } from "node:test";
 import { Worker } from "node:worker_threads";
 import { runInNewContext } from "node:vm";
+import { readPnpmSecurityConfig } from "../read-pnpm-config.mjs";
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "../../..");
 const virtualStore = join(repositoryRoot, "node_modules/.pnpm");
 const require = createRequire(import.meta.url);
+
+const correctedSemverVersions = new Map([[5, "5.7.3"], [6, "6.3.2"], [7, "7.8.6"]]);
+// The audit command exports a copied lockfile directory, not the installed graph.
+const semverRoots = resolvedSemverRoots(JSON.parse(execFileSync("pnpm", [
+  "list", "semver", "--recursive", "--depth", "Infinity", "--json",
+], {
+  cwd: repositoryRoot, encoding: "utf8", maxBuffer: 20 * 1024 * 1024, timeout: 30_000,
+  env: { ...process.env, npm_config_lockfile_dir: repositoryRoot },
+})));
+
+function resolvedSemverRoots(projects) {
+  assert.ok(Array.isArray(projects) && projects.length > 0);
+  const roots = new Set();
+  function visit(name, dependency) {
+    if (name === "semver") {
+      assert.equal(typeof dependency.path, "string");
+      assert.ok(dependency.path.length > 0);
+      roots.add(dependency.path);
+    }
+    for (const section of ["dependencies", "devDependencies", "optionalDependencies"]) {
+      for (const [childName, child] of Object.entries(dependency[section] ?? {})) visit(childName, child);
+    }
+  }
+  for (const project of projects) visit(project.name, project);
+  assert.ok(roots.size > 0, "The active workspace graph must contain semver");
+  return roots;
+}
+
+test("semver discovery follows active dependency edges and rejects missing evidence", () => {
+  const graph = [{
+    dependencies: { parent: { dependencies: { semver: { path: "major-six" } } } },
+    devDependencies: { semver: { path: "major-seven" } },
+    optionalDependencies: { optional: { dependencies: { semver: { path: "major-five" } } } },
+    unreferencedStoreEntries: { semver: { path: "orphan" } },
+  }];
+  assert.deepEqual(resolvedSemverRoots(graph), new Set(["major-six", "major-seven", "major-five"]));
+  assert.throws(() => resolvedSemverRoots([]));
+  assert.throws(() => resolvedSemverRoots([{}]));
+  assert.throws(() => resolvedSemverRoots([{ dependencies: { semver: {} } }]));
+});
+
+test("semver consumers retain every original major without audit exceptions", () => {
+  const majors = new Set([...semverRoots].map(packageRoot => Number(require(join(packageRoot, "package.json")).version.split(".")[0])));
+  assert.deepEqual(majors, new Set(correctedSemverVersions.keys()));
+  assert.equal(readPnpmSecurityConfig(repositoryRoot).auditConfig, undefined);
+});
+
+for (const packageRoot of semverRoots) {
+  const semver = require(packageRoot);
+  const version = require(join(packageRoot, "package.json")).version;
+
+  test(`${packageRoot}: semver resolves the corrected release within its original major`, () => {
+    assert.equal(version, correctedSemverVersions.get(Number(version.split(".")[0])));
+  });
+
+  test(`${packageRoot}: semver retains ordinary comparison, range, prerelease and whitespace behavior`, () => {
+    assert.equal(semver.valid("v1.2.3"), "1.2.3");
+    assert.equal(semver.compare("1.2.3", "2.0.0"), -1);
+    assert.equal(semver.inc("1.2.3", "patch"), "1.2.4");
+    assert.equal(semver.satisfies("1.5.0", "^1.2.3 || ~2.0.0"), true);
+    assert.equal(semver.satisfies("3.0.0", "^1.2.3 || ~2.0.0"), false);
+    assert.equal(semver.satisfies("1.5.0-beta.1", ">=1.2.3 <2.0.0"), false);
+    assert.equal(new semver.Range("1.2.3 - 2.0.0").test("2.0.0"), true);
+    assert.equal(semver.maxSatisfying(["1.2.3", "1.9.0", "2.0.0"], "^1.0.0"), "1.9.0");
+    for (const whitespace of [" ", "\t", "\n", "\r", "\u00a0", "\u2003", "\u2028", "\u2029", "\ufeff"]) {
+      assert.equal(new semver.Range(`>=${whitespace}1.2.3 <${whitespace}2.0.0`).range, ">=1.2.3 <2.0.0");
+    }
+  });
+
+  if (Number(version.split(".")[0]) < 7) {
+    test(`${packageRoot}: semver range parsing does not execute the vulnerable comparator regex`, context =>
+      verifyParserResourceLimits(context, "semver", packageRoot, "comparator-regex"));
+  }
+
+  test(`${packageRoot}: semver preserves long valid prefixes and bounds malformed range work`, context =>
+    verifyParserResourceLimits(context, "semver", packageRoot, "long-prefix"));
+}
 
 function installedConsumers(name) {
   const roots = new Set();
@@ -246,9 +325,9 @@ for (const packageRoot of installedConsumers("dompurify")) {
   }
 }
 
-function verifyParserResourceLimits(context, packageName, packageRoot) {
+function verifyParserResourceLimits(context, packageName, packageRoot, probe) {
   const worker = new Worker(new URL("./helpers/parser-resource-limits.mjs", import.meta.url), {
-    workerData: { packageName, packageRoot },
+    workerData: { packageName, packageRoot, probe },
     resourceLimits: { maxOldGenerationSizeMb: 256 },
   });
   context.after(() => worker.terminate());

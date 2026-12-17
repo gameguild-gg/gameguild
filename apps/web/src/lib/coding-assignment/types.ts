@@ -16,6 +16,9 @@
  * enum values (`"string"`/`"boolean"`/`"integer"`/`"float"`).
  */
 
+import { parseCodingProblem, type CodingExecutionConfiguration as ExecutionConfiguration } from '@game-guild/coding';
+import { readWireExecutionConfiguration, writeWireExecutionConfiguration } from './execution-configuration';
+
 // ---------------------------------------------------------------------------
 // Wire types
 // ---------------------------------------------------------------------------
@@ -24,6 +27,7 @@ export type FunctionParameterType = 'string' | 'boolean' | 'integer' | 'float';
 export type TestKind = 'standard' | 'functional';
 export type FileVisibility = 'Public' | 'Private';
 export type FileEncoding = 'text' | 'base64';
+export type CodingExerciseType = 'function' | 'standard-io';
 
 export const TEST_KIND = {
   Standard: 'standard',
@@ -50,6 +54,7 @@ export interface TestFunctionData {
 }
 
 interface TestBase {
+  readonly Id?: string | null;
   readonly Weight?: number;
   readonly Name?: string | null;
 }
@@ -63,6 +68,7 @@ export interface StandardTest extends TestBase {
 }
 
 export interface FunctionalTestCase {
+  readonly Id?: string | null;
   readonly Inputs: readonly FunctionParameter[];
   readonly Expected: FunctionParameter;
 }
@@ -76,6 +82,7 @@ export interface FunctionalTestGroup extends TestBase {
 export type Test = StandardTest | FunctionalTestGroup;
 
 export interface BundleFileMeta {
+  readonly Id?: string | null;
   readonly Content: string;
   readonly Encoding: FileEncoding;
   readonly Visibility: FileVisibility;
@@ -84,6 +91,7 @@ export interface BundleFileMeta {
 
 export interface CodingEnvironment {
   readonly Language: string;
+  readonly Runtime?: 'wasi' | 'sdl3' | 'raylib' | 'allegro5' | null;
   readonly Tools: string;
   readonly LibBundle?: string | null;
   readonly AllowStudentCreateFiles: boolean;
@@ -102,10 +110,37 @@ export interface GradingConfig {
   readonly MaxScore: number;
 }
 
+export interface CodingExecutionConfiguration {
+  readonly Limits: {
+    readonly TimeLimitMs: number;
+    readonly OutputLimitBytes: number;
+    readonly MaxFileCount: number;
+  };
+  readonly EntryPoint: { readonly Path: string; readonly Symbol?: string | null };
+  readonly Toolchain: { readonly Key: string; readonly Version: string; readonly RuntimeAbi: string; readonly ArtifactDigest: string };
+}
+
+export interface CodingProblem {
+  readonly Statement: string;
+  readonly Examples: readonly { readonly Id: string; readonly Input: string; readonly Output: string; readonly Explanation: string }[];
+  readonly Constraints: readonly string[];
+}
+
+export interface CodingValidationSolution {
+  readonly Id: string;
+  readonly Name: string;
+  readonly Role: 'reference' | 'incorrect';
+  readonly Files: readonly { readonly FileId: string; readonly Path: string; readonly Content: string }[];
+}
+
 export interface CodingAssignmentContent {
   readonly Type: 'coding-assignment';
   readonly Version: 1;
+  readonly ExerciseType: CodingExerciseType;
+  readonly Problem?: CodingProblem | null;
+  readonly ValidationSolutions?: readonly CodingValidationSolution[] | null;
   readonly Environment: CodingEnvironment;
+  readonly Execution?: CodingExecutionConfiguration | null;
   readonly Data: WorkspaceData;
   readonly Tests: TestSuite;
   readonly Grading: GradingConfig;
@@ -255,6 +290,8 @@ export function normalizeTestFunctionData(v: unknown): TestFunctionData | null {
 
 export function normalizeFunctionalTestCase(v: unknown): FunctionalTestCase | null {
   if (!isRecord(v)) return null;
+  const identity = optionalIdentity(v);
+  if (!identity) return null;
   const inputs = v.Inputs ?? v.inputs;
   if (!Array.isArray(inputs)) return null;
   const normalizedInputs: FunctionParameter[] = [];
@@ -266,6 +303,7 @@ export function normalizeFunctionalTestCase(v: unknown): FunctionalTestCase | nu
   const expected = normalizeFunctionParameter(v.Expected ?? v.expected);
   if (!expected) return null;
   return {
+    ...identity,
     Inputs: normalizedInputs,
     Expected: expected,
   };
@@ -273,6 +311,8 @@ export function normalizeFunctionalTestCase(v: unknown): FunctionalTestCase | nu
 
 export function narrowFunctionalTestGroup(v: unknown): FunctionalTestGroup | null {
   if (!isRecord(v)) return null;
+  const identity = optionalIdentity(v);
+  if (!identity) return null;
   const kind = v.kind ?? v.Kind;
   if (kind !== TEST_KIND.Functional) return null;
   const fn = normalizeTestFunctionData(v.Function ?? v.function);
@@ -290,6 +330,7 @@ export function narrowFunctionalTestGroup(v: unknown): FunctionalTestGroup | nul
   const rawName = v.Name ?? v.name;
   const name = typeof rawName === 'string' ? rawName : undefined;
   return {
+    ...identity,
     kind: TEST_KIND.Functional,
     Function: fn,
     Cases: cases,
@@ -300,6 +341,8 @@ export function narrowFunctionalTestGroup(v: unknown): FunctionalTestGroup | nul
 
 export function narrowStandardTest(v: unknown): StandardTest | null {
   if (!isRecord(v)) return null;
+  const identity = optionalIdentity(v);
+  if (!identity) return null;
   const kind = v.kind ?? v.Kind;
   if (kind !== TEST_KIND.Standard) return null;
   const stdout = v.Stdout ?? v.stdout;
@@ -310,6 +353,7 @@ export function narrowStandardTest(v: unknown): StandardTest | null {
   const weight = v.Weight ?? v.weight;
   const name = v.Name ?? v.name;
   return {
+    ...identity,
     kind: TEST_KIND.Standard,
     Stdout: stdout,
     ...(typeof stdin === 'string' || stdin === null ? { Stdin: stdin } : {}),
@@ -332,6 +376,15 @@ export function narrowSuite(raw: unknown): TestSuite | null {
   if (!isRecord(raw)) return null;
   const rawPublic = raw.Public ?? raw.public;
   const rawPrivate = raw.Private ?? raw.private;
+  const entries: unknown[] = [
+    ...Array.from<unknown>(Array.isArray(rawPublic) ? rawPublic : []),
+    ...Array.from<unknown>(Array.isArray(rawPrivate) ? rawPrivate : []),
+  ];
+  if (entries.some(test => {
+    if (!isRecord(test)) return false;
+    const cases = test.Cases ?? test.cases;
+    return !optionalIdentity(test) || (Array.isArray(cases) && cases.some(testCase => isRecord(testCase) && !optionalIdentity(testCase)));
+  })) return null;
   const pub = Array.isArray(rawPublic)
     ? rawPublic.map(narrowTest).filter((t): t is Test => t !== null)
     : [];
@@ -339,6 +392,12 @@ export function narrowSuite(raw: unknown): TestSuite | null {
     ? rawPrivate.map(narrowTest).filter((t): t is Test => t !== null)
     : [];
   return { Public: pub, Private: priv };
+}
+
+function optionalIdentity(value: Record<string, unknown>): { Id?: string } | null {
+  const id = value.Id ?? value.id;
+  if (id === undefined || id === null) return {};
+  return typeof id === 'string' && /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/.test(id) ? { Id: id } : null;
 }
 
 // ---------------------------------------------------------------------------
@@ -353,7 +412,7 @@ export function narrowSuite(raw: unknown): TestSuite | null {
  * deliberately absent (passes through).
  */
 const WIRE_KEY_MAP: Record<string, string> = {
-  type: 'Type', version: 'Version',
+  type: 'Type', version: 'Version', exerciseType: 'ExerciseType',
   environment: 'Environment', data: 'Data', tests: 'Tests', grading: 'Grading',
   files: 'Files',
   language: 'Language', tools: 'Tools', libBundle: 'LibBundle', allowStudentCreateFiles: 'AllowStudentCreateFiles',
@@ -363,6 +422,13 @@ const WIRE_KEY_MAP: Record<string, string> = {
   function: 'Function', cases: 'Cases', functionName: 'FunctionName', parameters: 'Parameters', returnType: 'ReturnType',
   inputs: 'Inputs', expected: 'Expected',
   maxScore: 'MaxScore',
+  id: 'Id', fileId: 'FileId', path: 'Path', role: 'Role',
+  problem: 'Problem', statement: 'Statement', examples: 'Examples',
+  input: 'Input', output: 'Output', explanation: 'Explanation', constraints: 'Constraints',
+  validationSolutions: 'ValidationSolutions',
+  execution: 'Execution', runtime: 'Runtime', limits: 'Limits', timeLimitMs: 'TimeLimitMs', memoryLimitBytes: 'MemoryLimitBytes',
+  outputLimitBytes: 'OutputLimitBytes', maxFileCount: 'MaxFileCount', entryPoint: 'EntryPoint', symbol: 'Symbol',
+  toolchain: 'Toolchain', key: 'Key', runtimeAbi: 'RuntimeAbi', artifactDigest: 'ArtifactDigest',
 };
 
 /**
@@ -375,21 +441,17 @@ const WIRE_KEY_MAP: Record<string, string> = {
 export function normalizeWireCasing(node: unknown): unknown {
   if (Array.isArray(node)) return node.map(normalizeWireCasing);
   if (!isRecord(node)) return node;
-  const out: Record<string, unknown> = {};
+  const entries: [string, unknown][] = [];
   for (const [key, value] of Object.entries(node)) {
     const renamed = WIRE_KEY_MAP[key] ?? key;
-    if (renamed !== 'Files') {
-      out[renamed] = normalizeWireCasing(value);
+    if (renamed !== 'Files' || Array.isArray(value)) {
+      entries.push([renamed, normalizeWireCasing(value)]);
       continue;
     }
-    const files: Record<string, unknown> = {};
     const map = isRecord(value) ? value : {};
-    for (const [path, meta] of Object.entries(map)) {
-      files[path] = normalizeWireCasing(meta);
-    }
-    out.Files = files;
+    entries.push(['Files', Object.fromEntries(Object.entries(map).map(([path, meta]) => [path, normalizeWireCasing(meta)]))]);
   }
-  return out;
+  return Object.fromEntries(entries);
 }
 
 /**
@@ -402,14 +464,107 @@ export function narrowCodingAssignmentContent(
   raw: unknown,
 ): CodingAssignmentContent | null {
   if (!isRecord(raw)) return null;
-  const source = normalizeWireCasing(raw) as Record<string, unknown>;
-  const type = source.Type ?? source.type;
-  if (type !== 'coding-assignment') return null;
-  const version = source.Version ?? source.version;
-  if (version !== 1) return null;
-  const tests = narrowSuite(source.Tests ?? source.tests);
+  const source = normalizeWireCasing(raw);
+  if (!isRecord(source) || source.Type !== 'coding-assignment' || source.Version !== 1
+    || (source.ExerciseType !== 'function' && source.ExerciseType !== 'standard-io')) return null;
+  const tests = narrowSuite(source.Tests);
   if (!tests) return null;
-  // Environment / Data / Grading are not polymorphic — trust the wire shape,
-  // the server validates via FluentValidation.
-  return { ...(source as unknown as CodingAssignmentContent), Tests: tests };
+  const environment = source.Environment;
+  const data = source.Data;
+  const grading = source.Grading;
+  if (!isRecord(environment) || typeof environment.Language !== 'string' || typeof environment.Tools !== 'string'
+    || typeof environment.AllowStudentCreateFiles !== 'boolean'
+    || (environment.LibBundle != null && typeof environment.LibBundle !== 'string')
+    || !isRecord(data) || !isRecord(data.Files) || Array.isArray(data.Files)
+    || !isRecord(grading) || typeof grading.MaxScore !== 'number' || !Number.isFinite(grading.MaxScore)) return null;
+  const entries: [string, BundleFileMeta][] = [];
+  for (const [path, value] of Object.entries(data.Files)) {
+    if (!isRecord(value)) return null;
+    const identity = optionalIdentity(value);
+    if (!identity || typeof value.Content !== 'string' || (value.Encoding !== 'text' && value.Encoding !== 'base64')
+      || (value.Visibility !== 'Public' && value.Visibility !== 'Private') || typeof value.Modifiable !== 'boolean') return null;
+    entries.push([path, { ...identity, Content: value.Content, Encoding: value.Encoding, Visibility: value.Visibility, Modifiable: value.Modifiable }]);
+  }
+  const files = Object.fromEntries(entries);
+  const problem = source.Problem == null ? undefined : narrowProblem(source.Problem);
+  const solutions = source.ValidationSolutions == null ? undefined : narrowSolutions(source.ValidationSolutions);
+  if (problem === null || solutions === null) return null;
+  if ((problem || source.Execution != null) && (!isRecord(source.Tests) || !Array.isArray(source.Tests.Public) || !Array.isArray(source.Tests.Private)
+    || source.Tests.Public.length !== tests.Public.length || source.Tests.Private.length !== tests.Private.length
+    || (source.Execution != null && (!source.Tests.Public.every(validExplicitTestFields)
+      || !source.Tests.Private.every(validExplicitTestFields))))) return null;
+  if (problem && (Object.values(files).some(file => !file.Id) || [...tests.Public, ...tests.Private].some(test => !test.Id
+    || (test.kind === 'functional' && test.Cases.some(testCase => !testCase.Id))))) return null;
+  let configuration: ExecutionConfiguration | undefined;
+  try { configuration = readWireExecutionConfiguration(environment, source.Execution); }
+  catch { return null; }
+  const execution = configuration === undefined ? undefined : writeWireExecutionConfiguration(configuration).Execution;
+  return {
+    Type: 'coding-assignment', Version: 1, ExerciseType: source.ExerciseType,
+    ...(problem === undefined ? {} : { Problem: problem }),
+    ...(solutions === undefined ? {} : { ValidationSolutions: solutions }),
+    ...(execution === undefined ? (source.Execution === null ? { Execution: null } : {}) : { Execution: execution }),
+    Environment: { Language: environment.Language, Tools: environment.Tools, AllowStudentCreateFiles: environment.AllowStudentCreateFiles,
+      ...(configuration === undefined ? (environment.Runtime === null ? { Runtime: null } : {}) : { Runtime: configuration.environment.runtime }),
+      ...(environment.LibBundle === undefined ? {} : { LibBundle: environment.LibBundle }) },
+    Data: { Files: files },
+    Tests: tests,
+    Grading: { MaxScore: grading.MaxScore },
+  };
+}
+
+function validExplicitTestFields(value: unknown): boolean {
+  if (!isRecord(value)) return false;
+  if (value.Name != null && typeof value.Name !== 'string') return false;
+  if (value.Weight !== undefined && (typeof value.Weight !== 'number' || !Number.isFinite(value.Weight)
+    || !Number.isSafeInteger(Math.round(value.Weight * 100)) || value.Weight <= 0
+    || Math.round(value.Weight * 100) / 100 !== value.Weight)) return false;
+  return value.kind !== 'standard' || ((value.Stdin == null || typeof value.Stdin === 'string')
+    && (value.Stderr == null || typeof value.Stderr === 'string')
+    && (value.ExitCode == null || (typeof value.ExitCode === 'number' && Number.isSafeInteger(value.ExitCode))));
+}
+
+function narrowProblem(value: unknown): CodingProblem | null {
+  if (!isRecord(value) || typeof value.Statement !== 'string' || !Array.isArray(value.Examples)
+    || !Array.isArray(value.Constraints) || !onlyKeys(value, ['Statement', 'Examples', 'Constraints'])) return null;
+  const examples: CodingProblem['Examples'][number][] = [];
+  for (const example of value.Examples) {
+    if (!isRecord(example) || typeof example.Id !== 'string' || typeof example.Input !== 'string'
+      || typeof example.Output !== 'string' || typeof example.Explanation !== 'string'
+      || !onlyKeys(example, ['Id', 'Input', 'Output', 'Explanation'])) return null;
+    examples.push({ Id: example.Id, Input: example.Input, Output: example.Output, Explanation: example.Explanation });
+  }
+  const constraints: string[] = [];
+  for (const constraint of value.Constraints) {
+    if (typeof constraint !== 'string') return null;
+    constraints.push(constraint);
+  }
+  try {
+    parseCodingProblem({ statement: value.Statement, examples: examples.map(example => ({
+      id: example.Id, input: example.Input, output: example.Output, explanation: example.Explanation,
+    })), constraints });
+  } catch { return null; }
+  return { Statement: value.Statement, Examples: examples, Constraints: constraints };
+}
+
+function narrowSolutions(value: unknown): CodingValidationSolution[] | null {
+  if (!Array.isArray(value) || value.length > 100) return null;
+  const solutions: CodingValidationSolution[] = [];
+  for (const solution of value) {
+    if (!isRecord(solution) || typeof solution.Id !== 'string' || !optionalIdentity(solution) || typeof solution.Name !== 'string'
+      || (solution.Role !== 'reference' && solution.Role !== 'incorrect') || !Array.isArray(solution.Files) || solution.Files.length > 100
+      || !onlyKeys(solution, ['Id', 'Name', 'Role', 'Files'])) return null;
+    const files: CodingValidationSolution['Files'][number][] = [];
+    for (const file of solution.Files) {
+      if (!isRecord(file) || typeof file.FileId !== 'string' || !optionalIdentity({ Id: file.FileId })
+        || typeof file.Path !== 'string' || typeof file.Content !== 'string' || !onlyKeys(file, ['FileId', 'Path', 'Content'])) return null;
+      files.push({ FileId: file.FileId, Path: file.Path, Content: file.Content });
+    }
+    solutions.push({ Id: solution.Id, Name: solution.Name, Role: solution.Role, Files: files });
+  }
+  return solutions;
+}
+
+function onlyKeys(value: Record<string, unknown>, allowed: readonly string[]): boolean {
+  return Object.keys(value).every(key => allowed.includes(key));
 }

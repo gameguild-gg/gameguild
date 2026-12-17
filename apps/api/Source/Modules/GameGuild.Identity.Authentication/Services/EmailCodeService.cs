@@ -173,14 +173,19 @@ public class EmailCodeService(
 
     /// <summary>
     ///     Reads the instant a previous issue stored for an address. That value is the
-    ///     round-trip form of a UTC instant, so it must be read with
-    ///     <see cref="System.Globalization.DateTimeStyles.RoundtripKind"/>: a culture-default
+    ///     round-trip form of a UTC instant, so it must be read as UTC: a culture-default
     ///     parse turns the trailing "Z" into local time, which shifts the instant by the host
     ///     offset and leaves <see cref="ResendThrottleWindow"/> without effect on any host
-    ///     outside UTC.
+    ///     outside UTC. Reading with UTC normalization also keeps an instant that was stored
+    ///     with an explicit offset; <see cref="System.Globalization.DateTimeStyles.RoundtripKind"/>
+    ///     would turn that one into the host's local time.
     /// </summary>
     internal static bool TryReadIssuedAt(string? raw, out DateTime issuedAt) =>
-        DateTime.TryParse(raw, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.RoundtripKind, out issuedAt);
+        DateTime.TryParse(
+            raw,
+            System.Globalization.CultureInfo.InvariantCulture,
+            System.Globalization.DateTimeStyles.AssumeUniversal | System.Globalization.DateTimeStyles.AdjustToUniversal,
+            out issuedAt);
 
     /// <summary>
     ///     Stored state of an issued one-time email sign-in code. The code itself is never

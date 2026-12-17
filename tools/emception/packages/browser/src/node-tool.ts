@@ -932,10 +932,12 @@ export async function runNodeTool(vfs: NodeToolVfs, options: NodeToolRunOptions)
   // (Python json.loads()es symbols-only output verbatim).
   rawConsole.log(LOG_PREFIX, 'Running', scriptPath, '(cwd=' + options.cwd + ', stdin=' + stdinBytes.length + 'B)');
 
+  const moduleUrls = new Map<string, string>();
   let exitCode = 0;
   try {
-    const entryUrl = await buildModuleGraph(scriptPath, rootDir, resolveShimUrl, new Map());
-    await import(entryUrl);
+    const entryUrl = await buildModuleGraph(scriptPath, rootDir, resolveShimUrl, moduleUrls);
+    // These modules are generated from the VFS after the host was bundled.
+    await import(/* @vite-ignore */ /* webpackIgnore: true */ entryUrl);
   } catch (e) {
     const err = e as ProcessExitError;
     if (typeof err.__processExit === 'number') {
@@ -954,6 +956,11 @@ export async function runNodeTool(vfs: NodeToolVfs, options: NodeToolRunOptions)
     }
     if (prevRegistry === undefined) delete globalScope[SHIM_REGISTRY_KEY];
     else globalScope[SHIM_REGISTRY_KEY] = prevRegistry;
+    for (const url of new Set([...moduleUrls.values(), ...builtinUrls.values()])) {
+      URL.revokeObjectURL(url);
+    }
+    vfsRef = null;
+    umdFlagCache.clear();
   }
 
   console.log(LOG_PREFIX, posixPath.basename(scriptPath), 'exitCode=' + exitCode, 'total=' + (performance.now() - tTotal).toFixed(0) + 'ms');

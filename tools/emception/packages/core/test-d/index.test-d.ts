@@ -5,6 +5,7 @@
  * Requires a build first (handled by the script).
  */
 import type {
+    CompileOptions,
     EmceptionAPI,
     FileEntry,
     NativeBuildConfig,
@@ -19,6 +20,9 @@ import type {
     WorkspaceOptions,
     WorkspaceSeed,
     WorkspaceSeedPolicy,
+    WorkerRunOptions,
+    MainToWorkerMessage,
+    WorkerToMainMessage,
 } from 'emception';
 import { ToolchainPreset } from 'emception';
 import {
@@ -84,6 +88,29 @@ const runOpts: RunOptions = {};
 expectType<string | undefined>(runOpts.workspace);
 expectType<number | undefined>(runOpts.timeoutMs);
 expectType<AbortSignal | undefined>(runOpts.signal);
+expectType<(() => void) | undefined>(runOpts.onProgramStart);
+expectAssignable<RunOptions>({ onProgramStart: () => undefined });
+expectError<RunOptions>({ onProgramStart: 'now' });
+
+expectAssignable<WorkerRunOptions>({ stdinBytes: new Uint8Array([0, 255]) });
+expectAssignable<WorkerRunOptions>({ stdinMode: 'raw' });
+expectError<WorkerRunOptions>({ stdinMode: 'guess' });
+expectError<WorkerRunOptions>({ stdinBytes: 'text' });
+expectAssignable<MainToWorkerMessage>({ type: 'run', id: 1, tool: 'wasi-run', argv: [],
+    options: { stdinBytes: new Uint8Array() } });
+expectAssignable<WorkerToMainMessage>({ type: 'runError', id: 1, error: 'Input unavailable',
+    name: 'CrossOriginIsolationError' });
+expectError<WorkerToMainMessage>({ type: 'runError', id: 1, error: 'Input unavailable', name: 'Success' });
+
+const compileOpts: CompileOptions = {};
+expectAssignable<CompileOptions>(runOpts);
+expectAssignable<CompileOptions>({ onProgramStart: () => undefined });
+expectType<((phase: 'compile' | 'link' | 'run') => void) | undefined>(compileOpts.onPhase);
+expectAssignable<CompileOptions>({ onPhase: (phase) => {
+    expectType<'compile' | 'link' | 'run'>(phase);
+} });
+const invalidCompileObserver = (phase: 'write') => phase;
+expectError<CompileOptions>({ onPhase: invalidCompileObserver });
 
 // ── ToolResult ───────────────────────────────────────────────────────────────
 
@@ -94,6 +121,10 @@ expectType<string>(result.stderr);
 expectType<number>(result.durationMs);
 expectType<boolean>(result.timedOut);
 expectType<string | undefined>(result.signal);
+expectType<'compile' | 'link' | 'run' | undefined>(result.phase);
+expectAssignable<ToolResult>({ exitCode: 0, stdout: '', stderr: '', durationMs: 0, timedOut: false });
+expectAssignable<ToolResult>({ exitCode: 1, stdout: '', stderr: '', durationMs: 1, timedOut: false, phase: 'compile' });
+expectError<ToolResult['phase']>('unknown');
 
 // ── TestCase discriminated union ──────────────────────────────────────────────
 
@@ -105,7 +136,7 @@ expectAssignable<TestCase>(stdioCase);
 
 const customCase: TestCase = {
     kind: 'custom',
-    run: async (_em: EmceptionAPI): Promise<TestCaseResult> => ({
+    run: async (): Promise<TestCaseResult> => ({
         name: 'my test',
         passed: true,
         durationMs: 0,

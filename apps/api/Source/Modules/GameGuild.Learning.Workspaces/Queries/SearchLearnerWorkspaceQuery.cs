@@ -8,7 +8,7 @@ namespace GameGuild.Learning.Workspaces;
 public sealed record SearchLearnerWorkspaceQuery(Guid UserId, string Query, int Take = 20)
     : IQuery<IReadOnlyList<LearnerSearchResultDto>>;
 
-public sealed class SearchLearnerWorkspaceQueryHandler(IApplicationDbContext context)
+public sealed class SearchLearnerWorkspaceQueryHandler(IApplicationDbContext context, ICourseAccessEvaluator courseAccess)
     : IQueryHandler<SearchLearnerWorkspaceQuery, IReadOnlyList<LearnerSearchResultDto>>
 {
     public async Task<IReadOnlyList<LearnerSearchResultDto>> Handle(
@@ -38,6 +38,25 @@ public sealed class SearchLearnerWorkspaceQueryHandler(IApplicationDbContext con
             return [];
         }
 
+        var enrolledCourses = await context.Set<Program>()
+            .AsNoTracking()
+            .Where(course => courseIds.Contains(course.Id) && course.DeletedAt == null)
+            .ToArrayAsync(cancellationToken)
+            .ConfigureAwait(false);
+        var authorizedCourses = new List<Program>();
+        foreach (var course in enrolledCourses)
+        {
+            if ((await courseAccess.GetCapabilitiesAsync(course, cancellationToken).ConfigureAwait(false)).CanLearn)
+            {
+                authorizedCourses.Add(course);
+            }
+        }
+        if (authorizedCourses.Count == 0)
+        {
+            return [];
+        }
+        courseIds = authorizedCourses.Select(course => course.Id).ToArray();
+
         var courses = await context.Set<Program>()
             .AsNoTracking()
             .Where(course =>
@@ -64,13 +83,7 @@ public sealed class SearchLearnerWorkspaceQueryHandler(IApplicationDbContext con
                 .Take(remaining)
                 .ToArrayAsync(cancellationToken)
                 .ConfigureAwait(false);
-        var courseLookup = await context.Set<Program>()
-            .AsNoTracking()
-            .Where(course =>
-                courseIds.Contains(course.Id) &&
-                course.DeletedAt == null)
-            .ToDictionaryAsync(course => course.Id, cancellationToken)
-            .ConfigureAwait(false);
+        var courseLookup = authorizedCourses.ToDictionary(course => course.Id);
 
         var results = courses
             .Select(course => new LearnerSearchResultDto(

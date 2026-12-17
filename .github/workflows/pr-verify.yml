@@ -83,6 +83,7 @@ jobs:
     outputs:
       api: ${{ steps.changes.outputs.api }}
       web: ${{ steps.changes.outputs.web }}
+      coding: ${{ steps.changes.outputs.coding }}
       testingLab: ${{ steps.changes.outputs.testingLab }}
       economyCritical: ${{ steps.changes.outputs.economyCritical }}
       openApi: ${{ steps.changes.outputs.openApi }}
@@ -127,7 +128,7 @@ jobs:
       - name: Test classifier contract
         run: |
           node --test apps/web/scripts/coding-cycle-grading-transport.test.mjs
-          node --test scripts/ci/tests/classify-release-changes.test.mjs scripts/ci/tests/select-affected-dotnet-tests.test.mjs scripts/ci/tests/postgres-images.test.mjs scripts/ci/tests/pull-ci-image.test.mjs scripts/ci/tests/emception-web-artifacts.test.mjs apps/web/scripts/coding-cycle-editor-support.test.mjs apps/web/scripts/coding-cycle-toolchain-support.test.mjs
+          node --test scripts/ci/tests/classify-release-changes.test.mjs scripts/ci/tests/select-affected-dotnet-tests.test.mjs scripts/ci/tests/postgres-images.test.mjs scripts/ci/tests/pull-ci-image.test.mjs scripts/ci/tests/emception-web-artifacts.test.mjs apps/web/scripts/coding-cycle-editor-support.test.mjs
           node --test scripts/ci/tests/dotnet-cache-policy.test.mjs scripts/ci/tests/reclaim-hosted-dotnet-disk.test.mjs
           node --test scripts/ci/tests/api-integration-filter.test.mjs
           node --max-old-space-size=128 --test scripts/ci/tests/required-artifact-upload.test.mjs
@@ -171,7 +172,10 @@ jobs:
         run: bash scripts/ci/verify-repository-policy.sh
       - name: Verify grading and JavaScript runtime contracts
         run: |
-          node tools/emception/grading/build.mjs
+          pnpm --filter emception run build:ts
+          pnpm --filter @gameguild/emception-xterm run build
+          pnpm --filter @gameguild/emception-browser run build
+          pnpm --filter @game-guild/grading-executor-code test
           node --test apps/web/scripts/sync-javascript-runtime.test.mjs
           node --test scripts/ci/tests/dev-runtime-registration.test.mjs scripts/ci/tests/lint-budget.test.mjs
           node --test scripts/ci/tests/eslint-root-config.test.mjs
@@ -415,6 +419,89 @@ jobs:
           name: testing-lab-${{ github.event.pull_request.head.sha }}
           path: artifacts/test-results
           if-no-files-found: error
+
+  coding:
+    name: Coding assessment critical flow
+    needs: [runner-pool, classify]
+    if: needs.classify.outputs.coding == 'true'
+    runs-on: ${{ fromJSON(needs.runner-pool.outputs.docker-pool) }}
+    timeout-minutes: 360
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: ./.github/actions/setup-node-workspace
+      - uses: ./.github/actions/setup-dotnet
+      - uses: ./.github/actions/setup-playwright
+      - name: Acquire verified Toolchain release for coding
+        id: emception-coding-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_HEAD_SHA: ${{ needs.classify.outputs.headSha }}
+          CHANGED_PATHS: ${{ needs.classify.outputs.changedFiles }}
+        run: SOURCE_TREE_SHA="$(git rev-parse 'HEAD^{tree}')" python3 scripts/ci/acquire-emception-release.py --wait-seconds 19800
+      - name: Verify acquired frozen Toolchain identity
+        if: steps.emception-coding-release.outputs.required == 'true'
+        run: |
+          node --input-type=module -e "import { verifyCodingCycleToolchain } from './apps/web/scripts/coding-cycle-toolchain-support.mjs'; await verifyCodingCycleToolchain('./tools/emception/artifacts/toolchain/release/cdn/manifest.json');"
+      - name: Build coding runtime dependencies
+        run: |
+          pnpm --filter @game-guild/client build
+          pnpm --filter @game-guild/web run build:emception-dependencies
+          pnpm --filter @game-guild/web run sync:emception
+      - name: Verify coding contracts and surfaces
+        run: |
+          pnpm --filter @game-guild/coding test
+          pnpm --filter @game-guild/coding typecheck
+          pnpm --filter @game-guild/grading-adapter-code test
+          pnpm --filter @game-guild/grading-adapter-code typecheck
+          pnpm --filter @game-guild/coding-surface test
+          pnpm --filter @game-guild/coding-surface typecheck
+      - name: Verify packaged Code executor
+        run: |
+          pnpm --filter @game-guild/grading-executor-code test
+          pnpm --filter @game-guild/grading-executor-code test:consumers
+          pnpm --filter @game-guild/grading-executor-code test:migration
+          pnpm --filter @game-guild/grading-executor-code test:runtime:extraction
+      - name: Prepare certificate for disposable API test storage
+        run: bash scripts/ci/prepare-data-protection-test-certificate.sh
+      - name: Pull pinned coding-cycle PostgreSQL image
+        shell: bash
+        run: |
+          source scripts/ci/pull-ci-image.sh
+          pull_ci_image "$GAMEGUILD_TEST_POSTGRES_17_IMAGE"
+          docker tag "$GAMEGUILD_TEST_POSTGRES_17_IMAGE" postgres:17-alpine
+      - name: Install Chrome for the official coding worker
+        run: pnpm --filter @game-guild/web exec playwright install --with-deps chrome
+      - name: Restore coding host and parity projects
+        run: |
+          dotnet restore apps/api/Source/GameGuild.API/GameGuild.API.csproj --disable-parallel
+          dotnet restore apps/api/tests/GameGuild.Learning.Assessments.CodeAdapter.UnitTests/GameGuild.Learning.Assessments.CodeAdapter.UnitTests.csproj --disable-parallel
+      - name: Prepare disposable coding test environment
+        run: node scripts/ci/prepare-coding-test-environment.mjs
+      - name: Verify current coding cycle contracts
+        run: |
+          node --test --test-concurrency=1 apps/web/scripts/coding-cycle-toolchain-support.test.mjs apps/web/scripts/coding-cycle-editor-support.test.mjs apps/web/scripts/coding-cycle-web-runtime.test.mjs apps/web/scripts/coding-cycle-grading-observer.test.mjs apps/web/scripts/coding-cycle-grading-transport.test.mjs apps/web/scripts/coding-cycle-worker-control.test.mjs
+          node --test scripts/ci/tests/prepare-coding-test-environment.test.mjs
+          pnpm --filter @game-guild/web test:coding:validation:catalog
+      - name: Run coding assessment browser cycle
+        env:
+          UseSharedCompilation: "false"
+          DOTNET_PROCESSOR_COUNT: "2"
+        run: pnpm coding:validation:full
+      - name: Upload coding assessment evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: coding-assessment-${{ github.event.pull_request.head.sha }}
+          path: |
+            apps/web/test-results/coding-grading-validation/profile-*/report.json
+            apps/web/test-results/coding-grading-validation/profile-*/candidate-*/report.json
+            apps/web/test-results/coding-grading-validation/profile-*/candidate-*/report.md
+            packages/features/grading-executor-code/test-results
+            packages/features/grading-executor-code/dist
+          if-no-files-found: warn
 
   openapi:
     name: OpenAPI client consistency
@@ -719,6 +806,7 @@ jobs:
         repository-policy,
         web,
         api,
+        coding,
         api-security,
         testing-lab,
         openapi,
@@ -744,6 +832,8 @@ jobs:
           API: ${{ needs.api.result }}
           API_SECURITY: ${{ needs.api-security.result }}
           API_SELECTED: ${{ needs.classify.outputs.api }}
+          CODING: ${{ needs.coding.result }}
+          CODING_SELECTED: ${{ needs.classify.outputs.coding }}
           TESTING_LAB: ${{ needs.testing-lab.result }}
           OPENAPI: ${{ needs.openapi.result }}
           MIGRATION: ${{ needs.migration.result }}
@@ -761,6 +851,7 @@ jobs:
             'repository-policy': process.env.REPOSITORY_POLICY,
             web: process.env.WEB,
             api: process.env.API,
+            coding: process.env.CODING,
             'api-security': process.env.API_SECURITY,
             'testing-lab': process.env.TESTING_LAB,
             openapi: process.env.OPENAPI,
@@ -789,6 +880,9 @@ jobs:
           }
           if (gates.api === 'skipped' && process.env.API_SELECTED !== 'false') {
             failed.push('api=skipped');
+          }
+          if (gates.coding === 'skipped' && process.env.CODING_SELECTED !== 'false') {
+            failed.push('coding=skipped');
           }
           // The separate mandatory security repeat cannot disappear or report
           // an unknown conclusion. It is skippable only when API was deselected.
@@ -823,6 +917,11 @@ jobs:
                 failed.push(`${name}=skipped`);
               }
             }
+          }
+          if (gates.coding === '') {
+            if (!failed.some(item => item.startsWith('coding='))) failed.push('coding=missing');
+          } else if (gates.coding === 'skipped' && process.env.CODING_SELECTED !== 'false') {
+            if (!failed.some(item => item.startsWith('coding='))) failed.push('coding=skipped');
           }
           if (failed.length) {
             console.error(`Required PR gates failed: ${failed.join(', ')}`);

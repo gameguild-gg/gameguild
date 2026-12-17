@@ -1,18 +1,23 @@
 'use client';
 
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useId, useMemo, useState } from 'react';
 import {
-  CodingAssessmentEditor,
-  type AssessmentRunResult,
-} from '@game-guild/emception-ui';
-import {
-  createAssessmentWorkspaceConfig,
-  type CodingLanguage,
-} from '@game-guild/emception-ui/assessment/presets';
+  CodingSurface,
+  createCodingWorkspaceConfig,
+  type CodingPreviewResult,
+  type CodingWorkspaceLanguage,
+} from '@game-guild/coding-surface';
 
 import { formatFeedback } from '@/lib/emception/scoring';
+import { configureMonacoWorkers } from '@/lib/learning/configure-monaco-workers';
 import type { CodeFile } from '@/lib/coding-assignment/code-payload';
 import type { CodingAssignmentContent } from '@/lib/coding-assignment/client';
+import {
+  applySubmissionToDefinition,
+  codingAssignmentToAuthoringDefinition,
+} from '@/lib/coding-assignment/coding-surface-bridge';
+
+configureMonacoWorkers();
 
 export interface ComputedScore {
   score: number;
@@ -73,10 +78,19 @@ export function AssessmentGrader({
   submissionId,
   onComputedScore,
 }: AssessmentGraderProps): React.JSX.Element {
+  const instanceId = useId();
   const [computed, setComputed] = useState<ComputedScore | null>(null);
+  const invalidateComputed = useCallback(() => setComputed(null), []);
   const mergedFiles = useMemo(
     () => mergeWorkspaceWithSubmission(assignment, submittedFiles),
     [assignment, submittedFiles],
+  );
+  const definition = useMemo(
+    () => applySubmissionToDefinition(
+      codingAssignmentToAuthoringDefinition(assignment),
+      mergedFiles,
+    ),
+    [assignment, mergedFiles],
   );
   const workspaceConfig = useMemo(() => {
     const privatePaths = buildPrivatePaths(assignment);
@@ -91,13 +105,13 @@ export function AssessmentGrader({
           },
         ]),
     );
-    const language = (assignment.Environment.Language || 'cpp') as CodingLanguage;
-    return createAssessmentWorkspaceConfig(language, files);
+    const language = (assignment.Environment.Language || 'cpp') as CodingWorkspaceLanguage;
+    return createCodingWorkspaceConfig(language, files);
   }, [assignment, mergedFiles]);
-  const noStudentCode = submittedFiles.length === 0;
+  const unchangedStarter = submittedFiles.length === 0;
 
   const handleRunResult = useCallback(
-    (result: AssessmentRunResult) => {
+    (result: CodingPreviewResult) => {
       const next = {
         score: result.score.score,
         autoFeedback: formatFeedback(result.report, result.score.score),
@@ -116,27 +130,30 @@ export function AssessmentGrader({
         </p>
       ) : null}
 
-      {noStudentCode ? (
+      {unchangedStarter ? (
         <div
-          data-testid="no-student-code"
-          className="rounded border border-amber-500 bg-amber-50 p-3 text-sm text-amber-800 dark:bg-amber-950 dark:text-amber-200"
+          role="note"
+          data-testid="unchanged-starter-code"
+          className="rounded border bg-muted p-3 text-sm text-foreground"
         >
-          This submission contains no student code. The editor shows the assignment template only.
+          No file changes were submitted. The editor shows the frozen starter files used for this attempt.
         </div>
       ) : null}
 
       <div className="min-h-[400px] flex-1 border">
-        <CodingAssessmentEditor
+        <CodingSurface
           mode="grader"
-          definition={assignment}
+          contextKey={submissionId ?? instanceId}
+          definition={definition}
           manifestUrl={manifestUrl}
           title="Grade submission"
           workspaceConfig={workspaceConfig}
-          workspaceStorageKey={submissionId ? `emception:grader:${submissionId}` : undefined}
           enableWorkspace={false}
+          readOnly
           maxScore={maxScore}
           passingScore={0}
-          onRunResult={handleRunResult}
+          onPreviewRun={handleRunResult}
+          onPreviewInvalidated={invalidateComputed}
         />
       </div>
     </div>

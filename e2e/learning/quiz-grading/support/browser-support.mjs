@@ -16,6 +16,7 @@ import {
 } from "../../../../apps/web/src/lib/grading-scenarios/adapters/quiz/manifest.server.mjs";
 import { validationEvidenceDirectory } from "../../../../apps/web/src/lib/grading-scenarios/adapters/quiz/report.server.mjs";
 import { buildScenarioUrls } from "../../../../apps/web/src/lib/grading-scenarios/adapters/quiz/urls.mjs";
+import { assertQuizPersonaSession } from './result-readback.mjs';
 
 export async function createScenarioPersona(browser, manifest, personaKey) {
   const context = await browser.newContext();
@@ -53,6 +54,7 @@ export async function signInScenarioPersona(page, manifest, personaKey) {
             data: {
               email: persona.email,
               password: persona.password,
+              tenantId: manifest.environment.tenantId,
               csrfToken: csrf.csrfToken,
               redirect: false,
               redirectTo: "/",
@@ -68,6 +70,16 @@ export async function signInScenarioPersona(page, manifest, personaKey) {
   assertSharedAuthCookie(
     await page.context().cookies([manifest.environment.webBaseUrl]),
   );
+  await verifyScenarioPersonaSession(page, manifest, personaKey);
+}
+
+export async function verifyScenarioPersonaSession(page, manifest, personaKey) {
+  const response = await page.context().request.get(`${manifest.environment.webBaseUrl}/api/auth/session`);
+  if (!response.ok()) throw new Error(`Quiz browser session read failed (HTTP ${response.status()}).`);
+  assertQuizPersonaSession(await response.json(), {
+    userId: manifest.personas[personaKey].userId,
+    tenantId: manifest.environment.tenantId,
+  });
 }
 
 export async function synchronizeScenarioSubmission(

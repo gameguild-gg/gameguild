@@ -2,12 +2,13 @@
  * Overlay filesystem: routes reads/writes to mounted backends with write-through.
  */
 
-import { FSStats, IFileSystem } from './interface.js';
+import { DirectoryRemovalResult, FSStats, IFileSystem } from './interface.js';
 
 export class OverlayFS implements IFileSystem {
   private mounts = new Map<string, IFileSystem>();
   private writeLayer: IFileSystem;
   private defaultFs: IFileSystem;
+  private directoryRemovals = new Set<string>();
 
   constructor(defaultFs: IFileSystem, writeLayer: IFileSystem) {
     this.defaultFs = defaultFs;
@@ -15,15 +16,17 @@ export class OverlayFS implements IFileSystem {
   }
 
   mount(path: string, fs: IFileSystem): void {
-    this.mounts.set(this.normalizePath(path), fs);
+    const normalized = this.normalizePath(path);
+    if (this.removalOverlaps(normalized)) throw new Error(`Directory removal is in progress: ${normalized}`);
+    this.mounts.set(normalized, fs);
   }
 
   /** Clear all data in a mounted filesystem (e.g. /tmp, /home). */
   async clearMount(path: string): Promise<void> {
     const normalized = this.normalizePath(path);
     const fs = this.mounts.get(normalized);
-    if (fs && typeof (fs as any).clear === 'function') {
-      await (fs as any).clear();
+    if (fs && typeof fs.clear === 'function') {
+      await fs.clear();
     }
   }
 
@@ -109,49 +112,37 @@ export class OverlayFS implements IFileSystem {
   // for CDN files; the async Asyncify hooks handle on-demand loading.
   // Used by the Emscripten VFSFS for fast-path bypass when data is available.
 
-  /** Sync helper: check if FS supports a sync method */
-
-  private hasSyncMethod(fs: IFileSystem, method: string): boolean {
-    return typeof (fs as any)[method] === 'function';
-  }
-
   readFileSync(path: string): Uint8Array | null {
     // Check write layer first
-    if (this.hasSyncMethod(this.writeLayer, 'readFileSync')) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const data = (this.writeLayer as any).readFileSync(path);
+    if (typeof this.writeLayer.readFileSync === 'function') {
+      const data = this.writeLayer.readFileSync(path);
       if (data) return data;
     }
     const { fs, relativePath } = this.getFs(path);
-    if (this.hasSyncMethod(fs, 'readFileSync')) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      return (fs as any).readFileSync(relativePath);
+    if (typeof fs.readFileSync === 'function') {
+      return fs.readFileSync(relativePath);
     }
     return null;
   }
 
   writeFileSync(path: string, data: Uint8Array): void {
     const { fs, relativePath } = this.getFs(path);
-    if (this.hasSyncMethod(fs, 'writeFileSync')) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (fs as any).writeFileSync(relativePath, data);
-    } else if (this.hasSyncMethod(this.writeLayer, 'writeFileSync')) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (this.writeLayer as any).writeFileSync(path, data);
+    if (typeof fs.writeFileSync === 'function') {
+      fs.writeFileSync(relativePath, data);
+    } else if (typeof this.writeLayer.writeFileSync === 'function') {
+      this.writeLayer.writeFileSync(path, data);
     }
   }
 
   statSync(path: string): FSStats | null {
     // Check write layer first
-    if (this.hasSyncMethod(this.writeLayer, 'statSync')) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      const s = (this.writeLayer as any).statSync(path);
+    if (typeof this.writeLayer.statSync === 'function') {
+      const s = this.writeLayer.statSync(path);
       if (s) return s;
     }
     const { fs, relativePath } = this.getFs(path);
-    if (this.hasSyncMethod(fs, 'statSync')) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      return (fs as any).statSync(relativePath);
+    if (typeof fs.statSync === 'function') {
+      return fs.statSync(relativePath);
     }
     return null;
   }
@@ -162,15 +153,13 @@ export class OverlayFS implements IFileSystem {
 
     // Get entries from the routed FS
     const { fs, relativePath } = this.getFs(path);
-    if (this.hasSyncMethod(fs, 'readdirSync')) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      for (const e of (fs as any).readdirSync(relativePath)) entries.add(e);
+    if (typeof fs.readdirSync === 'function') {
+      for (const e of fs.readdirSync(relativePath)) entries.add(e);
     }
 
     // Merge write layer entries
-    if (this.hasSyncMethod(this.writeLayer, 'readdirSync')) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      for (const e of (this.writeLayer as any).readdirSync(normalized)) entries.add(e);
+    if (typeof this.writeLayer.readdirSync === 'function') {
+      for (const e of this.writeLayer.readdirSync(normalized)) entries.add(e);
     }
 
     // Add mount point children
@@ -186,34 +175,100 @@ export class OverlayFS implements IFileSystem {
   }
 
   existsSync(path: string): boolean {
-    if (this.hasSyncMethod(this.writeLayer, 'existsSync')) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      if ((this.writeLayer as any).existsSync(path)) return true;
+    if (typeof this.writeLayer.existsSync === 'function') {
+      if (this.writeLayer.existsSync(path)) return true;
     }
     const { fs, relativePath } = this.getFs(path);
-    if (this.hasSyncMethod(fs, 'existsSync')) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      return (fs as any).existsSync(relativePath);
+    if (typeof fs.existsSync === 'function') {
+      return fs.existsSync(relativePath);
     }
     return false;
   }
 
   mkdirSync(path: string): void {
     const { fs, relativePath } = this.getFs(path);
-    if (this.hasSyncMethod(fs, 'mkdirSync')) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (fs as any).mkdirSync(relativePath);
-    } else if (this.hasSyncMethod(this.writeLayer, 'mkdirSync')) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (this.writeLayer as any).mkdirSync(path);
+    if (typeof fs.mkdirSync === 'function') {
+      fs.mkdirSync(relativePath);
+    } else if (typeof this.writeLayer.mkdirSync === 'function') {
+      this.writeLayer.mkdirSync(path);
     }
   }
 
   deleteFileSync(path: string): boolean {
     const { fs, relativePath } = this.getFs(path);
-    if (this.hasSyncMethod(fs, 'deleteFileSync')) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      return (fs as any).deleteFileSync(relativePath);
+    if (typeof fs.deleteFileSync === 'function') {
+      return fs.deleteFileSync(relativePath);
+    }
+    return false;
+  }
+
+  removeDirectorySync(path: string): DirectoryRemovalResult {
+    const normalized = this.normalizePath(path);
+    if (this.removalProtected(normalized)) return 'busy';
+
+    const { fs, relativePath } = this.getFs(normalized);
+    const writes = this.writeLayer;
+    // A persistent cache miss cannot establish either absence or emptiness.
+    if (!fs.syncMetadataComplete || !writes.syncMetadataComplete ||
+        !fs.statSync || !fs.readdirSync || !writes.statSync || !writes.readdirSync) {
+      return 'unsupported';
+    }
+    const base = fs.statSync(relativePath);
+    const written = writes.statSync(normalized);
+    const visible = written ?? base;
+    if (visible && visible.type !== 'dir') return 'not-directory';
+    if (fs.readdirSync(relativePath).length || writes.readdirSync(normalized).length) return 'not-empty';
+    if (!visible) return 'not-found';
+    if (base && written && !(fs === writes && relativePath === normalized)) return 'unsupported';
+
+    const owner = written ? writes : fs;
+    const ownedPath = written ? normalized : relativePath;
+    return owner.removeDirectorySync?.(ownedPath) ?? 'unsupported';
+  }
+
+  async removeDirectory(path: string): Promise<DirectoryRemovalResult> {
+    const normalized = this.normalizePath(path);
+    if (this.removalProtected(normalized)) return 'busy';
+    const { fs, relativePath } = this.getFs(normalized);
+    const writes = this.writeLayer;
+    if (fs.syncMetadataComplete && writes.syncMetadataComplete) {
+      return this.removeDirectorySync(normalized);
+    }
+
+    this.directoryRemovals.add(normalized);
+    try {
+      if (fs === writes && relativePath === normalized) {
+        return await (fs.removeDirectory?.(relativePath) ?? 'unsupported');
+      }
+      // Absence must stay true while the sole mutable backend commits.
+      if (this.immutablyAbsent(fs, relativePath)) {
+        return await (writes.removeDirectory?.(normalized) ?? 'unsupported');
+      }
+      if (this.immutablyAbsent(writes, normalized)) {
+        return await (fs.removeDirectory?.(relativePath) ?? 'unsupported');
+      }
+      return 'unsupported';
+    } finally {
+      this.directoryRemovals.delete(normalized);
+    }
+  }
+
+  private immutablyAbsent(fs: IFileSystem, path: string): boolean {
+    return fs.metadataImmutable === true && fs.syncMetadataComplete === true &&
+      !!fs.statSync && !!fs.readdirSync && !fs.statSync(path) && fs.readdirSync(path).length === 0;
+  }
+
+  private removalOverlaps(path: string): boolean {
+    for (const active of this.directoryRemovals) {
+      if (path === '/' || active === path || active.startsWith(path + '/') || path.startsWith(active + '/')) return true;
+    }
+    return false;
+  }
+
+  private removalProtected(path: string): boolean {
+    if (path === '/' || this.removalOverlaps(path)) return true;
+    for (const mount of this.mounts.keys()) {
+      if (mount === path || mount.startsWith(path + '/')) return true;
     }
     return false;
   }

@@ -1,10 +1,39 @@
 # Coding assessment, grading adapter e refundacao do Code Studio
 
-Status: planejado.
+Status: partes 1 e 2 implementadas; core das partes 03/04 com evidencia local,
+aceite final ainda aberto. CS-ADR-084 separa a entrega funcional, expansao de
+capacidades (05), UI/UX (06), linguagens (07) e Code Studio condicional (08).
 
 Data: 2026-11-06.
 
-Atualizado: 2026-11-09.
+Atualizado: 2026-12-09.
+
+Current scope decision: [CS-ADR-103 / D-04-20](./GRADING-VALIDATION-SCOPE.md).
+Close essential coding grading and a basic Quiz regression in 03/04. The broader
+group/policy/concurrency/weighted-result matrix moves to the
+[shared Code + Quiz program](../grading-cross-adapter-validation/README.md),
+after coding-core acceptance. Existing tests/evidence remain intact; no pass is
+created by transfer. E2E-01's typed delivery selection/reporting is locally
+qualified under CS-ADR-104 / D-04-21; the two bounded gradebook cases still need
+actual API/browser evidence. Next: core failures, then basic gradebook/Quiz
+proof. Roadmap 05-08 retains its existing order.
+
+Prioridade atual (CS-ADR-103, refinando CS-ADR-084): concluir o aceite do
+[fluxo basico de dois exercicios](./CORE-DELIVERY.md). A3, submissao/review/release
+e laboratorio compartilhado possuem provas locais; o usuario confirmou execucao
+como instrutor e aluno. Faltam os negativos e verificacoes de gradebook nomeados,
+walkthrough academico humano, catalogo/comandos de validacao e gates finais/CI.
+Nao reiniciar a preparacao do laboratorio nem investigacoes SDK ja qualificadas.
+Corrigir bloqueios demonstrados e executar as regressoes afetadas, sem declarar
+concluido o restante do programa.
+Priorizar o SDK; se a causa estiver em um componente interno, corrigi-lo de
+forma cirurgica, respeitando a arquitetura e o comportamento valido existente.
+Planos substituidos ficam em [archive/](./archive/README.md), fora da sequencia
+ativa. A etapa 05 trata de ambientes/capacidades; nenhum reparo necessario ao
+core espera por ela apenas por tocar o Emception.
+
+Resumo em portugues para alinhamento com o responsavel pelo Emception:
+[alteracoes realizadas, pendencias e propostas](./RESUMO-EMCEPTION-PT-BR.md).
 
 ## Objetivo
 
@@ -34,30 +63,40 @@ de assessment e sem obrigar o Lexical a conhecer regras academicas.
   test run, tentativa learner e revisao. Rotas, autorizacao e persistencia
   continuam na aplicacao.
 - O Emception sera consumido somente por seus exports publicos documentados.
-  Nada em `tools/emception/**` sera alterado por estes planos sem uma decisao
-  separada com o responsavel pelo produto.
-- Toda evolucao aprovada no Emception por causa deste programa deve ser
-  aditiva, opt-in e retrocompativel. Adicionar uma linguagem, toolchain,
-  runtime ou extension point e permitido; remover, renomear, restringir ou
-  mudar o default de uma capability existente nao e.
+  CS-ADR-054 autoriza correcoes e extensoes genericas do SDK, com contratos e
+  regressoes proprios. O Emception deve funcionar sem dependencias de coding,
+  grading, Learning, auth ou configuracao da GameGuild.
+- Novas capabilities do Emception devem ser aditivas, opt-in e retrocompativeis.
+  Correcoes genericas preservam comportamento valido, nao um defeito conhecido
+  como default. Remover APIs ou mudar contratos de forma incompativel exige uma
+  decisao registrada, nao uma condicional para grading.
 - Coding e grading se adaptam ao contrato publico do Emception. Uma
   conveniencia de grading nunca justifica retirar exports, toolchains, run
   types, configuracoes, demos ou comportamentos usados pelos consumidores
   atuais do Emception.
-- O pacote atual `@game-guild/emception-ui` sera preservado onde esta, com seus
-  contratos, componentes, testes e aliases. Estes planos nao o movem, editam,
-  consolidam, depreciam nem removem. Somente consumidores pertencentes
-  explicitamente ao novo fluxo de grading poderao adotar `coding-surface`;
-  demais consumidores permanecem como estao.
+- O pacote atual `@game-guild/emception-ui` continua onde esta, com seus
+  consumidores e comportamento preservados. Ajustes de contratos, imports e
+  composicao necessarios a separacao estao autorizados; nao remover o pacote
+  nem substituir sua UI pela experiencia de grading. Consumidores alheios ao
+  fluxo de grading nao sao migrados para `coding-surface`.
+- `@game-guild/grading-executor-code` sera o package privado do worker oficial,
+  seu bundle browser, testes e bindings historicos. Consome contratos publicos
+  de coding e Emception, sem depender de UI; devolve evidencia tecnica ao
+  backend. O motor generico `emception/testing` permanece no Emception.
 - `@game-guild/coding-surface` sera uma implementacao paralela para grading.
   Ela pode copiar codigo de `@game-guild/emception-ui`, mesmo que isso produza
   duplicacao intencional. Nao deve depender do package preservado nem transforma-lo
   em base compartilhada durante este programa.
 - Toda duplicacao criada ou encontrada sera registrada em
-  [`DUPLICATION-REGISTER.md`](./DUPLICATION-REGISTER.md) para decisao posterior
-  com o responsavel pelo Emception.
+  [`DUPLICATION-REGISTER.md`](./DUPLICATION-REGISTER.md). Revisar agora as copias
+  e acomodacoes causadas pela antiga restricao upstream; convergir somente
+  quando houver responsabilidade e contrato comuns comprovados.
 - O Code Studio antigo e evidencia historica, nao especificacao. Collections,
   assets, runners, layouts, JSON e UX antigos nao sao requisitos implicitos.
+- A implementacao inicial de coding-surface tambem nao e uma especificacao a
+  preservar. A parte 3.6 pode substituir componentes e evoluir contratos nossos
+  para atender autoria e resolucao de qualidade, sem remodelar grading ou
+  Emception. Evidencia de seguranca e dados reais permanecem protegidos.
 - Um Code Studio novo, caso seja aprovado, sera um plugin do Lexical para
   experimentar codigo. Ele nao sera um assessment e nao usara
   `grading-adapter-code`.
@@ -89,8 +128,9 @@ especial:
   pelos cenarios de validacao de coding.
 
 As partes sob ownership deste programa se adaptam a essa baseline. Uma
-divergencia encontrada no Emception vira proposta ao seu responsavel; nao vira
-rollback ou refatoracao oportunista dentro de coding/grading.
+divergencia encontrada no Emception recebe contrato e regressao na tool
+independente quando for um defeito generico (CS-ADR-054); nao vira rollback,
+acoplamento ao produto ou refatoracao oportunista dentro de coding/grading.
 
 ## Fronteiras alvo
 
@@ -100,8 +140,9 @@ rollback ou refatoracao oportunista dentro de coding/grading.
 | `@game-guild/coding` | definicao, respostas, resultados e validacao de coding | React, API, storage ou nota oficial |
 | `@game-guild/grading-adapter-code` | traducao entre coding e grading | UI, rotas, banco ou runner concreto |
 | `Assessments.CodeAdapter` | adapter servidor, worker e stages especificos de code | regras de quiz ou alteracoes no core por tipo |
+| `@game-guild/grading-executor-code` | integracao executavel oficial, budgets, receipts e artefatos historicos | nota academica, auth, UI ou imports de apps |
 | `@game-guild/coding-surface` | UI e sessao local de preview sobre APIs publicas do Emception | sessao autenticada, attempt, autorizacao ou persistencia academica |
-| `@game-guild/emception-ui` | superficie existente preservada | ser alterada ou removida por este programa |
+| `@game-guild/emception-ui` | superficie existente com comportamento preservado e contratos reconciliados | ser fonte de contrato do executor ou depender do worker servidor |
 | `apps/web` | composicao de rotas, personas, API e navegacao | regras academicas escondidas em componentes de rota |
 | Emception | IDE, workspace, toolchains e execucao neutra | regras de grading da GameGuild ou reducao de capabilities existentes para acomodar grading |
 | Code Studio futuro | experiencia Lexical de codigo, se aprovada | grading, assessment ou requisitos herdados automaticamente |
@@ -118,7 +159,7 @@ flowchart LR
     WEB["apps/web"]
     API["GameGuild.Learning.Assessments"]
     CODEADAPTER["Assessments.CodeAdapter"]
-    WORKER["Executor autoritativo de code"]
+    WORKER["@game-guild/grading-executor-code"]
     EMCEPTION["Emception public API"]
     LEXICAL["@game-guild/lexical-surface"]
     STUDIO["Code Studio futuro e condicional"]
@@ -133,6 +174,8 @@ flowchart LR
 
     CODEADAPTER --> API
     CODEADAPTER --> WORKER
+    WORKER --> CODING
+    WORKER --> EMCEPTION
     WEB --> API
 
     STUDIO -. capability publica .-> EMCEPTION
@@ -156,16 +199,74 @@ AIReview.
 | --- | --- | --- | --- |
 | 1 | [`01`](./01-domain-contracts-and-typescript-adapter.md) | dominio coding e adapter TypeScript | contratos e testes de conformidade fechados |
 | 2 | [`02`](./02-backend-code-adapter-boundary.md) | modulo backend separado e core sem code | build, testes e arquitetura backend verdes |
-| 3 | [`03`](./03-coding-surface-and-web-integration.md) | coding-surface paralela e composicao web de grading | autoria, learner e grader de grading usando a nova superficie; emception-ui preservado |
-| 4 | [`04`](./04-end-to-end-validation-and-cutover.md) | E2E, auditoria de capabilities e cutover | fluxo oficial e negativos de acesso aprovados |
-| 5 | [`05`](./05-emception-capability-and-language-review.md) | orquestracao da expansao aditiva de linguagens | baseline comum aprovada e decisao independente por linguagem |
-| 6 | [`06`](./06-code-studio-discovery-and-refoundation.md) | descoberta e eventual refundacao do Code Studio | decisao explicita de produto e arquitetura |
+| 3 | [`03`](./03-coding-surface-and-web-integration.md) | integracao funcional de autoria, resolucao e revisao; function e standard-io em C++/WASI | gates dos seis subplanos no corte CS-ADR-084; runtime, dados, usabilidade basica e consumidores comprovados |
+| 3.R | [Emception independence checkpoint](./EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md) | executor separado, SDK generico e regressoes dos consumidores afetados | dependencia demonstrada define o bloqueio; pendencias de expansao possuem destino explicito, nunca falso sucesso |
+| 4 | [`04`](./04-end-to-end-validation-and-cutover.md) | E2E e aceite do core academico ja integrado | fluxo oficial, erros/acesso, gradebook, laboratorio humano, builds e CI aprovados |
+| 5 | [`05`](./05-execution-environments-and-capabilities.md) | ambientes existentes, canvas e capacidades adicionais de coding | 03/04 aceitos; contratos, execucao real e compatibilidade por capacidade |
+| 6 | [`06`](./06-coding-surface-ui-and-ux.md) | UI/UX do instrutor, aluno e revisor sobre as capacidades entregues | 05 aceito; tarefas, layouts, acessibilidade e aceite humano |
+| 7 | [`07`](./07-emception-capability-and-language-review.md) | expansao aditiva de linguagens, com subplanos proprios | 03-06 aceitos; baseline comum e decisao independente por linguagem |
+| 8 | [`08`](./08-code-studio-discovery-and-refoundation.md) | descoberta e eventual refundacao do Code Studio | decisao de produto; contratos estaveis e baseline de linguagens pertinente |
 
 Nao se inicia a fase 2 enquanto a fase 1 estiver apenas parcialmente definida.
-As fases 5 e 6 nao bloqueiam o fluxo inicial de coding assessment nas linguagens
-ja suportadas. Elas nao autorizam por si mesmas mudancas no Emception.
+As fases 05-08 nao bloqueiam o aceite do core delimitado em 03/04. O checkpoint
+3.R conserva suas evidencias e regressoes; defeitos que afetem o core sao
+corrigidos na fase afetada. Material substituido foi movido para
+[archive/](./archive/README.md), sem etapa ou gate proprio na sequencia ativa.
+Os planos 05/06 nao reutilizam os IDs CODE-POL. Linguagens e Code Studio foram
+renumerados, com links atualizados e historico preservado.
 
-A parte 5 e executada por subplanos. O baseline comum precede todos; JavaScript
+### Core proof and repairs in the affected phase
+
+CS-ADR-062 withdraws the scheduled polishing phase from CS-ADR-043. Preserve
+CS-ADR-041's required basic coding/grading proof in parts 03/04. Prove simple
+`function` and `standard-io` exercises through
+authoring, publication, a real learner attempt, official review, release and
+learner result retrieval. A local execution, unit count or standalone IDE
+does not prove official grading.
+
+The [part 4 acceptance plan](./04-end-to-end-validation/06-acceptance-and-develop-integration.md)
+defines the mandatory core oracle and evidence handoff. Keep the
+[single findings register](./emception-independence/FINDINGS.md):
+errors remain errors, unsupported resources remain explicitly unavailable and
+each confirmed defect retains its reproducer, owner and repair oracle. Do not
+hide failures, reduce assertions or silently cancel existing required UX work.
+CS-ADR-084 makes the core and remaining E2E safety/acceptance work the scope for
+closing 03/04. CS-REF-10 and expanded environments move to 05; broader CS-REF-17
+UX moves to 06. Preserve required core usability, all case IDs and failure
+evidence. Demonstrated dependencies and affected-consumer regressions block
+their flow; broader checkpoint evidence stays separate. Generic
+repairs have standing authorization with contract/compatibility evidence;
+unrelated products and incompatible scope changes still require a decision.
+
+Use the [SDK-first policy](./EMCEPTION-INDEPENDENCE-AND-RECONCILIATION.md#sdk-first-repair-policy)
+to select a public-contract correction or a surgical internal repair. Contract,
+independent failing test, implementation and compatibility gates belong to the
+same repair. Parts 03/04 retain their original evidence and progress. Optional
+extensions and explicit unrelated-product deferrals remain separate. The new
+05/06 phases have explicit product scope; no automatic polishing phase returns.
+CS-ADR-085 reconstructs [part 03](./03-coding-surface-and-web-integration.md)
+as a completion plan: contracts/authoring (03-A), learner/review/host behavior
+(03-B), then human acceptance and part-04 CI handoff (03-C). Packages, consumer
+integration and the shared lab already exist. The
+[baseline](./03-coding-surface/BASELINE.md) distinguishes local proof, missing
+qualification and confirmed defects. Former gate IDs remain mapped in
+[TRACEABILITY.md](./03-coding-surface/TRACEABILITY.md); historical instructions
+and the long execution ledger are in the dated archive.
+
+The compact [state](./03-coding-surface/IMPLEMENTATION-STATE.md), governance,
+current gates and consumer map govern execution. Core part-04 preparation and
+named oracles continue alongside part 03; their final acceptance stays open
+until local core/human gates and E2E-00 official CI are complete. This avoids
+requiring E2E-00 before the proofs needed to close it. No case, failure or
+artifact/conditional provenance requirement is waived. A new independent IDE
+release is not a prerequisite for an unchanged-runtime consumer.
+
+A parte 4 tambem possui sequencia interna obrigatoria. Catalogo, lifecycle,
+contratos/API, browser, laboratorio web e aceite ficam em
+[`04-end-to-end-validation/`](./04-end-to-end-validation/), com estado e
+decisoes persistentes para que a validacao nao dependa da conversa.
+
+A parte 7 e executada por subplanos. O baseline comum precede todos; JavaScript
 precede TypeScript; Ruby, SQL e C# podem avancar independentemente depois da
 baseline. Suporte no Emception, preview GameGuild e grading oficial possuem
 gates distintos.
@@ -177,14 +278,21 @@ na mesma linha de trabalho ate o fechamento do catalogo E2E da parte 04. Somente
 depois de todos os gates dessas quatro partes passarem sera aberto um PR unico
 para `develop`, contendo dominio, adapters, backend, superficie e validacao.
 
-A parte 05 usa outra cadencia: cada linguagem e uma entrega independente. O
+Keep generic SDK/internal repairs and product integration in reviewable commits,
+with the Emception architecture and compatibility evidence available to its
+maintainer. PR review is not a repeated permission gate for each in-scope fix.
+No part-05 delivery or new release is required to validate repairs needed for
+the current core. After the 01-04 PR, parts 05 and 06 use scoped, independently
+validated deliveries without mixing new languages into those changes.
+
+A parte 07 usa outra cadencia: cada linguagem e uma entrega independente. O
 suporte e implementado e validado integralmente em sua propria branch; depois,
 abre-se um PR exclusivo dessa linguagem para `develop`. JavaScript deve estar
 integrado antes de iniciar o PR de TypeScript. Ruby, SQL e C# podem avancar em
 paralelo depois da baseline, mas nenhuma branch pode depender de codigo ainda
 nao integrado de outra linguagem.
 
-Se o subplano 5.0 exigir codigo compartilhado, essa fundacao recebe um PR
+Se o subplano 7.0 exigir codigo compartilhado, essa fundacao recebe um PR
 preparatorio separado para `develop` e deve ser integrada antes dos PRs de
 linguagem. O processo posterior de release da `main` permanece fora deste
 roadmap; cada PR apenas cumpre o requisito de changeset vigente quando ele for
@@ -193,7 +301,7 @@ aplicavel.
 Documento transversal:
 [`DUPLICATION-REGISTER.md`](./DUPLICATION-REGISTER.md) registra todas as copias
 aceitas entre a superficie preservada e os novos packages. Ele deve acompanhar
-as partes 1, 3, 4 e 5.
+as partes 1, 3, 4, 5, 6, 7 e 8 quando houver copia ou convergencia.
 
 ## Matriz de preservacao do Emception
 
@@ -201,10 +309,12 @@ as partes 1, 3, 4 e 5.
 | --- | --- | --- |
 | 1 | contratos GameGuild descrevem identidades e reports sem importar Emception | nenhuma |
 | 2 | backend recebe reports por portas proprias; nao altera o runtime browser | nenhuma |
-| 3 | `coding-surface` compoe somente APIs publicas e se adapta a elas | nenhuma |
-| 4 | o cutover troca apenas consumidores de grading explicitamente selecionados | nenhuma |
-| 5 | pode propor novas capabilities e linguagens de forma aditiva | nenhuma; breaking change fica fora deste programa |
-| 6 | Code Studio futuro consome capabilities publicas existentes | nenhuma |
+| 3 / 3.R | `coding-surface` usa APIs publicas; o checkpoint extrai o executor e corrige SDK/consumidores com contratos genericos | nenhuma; compatibilidade e independencia obrigatorias |
+| 4 | valida e aceita o cutover dos consumidores de grading realizado na parte 3 | nenhuma |
+| 5 | integra ambientes/capacidades publicas; corrige SDK e causas internas pontuais quando necessario | nenhuma; independencia e compatibilidade obrigatorias |
+| 6 | reorganiza a UI/UX propria consumindo os contratos comprovados | nenhuma; nao redesenha a IDE independente |
+| 7 | adiciona linguagens de forma aditiva | nenhuma; breaking change exige decisao propria |
+| 8 | Code Studio futuro consome capabilities publicas existentes | nenhuma |
 
 Nesta matriz, "aditiva" significa que packages, exports, toolchains, run types,
 defaults, demos e consumidores existentes continuam validos. Duplicar uma
@@ -229,8 +339,9 @@ core bloqueiam a fase.
 
 O CI distingue dois impactos que nao podem ser confundidos:
 
-- mudancas em coding, `grading-adapter-code`, `coding-surface`, `CodeAdapter` ou
-  seus consumidores executam o ciclo de coding como validacao de consumidor;
+- mudancas em coding, `grading-adapter-code`, `grading-executor-code`,
+  `coding-surface`, `CodeAdapter` ou seus consumidores executam o ciclo de
+  coding como validacao de consumidor;
 - somente mudancas reais nas fontes, build, empacotamento ou release do
   Emception entram no escopo produtor de artifact e publicacao do Emception.
 
@@ -248,17 +359,21 @@ rollback operacional. Nao se altera snapshot sem migration correspondente.
 
 ### `EMCEPTION-GATE`
 
-Ausencia de uma API publica do Emception vira um achado, nao um patch local.
-Somente uma decisao do responsavel pelo produto pode abrir um plano upstream.
-Enquanto isso, o escopo do novo consumidor permanece bloqueado ou e reduzido
-explicitamente; a capability existente do Emception nao e alterada.
+Ausencia de uma API publica do Emception vira um achado com contrato generico,
+teste independente e correcao no modulo responsavel, conforme CS-ADR-054/062.
+Priorizar o SDK; uma causa interna comprovada recebe reparo cirurgico na camada
+correta, mantendo sua arquitetura e compatibilidade.
+Nao reduzir o escopo apenas porque a correcao e upstream; nao criar copia do
+runtime, import privado ou regra de produto no SDK. Pedir decisao para conflito
+estrutural, dependencia nao declarada, ampliacao de escopo ou incompatibilidade
+real. Revalidar a tool independente e todos os consumidores afetados.
 
 ### `EMCEPTION-NON-REGRESSION-GATE`
 
-Mesmo depois de uma evolucao upstream ser aprovada, ela so pode entrar neste
-programa quando:
+Uma evolucao generica autorizada por CS-ADR-054/062 fecha seu gate quando:
 
-- for aditiva e opt-in, preservando o comportamento default;
+- introduzir capacidades aditivas/opt-in ou corrigir defeitos com contratos e
+  regressoes, preservando defaults validos;
 - mantiver packages, exports, toolchains, run types e configuracoes publicas
   existentes;
 - nao levar politica, DTO ou workflow academico para dentro do Emception;
@@ -272,24 +387,27 @@ executada como parte do grading.
 
 ### `CUTOVER-GATE`
 
-O cutover deste programa troca somente os fluxos de grading explicitamente
-selecionados para `coding-surface`. Ele nao autoriza remover ou modificar
-`@game-guild/emception-ui`, seus aliases, testes ou demais consumidores. Codigo
-substituido dentro dos fluxos novos so e removido depois que os consumidores
-desse escopo foram migrados e os testes adjacentes passaram.
+O cutover deste programa ja trocou, na parte 3, somente os fluxos de grading
+explicitamente selecionados para `coding-surface`. A parte 4 valida e aceita
+essa integracao; nao executa uma segunda migracao. O gate nao autoriza remover
+ou redesenhar `@game-guild/emception-ui`, o coding assignment preservado ou
+demais consumidores. Ajustes compativeis de contrato, import, composicao e
+testes seguem CS-ADR-054/062. Remocao posterior exige trabalho separado e
+evidencia de cobertura equivalente.
 
 ### `DUPLICATION-GATE`
 
 Copias entre `emception-ui` e `coding-surface` sao permitidas e nao bloqueiam a
 entrega. Cada copia deve registrar origem, destino, motivo, divergencias e
-responsavel no registro de duplicacoes. Nenhuma sincronizacao ou abstracao
-compartilhada sera criada sem revisao posterior com o responsavel pelo
-Emception.
+responsavel no registro de duplicacoes. EMC02-D avalia se ha contrato publico
+generico que justifique convergencia, com regressao dos consumidores e registro
+da decisao. A permissao de melhorar o SDK nao obriga consolidar UIs nem manter
+uma duplicacao usada apenas para contornar um defeito corrigivel no SDK.
 
 ### `DISCOVERY-GATE`
 
 Nenhum package novo de Code Studio sera iniciado antes das perguntas e provas
-do plano 06. O resultado valido da descoberta pode ser inclusive nao criar o
+do plano 08. O resultado valido da descoberta pode ser inclusive nao criar o
 package.
 
 ## Regra de validacao
@@ -310,20 +428,22 @@ review, release ou resultado learner tambem seguem
 
 ## Estado do programa
 
-| ID | Estado inicial | Evidencia de conclusao |
+| ID | Estado atual | Evidencia de conclusao |
 | --- | --- | --- |
-| `CODE-FOUNDATION` | pendente | plano 01 concluido |
-| `CODE-BACKEND` | pendente | plano 02 concluido |
-| `CODE-SURFACE` | pendente | plano 03 concluido |
-| `CODE-E2E` | pendente | plano 04 concluido |
-| `EMCEPTION-BASELINE` | pendente | subplano 5.0 aprovado |
-| `EMCEPTION-JAVASCRIPT` | bloqueado por baseline | subplano 5.1 classificado |
-| `EMCEPTION-TYPESCRIPT` | bloqueado por baseline e JavaScript | subplano 5.2 classificado |
-| `EMCEPTION-RUBY` | bloqueado por baseline | subplano 5.3 classificado |
-| `EMCEPTION-SQL` | bloqueado por baseline | subplano 5.4 classificado |
-| `EMCEPTION-CSHARP` | bloqueado por baseline | subplano 5.5 classificado |
-| `CODE-STUDIO-DISCOVERY` | pendente | decisao registrada pelo plano 06 |
-| `DUPLICATION-REGISTER` | inventario inicial | atualizado a cada copia e revisado na parte 5 |
+| `CODE-FOUNDATION` | concluido em 2026-11-18 | plano 01, packages, fixtures, ADR e testes isolados concluidos |
+| `CODE-BACKEND` | implementado; evidencia no plano 02 | revalidar regressoes afetadas no aceite integrado |
+| `CODE-SURFACE` | core local comprovado; aceite aberto | plano 03 no corte CS-ADR-084 |
+| `CODE-E2E` | core/laboratorio locais comprovados; aceite aberto | negativos, gradebook, humano e CI da parte 04 |
+| `CODE-CAPABILITIES` | planejado; depende de 03/04 | parte 05 e seu state.md |
+| `CODE-UX-EXPANSION` | planejado; depende de 05 | parte 06 e seu state.md |
+| `EMCEPTION-BASELINE` | depende de 03-06 e baseline independente pertinente | subplano 7.0 aprovado |
+| `EMCEPTION-JAVASCRIPT` | bloqueado por baseline | subplano 7.1 classificado |
+| `EMCEPTION-TYPESCRIPT` | bloqueado por baseline e JavaScript | subplano 7.2 classificado |
+| `EMCEPTION-RUBY` | bloqueado por baseline | subplano 7.3 classificado |
+| `EMCEPTION-SQL` | bloqueado por baseline | subplano 7.4 classificado |
+| `EMCEPTION-CSHARP` | bloqueado por baseline | subplano 7.5 classificado |
+| `CODE-STUDIO-DISCOVERY` | pendente | decisao registrada pelo plano 08 |
+| `DUPLICATION-REGISTER` | atualizado pela parte 1 | atualizado a cada copia; reconciliacao em EMC02-D e nas fases consumidoras |
 
 O estado desta tabela deve ser atualizado ao final de cada fase, junto com os
 comandos executados e os blockers restantes. Um plano so recebe estado

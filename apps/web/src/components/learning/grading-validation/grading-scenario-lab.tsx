@@ -2,6 +2,7 @@
 
 import {
   inspectGradingScenarioAction,
+  operateGradingScenarioAction,
   prepareGradingScenarioAction,
   resetGradingScenarioAction,
   verifyGradingScenarioAction,
@@ -133,6 +134,7 @@ export function GradingScenarioLab({
     null,
   );
   const [pending, startTransition] = useTransition();
+  const [resetDialogOpen, setResetDialogOpen] = useState(false);
   const labRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -221,6 +223,7 @@ export function GradingScenarioLab({
   }
 
   function reset() {
+    setResetDialogOpen(false);
     startTransition(async () => {
       record(
         await resetGradingScenarioAction({
@@ -228,6 +231,12 @@ export function GradingScenarioLab({
           scenarioKey: scenario.key,
         }),
       );
+    });
+  }
+
+  function operate(operationKey: string) {
+    startTransition(async () => {
+      record(await operateGradingScenarioAction({ adapterKey: adapter.key, scenarioKey: scenario.key, operationKey }));
     });
   }
 
@@ -385,6 +394,18 @@ export function GradingScenarioLab({
             </div>
           </section>
 
+          {adapter.operations?.length ? (
+            <div className="flex flex-wrap items-center gap-2 border-t pt-5" aria-label="Scenario operations">
+              {adapter.operations.map(operation => (
+                <Button key={operation.key} type="button" variant="outline"
+                  disabled={pending || !state?.prepared || state.declaredCheckpoint !== operation.checkpoint}
+                  onClick={() => operate(operation.key)}>
+                  <Play className="size-4" />{operation.label}
+                </Button>
+              ))}
+            </div>
+          ) : null}
+
           <div className="flex flex-col gap-4 border-t pt-5 sm:flex-row sm:items-center sm:justify-between">
             <label className="flex items-center gap-3 text-sm">
               <Switch
@@ -419,7 +440,7 @@ export function GradingScenarioLab({
                 )}
                 Verify
               </Button>
-              <AlertDialog>
+              <AlertDialog open={resetDialogOpen} onOpenChange={setResetDialogOpen}>
                 <AlertDialogTrigger
                   data-testid="grading-scenario-reset-trigger"
                   render={

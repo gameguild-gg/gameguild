@@ -52,6 +52,9 @@ const nextConfig: NextConfig = {
     "@game-guild/courses",
     "@game-guild/dotnet-wasm",
     "@game-guild/emception-ui",
+    "@game-guild/coding",
+    "@game-guild/coding-surface",
+    "@game-guild/grading-adapter-code",
     "emception",
     "@gameguild/emception-browser",
     "@gameguild/emception-react",
@@ -220,6 +223,14 @@ const nextConfig: NextConfig = {
         source: "/_next/static/chunks/:file(emception-toolchain.*)",
         headers: [
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+          { key: "Cross-Origin-Embedder-Policy", value: "credentialless" },
+        ],
+      },
+      // Turbopack uses a shared bootstrap, not the Worker constructor's name.
+      // Isolated activity pages need COEP on that entry script as well.
+      {
+        source: "/_next/static/chunks/:file(turbopack-worker-.*)",
+        headers: [
           { key: "Cross-Origin-Embedder-Policy", value: "credentialless" },
         ],
       },

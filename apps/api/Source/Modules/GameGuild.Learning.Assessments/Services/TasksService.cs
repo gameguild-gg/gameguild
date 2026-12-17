@@ -17,7 +17,8 @@ namespace GameGuild.Learning.Assessments;
 public class TasksService(
     IApplicationDbContext context,
     IPermissionQueryService permissionQueryService,
-    ILogger<TasksService> logger) : ITasksService
+    ILogger<TasksService> logger,
+    ICourseAccessEvaluator courseAccess) : ITasksService
 {
     // Grading work is projected only for contextual reviewers:
     // Program.{courseId}.Review in the actor's tenant, plus same-tenant creators and system admins.
@@ -35,6 +36,20 @@ public class TasksService(
                         e.DeletedAt == null)
             .ToListAsync().ConfigureAwait(false);
         var enrolledCourseIds = enrollments.Select(e => e.CourseId).Distinct().ToList();
+        var enrolledCourses = await context.Set<Program>()
+            .AsNoTracking()
+            .Where(course => enrolledCourseIds.Contains(course.Id) && course.DeletedAt == null)
+            .ToListAsync().ConfigureAwait(false);
+        var authorizedCourseIds = new HashSet<Guid>();
+        foreach (var course in enrolledCourses)
+        {
+            if ((await courseAccess.GetCapabilitiesAsync(course).ConfigureAwait(false)).CanLearn)
+            {
+                authorizedCourseIds.Add(course.Id);
+            }
+        }
+        enrollments = enrollments.Where(enrollment => authorizedCourseIds.Contains(enrollment.CourseId)).ToList();
+        enrolledCourseIds = authorizedCourseIds.ToList();
 
         var courseTitles = managedCourses.ToDictionary(kv => kv.Key, kv => kv.Value);
         var missingTitleIds = enrolledCourseIds.Where(id => !courseTitles.ContainsKey(id)).ToList();

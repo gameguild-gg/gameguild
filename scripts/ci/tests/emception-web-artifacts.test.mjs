@@ -26,6 +26,18 @@ function step(source, name) {
   return next < 0 ? source.slice(start) : source.slice(start, next);
 }
 
+function assertExecutorCommands(source, required) {
+  assert.match(source, /^ {8}run: \|$/m);
+  const commands = source.split('\n').filter(line => /^ {10}\S/.test(line)).map(line => line.trim());
+  let previous = -1;
+  for (const command of required) {
+    const position = commands.indexOf(command);
+    assert.ok(position > previous, `Missing or out-of-order executor command: ${command}`);
+    previous = position;
+  }
+  assert.doesNotMatch(source, /tools\/emception\/grading|toolchain (build|release)|build:emception|emception-ide|continue-on-error:|allow-failure| {8}if:|--no-sandbox/);
+}
+
 function pullRequestBranches(source) {
   const marker = '\n  pull_request:\n';
   const start = source.indexOf(marker);
@@ -48,8 +60,57 @@ function pullRequestBranches(source) {
 }
 
 const web = job(pr, 'web');
+const coding = job(pr, 'coding');
 const producer = job(emception, 'build-test-package');
+const policy = job(pr, 'repository-policy');
 const acquire = step(web, 'Acquire verified Toolchain release for Web');
+const codingAcquire = step(coding, 'Acquire verified Toolchain release for coding');
+
+test('both coding CI consumers execute the complete current automatic profile', () => {
+  for (const [source, name] of [[coding, 'Run coding assessment browser cycle'],
+    [producer, 'Run instructor and learner coding assessment cycle']]) {
+    const cycle = step(source, name);
+    assert.match(cycle, /^ {8}run: pnpm coding:validation:full$/m);
+    assert.match(cycle, /UseSharedCompilation: "false"/);
+    assert.match(cycle, /DOTNET_PROCESSOR_COUNT: "2"/);
+    assert.doesNotMatch(cycle, /continue-on-error:|allow-failure| {8}if:|\|\| true/);
+    const controls = step(source, 'Verify current coding cycle contracts');
+    for (const suite of ['coding-cycle-toolchain-support', 'coding-cycle-editor-support', 'coding-cycle-web-runtime']) {
+      assert.ok(controls.includes(`apps/web/scripts/${suite}.test.mjs`));
+    }
+    assert.ok(source.indexOf('Verify current coding cycle contracts') < source.indexOf(name));
+    assert.match(step(source, 'Install Chrome for the official coding worker'), /playwright install --with-deps chrome/);
+    const restore = step(source, 'Restore coding host and parity projects');
+    assert.ok(restore.includes('dotnet restore apps/api/Source/GameGuild.API/GameGuild.API.csproj --disable-parallel'));
+    assert.ok(restore.includes('dotnet restore apps/api/tests/GameGuild.Learning.Assessments.CodeAdapter.UnitTests/GameGuild.Learning.Assessments.CodeAdapter.UnitTests.csproj --disable-parallel'));
+    assert.doesNotMatch(restore, /continue-on-error:| {8}if:|\|\| true/);
+    assert.ok(source.indexOf('Restore coding host and parity projects') < source.indexOf(name));
+    assert.match(step(source, 'Prepare disposable coding test environment'), /run: node scripts\/ci\/prepare-coding-test-environment[.]mjs/);
+    assert.ok(source.indexOf('Prepare disposable coding test environment') < source.indexOf(name));
+    assert.ok(step(source, 'Pull pinned coding-cycle PostgreSQL image').includes('docker tag "$GAMEGUILD_TEST_POSTGRES_17_IMAGE" postgres:17-alpine'));
+  }
+  assert.ok(producer.includes('uses: ./.github/actions/setup-dotnet'));
+});
+
+test('the existing web cycle recipe cannot re-enter the obsolete IDE driver', async () => {
+  const webPackage = JSON.parse(await readFile(new URL('../../../apps/web/package.json', import.meta.url), 'utf8'));
+  assert.match(webPackage.scripts['test:browser:coding-cycle'], /&& pnpm --workspace-root coding:validation:full$/);
+  for (const suite of ['coding-cycle-toolchain-support', 'coding-cycle-editor-support', 'coding-cycle-web-runtime']) {
+    assert.ok(webPackage.scripts['test:browser:coding-cycle'].includes(`${suite}.test.mjs`));
+  }
+  assert.doesNotMatch(webPackage.scripts['test:browser:coding-cycle'], /node scripts\/coding-cycle-browser-e2e[.]mjs|\|\| true/);
+});
+
+test('coding profiles publish only normalized reports, not private source logs or scenarios', () => {
+  for (const source of [coding, producer]) {
+    const upload = step(source, 'Upload coding assessment evidence');
+    assert.match(upload, /if: always\(\)/);
+    assert.ok(upload.includes('apps/web/test-results/coding-grading-validation/profile-*/report.json'));
+    assert.ok(upload.includes('apps/web/test-results/coding-grading-validation/profile-*/candidate-*/report.json'));
+    assert.ok(upload.includes('apps/web/test-results/coding-grading-validation/profile-*/candidate-*/report.md'));
+    assert.doesNotMatch(upload, /coding-cycle\n|coding-surface-refoundation|coding-grading-scenarios|\/logs\b|\/manifest[.]json/);
+  }
+});
 
 const clientGateName = 'Test client credentials, MFA, auth factory, transport and generator contracts';
 const clientSuites = [
@@ -109,6 +170,52 @@ test('the acquired release must pass frozen identity verification before Web dep
   assert.ok(web.indexOf('Verify acquired frozen Toolchain identity') < web.indexOf('Build Web runtime dependencies'));
 });
 
+test('the coding lane independently acquires and verifies the exact Toolchain release', () => {
+  assert.match(coding, /timeout-minutes: 360/);
+  assert.match(codingAcquire, /id: emception-coding-release/);
+  assert.ok(codingAcquire.includes('SOURCE_TREE_SHA="$(git rev-parse \'HEAD^{tree}\')" python3 scripts/ci/acquire-emception-release.py --wait-seconds 19800'));
+  assert.ok(codingAcquire.includes('SOURCE_HEAD_SHA: ${{ needs.classify.outputs.headSha }}'));
+  assert.ok(codingAcquire.includes('CHANGED_PATHS: ${{ needs.classify.outputs.changedFiles }}'));
+  assert.ok(codingAcquire.includes('GH_TOKEN: ${{ github.token }}'));
+  assert.match(coding, /permissions:\n {6}contents: read\n {6}actions: read/);
+
+  const verify = step(coding, 'Verify acquired frozen Toolchain identity');
+  assert.match(verify, /if: steps\.emception-coding-release\.outputs\.required == 'true'/);
+  assert.match(verify, /await verifyCodingCycleToolchain/);
+  assert.ok(coding.indexOf('Acquire verified Toolchain release for coding') < coding.indexOf('Build coding runtime dependencies'));
+  assert.ok(coding.indexOf('Verify acquired frozen Toolchain identity') < coding.indexOf('Build coding runtime dependencies'));
+  assert.doesNotMatch(codingAcquire + verify, /continue-on-error|allow-failure|\|\| true|--no-sandbox/);
+});
+
+test('repository policy builds only public executor SDK prerequisites before the owned package', () => {
+  const contracts = step(policy, 'Verify grading and JavaScript runtime contracts');
+  assertExecutorCommands(contracts, [
+    'pnpm --filter emception run build:ts',
+    'pnpm --filter @gameguild/emception-xterm run build',
+    'pnpm --filter @gameguild/emception-browser run build',
+    'pnpm --filter @game-guild/grading-executor-code test',
+  ]);
+});
+
+test('coding CI executes packaged native controls and retains their private technical evidence', () => {
+  const native = step(coding, 'Verify packaged Code executor');
+  assertExecutorCommands(native, ['test', 'test:consumers', 'test:migration', 'test:runtime:extraction']
+    .map(command => `pnpm --filter @game-guild/grading-executor-code ${command}`));
+  assert.ok(coding.indexOf('Build coding runtime dependencies') < coding.indexOf('Verify packaged Code executor'));
+  assert.ok(coding.indexOf('Verify packaged Code executor') < coding.indexOf('Run coding assessment browser cycle'));
+  assert.doesNotMatch(native, /continue-on-error:|allow-failure| {8}if:|--no-sandbox/);
+  assert.match(step(coding, 'Upload coding assessment evidence'), /packages\/features\/grading-executor-code\/test-results/);
+});
+
+test('executor CI cannot replace an actual required command with an echo, comment or condition', () => {
+  const native = step(coding, 'Verify packaged Code executor');
+  const command = 'pnpm --filter @game-guild/grading-executor-code test:runtime:extraction';
+  for (const replacement of [`echo ${command}`, `# ${command}`, `if false; then ${command}; fi`]) {
+    assert.throws(() => assertExecutorCommands(native.replace(command, replacement), [command]));
+  }
+  assert.throws(() => assertExecutorCommands(native + '\n        if: false', [command]));
+});
+
 test('the producer publishes only after release gates and before the independent browser cycle', () => {
   const prepare = step(producer, 'Prepare verified Toolchain CDN provenance');
   const upload = step(producer, 'Upload verified Toolchain CDN for Web');
@@ -133,6 +240,7 @@ test('producer detection covers every source or workflow change that requires de
     assert.ok(matches.test(path), 'Producer does not run for: ' + path);
   }
   assert.equal(matches.test('docs/readme.md'), false);
+  assert.equal(matches.test('packages/features/coding-surface/src/coding-surface.tsx'), false);
   for (const helper of ['web-runtime', 'grading-transport', 'grading-observer']) {
     for (const suffix of ['.mjs', '.test.mjs']) {
       assert.ok(matches.test(`apps/web/scripts/coding-cycle-${helper}${suffix}`));

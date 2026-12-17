@@ -434,6 +434,15 @@ class ArtifactContractTests(unittest.TestCase):
                 with self.subTest(path=path):
                     self.assertTrue(release.needs_source_release([path]))
 
+    def test_product_executor_alone_does_not_rebuild_or_hide_real_sdk_changes(self):
+        executor = "packages/features/grading-executor-code/browser.ts"
+        self.assertFalse(release.needs_source_release([executor]))
+        for sdk in ["tools/emception/packages/browser/src/createEmception.ts",
+                    "tools/emception/toolchain/toolchain.lock.json",
+                    "tools/emception/scripts/stage-core-cdn.mjs"]:
+            with self.subTest(sdk=sdk):
+                self.assertTrue(release.needs_source_release([executor, sdk]))
+
     def test_rejects_invalid_repository_and_source_identity(self):
         for repository in ["../outside", "owner/..", "owner/.", "owner/repo?token=secret", "https://example.test/repo"]:
             with self.subTest(repository=repository), self.assertRaises(ValueError):
