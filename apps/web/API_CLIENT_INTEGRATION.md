@@ -274,6 +274,16 @@ its BFF routes:
 Current tree: 11 raw `fetch()` calls in 9 files, all in those two categories. Zero raw
 calls to a GameGuild backend or `/api` BFF URL.
 
+### Scope decision (2026-12-17, issue #1587)
+
+Maintainer decision: third-party API integrations and browser asset/script loads are out
+of scope for the generated client. `@game-guild/client` is the GameGuild API client and
+deliberately refuses hosts outside its SSRF allowlist, so Drive/Turnstile/GitHub/telemetry
+traffic and pyodide/WASM loads stay on the platform `fetch`. The ratchet enforces this
+scope instead of merely tolerating it: every baseline note must start with
+`third-party:` or `browser asset:`, so a GameGuild API or BFF call cannot be parked here
+with an arbitrary justification.
+
 `scripts/api-client-fetch.mjs` (run in PR Verify as "API client raw-fetch ratchet") keeps
 it that way. It reads `scripts/api-client-fetch-baseline.json`, where every raw `fetch()`
 file is listed with its call count and a note naming its category and why. The check

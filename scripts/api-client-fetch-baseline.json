@@ -1,5 +1,5 @@
 {
-  "$comment": "Raw fetch() sites in apps/web/src. `fetch` is the recorded call count; `note` says why the generated @game-guild/client cannot serve it (third-party API, binary/stream transport, or a same-origin BFF hop still awaiting migration to the generated client — issue #1587). Regenerate with `node scripts/api-client-fetch.mjs --update`; never add an entry without a note.",
+  "$comment": "Raw fetch() sites in apps/web/src. Every GameGuild API call and same-origin /api BFF hop goes through @game-guild/client; this file only pins traffic the generated client cannot serve, and each note must start with \"third-party:\" or \"browser asset:\" (maintainer scope decision on issue #1587: external SDK-less integrations and script/WASM loads stay on the platform fetch). Regenerate with `node scripts/api-client-fetch.mjs --update`; never add an entry without a note.",
   "allow": {
     "src/components/block-content-editor/extras/code-studio/runners/pyodide-worker/pyodide-runtime.ts": {
       "fetch": 1,
