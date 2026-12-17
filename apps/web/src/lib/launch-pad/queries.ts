@@ -1,5 +1,5 @@
 import { auth, getToken } from '@/auth';
-import { assertSafeServiceUrl } from '@/lib/security/safe-remote-url';
+import { createServerClient } from '@game-guild/client';
 import { cache } from 'react';
 
 export type LaunchPlanStatus = 'Draft' | 'Preparing' | 'Ready' | 'Launched' | 'Paused' | number;
@@ -47,26 +47,20 @@ async function launchPadApiGet<T>(path: string, revalidate = 30): Promise<T | nu
   const apiUrl = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
   const token = await getToken();
   const tenantId = (await auth().catch(() => null))?.tenantId;
-  // SSRF (Codacy rule-node-ssrf) — false positive: the target origin is pinned
-  // to the env-configured API base by assertSafeServiceUrl; request data only
-  // becomes encoded path segments and can never select another origin.
-  const response = await fetch(assertSafeServiceUrl(`${apiUrl}${path}`, apiUrl), {
-    redirect: 'error',
-    headers: {
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(tenantId ? { 'X-Tenant-Id': tenantId } : {}),
-    },
-    next: { revalidate },
+  const client = createServerClient({
+    baseUrl: apiUrl,
+    ...(token ? { auth: { getAccessToken: () => Promise.resolve(token) } } : {}),
+    ...(tenantId ? { tenant: { getTenantId: () => Promise.resolve(tenantId) } } : {}),
   });
+  const result = await client.request<T>({ method: 'GET', path, next: { revalidate } });
 
-  if (response.status === 401 || response.status === 403 || response.status === 404) return null;
-
-  if (!response.ok) {
-    console.error(`[launchPadApiGet] ${path} failed with ${response.status}`);
+  if (!result.ok) {
+    if (result.error.status === 401 || result.error.status === 403 || result.error.status === 404) return null;
+    console.error(`[launchPadApiGet] ${path} failed with ${result.error.status}`);
     return null;
   }
 
-  return (await response.json()) as T;
+  return result.data;
 }
 
 export type LaunchPadEventStatus = 'Draft' | 'ApplicationsOpen' | 'ApplicationsClosed' | 'Scheduled' | 'Active' | 'Completed' | 'Cancelled' | 'Archived' | number;

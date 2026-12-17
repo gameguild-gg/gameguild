@@ -2,7 +2,7 @@
 
 import { auth, getToken } from '@/auth';
 import type { LaunchPadApplication, LaunchPadEvent, LaunchPadRegistration, LaunchPadSettings, LaunchPadSlot, LaunchPlan } from './queries';
-import { assertSafeServiceUrl } from '@/lib/security/safe-remote-url';
+import { createServerClient } from '@game-guild/client';
 import { revalidatePath } from 'next/cache';
 
 type ActionResult<T> = { success: true; data: T } | { success: false; error: string };
@@ -15,37 +15,35 @@ const defaultChecklist = [
   { title: 'Launch metrics and post-launch review prepared', category: 'Analytics', isRequired: true },
 ];
 
-async function launchPadApiRequest<T>(path: string, init: RequestInit): Promise<ActionResult<T>> {
+async function launchPadApiRequest<T>(
+  path: string,
+  init: { method: 'GET' | 'POST' | 'PUT' | 'DELETE'; body?: string },
+): Promise<ActionResult<T>> {
   const apiUrl = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
   const token = await getToken();
   const tenantId = (await auth().catch(() => null))?.tenantId;
-  // SSRF (Codacy rule-node-ssrf) — false positive: the target origin is pinned
-  // to the env-configured API base by assertSafeServiceUrl; request data only
-  // becomes encoded path segments and can never select another origin.
-  const response = await fetch(assertSafeServiceUrl(`${apiUrl}${path}`, apiUrl), {
-    ...init,
-    redirect: 'error',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(tenantId ? { 'X-Tenant-Id': tenantId } : {}),
-      ...(init.headers ?? {}),
-    },
+  const client = createServerClient({
+    baseUrl: apiUrl,
+    ...(token ? { auth: { getAccessToken: () => Promise.resolve(token) } } : {}),
+    ...(tenantId ? { tenant: { getTenantId: () => Promise.resolve(tenantId) } } : {}),
+  });
+  const result = await client.request<T>({
+    method: init.method,
+    path,
+    ...(init.body ? { body: JSON.parse(init.body) as unknown } : {}),
   });
 
-  if (!response.ok) {
-    let error = response.statusText || 'Launch Pad request failed.';
-    try {
-      const body = await response.json() as { detail?: string; message?: string; description?: string; code?: string };
-      error = body.detail || body.message || body.description || body.code || error;
-    } catch {
-      // Keep the HTTP status text when no JSON error payload is available.
-    }
-
+  if (!result.ok) {
+    const problem = result.error.metadata?.problem as
+      | { detail?: string; message?: string; description?: string; code?: string }
+      | undefined;
+    const error =
+      problem?.detail || problem?.message || problem?.description || problem?.code ||
+      result.error.message || 'Launch Pad request failed.';
     return { success: false, error };
   }
 
-  return { success: true, data: await response.json() as T };
+  return { success: true, data: result.data };
 }
 
 function value(formData: FormData, key: string) {

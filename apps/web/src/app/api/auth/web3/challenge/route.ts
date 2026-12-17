@@ -1,5 +1,6 @@
 import { verifyTurnstileToken } from "@/lib/antibot/turnstile";
 import { forwardedIpHeaders } from "@/lib/server/forwarded-headers";
+import { createClient } from "@game-guild/client";
 import { NextResponse } from "next/server";
 
 const WEB3_CHALLENGE_PATH = "/v1/auth/web3/challenge";
@@ -48,30 +49,29 @@ export async function POST(request: Request): Promise<NextResponse> {
     "http://localhost:8080"
   ).replace(/\/$/, "");
 
-  let response: Response;
-  try {
-    response = await fetch(new URL(WEB3_CHALLENGE_PATH, `${apiUrl}/`), {
-      method: "POST",
-      headers: { "Content-Type": "application/json", ...(await forwardedIpHeaders()) },
-      body: JSON.stringify({ walletAddress, chainId }),
-      cache: "no-store",
-    });
-  } catch {
-    return NextResponse.json({ error: "auth_service_unavailable" }, { status: 503 });
-  }
-
-  if (!response.ok) {
-    return NextResponse.json(
-      { error: "challenge_failed", message: await safeMessage(response) },
-      { status: response.status >= 500 ? 502 : response.status },
-    );
-  }
-
-  const data = (await response.json().catch(() => null)) as {
+  const result = await createClient({ baseUrl: apiUrl }).request<{
     challenge?: unknown;
     nonce?: unknown;
     expiresAt?: unknown;
-  } | null;
+  } | null>({
+    method: "POST",
+    path: WEB3_CHALLENGE_PATH,
+    headers: await forwardedIpHeaders(),
+    body: { walletAddress, chainId },
+    cache: "no-store",
+  });
+
+  if (!result.ok) {
+    if (result.error.code === "NETWORK_ERROR") {
+      return NextResponse.json({ error: "auth_service_unavailable" }, { status: 503 });
+    }
+    return NextResponse.json(
+      { error: "challenge_failed", message: safeMessage(result.error.metadata?.problem) },
+      { status: result.error.status >= 500 ? 502 : result.error.status },
+    );
+  }
+
+  const data = result.data;
   if (!data || typeof data.challenge !== "string" || typeof data.nonce !== "string") {
     return NextResponse.json({ error: "invalid_challenge_response" }, { status: 502 });
   }
@@ -86,12 +86,9 @@ export async function POST(request: Request): Promise<NextResponse> {
   );
 }
 
-async function safeMessage(response: Response): Promise<string | undefined> {
-  const data = (await response.json().catch(() => null)) as {
-    message?: unknown;
-    detail?: unknown;
-    title?: unknown;
-  } | null;
-  const message = data?.message ?? data?.detail ?? data?.title;
+function safeMessage(problem: unknown): string | undefined {
+  if (typeof problem !== "object" || problem === null) return undefined;
+  const data = problem as { message?: unknown; detail?: unknown; title?: unknown };
+  const message = data.message ?? data.detail ?? data.title;
   return typeof message === "string" ? message : undefined;
 }

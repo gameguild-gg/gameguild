@@ -482,3 +482,87 @@ describe('createFetchTransport — metrics key propagation', () => {
     }
   });
 });
+
+describe('createFetchTransport — Next.js cache directives', () => {
+  let originalFetch: typeof globalThis.fetch;
+
+  beforeEach(() => {
+    originalFetch = globalThis.fetch;
+  });
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+    vi.restoreAllMocks();
+  });
+
+  it('forwards next.revalidate to fetch so ISR reads stay cacheable', async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ ok: true }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    }));
+    globalThis.fetch = fetchMock;
+
+    const transport = createFetchTransport({ baseUrl: 'http://localhost:8080' });
+    await transport.request({ path: '/isr', method: 'GET', next: { revalidate: 30 } });
+
+    const [, init] = fetchMock.mock.calls[0] as unknown as [string, { next?: { revalidate?: number } }];
+    expect(init.next).toEqual({ revalidate: 30 });
+  });
+});
+
+describe('createFetchTransport — unlabelled bodies', () => {
+  let originalFetch: typeof globalThis.fetch;
+
+  beforeEach(() => {
+    originalFetch = globalThis.fetch;
+  });
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+    vi.restoreAllMocks();
+  });
+
+  it('parses a JSON body when the response carries no Content-Type', async () => {
+    globalThis.fetch = vi.fn(async () => new Response(JSON.stringify({ ok: true }), { status: 200 }));
+
+    const transport = createFetchTransport({ baseUrl: 'http://localhost:8080' });
+    const result = await transport.request<{ ok: boolean }>({ path: '/x', method: 'GET' });
+
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.data.data).toEqual({ ok: true });
+  });
+
+  it('keeps unlabelled plain text as text', async () => {
+    globalThis.fetch = vi.fn(async () => new Response('plain text', { status: 200 }));
+
+    const transport = createFetchTransport({ baseUrl: 'http://localhost:8080' });
+    const result = await transport.request<string>({ path: '/x', method: 'GET' });
+
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.data.data).toBe('plain text');
+  });
+});
+
+describe('createFetchTransport — text passthrough', () => {
+  let originalFetch: typeof globalThis.fetch;
+
+  beforeEach(() => {
+    originalFetch = globalThis.fetch;
+  });
+
+  afterEach(() => {
+    globalThis.fetch = originalFetch;
+    vi.restoreAllMocks();
+  });
+
+  it('returns the undecoded body for responseType text', async () => {
+    const raw = '{"a": 1.0}';
+    globalThis.fetch = vi.fn(async () => new Response(raw, { status: 200, headers: { 'Content-Type': 'application/json' } }));
+
+    const transport = createFetchTransport({ baseUrl: 'http://localhost:8080' });
+    const result = await transport.request<string>({ path: '/raw', method: 'GET', responseType: 'text' });
+
+    expect(result.ok).toBe(true);
+    if (result.ok) expect(result.data.data).toBe(raw);
+  });
+});

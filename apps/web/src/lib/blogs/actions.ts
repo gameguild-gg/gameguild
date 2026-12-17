@@ -2,8 +2,8 @@
 
 import { getRequestAuthContext } from '@/auth';
 import { verifyTurnstileToken } from '@/lib/antibot/turnstile';
-import { assertSafeServiceUrl } from '@/lib/security/safe-remote-url';
 import { forwardedIpHeaders } from '@/lib/server/forwarded-headers';
+import { createServerClient } from '@game-guild/client';
 
 import type {
   AddBlogCommentInput,
@@ -31,14 +31,6 @@ export type BlogActionResult<T> =
       currentRevision: number;
     };
 
-interface ProblemDetails {
-  title?: unknown;
-  detail?: unknown;
-  currentRevision?: unknown;
-  expectedRevision?: unknown;
-  errors?: unknown;
-}
-
 function readProblemField(body: unknown, name: string): unknown {
   if (body && typeof body === 'object' && name in body) {
     return (body as Record<string, unknown>)[name];
@@ -46,12 +38,30 @@ function readProblemField(body: unknown, name: string): unknown {
   return undefined;
 }
 
+/** Transport failures (redirect refused, offline) stay exceptions, not results. */
+function rethrowNetworkFailure(error: { code: string; message: string; cause?: unknown }): void {
+  if (error.code === 'NETWORK_ERROR' || error.code === 'TIMEOUT') {
+    throw error.cause instanceof Error ? error.cause : new Error(error.message);
+  }
+}
+
+function createBlogApiClient(token: string | null, tenantId: string | null) {
+  return createServerClient({
+    baseUrl: apiBaseUrl,
+    ...(token ? { auth: { getAccessToken: () => Promise.resolve(token) } } : {}),
+    ...(tenantId ? { tenant: { getTenantId: () => Promise.resolve(tenantId) } } : {}),
+  });
+}
+
 /**
  * Maps a failed API response to a typed action result. 409 ProblemDetails
  * responses carry `expectedRevision`/`currentRevision` and surface as the
  * `revision-conflict` variant so the editor can offer a reload.
  */
-async function blogRequest<T>(path: string, init?: RequestInit): Promise<BlogActionResult<T>> {
+async function blogRequest<T>(
+  path: string,
+  init?: { method?: 'GET' | 'POST' | 'PUT' | 'DELETE'; body?: string; headers?: Record<string, string> },
+): Promise<BlogActionResult<T>> {
   const { token, tenantId } = await getRequestAuthContext();
   if (!token || !tenantId) {
     return {
@@ -61,47 +71,46 @@ async function blogRequest<T>(path: string, init?: RequestInit): Promise<BlogAct
     };
   }
 
-  const response = await fetch(assertSafeServiceUrl(`${apiBaseUrl}${path}`, apiBaseUrl), {
-    ...init,
-    redirect: 'error',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'X-Tenant-Id': tenantId,
-      ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
-      ...init?.headers,
-    },
+  const client = createBlogApiClient(token, tenantId);
+  const result = await client.requestRaw<T>({
+    method: init?.method ?? 'GET',
+    path,
+    ...(init?.body ? { body: JSON.parse(init.body) as unknown } : {}),
+    ...(init?.headers ? { headers: init.headers } : {}),
     cache: 'no-store',
   });
 
-  const body = (await response.json().catch(() => null)) as ProblemDetails | T | null;
-  if (!response.ok) {
-    const error = readProblemField(body, 'detail');
+  if (!result.ok) {
+    rethrowNetworkFailure(result.error);
+    const problem = result.error.metadata?.problem ?? null;
+    const detail = readProblemField(problem, 'detail');
+    const title = readProblemField(problem, 'title');
     const message =
-      (typeof error === 'string' && error) ||
-      (typeof readProblemField(body, 'title') === 'string' && (readProblemField(body, 'title') as string)) ||
-      response.statusText ||
+      (typeof detail === 'string' && detail) ||
+      (typeof title === 'string' && title) ||
+      result.error.message ||
       'Blog request failed.';
 
-    if (response.status === 409) {
+    if (result.error.status === 409) {
       return {
         success: false,
         error: message,
         status: 409,
         code: 'revision-conflict',
-        expectedRevision: Number(readProblemField(body, 'expectedRevision') ?? 0),
-        currentRevision: Number(readProblemField(body, 'currentRevision') ?? 0),
+        expectedRevision: Number(readProblemField(problem, 'expectedRevision') ?? 0),
+        currentRevision: Number(readProblemField(problem, 'currentRevision') ?? 0),
       };
     }
 
     return {
       success: false,
       error: message,
-      status: response.status,
-      code: typeof readProblemField(body, 'code') === 'string' ? (readProblemField(body, 'code') as string) : undefined,
+      status: result.error.status,
+      code: typeof readProblemField(problem, 'code') === 'string' ? (readProblemField(problem, 'code') as string) : undefined,
     };
   }
 
-  return { success: true, data: body as T };
+  return { success: true, data: result.data.data };
 }
 
 function path(postId: string, suffix = ''): string {
@@ -114,30 +123,28 @@ const REACTION_TYPE = 'Like';
 export async function fetchViewerReaction(postId: string): Promise<{ reacted: boolean }> {
   const { token } = await getRequestAuthContext();
   if (!token) return { reacted: false };
-  const response = await fetch(
-    assertSafeServiceUrl(`${apiBaseUrl}/api/social/reactions/me/target/${REACTION_TARGET_TYPE}/${encodeURIComponent(postId)}`, apiBaseUrl),
-    { redirect: 'error', headers: { Authorization: `Bearer ${token}` }, cache: 'no-store' },
-  );
-  if (!response.ok) return { reacted: false };
-  const body = (await response.json().catch(() => null)) as { type?: string } | null;
-  return { reacted: body?.type != null };
+  const result = await createBlogApiClient(token, null).request<{ type?: string } | null>({
+    method: 'GET',
+    path: `/api/social/reactions/me/target/${REACTION_TARGET_TYPE}/${encodeURIComponent(postId)}`,
+    cache: 'no-store',
+  });
+  if (!result.ok) rethrowNetworkFailure(result.error);
+  return { reacted: result.ok && result.data?.type != null };
 }
 
 export async function setReaction(postId: string, react: boolean): Promise<{ ok: boolean }> {
   const { token, tenantId } = await getRequestAuthContext();
   if (!token || !tenantId) return { ok: false };
-  const response = await fetch(assertSafeServiceUrl(`${apiBaseUrl}/api/social/reactions`, apiBaseUrl), {
-    redirect: 'error',
+  const result = await createBlogApiClient(token, tenantId).request<unknown>({
     method: react ? 'PUT' : 'DELETE',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'X-Tenant-Id': tenantId,
-      ...(react ? { 'Content-Type': 'application/json' } : {}),
-    },
+    path: '/api/social/reactions',
+    body: react
+      ? { targetType: REACTION_TARGET_TYPE, targetId: postId, type: REACTION_TYPE }
+      : { targetType: REACTION_TARGET_TYPE, targetId: postId },
     cache: 'no-store',
-    ...(react ? { body: JSON.stringify({ targetType: REACTION_TARGET_TYPE, targetId: postId, type: REACTION_TYPE }) } : { body: JSON.stringify({ targetType: REACTION_TARGET_TYPE, targetId: postId }) }),
   });
-  return { ok: response.ok };
+  if (!result.ok) rethrowNetworkFailure(result.error);
+  return { ok: result.ok };
 }
 
 export async function createPost(input: CreateBlogPostInput) {
@@ -158,14 +165,17 @@ async function fetchProfileHandle(userId: string): Promise<string | null> {
   const { token, tenantId } = await getRequestAuthContext();
   if (!token || !tenantId) return null;
 
-  const response = await fetch(assertSafeServiceUrl(`${apiBaseUrl}/api/social/profiles/users/${encodeURIComponent(userId)}/or-create`, apiBaseUrl), {
-    redirect: 'error',
-    headers: { Authorization: `Bearer ${token}`, 'X-Tenant-Id': tenantId },
+  const result = await createBlogApiClient(token, tenantId).request<{ handle?: unknown } | null>({
+    method: 'GET',
+    path: `/api/social/profiles/users/${encodeURIComponent(userId)}/or-create`,
     cache: 'no-store',
   });
-  if (!response.ok) return null;
+  if (!result.ok) {
+    rethrowNetworkFailure(result.error);
+    return null;
+  }
 
-  const profile = (await response.json().catch(() => null)) as { handle?: unknown } | null;
+  const profile = result.data;
   return typeof profile?.handle === 'string' && profile.handle ? profile.handle : null;
 }
 
@@ -308,19 +318,17 @@ export async function resolveProfileByHandle(handle: string): Promise<
   if (!clean) return { success: false, error: 'A handle is required.' };
 
   const { token, tenantId } = await getRequestAuthContext();
-  const headers: Record<string, string> = {
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    ...(tenantId ? { 'X-Tenant-Id': tenantId } : {}),
-  };
-
-  const response = await fetch(assertSafeServiceUrl(`${apiBaseUrl}/api/social/profiles/@${encodeURIComponent(clean)}`, apiBaseUrl), {
-    redirect: 'error',
-    headers,
+  const result = await createBlogApiClient(token, tenantId).request<{ userId?: unknown } | null>({
+    method: 'GET',
+    path: `/api/social/profiles/@${encodeURIComponent(clean)}`,
     cache: 'no-store',
   });
-  if (!response.ok) return { success: false, error: `No profile found for @${clean}.` };
+  if (!result.ok) {
+    rethrowNetworkFailure(result.error);
+    return { success: false, error: `No profile found for @${clean}.` };
+  }
 
-  const profile = (await response.json().catch(() => null)) as { userId?: unknown } | null;
+  const profile = result.data;
   if (!profile || typeof profile.userId !== 'string' || !profile.userId) {
     return { success: false, error: `No profile found for @${clean}.` };
   }
@@ -333,19 +341,17 @@ export async function getViewerBlogAuthor(): Promise<{ userId: string | null; ha
   const userId = session && typeof session !== 'function' ? session.user?.id ?? null : null;
   if (!userId) return { userId: null, handle: null };
 
-  const headers: Record<string, string> = {
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-    ...(tenantId ? { 'X-Tenant-Id': tenantId } : {}),
-  };
-
-  const response = await fetch(assertSafeServiceUrl(`${apiBaseUrl}/api/social/profiles/users/${encodeURIComponent(userId)}/or-create`, apiBaseUrl), {
-    redirect: 'error',
-    headers,
+  const result = await createBlogApiClient(token, tenantId).request<{ handle?: unknown } | null>({
+    method: 'GET',
+    path: `/api/social/profiles/users/${encodeURIComponent(userId)}/or-create`,
     cache: 'no-store',
   });
-  if (!response.ok) return { userId, handle: null };
+  if (!result.ok) {
+    rethrowNetworkFailure(result.error);
+    return { userId, handle: null };
+  }
 
-  const profile = (await response.json().catch(() => null)) as { handle?: unknown } | null;
+  const profile = result.data;
   return { userId, handle: typeof profile?.handle === 'string' ? profile.handle : null };
 }
 

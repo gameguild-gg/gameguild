@@ -2,7 +2,7 @@
 
 import { verifyTurnstileToken } from '@/lib/antibot/turnstile';
 import { forwardedIpHeaders } from '@/lib/server/forwarded-headers';
-import { assertSafeServiceUrl } from '@/lib/security/safe-remote-url';
+import { createServerClient } from '@game-guild/client';
 
 type ContactLeadInput = {
     name: string;
@@ -79,13 +79,11 @@ export async function submitContactLeadAction(input: ContactLeadInput): Promise<
     }
 
     try {
-        const response = await fetch(assertSafeServiceUrl(`${getApiUrl()}/v1/marketing/leads`, getApiUrl()), {
+        const result = await createServerClient({ baseUrl: getApiUrl() }).request<unknown>({
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                ...(await forwardedIpHeaders()),
-            },
-            body: JSON.stringify({
+            path: '/v1/marketing/leads',
+            headers: await forwardedIpHeaders(),
+            body: {
                 source: 'contact',
                 name: input.name.trim(),
                 email: input.email.trim(),
@@ -94,22 +92,14 @@ export async function submitContactLeadAction(input: ContactLeadInput): Promise<
                 message: input.message.trim(),
                 pagePath: input.pagePath,
                 locale: input.locale,
-            }),
+            },
             cache: 'no-store',
         });
 
-        if (!response.ok) {
-            let payload: unknown = null;
-
-            try {
-                payload = await response.json();
-            } catch {
-                payload = null;
-            }
-
+        if (!result.ok) {
             return {
                 success: false,
-                error: getFirstProblemDetailError(payload) || 'Failed to submit your message. Please try again.',
+                error: getFirstProblemDetailError(result.error.metadata?.problem) || 'Failed to submit your message. Please try again.',
             };
         }
 

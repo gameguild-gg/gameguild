@@ -1,6 +1,7 @@
 import { RevenueCurrenciesConsole, type RevenueCurrenciesDataset } from '@/components/billing/revenue-currencies-console';
 import { redirect } from '@/i18n/navigation';
 import { getRequestAuthContext, auth } from '@/auth';
+import { createServerClient } from '@game-guild/client';
 
 /** Initial dashboard window (days); the console refetches other windows through the scoped proxy. */
 const INITIAL_WINDOW_DAYS = 30;
@@ -12,27 +13,36 @@ async function loadRevenueCurrencies(days: number, token: string): Promise<Reven
   const baseUrl = (process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080').replace(/\/$/, '');
   const toUtc = new Date();
   const fromUtc = new Date(toUtc.getTime() - days * 24 * 60 * 60 * 1000);
-  const query = `fromUtc=${fromUtc.toISOString()}&toUtc=${toUtc.toISOString()}`;
-  const headers = { authorization: `Bearer ${token}`, accept: 'application/json' };
+  const query = { fromUtc: fromUtc.toISOString(), toUtc: toUtc.toISOString() };
+  const client = createServerClient({
+    baseUrl,
+    auth: { getAccessToken: () => Promise.resolve(token) },
+  });
 
   const [popularResult, baseResult, costsResult] = await Promise.all([
-    fetch(`${baseUrl}/api/v1/billing/revenue/auditing/currencies/popular?${query}&limit=12`, {
-      headers,
+    client.request<unknown>({
+      method: 'GET',
+      path: '/api/v1/billing/revenue/auditing/currencies/popular',
+      params: { ...query, limit: 12 },
       cache: 'no-store',
-    }).catch(() => null),
-    fetch(`${baseUrl}/api/v1/billing/revenue/auditing/currencies/base?${query}`, {
-      headers,
+    }),
+    client.request<unknown>({
+      method: 'GET',
+      path: '/api/v1/billing/revenue/auditing/currencies/base',
+      params: query,
       cache: 'no-store',
-    }).catch(() => null),
-    fetch(`${baseUrl}/api/v1/billing/revenue/auditing/conversion-costs?${query}`, {
-      headers,
+    }),
+    client.request<unknown>({
+      method: 'GET',
+      path: '/api/v1/billing/revenue/auditing/conversion-costs',
+      params: query,
       cache: 'no-store',
-    }).catch(() => null),
+    }),
   ]);
 
-  const popularPayload: unknown = popularResult?.ok ? await popularResult.json().catch(() => null) : null;
-  const basePayload: unknown = baseResult?.ok ? await baseResult.json().catch(() => null) : null;
-  const costsPayload: unknown = costsResult?.ok ? await costsResult.json().catch(() => null) : null;
+  const popularPayload: unknown = popularResult.ok ? popularResult.data : null;
+  const basePayload: unknown = baseResult.ok ? baseResult.data : null;
+  const costsPayload: unknown = costsResult.ok ? costsResult.data : null;
 
   return { days, popular: popularPayload, base: basePayload, costs: costsPayload } as RevenueCurrenciesDataset;
 }

@@ -347,30 +347,17 @@
   },
   "src/app/api/courses/certificates/route.ts": {
     "@typescript-eslint/no-unsafe-assignment": {
-      "count": 10
+      "count": 9
     },
     "@typescript-eslint/no-unsafe-call": {
       "count": 4
     },
     "@typescript-eslint/no-unsafe-member-access": {
-      "count": 14
-    },
-    "@typescript-eslint/no-unsafe-return": {
-      "count": 3
-    }
-  },
-  "src/app/api/courses/content-reports/route.ts": {
-    "@typescript-eslint/no-unsafe-assignment": {
-      "count": 1
+      "count": 8
     }
   },
   "src/app/api/health/route.ts": {
     "@typescript-eslint/require-await": {
-      "count": 1
-    }
-  },
-  "src/app/api/testing-lab/applications/draft/route.ts": {
-    "@typescript-eslint/no-unsafe-assignment": {
       "count": 1
     }
   },
@@ -2872,11 +2859,6 @@
       "count": 1
     }
   },
-  "src/lib/api/testing-lab.ts": {
-    "@typescript-eslint/no-unsafe-assignment": {
-      "count": 1
-    }
-  },
   "src/lib/blogs/queries.ts": {
     "@typescript-eslint/no-unnecessary-type-assertion": {
       "count": 6
@@ -2906,28 +2888,8 @@
     }
   },
   "src/lib/courses/services/certificate.service.ts": {
-    "@typescript-eslint/no-unsafe-assignment": {
-      "count": 14
-    },
-    "@typescript-eslint/no-unsafe-member-access": {
-      "count": 27
-    },
-    "@typescript-eslint/no-unsafe-return": {
-      "count": 3
-    },
     "@typescript-eslint/no-unused-vars": {
       "count": 1
-    }
-  },
-  "src/lib/courses/services/content-report.service.ts": {
-    "@typescript-eslint/no-unsafe-assignment": {
-      "count": 4
-    },
-    "@typescript-eslint/no-unsafe-member-access": {
-      "count": 10
-    },
-    "@typescript-eslint/no-unsafe-return": {
-      "count": 3
     }
   },
   "src/lib/courses/services/course-viewer-access.ts": {
@@ -3060,11 +3022,6 @@
       "count": 1
     }
   },
-  "src/lib/learning/authoring.ts": {
-    "@typescript-eslint/no-unnecessary-type-assertion": {
-      "count": 1
-    }
-  },
   "src/lib/learning/queries/assessments.ts": {
     "@next/next/no-assign-module-variable": {
       "count": 3
@@ -3149,9 +3106,6 @@
   },
   "src/lib/workspace-actions.ts": {
     "@typescript-eslint/no-base-to-string": {
-      "count": 1
-    },
-    "@typescript-eslint/require-await": {
       "count": 1
     }
   },

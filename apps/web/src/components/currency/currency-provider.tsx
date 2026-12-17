@@ -1,5 +1,6 @@
 'use client';
 
+import { createBrowserApiClient } from '@/lib/api/browser-client';
 import {
   FALLBACK_CURRENCY_OPTIONS,
   type CurrencyOption,
@@ -95,10 +96,11 @@ export function CurrencyProvider({
   // fallback, which leaves the switcher usable.
   React.useEffect(() => {
     let cancelled = false;
-    fetch('/api/currencies', { credentials: 'same-origin' })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((payload: CurrencyApiResponse | null) => {
-        if (cancelled || !payload) return;
+    createBrowserApiClient()
+      .request<CurrencyApiResponse>({ method: 'GET', path: '/api/currencies' })
+      .then((result) => {
+        if (cancelled || !result.ok) return;
+        const payload = result.data;
         const options = toOptions(payload);
         if (options.length > 0) {
           setCurrencies(options);

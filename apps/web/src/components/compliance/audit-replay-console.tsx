@@ -1,5 +1,6 @@
 'use client';
 
+import { createBrowserApiClient } from '@/lib/api/browser-client';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert, AlertDescription, AlertTitle } from '@game-guild/ui/components/alert';
 import { Button } from '@game-guild/ui/components/button';
@@ -41,20 +42,25 @@ export function AuditReplayConsole() {
     setPlaying(false);
     setPlaybackIndex(null);
     try {
-      const parameters = new URLSearchParams({
-        start: new Date(`${start}Z`).toISOString(),
-        end: new Date(`${end}Z`).toISOString(),
-      });
-      const response = await fetch(`/api/audit/replay?${parameters.toString()}`, {
-        credentials: 'same-origin',
+      const result = await createBrowserApiClient().request<CaptureResult>({
+        method: 'GET',
+        path: '/api/audit/replay',
+        params: {
+          start: new Date(`${start}Z`).toISOString(),
+          end: new Date(`${end}Z`).toISOString(),
+        },
         cache: 'no-store',
       });
-      const body: unknown = await response.json();
-      if (!response.ok || typeof body !== 'object' || body === null) {
-        const message = (body as { error?: unknown }).error;
-        throw new Error(typeof message === 'string' ? message : `Capture failed (${response.status}).`);
+      if (!result.ok || typeof result.data !== 'object' || result.data === null) {
+        const problem = result.ok ? null : (result.error.metadata?.problem as { error?: unknown } | undefined);
+        const message = problem?.error;
+        throw new Error(
+          typeof message === 'string'
+            ? message
+            : `Capture failed (${result.ok ? 500 : result.error.status}).`,
+        );
       }
-      const captured = body as CaptureResult;
+      const captured = result.data;
       // The landed import core verifies the digest against the original bytes and the
       // authorized tenant before any timeline exists; tampered input never renders.
       const imported = await importAuditReplaySnapshot(captured.json, captured.sha256, captured.tenantId);

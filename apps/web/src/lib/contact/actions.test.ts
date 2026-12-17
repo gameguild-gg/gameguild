@@ -57,7 +57,7 @@ describe('submitContactLeadAction Turnstile gating', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0];
     expect(String(url)).toBe(`${API_URL}/v1/marketing/leads`);
-    expect(init.headers['X-Forwarded-For']).toBe('203.0.113.7');
+    expect(new Headers(init.headers).get('x-forwarded-for')).toBe('203.0.113.7');
     const body = JSON.parse(init.body);
     expect(body.turnstileToken).toBeUndefined();
     expect(body.name).toBe('Jane Doe');

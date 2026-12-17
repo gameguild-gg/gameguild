@@ -1,5 +1,6 @@
 "use client";
 
+import { createBrowserApiClient } from "@/lib/api/browser-client";
 import { useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import {
@@ -41,25 +42,23 @@ export function GuestAccessEntry({
     setError(null);
 
     try {
-      const response = await fetch("/api/auth/guest-session", {
+      const result = await createBrowserApiClient().request<Partial<GuestSessionRecord>>({
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({}),
+        path: "/api/auth/guest-session",
+        body: {},
       });
 
-      if (!response.ok) {
-        const data = (await response.json().catch(() => ({}))) as {
-          error?: string;
-        };
+      if (!result.ok) {
+        const problem = result.error.metadata?.problem as { error?: string } | undefined;
         setError(
-          data.error === "guest_access_disabled"
+          problem?.error === "guest_access_disabled"
             ? labels.disabledMessage
             : labels.errorMessage,
         );
         return;
       }
 
-      const data = (await response.json()) as Partial<GuestSessionRecord>;
+      const data = result.data;
       if (
         typeof data.guestSessionId !== "string" ||
         typeof data.accessToken !== "string" ||

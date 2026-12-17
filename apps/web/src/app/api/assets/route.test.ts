@@ -31,14 +31,12 @@ describe("learning asset collection proxy", () => {
     const response = await GET(request);
 
     expect(mocks.fetch).toHaveBeenCalledTimes(1);
-    expect(mocks.fetch).toHaveBeenCalledWith(
+    const [url, init] = mocks.fetch.mock.calls[0];
+    expect(String(url)).toBe(
       "http://localhost:8080/v1/assets?parentType=ProgramContent&parentId=11111111-1111-4111-8111-111111111111",
-      expect.objectContaining({
-        cache: "no-store",
-        headers: { authorization: "Bearer author-token" },
-        signal: request.signal,
-      }),
     );
+    expect(init).toMatchObject({ cache: "no-store", signal: request.signal });
+    expect(new Headers(init.headers).get("authorization")).toBe("Bearer author-token");
     await expect(response.json()).resolves.toEqual({
       items: [expect.objectContaining({ id: "asset-1", displayName: "Cover image" })],
     });
@@ -64,7 +62,7 @@ describe("learning asset collection proxy", () => {
     expect(url.toString()).toBe(
       "http://localhost:8080/v1/assets?displayName=cover.png&accessPolicy=Private&parentResourceType=ProgramContent&parentResourceId=lesson-1&referenceId=asset-1",
     );
-    expect(init.headers).toEqual({ authorization: "Bearer author-token" });
+    expect(new Headers(init.headers).get("authorization")).toBe("Bearer author-token");
     expect(init.signal).toBe(request.signal);
     expect((init.body as FormData).get("file")).toBeInstanceOf(File);
   });

@@ -251,24 +251,33 @@ The API client is now ready to replace any existing API call implementations in 
 
 ## Raw fetch policy (issue #1587)
 
-Every call to the GameGuild API goes through `@game-guild/client`. Hand-written
-`fetch()` is allowed only where the client cannot serve the call:
+Every request the web app makes — to the GameGuild API **and** to its own same-origin
+`/api` routes — goes through `@game-guild/client`:
 
-- **third-party** — Cloudflare Turnstile, GitHub REST, Google Drive, telemetry, browser
-  asset loads (pyodide/WASM), the block-editor's own service client.
-- **stream** — SSE/AI passthrough routes that resend `Last-Event-ID` and do not buffer JSON.
-- **binary** — asset/social-media byte passthrough and multipart uploads the client
-  serializes as JSON.
-- **BFF hop** — a browser component posting to a same-origin `/api` route. The component
-  stays; the route handler still owes the migration, unless that route is a listed
-  exception itself.
-- **spec gap** — a backend endpoint missing from the generated client. Regenerate the
-  client from the OpenAPI artifact first; do not hand-type the contract.
+- server code (route handlers, server actions, RSC) uses `createServerClient`, either
+  through the generated modules or the client's `request`/`requestRaw` pipeline;
+- browser code uses `createClient` / `createBrowserApiClient()`, so the browser → BFF hop
+  is a typed client call too (`src/lib/api/browser-client.ts`).
 
-The ratchet (`scripts/api-client-fetch.mjs`, run in PR Verify as
-"API client raw-fetch ratchet") reads `scripts/api-client-fetch-baseline.json`. Every
-raw `fetch()` file is listed there with its call count and a note naming its category and
-why. The check fails when:
+A hand-written `fetch()` survives only where the generated transport cannot serve the
+call:
+
+- **stream** — SSE / last-event-ID passthrough routes and their consumers (the transport
+  buffers bodies, which would break streaming).
+- **binary stream** — the asset content route that forwards media bytes plus
+  `Range`/`Content-Range` headers.
+- **third-party** — Google Drive REST, Cloudflare Turnstile, GitHub REST, telemetry
+  collectors, the block editor's own service client, and browser asset loads
+  (pyodide/WASM). These never target the GameGuild API.
+- **browser asset** — pyodide runtime and WASM module loads.
+
+Current tree: 17 raw `fetch()` calls in 15 files, all in the categories above. Zero raw
+calls to a GameGuild backend URL.
+
+`scripts/api-client-fetch.mjs` (run in PR Verify as "API client raw-fetch ratchet") keeps
+it that way. It reads `scripts/api-client-fetch-baseline.json`, where every raw `fetch()`
+file is listed with its call count and a note naming its category and why. The check
+fails when:
 
 - an unlisted file gains a `fetch()`;
 - a listed file gains another one;

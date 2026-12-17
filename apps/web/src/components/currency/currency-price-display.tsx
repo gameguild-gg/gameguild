@@ -1,5 +1,6 @@
 'use client';
 
+import { createBrowserApiClient } from '@/lib/api/browser-client';
 import { type CurrencyContextValue, useOptionalCurrency } from '@/components/currency/currency-provider';
 import { normalizeCurrencyCode } from '@/lib/currency/currency-preference';
 import * as React from 'react';
@@ -70,16 +71,15 @@ function CurrencyPriceDisplayConnected({
     }
 
     let cancelled = false;
-    fetch('/api/currency/convert', {
-      method: 'POST',
-      credentials: 'same-origin',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ targetCurrency: target, items: [{ amount, currency: source }] }),
-    })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((payload: { items?: Array<{ convertedAmount?: number | null; error?: string | null }> } | null) => {
+    createBrowserApiClient()
+      .request<{ items?: Array<{ convertedAmount?: number | null }> | null }>({
+        method: 'POST',
+        path: '/api/currency/convert',
+        body: { targetCurrency: target, items: [{ amount, currency: source }] },
+      })
+      .then((result) => {
         if (cancelled) return;
-        const value = payload?.items?.[0]?.convertedAmount;
+        const value = result.ok ? result.data?.items?.[0]?.convertedAmount : undefined;
         setResult({
           key,
           converted: typeof value === 'number' ? value : null,

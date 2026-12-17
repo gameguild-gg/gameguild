@@ -2,6 +2,7 @@ import {
   AuthServiceUnavailableError,
   CredentialsSignInError,
   MfaRequiredError,
+  createClient,
   parseMfaEnrollmentOffer,
   parseBackendAuthResponse,
   type CredentialsProviderConfig,
@@ -54,12 +55,13 @@ export function createEmailCodeCredentialsAuthorize(
     const userAgent = request?.headers.get("user-agent");
     if (userAgent) headers["User-Agent"] = userAgent;
 
-    let response: Response;
+    let apiResult: Awaited<ReturnType<ReturnType<typeof createClient>["requestRaw"]>>;
     try {
-      response = await fetch(new URL(EMAIL_CODE_CONSUME_PATH, apiUrl), {
+      apiResult = await createClient({ baseUrl: apiUrl }).requestRaw<unknown>({
         method: "POST",
+        path: EMAIL_CODE_CONSUME_PATH,
         headers,
-        body: JSON.stringify(body),
+        body,
         cache: "no-store",
         credentials: "omit",
       });
@@ -70,21 +72,18 @@ export function createEmailCodeCredentialsAuthorize(
       );
     }
 
-    if (!response.ok) {
-      if (response.status >= 500) throw new AuthServiceUnavailableError();
+    if (!apiResult.ok) {
+      if (apiResult.error.status === 0 || apiResult.error.status >= 500 || apiResult.error.code === "PARSE_ERROR") {
+        throw new AuthServiceUnavailableError(
+          "The authentication service returned an invalid response.",
+        );
+      }
       throw new CredentialsSignInError(
         "This sign-in code is invalid or has expired.",
       );
     }
 
-    let data: unknown;
-    try {
-      data = await response.json();
-    } catch {
-      throw new AuthServiceUnavailableError(
-        "The authentication service returned an invalid response.",
-      );
-    }
+    const data: unknown = apiResult.data.data;
 
     if (typeof data !== "object" || data === null || Array.isArray(data)) {
       throw new AuthServiceUnavailableError(

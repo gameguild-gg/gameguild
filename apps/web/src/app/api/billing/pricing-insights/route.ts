@@ -1,5 +1,6 @@
 import { getRequestAuthContext } from "@/auth";
 import { buildPricingWindow, buildPricingWindowQuery, normalizePricingWindowDays } from "@/lib/billing/pricing-insights";
+import { createServerClient } from "@game-guild/client";
 import { type NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -27,30 +28,35 @@ export async function GET(request: NextRequest): Promise<Response> {
     Number(new URL(request.url).searchParams.get("days") ?? Number.NaN),
   );
   const query = buildPricingWindowQuery(days);
-  const headers = { authorization: `Bearer ${token}`, accept: "application/json", "content-type": "application/json" };
+  const client = createServerClient({
+    baseUrl: apiBaseUrl(),
+    auth: { getAccessToken: () => Promise.resolve(token) },
+  });
 
-  const effectivenessFetch = fetch(`${apiBaseUrl()}/api/v1/billing/pricing-discounts-ledger/analytics/effectiveness?${query}`, {
-    headers,
-    cache: "no-store",
-    signal: request.signal,
-  });
-  const ledgerFetch = fetch(`${apiBaseUrl()}/api/v1/billing/pricing-discounts-ledger?${query}&skip=0&take=${FEED_TAKE}`, {
-    headers,
-    cache: "no-store",
-    signal: request.signal,
-  });
-  const effectivenessResult = await effectivenessFetch;
-  const ledgerResult = await ledgerFetch;
+  const [effectivenessResult, ledgerResult] = await Promise.all([
+    client.request<unknown>({
+      method: "GET",
+      path: `/api/v1/billing/pricing-discounts-ledger/analytics/effectiveness?${query}`,
+      cache: "no-store",
+      signal: request.signal,
+    }),
+    client.request<unknown>({
+      method: "GET",
+      path: `/api/v1/billing/pricing-discounts-ledger?${query}&skip=0&take=${FEED_TAKE}`,
+      cache: "no-store",
+      signal: request.signal,
+    }),
+  ]);
 
   if (!effectivenessResult.ok) {
-    return new Response(await effectivenessResult.text() || null, {
-      status: effectivenessResult.status,
-      headers: { "content-type": effectivenessResult.headers.get("content-type") ?? "application/json", "cache-control": "no-store" },
-    });
+    return NextResponse.json(
+      effectivenessResult.error.metadata?.problem ?? { error: effectivenessResult.error.message },
+      { status: effectivenessResult.error.status, headers: { "cache-control": "no-store" } },
+    );
   }
 
-  const effectivenessPayload: unknown = await effectivenessResult.json().catch(() => null);
-  const ledgerPayload: unknown = ledgerResult.ok ? await ledgerResult.json().catch(() => null) : null;
+  const effectivenessPayload: unknown = effectivenessResult.data;
+  const ledgerPayload: unknown = ledgerResult.ok ? ledgerResult.data : null;
   const window = buildPricingWindow(days);
 
   return NextResponse.json(

@@ -17,6 +17,7 @@ import {
     validateContentCreatorApplicationStep,
     type ContentCreatorApplicationInput,
 } from '@/lib/content-creators/validation';
+import { createServerClient } from '@game-guild/client';
 
 export type ContentCreatorApplicationResult =
     | { success: true; message: string }
@@ -92,30 +93,24 @@ export async function submitContentCreatorApplicationAction(
     });
 
     try {
-        const response = await fetch(`${getApiUrl()}/v1/content/course-proposals`, {
+        const result = await createServerClient({ baseUrl: getApiUrl() }).request<unknown>({
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
+            path: '/v1/content/course-proposals',
+            body: {
                 courseTitle: input.courseTitle.trim(),
                 pitch,
                 audience: input.courseAudience.trim(),
                 proposerName: input.name.trim(),
                 proposerEmail: input.email.trim(),
                 metadata,
-            }),
+            },
             cache: 'no-store',
         });
 
-        if (!response.ok) {
-            let payload: unknown = null;
-            try {
-                payload = await response.json();
-            } catch {
-                payload = null;
-            }
+        if (!result.ok) {
             return {
                 success: false,
-                error: getFirstProblemDetailError(payload) || 'Failed to submit your application. Please try again.',
+                error: getFirstProblemDetailError(result.error.metadata?.problem) || 'Failed to submit your application. Please try again.',
             };
         }
 

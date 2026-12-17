@@ -45,6 +45,55 @@ import {
   submitContentActivity,
 } from "./activity-actions";
 
+
+/** Minimal transport stand-in so the upload path's requestRaw uses the stubbed fetch. */
+function uploadClient() {
+  return {
+    kind: "authenticated-client",
+    requestRaw: async (config: {
+      method: string;
+      path: string;
+      params?: Record<string, string | number | boolean>;
+      body?: unknown;
+    }) => {
+      const url = new URL(config.path, "http://localhost:8080");
+      for (const [key, value] of Object.entries(config.params ?? {})) {
+        url.searchParams.set(key, String(value));
+      }
+      try {
+        const response = await fetch(url, {
+          method: config.method,
+          body: config.body as BodyInit,
+          redirect: "error",
+          cache: "no-store",
+        });
+        const payload = (await response.json().catch(() => null)) as
+          | { detail?: string; title?: string }
+          | null;
+        if (!response.ok) {
+          return {
+            ok: false as const,
+            error: {
+              status: response.status,
+              message: "Request failed",
+              metadata: payload ? { problem: payload } : undefined,
+            },
+          };
+        }
+        return {
+          ok: true as const,
+          data: { status: response.status, data: payload, headers: response.headers },
+        };
+      } catch (error) {
+        return {
+          ok: false as const,
+          error: { status: 0, message: "Network error", code: "NETWORK_ERROR", cause: error },
+        };
+      }
+    },
+  };
+}
+
 function form(fields: Record<string, string | Blob | undefined>) {
   const result = new FormData();
   Object.entries(fields).forEach(([key, value]) => {
@@ -494,7 +543,7 @@ describe("learner assessment file action", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.getToken.mockResolvedValue("access-token");
-    mocks.createServerClient.mockReturnValue({ kind: "authenticated-client" });
+    mocks.createServerClient.mockImplementation(uploadClient);
     mocks.getSubmissions.mockResolvedValue({ ok: true, data: [] });
     mocks.startSubmission.mockResolvedValue({
       ok: true,
@@ -724,12 +773,7 @@ describe("learner assessment file action", () => {
     expect(endpoint.get("accessPolicy")).toBe("Private");
     expect(vi.mocked(fetch)).toHaveBeenCalledWith(
       expect.any(URL),
-      expect.objectContaining({
-        method: "POST",
-        headers: { Authorization: "Bearer access-token" },
-        cache: "no-store",
-        redirect: "error",
-      }),
+      expect.objectContaining({ method: "POST", redirect: "error", cache: "no-store" }),
     );
     expect(mocks.submitSubmission).toHaveBeenCalledWith("submission-1", {
       filePayload: "asset-1",

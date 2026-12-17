@@ -3,12 +3,13 @@
 /**
  * Server actions and queries for the mentorship program (issue #102).
  *
- * Uses plain fetch against the public API endpoints (same pattern as
- * lib/proposals/actions.ts). Public directory reads need no session; profile,
- * availability, and session mutations attach the signed-in user's bearer token.
+ * Uses the generated API client against the public API endpoints. Public
+ * directory reads need no session; profile, availability, and session mutations
+ * attach the signed-in user's bearer token.
  */
 
 import { getToken } from '@/auth';
+import { createServerClient } from '@game-guild/client';
 
 export interface MentorSkillView {
     id: string;
@@ -138,42 +139,35 @@ async function requestJson<T>(
     path: string,
     init: { method: 'GET' | 'POST' | 'PUT' | 'DELETE'; body?: unknown; auth?: boolean },
 ): Promise<DataResult<T>> {
-    const headers: Record<string, string> = { 'Content-Type': 'application/json' };
-
+    let token: string | null = null;
     if (init.auth) {
-        const token = await getToken();
+        token = await getToken();
         if (!token) {
             return { success: false, error: 'Sign in to continue.' };
         }
-        headers.Authorization = `Bearer ${token}`;
     }
 
+    const client = createServerClient({
+        baseUrl: getApiUrl(),
+        ...(token ? { auth: { getAccessToken: () => Promise.resolve(token) } } : {}),
+    });
+
     try {
-        const response = await fetch(`${getApiUrl()}${path}`, {
+        const result = await client.request<T>({
             method: init.method,
-            headers,
-            body: init.body === undefined ? undefined : JSON.stringify(init.body),
+            path,
+            ...(init.body === undefined ? {} : { body: init.body }),
             cache: 'no-store',
         });
 
-        if (!response.ok) {
-            let payload: unknown = null;
-            try {
-                payload = await response.json();
-            } catch {
-                payload = null;
-            }
+        if (!result.ok) {
             return {
                 success: false,
-                error: getFirstProblemDetailError(payload) || `Request failed (${response.status}).`,
+                error: getFirstProblemDetailError(result.error.metadata?.problem) || `Request failed (${result.error.status}).`,
             };
         }
 
-        if (response.status === 204) {
-            return { success: true, data: undefined as T };
-        }
-
-        return { success: true, data: (await response.json()) as T };
+        return { success: true, data: result.data };
     } catch (error) {
         return {
             success: false,

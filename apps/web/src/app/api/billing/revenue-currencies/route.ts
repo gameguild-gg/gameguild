@@ -1,4 +1,5 @@
 import { getRequestAuthContext } from '@/auth';
+import { createServerClient } from '@game-guild/client';
 import { type NextRequest, NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
@@ -34,20 +35,28 @@ export async function GET(request: NextRequest): Promise<Response> {
   const days = resolveWindow(params.get('days'));
   const toUtc = new Date();
   const fromUtc = new Date(toUtc.getTime() - days * 24 * 60 * 60 * 1000);
-  const query = `fromUtc=${fromUtc.toISOString()}&toUtc=${toUtc.toISOString()}`;
-  const headers = { authorization: `Bearer ${token}`, accept: 'application/json' };
+  const query = { fromUtc: fromUtc.toISOString(), toUtc: toUtc.toISOString() };
+  const client = createServerClient({
+    baseUrl: apiBaseUrl(),
+    auth: { getAccessToken: () => Promise.resolve(token) },
+  });
 
   if (params.get('format') === 'csv') {
-    const upstream = await fetch(
-      `${apiBaseUrl()}/api/v1/billing/revenue/auditing/currencies/base/export?${query}`,
-      { headers, cache: 'no-store', signal: request.signal },
-    ).catch(() => null);
-    if (!upstream?.ok) {
+    const exportResult = await client.request<{
+      content?: string;
+      contentType?: string;
+      fileName?: string;
+    } | null>({
+      method: 'GET',
+      path: '/api/v1/billing/revenue/auditing/currencies/base/export',
+      params: query,
+      cache: 'no-store',
+      signal: request.signal,
+    });
+    if (!exportResult.ok) {
       return NextResponse.json({ error: 'Revenue export unavailable.' }, { status: 502 });
     }
-    const payload = (await upstream.json().catch(() => null)) as
-      | { content?: string; contentType?: string; fileName?: string }
-      | null;
+    const payload = exportResult.data;
     if (!payload?.content) {
       return NextResponse.json({ error: 'Revenue export unavailable.' }, { status: 502 });
     }
@@ -61,26 +70,32 @@ export async function GET(request: NextRequest): Promise<Response> {
   }
 
   const [popularResult, baseResult, costsResult] = await Promise.all([
-    fetch(`${apiBaseUrl()}/api/v1/billing/revenue/auditing/currencies/popular?${query}&limit=12`, {
-      headers,
+    client.request<unknown>({
+      method: 'GET',
+      path: '/api/v1/billing/revenue/auditing/currencies/popular',
+      params: { ...query, limit: 12 },
       cache: 'no-store',
       signal: request.signal,
-    }).catch(() => null),
-    fetch(`${apiBaseUrl()}/api/v1/billing/revenue/auditing/currencies/base?${query}`, {
-      headers,
+    }),
+    client.request<unknown>({
+      method: 'GET',
+      path: '/api/v1/billing/revenue/auditing/currencies/base',
+      params: query,
       cache: 'no-store',
       signal: request.signal,
-    }).catch(() => null),
-    fetch(`${apiBaseUrl()}/api/v1/billing/revenue/auditing/conversion-costs?${query}`, {
-      headers,
+    }),
+    client.request<unknown>({
+      method: 'GET',
+      path: '/api/v1/billing/revenue/auditing/conversion-costs',
+      params: query,
       cache: 'no-store',
       signal: request.signal,
-    }).catch(() => null),
+    }),
   ]);
 
-  const popular: unknown = popularResult?.ok ? await popularResult.json().catch(() => null) : null;
-  const base: unknown = baseResult?.ok ? await baseResult.json().catch(() => null) : null;
-  const costs: unknown = costsResult?.ok ? await costsResult.json().catch(() => null) : null;
+  const popular: unknown = popularResult.ok ? popularResult.data : null;
+  const base: unknown = baseResult.ok ? baseResult.data : null;
+  const costs: unknown = costsResult.ok ? costsResult.data : null;
 
   return NextResponse.json(
     { days, popular, base, costs },

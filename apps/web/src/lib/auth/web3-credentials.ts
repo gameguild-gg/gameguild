@@ -1,6 +1,7 @@
 import {
   AuthServiceUnavailableError,
   CredentialsSignInError,
+  createClient,
   parseBackendAuthResponse,
   type CredentialsProviderConfig,
 } from "@game-guild/client";
@@ -75,12 +76,13 @@ export function createWeb3CredentialsAuthorize(
     const userAgent = request?.headers.get("user-agent");
     if (userAgent) headers["User-Agent"] = userAgent;
 
-    let response: Response;
+    let apiResult: Awaited<ReturnType<ReturnType<typeof createClient>["requestRaw"]>>;
     try {
-      response = await fetch(new URL(WEB3_VERIFY_PATH, apiUrl), {
+      apiResult = await createClient({ baseUrl: apiUrl }).requestRaw<unknown>({
         method: "POST",
+        path: WEB3_VERIFY_PATH,
         headers,
-        body: JSON.stringify(body),
+        body,
         cache: "no-store",
         credentials: "omit",
       });
@@ -91,27 +93,26 @@ export function createWeb3CredentialsAuthorize(
       );
     }
 
-    if (!response.ok) {
-      if (response.status >= 500) throw new AuthServiceUnavailableError();
-      const errorData = (await response.json().catch(() => ({}))) as {
+    if (!apiResult.ok) {
+      if (apiResult.error.status === 0 || apiResult.error.status >= 500 || apiResult.error.code === "PARSE_ERROR") {
+        throw new AuthServiceUnavailableError(
+          "The authentication service returned an invalid response.",
+        );
+      }
+      const errorData = (apiResult.error.metadata?.problem ?? {}) as {
         message?: string;
         detail?: string;
+        title?: string;
       };
       throw new CredentialsSignInError(
         errorData.message ||
           errorData.detail ||
+          errorData.title ||
           "Wallet sign-in failed. The challenge may have expired — please try again.",
       );
     }
 
-    let data: unknown;
-    try {
-      data = await response.json();
-    } catch {
-      throw new AuthServiceUnavailableError(
-        "The authentication service returned an invalid response.",
-      );
-    }
+    const data: unknown = apiResult.data.data;
 
     if (typeof data !== "object" || data === null || Array.isArray(data)) {
       throw new AuthServiceUnavailableError(

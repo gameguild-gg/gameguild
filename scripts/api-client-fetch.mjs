@@ -32,6 +32,48 @@ const SKIP_FILE = (name) =>
 
 const FETCH_CALL = /(?<![\w.$])fetch\s*\(/g;
 
+/** Blank out comments (newlines kept) so prose like "profile fetch (" never counts. */
+function stripComments(source) {
+  let out = '';
+  let i = 0;
+  let quote = null;
+  while (i < source.length) {
+    const char = source[i];
+    const next = source[i + 1];
+    if (quote) {
+      if (char === '\\') {
+        out += char + (next ?? '');
+        i += 2;
+        continue;
+      }
+      if (char === quote) quote = null;
+      out += char;
+      i += 1;
+      continue;
+    }
+    if (char === '/' && next === '/') {
+      while (i < source.length && source[i] !== '\n') {
+        out += ' ';
+        i += 1;
+      }
+      continue;
+    }
+    if (char === '/' && next === '*') {
+      while (i < source.length && !(source[i] === '*' && source[i + 1] === '/')) {
+        out += source[i] === '\n' ? '\n' : ' ';
+        i += 1;
+      }
+      out += '  ';
+      i += 2;
+      continue;
+    }
+    if (char === '"' || char === "'" || char === '`') quote = char;
+    out += char;
+    i += 1;
+  }
+  return out;
+}
+
 async function scan(dir) {
   const files = new Map();
   for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -42,7 +84,7 @@ async function scan(dir) {
       continue;
     }
     if (SKIP_FILE(entry.name)) continue;
-    const source = await readFile(path, 'utf8');
+    const source = stripComments(await readFile(path, 'utf8'));
     const lines = [];
     for (const match of source.matchAll(FETCH_CALL)) {
       lines.push(source.slice(0, match.index).split('\n').length);

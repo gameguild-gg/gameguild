@@ -17,7 +17,51 @@ vi.mock("@/auth", () => ({
 }));
 vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
 vi.mock("@game-guild/client", () => ({
-  createServerClient: vi.fn(() => ({})),
+  createServerClient: vi.fn((clientConfig?: { auth?: { getAccessToken?: () => Promise<string | null> } }) => ({
+    requestRaw: async (config: {
+      method: string;
+      path: string;
+      params?: Record<string, string | number | boolean>;
+      body?: unknown;
+    }) => {
+      try {
+        const url = new URL(config.path, process.env.API_URL ?? "http://localhost:8080");
+        for (const [key, value] of Object.entries(config.params ?? {})) {
+          url.searchParams.set(key, String(value));
+        }
+        const token = await clientConfig?.auth?.getAccessToken?.();
+        const response = await fetch(url, {
+          method: config.method,
+          body: config.body as BodyInit,
+          headers: token ? { Authorization: `Bearer ${token}` } : undefined,
+          redirect: "error",
+          cache: "no-store",
+        });
+        const payload = (await response.json().catch(() => null)) as
+          | { detail?: string; title?: string }
+          | null;
+        if (!response.ok) {
+          return {
+            ok: false as const,
+            error: {
+              status: response.status,
+              message: "Request failed",
+              metadata: payload ? { problem: payload } : undefined,
+            },
+          };
+        }
+        return {
+          ok: true as const,
+          data: { status: response.status, data: payload, headers: response.headers },
+        };
+      } catch (error) {
+        return {
+          ok: false as const,
+          error: { status: 0, message: "Network error", code: "NETWORK_ERROR", cause: error },
+        };
+      }
+    },
+  })),
   GeneratedApi: {
     LearningAssessmentsModule: class {
       async getAssessmentsMySubmissions() {
