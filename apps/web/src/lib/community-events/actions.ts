@@ -162,9 +162,18 @@ export async function createCommunityEventSeries(
   const title = input.title?.trim() ?? '';
   const timeZoneId = input.timeZoneId?.trim() ?? '';
   const firstDate = firstOccurrenceDate(input.firstDate ?? '', isWeekdayName(input.weekday) ? input.weekday : 'Monday');
-  const firstStartsAtUtc = firstDate ? toUtcInstant(firstDate, input.localTime ?? '', timeZoneId) : null;
   if (!title || !isWeekdayName(input.weekday) || !isWallClockTime(input.localTime ?? '')) {
     return missingFields();
+  }
+  // A hostile timeZoneId can throw inside Intl; map any throw to the invalid-
+  // schedule error instead of an uncaught RangeError (#1570).
+  let firstStartsAtUtc: string | null = null;
+  if (timeZoneId && firstDate) {
+    try {
+      firstStartsAtUtc = toUtcInstant(firstDate, input.localTime ?? '', timeZoneId);
+    } catch {
+      return { success: false, error: COMMUNITY_EVENTS_INVALID_SCHEDULE };
+    }
   }
   if (!timeZoneId || !firstStartsAtUtc) return { success: false, error: COMMUNITY_EVENTS_INVALID_SCHEDULE };
 

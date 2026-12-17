@@ -201,7 +201,6 @@ export function MarketplaceSubscriptionCheckout({
           locale={locale}
           publishableKey={stripePublishableKey}
           subscriptionId={cardSetup.subscriptionId}
-          tenantId={cardSetup.tenantId}
           onCompleted={(subscriptionId) => {
             const wasTrial = cardSetup.isTrial;
             setCardSetup(null);

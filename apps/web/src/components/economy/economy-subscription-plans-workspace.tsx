@@ -141,7 +141,6 @@ export function EconomySubscriptionPlansWorkspace({
           locale={locale}
           publishableKey={data.stripePublishableKey}
           subscriptionId={cardSetup.subscriptionId}
-          tenantId={cardSetup.tenantId}
           onCompleted={(subscriptionId) => {
             const wasTrial = cardSetup.isTrial;
             setCardSetup(null);

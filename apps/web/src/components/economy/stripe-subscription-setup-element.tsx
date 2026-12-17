@@ -15,13 +15,11 @@ function StripeSubscriptionSetupForm({
   locale,
   onCompleted,
   subscriptionId,
-  tenantId,
 }: {
   isTrial: boolean;
   locale: string;
   onCompleted: (subscriptionId: string) => void;
   subscriptionId: string;
-  tenantId: string;
 }) {
   const stripe = useStripe();
   const elements = useElements();
@@ -34,41 +32,43 @@ function StripeSubscriptionSetupForm({
     if (!stripe || !elements) return;
     setPending(true);
     setErrorMessage(null);
-    const confirmation = await stripe.confirmSetup({
-      elements,
-      confirmParams: {
-        return_url: `${window.location.origin}/${locale}/workspace/economy/subscriptions/${subscriptionId}`,
-      },
-      redirect: 'if_required',
-    });
+    try {
+      // shortcut: a confirmSetup redirect ('if_required' should prevent it) would still be surfaced as an error.
+      const confirmation = await stripe.confirmSetup({
+        elements,
+        confirmParams: {
+          return_url: `${window.location.origin}/${locale}/workspace/economy/subscriptions/${subscriptionId}`,
+        },
+        redirect: 'if_required',
+      });
 
-    if (confirmation.error) {
-      setErrorMessage(confirmation.error.message ?? t('subscriptions.checkout.cardConfirmationFailed'));
-      setPending(false);
-      return;
-    }
+      if (confirmation.error) {
+        setErrorMessage(confirmation.error.message ?? t('subscriptions.checkout.cardConfirmationFailed'));
+        return;
+      }
 
-    const paymentMethod = confirmation.setupIntent?.payment_method;
-    const paymentMethodId = typeof paymentMethod === 'string' ? paymentMethod : (paymentMethod?.id ?? '');
-    if (!paymentMethodId) {
+      const paymentMethod = confirmation.setupIntent?.payment_method;
+      const paymentMethodId = typeof paymentMethod === 'string' ? paymentMethod : (paymentMethod?.id ?? '');
+      if (!paymentMethodId) {
+        setErrorMessage(t('subscriptions.checkout.cardConfirmationFailed'));
+        return;
+      }
+
+      const result: CompleteSubscriptionCheckoutActionResult = await completeSubscriptionCheckoutAction({
+        subscriptionId,
+        paymentMethodId,
+      });
+      if (!result.success) {
+        setErrorMessage(result.detail ?? t(`subscriptions.checkout.outcomes.${result.outcome}`));
+        return;
+      }
+
+      onCompleted(subscriptionId);
+    } catch {
       setErrorMessage(t('subscriptions.checkout.cardConfirmationFailed'));
+    } finally {
       setPending(false);
-      return;
     }
-
-    const result: CompleteSubscriptionCheckoutActionResult = await completeSubscriptionCheckoutAction({
-      tenantId,
-      subscriptionId,
-      paymentMethodId,
-    });
-    if (!result.success) {
-      setErrorMessage(result.detail ?? t(`subscriptions.checkout.outcomes.${result.outcome}`));
-      setPending(false);
-      return;
-    }
-
-    setPending(false);
-    onCompleted(subscriptionId);
   }
 
   return (
@@ -91,7 +91,6 @@ export function StripeSubscriptionSetupElement({
   onCompleted,
   publishableKey,
   subscriptionId,
-  tenantId,
 }: {
   clientSecret: string;
   isTrial: boolean;
@@ -99,7 +98,6 @@ export function StripeSubscriptionSetupElement({
   onCompleted: (subscriptionId: string) => void;
   publishableKey: string;
   subscriptionId: string;
-  tenantId: string;
 }) {
   const stripe = useMemo(() => loadStripe(publishableKey), [publishableKey]);
   return (
@@ -109,7 +107,6 @@ export function StripeSubscriptionSetupElement({
         locale={locale}
         onCompleted={onCompleted}
         subscriptionId={subscriptionId}
-        tenantId={tenantId}
       />
     </Elements>
   );

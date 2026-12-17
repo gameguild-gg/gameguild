@@ -112,6 +112,20 @@ describe("public Projects API queries", () => {
     });
   });
 
+  it("retries anonymously once when the authenticated public read answers 401 (#1570)", async () => {
+    mocks.getProjectsForGetProjects
+      .mockResolvedValueOnce({ ok: false, error: { name: "ApiError", message: "Unauthorized", status: 401 } })
+      .mockResolvedValueOnce({ ok: true, data: [apiProject] });
+
+    const result = await getPublishedProjects();
+
+    expect(result).toEqual([expect.objectContaining({ id: "project-1", slug: "api-project" })]);
+    expect(mocks.getProjectsForGetProjects).toHaveBeenCalledTimes(2);
+    // The retry must not carry the expired bearer token.
+    const retryClient = mocks.createServerClient.mock.results[1]!.value;
+    expect(retryClient.auth).toBeUndefined();
+  });
+
   it("surfaces public catalog API failures instead of returning an empty list", async () => {
     mocks.getProjectsForGetProjects.mockResolvedValue({
       ok: false,
