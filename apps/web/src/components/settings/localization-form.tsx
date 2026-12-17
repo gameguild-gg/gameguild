@@ -1,6 +1,7 @@
 'use client';
 
 import { setPreferredLocaleCookie } from '@/i18n/locale-detection';
+import { storeCurrency } from '@/lib/currency/currency-preference';
 import { updateLocalizationPreferenceAction } from '@/lib/user-settings/actions';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import type { LocalizationPreferenceData } from '@/lib/user-settings/preferences-mappers';
@@ -35,9 +36,22 @@ const TIME_FORMAT_OPTIONS = [
   { value: '24h', label: '24-hour' },
 ] as const;
 
+/** Static fallback used until the tenant's enabled currency list loads. */
 const CURRENCY_OPTIONS = ['USD', 'EUR', 'BRL', 'GBP', 'CAD', 'JPY'] as const;
 
-const FALLBACK_TIMEZONES = [
+/**
+ * Enabled ISO 4217 codes from a currency-proxy catalog answer. Returns null when
+ * the catalog is unreadable so the caller keeps its fallback; an empty array is
+ * a real answer (the tenant enables no currencies).
+ */
+export function toEnabledCurrencyCodes(currencies: unknown): string[] | null {
+  if (!Array.isArray(currencies)) return null;
+  return currencies
+    .filter((row): row is { currencyCode?: unknown; isEnabled?: unknown } => typeof row === 'object' && row !== null)
+    .filter((row) => row.isEnabled !== false)
+    .map((row) => (typeof row.currencyCode === 'string' ? row.currencyCode : '').trim().toUpperCase())
+    .filter((code) => /^[A-Z]{3}$/.test(code));
+}const FALLBACK_TIMEZONES = [
   'UTC',
   'America/Sao_Paulo',
   'America/New_York',
@@ -76,6 +90,32 @@ export function LocalizationForm({ defaultValues }: LocalizationFormProps) {
   const timezoneSelectable =
     values.timezone === 'UTC' || timezoneOptions.includes(values.timezone);
 
+  // The tenant's enabled currencies come from the same proxy the price
+  // displays use; the static list keeps the form usable while it loads.
+  const [currencyOptions, setCurrencyOptions] =
+    React.useState<readonly string[]>(CURRENCY_OPTIONS);
+
+  React.useEffect(() => {
+    let cancelled = false;
+    fetch('/api/currencies', { credentials: 'same-origin' })
+      .then((response) => (response.ok ? response.json() : null))
+      .then((payload: { currencies?: unknown } | null) => {
+        if (cancelled || !payload) return;
+        // A catalog answer replaces the fallback even when every currency is
+        // disabled for the tenant; only an unreadable catalog keeps the fallback.
+        const codes = toEnabledCurrencyCodes(payload.currencies);
+        if (codes) setCurrencyOptions(codes);
+      })
+      .catch(() => {
+        // Anonymous or offline: the static fallback list stays in the select.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const currencySelectable = currencyOptions.includes(values.currency);
+
   function update<K extends keyof LocalizationPreferenceData>(
     key: K,
     value: LocalizationPreferenceData[K],
@@ -89,6 +129,10 @@ export function LocalizationForm({ defaultValues }: LocalizationFormProps) {
     startTransition(async () => {
       const result = await updateLocalizationPreferenceAction(values);
       if (result.success) {
+        // The account preference is the source for signed-in visitors, but the
+        // browser remembers the explicit choice so every price surface — and
+        // anonymous navigation — re-renders without a reload.
+        storeCurrency(values.currency);
         toast.success(t('saved'));
         if (values.language === 'en-US' || values.language === 'pt-BR') {
           // Persist the explicit choice before navigating (issues #92/#99):
@@ -204,7 +248,10 @@ export function LocalizationForm({ defaultValues }: LocalizationFormProps) {
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              {CURRENCY_OPTIONS.map((code) => (
+              {!currencySelectable && (
+                <SelectItem value={values.currency}>{values.currency}</SelectItem>
+              )}
+              {currencyOptions.map((code) => (
                 <SelectItem key={code} value={code}>
                   {code}
                 </SelectItem>

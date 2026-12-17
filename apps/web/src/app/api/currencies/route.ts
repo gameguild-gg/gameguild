@@ -10,10 +10,13 @@ function apiBaseUrl(): string {
 
 /**
  * Browser-facing currency surface (issue #412 spec E). One authenticated fetch
- * returns the tenant's enabled currencies (selector list) and the GDPR-minimized
- * location-based suggestion. Anonymous callers keep the suggestion — it consumes
- * only the edge-proxy country code — and receive an empty enabled list, which the
- * client replaces with its static fallback.
+ * returns the tenant's enabled currencies (selector list) and the
+ * GDPR-minimized location-based suggestion. Anonymous callers keep the
+ * suggestion — it consumes only the edge-proxy country code — and receive an
+ * empty enabled list, which the client replaces with its static fallback.
+ *
+ * `currencies: null` means an authenticated caller's tenant catalog could not
+ * be read; an empty array is a real answer (the tenant enables no currencies).
  */
 export async function GET(request: NextRequest): Promise<Response> {
   const { token } = (await getRequestAuthContext()) as { token: string | null };
@@ -30,6 +33,8 @@ export async function GET(request: NextRequest): Promise<Response> {
     ...(token ? { auth: { getAccessToken: () => Promise.resolve(token) } } : {}),
   });
 
+  // Semantics from develop's #1588: `currencies: null` means an authenticated
+  // caller's tenant catalog could not be read; an empty array is a real answer.
   const [suggestionResult, currenciesResult] = await Promise.all([
     client.request<unknown>({
       method: 'GET',
@@ -37,22 +42,22 @@ export async function GET(request: NextRequest): Promise<Response> {
       ...(country ? { headers: { 'cf-ipcountry': country } } : {}),
       cache: 'no-store',
       signal: request.signal,
-    }),
+    }).catch(() => null),
     token
       ? client.request<unknown>({
           method: 'GET',
           path: '/api/v1/currencies',
           cache: 'no-store',
           signal: request.signal,
-        })
+        }).catch(() => null)
       : Promise.resolve(null),
   ]);
 
+  const suggestion: unknown = suggestionResult?.ok ? suggestionResult.data : null;
+  const currencies: unknown = currenciesResult?.ok ? currenciesResult.data : token ? null : [];
+
   return NextResponse.json(
-    {
-      currencies: currenciesResult?.ok ? currenciesResult.data : [],
-      suggestion: suggestionResult.ok ? suggestionResult.data : null,
-    },
+    { currencies, suggestion },
     { headers: { 'cache-control': 'no-store' } },
   );
 }
