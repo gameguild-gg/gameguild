@@ -105,19 +105,24 @@ export async function startSubscriptionCheckoutAction(input: {
 }
 
 export async function completeSubscriptionCheckoutAction(input: {
-  tenantId: string;
   subscriptionId: string;
   paymentMethodId: string;
 }): Promise<CompleteSubscriptionCheckoutActionResult> {
+  // The tenant is the authenticated session's, never the client's word for it
+  // (#1570): a client-supplied tenantId would let a caller complete checkout
+  // against another tenant's subscription.
+  const session = await auth().catch(() => null);
+  const tenantId = session && typeof session !== 'function' ? (session.tenantId ?? null) : null;
+
   const client = await createSubscriptionClient();
-  if (!client) {
+  if (!client || !tenantId) {
     return { success: false, outcome: 'signIn', detail: null, subscriptionId: null };
   }
 
   try {
     const payments = new GeneratedApi.CommercePaymentsModule(client);
     const result = await payments.postPaymentsSubscriptionCheckoutsComplete({
-      tenantId: input.tenantId,
+      tenantId,
       subscriptionId: input.subscriptionId,
       paymentMethodId: input.paymentMethodId,
     });

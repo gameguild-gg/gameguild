@@ -154,6 +154,26 @@ describe('EmailCard', () => {
     expect(mocks.requestEmailChangeAction).toHaveBeenLastCalledWith({ newEmail: 'new@example.com', currentPassword: 'secret' });
   });
 
+  it('re-enables the code step with a fresh life after a resend (#1570)', async () => {
+    // First code expires in a second; the resend brings a full-life code back.
+    mocks.requestEmailChangeAction
+      .mockResolvedValueOnce({ ...sent, expiresInSeconds: 1 })
+      .mockResolvedValueOnce(sent);
+    await askForACode();
+
+    expect(await screen.findByText('The code expired. Ask for a new one, sent to n***@example.com.', {}, settled)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Confirm new email' })).toBeDisabled();
+    const resend = await screen.findByRole('button', { name: 'Resend the code' }, settled);
+    await waitFor(() => expect(resend).toBeEnabled(), settled);
+    fireEvent.click(resend);
+
+    await waitFor(() => expect(mocks.requestEmailChangeAction).toHaveBeenCalledTimes(2), settled);
+    await waitFor(() => expect(screen.queryByText('The code expired. Ask for a new one, sent to n***@example.com.')).not.toBeInTheDocument(), settled);
+    expect(screen.getByTestId('email-card-sent')).toHaveTextContent('We sent a code to n***@example.com. It expires in 10 minutes.');
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Confirm new email' })).toBeEnabled(), settled);
+    expect(screen.getByLabelText('Code')).toBeEnabled();
+  });
+
   it('waits before offering a first request again when the API says a code was sent recently', async () => {
     mocks.requestEmailChangeAction.mockResolvedValueOnce({ success: false, status: 'throttled', retryAfterSeconds: 1 });
     renderCard();

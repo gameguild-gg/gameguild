@@ -413,6 +413,20 @@ describe('contextual root page', () => {
     expect(openPlaytests([active], Date.parse(session.endsAt))).toHaveLength(0);
   });
 
+  it('keeps public projects visible when an expired-token 401 is retried anonymously (#1570)', async () => {
+    mocks.auth.mockResolvedValue(null);
+    const { getPublishedProjects } = await import('@/lib/projects/public-projects');
+    const project = {
+      title: 'My game', slug: 'my-game', creator: 'Lee', summary: 'A puzzle game.',
+      description: 'Catch a cat.', media: [], metrics: [],
+    } as Awaited<ReturnType<typeof getPublishedProjects>>[number];
+    vi.mocked(getPublishedProjects).mockResolvedValueOnce([project]);
+    render(await RootPage(props));
+
+    // With no blog stories, the retried project becomes the lead feature.
+    expect(screen.getByRole('region', { name: 'Featured stories' })).toHaveTextContent('My game');
+  });
+
   it('keeps the landing usable when the public API data fails (#1563)', async () => {
     const { getPublicCourseCatalog } = await import('@/lib/courses/services/course.service');
     const { getBlogIndex } = await import('@/lib/blogs/queries');
