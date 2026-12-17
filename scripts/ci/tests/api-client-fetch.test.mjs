@@ -105,6 +105,25 @@ describe('api-client-fetch ratchet', () => {
     assert.match(output, /baseline entry without a note/);
   });
 
+  it('counts globalThis.fetch and comment-interrupted calls, not member calls', async () => {
+    const root = await fixtureTree({
+      sources: {
+        // One globalThis.fetch, one fetch with an inline comment before the
+        // parenthesis, and one http.fetch that must NOT count.
+        'src/lib/a.ts':
+          "export const a = () => globalThis.fetch('/x');\n" +
+          "export const b = () => fetch /* why */ ('/y');\n" +
+          "export const c = () => http.fetch('/z');\n",
+      },
+      baseline: {
+        $comment: 'test',
+        allow: { 'src/lib/a.ts': { fetch: 2, note: 'third-party: example' } },
+      },
+    });
+
+    assert.equal((await ratchet(root)).code, 0);
+  });
+
   it('ignores fetch mentions inside comments', async () => {
     const root = await fixtureTree({
       sources: {

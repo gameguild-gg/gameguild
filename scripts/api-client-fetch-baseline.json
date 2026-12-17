@@ -1,26 +1,6 @@
 {
   "$comment": "Raw fetch() sites in apps/web/src. Every GameGuild API call and same-origin /api BFF hop goes through @game-guild/client; this file only pins traffic the generated client cannot serve, and each note must start with \"third-party:\" or \"browser asset:\" (maintainer scope decision on issue #1587: external SDK-less integrations and script/WASM loads stay on the platform fetch). Regenerate with `node scripts/api-client-fetch.mjs --update`; never add an entry without a note.",
   "allow": {
-    "src/components/block-content-editor/extras/code-studio/runners/pyodide-worker/pyodide-runtime.ts": {
-      "fetch": 1,
-      "note": "browser asset: pyodide runtime script load, not a JSON API."
-    },
-    "src/components/block-content-editor/extras/code-studio/runners/wasm-loader.ts": {
-      "fetch": 3,
-      "note": "browser asset: WASM/WASM-sidecar module load, not a JSON API."
-    },
-    "src/components/block-content-editor/lib/api/editor/api-client.ts": {
-      "fetch": 1,
-      "note": "third-party: block-editor service client with its own baseUrl, outside the GameGuild API."
-    },
-    "src/components/block-content-editor/services/editor/google-drive-service.ts": {
-      "fetch": 1,
-      "note": "third-party: Google Drive REST."
-    },
-    "src/components/block-content-editor/utils/editor/google-drive-security.ts": {
-      "fetch": 1,
-      "note": "third-party: Google Drive REST."
-    },
     "src/instrumentation-client.ts": {
       "fetch": 1,
       "note": "third-party: telemetry collector endpoint."
@@ -36,6 +16,10 @@
     "src/lib/community/github-star-prompt.ts": {
       "fetch": 1,
       "note": "third-party: GitHub REST stargazer lookup."
+    },
+    "src/lib/community/industry-jobs.ts": {
+      "fetch": 1,
+      "note": "third-party: Greenhouse job-board public API (boards-api.greenhouse.io), never the GameGuild API."
     }
   }
 }

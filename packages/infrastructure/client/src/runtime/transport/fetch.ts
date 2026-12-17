@@ -154,6 +154,8 @@ async function executeRequest<T>(transportConfig: TransportConfig, requestConfig
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
   let deadline: Promise<never> | undefined;
 
+  // Deadline wiring: an explicit caller signal aborts on its own; a timeout
+  // only applies when none was supplied. This is a no-op when neither exists.
   if (timeout && !requestConfig.signal) {
     const abortController = new AbortController();
     options.signal = abortController.signal;
@@ -213,7 +215,10 @@ async function executeRequest<T>(transportConfig: TransportConfig, requestConfig
             name: 'ApiError',
             code: 'PARSE_ERROR',
             message: `Failed to parse JSON response: ${truncated}`,
-            status: response.status,
+            // A declared-JSON body that will not parse is a broken upstream
+            // response: surface it as a gateway failure, never as its HTTP 2xx.
+            status: 502,
+            ...(text ? { metadata: { problem: text } } : {}),
           };
           // Copy metrics key if present
           const metricsKey = (requestConfig as RequestConfig & { _metricsKey?: string })._metricsKey;

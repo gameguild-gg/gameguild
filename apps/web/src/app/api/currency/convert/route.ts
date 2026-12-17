@@ -31,26 +31,46 @@ export async function POST(request: NextRequest): Promise<Response> {
   const client = createServerClient({
     baseUrl: apiBaseUrl(),
     auth: { getAccessToken: () => Promise.resolve(token) },
+    interceptors: [
+      // Abort upstream work when the caller disconnects.
+      {
+        onRequest: (config) => ({ ...config, signal: config.signal ?? request.signal }),
+      },
+    ],
   });
 
+  // Error payloads pass through exactly as the API produced them.
+  const problemResponse = (problem: unknown, message: string, status: number): NextResponse =>
+    new NextResponse(JSON.stringify(problem ?? { error: message }), {
+      status,
+      headers: { "content-type": "application/json", "cache-control": "no-store" },
+    });
+
+  let result: Awaited<ReturnType<GeneratedApi.CommercePaymentsCurrencyModule["postCurrencyConvert"]>>;
   try {
-    const result = await new GeneratedApi.CommercePaymentsCurrencyModule(client)
+    result = await new GeneratedApi.CommercePaymentsCurrencyModule(client)
       .postCurrencyConvert(body as GeneratedApi.CommercePaymentsConvertCurrencyInput);
-
-    if (!result.ok) {
-      return NextResponse.json(
-        { error: result.error.message, detail: result.error.detail },
-        { status: result.error.status, headers: { 'cache-control': 'no-store' } },
-      );
-    }
-
-    return NextResponse.json(result.data, { headers: { 'cache-control': 'no-store' } });
   } catch (error) {
-    // The generated module throws a translated ApiError for request-schema mismatches.
-    const status = (error as { status?: number }).status ?? 500;
-    if (status >= 500) {
-      return NextResponse.json({ error: 'Currency service unavailable.' }, { status: 502 });
-    }
-    return NextResponse.json({ error: (error as { message?: string }).message ?? 'Invalid conversion request.' }, { status });
+    // A validation throw with context 'response' is an upstream contract break:
+    // the request was fine, the body was not. Blame the gateway, not the caller.
+    const apiError = error as { status?: number; metadata?: { context?: string; problem?: unknown } };
+    const status = apiError.metadata?.context === "response" ? 502 : (apiError.status ?? 500);
+    return problemResponse(
+      apiError.metadata?.problem,
+      "Currency conversion is unavailable.",
+      status >= 500 ? 502 : status,
+    );
   }
+
+  if (!result.ok) {
+    // Only real upstream error statuses pass through; transport hiccups (0,
+    // 2xx-but-unparseable) are gateway failures, never 200 error bodies.
+    const status = result.error.status;
+    if (status < 400 || status > 599) {
+      return problemResponse(result.error.metadata?.problem, "Currency conversion is unavailable.", 502);
+    }
+    return problemResponse(result.error.metadata?.problem, result.error.message, status);
+  }
+
+  return NextResponse.json(result.data, { headers: { "cache-control": "no-store" } });
 }

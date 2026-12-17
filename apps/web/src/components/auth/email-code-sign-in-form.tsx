@@ -2,6 +2,7 @@
 
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useAuth } from "@game-guild/client/react";
+import { createClient } from "@game-guild/client";
 import { Button } from "@game-guild/ui/components/button";
 import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@game-guild/ui/components/field";
 import { Input } from "@game-guild/ui/components/input";
@@ -80,18 +81,20 @@ export function EmailCodeSignInForm({
     setPending(true);
     setFeedback(null);
     try {
-      const response = await fetch(`${apiUrl.replace(/\/+$/, "")}/v1/auth/email-code:request`, {
+      const result = await createClient({ baseUrl: apiUrl.replace(/\/+$/, "") }).request<{
+        expiresInMinutes?: number;
+      }>({
         method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: address }),
+        path: "/v1/auth/email-code:request",
+        body: { email: address },
         cache: "no-store",
         credentials: "omit",
       });
-      if (!response.ok) {
+      if (!result.ok) {
         setFeedback({ email: address, message: messages.requestError });
         return;
       }
-      const { expiresInMinutes } = await response.json() as { expiresInMinutes?: number };
+      const { expiresInMinutes } = result.data;
       const receivedAt = Date.now();
       const expiresAfter = typeof expiresInMinutes === "number" && expiresInMinutes > 0 ? expiresInMinutes : 10;
       setNow(receivedAt);

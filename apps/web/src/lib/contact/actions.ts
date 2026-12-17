@@ -2,7 +2,6 @@
 
 import { verifyTurnstileToken } from '@/lib/antibot/turnstile';
 import { forwardedIpHeaders } from '@/lib/server/forwarded-headers';
-import { assertSafeServiceUrl } from '@/lib/security/safe-remote-url';
 import { createServerClient } from '@game-guild/client';
 
 type ContactLeadInput = {
@@ -58,13 +57,23 @@ function getFirstProblemDetailError(payload: unknown): string | null {
 }
 
 async function postLead(body: Record<string, string | undefined>) {
-    const url = getApiUrl();
-    return fetch(assertSafeServiceUrl(`${url}/v1/marketing/leads`, url), {
+    const result = await createServerClient({ baseUrl: getApiUrl() }).request<unknown>({
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...(await forwardedIpHeaders()) },
-        body: JSON.stringify(body),
+        path: '/v1/marketing/leads',
+        headers: await forwardedIpHeaders(),
+        body,
         cache: 'no-store',
     });
+    // Response-shaped wrapper keeps the fetch-era callers until they migrate.
+    return result.ok
+        ? Response.json(result.data ?? {})
+        : new Response(
+              JSON.stringify(result.error.metadata?.problem ?? { error: result.error.message }),
+              {
+                  status: result.error.status >= 400 && result.error.status <= 599 ? result.error.status : 502,
+                  headers: { 'content-type': 'application/json' },
+              },
+          );
 }
 
 export async function subscribeNewsletterAction(input: { email: string; locale: string; turnstileToken: string | null }): Promise<'success' | 'invalid' | 'error'> {

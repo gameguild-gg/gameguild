@@ -51,11 +51,43 @@ describe('session-state proxy', () => {
     expect(mocks.fetch).not.toHaveBeenCalled();
   });
 
-  it('passes upstream failures through with their status', async () => {
-    mocks.fetch.mockResolvedValue(new Response(JSON.stringify({ detail: 'stale token' }), { status: 401, headers: { 'content-type': 'application/json' } }));
+  it('passes upstream failures through with their status and body', async () => {
+    const problem = { title: 'Unauthorized', detail: 'stale token', traceId: 't-1' };
+    mocks.fetch.mockResolvedValue(
+      new Response(JSON.stringify(problem), { status: 401, headers: { 'content-type': 'application/json' } }),
+    );
 
     const response = await GET(new NextRequest('http://localhost/api/auth/session-state'));
 
     expect(response.status).toBe(401);
+    await expect(response.json()).resolves.toEqual(problem);
+  });
+
+  it('maps malformed 2xx upstream JSON to a 502, never a 200 error body', async () => {
+    mocks.fetch.mockResolvedValue(new Response('{not-json', { status: 200, headers: { 'content-type': 'application/json' } }));
+
+    const response = await GET(new NextRequest('http://localhost/api/auth/session-state'));
+
+    expect(response.status).toBe(502);
+    const body = (await response.json()) as { error?: string };
+    expect(typeof body.error).toBe('string');
+  });
+
+  it('aborts the upstream call when the caller disconnects', async () => {
+    const controller = new AbortController();
+    mocks.fetch.mockImplementation((_url: unknown, init?: RequestInit) =>
+      new Promise((_resolve, reject) => {
+        init?.signal?.addEventListener('abort', () => reject(new DOMException('aborted', 'AbortError')));
+      }),
+    );
+
+    const request = new NextRequest('http://localhost/api/auth/session-state', { signal: controller.signal });
+    const pending = GET(request);
+    // Abort after the request has actually reached the upstream transport.
+    setTimeout(() => controller.abort(), 20);
+
+    // The transport maps the abort into a TIMEOUT ApiError, so the proxy resolves
+    // with a gateway error rather than rejecting.
+    await expect(pending).resolves.toMatchObject({ status: 502 });
   });
 });

@@ -118,14 +118,10 @@ export async function submitContentCreatorApplicationAction(
         // buyer's browser can emit the verified application conversion (#1222).
         // Absent or malformed ids simply leave the field undefined.
         let applicationId: string | undefined;
-        try {
-            const payload: unknown = await response.json();
-            const id = payload && typeof payload === 'object' ? (payload as { id?: unknown }).id : undefined;
-            if (typeof id === 'string' && id.trim()) {
-                applicationId = id.trim();
-            }
-        } catch {
-            applicationId = undefined;
+        const payload: unknown = result.data;
+        const id = payload && typeof payload === 'object' ? (payload as { id?: unknown }).id : undefined;
+        if (typeof id === 'string' && id.trim()) {
+            applicationId = id.trim();
         }
 
         return {
