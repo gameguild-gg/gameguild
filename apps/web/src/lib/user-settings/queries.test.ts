@@ -11,7 +11,12 @@ vi.mock('./api-client', () => ({
   getUserSettingsApiClient: mocks.getUserSettingsApiClient,
 }));
 
-import { getCommunityProfile, getGeneralPreferences, getLocalizationPreference } from './queries';
+import {
+  getCommunityProfile,
+  getGeneralPreferences,
+  getLocalizationPreference,
+  getSavedDisplayCurrency,
+} from './queries';
 
 describe('user settings queries', () => {
   beforeEach(() => {
@@ -43,6 +48,36 @@ describe('user settings queries', () => {
 
     mocks.request.mockResolvedValue({ ok: false, error: { status: 500, message: 'Unavailable' } });
     await expect(getGeneralPreferences()).rejects.toThrow('Unable to load general preferences (500): Unavailable');
+  });
+
+  it('reads the persisted display currency, not the default-filled bag', async () => {
+    mocks.request.mockResolvedValue({
+      ok: true,
+      data: { localizationPreferences: { Currency: 'USD' }, localizationCurrencyPreference: 'BRL' },
+    });
+
+    await expect(getSavedDisplayCurrency()).resolves.toBe('BRL');
+    expect(mocks.request).toHaveBeenCalledWith({
+      method: 'GET',
+      path: '/v1/users/user-1/preferences',
+      requiresAuth: true,
+    });
+
+    mocks.request.mockResolvedValue({
+      ok: true,
+      data: { localizationPreferences: { Currency: 'USD' } },
+    });
+    await expect(getSavedDisplayCurrency()).resolves.toBeNull();
+  });
+
+  it('returns no saved currency for anonymous callers or failed reads', async () => {
+    mocks.getAuthenticatedUserId.mockResolvedValue(null);
+    await expect(getSavedDisplayCurrency()).resolves.toBeNull();
+    expect(mocks.request).not.toHaveBeenCalled();
+
+    mocks.getAuthenticatedUserId.mockResolvedValue('user-1');
+    mocks.request.mockRejectedValue(new Error('offline'));
+    await expect(getSavedDisplayCurrency()).resolves.toBeNull();
   });
 
   it('normalizes the community profile with its visibility setting', async () => {

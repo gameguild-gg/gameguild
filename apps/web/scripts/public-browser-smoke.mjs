@@ -19,7 +19,7 @@ const publicRoutes = [
   ['Jobs', '/jobs'],
   ['About', '/about'],
   ['Sign in', '/sign-in', 'Welcome back'],
-  ['Sign up', '/sign-up', 'Create your GameGuild account'],
+  ['Sign up', '/sign-up', 'Create your account'],
 ];
 
 const footerRoutes = [
@@ -124,8 +124,13 @@ async function assertSignInFits(page) {
         const { left, right, bottom } = card.getBoundingClientRect();
         if (left < 0 || right > viewportWidth + 1) return false;
         const form = card.querySelector('form');
+        if (!form) return false;
+        // Social sign-in is optional per environment: only assert its placement
+        // when the deployment actually renders provider actions, and never
+        // require a specific provider (Discord may be disabled while wallets are not).
         const social = card.querySelector('[data-testid="discord-sign-in-button"]');
-        if (!form || !social || social.getBoundingClientRect().top < form.getBoundingClientRect().bottom) return false;
+        const providerActions = card.querySelectorAll('[data-sign-in-provider] button, [data-sign-in-provider] a');
+        if (providerActions.length > 0 && social && social.getBoundingClientRect().top < form.getBoundingClientRect().bottom) return false;
         const challengeHeight = card.querySelector('#sign-in-turnstile-container')?.getBoundingClientRect().height ?? 0;
         const hasWalletOptions = card.querySelector('[data-testid="wallet-sign-in-buttons"] button');
         if (isShortPhone && !challengeHeight && !hasWalletOptions && bottom > window.innerHeight) return false;
@@ -233,20 +238,24 @@ async function main() {
 
     await page.goto(routeUrl('/'), { waitUntil: 'domcontentloaded' });
     await waitForClientHydration(page);
+    // #1553 replaced the home page's PublicWebsiteShell with the marketing
+    // Masthead (nav links, no dropdowns). Exercise the Masthead's own desktop
+    // nav; the 'Learn' dropdown lives in the app-shell header, not on `/`.
     const desktopNav = page.getByRole('navigation', { name: 'Main navigation' });
-    await desktopNav.getByRole('button', { name: 'Learn', exact: true }).click();
-    await page.getByRole('menu').getByRole('menuitem', { name: 'Courses', exact: true }).click();
+    await desktopNav.getByRole('link', { name: 'Courses', exact: true }).click();
     await page.waitForURL('**/courses');
-    await page.getByRole('heading', { name: /Build the game development portfolio/i }).waitFor();
+    // The catalog heading is the CourseShelf h2 (courseCatalog.title).
+    await page.getByRole('heading', { name: 'Courses', exact: true }).waitFor();
     await assertSingleVerticalScrollbar(page, 'Courses (desktop 1440px)');
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(routeUrl('/'), { waitUntil: 'domcontentloaded' });
     await waitForClientHydration(page);
-    await page.getByRole('button', { name: 'Open public navigation' }).click();
-    await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'Testing Lab' }).click();
-    await page.waitForURL('**/testing-lab');
-    await page.getByRole('heading', { name: 'Test. Play. Earn.', exact: true, level: 1 }).waitFor();
+    // Masthead mobile menu (aria-label "Menu"), not the shell's Sheet nav.
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await page.getByRole('menu').getByRole('menuitem', { name: 'Community', exact: true }).click();
+    await page.waitForURL('**/community');
+    await page.getByRole('heading', { name: 'Community hub', exact: true, level: 1 }).waitFor();
 
     // Issue #97 was reported at a ~428px mobile width: keep the single-
     // scrollbar guarantee on the courses catalog at mobile size too.
@@ -267,7 +276,7 @@ async function main() {
     await page.getByLabel('Password', { exact: true }).waitFor();
 
     await page.goto(routeUrl('/sign-up'), { waitUntil: 'domcontentloaded' });
-    await page.getByRole('heading', { name: /Create your GameGuild account/i }).waitFor();
+    await page.getByRole('heading', { name: /Create your account/i }).waitFor();
     await page.getByLabel('Full Name').waitFor();
     await page.getByLabel('Email').waitFor();
     await page.getByLabel('Password', { exact: true }).waitFor();
