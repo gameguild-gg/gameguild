@@ -233,20 +233,24 @@ async function main() {
 
     await page.goto(routeUrl('/'), { waitUntil: 'domcontentloaded' });
     await waitForClientHydration(page);
+    // #1553 replaced the home page's PublicWebsiteShell with the marketing
+    // Masthead (nav links, no dropdowns). Exercise the Masthead's own desktop
+    // nav; the 'Learn' dropdown lives in the app-shell header, not on `/`.
     const desktopNav = page.getByRole('navigation', { name: 'Main navigation' });
-    await desktopNav.getByRole('button', { name: 'Learn', exact: true }).click();
-    await page.getByRole('menu').getByRole('menuitem', { name: 'Courses', exact: true }).click();
+    await desktopNav.getByRole('link', { name: 'Courses', exact: true }).click();
     await page.waitForURL('**/courses');
-    await page.getByRole('heading', { name: /Build the game development portfolio/i }).waitFor();
+    // The catalog heading is the CourseShelf h2 (courseCatalog.title).
+    await page.getByRole('heading', { name: 'Courses', exact: true }).waitFor();
     await assertSingleVerticalScrollbar(page, 'Courses (desktop 1440px)');
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto(routeUrl('/'), { waitUntil: 'domcontentloaded' });
     await waitForClientHydration(page);
-    await page.getByRole('button', { name: 'Open public navigation' }).click();
-    await page.getByRole('navigation', { name: 'Mobile navigation' }).getByRole('link', { name: 'Testing Lab' }).click();
-    await page.waitForURL('**/testing-lab');
-    await page.getByRole('heading', { name: 'Test. Play. Earn.', exact: true, level: 1 }).waitFor();
+    // Masthead mobile menu (aria-label "Menu"), not the shell's Sheet nav.
+    await page.getByRole('button', { name: 'Menu', exact: true }).click();
+    await page.getByRole('menu').getByRole('menuitem', { name: 'Community', exact: true }).click();
+    await page.waitForURL('**/community');
+    await page.getByRole('heading', { name: 'Community hub', exact: true, level: 1 }).waitFor();
 
     // Issue #97 was reported at a ~428px mobile width: keep the single-
     // scrollbar guarantee on the courses catalog at mobile size too.
