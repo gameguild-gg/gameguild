@@ -331,10 +331,14 @@ native_path() {
 cd "$repository_root"
 declare -a pnpm_command=(pnpm)
 declare -a dotnet_build_isolation=()
-if [[ "$(uname -s)" =~ ^(MINGW|MSYS|CYGWIN) ]]; then
-  # The shared MSBuild server and reusable worker nodes can retain stale compiler
-  # state on Windows hosts. These are deliberately host-only gate settings; they
-  # are not container settings.
+if [[ "$(uname -s)" =~ ^(MINGW|MSYS|CYGWIN) || "${RUNNER_ENVIRONMENT:-}" == self-hosted ]]; then
+  # Host-only gate settings (not settings for the disposable gate containers):
+  # the shared MSBuild server and reusable worker nodes can retain stale
+  # compiler state on Windows hosts. Self-hosted ARC runners are memory-capped
+  # pods with their own Docker daemon: the shared compiler server keeps its
+  # heap across the whole job until the GameGuild.API compile dies with
+  # OutOfMemoryException, and there is no /var/run/docker.sock for the
+  # Testcontainers reaper to bind-mount.
   export DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER=1
   export MSBUILDDISABLENODEREUSE=1
   export TESTCONTAINERS_RYUK_DISABLED=true
