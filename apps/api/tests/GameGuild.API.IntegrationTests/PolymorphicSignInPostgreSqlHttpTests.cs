@@ -1,3 +1,5 @@
+using GameGuild.TestFixtures;
+
 using System.Collections.Concurrent;
 using System.IdentityModel.Tokens.Jwt;
 using System.Net;
@@ -799,6 +801,6 @@ public sealed class PolymorphicSignInPostgreSqlHttpTests(ApiPostgreSqlFixture fi
     }
     private static string Identifier(Account account, CredentialType type) => type switch { CredentialType.Email => account.User.Email, CredentialType.Phone => account.User.PhoneNumber!, _ => account.User.Username! };
     private static SignInIdentifierType Lookup(CredentialType type) => type switch { CredentialType.Email => SignInIdentifierType.Email, CredentialType.Phone => SignInIdentifierType.Phone, _ => SignInIdentifierType.Username };
-    private static string SyntheticPassword() => "aA7!" + Convert.ToHexString(RandomNumberGenerator.GetBytes(20));
+    private static string SyntheticPassword() => SyntheticSecretMaterial.PasswordPrefix + Convert.ToHexString(RandomNumberGenerator.GetBytes(20));
     private sealed record Account(User User, Guid TenantId, string Password);
 }

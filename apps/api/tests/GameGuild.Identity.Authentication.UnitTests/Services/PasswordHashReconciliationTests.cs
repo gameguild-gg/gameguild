@@ -1,3 +1,5 @@
+using GameGuild.TestFixtures;
+
 using System.Security.Cryptography;
 using System.Text;
 using GameGuild.Configuration.PresentationLayer.Authentication;
@@ -94,7 +96,7 @@ public sealed class PasswordHashReconciliationTests
     public void LongValidPasswordsWithTheSameFirst72BytesAreDistinguished()
     {
         var hasher = FastHasher();
-        var prefix = "aA7!" + Convert.ToHexString(RandomNumberGenerator.GetBytes(34));
+        var prefix = SyntheticSecretMaterial.PasswordPrefix + Convert.ToHexString(RandomNumberGenerator.GetBytes(34));
         var password = prefix + Guid.NewGuid().ToString("N");
         var other = prefix + Guid.NewGuid().ToString("N");
         Assert.True(hasher.ValidatePasswordStrength(password).IsValid);
@@ -111,7 +113,7 @@ public sealed class PasswordHashReconciliationTests
     public void MultibytePasswordUsesItsUtf8ByteLengthWithoutTruncation()
     {
         var hasher = FastHasher();
-        var prefix = "aA7!" + new string('\u00e9', 35);
+        var prefix = SyntheticSecretMaterial.PasswordPrefix + new string('\u00e9', 35);
         var password = prefix + Guid.NewGuid().ToString("N");
         Assert.True(password.Length < 72);
         Assert.True(Encoding.UTF8.GetByteCount(password) > 72);
@@ -126,7 +128,7 @@ public sealed class PasswordHashReconciliationTests
     public void LongLegacyInputsCannotAuthenticateAgainstAnAmbiguousTruncatedHash()
     {
         var hasher = FastHasher();
-        var password = "aA7!" + Convert.ToHexString(RandomNumberGenerator.GetBytes(50));
+        var password = SyntheticSecretMaterial.PasswordPrefix + Convert.ToHexString(RandomNumberGenerator.GetBytes(50));
         var legacyHash = BCrypt.Net.BCrypt.HashPassword(password, 10);
         Assert.False(hasher.VerifyPassword(legacyHash, password));
         Assert.True(hasher.VerifyPassword(legacyHash, password[..72]));
@@ -136,7 +138,7 @@ public sealed class PasswordHashReconciliationTests
     [Fact]
     public async Task ResetStillRejectsReuseOfAnAmbiguousLongLegacyPassword()
     {
-        var prefix = "aA7!" + Convert.ToHexString(RandomNumberGenerator.GetBytes(34));
+        var prefix = SyntheticSecretMaterial.PasswordPrefix + Convert.ToHexString(RandomNumberGenerator.GetBytes(34));
         var password = prefix + Guid.NewGuid().ToString("N");
         var candidate = prefix + Guid.NewGuid().ToString("N");
         var user = new User { Id = Guid.NewGuid(), Email = $"history-{Guid.NewGuid():N}@example.test", PasswordHash = BCrypt.Net.BCrypt.HashPassword(password, 10), IsEmailVerified = true };
@@ -170,7 +172,7 @@ public sealed class PasswordHashReconciliationTests
     public void AlteredPbkdf2ParametersCannotChooseAWeakerOrUnboundedOperation()
     {
         var hasher = FastHasher();
-        var password = "aA7!" + Convert.ToHexString(RandomNumberGenerator.GetBytes(50));
+        var password = SyntheticSecretMaterial.PasswordPrefix + Convert.ToHexString(RandomNumberGenerator.GetBytes(50));
         var hash = hasher.HashPassword(password);
         foreach (var iterations in new[] { "1", "600001", "2147483647" })
         {
@@ -236,7 +238,7 @@ public sealed class PasswordHashReconciliationTests
         Assert.Equal(expected, Convert.FromBase64String(parts[3]));
     }
 
-    private static string SyntheticPassword() => "aA7!" + Convert.ToHexString(RandomNumberGenerator.GetBytes(20));
+    private static string SyntheticPassword() => SyntheticSecretMaterial.PasswordPrefix + Convert.ToHexString(RandomNumberGenerator.GetBytes(20));
 
     private static PasswordHasher FastHasher() => Create(new Dictionary<string, string?> { ["PasswordPolicy:BCryptWorkFactor"] = "10" });
 

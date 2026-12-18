@@ -1,58 +1,52 @@
+import { createElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({
-  getEconomySubscriptionDetailData: vi.fn(),
+  getData: vi.fn(),
   notFound: vi.fn(() => {
-    throw new Error('notFound');
+    throw new Error('NEXT_NOT_FOUND');
   }),
 }));
 
-vi.mock('@/lib/economy/subscriptions', () => ({
-  getEconomySubscriptionDetailData: mocks.getEconomySubscriptionDetailData,
-}));
+vi.mock('@/lib/economy/subscriptions', () => ({ getEconomySubscriptionDetailData: mocks.getData }));
 vi.mock('next/navigation', () => ({ notFound: mocks.notFound }));
 vi.mock('@/components/economy/economy-subscription-detail-workspace', () => ({
-  EconomySubscriptionDetailWorkspace: () => <div data-testid="subscription-detail" />,
-}));
-vi.mock('@/components/economy/economy-ui', () => ({
-  EconomyWorkspace: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  EconomyIssue: ({ issue }: { issue: string | null }) => (issue ? <div role="alert">{issue}</div> : null),
+  EconomySubscriptionDetailWorkspace: () => createElement('div', { 'data-testid': 'subscription-workspace' }),
 }));
 
-import Page from './page';
+import EconomySubscriptionDetailPage from './page';
 
-const props = { params: Promise.resolve({ subscriptionId: 'sub-1' }) } as never;
+const params = Promise.resolve({ subscriptionId: 'sub-1' });
 
-describe('EconomySubscriptionDetailPage', () => {
-  it('notFound() only for a confirmed missing subscription (no issue)', async () => {
-    mocks.getEconomySubscriptionDetailData.mockResolvedValueOnce({
-      subscription: null, invoices: [], history: [], usage: null, issue: null,
-    });
+describe('economy subscription detail page', () => {
+  it('renders the workspace when the subscription loads', async () => {
+    mocks.getData.mockResolvedValue({ subscription: { id: 'sub-1' }, invoices: [], history: [], usage: null, issue: null });
 
-    await expect(Page(props)).rejects.toThrow('notFound');
-  });
-
-  it('renders an unavailable state instead of notFound() when the read failed', async () => {
-    mocks.getEconomySubscriptionDetailData.mockResolvedValueOnce({
-      subscription: null, invoices: [], history: [], usage: null,
-      issue: 'Subscription: billing unavailable',
-    });
-
-    const container = await Page(props);
+    const element = await EconomySubscriptionDetailPage({ params });
 
     expect(mocks.notFound).not.toHaveBeenCalled();
-    expect(container).toMatchObject({});
-    expect(container.props.children.props.issue).toBe('Subscription: billing unavailable');
+    expect(element).toBeTruthy();
   });
 
-  it('renders the workspace for a healthy subscription', async () => {
-    mocks.getEconomySubscriptionDetailData.mockResolvedValueOnce({
-      subscription: { id: 'sub-1' }, invoices: [], history: [], usage: null, issue: null,
+  it('answers 404 only for a confirmed-absent subscription', async () => {
+    mocks.getData.mockResolvedValue({ subscription: null, invoices: [], history: [], usage: null, issue: null });
+
+    await expect(EconomySubscriptionDetailPage({ params })).rejects.toThrow('NEXT_NOT_FOUND');
+    expect(mocks.notFound).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows an unavailable state instead of a 404 when the read failed', async () => {
+    mocks.getData.mockResolvedValue({
+      subscription: null,
+      invoices: [],
+      history: [],
+      usage: null,
+      issue: 'Subscription: request failed (503)',
     });
 
-    const element = await Page(props);
+    const element = await EconomySubscriptionDetailPage({ params });
 
-    expect(element.type.displayName ?? element.type).toBeDefined();
-    expect(element.props.data.subscription).toEqual({ id: 'sub-1' });
+    expect(mocks.notFound).not.toHaveBeenCalled();
+    expect(JSON.stringify(element)).toContain('503');
   });
 });

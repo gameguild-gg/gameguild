@@ -1,3 +1,5 @@
+using GameGuild.TestFixtures;
+
 using System.Security.Cryptography;
 using FluentAssertions;
 using GameGuild.CQRS;
@@ -30,7 +32,7 @@ public sealed class EmailChangeServiceTests
     private readonly Mock<IPublisher> _publisher = new();
     private readonly List<string> _calls = [];
 
-    private static string SyntheticSecret() => "aA7!" + Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
+    private static string SyntheticSecret() => SyntheticSecretMaterial.PasswordPrefix + Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
 
     private static User Account(bool withPassword = true) =>
         withPassword

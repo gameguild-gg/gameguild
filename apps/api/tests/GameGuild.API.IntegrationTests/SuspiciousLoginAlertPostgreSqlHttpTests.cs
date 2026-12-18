@@ -1,3 +1,5 @@
+using GameGuild.TestFixtures;
+
 using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http.Json;
@@ -39,14 +41,14 @@ public sealed class SuspiciousLoginAlertPostgreSqlHttpTests(ApiPostgreSqlFixture
     public void OwnerAlertFixture_UsesEphemeralPolicyCompatiblePassword()
     {
         var password = CreateFixturePassword();
-        Assert.StartsWith("aA7!", password);
+        Assert.StartsWith(SyntheticSecretMaterial.PasswordPrefix, password);
         Assert.Equal(44, password.Length);
         Assert.Equal(20, Convert.FromHexString(password[4..]).Length);
         Assert.NotEqual(password, CreateFixturePassword());
     }
 
     private static string CreateFixturePassword() =>
-        "aA7!" + Convert.ToHexString(RandomNumberGenerator.GetBytes(20));
+        SyntheticSecretMaterial.PasswordPrefix + Convert.ToHexString(RandomNumberGenerator.GetBytes(20));
 
     [Fact]
     public async Task HighRiskStepUpSignInProducesRedactedOwnerAlertsOnceThroughActualInbox()

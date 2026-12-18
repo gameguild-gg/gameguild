@@ -126,6 +126,15 @@ describe('subscription checkout actions', () => {
       .resolves.toMatchObject({ success: false, outcome: 'failed', detail: null });
   });
 
+  it('treats an unreadable session as signed out when completing checkout', async () => {
+    mocks.auth.mockRejectedValueOnce(new Error('cookie decode failed'));
+
+    await expect(completeSubscriptionCheckoutAction({
+      subscriptionId: 'sub-1',
+      paymentMethodId: 'pm_card_visa',
+    })).resolves.toMatchObject({ success: false, outcome: 'signIn' });
+  });
+
   it('completes checkout after Stripe SetupIntent confirmation and handles refusals/errors', async () => {
     mocks.postComplete.mockResolvedValueOnce({ ok: true, data: { success: true } });
     await expect(completeSubscriptionCheckoutAction({
