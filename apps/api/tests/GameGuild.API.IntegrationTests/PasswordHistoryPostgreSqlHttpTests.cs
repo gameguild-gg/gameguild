@@ -1,3 +1,5 @@
+using GameGuild.TestFixtures;
+
 using System.Net;
 using System.Net.Http.Json;
 using System.Reflection;
@@ -226,6 +228,6 @@ public sealed class PasswordHistoryPostgreSqlHttpTests(ApiPostgreSqlFixture fixt
         return "/" + route.Replace("v{version:apiVersion}", "v1", StringComparison.Ordinal);
     }
 
-    private static string SyntheticPassword(bool longPassword) => "aA7!" + Convert.ToHexString(RandomNumberGenerator.GetBytes(longPassword ? 50 : 20));
+    private static string SyntheticPassword(bool longPassword) => SyntheticSecretMaterial.PasswordPrefix + Convert.ToHexString(RandomNumberGenerator.GetBytes(longPassword ? 50 : 20));
     private sealed record Account(Guid UserId, Guid TenantId, string Email, string[] Passwords, string[] Hashes);
 }
