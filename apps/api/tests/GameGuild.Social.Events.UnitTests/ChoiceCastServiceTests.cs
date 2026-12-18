@@ -563,15 +563,18 @@ public sealed class ChoiceCastHostActionTests
     }
 
     [Fact]
-    public async Task Void_OnAFinishedCast_Throws()
+    public async Task Void_OnAFinishedCast_IsIdempotent()
     {
+        // A double click (or the worker winning the race) must not drive a
+        // transition on a final cast: the call answers with the cast as it is.
         using var clock = FrozenClock.At(TestSeries.Now);
         await using var cast = await CastFixture.SeedAsync(CastFixture.VotingWeek);
-        await cast.Cast.VoidAsync(cast.Void());
+        var first = await cast.Cast.VoidAsync(cast.Void());
 
-        var act = () => cast.Cast.VoidAsync(cast.Void());
+        var second = await cast.Cast.VoidAsync(cast.Void());
 
-        await act.Should().ThrowAsync<InvalidStateTransitionException>();
+        second.Status.Should().Be(ChoiceCycleStatus.Void);
+        second.Id.Should().Be(first.Id);
     }
 
     [Fact]

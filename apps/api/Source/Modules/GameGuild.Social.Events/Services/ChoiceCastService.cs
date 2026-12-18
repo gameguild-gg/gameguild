@@ -173,6 +173,15 @@ public sealed class ChoiceCastService(
     {
         var (cycle, series) = await LoadCycleAsync(command.TenantId, command.CycleId, cancellationToken).ConfigureAwait(false);
         CommunityEventsAccess.EnsureManagedBy(series, command.ActorUserId, command.ActorIsTenantAdmin);
+
+        // Already decided (a double click, or the worker finished it first): the
+        // call is a no-op, exactly like ResolveAsync, instead of driving a
+        // transition on a final cast.
+        if (cycle.IsFinal)
+        {
+            return await MapAsync(cycle, command.ActorUserId, cancellationToken).ConfigureAwait(false);
+        }
+
         var nowUtc = SystemClock.UtcNow;
 
         EnsureRunning(series);
@@ -204,8 +213,8 @@ public sealed class ChoiceCastService(
 
         var series = await CommunityEventsAccess.LoadSeriesAsync(dbContext, tenantId, cycle.SeriesId, cancellationToken)
             .ConfigureAwait(false);
-        await AdvanceOnReadAsync(cycle, series, SystemClock.UtcNow, cancellationToken).ConfigureAwait(false);
-        return await MapAsync(cycle, viewerUserId, cancellationToken).ConfigureAwait(false);
+        var currentCycle = await AdvanceOnReadAsync(cycle, series, SystemClock.UtcNow, cancellationToken).ConfigureAwait(false);
+        return await MapAsync(currentCycle, viewerUserId, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<ChoiceCycleDto?> GetCurrentAsync(Guid tenantId, Guid seriesId, Guid? viewerUserId, CancellationToken cancellationToken = default)
@@ -247,8 +256,8 @@ public sealed class ChoiceCastService(
         }
 
         var current = ordered.FirstOrDefault(cycle => !cycle.IsFinal) ?? ordered[0];
-        await AdvanceOnReadAsync(current, series, nowUtc, cancellationToken).ConfigureAwait(false);
-        return await MapAsync(current, viewerUserId, cancellationToken).ConfigureAwait(false);
+        var currentCycle = await AdvanceOnReadAsync(current, series, nowUtc, cancellationToken).ConfigureAwait(false);
+        return await MapAsync(currentCycle, viewerUserId, cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<int> AdvanceDueCyclesAsync(DateTime nowUtc, CancellationToken cancellationToken = default)
@@ -370,21 +379,28 @@ public sealed class ChoiceCastService(
     }
 
     /// <summary>Reads move a cast to its voting phase as soon as the clock reaches it, without waiting for the worker.</summary>
-    private async Task AdvanceOnReadAsync(ChoiceCycle cycle, EventSeries series, DateTime nowUtc, CancellationToken cancellationToken)
+    private async Task<ChoiceCycle> AdvanceOnReadAsync(ChoiceCycle cycle, EventSeries series, DateTime nowUtc, CancellationToken cancellationToken)
     {
         if (!series.IsRunning || !cycle.Advance(nowUtc))
         {
-            return;
+            return cycle;
         }
 
         try
         {
             await dbContext.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            return cycle;
         }
         catch (DbUpdateException exception) when (CommunityEventsAccess.IsConcurrencyOrUniqueConflict(exception))
         {
-            // Another host or the worker moved this cast first; nothing is left to save.
+            // Another host or the worker moved this cast first; nothing is left to
+            // save. The in-memory instance still holds the transition that lost, so
+            // the response must be mapped from the committed row instead.
             ResetTracker();
+            return await dbContext.Set<ChoiceCycle>()
+                .AsNoTracking()
+                .SingleAsync(candidate => candidate.Id == cycle.Id, cancellationToken)
+                .ConfigureAwait(false);
         }
     }
 
