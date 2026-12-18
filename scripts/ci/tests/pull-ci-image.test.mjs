@@ -46,10 +46,11 @@ for value in "\${calls[@]}"; do printf 'IMAGE=%s\\n' "$value"; done
 for value in "\${delays[@]}"; do printf 'DELAY=%s\\n' "$value"; done
 `;
 
-function mockedPull(failures, image, cached = false, stalled = false) {
+function mockedPull(failures, image, cached = false, stalled = false, runnerEnvironment = '') {
   // Docker, sleep and timeout are shell functions; no daemon, signal, download or real delay occurs.
   const result = spawnSync(resolveBashExecutable(), ['-c', script, 'mock-pull', bashHelper, String(failures), image, cached ? '1' : '0', stalled ? '1' : '0'], {
     encoding: 'utf8', timeout: 5000, windowsHide: true,
+    env: { ...process.env, RUNNER_ENVIRONMENT: runnerEnvironment },
   });
   assert.equal(result.error, undefined);
   assert.equal(result.status, 0, result.stderr);
@@ -103,6 +104,12 @@ test('registry retry backoff leaves the job budget available for required tests'
   assert.ok(result.delays.reduce((sum, delay) => sum + delay, 0) <= 15);
   const budget = [...result.limits, ...result.kills, ...result.delays].reduce((sum, duration) => sum + duration, 0);
   assert.ok(budget < 120, `registry acquisition can take ${budget}s`);
+});
+
+test('self-hosted runners get a longer pull budget for cold dind downloads', () => {
+  const result = mockedPull(0, image, false, false, 'self-hosted');
+  assert.equal(result.status, 0);
+  assert.deepEqual(result.limits, [3, 300]);
 });
 
 test('an exact locally available digest needs no network request', () => {
