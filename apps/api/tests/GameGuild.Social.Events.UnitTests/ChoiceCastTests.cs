@@ -8,8 +8,13 @@ public sealed class ChoiceCastTallyTests
 {
     private static readonly DateTime Start = TestSeries.Now.AddDays(14);
 
-    private static (EventSeries Series, ChoiceCycle Cycle) Cycle(int minProposals = EventSeries.DefaultMinProposals) =>
-        (TestSeries.Published(Start, Start.AddDays(-20), minProposals), CreateCycle(Start));
+    private static (EventSeries Series, ChoiceCycle Cycle) Cycle(int minProposals = EventSeries.DefaultMinProposals)
+    {
+        // Build the cycle's series instance (same instance returned) so the minProposals
+        // override actually reaches Tally via series.MinProposals.
+        var series = TestSeries.Published(Start, Start.AddDays(-20), minProposals);
+        return (series, TestSeries.CreateWeek(series, Start).Cycle);
+    }
 
     private static ChoiceCycle CreateCycle(DateTime start)
     {

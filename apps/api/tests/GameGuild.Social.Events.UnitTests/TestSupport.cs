@@ -1,6 +1,7 @@
 using GameGuild.Social.Events.Configuration;
 using GameGuild.Social.Events.Scheduling;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.EntityFrameworkCore.Storage;
 
 namespace GameGuild.Social.Events.UnitTests;
@@ -14,9 +15,13 @@ internal sealed class TestSocialEventsDbContext(DbContextOptions<TestSocialEvent
     protected override void OnModelCreating(ModelBuilder modelBuilder)
         => new SocialEventsModelConfiguration().Configure(modelBuilder);
 
-    public static TestSocialEventsDbContext Create() =>
+    public static TestSocialEventsDbContext Create(
+        string? databaseName = null,
+        InMemoryDatabaseRoot? root = null,
+        params IInterceptor[] interceptors) =>
         new(new DbContextOptionsBuilder<TestSocialEventsDbContext>()
-            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .UseInMemoryDatabase(databaseName ?? Guid.NewGuid().ToString(), root)
+            .AddInterceptors(interceptors)
             .Options);
 }
 

@@ -90,6 +90,12 @@ namespace GameGuild.API.Database.Migrations
             // deny_immutable_event_mutation: its table never rejected
             // mutation.
             migrationBuilder.Sql("""
+                -- Copy-then-drop must not race a writer still serving from old pods:
+                -- ACCESS SHARE alone does not block INSERTs, so a row committed after
+                -- this snapshot would vanish with the table. Same guard as the sibling
+                -- projection-events migration.
+                LOCK TABLE public.economy_anchor_verifications IN SHARE ROW EXCLUSIVE MODE;
+
                 INSERT INTO public.economy_events (
                     "Id", "StreamKind", "Sequence", "ExternalAnchorId", "KeyId", "ObjectVersion", "ETag",
                     "ExpiresAt", "EvidenceHash", "SignatureValid", "ObjectMatches", "OccurredAt")

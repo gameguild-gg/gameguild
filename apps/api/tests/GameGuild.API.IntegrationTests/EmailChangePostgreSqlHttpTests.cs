@@ -1,3 +1,5 @@
+using GameGuild.TestFixtures;
+
 using System.Net;
 using System.Net.Http.Json;
 using System.Reflection;
@@ -32,7 +34,7 @@ public sealed class EmailChangePostgreSqlHttpTests(ApiPostgreSqlFixture fixture)
     private const string RequestEndpoint = "/v1/auth/email:change";
     private const string ConfirmEndpoint = "/v1/auth/email:change:confirm";
 
-    private static string SyntheticPassword() => "aA7!" + Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
+    private static string SyntheticPassword() => SyntheticSecretMaterial.PasswordPrefix + Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
 
     [Fact]
     public async Task ARequestSendsTheCodeToTheNewAddress_AndTheNoticeToTheOldOne_AndChangesNothingYet()

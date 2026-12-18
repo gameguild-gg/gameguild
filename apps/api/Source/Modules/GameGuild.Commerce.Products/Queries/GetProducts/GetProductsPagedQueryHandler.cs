@@ -63,7 +63,13 @@ public sealed class GetProductsPagedQueryHandler(
                     .ConfigureAwait(false);
                 foreach (var group in batchedTiers.GroupBy(t => t.ProductId))
                 {
-                    plansByProductId[group.Key] = group.Select(tier => tier.ToDto()).ToList();
+                    // Same ordering as the navigation fallback below.
+                    plansByProductId[group.Key] = group
+                        .OrderByDescending(tier => tier.IsDefault)
+                        .ThenBy(tier => tier.Price)
+                        .ThenBy(tier => tier.Name)
+                        .Select(tier => tier.ToDto())
+                        .ToList();
                 }
             }
         }

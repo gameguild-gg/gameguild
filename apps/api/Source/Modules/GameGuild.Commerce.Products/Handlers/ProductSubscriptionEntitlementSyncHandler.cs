@@ -117,6 +117,18 @@ public sealed class ProductSubscriptionEntitlementSyncHandler(
 
         if (!result.Success)
         {
+            // Fail closed on revocation statuses: a swallowed failure would leave the buyer
+            // with access forever. Throwing routes through the outbox consumer's
+            // failure inbox, which retries and eventually dead-letters (see OutboxDispatcher).
+            // Grant failures stay warning-only: a later lifecycle event re-syncs the grant.
+            if (targetStatus is EntitlementSubscriptionStatus.Suspended
+                or EntitlementSubscriptionStatus.Cancelled)
+            {
+                throw new InvalidOperationException(
+                    $"Marketplace entitlement sync failed for subscription {subscription.Id} product {productId} status {targetStatus}: "
+                    + $"{result.ErrorMessage}. Entitlement revocation must be retried or corrected manually.");
+            }
+
             logger.LogWarning(
                 "Marketplace entitlement sync for subscription {SubscriptionId} product {ProductId} status {Status} did not succeed: {Error}",
                 subscription.Id,

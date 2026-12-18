@@ -339,7 +339,10 @@ async function fetchWithRedirectTrace(url, allowedOrigin, maxRedirects = 5) {
       if (!location) {
         return { finalUrl: current.toString(), status: res.status, redirectCount: hops.length, hops, html: '' };
       }
-      const next = resolveSameOriginUrl(location, allowedOrigin);
+      // Resolve the Location header against the page we are actually on: a
+      // relative Location like "other" or "../other" must stay under the
+      // current URL, not the bare origin.
+      const next = resolveSameOriginUrl(location, current);
       if (!next) {
         return {
           finalUrl: current.toString(),
@@ -378,7 +381,9 @@ async function runCli() {
   const jsonOut = getArg('--json-out');
   const mdOut = getArg('--md-out');
 
-  const sitemapUrl = new URL('/sitemap.xml', allowedOrigin);
+  // Honor a --base-url path prefix (e.g. staging under /site): the sitemap
+  // lives under the same base, not at the bare origin root.
+  const sitemapUrl = new URL('sitemap.xml', `${baseUrl}/`);
   const sitemapRes = await fetch(sitemapUrl);
   if (!sitemapRes.ok) {
     throw new Error(`Failed to fetch ${sitemapUrl.toString()}: HTTP ${sitemapRes.status}`);
@@ -388,7 +393,38 @@ async function runCli() {
 
   const routes = [];
   for (const entry of sampled) {
-    const fetched = await fetchWithRedirectTrace(entry.loc, allowedOrigin);
+    // One failing route must not abort the whole audit: record it with its
+    // fetch error so the report shows the gap instead of dying.
+    let fetched;
+    try {
+      fetched = await fetchWithRedirectTrace(entry.loc, allowedOrigin);
+    } catch (error) {
+      fetched = {
+        finalUrl: entry.loc,
+        status: 0,
+        redirectCount: 0,
+        hops: [],
+        html: '',
+        offOriginRedirect: false,
+        fetchError: error.message,
+      };
+    }
+    if (fetched.fetchError) {
+      routes.push({
+        url: fetched.finalUrl,
+        title: null,
+        descriptionLength: 0,
+        robots: null,
+        declaredCanonical: null,
+        hreflangs: {},
+        jsonLdTypes: [],
+        internalLinks: [],
+        status: fetched.status,
+        redirectCount: fetched.redirectCount,
+        issues: [`fetch_error:${fetched.fetchError}`],
+      });
+      continue;
+    }
     const inspected = inspectHtmlSeo(fetched.html, fetched.finalUrl);
     const issues = [...inspected.issues];
     if (fetched.status !== 200) issues.push(`http_${fetched.status}`);

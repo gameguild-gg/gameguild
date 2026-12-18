@@ -154,6 +154,13 @@ public sealed class SubscriptionLifecycleController(ISender sender) : BaseApiCon
     public async Task<IActionResult> PauseSubscription(Guid subscriptionId, [FromBody] PauseSubscriptionRequest body, CancellationToken ct)
     {
         ArgumentNullException.ThrowIfNull(body);
+        // A pause has no end date. Refuse it here so the documented 400 is the
+        // HTTP answer; the command handler keeps the same guard for non-HTTP callers.
+        if (body.PauseUntil is not null)
+        {
+            return BadRequest(new { error = "Pausing has no end date: the subscription stays suspended until it is resumed." });
+        }
+
         await sender.Send(new PauseSubscriptionCommand(subscriptionId, body.PauseUntil, body.Reason), ct).ConfigureAwait(false);
         return NoContent();
     }

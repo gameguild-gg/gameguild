@@ -124,13 +124,12 @@ async function assertSignInFits(page) {
         const { left, right, bottom } = card.getBoundingClientRect();
         if (left < 0 || right > viewportWidth + 1) return false;
         const form = card.querySelector('form');
-        // Provider buttons depend on OAuth env vars (DISCORD_CLIENT_ID etc.)
-        // that CI's release build does not set: the provider row can be empty.
-        // Only assert the below-form placement when a provider row rendered.
-        const social =
-          card.querySelector('[data-testid="discord-sign-in-button"]') ??
-          card.querySelector('[data-sign-in-provider]');
-        if (!form || (social && social.getBoundingClientRect().top < form.getBoundingClientRect().bottom)) return false;
+        if (!form) return false;
+        // Social sign-in is optional per environment (CI sets no OAuth env
+        // vars): only assert its placement when provider actions rendered,
+        // and never require a specific provider.
+        const social = card.querySelector('[data-sign-in-provider]');
+        if (social && social.getBoundingClientRect().top < form.getBoundingClientRect().bottom) return false;
         const challengeHeight = card.querySelector('#sign-in-turnstile-container')?.getBoundingClientRect().height ?? 0;
         const hasWalletOptions = card.querySelector('[data-testid="wallet-sign-in-buttons"] button');
         if (isShortPhone && !challengeHeight && !hasWalletOptions && bottom > window.innerHeight) return false;

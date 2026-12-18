@@ -199,6 +199,15 @@ public class EntitlementService(
 
         var isGrantState = subscriptionStatus is EntitlementSubscriptionStatus.Active or EntitlementSubscriptionStatus.Trial;
 
+        // Stale-event guard: a late Suspended/Cancelled event for an old subscription must not
+        // revoke an entitlement already rebound to a newer subscription.
+        if (!isGrantState
+            && userProduct?.SubscriptionId is { } boundId
+            && boundId != subscriptionId)
+        {
+            return EntitlementResult.Succeeded(userProduct, alreadyHadAccess: true);
+        }
+
         if (userProduct is null)
         {
             if (!isGrantState)
