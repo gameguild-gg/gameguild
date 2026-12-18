@@ -209,7 +209,11 @@ namespace GameGuild.API.Database.Migrations
                         ON report."Id" = claim."ProviderReportId"
                     WHERE claim."BatchId" IS DISTINCT FROM report."BatchId"
                        OR claim."ClaimedAt" IS DISTINCT FROM report."ReceivedAt"
-                       OR NOT report."VerifiedSessionIds" ? claim."SessionId"::text;
+                       -- IS NOT TRUE, not NOT: a NULL VerifiedSessionIds makes `?`
+                       -- return NULL, and NOT NULL is NULL, so a partially written
+                       -- report would slip past this guard and its claims would be
+                       -- dropped by the DropTable below.
+                       OR (report."VerifiedSessionIds" ? claim."SessionId"::text) IS NOT TRUE;
                     IF non_derivable_claims > 0 THEN
                         RAISE EXCEPTION '% ad reward batch claims are not derivable from their provider report',
                             non_derivable_claims;

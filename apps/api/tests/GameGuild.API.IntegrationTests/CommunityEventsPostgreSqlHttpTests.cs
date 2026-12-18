@@ -274,7 +274,10 @@ public sealed class CommunityEventsPostgreSqlHttpTests(ApiPostgreSqlFixture fixt
         voidedCycle.GetProperty("status").GetString().Should().Be("Void");
         voidedCycle.GetProperty("resolutionNote").GetString().Should().Be("The options did not fit the week.");
         voidedCycle.GetProperty("winningProposalId").ValueKind.Should().Be(JsonValueKind.Null);
-        voidAgain.StatusCode.Should().Be(HttpStatusCode.UnprocessableEntity);
+        // A repeated void is idempotent, exactly like a repeated resolve: the
+        // caller gets the cast as it already is instead of a state error.
+        voidAgain.StatusCode.Should().Be(HttpStatusCode.OK);
+        (await voidAgain.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("status").GetString().Should().Be("Void");
         blankReason.StatusCode.Should().Be(HttpStatusCode.BadRequest);
         using var voidedOccurrences = await alice.GetAsync($"{Route}/series/{voidedId}/occurrences");
         var kept = (await voidedOccurrences.Content.ReadFromJsonAsync<JsonElement>())[0];
