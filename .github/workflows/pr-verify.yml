@@ -596,7 +596,8 @@ jobs:
     needs: [runner-pool, classify]
     if: needs.classify.outputs.economyCritical == 'true'
     runs-on: ${{ fromJSON(needs.runner-pool.outputs.docker-pool) }}
-    timeout-minutes: 15
+    # 15m fit GitHub-hosted 4-vCPU runners; self-hosted ARC pods take ~13-16m.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
       - uses: ./.github/actions/setup-node-workspace
