@@ -1,0 +1,15 @@
+﻿<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="359 377 289 326">
+  <!-- Shield from the Trust green core logo, https://trustwallet.com/press -->
+  <defs>
+    <style>.cls-1{fill:url(#linear-gradient);}.cls-2{fill:#48ff91;}</style>
+    <linearGradient id="linear-gradient" x1="497.4" y1="-1725.02" x2="615.63" y2="-1297.37" gradientTransform="translate(0 -981.85) scale(1 -1)" gradientUnits="userSpaceOnUse">
+      <stop offset=".26" stop-color="#48ff91" />
+      <stop offset=".66" stop-color="#0094ff" />
+      <stop offset=".8" stop-color="#0038ff" />
+      <stop offset=".89" stop-color="#0500ff" />
+    </linearGradient>
+  </defs>
+  <path class="cls-2" d="m359.04,424.25l144.45-46.95v325.02c-103.18-43.34-144.45-126.4-144.45-173.34v-104.73Z" />
+  <path class="cls-1" d="m647.95,424.25l-144.45-46.95v325.02c103.18-43.34,144.45-126.4,144.45-173.34v-104.73Z" />
+</svg>

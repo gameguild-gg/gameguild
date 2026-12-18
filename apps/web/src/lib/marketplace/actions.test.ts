@@ -14,6 +14,8 @@ const mocks = vi.hoisted(() => ({
   setPricing: vi.fn(),
   activateProduct: vi.fn(),
   deactivateProduct: vi.fn(),
+  putSubscriptionPlans: vi.fn(),
+  deleteSubscriptionPlans: vi.fn(),
   serverConfig: null as null | { auth: { getAccessToken: () => Promise<string> }; tenant: { getTenantId: () => Promise<string | null> }; baseUrl: string },
 }));
 
@@ -38,6 +40,8 @@ vi.mock('@game-guild/client', () => ({
       putProductsPricing = mocks.setPricing;
       postProductsActivate = mocks.activateProduct;
       postProductsDeactivate = mocks.deactivateProduct;
+      putProductsSubscriptionPlans = mocks.putSubscriptionPlans;
+      deleteProductsSubscriptionPlans = mocks.deleteSubscriptionPlans;
     },
   },
 }));
@@ -46,12 +50,14 @@ import {
   addMarketplaceCartItemAction,
   checkoutMarketplaceEconomyAction,
   createSellerProductAction,
+  deactivateSellerSubscriptionTierAction,
   prepareMarketplaceStripeCheckoutAction,
   reconcileMarketplaceStripeOrderAction,
   removeMarketplaceCartItemAction,
   setMarketplaceCartQuantityAction,
   setSellerProductPricingAction,
   setSellerProductPublishedAction,
+  upsertSellerSubscriptionTierAction,
 } from './actions';
 
 describe('Marketplace server actions', () => {
@@ -207,6 +213,60 @@ describe('Marketplace server actions', () => {
     expect((await reconcileMarketplaceStripeOrderAction('order', 'pm')).message).toContain('confirmed');
   });
 
+  it('completes a captured order so the buyer receives what was paid for', async () => {
+    // A captured order is paid and nothing more: no webhook completes a marketplace order (#1426).
+    mocks.captureOrder.mockResolvedValueOnce({ ok: true, data: { paymentState: 'Succeeded', total: 49.9, currency: 'USD' } });
+
+    const result = await reconcileMarketplaceStripeOrderAction('order', 'pm');
+
+    // The confirmed capture's authoritative monetary fields ride along for the
+    // buyer's verified purchase conversion (#1222).
+    expect(result).toEqual({
+      success: true,
+      message: 'Stripe confirmed payment. Your order is complete.',
+      data: { confirmed: true, total: 49.9, currency: 'USD' },
+    });
+    expect(mocks.completeOrder).toHaveBeenCalledWith('order');
+    // The pages are refreshed after the completion, so the buyer sees the order as it now stands.
+    expect(mocks.revalidatePath.mock.invocationCallOrder[0]).toBeGreaterThan(mocks.completeOrder.mock.invocationCallOrder[0]);
+  });
+
+  it('reports a confirmed capture without monetary fields when the provider omits them', async () => {
+    mocks.captureOrder.mockResolvedValueOnce({ ok: true, data: { paymentState: 'Succeeded', currency: null } });
+
+    expect(await reconcileMarketplaceStripeOrderAction('order', 'pm')).toEqual({
+      success: true,
+      message: 'Stripe confirmed payment. Your order is complete.',
+      data: { confirmed: true, total: undefined, currency: null },
+    });
+  });
+
+  it('does not ask to complete a payment the provider has not confirmed', async () => {
+    mocks.captureOrder.mockResolvedValueOnce({ ok: true, data: { paymentState: 'Pending' } });
+
+    await reconcileMarketplaceStripeOrderAction('order', 'pm');
+
+    expect(mocks.completeOrder).not.toHaveBeenCalled();
+    expect(mocks.revalidatePath).toHaveBeenCalled();
+  });
+
+  it('says so when the payment was confirmed but the order could not be completed', async () => {
+    mocks.captureOrder.mockResolvedValueOnce({ ok: true, data: { paymentState: 'Succeeded' } });
+    mocks.completeOrder.mockResolvedValueOnce({ ok: false, error: { message: 'The payment is not reported as settled.' } });
+    expect(await reconcileMarketplaceStripeOrderAction('order', 'pm')).toEqual({
+      success: false,
+      message: 'Payment confirmed, but the order could not be completed yet. The payment is not reported as settled.',
+    });
+    expect(mocks.revalidatePath.mock.invocationCallOrder[0]).toBeGreaterThan(mocks.completeOrder.mock.invocationCallOrder[0]);
+
+    mocks.captureOrder.mockResolvedValueOnce({ ok: true, data: { paymentState: 'Succeeded' } });
+    mocks.completeOrder.mockResolvedValueOnce({ ok: false, error: { message: null } });
+    expect(await reconcileMarketplaceStripeOrderAction('order', 'pm')).toEqual({
+      success: false,
+      message: 'Payment confirmed, but the order could not be completed yet.',
+    });
+  });
+
   it('rejects every protected mutation when authentication is invalid', async () => {
     const invalidSessions = [Promise.reject(new Error('auth offline')), Promise.resolve((() => undefined)), Promise.resolve({ user: {} })];
     for (const session of invalidSessions) {
@@ -220,9 +280,70 @@ describe('Marketplace server actions', () => {
       () => createSellerProductAction({ name: 'name', type: 'Bundle' }),
       () => setSellerProductPricingAction({ basePrice: 1, currency: 'USD', isDefault: true, name: 'n', productId: 'p' }),
       () => setSellerProductPublishedAction('p', false),
+      () => upsertSellerSubscriptionTierAction({ billingInterval: 'Monthly', currency: 'USD', name: 'VIP', price: 10, productId: 'p' }),
+      () => deactivateSellerSubscriptionTierAction('p', 'tier-1'),
     ]) {
       mocks.auth.mockResolvedValueOnce(null);
       expect((await operation()).success).toBe(false);
     }
+  });
+
+  it('upserts and deactivates seller subscription tiers with fail-closed validation (#1298 J3 Slice 2)', async () => {
+    expect((await upsertSellerSubscriptionTierAction({
+      billingInterval: 'Monthly',
+      currency: 'USD',
+      name: '   ',
+      price: 10,
+      productId: 'p-1',
+    })).success).toBe(false);
+
+    mocks.putSubscriptionPlans.mockResolvedValueOnce({ ok: true, data: { id: 'tier-1' } });
+    await expect(upsertSellerSubscriptionTierAction({
+      billingInterval: 'Monthly',
+      currency: '   ',
+      name: ' VIP ',
+      price: 19.99,
+      productId: 'p-1',
+      trialPeriodDays: 7,
+      planFamily: 'vip-club',
+    })).resolves.toEqual({ success: true, message: 'Subscription tier saved.' });
+    expect(mocks.putSubscriptionPlans).toHaveBeenCalledWith('p-1', expect.objectContaining({
+      name: 'VIP',
+      currency: 'USD',
+      isDefault: false,
+      trialPeriodDays: 7,
+      planFamily: 'vip-club',
+    }));
+
+    mocks.putSubscriptionPlans.mockResolvedValueOnce({ ok: false, error: { message: 'not a subscription product' } });
+    expect((await upsertSellerSubscriptionTierAction({
+      billingInterval: 'Annually',
+      currency: 'brl',
+      isDefault: true,
+      name: 'Annual',
+      price: 99,
+      productId: 'p-1',
+    })).message).toBe('not a subscription product');
+
+    mocks.putSubscriptionPlans.mockResolvedValueOnce({ ok: false, error: { message: null } });
+    expect((await upsertSellerSubscriptionTierAction({
+      billingInterval: 'Monthly',
+      currency: 'USD',
+      name: 'Fallback',
+      price: 5,
+      productId: 'p-1',
+    })).message).toContain('could not be saved');
+
+    mocks.deleteSubscriptionPlans.mockResolvedValueOnce({ ok: true, data: {} });
+    await expect(deactivateSellerSubscriptionTierAction('p-1', 'tier-1')).resolves.toEqual({
+      success: true,
+      message: 'Subscription tier deactivated.',
+    });
+
+    mocks.deleteSubscriptionPlans.mockResolvedValueOnce({ ok: false, error: { message: 'already inactive' } });
+    expect((await deactivateSellerSubscriptionTierAction('p-1', 'tier-1')).message).toBe('already inactive');
+
+    mocks.deleteSubscriptionPlans.mockResolvedValueOnce({ ok: false, error: { message: null } });
+    expect((await deactivateSellerSubscriptionTierAction('p-1', 'tier-1')).message).toContain('could not be deactivated');
   });
 });

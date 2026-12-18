@@ -55,7 +55,9 @@ async function waitForApiState(readState, predicate, timeout = 45_000) {
 async function deleteFixtureUser(userId, accessToken) {
   if (!userId) return;
   const status = await apiStatus(`/v1/users/${userId}`, { method: 'DELETE' }, accessToken);
-  if (![204, 404].includes(status)) throw new Error(`DELETE /v1/users/${userId} failed with ${status}`);
+  if (![204, 404].includes(status)) {
+    throw new Error('Could not delete the fixture user', { cause: { userId, status } });
+  }
 }
 
 async function findUserByEmail(email, accessToken) {
@@ -170,7 +172,7 @@ async function run() {
 
   try {
     console.log('[community-admin-e2e] authentication');
-    await visit(page, '/sign-in', 'sign in');
+    await visit(page, '/sign-in?method=password', 'sign in');
     await page.getByLabel('Email').fill(adminEmail);
     await page.getByLabel('Password', { exact: true }).fill(adminPassword);
     await page.getByRole('button', { name: 'Sign in', exact: true }).click();

@@ -137,6 +137,7 @@ public sealed class ValueSnapshotRetentionService(
         var archived = 0;
         var compacted = 0;
         var reclaimed = 0L;
+        HashSet<Guid> doomedIds = [];
 
         if (legalHoldActive)
         {
@@ -150,7 +151,7 @@ public sealed class ValueSnapshotRetentionService(
         }
         else
         {
-            var doomedIds = await SelectDoomedIdsAsync(tenantId, policy.RetentionDays, overrides, now, cancellationToken).ConfigureAwait(false);
+            doomedIds = await SelectDoomedIdsAsync(tenantId, policy.RetentionDays, overrides, now, cancellationToken).ConfigureAwait(false);
             if (doomedIds.Count > 0)
             {
                 var rows = await Snapshots(tenantId, tracked: true)
@@ -166,6 +167,10 @@ public sealed class ValueSnapshotRetentionService(
                 {
                     reclaimed += await ReleaseChunkReferencesAsync(tenantId, rows, cancellationToken).ConfigureAwait(false);
                     reclaimed += rows.Sum(InlineBytes);
+                    var expiredArchives = await context.Set<MutationValueSnapshotArchive>()
+                        .Where(archive => archive.TenantId == tenantId && doomedIds.Contains(archive.SnapshotId))
+                        .ToListAsync(cancellationToken).ConfigureAwait(false);
+                    context.Set<MutationValueSnapshotArchive>().RemoveRange(expiredArchives);
                     context.Set<MutationValueSnapshot>().RemoveRange(rows);
                     deleted = rows.Count;
                 }
@@ -180,7 +185,8 @@ public sealed class ValueSnapshotRetentionService(
         {
             var archiveCutoff = new DateTimeOffset(now.AddDays(-policy.ArchiveAfterDays), TimeSpan.Zero);
             var archivable = await Snapshots(tenantId, tracked: true)
-                .Where(snapshot => snapshot.ArchivedAtUtc == null && snapshot.OccurredAtUtc < archiveCutoff)
+                .Where(snapshot => !doomedIds.Contains(snapshot.Id)
+                    && snapshot.ArchivedAtUtc == null && snapshot.OccurredAtUtc < archiveCutoff)
                 .ToListAsync(cancellationToken)
                 .ConfigureAwait(false);
             if (archivable.Count > 0)
@@ -253,7 +259,7 @@ public sealed class ValueSnapshotRetentionService(
 
         if (request.IncludeCompaction && !request.DryRun)
         {
-            (compacted, var compactionReclaimed) = await CompactAsync(tenantId, cancellationToken).ConfigureAwait(false);
+            (compacted, var compactionReclaimed) = await CompactSurvivingSnapshotsAsync(tenantId, doomedIds, persistChanges: false, cancellationToken).ConfigureAwait(false);
             reclaimed += compactionReclaimed;
         }
 
@@ -284,12 +290,17 @@ public sealed class ValueSnapshotRetentionService(
     ///     once into <see cref="MutationValuePayloadChunk"/> rows and every snapshot then references
     ///     the chunk instead of carrying its own copy.
     /// </summary>
-    public async Task<(int CompactedPayloads, long BytesReclaimed)> CompactAsync(Guid tenantId, CancellationToken cancellationToken)
+    public Task<(int CompactedPayloads, long BytesReclaimed)> CompactAsync(Guid tenantId, CancellationToken cancellationToken) =>
+        CompactSurvivingSnapshotsAsync(tenantId, Array.Empty<Guid>(), persistChanges: true, cancellationToken);
+
+    private async Task<(int CompactedPayloads, long BytesReclaimed)> CompactSurvivingSnapshotsAsync(
+        Guid tenantId, IReadOnlyCollection<Guid> excludedSnapshotIds, bool persistChanges, CancellationToken cancellationToken)
     {
         var compacted = 0;
         var reclaimed = 0L;
         var sides = await Snapshots(tenantId, tracked: true)
-            .Where(snapshot => snapshot.ArchivedAtUtc == null
+            .Where(snapshot => !excludedSnapshotIds.Contains(snapshot.Id)
+                && snapshot.ArchivedAtUtc == null
                 && (snapshot.BeforePayload != null || snapshot.AfterPayload != null))
             .ToListAsync(cancellationToken)
             .ConfigureAwait(false);
@@ -358,7 +369,11 @@ public sealed class ValueSnapshotRetentionService(
 
         if (compacted > 0)
         {
-            await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            if (persistChanges)
+            {
+                await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            }
+
             // The first copy of the content stays stored in the chunk; only the duplicates are saved.
             reclaimed -= reclaimed / (compacted + 1);
         }
@@ -426,7 +441,7 @@ public sealed class ValueSnapshotRetentionService(
             .ConfigureAwait(false);
         foreach (var chunk in chunks)
         {
-            var references = rows.Count(row => row.BeforeChunkId == chunk.Id || row.AfterChunkId == chunk.Id);
+            var references = rows.Sum(row => (row.BeforeChunkId == chunk.Id ? 1 : 0) + (row.AfterChunkId == chunk.Id ? 1 : 0));
             chunk.RefCount -= references;
             if (chunk.RefCount <= 0)
             {
@@ -475,7 +490,7 @@ public sealed class ValueSnapshotRetentionService(
             .ConfigureAwait(false);
         foreach (var chunk in chunks)
         {
-            chunk.RefCount--;
+            chunk.RefCount -= (row.BeforeChunkId == chunk.Id ? 1 : 0) + (row.AfterChunkId == chunk.Id ? 1 : 0);
             if (chunk.RefCount <= 0)
             {
                 reclaimed += chunk.LengthBytes;

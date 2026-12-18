@@ -31,10 +31,11 @@ describe('useAuth', () => {
 
   beforeEach(() => {
     mockFetch = vi.fn();
-    globalThis.fetch = mockFetch;
+    vi.stubGlobal('fetch', mockFetch);
   });
 
   afterEach(() => {
+    vi.unstubAllGlobals();
     vi.restoreAllMocks();
   });
 
@@ -110,6 +111,21 @@ describe('useAuth', () => {
 
     expect(mockFetch).toHaveBeenCalledTimes(2);
     expect(mockFetch.mock.calls[1][0]).toContain('/signup');
+  });
+
+  it.each([
+    [{ user: { id: 'new-account' } }, 1],
+    [{ user: {} }, 0],
+    [null, 0],
+  ] as const)('only reports a confirmed account, even if the observer fails (%j)', async (body, calls) => {
+    mockFetch
+      .mockResolvedValueOnce(new Response(JSON.stringify({ csrfToken: 'tok456' })))
+      .mockResolvedValueOnce(new Response(JSON.stringify(body)));
+    const onRegistered = vi.fn(() => { throw new Error('Observer failed'); });
+    const result = useAuth({ onRegistered });
+    await result.signUp({ username: 'newuser', email: 'new@example.com', password: 'pw', redirect: false });
+    expect(onRegistered).toHaveBeenCalledTimes(calls);
+    if (calls) expect(onRegistered).toHaveBeenCalledWith('new-account');
   });
 
   it('signUp should throw on error', async () => {

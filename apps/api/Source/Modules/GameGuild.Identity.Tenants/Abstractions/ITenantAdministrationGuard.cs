@@ -52,4 +52,41 @@ public interface ITenantAdministrationGuard
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <exception cref="GameGuild.AccessDeniedException">Thrown when the actor is not the active Owner of the tenant (or a system administrator).</exception>
     Task EnsureCanPurgeAsync(Guid tenantId, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    ///     Ensures the current actor may manage the membership electorate of the tenant
+    ///     (add/reactivate members, re-role, suspend, remove) and, when a role is being
+    ///     assigned, that the actor may assign that role.
+    /// </summary>
+    /// <remarks>
+    ///     Mirrors the members:manage contract <see cref="UserMembershipsController"/> has
+    ///     enforced at the HTTP boundary since issue #294: platform administrators act
+    ///     anywhere; tenant actors must act within their own resolved tenant context and
+    ///     hold the tenant-administrative standing or the (delegable) members:manage
+    ///     permission for it. Assigning the <c>SystemAdmin</c> membership role additionally
+    ///     requires platform administration.
+    /// </remarks>
+    /// <param name="tenantId">The tenant whose membership is being mutated.</param>
+    /// <param name="assignedRole">
+    ///     The membership role being assigned, when the operation assigns one; the
+    ///     <c>SystemAdmin</c> role can only be assigned by platform administrators.
+    /// </param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <exception cref="GameGuild.AccessDeniedException">Thrown when the actor is not authorized to manage the tenant's members (or to assign the role).</exception>
+    Task EnsureCanManageMembersAsync(Guid tenantId, string? assignedRole = null, CancellationToken cancellationToken = default);
+
+    /// <summary>
+    ///     Ensures the current actor may perform a membership invite action on the tenant.
+    /// </summary>
+    /// <remarks>
+    ///     Mirrors the invite contract of <see cref="UserMembershipsController"/>: Resend
+    ///     and Cancel require member management, while Accept is additionally available to
+    ///     the invited user acting on their own invite.
+    /// </remarks>
+    /// <param name="tenantId">The tenant whose membership invite is being updated.</param>
+    /// <param name="inviteeUserId">The user the invite was issued to.</param>
+    /// <param name="action">The invite action being performed.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <exception cref="GameGuild.AccessDeniedException">Thrown when the actor is neither a member manager nor (for Accept) the invitee.</exception>
+    Task EnsureCanManageInviteAsync(Guid tenantId, Guid inviteeUserId, TenantMemberInviteAction action, CancellationToken cancellationToken = default);
 }

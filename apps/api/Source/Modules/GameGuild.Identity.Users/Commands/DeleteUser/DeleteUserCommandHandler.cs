@@ -9,9 +9,11 @@ namespace GameGuild.Identity.Users;
 /// </summary>
 public sealed class DeleteUserCommandHandler(
     IUserRepository userRepository,
-    IActorContextAccessor actorContextAccessor) : ICommandHandler<DeleteUserCommand>
+    IActorContextAccessor actorContextAccessor,
+    IUseCaseOperationContextAccessor? operationContextAccessor = null) : ICommandHandler<DeleteUserCommand>
 {
     private ActorContext Actor => actorContextAccessor.ActorContext;
+    private IUseCaseOperationContextAccessor? OperationContextAccessor => operationContextAccessor;
 
     public async Task<Unit> Handle(DeleteUserCommand request, CancellationToken cancellationToken)
     {
@@ -28,7 +30,8 @@ public sealed class DeleteUserCommandHandler(
             ActorId = Actor.SubjectIdAsGuid ?? DurableIntegrationEventActors.System,
             AggregateType = nameof(User),
             AggregateId = user.Id.ToString(),
-            CorrelationId = Guid.NewGuid(),
+            CorrelationId = OperationContextAccessor?.Current?.CorrelationId ?? Guid.NewGuid(),
+            CausationId = OperationContextAccessor?.Current?.CausationId,
             OccurredAt = DateTime.UtcNow
         });
         await userRepository.UpdateAsync(user, cancellationToken).ConfigureAwait(false);

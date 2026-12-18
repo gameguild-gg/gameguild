@@ -1428,33 +1428,27 @@ describe('Courses E2E — full CRUD + lifecycle + content', () => {
       expect(blockedFreeEnroll.error?.status).toBe(402);
     }
 
-    const checkout = unwrap(
-      await prospectClient.request<CourseCheckoutOutput>({
-        method: 'POST',
-        path: `/v1/courses/${courseId}/checkout/complete`,
-        body: {
-          productId: paidProductId,
-          paymentProviderReference: `course-e2e-${prospectTag}`,
-          paymentMethod: 'test_card',
-        },
-        requiresAuth: true,
-      }),
-      'Complete paid course checkout',
-    );
+    // #1298 J3: the endpoint trusts no claim of payment. A reference and a payment
+    // method sent by the caller open nothing: the server answers 402 until a purchase
+    // it can see has granted the product. The positive path, an entitlement granted by
+    // a paid order, is covered by the checkout controller's unit tests.
+    const refusedCheckout = await prospectClient.request<CourseCheckoutOutput>({
+      method: 'POST',
+      path: `/v1/courses/${courseId}/checkout/complete`,
+      body: {
+        productId: paidProductId,
+        paymentProviderReference: `course-e2e-${prospectTag}`,
+        paymentMethod: 'test_card',
+      },
+      requiresAuth: true,
+    });
+    expect(refusedCheckout.ok).toBe(false);
+    if (!refusedCheckout.ok) {
+      expect(refusedCheckout.error?.status).toBe(402);
+    }
 
-    expect(checkout.courseId).toBe(courseId);
-    expect(checkout.productId).toBe(paidProductId);
-    expect(checkout.entitlementId).toBeTruthy();
-    expect(checkout.amount).toBe(49);
-    expect(checkout.currency).toBe('USD');
-    expect(checkout.learningUrl).toBe(`/courses/${courseSlug}/content`);
-
-    const progress = unwrap(
-      await prospectPrograms.getCoursesMeProgress(courseId),
-      'Prospect classroom progress after checkout',
-    );
-    expect(progress.courseId).toBe(courseId);
-    expect(progress.userId).toBe(signUp.userId || signUp.user?.id);
+    const classroom = await prospectPrograms.getCoursesMeProgress(courseId);
+    expect(classroom.ok).toBe(false);
   });
 
   // ── 19. Filter: published courses ──────────────────────────────────────

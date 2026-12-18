@@ -1,10 +1,197 @@
 {
+  "home": {
+    "metaTitle": "GameGuild — Stories and projects from game makers",
+    "metaDescription": "Read devlogs, discover games in development, join playtests, and learn from other game makers.",
+    "events": "Community events",
+    "upcomingEvents": "Upcoming events",
+    "publicEvents": "Public event listings",
+    "eventsHint": "Meet other game makers at a meetup, practice coding together at a dojo, or team up for a game jam.",
+    "memberCalendar": "Member calendar",
+    "eventLocation": {
+      "online": "Online",
+      "worldwide": "Worldwide",
+      "tulsa": "Tulsa, USA",
+      "winnipeg": "Winnipeg, Canada"
+    },
+    "aiCompetition": "AI competition",
+    "gameEngine": "Game engine",
+    "chessEngine": "Chess engine",
+    "sitemap": "Sitemap",
+    "sitemapXml": "XML sitemap",
+    "sitemapHint": "Find the main pages for learning, sharing work, and getting help.",
+    "coursesUnavailable": "The course catalog couldn’t load. Open the catalog to try again.",
+    "latest": "Latest from the community",
+    "stories": "All stories",
+    "joinTitle": "Join the guild",
+    "intro": "Meet other game makers, share your progress and follow the projects you love.",
+    "join": "Join us",
+    "signIn": "Sign in",
+    "browse": "Browse stories",
+    "read": "Read",
+    "discuss": "Join to comment",
+    "project": "Project",
+    "devlog": "Devlog",
+    "tutorial": "Tutorial",
+    "story": "Community story",
+    "projectLink": "View project",
+    "projects": "Made by the guild",
+    "courses": "Courses",
+    "catalog": "Browse courses",
+    "course": "Course",
+    "opportunities": "Opportunities",
+    "mentor": "Mentor playtesters",
+    "mentorDetail": "Watch a session with a new tester and turn their observations into notes the team can use.",
+    "review": "Review course projects",
+    "reviewDetail": "Play a student prototype and point out one change that would make the next build stronger.",
+    "launch": "Contribute to Launch Pad",
+    "launchDetail": "Try a release checklist on a real build and add the steps you wish you’d had.",
+    "testing": "Testing Lab",
+    "schedule": "Browse playtests",
+    "minutes": "{n} min read",
+    "beginner": "Beginner",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced",
+    "joinProject": "Join to give feedback",
+    "visit": "Project website",
+    "source": "Source code",
+    "unavailable": "Community stories couldn’t load.",
+    "retry": "Try again",
+    "navigation": "Main navigation",
+    "homeLink": "GameGuild home",
+    "featured": "Featured story",
+    "by": "By {authors}",
+    "coursesHeading": "Learn game development",
+    "allRoles": "See ways to contribute",
+    "introOutcome": "Explore the work of game programmers and the skills you’ll need on a development team.",
+    "aiOutcome": "Build agents that find a path through a level and use noise to generate game worlds.",
+    "septemberDevlog": "A new member feed, a shared blog editor and more from version 4.4.",
+    "community": "Community",
+    "footer": "Footer",
+    "catalogLinks": "Explore",
+    "help": "Contact & support",
+    "company": "Company",
+    "about": "About",
+    "roadmap": "Roadmap",
+    "contributors": "Contributors",
+    "contact": "Contact us",
+    "helpDesk": "Support",
+    "reportIssue": "Report a problem",
+    "security": "Report a security issue privately",
+    "status": "Status",
+    "legal": "Policies & terms",
+    "privacy": "Privacy Policy",
+    "terms": "Terms of Service",
+    "licenses": "Licenses",
+    "cookies": "Cookie preferences",
+    "close": "Close",
+    "necessary": "Optional analytics and marketing cookies are off on this site.",
+    "language": "Language",
+    "description": "An open-source community for people who make, play and test games.",
+    "copyright": "All rights reserved.",
+    "guides": "Game development guides",
+    "guidesShort": "Field guides",
+    "blogNav": "Articles",
+    "playtestHeading": "Playtest a game",
+    "nextGuide": "Next guide",
+    "backGuides": "All guides",
+    "tryIt": "Try it in your game",
+    "communityHub": "Community hub",
+    "playtestEmpty": "No playtests are open right now. Create an account to add your game.",
+    "playtestError": "We couldn’t load open playtests. Check the Testing Lab for updates.",
+    "playing": "In progress",
+    "openTester": "Open for testing",
+    "viewTest": "View playtest",
+    "mentorTag": "Volunteer · 2 hours a week",
+    "reviewTag": "Community · Flexible hours",
+    "launchTag": "Open source · Per issue",
+    "securityHint": "Use the private reporting instructions for vulnerabilities or exposed data.",
+    "reportBug": "Report a bug on GitHub",
+    "reportHint": "Public report for broken links, display issues or unexpected behavior.",
+    "design": "Design story",
+    "designStories": "Design stories",
+    "carousel": "Featured stories",
+    "carouselType": "carousel",
+    "previousStory": "Previous story",
+    "nextStory": "Next story",
+    "communityPosts": "Community posts",
+    "noPosts": "No community posts yet.",
+    "olderPosts": "Older posts",
+    "mistakes": "Common mistakes",
+    "navStories": "Stories",
+    "navGuides": "Guides",
+    "navPlaytests": "Playtesting",
+    "navJobs": "Careers",
+    "navMore": "Menu",
+    "pauseCarousel": "Pause slideshow",
+    "playCarousel": "Play slideshow",
+    "industry": "Game industry jobs",
+    "allJobs": "All jobs",
+    "communityRoles": "Community opportunities",
+    "jobsIntro": "Find a role at a game studio or contribute to a community project.",
+    "jobsTitle": "Jobs and opportunities",
+    "jobsSearch": "Search by role, studio or location",
+    "jobsMore": "Show more jobs",
+    "noJobResults": "No jobs match your search.",
+    "jobCount": "{n, plural, one {# job} other {# jobs}}",
+    "jobsUnavailable": "Some listings couldn’t load. You can check the studio sites directly.",
+    "jobsEmpty": "No open positions right now.",
+    "jobsContact": "Register interest",
+    "clearJobs": "Clear search",
+    "jobsNotice": "Openings come from studio job boards. Apply on the studio’s site.",
+    "prepareGame": "Add your game",
+    "inviteTest": "Want players to try your game?",
+    "sampleGames": "Preview · Sample projects and dates",
+    "emptyGames": "Preview · No open sessions",
+    "showEmpty": "Show empty state",
+    "showGames": "Show sample games",
+    "exitPreview": "Exit preview",
+    "navProjects": "Projects",
+    "projectsAction": "Sign up to share a project",
+    "galleryHint": "Explore games and tools built by community members.",
+    "backProjects": "Previous projects",
+    "nextProjects": "Next projects",
+    "seeProject": "Show project",
+    "jobsHook": "Jobs at game studios",
+    "bannerTitle": "Game industry jobs",
+    "bannerLink": "Explore jobs",
+    "hideBanner": "Dismiss announcement",
+    "faq": "FAQ",
+    "ethics": "Core values & code of ethics",
+    "cookiePolicy": "Cookie policy",
+    "featuredDevlog": "Featured devlog",
+    "featuredProject": "Featured project",
+    "readDevlog": "Read the devlog",
+    "playtestIntro": "Try a build and tell the team what you noticed.",
+    "joinTest": "Join to playtest",
+    "browseGuides": "All guides",
+    "policies": "Policies",
+    "termsShort": "Terms",
+    "joinShort": "Join",
+    "studioLink": "Studio jobs",
+    "moreToRead": "More to read",
+    "visitLab": "Visit the Testing Lab",
+    "guideHook": "Try this in your game",
+    "guidesHint": "Give a jump more leeway, shape a sound or guide players through a level.",
+    "coursesHint": "Start with programming or learn how game characters find their way.",
+    "rolesHint": "Help a playtester, review a project or contribute to an open-source tool.",
+    "hiringPrompt": "Hiring for your studio?",
+    "sendOpening": "Send us an opening",
+    "newsletterTitle": "News from the community",
+    "newsletterDescription": "Get game development tips, new projects and upcoming playtests in your inbox.",
+    "newsletterEmail": "Your email address",
+    "newsletterAction": "Subscribe",
+    "newsletterPending": "Subscribing…",
+    "newsletterInvalid": "Enter a valid email address.",
+    "newsletterError": "We couldn’t save your signup. Please try again.",
+    "newsletterSuccess": "Thanks! We received your newsletter signup."
+  },
   "authError": {
     "title": "Sign-in failed",
     "stateMismatch": "Your sign-in session expired or the request was tampered with. Please try again.",
     "missingCode": "The sign-in response was incomplete. Please try again.",
     "callbackFailed": "We couldn't complete sign-in with the provider. Please try again.",
     "accessDenied": "You cancelled the sign-in request. No worries — you can try again anytime.",
+    "providerUnavailable": "This sign-in method is unavailable right now. Try again or choose another method.",
     "generic": "Something went wrong during sign-in. Please try again.",
     "backToSignIn": "Back to sign in"
   },
@@ -15,7 +202,648 @@
     "community": "Community",
     "saved": "Saved"
   },
+  "courseEnrollment": {
+    "free": "Free",
+    "enroll": "Enroll now",
+    "enrolling": "Enrolling…",
+    "fallback": "Could not complete enrollment.",
+    "unavailable": "Checkout unavailable",
+    "buy": "Buy for {price}",
+    "enrollFree": "Enroll for free",
+    "paidTitle": "Get this course",
+    "freeTitle": "Complete enrollment",
+    "paidIntro": "Review your selection before opening the marketplace.",
+    "freeIntro": "Check the course details before you enroll.",
+    "options": "Choose access option",
+    "price": "Price",
+    "due": "Due today",
+    "paidInfo": "Payment happens in the marketplace checkout",
+    "paidHint": "After payment, come back here to open the course.",
+    "freeInfo": "Enrollment confirmation",
+    "freeHint": "This course is free. Your classroom opens as soon as you confirm.",
+    "noPurchase": "No completed purchase found",
+    "error": "Checkout could not be completed",
+    "back": "Review course",
+    "checking": "Checking your purchase…",
+    "purchased": "I already purchased this",
+    "checkout": "Continue to checkout",
+    "confirm": "Enroll and enter classroom"
+  },
+  "courseDetails": {
+    "all": "All courses",
+    "continue": "Continue learning",
+    "signIn": "Sign in to enroll",
+    "signInAccess": "Sign in to check access",
+    "closed": "Enrollment closed",
+    "accessError": "We couldn’t check your access. Try again shortly.",
+    "pricingUnavailable": "We couldn’t load course prices. Try again to see the available offers.",
+    "preview": "Watch preview",
+    "curriculum": "Course outline",
+    "week": "Week {number}",
+    "lessons": "{count, plural, one {# lesson} other {# lessons}}",
+    "minutes": "{count} min",
+    "lesson": "Lesson",
+    "outcomes": "What you’ll learn",
+    "prerequisites": "Before you start",
+    "faq": "F.A.Q.",
+    "projectGallery": "Project gallery",
+    "project": "Project {number}",
+    "deliverable": "Deliverable",
+    "next": "Show next project",
+    "previous": "Show previous project",
+    "journey": "Course journey",
+    "checkpoint": "Checkpoint output",
+    "unavailable": "This course is temporarily unavailable",
+    "retryHint": "Try loading the course again or explore other courses.",
+    "notFound": "Course not found",
+    "notFoundHint": "We couldn’t find this course.",
+    "loading": "Loading course…",
+    "intro2gpro": {
+      "summary": "Explore the tools game programmers use and the problems they solve.",
+      "outcomes": "Explore the roles of programmers on a game team.\nCompare the tools developers use to make games.\nIdentify common problems in game development.",
+      "prerequisites": "Basic programming experience",
+      "question": "Is this a good first course?",
+      "answer": "Yes. If you’ve written a little code, this course introduces the tools and roles you’ll encounter in game development.",
+      "meta": "Explore game programming roles, tools and testing. See the course outline and break down the steps behind a character’s jump.",
+      "metaTitle": "Introduction to Game Programming Course — GameGuild",
+      "setup": "Explore Unity as you put together a 2D platformer and test how the character responds to input.",
+      "prereqAnswer": "A little coding experience helps. You’ll learn how game teams plan, build and test a playable prototype.",
+      "tools": {
+        "unity": "Build and test a 2D platformer."
+      },
+      "projects": [
+        {
+          "title": "A 2D platformer",
+          "text": "Set up a scene in Unity and tune the way your character moves and jumps."
+        },
+        {
+          "title": "A playtest report",
+          "text": "Watch someone play your game and turn their feedback into a list of changes to try."
+        }
+      ],
+      "invitation": "Build a playable prototype",
+      "inviteText": "Take a game mechanic from an idea to a working level and see how players respond."
+    },
+    "ai4games": {
+      "summary": "Build game AI that moves in groups, finds paths and reacts to players.",
+      "outcomes": "Model how agents move together and switch behaviors.\nUse A* to find paths and smooth out movement.\nGenerate mazes and terrain with procedural techniques.",
+      "prerequisites": "Basic programming skills\nComfort reading and changing code",
+      "question": "Will I build a project?",
+      "answer": "Yes. The final project combines the AI techniques you’ve practiced throughout the course.",
+      "meta": "Learn to program game AI with state machines, pathfinding and procedural generation. Explore the course outline and try a pathfinding exercise.",
+      "metaTitle": "AI for Games | Game AI Programming Course — GameGuild",
+      "setup": "Use C++ and CMake for the coding exercises. For interactive assignments, use MoBaGEn or an engine of your choice.",
+      "prereqAnswer": "You should be comfortable reading and editing code. The first module walks you through setting up the programming environment.",
+      "tools": {
+        "code": "Write and build the exercises.",
+        "git": "Get the starter code and updates.",
+        "engine": "Test agents in MoBaGEn or your preferred engine."
+      },
+      "projects": [
+        {
+          "title": "Maze generator",
+          "text": "Use depth-first search to carve a different path through a grid of rooms each time you run the game."
+        },
+        {
+          "title": "Procedural terrain",
+          "text": "Turn noise values into a height map and experiment with the shape of hills and valleys."
+        }
+      ],
+      "invitation": "Bring your game AI to life",
+      "inviteText": "Start with how a single agent moves, then give a whole group the ability to react to the player."
+    },
+    "outlineAction": "View outline",
+    "practiceAction": "Try it",
+    "solution": "See an example",
+    "morePreviews": "More course previews",
+    "learningPath": "Learning path",
+    "offline": "The full course couldn’t load. You can still explore the syllabus preview.",
+    "practice": {
+      "intro2gpro": {
+        "title": "Break down a jump",
+        "example": "Pressing Jump sets the character’s upward speed. Gravity slows the climb and pulls the character back down. Contact with the floor stops the fall. A puff of dust signals the landing without changing the motion.",
+        "sections": [
+          {
+            "title": "Who builds a game?",
+            "example": "A gameplay programmer tunes a jump. A tools programmer builds the editor that lets a designer change its height. An engine programmer works on how the game detects contact with the floor."
+          },
+          {
+            "title": "Inside the game loop",
+            "example": "Follow one frame of a jump. Read the button press, update the character’s speed and position, then draw the character in the new position."
+          },
+          {
+            "title": "From idea to playable feature",
+            "example": "For a double jump, track how many jumps remain, reset the count on landing and give the player a visual cue when the extra jump is available."
+          }
+        ]
+      },
+      "ai4games": {
+        "title": "Find the best route",
+        "example": "One route takes six steps, two through water. A dry route takes eight. If water costs three points per step and land costs one, the shorter path costs ten points and the dry one costs eight.",
+        "sections": [
+          {
+            "title": "Flocking behavior",
+            "example": "Give each agent three goals. Keep some distance from nearby agents, match their direction and steer toward the center of the group."
+          },
+          {
+            "title": "Pathfinding",
+            "example": "Mark the walls as blocked cells. Compare the cost of the routes left open to find a path from the start to the goal."
+          },
+          {
+            "title": "Procedural terrain",
+            "example": "Sample noise at each point on a grid. Use low values for water, middle values for grass and high values for rock."
+          }
+        ]
+      },
+      "portfolio": {
+        "title": "Show a design decision",
+        "example": "“Players kept missing jumps at the edge of the platform. I added a short grace period after they stepped off.” Show the same jump before and after the change, then link to the input code.",
+        "sections": [
+          {
+            "title": "Your contribution",
+            "example": "Describe what the team built, then name the part you owned. If you worked on movement, show a short clip where the controls matter."
+          },
+          {
+            "title": "A decision in context",
+            "example": "Choose a problem players noticed. Show how you changed a rule in the code and what players did differently in the next test."
+          },
+          {
+            "title": "A clear path through your work",
+            "example": "Start on the project page. Make sure a visitor can watch the clip, open the relevant code and run the demo without requesting access."
+          }
+        ]
+      },
+      "python": {
+        "title": "Count the high scores",
+        "example": "With a target of 10, the scores [8, 10, 12, 15] give a count of 2. Only 12 and 15 beat the target. An empty list returns 0.",
+        "sections": [
+          {
+            "title": "Scores and choices",
+            "example": "Use a number for the score so you can add points. Keep the player’s choice as text so you can compare it with the available moves."
+          },
+          {
+            "title": "Taking turns",
+            "example": "Loop through the moves. On each turn, check whether the move is valid before you update the score."
+          },
+          {
+            "title": "Testing the rules",
+            "example": "Put one rule in a function. Run it with a typical score, a score exactly on the boundary and a list with no scores."
+          }
+        ]
+      },
+      "game-publishing": {
+        "title": "Prepare a test release",
+        "example": "For a desktop puzzle game, try “Rotate the islands to guide a lost sailor home.” Show a path forming in the screenshot. On a clean installation, check that the game opens and the first puzzle loads.",
+        "sections": [
+          {
+            "title": "Desktop releases",
+            "example": "Check which operating systems the store supports. Test the packaged game on a machine without your development tools."
+          },
+          {
+            "title": "Mobile storefronts",
+            "example": "Show the core interaction in the first screenshot. Check the controls and text size on a small screen."
+          },
+          {
+            "title": "Web builds",
+            "example": "Open the published link in a fresh browser session. Watch the initial load and test keyboard, mouse or touch input in the game."
+          }
+        ]
+      }
+    },
+    "weekTopics": {
+      "syllabus": "Getting started",
+      "goals": "Your goals for the course",
+      "interviews": "Interviews with game developers",
+      "tools": "Game development tools",
+      "flocking": "Flocking behavior",
+      "states": "State machines",
+      "maze": "Maze generation",
+      "paths": "Pathfinding algorithms",
+      "cat": "Catch the Cat",
+      "space": "Spatial quantization",
+      "smooth": "Path smoothing",
+      "random": "Random number generation",
+      "final": "Final project"
+    },
+    "sections": {
+      "navigation": "Course sections",
+      "overview": "Overview",
+      "curriculum": "Outline",
+      "previewTopics": "Topics",
+      "exercise": "Exercise",
+      "projects": "Projects",
+      "path": "Path",
+      "faq": "F.A.Q.",
+      "more": "More courses",
+      "top": "Back to course title",
+      "expand": "Expand all",
+      "collapse": "Collapse all",
+      "topicCount": "{count, plural, one {# topic} other {# topics}}",
+      "moduleCount": "{count, plural, one {# module} other {# modules}}",
+      "enrollment": "Enrollment"
+    },
+    "checkingAccess": "Checking access…",
+    "sample": "Course example",
+    "examples": {
+      "ai4games": {
+        "title": "Catch the Cat",
+        "text": "Program two agents. One tries to get the cat to the edge of the board. The other blocks its escape."
+      },
+      "intro2gpro": {
+        "title": "From idea to prototype",
+        "text": "See how a team splits up the work of programming, testing and tuning a game mechanic."
+      },
+      "portfolio": {
+        "title": "Behind a game mechanic",
+        "text": "Pair a clip of what changed in the game with the code that made it happen."
+      },
+      "python": {
+        "title": "A turn-based game",
+        "text": "Use a loop to read the player’s choice and update the score each round."
+      },
+      "game-publishing": {
+        "title": "Preparing for launch",
+        "text": "Plan the store images and checks for the build you’ll release."
+      }
+    },
+    "trySample": "Try an exercise",
+    "online": "Online",
+    "inEnglish": "English",
+    "open": "Open",
+    "provider": "GameGuild",
+    "accessQuestion": "Do I need an account to enroll?",
+    "accessAnswer": "Yes. Choose Enroll to review your options, then sign in or create an account. You’ll return to this course to confirm your choice or continue learning.",
+    "languageQuestion": "What language are the lessons in?",
+    "languageAnswer": "The lessons are in English, even if you browse GameGuild in Portuguese.",
+    "closing": "Course access",
+    "backToOutline": "View outline",
+    "setup": "Tools you’ll use",
+    "formatLabel": "Format",
+    "languageLabel": "Lesson language",
+    "providerLabel": "Provider",
+    "enrollmentLabel": "Enrollment",
+    "priceLabel": "Price",
+    "unavailableEnrollment": "Closed",
+    "enroll": "Enroll",
+    "resume": "Continue",
+    "single": "Single course",
+    "bundle": "Course bundle",
+    "options": "Enrollment options",
+    "projectsTitle": "Projects you’ll build",
+    "projectTitle": "Course project",
+    "fullPath": "Explore the full path",
+    "trackPromo": {
+      "ai-systems": "Follow the AI path to build a playable prototype that shows how your agents make decisions.",
+      "programming": "Follow the game programming path from your first gameplay loop to a playable game for your portfolio."
+    },
+    "studyTime": "Study time",
+    "contentLabel": "Course content",
+    "openForEnrollment": "Enrollment open",
+    "prereqQuestion": "Do I need programming experience?",
+    "softwareQuestion": "Which tools will I need?",
+    "sampleQuestion": "Can I try a lesson before I enroll?",
+    "sampleAnswer": "You can try the exercise on this page without signing in. Open “See an example” to compare your approach.",
+    "timeQuestion": "How long is the course?",
+    "timeAnswer": "The estimated study time is {hours}. You can expand each module in the outline to see its lessons.",
+    "onlineQuestion": "Can I take the course online?",
+    "onlineAnswer": "Yes. Once you have access, sign in to GameGuild and open the course from My courses.",
+    "review": {
+      "signIn": "Sign in",
+      "selected": "Your choice",
+      "viewSelected": "View your selected offer",
+      "join": "Create an account",
+      "close": "Close enrollment",
+      "retry": "Check availability again",
+      "checking": "Checking enrollment options…",
+      "free": "This course is free. Sign in or create an account, then confirm enrollment to add it to My courses.",
+      "paid": "Sign in or create an account to continue with this option. You’ll review the total before you pay.",
+      "unavailable": "We couldn’t load pricing or enrollment options. Try again, or sign in to check if you already have access."
+    }
+  },
+  "creatorApplication": {
+    "title": "Apply to be a content creator",
+    "backLink": "Back to the creator process",
+    "intro": "Introduce yourself, complete your creator profile and outline your first course. We’ll review all three parts together.",
+    "step": "Step {step} of 3 — {title}",
+    "steps": {
+      "application": "Application",
+      "profile": "Creator profile",
+      "course": "First course setup"
+    },
+    "descriptions": {
+      "application": "Tell us about yourself and what you’d like to teach.",
+      "profile": "Create the public profile people will see if your application is approved.",
+      "course": "Describe who you want to teach and what they’ll be able to make."
+    },
+    "name": "Full name",
+    "email": "Email",
+    "emailExample": "you@example.com",
+    "focusArea": "Content area",
+    "choose": "Select an area…",
+    "areas": {
+      "design": "Game design",
+      "programming": "Game programming",
+      "art": "Game art and animation",
+      "audio": "Audio and music",
+      "production": "Production and business",
+      "community": "Community and marketing"
+    },
+    "portfolio": "Portfolio or channel URL (optional)",
+    "motivation": "Why do you want to create with us?",
+    "motivationHint": "Tell us about your experience and what you enjoy teaching.",
+    "handle": "Creator handle",
+    "links": "Site or social links (optional)",
+    "bio": "Creator bio",
+    "bioHint": "What do you teach? What have you built? How do you help people learn?",
+    "formatsLabel": "Preferred formats",
+    "formats": {
+      "written": "Written courses",
+      "video": "Video lessons",
+      "live": "Live workshops",
+      "feedback": "Assignments and critiques"
+    },
+    "courseTitle": "First course working title",
+    "titleExample": "Shader basics for games",
+    "audience": "Who is it for?",
+    "audienceExample": "Unity developers",
+    "outline": "Course outline sketch",
+    "outlineExample": "Introduce rendering, write a shader and experiment with lighting. Finish by creating stylized water.",
+    "back": "Back",
+    "next": "Continue",
+    "submit": "Submit application",
+    "sending": "Submitting…",
+    "success": "Application received! Our team will review it and reach out with next steps.",
+    "failure": "We couldn’t send your application. Please try again.",
+    "errors": {
+      "name": "Your name is required.",
+      "email": "A valid email is required.",
+      "focusArea": "Choose the content area you want to create for.",
+      "motivation": "Tell us why you want to create content (at least 20 characters).",
+      "creatorHandle": "A creator handle of at least 3 characters is required.",
+      "bio": "Your creator bio needs at least 30 characters.",
+      "preferredFormats": "Select at least one content format.",
+      "courseTitle": "Your first course needs a working title of at least 4 characters.",
+      "courseAudience": "Describe who the course is for in at least 10 characters.",
+      "courseOutline": "Sketch the course outline (at least 20 characters)."
+    }
+  },
+  "courseCatalog": {
+    "featured": "Featured courses",
+    "otherFeatured": "Other featured courses",
+    "featuredLabel": "Featured",
+    "paths": "Learning paths",
+    "pathTitles": {
+      "programming": "Game programming",
+      "ai-systems": "Artificial intelligence"
+    },
+    "pathIntros": {
+      "programming": "See how programmers turn game ideas into playable prototypes.",
+      "ai-systems": "Build agents that navigate a level and make decisions."
+    },
+    "practice": "Practical guides",
+    "allGuides": "All guides",
+    "browse": "All courses",
+    "view": "View course",
+    "metaTitle": "Courses in game development — GameGuild",
+    "metaDescription": "Explore courses in game programming and AI.",
+    "filters": "Filters",
+    "title": "Courses",
+    "myCourses": "My courses",
+    "search": "Search courses by title, tool, or outcome",
+    "placeholder": "Search courses",
+    "program": "Program",
+    "discipline": "Discipline",
+    "allPrograms": "All programs",
+    "allDisciplines": "All disciplines",
+    "resultCount": "{count, plural, one {# matching course} other {# matching courses}}",
+    "reset": "Reset filters",
+    "clear": "Clear filters",
+    "empty": "No courses are published yet.",
+    "noMatches": "No courses match these filters.",
+    "noMatchesHint": "Try another search or clear the filters.",
+    "unavailable": "The course catalog is temporarily unavailable",
+    "retry": "Try again",
+    "hours": "{count} hr",
+    "untitled": "Untitled course",
+    "programs": {
+      "programming": "Programming",
+      "ai-systems": "AI & Systems"
+    },
+    "levels": {
+      "Beginner": "Beginner",
+      "Intermediate": "Intermediate",
+      "Advanced": "Advanced",
+      "Expert": "Expert"
+    },
+    "categories": {
+      "programming": "Programming",
+      "design": "Design",
+      "art": "Art",
+      "audio": "Audio",
+      "business": "Business",
+      "gamedevelopment": "Game development",
+      "general": "General",
+      "other": "Other",
+      "ai": "Artificial intelligence"
+    },
+    "previous": "Previous feature",
+    "next": "Next feature",
+    "carousel": "Carousel",
+    "preview": "Course preview",
+    "viewPreview": "Preview",
+    "previewNotice": "This is a syllabus preview. Enrollment is unavailable here.",
+    "exercise": "Try it yourself",
+    "allPaths": "All learning paths",
+    "pathsIntro": "Choose a skill to explore and see which courses belong to each path.",
+    "teachHeading": "Teach what you know",
+    "teachBody": "Join the community and apply to publish a course. Introduce yourself, set up your creator profile and outline your first course.",
+    "join": "Join the community",
+    "propose": "Propose a course",
+    "previews": {
+      "intro2gpro": {
+        "title": "Introduction to Game Programming",
+        "summary": "Explore the tools and daily work of a game programmer.",
+        "topics": [
+          "Compare gameplay, tools and engine programming roles.",
+          "Trace how a game reads input, updates its state and draws a frame.",
+          "Break down one feature into smaller tasks for the team."
+        ],
+        "task": "Sketch a jump as a sequence of events. Mark the input, the change in vertical speed, and the moment the character touches the ground. Which parts affect gameplay and which are visual feedback?"
+      },
+      "ai4games": {
+        "title": "AI for Games",
+        "summary": "Guide a flock, find a route and generate terrain with noise.",
+        "topics": [
+          "Combine steering rules to move a group of agents.",
+          "Find a route around obstacles on a grid.",
+          "Use noise to vary terrain across a level."
+        ],
+        "task": "Draw two paths around a wall on a grid. Mark the shortest path, then add a cost to crossing water. Try again and explain why the preferred route changes."
+      },
+      "portfolio": {
+        "title": "Portfolio Development",
+        "summary": "Show how you built a game through clips and code samples.",
+        "topics": [
+          "Choose a project and explain your role on the team.",
+          "Show one technical decision with a code sample and a short clip.",
+          "Connect your demo reel, repository and project page."
+        ],
+        "task": "Record a short clip of a mechanic you built. Write a caption explaining one change you made after testing, then link to the code behind it."
+      },
+      "python": {
+        "title": "Python Programming",
+        "summary": "Turn game rules into loops and functions in Python.",
+        "topics": [
+          "Represent scores and player choices with numbers and strings.",
+          "Write conditions and loops to process turns.",
+          "Organize the rules into functions and test the results."
+        ],
+        "task": "Start with a list of scores. Write a function that counts scores above a target. Try an empty list and a score equal to the target to check your rule."
+      },
+      "game-publishing": {
+        "title": "Game Publishing",
+        "summary": "Prepare a game for release on desktop, mobile and the web.",
+        "topics": [
+          "Compare desktop storefronts and their build requirements.",
+          "Prepare a mobile store listing and test on a device.",
+          "Host a web build and check how it runs in a browser."
+        ],
+        "task": "Choose one platform for your game. Draft a one-sentence store description, capture a screenshot of the main interaction and test a fresh installation."
+      }
+    },
+    "previewCount": "{count, plural, one {# course preview} other {# course previews}}",
+    "pathDetail": {
+      "missing": "Learning path unavailable",
+      "audience": "Who it’s for",
+      "format": "How you’ll learn",
+      "project": "Portfolio project",
+      "outcomes": "What you’ll practice",
+      "included": "Courses in this path",
+      "filter": "Filter catalog",
+      "level": "Level",
+      "ai-systems": {
+        "audience": "Gameplay programmers and technical designers who already know the basics of programming.",
+        "level": "Intermediate to advanced",
+        "format": "Work through technical examples and test agent behavior in a playable scene.",
+        "project": "Build a prototype that shows how an agent makes decisions. Explain the choices behind its behavior.",
+        "skills": [
+          "Find a route through a level and steer around obstacles.",
+          "Give agents rules for choosing where to move and when to act.",
+          "Test the behavior in a playable prototype."
+        ]
+      },
+      "programming": {
+        "audience": "Anyone starting out in game programming, including designers and artists who want to code their own ideas.",
+        "level": "Beginner to intermediate",
+        "format": "Practice with short coding exercises and use them in a game project.",
+        "project": "Build a small playable game and show the code behind a mechanic.",
+        "skills": [
+          "Write clear game logic using conditions and loops.",
+          "Organize the data your game needs to track.",
+          "Implement and debug a gameplay mechanic."
+        ]
+      }
+    },
+    "loading": "Loading courses…"
+  },
+  "authFooter": {
+    "signIn": "By signing in, you agree to our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>.",
+    "continue": "By continuing, you agree to our <terms>Terms of Service</terms> and <privacy>Privacy Policy</privacy>."
+  },
+  "accountForm": {
+    "signIn": "Sign in",
+    "signUp": {
+      "title": "Create your account",
+      "name": "Full name",
+      "namePlaceholder": "Alex Morgan",
+      "nameRequired": "Full name is required.",
+      "passwordHint": "Use at least 8 characters.",
+      "shortPassword": "Password must be at least 8 characters.",
+      "confirm": "Confirm password",
+      "confirmRequired": "Please confirm your password.",
+      "mismatch": "Passwords do not match.",
+      "showConfirm": "Show password confirmation",
+      "hideConfirm": "Hide password confirmation",
+      "submit": "Create account",
+      "pending": "Creating account…",
+      "existing": "Already have an account?",
+      "duplicate": "This email is already registered. Sign in or reset your password.",
+      "failed": "We couldn’t create your account. Check your details and try again."
+    },
+    "reset": {
+      "title": "Choose a new password",
+      "password": "New password",
+      "submit": "Update password",
+      "pending": "Updating password…",
+      "updated": "Password updated",
+      "updatedDescription": "You can now sign in with your new password.",
+      "signIn": "Continue to sign in",
+      "invalidTitle": "This reset link didn’t work",
+      "invalidDescription": "Request a new link to reset your password.",
+      "request": "Request a new link",
+      "reused": "Choose a password you haven’t used recently.",
+      "failed": "We couldn’t update your password. Try again or request a new link."
+    },
+    "recovery": {
+      "title": "Reset your password",
+      "description": "Enter your account email to get a reset link.",
+      "submit": "Send reset link",
+      "pending": "Sending…",
+      "back": "Back to sign in",
+      "sent": "Check your email",
+      "sentDescription": "If there’s an account for <address>{email}</address>, we’ll send a reset link there.",
+      "retryPrompt": "No email yet?",
+      "retry": "Try again",
+      "failed": "We couldn’t send a reset link. Try again in a few minutes."
+    },
+    "limited": "Too many attempts. Wait a moment and try again.",
+    "verificationFailed": "Complete the security check and try again."
+  },
   "signIn": {
+    "passwordForm": {
+      "heading": "Welcome back",
+      "email": "Email",
+      "password": "Password",
+      "showPassword": "Show password",
+      "hidePassword": "Hide password",
+      "forgotPassword": "Forgot password?",
+      "remember": "Remember me",
+      "rememberLabel": "Remember me on this device",
+      "rememberHelp": "Keeps you signed in on this device for up to 30 days.",
+      "requireEmail": "Email is required.",
+      "invalidEmail": "Enter a valid email address.",
+      "requirePassword": "Password is required.",
+      "submit": "Sign in",
+      "submitting": "Signing in…",
+      "verification": "Bot verification challenge",
+      "verificationFailure": "Complete the security check and try signing in again.",
+      "incorrectCredentials": "Email or password is incorrect. Try again or reset your password.",
+      "serviceFailure": "Sign-in is temporarily unavailable. Try again in a moment.",
+      "rateLimited": "Too many attempts. Wait a moment before trying again.",
+      "signInFailure": "We couldn’t sign you in. Try again or use another sign-in method."
+    },
+    "socialSignIn": "Sign in with a connected account",
+    "googleExchange": {
+      "pending": "Signing in with Google…",
+      "rejected": "Google sign-in couldn’t be verified. Try again or choose another sign-in method.",
+      "unavailable": "Google sign-in is temporarily unavailable. Try again or choose another sign-in method.",
+      "rateLimited": "Too many Google sign-in attempts. Wait a moment or use another sign-in method."
+    },
+    "googleSignUpExchange": {
+      "pending": "Continuing with Google…",
+      "rejected": "Google couldn’t verify your account. Try again or sign up with email.",
+      "unavailable": "Google is temporarily unavailable. Try again or sign up with email.",
+      "rateLimited": "Too many Google attempts. Wait a moment or sign up with email."
+    },
+    "signUpWithEmail": "Or sign up with email",
+    "signInWithEmail": "Or continue with",
+    "usePassword": "Use a password",
+    "submitEmail": "Sign in with email",
+    "emailCodeHelp": "We’ll email you a one-time code.",
+    "useEmailCode": "Use an email code",
+    "verificationProtection": "Protected by Cloudflare",
+    "newAccountPrompt": "Don’t have an account?",
+    "signUpLink": "Sign up",
     "continueWithDiscord": "Continue with Discord",
     "passwordless": "Sign in without a password",
     "continueWithWallet": "Continue with",
@@ -23,11 +851,18 @@
     "walletSigning": "Signing…",
     "walletConnected": "Connected:",
     "walletDisconnect": "Disconnect",
+    "walletErrors": {
+      "rejected": "You declined the request in your wallet.",
+      "notFound": "This wallet is unavailable in your browser.",
+      "challenge": "Couldn’t start wallet sign-in. Try again.",
+      "botCheck": "Complete the security check and try again.",
+      "verification": "Couldn’t verify your wallet. Try signing in again.",
+      "unauthorized": "Connect your wallet first.",
+      "disconnected": "Your wallet disconnected. Connect it again to sign in.",
+      "generic": "Wallet sign-in failed. Try again or use another sign-in method.",
+      "verificationInstruction": "Complete the security check to continue."
+    },
     "guest": {
-      "continueAsGuest": "Continue as guest",
-      "busy": "Entering guest mode...",
-      "disabledMessage": "Guest access is currently disabled.",
-      "errorMessage": "Could not start a guest session. Please try again.",
       "bannerTitle": "You are browsing as a guest",
       "bannerDescription": "You have limited access to public content. Create an account to unlock the full experience and keep your progress.",
       "upgradeCta": "Create your account",
@@ -42,9 +877,16 @@
       "methodLabel": "Verification method",
       "methodTotp": "Authenticator app",
       "methodBackupCode": "Recovery code",
+      "methodEmail": "Email code",
+      "emailSend": "Send a code to my email",
+      "emailResend": "Resend code",
+      "emailResendCountdown": "Resend in {seconds}s",
+      "emailSentTo": "We sent a six-digit code to {email}.",
+      "emailSendFailed": "We could not send an email code. Try again in a minute.",
       "codeLabel": "Authentication code",
       "submit": "Verify and sign in",
       "startAgain": "Start sign-in again",
+      "lostFactor": "Lost your second factor?",
       "noChallenge": "No active two-factor challenge. Start signing in to receive a new code.",
       "backToSignIn": "Back to sign in",
       "enrollDescription": "Your account requires two-factor authentication. Scan the QR code with your authenticator app or paste the setup key, then enter the 6-digit code to finish signing in.",
@@ -93,6 +935,7 @@
       "pending": "Sending...",
       "successTitle": "Check your email",
       "successDescription": "If an account matches that email, a sign-in code is on its way.",
+      "successDescriptionWithEmail": "If an account matches {email}, a sign-in code is on its way.",
       "error": "We could not send the sign-in code right now. Please try again."
     },
     "consume": {
@@ -104,9 +947,77 @@
       "pending": "Checking...",
       "useDifferentEmail": "Use a different email",
       "errorTitle": "This sign-in code cannot be used",
-      "error": "It may have expired or already been used. Request a new code and try again."
+      "error": "Check the code and try again, or request a new one.",
+      "expired": "This code has expired. Request a new code to continue.",
+      "resend": "Send a new code",
+      "resendWait": "Resend in {seconds}s"
     },
     "backToSignIn": "Back to sign in"
+  },
+  "mfaRecovery": {
+    "title": "Recover your account",
+    "requestDescription": "Lost every way to enter your second factor? Start a recovery with your account's email.",
+    "emailLabel": "Email address",
+    "submit": "Start recovery",
+    "sending": "Sending…",
+    "requestedTitle": "Check your email",
+    "requestedDescription": "If that address belongs to an account with two-factor authentication, an email with the next step is on its way. For your safety, the next step only unlocks after a cooling-off period.",
+    "requestFailed": "We could not start the recovery right now. Please try again.",
+    "coolingOffTitle": "Your recovery is waiting",
+    "coolingOffDescription": "For your safety, a recovery can only continue after a cooling-off period. This one becomes actionable in:",
+    "continueLabel": "Continue recovery",
+    "continuing": "Checking…",
+    "continueFailed": "We could not continue the recovery right now. Please try again.",
+    "confirmFailed": "We could not finish the recovery right now. Please try again.",
+    "retry": "Try again",
+    "confirmationSentTitle": "Check your email again",
+    "confirmationSentDescription": "We sent a message with a link that finishes the recovery. It is valid for one hour.",
+    "confirmedTitle": "Two-factor authentication is off",
+    "confirmedDescription": "Your account was recovered. Sign in and set up a new second factor.",
+    "signIn": "Sign in",
+    "deniedTitle": "This link cannot be used",
+    "deniedDescription": "It may have expired, already been used, or the recovery was cancelled.",
+    "restart": "Start a new recovery",
+    "cancelTitle": "Is this recovery yours?",
+    "cancelDescription": "You are signed in. If someone else started this recovery on your account, cancel it to invalidate both links.",
+    "cancel": "Cancel recovery",
+    "cancelled": "The recovery was cancelled. Both links are now invalid.",
+    "nothingToCancel": "There is no recovery to cancel on this account.",
+    "cancelFailed": "We could not cancel the recovery right now. Please try again.",
+    "backToSignIn": "Back to sign in"
+  },
+  "emailVerification": {
+    "title": "Check your email",
+    "description": "Open the verification link we sent to {email}.",
+    "descriptionSignIn": "Send a verification link to {email} to continue signing in.",
+    "signInTitle": "Verify your email",
+    "tokenRequired": "Enter the token from your email.",
+    "tokenLabel": "Verification token",
+    "tokenDescription": "If the link won’t open, paste the token from the email.",
+    "tokenRejected": "This token may have expired or already been used. Request a new email.",
+    "verify": "Verify",
+    "verifying": "Verifying…",
+    "resend": "Resend email",
+    "send": "Send verification email",
+    "resendCountdown": "Resend available in {seconds}s",
+    "resendSent": "Check your inbox for a new verification link.",
+    "resendFailed": "We couldn't send the email. Please try again in a moment.",
+    "sending": "Sending…",
+    "skip": "Skip for now",
+    "wrongEmail": "Wrong email address? Sign out",
+    "differentAccount": "Use a different account",
+    "verifiedTitle": "Your email is verified",
+    "verifiedDescriptionSignIn": "Sign in to continue.",
+    "continue": "Continue",
+    "failedTitle": "This verification link didn't work",
+    "failedDescription": "Verification links work once and expire after 24 hours. Enter your email to get a new one.",
+    "emailLabel": "Email address",
+    "requestNew": "Send a new link",
+    "banner": {
+      "title": "Verify your email — we sent a link to {email}. Verifying lets you reset your password.",
+      "action": "Verify now",
+      "dismiss": "Dismiss email verification reminder"
+    }
   },
   "settings": {
     "accountTitle": "Account settings",
@@ -335,6 +1246,20 @@
           "complete": "Verify and enroll",
           "completed": "SMS codes enrolled."
         },
+        "email": {
+          "start": "Add email codes",
+          "prerequisite": "Add an authenticator app or SMS codes first. Email codes are added to your account's existing two-factor setup.",
+          "startFailed": "We could not send an email code. Try again in a minute, or check that your account has a usable email address.",
+          "sent": "We sent a code to your email.",
+          "sentTo": "We sent a six-digit code to {email}.",
+          "expiresNote": "The code expires after {minutes} minutes. Five wrong attempts invalidate it.",
+          "codeLabel": "Email code",
+          "complete": "Verify and enroll",
+          "completed": "Email codes enrolled.",
+          "invalidCode": "That code is invalid or has expired. Check it and try again, or ask for a new one.",
+          "resend": "Resend code",
+          "resendCountdown": "Resend in {seconds}s"
+        },
         "recovery": {
           "title": "Recovery codes",
           "description": "Single-use codes for emergency access when your other factors are unavailable.",
@@ -343,7 +1268,13 @@
           "generate": "Generate codes",
           "regenerate": "Regenerate codes",
           "regenerated": "New recovery codes generated. Previous codes are now invalid.",
+          "notRegenerated": "Recovery codes were not regenerated. Check that MFA is enabled, then try again.",
           "freshWarning": "These codes are shown only once. Store them somewhere safe now.",
+          "firstSetTitle": "Your first recovery codes",
+          "firstSetDescription": "Issued with your authenticator app. They are shown only once — store them somewhere safe now.",
+          "copy": "Copy all codes",
+          "copied": "Copied",
+          "copyFailed": "Copy failed. Select the codes and copy them manually.",
           "hide": "I saved my codes",
           "confirmTitle": "Regenerate recovery codes",
           "confirmDescription": "Enter your account password to re-verify before new recovery codes are issued. Previously issued codes become invalid.",
@@ -442,7 +1373,43 @@
       }
     },
     "notificationsTitle": "Notification settings",
-    "notificationsDescription": "Choose how you receive notifications and emails."
+    "notificationsDescription": "Choose how you receive notifications and emails.",
+    "stepUp": {
+      "title": "Confirm it is you",
+      "description": "This security action requires a fresh verification code.",
+      "preparing": "Preparing verification challenge…",
+      "methodLabel": "Verification method",
+      "methods": {
+        "Email": "Email code",
+        "Totp": "Authenticator app",
+        "BackupCode": "Recovery code"
+      },
+      "email": {
+        "prompt": "We will send a one-time six-digit code to your enrolled email address.",
+        "send": "Send a code",
+        "sent": "We sent a code to {email}. It expires in {minutes} minutes.",
+        "expired": "The code expired. Ask for a new one, sent to {email}.",
+        "codeLabel": "Email verification code",
+        "codePlaceholder": "000000",
+        "resend": "Resend the code",
+        "resendIn": "Resend in {seconds}s"
+      },
+      "totp": {
+        "codeLabel": "Authenticator code"
+      },
+      "backupCode": {
+        "codeLabel": "Recovery code"
+      },
+      "verify": "Verify and continue",
+      "retry": "Try again",
+      "cancel": "Cancel",
+      "noMethods": "Enroll an authenticator app, email codes, or recovery codes in Multi-factor authentication before completing this action.",
+      "errors": {
+        "challengeFailed": "Could not start verification. Please try again.",
+        "sendCodeFailed": "Could not send the verification code. Please try again.",
+        "verifyFailed": "The verification code was not accepted. Check it and try again."
+      }
+    }
   },
   "connectedAccounts": {
     "title": "Connected Accounts",
@@ -504,6 +1471,28 @@
       "wrongCurrent": "Your current password is incorrect.",
       "weakPassword": "The new password does not meet the requirements.",
       "generic": "Could not change your password. Please try again."
+    }
+  },
+  "emailChange": {
+    "title": "Sign-in email",
+    "current": "You sign in with {email}.",
+    "description": "A code goes to the new address, and a notice to this one. Nothing changes until you enter the code.",
+    "newLabel": "New email address",
+    "passwordLabel": "Current password",
+    "send": "Send a code",
+    "sent": "We sent a code to {email}. It expires in {minutes} minutes.",
+    "codeLabel": "Code",
+    "confirm": "Confirm new email",
+    "resend": "Resend the code",
+    "resendIn": "Resend in {seconds}s",
+    "expired": "The code expired. Ask for a new one, sent to {email}.",
+    "cancel": "Cancel",
+    "confirmed": "Your sign-in email is now {email}.",
+    "errors": {
+      "inUse": "That email address is already in use.",
+      "throttled": "A code was sent recently. Wait before asking for another.",
+      "unauthorized": "Your session has expired. Sign in and try again.",
+      "generic": "Could not change your email. Please try again."
     }
   },
   "notificationPrefs": {
@@ -576,6 +1565,7 @@
       "bounties": "Bounties",
       "adRewards": "Ad rewards",
       "orders": "Orders",
+      "subscriptions": "Subscriptions",
       "seller": "Seller Studio"
     },
     "common": {
@@ -709,6 +1699,123 @@
       "title": "Orders",
       "description": "Immutable order snapshots, payment state, entitlements, and refunds."
     },
+    "subscriptions": {
+      "title": "Subscriptions",
+      "description": "Plans you are billed for: status, next billing date, invoices and usage.",
+      "empty": "You have no subscriptions yet.",
+      "expiringOnly": "Expiring soon only",
+      "plan": "Plan",
+      "unnamedPlan": "Untitled plan",
+      "status": "Status",
+      "amount": "Amount",
+      "nextBilling": "Next billing",
+      "currentPeriod": "Current period",
+      "autoRenews": "Renews automatically",
+      "endsOn": "Ends {date}",
+      "detail": "Subscription",
+      "invoices": "Invoices",
+      "invoiceNumber": "Invoice",
+      "issued": "Issued",
+      "due": "Due",
+      "paid": "Paid",
+      "noInvoices": "No invoices yet.",
+      "history": "Billing history",
+      "entry": "Entry",
+      "noHistory": "No billing history yet.",
+      "usage": "Usage",
+      "users": "Seats in use",
+      "apiCalls": "API calls this month",
+      "storageMb": "Storage used (MB)",
+      "overLimit": "Over limit",
+      "statuses": {
+        "PendingActivation": "Pending activation",
+        "Active": "Active",
+        "Trialing": "Trial",
+        "PastDue": "Payment overdue",
+        "Suspended": "Suspended",
+        "Cancelled": "Cancelled",
+        "Expired": "Expired"
+      },
+      "dunning": {
+        "title": "This subscription needs a payment",
+        "pastDue": "The last charge did not go through. Settle the outstanding invoice to restore this subscription.",
+        "retryExhausted": "Several payment attempts failed, so the subscription is suspended. Retry the payment below to resume it.",
+        "refundIssued": "A refund was issued, so the subscription is suspended.",
+        "suspended": "This subscription is suspended."
+      },
+      "actions": {
+        "title": "Manage this subscription",
+        "description": "Each action takes effect at once.",
+        "autoRenew": "Renew automatically",
+        "pause": "Pause subscription",
+        "pauseTitle": "Pause this subscription?",
+        "pauseBody": "Pausing suspends the subscription now: its features stop working and automatic renewal turns off, until you resume it.",
+        "pauseConfirm": "Pause",
+        "resume": "Resume subscription",
+        "cancel": "Cancel subscription",
+        "cancelTitle": "Cancel this subscription?",
+        "cancelBody": "Cancelling ends the subscription now: its features stop working at once and automatic renewal turns off. A cancelled subscription cannot be restored.",
+        "cancelConfirm": "Cancel subscription",
+        "keep": "Keep it",
+        "settleFirst": "This subscription has an outstanding invoice. Pay it before resuming.",
+        "retryTitle": "Outstanding invoices",
+        "retryHint": "A retry charges your saved payment method again, now.",
+        "retry": "Retry payment",
+        "done": "Done",
+        "notDone": "Not completed",
+        "ended": {
+          "cancelled": "This subscription is cancelled. To get the plan again, buy it again from the store.",
+          "expired": "This subscription expired. To get the plan again, buy it again from the store."
+        },
+        "outcomes": {
+          "cancelled": "Subscription cancelled. Its features have stopped.",
+          "autoRenewChanged": "Automatic renewal updated.",
+          "paused": "Subscription paused. Its features and its automatic renewal are off until you resume it.",
+          "resumed": "Subscription resumed.",
+          "paymentRetried": "Payment attempted with your saved payment method. The invoice and the subscription update in a moment.",
+          "signIn": "Sign in before changing this subscription.",
+          "notFound": "This subscription is no longer available to you. Reload the page.",
+          "notBuyer": "Only the person who bought this subscription can do that.",
+          "stateChanged": "The subscription's state changed, so this can no longer be done. Reload the page.",
+          "rateLimited": "Too many attempts. Wait a moment and try again.",
+          "failed": "The subscription could not be changed. Try again.",
+          "paymentFailed": "The payment could not be retried."
+        }
+      },
+      "checkout": {
+        "browsePlans": "Browse plans",
+        "title": "Subscription plans",
+        "description": "Choose a plan for your workspace. Paid and trial plans require a card on file via Stripe before activating.",
+        "empty": "No active subscription plans are available right now.",
+        "familyBadge": "Family: {family}",
+        "alreadyActiveInFamily": "Active subscription in this family",
+        "trialBadge": "{days}-day trial (card required)",
+        "freeLabel": "Free",
+        "billingCycle": "Billing cycle",
+        "monthly": "Monthly",
+        "annually": "Annually",
+        "promoCode": "Promo code (optional)",
+        "promoPlaceholder": "Enter promo code",
+        "subscribe": "Subscribe",
+        "startTrial": "Start trial with card",
+        "activateFree": "Activate free plan",
+        "confirmCard": "Save card and complete",
+        "confirmTrial": "Save card and start trial",
+        "activeDone": "Subscription activated.",
+        "trialDone": "Trial started with your card on file.",
+        "viewSubscription": "View subscription",
+        "stripeUnavailable": "Card payments are not configured in this environment.",
+        "cardConfirmationFailed": "Card confirmation failed. Check your card details and try again.",
+        "outcomes": {
+          "signIn": "Sign in before subscribing.",
+          "familyConflict": "Your workspace already has an active subscription in this plan family.",
+          "promoRejected": "That promo code could not be applied to this plan.",
+          "customQuote": "This plan requires a custom quote.",
+          "notFound": "This plan is no longer available.",
+          "failed": "Could not start subscription checkout. Try again."
+        }
+      }
+    },
     "seller": {
       "title": "Seller Studio",
       "description": "Manage products, pricing versions, publication readiness, orders, and earnings."
@@ -722,6 +1829,13 @@
       "mfaTitle": "Step-up authentication required",
       "mfaDescription": "Enter a current authenticator code. The resulting receipt is bound to this exact operation and consumed once.",
       "mfaCode": "Authenticator code",
+      "emailSend": "Email me a code",
+      "emailDescription": "Enter the six-digit code we emailed to your enrolled address. The resulting receipt is bound to this exact operation and consumed once.",
+      "emailSent": "Code sent to {email}. It expires in {minutes} minutes.",
+      "emailCode": "Emailed code",
+      "emailResend": "Resend email code",
+      "emailResendIn": "Resend in {seconds}s",
+      "emailUseAuthenticator": "Use an authenticator code instead",
       "verifyAndExecute": "Verify and execute",
       "cancel": "Cancel",
       "pending": "Working…",
@@ -875,18 +1989,26 @@
     "defaultPrice": "Default",
     "savePricing": "Save pricing version",
     "publish": "Publish",
-    "unpublish": "Deactivate"
+    "unpublish": "Deactivate",
+    "subscriptionPlans": "Subscription plans",
+    "subscriptionPlansAvailable": "Subscription plans",
+    "subscriptionPlansUnavailable": "No active subscription tiers are available for this product yet.",
+    "manageSubscriptions": "Manage subscriptions",
+    "saveSubscriptionTier": "Save subscription tier",
+    "tierName": "Tier name",
+    "tierPrice": "Cycle price",
+    "trialDays": "Trial days",
+    "planFamilyOptional": "Plan family (optional)",
+    "deactivateTier": "Deactivate tier",
+    "activeTier": "Active",
+    "inactiveTier": "Inactive"
   },
   "currency": {
     "label": "Display currency",
     "switchLabel": "Currency",
-    "suggested": "Suggested: {code}",
-    "apply": "Use {code}",
-    "dismiss": "Dismiss suggestion",
     "original": "Original price",
     "conversionNote": "≈ {converted} at the current rate",
-    "conversionUnavailable": "Conversion unavailable in {code}",
-    "privacyNote": "Currency suggestion uses only your country; nothing is stored."
+    "conversionUnavailable": "Conversion unavailable in {code}"
   },
   "emailDeliverability": {
     "title": "Email deliverability",
@@ -992,6 +2114,126 @@
     "tabs": {
       "projects": "Projects",
       "posts": "Posts"
+    }
+  },
+  "communityEvents": {
+    "page": {
+      "title": "Community Events",
+      "subtitle": "Weekly events shaped by member proposals and votes through Choice Cast."
+    },
+    "empty": {
+      "title": "No community event series yet",
+      "description": "Once an administrator starts a weekly series, proposals and voting will appear here."
+    },
+    "series": {
+      "switcherLabel": "Event series",
+      "scheduleSummary": "{days} · {duration} min · {zone}",
+      "publish": "Publish series",
+      "pause": "Pause series",
+      "resume": "Resume series",
+      "conclude": "Conclude series",
+      "toastPublished": "Series published and upcoming weeks scheduled.",
+      "toastPaused": "Series paused.",
+      "toastResumed": "Series resumed.",
+      "toastConcluded": "Series concluded."
+    },
+    "seriesStatus": {
+      "Draft": "Draft",
+      "Published": "Published",
+      "Paused": "Paused",
+      "Concluded": "Concluded"
+    },
+    "castStatus": {
+      "Open": "Accepting proposals",
+      "Voting": "Voting open",
+      "Adopted": "Adopted",
+      "Void": "Void",
+      "Cancelled": "Cancelled"
+    },
+    "weekStatus": {
+      "Scheduled": "Scheduled",
+      "Completed": "Completed",
+      "Cancelled": "Cancelled"
+    },
+    "weekdays": {
+      "Sunday": "Sunday",
+      "Monday": "Monday",
+      "Tuesday": "Tuesday",
+      "Wednesday": "Wednesday",
+      "Thursday": "Thursday",
+      "Friday": "Friday",
+      "Saturday": "Saturday"
+    },
+    "cast": {
+      "title": "Choice Cast",
+      "forWeek": "For the session on {date}",
+      "proposalsOpenLabel": "Proposals open",
+      "votingOpensLabel": "Voting opens",
+      "votingClosesLabel": "Voting closes",
+      "proposalsHeading": "Proposals",
+      "totalVotes": "{count, plural, =0 {No votes yet} one {1 vote} other {# votes}}",
+      "noProposals": "No proposals have been submitted for this week yet.",
+      "winnerBadge": "Chosen",
+      "yourProposalBadge": "Yours",
+      "minutes": "{count} min",
+      "votes": "{count, plural, one {1 vote} other {# votes}}",
+      "vote": "Vote",
+      "changeVote": "Switch vote",
+      "voted": "Voted",
+      "proposalLimitReached": "You have reached the limit of {count} active proposal(s) for this week.",
+      "submitHeading": "Propose content for this week",
+      "proposalTitleLabel": "Title",
+      "proposalTitlePlaceholder": "e.g. Live shader critique session",
+      "proposalDescriptionLabel": "Description (optional)",
+      "proposalDescriptionPlaceholder": "Share what participants should expect or bring.",
+      "proposalFormatLabel": "Format (optional)",
+      "proposalFormatPlaceholder": "e.g. Workshop, Playtest, Q&A",
+      "proposalMinutesLabel": "Estimated minutes (optional)",
+      "submitButton": "Submit proposal",
+      "proposalSubmitted": "Proposal submitted.",
+      "voteRecorded": "Vote recorded.",
+      "resolveNow": "Resolve now",
+      "resolved": "Choice Cast resolved.",
+      "voidAction": "Void cast",
+      "voidReasonLabel": "Reason to void",
+      "voidReasonPlaceholder": "Explain why this week's cast is voided",
+      "confirmVoid": "Confirm void",
+      "voided": "Choice Cast voided.",
+      "draftNotice": "Publish this series to schedule upcoming weeks and open the first Choice Cast.",
+      "noneActive": "There is no active Choice Cast for this series right now."
+    },
+    "weeks": {
+      "heading": "Schedule & past sessions",
+      "empty": "No weeks scheduled in the current window.",
+      "dstAdjusted": "DST adjusted",
+      "cancelledReason": "Cancelled: {reason}",
+      "cancelAction": "Cancel week",
+      "cancelReasonLabel": "Cancellation reason",
+      "cancelReasonPlaceholder": "Explain why this week is cancelled",
+      "confirmCancel": "Confirm cancel",
+      "cancelledToast": "Week cancelled."
+    },
+    "newSeries": {
+      "openButton": "Start a weekly series",
+      "title": "Start a weekly series",
+      "description": "Creates a draft series. Publish it when you are ready to schedule the rolling horizon.",
+      "titleLabel": "Series title",
+      "titlePlaceholder": "e.g. Friday Community Cast",
+      "descriptionLabel": "Description (optional)",
+      "descriptionPlaceholder": "What this recurring community session is about.",
+      "weekdayLabel": "Day of the week",
+      "localTimeLabel": "Start time",
+      "firstDateLabel": "Starting from",
+      "durationLabel": "Duration (minutes)",
+      "timeZoneLabel": "Time zone",
+      "createButton": "Create draft series",
+      "cancelButton": "Cancel",
+      "createdToast": "Draft series created."
+    },
+    "errors": {
+      "signedOut": "Sign in again to perform this action.",
+      "missingFields": "Fill in the required fields before continuing.",
+      "invalidSchedule": "Choose a valid time zone and local time (avoid skipped DST clock times)."
     }
   }
 }

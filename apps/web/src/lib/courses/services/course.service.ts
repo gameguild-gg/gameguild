@@ -39,15 +39,15 @@ function getApiUrl(): string {
     return DEFAULT_API_URL.replace(/\/$/, '');
 }
 
-function createPublicApiClient() {
+function createPublicApiClient(timeoutMs?: number) {
     return createServerClient({
         baseUrl: getApiUrl(),
-        timeout: Number.isFinite(PUBLIC_COURSE_API_TIMEOUT_MS) ? PUBLIC_COURSE_API_TIMEOUT_MS : 10_000,
+        timeout: Math.min(timeoutMs ?? Infinity, Number.isFinite(PUBLIC_COURSE_API_TIMEOUT_MS) ? PUBLIC_COURSE_API_TIMEOUT_MS : 10_000),
     });
 }
 
-function createPublicCourseModules() {
-    const client = createPublicApiClient();
+function createPublicCourseModules(timeoutMs?: number) {
+    const client = createPublicApiClient(timeoutMs);
 
     return {
         programs: new GeneratedApi.LearningCoursesProgramModule(client),
@@ -114,6 +114,8 @@ function mapProgramContent(content: PublicCourseContentDto): ProgramContent {
         description: content.description ?? null,
         body: mapContentBody(content.body),
         parentId: content.parentId ?? null,
+        sortOrder: content.sortOrder,
+        isModule: content.type === 'Module',
         type: mapContentType(content.type),
         estimatedMinutes: content.estimatedMinutes ?? null,
         isRequired: content.isRequired ?? false,
@@ -185,9 +187,9 @@ async function fetchCourseBySlugResult(slug: string): Promise<CourseLookupResult
     }
 }
 
-async function fetchPublicCourseCatalog(): Promise<CourseCatalogResult> {
+async function fetchPublicCourseCatalog(options?: { timeoutMs?: number }): Promise<CourseCatalogResult> {
     try {
-        const { programs } = createPublicCourseModules();
+        const { programs } = createPublicCourseModules(options?.timeoutMs);
         const result = await programs.getCoursesPublic();
 
         if (!result.ok || !Array.isArray(result.data)) {

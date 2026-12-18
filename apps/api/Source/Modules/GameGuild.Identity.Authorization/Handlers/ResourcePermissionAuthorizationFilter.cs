@@ -546,11 +546,10 @@ public class ResourcePermissionAuthorizationFilter : IAsyncAuthorizationFilter
         // Build permission name
         var permissionName = permission.ToString() ?? "";
 
-        // Check if user has tenant-level permission
-        var hasPermission = actor.TenantId.HasValue && await permissionQueryService.HasTenantPermissionAsync(
-            actor.SubjectIdAsGuid!.Value,
-            actor.TenantId.Value,
-            permissionName).ConfigureAwait(false);
+        // Fail closed, never fault: an actor whose subject is not a GUID holds no permission
+        // and is denied, where this used to dereference a null and answer 500.
+        var hasPermission = actor.SubjectIdAsGuid is { } userId && userId != Guid.Empty && actor.TenantId.HasValue &&
+            await permissionQueryService.HasTenantPermissionAsync(userId, actor.TenantId.Value, permissionName).ConfigureAwait(false);
 
         _logger.LogDebug(
             "Tenant permission check: User {UserId}, Permission {Permission} = {Result}",

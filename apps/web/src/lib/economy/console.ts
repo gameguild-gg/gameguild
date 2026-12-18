@@ -18,7 +18,6 @@ export const economyConsoleSurfaces = {
   marketplace: { capability: 'Economy.OperateMarketplace', label: 'Marketplace' },
   bounties: { capability: 'Economy.OperateBounties', label: 'Bounties' },
   treasury: { capability: 'Economy.OperateTreasury', label: 'Treasury' },
-  'legacy-migration': { capability: 'Economy.ManageLegacyMigration', label: 'Legacy migration' },
 } as const;
 
 export type EconomyConsoleSurface = keyof typeof economyConsoleSurfaces;
@@ -46,7 +45,6 @@ export async function createEconomyConsoleModules() {
     authStepUp: new GeneratedApi.AuthStepUpModule(client),
     compliance: new GeneratedApi.EconomyComplianceAdministrationModule(client),
     holds: new GeneratedApi.EconomyComplianceHoldAdministrationModule(client),
-    legacy: new GeneratedApi.EconomyLegacyMigrationAdministrationModule(client),
     risk: new GeneratedApi.EconomyRiskReviewAdministrationModule(client),
     treasury: new GeneratedApi.EconomyTreasuryAdministrationModule(client),
   };
@@ -140,9 +138,6 @@ export async function getEconomyConsoleData(surface: EconomyConsoleSurface): Pro
       break;
     case 'treasury':
       requests = [['Withdrawals', modules.treasury.getAdminEconomyTreasuryWithdrawalsForGetAdminEconomyTreasuryWithdrawals({ limit: 100 })]];
-      break;
-    case 'legacy-migration':
-      requests = [['Batches', modules.legacy.getAdminEconomyLegacyMigrationBatchesForGetAdminEconomyLegacyMigrationBatches({ limit: 100 })]];
       break;
     default:
       requests = [];

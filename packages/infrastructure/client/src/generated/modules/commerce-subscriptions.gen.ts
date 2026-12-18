@@ -44,7 +44,10 @@ export class CommerceSubscriptionsModule {
   /**
    * Create a new subscription
    *
-   * Creates a new subscription with the provided information.
+   * Creates a new subscription with the provided information. A back-office operation
+   * until the authoritative subscription checkout exists (issue #1434): nothing here
+   * checks that an order was fulfilled, so it is limited to callers who configure
+   * monetization. A buyer gets a subscription through checkout only.
    */
   async postSubscriptions(body: Types.CommerceSubscriptionsSubscriptionsControllerCreateSubscriptionInput): Promise<Result<void, ApiError>> {
     const url = '/api/v1/subscriptions';
@@ -60,6 +63,39 @@ export class CommerceSubscriptionsModule {
     });
 
     return result as Result<void, ApiError>;
+  }
+
+  /**
+   * Starts a buyer-facing composite subscription checkout for an active platform plan.
+   *
+   * Starts a buyer-facing composite subscription checkout for an active platform plan (issue #1298 J3).
+   * Derives tenant and user identity from the authenticated actor context, enforces one active
+   * subscription per plan family per tenant, validates and applies any supplied promo code on the
+   * server, and initializes a Stripe SetupIntent for paid or trial plans so a card is saved on file
+   * before activation or trial start.
+   */
+  async postSubscriptionsCheckout(
+    body: Types.CommerceSubscriptionsSubscriptionsControllerStartSubscriptionCheckoutInput,
+  ): Promise<Result<Types.CommerceSubscriptionsStartSubscriptionCheckoutResult, ApiError>> {
+    const url = '/api/v1/subscriptions:checkout';
+
+    // Validate request body
+    const validatedBody = safeParse(Types.CommerceSubscriptionsSubscriptionsControllerStartSubscriptionCheckoutInputSchema, body, 'request');
+
+    const result = await this.client.request({
+      method: 'POST',
+      path: url,
+      body: validatedBody,
+      requiresAuth: true,
+    });
+
+    // Validate response
+    if (result.ok) {
+      const validatedData = safeParse(Types.CommerceSubscriptionsStartSubscriptionCheckoutResultSchema, result.data, 'response');
+      return { ok: true, data: validatedData };
+    }
+
+    return result;
   }
 
   /**
@@ -181,7 +217,10 @@ export class CommerceSubscriptionsModule {
   /**
    * Activate subscription
    *
-   * Activates a subscription by ID.
+   * Activates a subscription by ID. A back-office operation (issue #1434): activation is
+   * what unlocks a plan's features, and nothing here checks that anything was paid. A
+   * paid subscription activates itself through its payment; this is limited to callers
+   * who configure monetization.
    */
   async postSubscriptionsActivate(subscriptionId: string): Promise<Result<void, ApiError>> {
     const url = `/api/v1/subscriptions/${subscriptionId}:activate`;
@@ -198,7 +237,7 @@ export class CommerceSubscriptionsModule {
   /**
    * Set subscription auto-renew
    *
-   * Enables or disables auto-renewal for a subscription.
+   * Enables or disables auto-renewal for a subscription. A cancelled subscription is terminal, so its preference cannot be changed (422).
    */
   async postSubscriptionsAutoRenew(
     subscriptionId: string,
@@ -222,7 +261,7 @@ export class CommerceSubscriptionsModule {
   /**
    * Cancel subscription
    *
-   * Cancels a subscription with specified reason and effective date.
+   * Cancels a subscription at once: its status turns to Cancelled and the plan's features stop. An effective date only stamps the end date on the record; nothing acts on it. A cancelled subscription is terminal (422 for an expired one).
    */
   async postSubscriptionsCancel(
     subscriptionId: string,
@@ -322,9 +361,9 @@ export class CommerceSubscriptionsModule {
   }
 
   /**
-   * Pause subscription billing
+   * Pause subscription
    *
-   * Pauses billing for a subscription while keeping the subscription active. Useful for temporary payment holds.
+   * Pauses a subscription by suspending it: its features stop and automatic renewal turns off until it is resumed. A pause has no end date, so one is refused (400) rather than ignored. An overdue subscription is refused (422); it recovers only when its invoice is settled. The payment recovery's own reasons are refused (400): only it records them.
    */
   async postSubscriptionsPause(
     subscriptionId: string,
@@ -348,7 +387,7 @@ export class CommerceSubscriptionsModule {
   /**
    * Reactivate subscription
    *
-   * Reactivates a suspended or cancelled subscription. The reactivation attempt runs the fraud signal evaluation (the resubscribe path, issue #409): the client IP, device fingerprint and claimed timezone headers feed the change-time risk scoring.
+   * Reactivates a suspended subscription. A cancelled subscription is terminal and cannot be reactivated, and one suspended over a payment is reactivated only by a successful recovery payment (422 otherwise). The reactivation attempt runs the fraud signal evaluation (the resubscribe path, issue #409): the client IP, device fingerprint and claimed timezone headers feed the change-time risk scoring.
    */
   async postSubscriptionsReactivate(subscriptionId: string): Promise<Result<void, ApiError>> {
     const url = `/api/v1/subscriptions/${subscriptionId}:reactivate`;
@@ -380,9 +419,9 @@ export class CommerceSubscriptionsModule {
   }
 
   /**
-   * Resume paused subscription billing
+   * Resume subscription
    *
-   * Resumes billing for a paused subscription.
+   * Resumes a suspended subscription: its status returns to Active and the automatic renewal recorded before the suspension is restored. Only a suspended subscription resumes (422 otherwise), and never one suspended over a payment: that one is reactivated only by a successful recovery payment.
    */
   async postSubscriptionsResume(subscriptionId: string): Promise<Result<void, ApiError>> {
     const url = `/api/v1/subscriptions/${subscriptionId}:resume`;
@@ -423,7 +462,7 @@ export class CommerceSubscriptionsModule {
   /**
    * Suspend subscription
    *
-   * Suspends a subscription temporarily.
+   * Suspends a subscription: its features stop and automatic renewal turns off until it is resumed. An overdue subscription is refused (422); it recovers only when its invoice is settled. The payment recovery's own reasons are refused (400): only it records them.
    */
   async postSubscriptionsSuspend(
     subscriptionId: string,
@@ -523,7 +562,10 @@ export class CommerceSubscriptionsModule {
    *
    * Retrieves the invoice history for a specific subscription.
    */
-  async getSubscriptionsInvoices(subscriptionId: string, query?: { page?: number; pageSize?: number }): Promise<Result<void, ApiError>> {
+  async getSubscriptionsInvoices(
+    subscriptionId: string,
+    query?: { page?: number; pageSize?: number },
+  ): Promise<Result<Types.PagedResultSubscriptionInvoiceDto, ApiError>> {
     const url = `/api/v1/subscriptions/${subscriptionId}/invoices`;
 
     const result = await this.client.request({
@@ -533,7 +575,13 @@ export class CommerceSubscriptionsModule {
       requiresAuth: true,
     });
 
-    return result as Result<void, ApiError>;
+    // Validate response
+    if (result.ok) {
+      const validatedData = safeParse(Types.PagedResultSubscriptionInvoiceDtoSchema, result.data, 'response');
+      return { ok: true, data: validatedData };
+    }
+
+    return result;
   }
 
   /**

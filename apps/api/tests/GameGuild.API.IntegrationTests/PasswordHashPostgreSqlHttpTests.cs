@@ -1,3 +1,5 @@
+using GameGuild.TestFixtures;
+
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
@@ -52,7 +54,7 @@ public sealed class PasswordHashPostgreSqlHttpTests(ApiPostgreSqlFixture fixture
     public async Task LoginRejectsDifferentSuffixAfter72BytesAndAcceptsTheEntireCorrectPassword()
     {
         using var factory = CreateFactory();
-        var prefix = "aA7!" + Convert.ToHexString(RandomNumberGenerator.GetBytes(34));
+        var prefix = SyntheticSecretMaterial.PasswordPrefix + Convert.ToHexString(RandomNumberGenerator.GetBytes(34));
         var password = prefix + Guid.NewGuid().ToString("N");
         var account = await CreateAccountAsync(factory, password);
         using var client = factory.CreateClient();
@@ -293,7 +295,7 @@ public sealed class PasswordHashPostgreSqlHttpTests(ApiPostgreSqlFixture fixture
         return "/" + route.Replace("v{version:apiVersion}", "v1", StringComparison.Ordinal);
     }
 
-    private static string SyntheticPassword(bool longPassword = false) => "aA7!" + Convert.ToHexString(RandomNumberGenerator.GetBytes(longPassword ? 50 : 20));
+    private static string SyntheticPassword(bool longPassword = false) => SyntheticSecretMaterial.PasswordPrefix + Convert.ToHexString(RandomNumberGenerator.GetBytes(longPassword ? 50 : 20));
 
     private static string RandomLowercase(int length) => new(Enumerable.Range(0, length).Select(_ => (char)RandomNumberGenerator.GetInt32('a', 'z' + 1)).ToArray());
 

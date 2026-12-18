@@ -127,13 +127,15 @@ public sealed class PostgreSqlEconomyCapabilityControlPlaneStore : IEconomyCapab
                 .Where(row => row.JournalSequence == chainHead.Sequence && row.JournalHash == chainHead.Hash)
                 .OrderByDescending(row => row.AnchoredAt)
                 .FirstOrDefaultAsync(cancellationToken);
-        var anchorVerification = anchor is null
+        var anchorVerificationRow = anchor is null
             ? null
-            : await _db.Set<EconomyAnchorVerificationRow>()
+            : await _db.Set<EconomyEventRow>()
                 .AsNoTracking()
-                .Where(row => row.ExternalAnchorId == anchor.Id)
-                .OrderByDescending(row => row.VerifiedAt)
+                .Where(row => row.StreamKind == EconomyEventStreamKind.AnchorVerification &&
+                              row.ExternalAnchorId == anchor.Id)
+                .OrderByDescending(row => row.OccurredAt)
                 .FirstOrDefaultAsync(cancellationToken);
+        var anchorVerification = EconomyAnchorVerificationRecord.FromOrNull(anchorVerificationRow);
         var anchorValid = anchorVerification is not null &&
                           anchorVerification.SignatureValid &&
                           anchorVerification.ObjectMatches &&
@@ -267,9 +269,10 @@ public sealed class PostgreSqlEconomyCapabilityControlPlaneStore : IEconomyCapab
                              row.Coverage == ReserveCoverageState.Covered &&
                              row.ObservedAt <= consumedAt &&
                              row.ExpiresAt > consumedAt, cancellationToken);
-        var alreadyConsumed = await _db.Set<EconomyCapabilityReceiptConsumptionRow>()
+        var alreadyConsumed = await _db.Set<EconomyUnitConsumptionRow>()
             .AsNoTracking()
-            .AnyAsync(row => row.ReceiptId == receiptId, cancellationToken);
+            .AnyAsync(row => row.ConsumptionKind == EconomyUnitConsumptionKind.CapabilityReceipt &&
+                             row.ReceiptId == receiptId, cancellationToken);
         var activeComplianceHold = await _db.Set<EconomyComplianceHoldRow>()
             .AsNoTracking()
             .AnyAsync(row => row.TenantId == tenantId &&
@@ -303,9 +306,10 @@ public sealed class PostgreSqlEconomyCapabilityControlPlaneStore : IEconomyCapab
             throw new CapabilityReceiptConsumptionException("The capability receipt is not consumable.");
         }
 
-        _db.Set<EconomyCapabilityReceiptConsumptionRow>().Add(new EconomyCapabilityReceiptConsumptionRow
+        _db.Set<EconomyUnitConsumptionRow>().Add(new EconomyUnitConsumptionRow
         {
             Id = Guid.NewGuid(),
+            ConsumptionKind = EconomyUnitConsumptionKind.CapabilityReceipt,
             ReceiptId = receiptId,
             TenantId = tenantId,
             ActorId = actorId,

@@ -110,15 +110,15 @@ Entry: `EconomyBountiesController`. Escrow posts FIFO fragments at bounty creati
 
 ## 8. E7 — Ad-reward issuance
 
-Entry: `EconomyAdRewardsController` + `AdRewardProviderAdapters.cs`. Sessions carry milestones; completions claim through `economy_ad_reward_pending_claims`.
+Entry: `EconomyAdRewardsController` + `AdRewardProviderAdapters.cs`. Sessions carry milestones; a completion that defers to a provider report is its own claim — its columns sit on `economy_ad_reward_completions`, found by `CompletionRequestHash` (the claim table was folded by migration `20261129103137`).
 
 | Threat | Scenario | Mitigation or gap |
 |--------|----------|-------------------|
 | S — forged ad completion | Client fabricates a milestone | Provider adapters verify provider-side completion before issuance posts (`post_ad_reward_issuance_v1` writer) |
-| T — replay a completion | Same completion claimed twice | Pending-claims queue rows are consumed exactly once by the writer transaction |
+| T — replay a completion | Same completion claimed twice | A deferred completion is confirmed once: a replay with the same key and request hash returns the recorded result, any other reuse fails on the unique `(TenantId, ConfirmationIdempotencyKeyHash)` index, and the writer transaction consumes the row |
 | R — deny earning | Trail | Issuance posting ids per session |
 | I — session metadata | — | No PII on session rows |
-| D — pending-claims backlog | Provider outage | Safety-cycle marketplace outbox only; pending claims drain on their own cadence — unbounded retry class N3 applies |
+| D — pending-claims backlog | Provider outage | Safety-cycle marketplace outbox only; deferred completions drain on their own cadence — unbounded retry class N3 applies |
 | E — milestone inflation | Client rounds up | Server-side milestone thresholds; writer validates amounts |
 
 ## 9. E8 — AI-credit reservation

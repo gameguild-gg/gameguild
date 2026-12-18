@@ -8,11 +8,12 @@ namespace GameGuild.Identity.Tenants.UnitTests.Commands;
 public class UpdateTenantMemberInviteCommandHandlerTests
 {
     private readonly Mock<ITenantMemberRepository> _memberRepositoryMock = new();
+    private readonly Mock<ITenantAdministrationGuard> _administrationGuardMock = new();
     private readonly UpdateTenantMemberInviteCommandHandler _handler;
 
     public UpdateTenantMemberInviteCommandHandlerTests()
     {
-        _handler = new UpdateTenantMemberInviteCommandHandler(_memberRepositoryMock.Object);
+        _handler = new UpdateTenantMemberInviteCommandHandler(_memberRepositoryMock.Object, _administrationGuardMock.Object);
     }
 
     [Fact]
@@ -27,6 +28,43 @@ public class UpdateTenantMemberInviteCommandHandlerTests
 
         result.Success.Should().BeFalse();
         result.Message.Should().Contain("not found");
+    }
+
+    [Fact]
+    public async Task Handle_Should_ConsultTheInviteGuard_WithTheTargetTenantAndInvitee()
+    {
+        var member = CreatePendingInvite();
+        _memberRepositoryMock.Setup(r => r.GetByUserAndTenantAsync(member.UserId, member.TenantId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(member);
+        _memberRepositoryMock.Setup(r => r.UpdateAsync(It.IsAny<TenantMember>(), It.IsAny<CancellationToken>()))
+            .ReturnsAsync((TenantMember entity, CancellationToken _) => entity);
+
+        await _handler.Handle(
+            new UpdateTenantMemberInviteCommand(member.TenantId, member.UserId, TenantMemberInviteAction.Resend, "admin@game-guild.com"),
+            CancellationToken.None);
+
+        _administrationGuardMock.Verify(
+            guard => guard.EnsureCanManageInviteAsync(member.TenantId, member.UserId, TenantMemberInviteAction.Resend, It.IsAny<CancellationToken>()),
+            Times.Once,
+            "resending an invite is a management action against the target tenant");
+    }
+
+    [Fact]
+    public async Task Handle_WhenTheGuardDenies_ShouldNotTouchTheRepository()
+    {
+        var tenantId = Guid.NewGuid();
+        var userId = Guid.NewGuid();
+        _administrationGuardMock
+            .Setup(guard => guard.EnsureCanManageInviteAsync(tenantId, userId, TenantMemberInviteAction.Accept, It.IsAny<CancellationToken>()))
+            .ThrowsAsync(new AccessDeniedException("denied"));
+
+        var act = () => _handler.Handle(
+            new UpdateTenantMemberInviteCommand(tenantId, userId, TenantMemberInviteAction.Accept),
+            CancellationToken.None);
+
+        await act.Should().ThrowAsync<AccessDeniedException>();
+        _memberRepositoryMock.Verify(r => r.GetByUserAndTenantAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
+        _memberRepositoryMock.Verify(r => r.UpdateAsync(It.IsAny<TenantMember>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
     [Fact]
@@ -65,6 +103,7 @@ public class UpdateTenantMemberInviteCommandHandlerTests
             .Build();
         var handler = new UpdateTenantMemberInviteCommandHandler(
             _memberRepositoryMock.Object,
+            _administrationGuardMock.Object,
             configuration);
 
         _memberRepositoryMock.Setup(r => r.GetByUserAndTenantAsync(member.UserId, member.TenantId, It.IsAny<CancellationToken>()))

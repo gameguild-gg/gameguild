@@ -1,3 +1,5 @@
+import { getTranslations } from 'next-intl/server';
+import { Link } from '@/i18n/navigation';
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
 
@@ -9,7 +11,7 @@ import { getBlogPost } from '@/lib/blogs/queries';
 import { getViewerBlogAuthor } from '@/lib/blogs/actions';
 
 interface PostPageProps {
-  readonly params: Promise<{ username: string; slug: string }>;
+  readonly params: Promise<{ locale: string; username: string; slug: string }>;
 }
 
 export async function generateMetadata({ params }: PostPageProps): Promise<Metadata> {
@@ -50,13 +52,22 @@ export default async function BlogPostPage({ params }: PostPageProps) {
   }
 
   const post = lookup.post;
-  const viewer = await getViewerBlogAuthor();
+  const [{ locale }, viewer, t] = await Promise.all([params, getViewerBlogAuthor(), getTranslations('home')]);
+  const returnPath = `${locale === 'en-US' ? '' : '/' + locale}/blogs/${encodeURIComponent(username)}/${encodeURIComponent(slug)}#comments`;
 
   return (
     <>
       <BlogPostView post={post} />
       {post.id ? (
-        <div className="mx-auto max-w-3xl px-4 pb-12">
+        <div id="comments" className="mx-auto max-w-3xl scroll-mt-20 px-4 pb-12">
+          {!viewer.userId && post.allowComments !== false && (
+            <Link
+              href={`/sign-up?redirectTo=${encodeURIComponent(returnPath)}`}
+              className="mb-4 inline-flex min-h-11 items-center rounded-xl bg-primary px-5 font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+            >
+              {t('discuss')}
+            </Link>
+          )}
           <BlogReactions
             postId={post.id}
             currentUserId={viewer.userId}

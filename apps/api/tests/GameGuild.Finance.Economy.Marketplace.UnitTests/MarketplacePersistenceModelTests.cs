@@ -15,14 +15,13 @@ public sealed class MarketplacePersistenceModelTests
         var entities = context.GetService<IDesignTimeModel>().Model.GetEntityTypes().ToArray();
 
         entities.Select(entity => entity.GetTableName()).Should().BeEquivalentTo(
-            "economy_marketplace_currency_policy_versions",
+            "economy_policy_versions",
             "economy_marketplace_settlements",
             "economy_marketplace_value_legs",
             "economy_marketplace_funding_fragments",
             "economy_marketplace_settlement_credits",
             "economy_marketplace_refunds",
-            "economy_marketplace_refund_debts",
-            "economy_marketplace_events",
+            "economy_events",
             "economy_outbox");
 
         Entity(entities, "economy_marketplace_settlements").GetIndexes()
@@ -46,6 +45,34 @@ public sealed class MarketplacePersistenceModelTests
                 index.Properties.Select(property => property.Name).SequenceEqual(new[] { "SettlementId", "Currency" }));
         Entity(entities, "economy_marketplace_refunds").GetCheckConstraints()
             .Should().Contain(constraint => constraint.Name == "ck_economy_marketplace_refunds_quantity");
+        // #1092 Tier 2.1: settlement events are rows of the unified event ledger;
+        // this module re-asserts it and binds each one to its settlement. The
+        // jsonb facet must be re-asserted too: contexts built from this
+        // configuration alone run against the migrated template schema, where
+        // the column is jsonb.
+        var ledger = Entity(entities, "economy_events");
+        ledger.FindProperty("EvidenceHashes")!.GetColumnType().Should().Be("jsonb");
+        ledger.GetForeignKeys().Should().Contain(foreignKey =>
+            foreignKey.Properties.Select(property => property.Name).SequenceEqual(new[] { "SettlementId" }) &&
+            foreignKey.PrincipalEntityType.GetTableName() == "economy_marketplace_settlements" &&
+            foreignKey.DeleteBehavior == DeleteBehavior.Restrict);
+        ledger.GetIndexes().Should().Contain(index => index.IsUnique && index.GetFilter() == "\"StreamKind\" = 8" &&
+            index.Properties.Select(property => property.Name)
+                .SequenceEqual(new[] { "SettlementId", "Sequence" }));
+        // #1092 Tier 3: a refund's shortfalls are rows of the ledger too
+        // (StreamKind = 16), each bound to its refund, listed by refund and
+        // by tenant, responsible wallet and time.
+        ledger.FindProperty("Payload")!.GetColumnType().Should().Be("jsonb");
+        ledger.GetForeignKeys().Should().Contain(foreignKey =>
+            foreignKey.Properties.Select(property => property.Name).SequenceEqual(new[] { "RefundId" }) &&
+            foreignKey.PrincipalEntityType.GetTableName() == "economy_marketplace_refunds" &&
+            foreignKey.DeleteBehavior == DeleteBehavior.Restrict);
+        ledger.GetIndexes().Should().Contain(index => !index.IsUnique && index.GetFilter() == "\"StreamKind\" = 16" &&
+            index.Properties.Select(property => property.Name)
+                .SequenceEqual(new[] { "RefundId", "OccurredAt" }));
+        ledger.GetIndexes().Should().Contain(index => !index.IsUnique && index.GetFilter() == "\"StreamKind\" = 16" &&
+            index.Properties.Select(property => property.Name)
+                .SequenceEqual(new[] { "TenantId", "ResponsibleWalletId", "OccurredAt" }));
     }
 
     [Fact]

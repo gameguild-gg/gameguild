@@ -100,8 +100,35 @@ public class GetUserPreferencesQueryHandlerTests
         result.AccessibilityPreferences["fontSize"].GetInt32().Should().Be(18);
         result.PrivacyPreferences["profileVisibility"].GetString().Should().Be("friends");
         result.LocalizationPreferences["Language"].GetString().Should().Be("pt-BR");
+        // No currency was persisted: the default-filled bag must not look like a choice.
+        result.LocalizationPreferences["Currency"].GetString().Should().Be("USD");
+        result.LocalizationCurrencyPreference.Should().BeNull();
         result.CreatedAt.Should().Be(new DateTimeOffset(preferences.CreatedAt, TimeSpan.Zero));
         result.UpdatedAt.Should().Be(new DateTimeOffset(preferences.UpdatedAt, TimeSpan.Zero));
         result.Version.Should().BeEquivalentTo(BitConverter.GetBytes(7));
+    }
+
+    [Fact]
+    public async Task Handle_WithPersistedCurrency_ShouldExposeItSeparatelyFromTheDefaultFilledBag()
+    {
+        var userId = Guid.NewGuid();
+        var user = User.Create("test@example.com", "Test User", null);
+        user.Id = userId;
+        var preferences = UserPreferences.Create(userId);
+        preferences.SetLocalizationPreferences(new Dictionary<string, object?> { ["Currency"] = "BRL" });
+
+        var query = new GetUserPreferencesQuery(userId);
+        _userRepositoryMock
+            .Setup(x => x.GetByIdAsync(userId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(user);
+        _preferencesRepositoryMock
+            .Setup(x => x.GetByUserIdAsync(userId, It.IsAny<CancellationToken>()))
+            .ReturnsAsync(preferences);
+
+        var result = await _handler.Handle(query, CancellationToken.None);
+
+        result.Should().NotBeNull();
+        result!.LocalizationPreferences["Currency"].GetString().Should().Be("BRL");
+        result.LocalizationCurrencyPreference.Should().Be("BRL");
     }
 }

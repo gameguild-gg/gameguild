@@ -45,7 +45,8 @@ internal static class DurableEventDeliveryWaiter
                 {
                     // Do not retry past a transport/consumer failure to make a test pass.
                     // Exception payloads can contain private event data and are not echoed.
-                    throw new InvalidOperationException("The expected durable event has a failed consumer or dead letter.");
+                    throw new InvalidOperationException("The expected durable event has a failed consumer or dead letter."
+                        + Environment.NewLine + services.GetService<ConsumerFailureDiagnostics>()?.Summary);
                 }
                 if (message.CompletedAtUtc.HasValue)
                 {

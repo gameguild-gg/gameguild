@@ -201,6 +201,35 @@ public sealed record PasswordChangeRequest
 }
 
 /// <summary>
+///     Asks to change the signed-in account's email (#1380, part D.3). A code goes to
+///     the new address and a notice to the current one. Nothing changes until the code
+///     is confirmed.
+/// </summary>
+public sealed record EmailChangeRequest
+{
+    /// <summary>The address the account wants to sign in with from now on.</summary>
+    [Required]
+    [EmailAddress]
+    [MaxLength(255)]
+    public required string NewEmail { get; init; }
+
+    /// <summary>The account's current password: the proof that the caller may ask.</summary>
+    [Required]
+    public required string CurrentPassword { get; init; }
+}
+
+/// <summary>
+///     Confirms a requested email change with the code that went to the new address.
+/// </summary>
+public sealed record EmailChangeConfirmRequest
+{
+    [Required]
+    [MaxLength(64)]
+    [AuditSensitive]
+    public required string Code { get; init; }
+}
+
+/// <summary>
 ///     Request to sign out the authenticated caller (issue #1154). The body is optional:
 ///     without it only the current access token is revoked.
 /// </summary>

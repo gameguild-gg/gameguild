@@ -19,7 +19,7 @@ import {
 } from '@/lib/content-creators/validation';
 
 export type ContentCreatorApplicationResult =
-    | { success: true; message: string }
+    | { success: true; message: string; /** Authoritative proposal id returned by the backend, when present (#1222). */ applicationId?: string }
     | { success: false; error: string };
 
 function getApiUrl(): string {
@@ -119,9 +119,24 @@ export async function submitContentCreatorApplicationAction(
             };
         }
 
+        // The backend answers with the created proposal; surface its id so the
+        // buyer's browser can emit the verified application conversion (#1222).
+        // Absent or malformed ids simply leave the field undefined.
+        let applicationId: string | undefined;
+        try {
+            const payload: unknown = await response.json();
+            const id = payload && typeof payload === 'object' ? (payload as { id?: unknown }).id : undefined;
+            if (typeof id === 'string' && id.trim()) {
+                applicationId = id.trim();
+            }
+        } catch {
+            applicationId = undefined;
+        }
+
         return {
             success: true,
             message: 'Application received! Our team will review it and reach out with next steps.',
+            applicationId,
         };
     } catch (error) {
         return {

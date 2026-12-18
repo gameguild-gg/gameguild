@@ -96,11 +96,65 @@ public sealed class IdentityEmailCodeRendererTests
         message.PlainTextContent.Should().NotContain("/unsubscribe");
     }
 
+    [Fact]
+    public async Task StepUpCodeConfirmsTheChangeTheAccountAskedFor_WithItsAbsoluteExpiry()
+    {
+        // #1380: a code typed in a live session is not a sign-in code, and must not be
+        // introduced as one; an unexpected one has to say what it means.
+        var expiry = new DateTimeOffset(2026, 11, 28, 12, 10, 0, TimeSpan.Zero);
+        var notification = MetadataProtectorRoundTrip(Metadata(new
+        {
+            code = "123456", email = "synthetic@example.invalid", purpose = "step-up", expiresAt = expiry
+        }));
+        var message = await new EmailCodeRenderer(CreateFooterService(), MetadataProtector).RenderAsync(notification);
+        message.Should().NotBeNull();
+        message!.Subject.Should().Be("Confirm your change");
+        // The renderer names no recipient: the dispatch sweep fills in the address named
+        // on the notification row. Where that is resolved is proven by the HTTP tests.
+        message.ToEmail.Should().BeEmpty();
+        message.ToName.Should().BeNull();
+        message.PlainTextContent.Should().Contain("123456")
+            .And.Contain("confirm the change you just asked for")
+            .And.Contain("2026-11-28 12:10:00 UTC")
+            .And.Contain("If you did not ask for this code")
+            .And.NotContain("sign in")
+            .And.NotContain("10 minutes");
+        message.HtmlContent.Should().Contain("<code>123456</code>").And.Contain("2026-11-28 12:10:00 UTC").And.NotContain("sign in");
+    }
+
+    [Fact]
+    public async Task EmailChangeCodeNamesTheAddressItConfirms_AndIsNotIntroducedAsASignIn()
+    {
+        // #1380, part D.3: the code that lets an account adopt an address as its sign-in
+        // email. It has to name that address, and it is not a sign-in code.
+        var expiry = new DateTimeOffset(2026, 11, 28, 12, 10, 0, TimeSpan.Zero);
+        var notification = MetadataProtectorRoundTrip(Metadata(new
+        {
+            code = "654321", email = "synthetic@example.invalid", purpose = "email-change", expiresAt = expiry
+        }));
+        var message = await new EmailCodeRenderer(CreateFooterService(), MetadataProtector).RenderAsync(notification);
+        message.Should().NotBeNull();
+        message!.Subject.Should().Be("Confirm your new sign-in email");
+        message.ToEmail.Should().BeEmpty();
+        message.PlainTextContent.Should().Contain("654321")
+            .And.Contain("synthetic@example.invalid is your new GameGuild sign-in email")
+            .And.Contain("2026-11-28 12:10:00 UTC")
+            .And.Contain("nothing changes unless the code is confirmed")
+            .And.NotContain("confirm the change you just asked for")
+            .And.NotContain("10 minutes");
+        message.HtmlContent.Should().Contain("<code>654321</code>")
+            .And.Contain("<strong>synthetic@example.invalid</strong> is your new GameGuild sign-in email");
+    }
+
     [Theory]
     [InlineData("orchestrated-risk", null)]
     [InlineData("unknown-purpose", "2026-11-05T12:05:00Z")]
     [InlineData("orchestrated-risk", "2026-11-05T12:05:00+01:00")]
-    public async Task RiskPurposeRequiresAnExplicitUtcExpiry(string purpose, string? expiresAt)
+    [InlineData("step-up", null)]
+    [InlineData("step-up", "2026-11-05T12:05:00+01:00")]
+    [InlineData("email-change", null)]
+    [InlineData("email-change", "2026-11-05T12:05:00+01:00")]
+    public async Task PurposedCodeRequiresAnExplicitUtcExpiry(string purpose, string? expiresAt)
     {
         var notification = MetadataProtectorRoundTrip(Metadata(new
         {

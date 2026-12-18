@@ -8,7 +8,7 @@
 flowchart LR
     USER["Tenant member"]
     ADMIN["Tenant admin - SettingsManage MembersManage"]
-    ANYAUTH["Any authenticated principal - lifecycle verbs"]
+    ANYAUTH["Active Owner or Admin member of the tenant or system admin - lifecycle verbs since issue 1287 - purge needs the Owner"]
     NOTIF["Notifications module"]
 
     TEN(["0.0 GameGuild Identity.Tenants module"])
@@ -19,7 +19,7 @@ flowchart LR
 
     USER -->|"self membership reads"| TEN
     ADMIN -->|"settings and membership writes"| TEN
-    ANYAUTH -->|"CRUD lifecycle bulk - class Authorize only - STRIDE T1"| TEN
+    ANYAUTH -->|"CRUD lifecycle bulk - class Authorize only - gated in the handlers since issue 1287"| TEN
     TEN -->|"tenant rows"| PG
     TEN -->|"TenantMemberInviteRequestedV1"| OB
     OB -->|"invite emails"| NOTIF
@@ -35,9 +35,9 @@ flowchart TD
     subgraph API["B1 B2"]
         L1(["1.1 Create - creator becomes Owner"]) --> L2(["1.2 Update - E9 500 on missing"])
         L1 --> L3(["1.3 Activate Deactivate - events discarded"])
-        L1 --> L4(["1.4 Archive Unarchive - ValidateForArchive not consulted"])
-        L1 --> L5(["1.5 Delete - no member census - ValidateForDeletion not consulted"])
-        L5 --> L6(["1.6 Recover Restore Purge - no purge gate"])
+        L1 --> L4(["1.4 Archive Unarchive - ValidateForArchive consulted - issue 1287"])
+        L1 --> L5(["1.5 Delete - ValidateForDeletion enforced against persisted memberships - fix for issue 1468"])
+        L5 --> L6(["1.6 Undelete Purge - guard per tier - issue 1287"])
         L1 --> L7(["1.7 Bulk x9 - per-item accounting"])
     end
     subgraph STORES["B3"]
@@ -51,12 +51,12 @@ flowchart TD
 
 ```mermaid
 flowchart TD
-    subgraph API["B1 B2 - writes behind MembersManage"]
-        M1(["2.1 Add member - direct or invite pending"]) --> M2(["2.2 Update role - unguarded"])
-        M1 --> M3(["2.3 Set status activate deactivate - no owner guard"])
-        M1 --> M4(["2.4 Invite resend cancel accept - 3-action lifecycle"])
+    subgraph API["B1 B2 - writes behind MembersManage and the handler gate of PR 1465"]
+        M1(["2.1 Add member - direct or invite pending - handler gate"]) --> M2(["2.2 Update role - handler gate"])
+        M1 --> M3(["2.3 Set status activate deactivate - handler gate - no owner guard"])
+        M1 --> M4(["2.4 Invite resend cancel accept - 3-action lifecycle - handler gate"])
         M4 --> M5(["2.5 Durable TenantMemberInviteRequestedV1 - the one live event"])
-        M6(["2.6 Remove member - TenantMemberRemovedEvent discarded"])
+        M6(["2.6 Remove member - handler gate - TenantMemberRemovedEvent discarded"])
     end
     subgraph STORES["B3 B4"]
         DM[("TenantMember rows + invite metadata JSON")]

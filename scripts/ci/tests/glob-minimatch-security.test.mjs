@@ -148,6 +148,20 @@ for (const root of new Set(globConsumers.map(consumer => consumer.root))) {
     assert.equal(expected.length, 4);
     assert.deepEqual((await glob.glob("**/*.js", { cwd })).sort(), expected);
   });
+  test(`${root}: ignore patterns honor the brace expansion cap (GHSA-qxr8-q827-836c)`, context => {
+    const cwd = fixture(context);
+    for (const leaf of ["a/a/a", "a/b/b"]) {
+      fs.mkdirSync(join(cwd, leaf), { recursive: true });
+      fs.writeFileSync(join(cwd, leaf, "file.js"), "fixture\n");
+    }
+    const ignore = ["{a,b}/{a,b}/{a,b}/file.js"];
+    const kept = options => glob.globSync("a/*/*/file.js", { cwd, ignore, ...options })
+      .map(file => file.split(/[\\/]/).slice(-4).join("/")).sort();
+    // Eight expansions capped at three: only the first three are ignored, so the last one is kept.
+    assert.deepEqual(kept({ braceExpandMax: 3 }), ["a/b/b/file.js"]);
+    // With the default cap the whole pattern is honored and traversal is unchanged.
+    assert.deepEqual(kept({}), []);
+  });
   for (const mode of ["async", "sync-stream"]) {
     test(`${root}: ${mode} abort stops filesystem traversal`, async context => {
       assert.equal(manifest.version, "14.0.6");

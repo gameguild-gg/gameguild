@@ -64,6 +64,7 @@ public sealed class FullUpdateSubscriptionPlanHandler(
         {
             plan.TrialPeriodDays = request.TrialPeriodDays.Value;
         }
+        plan.PlanFamily = SubscriptionPlan.NormalizePlanFamily(request.PlanFamily);
         plan.Touch();
 
         await context.SaveChangesAsync(cancellationToken).ConfigureAwait(false);

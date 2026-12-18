@@ -1,11 +1,12 @@
 # Account Provisioning Flow (Local Sign-Up, OAuth Auto-Provision, Tenant Assignment, Default Roles, Welcome Email) — User Flow Diagram
 
 > Issue #1114 · Modules `GameGuild.Identity.Authentication` (+ `GameGuild.Identity.Users`, `GameGuild.Identity.Tenants`, `GameGuild.Notifications`) · Documented against `develop` commit `a96679c7a`.
+> 2026-12-06: the default-tenant membership step was re-verified after PR #1465. Provisioning sends `AddDefaultTenantMemberCommand`, which carries no role, and the line references of that step were updated. The other references keep the original snapshot.
 > Scope: how an account is created and provisioned — self-service email sign-up, OAuth first-sign-in auto-provisioning (including email-collision rules and race handling), default-tenant membership and the `Member` role, global default permissions, verification email, and the welcome email.
 
 ## 1. Overview
 
-There are two account-creation paths. **Local sign-up** (`POST /v1/auth/sign-up`, `Controllers/AuthController.cs:33-52` → `Handlers/LocalSignUpHandler.cs:20-63` → `LocalAuthService.LocalSignUpAsync`, `Services/LocalAuthService.cs:594`) validates username/password, creates the user with `User.CreateWithPassword` (`Entities/User.cs:563`), attaches a `UserCreatedEvent` integration event, saves, then provisions default-tenant membership (`Services/DefaultTenantMembershipProvisioner.cs:14-55`) and issues the first session. The handler then dispatches `SendEmailVerificationCommand` — a notification-queue failure never fails the committed sign-up (`Handlers/LocalSignUpHandler.cs:40-56`) — and upgrades a presented guest session (`:60-62`). **OAuth auto-provision** happens inside every provider sign-in through `ResolveExternalUserAsync` (`Services/OAuthAuthService.cs`, `ResolveExternalUserAsync`): an existing (Provider, ProviderKey) link wins; otherwise an email match is honored **only** when the provider verified the email (`User.CreateOAuthUser(email, name, emailVerified)`, `Entities/User.cs:603-618`); otherwise a fresh account is created; unique-index races re-fetch and resume. The welcome email rides the `UserCreatedEvent` → `SendWelcomeEmailHandler` (`Handlers/SendWelcomeEmailHandler.cs:13-73`) → durable onboarding notification. SCIM-based enterprise provisioning exists as a separate surface (`GameGuild.Identity.Provisioning`, `Controllers/ScimUsersController.cs`).
+There are two account-creation paths. **Local sign-up** (`POST /v1/auth/sign-up`, `Controllers/AuthController.cs:33-52` → `Handlers/LocalSignUpHandler.cs:20-63` → `LocalAuthService.LocalSignUpAsync`, `Services/LocalAuthService.cs:594`) validates username/password, creates the user with `User.CreateWithPassword` (`Entities/User.cs:563`), attaches a `UserCreatedEvent` integration event, saves, then provisions default-tenant membership (`Services/DefaultTenantMembershipProvisioner.cs:13-53`) and issues the first session. The handler then dispatches `SendEmailVerificationCommand` — a notification-queue failure never fails the committed sign-up (`Handlers/LocalSignUpHandler.cs:40-56`) — and upgrades a presented guest session (`:60-62`). **OAuth auto-provision** happens inside every provider sign-in through `ResolveExternalUserAsync` (`Services/OAuthAuthService.cs`, `ResolveExternalUserAsync`): an existing (Provider, ProviderKey) link wins; otherwise an email match is honored **only** when the provider verified the email (`User.CreateOAuthUser(email, name, emailVerified)`, `Entities/User.cs:603-618`); otherwise a fresh account is created; unique-index races re-fetch and resume. The welcome email rides the `UserCreatedEvent` → `SendWelcomeEmailHandler` (`Handlers/SendWelcomeEmailHandler.cs:13-73`) → durable onboarding notification. SCIM-based enterprise provisioning exists as a separate surface (`GameGuild.Identity.Provisioning`, `Controllers/ScimUsersController.cs`).
 
 ## 2. End-to-End Flowchart — happy path and every edge case
 
@@ -40,15 +41,15 @@ flowchart TD
     end
 
     subgraph TENANT["Default tenant and role provisioning"]
-        TN1["DefaultTenantMembershipProvisioner EnsureAsync<br/>called by sign-up every sign-in and refresh<br/>DefaultTenantMembershipProvisioner.cs L14"] --> TN2["GetDefaultTenantQuery<br/>public GameGuild tenant - L16"]
-        TN2 -- "no default tenant configured" --> TN3["Return silently - no membership - L20"]
-        TN2 -- "default tenant found" --> TN4["GetUserMembershipsQuery include inactive - L25"]
-        TN4 --> TN5{"Active membership with valid invite state<br/>L32"}
-        TN5 -- "yes" --> TN6["Idempotent return - L35"]
-        TN5 -- "inactive or missing" --> TN7["Role preserved when present else Member - L42<br/>reactivation never downgrades SystemAdmin - L41"]
-        TN7 --> TN8["AddTenantMemberCommand default tenant user role<br/>L46"]
-        TN8 -- "failure other than already-member" --> TN9["InvalidOperationException - provisioning fails the flow - L52"]
-        TN8 -- "success or already member" --> TN10["Membership active with Member default role"]
+        TN1["DefaultTenantMembershipProvisioner EnsureAsync<br/>called by sign-up every sign-in and refresh<br/>DefaultTenantMembershipProvisioner.cs L13"] --> TN2["GetDefaultTenantQuery<br/>public GameGuild tenant - L15"]
+        TN2 -- "no default tenant configured" --> TN3["Return silently - no membership - L19"]
+        TN2 -- "default tenant found" --> TN4["GetUserMembershipsQuery include inactive - L24"]
+        TN4 --> TN5{"Active membership with valid invite state<br/>L31"}
+        TN5 -- "yes" --> TN6["Idempotent return - L34"]
+        TN5 -- "inactive or missing" --> TN7["No role taken from the caller<br/>a new membership gets Member - a lapsed one keeps its role"]
+        TN7 --> TN8["AddDefaultTenantMemberCommand<br/>refused unless the tenant is the default one - L45"]
+        TN8 -- "failure other than already-member" --> TN9["InvalidOperationException - provisioning fails the flow - L48"]
+        TN8 -- "success or already member" --> TN10["Membership active - a new one with the Member role"]
         TN10 --> TN11["Global default permissions row user null tenant null<br/>effective-permission layer 4<br/>EffectivePermissionResolverService.cs L185"]
     end
 
@@ -114,7 +115,7 @@ sequenceDiagram
     LS->>U: AddAsync user with UserCreatedEvent - L634
     U-->>LS: persisted userId
     LS->>DP: EnsureAsync sender userId - L639
-    DP->>TT: GetDefaultTenantQuery then AddTenantMemberCommand role Member
+    DP->>TT: GetDefaultTenantQuery then AddDefaultTenantMemberCommand - default tenant only, no role
     TT-->>DP: membership active
     LS->>LS: tokens plus session - L644
     LS-->>SU: SignInResponse
@@ -135,7 +136,7 @@ flowchart TD
     DF2 -->|"commands"| DF3["Sign-up handlers and OAuthAuthService"]
     DF3 -->|"user row - email username password hash or null<br/>IsEmailVerified TokenVersion 1"| DF4["users table"]
     DF3 -->|"externallogin row - provider key scopes consent"| DF5["externallogin table"]
-    DF3 -->|"default tenant membership Member role"| DF6["tenant membership via AddTenantMemberCommand"]
+    DF3 -->|"default tenant membership Member role"| DF6["tenant membership via AddDefaultTenantMemberCommand"]
     DF3 -->|"UserCreatedEvent"| DF7["Integration event outbox"]
     DF7 -->|"ids only payload"| DF8["SendWelcomeEmailHandler"]
     DF8 -->|"onboarding notification row"| DF9["notifications durable queue"]
@@ -153,7 +154,7 @@ flowchart TD
 | 2 | Weak password | `ValidatePasswordStrength` (`:605-610`) | 400 with failure list |
 | 3 | Duplicate email at sign-up | `ExistsByEmailAsync` pre-check (`:612-618`) | 409-shaped InvalidOperationException "User already exists" |
 | 4 | Duplicate email racing two sign-ups | users-table uniqueness backs the pre-check; loser gets `DbUpdateException` on save | one succeeds, other errors |
-| 5 | Default tenant not configured | silent no-membership return (`Services/DefaultTenantMembershipProvisioner.cs:20-23`) | user exists without tenant membership |
+| 5 | Default tenant not configured | silent no-membership return (`Services/DefaultTenantMembershipProvisioner.cs:19-22`) | user exists without tenant membership |
 | 6 | Existing inactive membership | reactivation preserving prior role (`:40-44`) | cancelled SystemAdmin is never downgraded to Member |
 | 7 | AddTenantMember fails (non already-member message) | throw (`:50-54`) | the whole sign-in/sign-up fails — provisioning is mandatory when tenant exists |
 | 8 | Verification email queue down at sign-up | catch → success message changes (`Handlers/LocalSignUpHandler.cs:50-56`) | account committed; resend path available |
@@ -197,7 +198,7 @@ flowchart TD
 |----------------|--------|-----|
 | `User` → users | INSERT with email/username/password-hash-or-null, `IsActive`, `IsEmailVerified`, `TokenVersion` 1 | `Entities/User.cs:563-618`; `Repositories/UserRepository.cs` |
 | `ExternalLogin` → `externallogin` | INSERT/Upsert with granted scopes + consent on OAuth paths | `Services/OAuthAuthService.cs` (`ResolveExternalUserAsync`) |
-| Tenant membership (via `AddTenantMemberCommand`) | INSERT/reactivate with role (default `Member`) in the default tenant | `Services/DefaultTenantMembershipProvisioner.cs:46-48` |
+| Tenant membership (via `AddDefaultTenantMemberCommand`) | INSERT/reactivate in the default tenant only; the command carries no role, so a new membership gets `Member` and a reactivated one keeps the role it had | `Services/DefaultTenantMembershipProvisioner.cs:44-46`; handler `Modules/GameGuild.Identity.Tenants/Commands/AddDefaultTenantMember/AddDefaultTenantMemberCommandHandler.cs:39-46` |
 | `UserSession` + `RefreshToken` | first session + refresh token row at sign-up / provider sign-in | `Services/LocalAuthService.cs:644-666`; `OAuthAuthService` `CompleteSignInAsync` |
 | Notifications (onboarding) | durable welcome-email row | `Handlers/SendWelcomeEmailHandler.cs:48-56` |
 | Integration event outbox | `UserCreatedEvent` row | `Services/LocalAuthService.cs:621-628` |

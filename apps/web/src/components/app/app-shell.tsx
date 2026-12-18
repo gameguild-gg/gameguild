@@ -1,112 +1,16 @@
-import { getSession, getToken } from '@/auth';
-import { createServerClient } from '@game-guild/client';
+import { getSession } from '@/auth';
 import { Link } from '@/i18n/navigation';
-import { Bell, Gamepad2, GraduationCap, Heart, MessageCircle, PanelsTopLeft, Users } from 'lucide-react';
+import { GameGuildMark } from '@/components/brand/game-guild-logo';
+import { Activity, MessageCircle } from 'lucide-react';
 import { Github, Twitter, Youtube } from '@/components/ui/brand-icons';
+import { WorkspaceUserMenu, type WorkspaceUser } from '@/components/console/workspace-user-menu';
+import { getLocale, getTranslations } from 'next-intl/server';
+import { Masthead } from './masthead';
+import { CookiePreferences, FooterSection, LanguageSelect, ReportProblem } from './footer-preferences';
 import type { ReactNode } from 'react';
-import {
-  PublicDesktopNav,
-  PublicMobileNav,
-  type PublicNavEntry,
-  type PublicWebsiteUser,
-} from './public-website-nav';
-import { PublicAccountMenu } from './public-account-menu';
-import { CurrencySwitcher } from '@/components/currency/currency-switcher';
-
-const primaryNav = [
-  { label: 'Community', href: '/community' },
-  { label: 'Blogs', href: '/blogs' },
-  { label: 'Courses', href: '/courses' },
-  { label: 'Projects', href: '/projects' },
-  { label: 'Testing Lab', href: '/testing-lab' },
-  { label: 'Launch Pad', href: '/launch-pad' },
-  { label: 'Jobs', href: '/jobs' },
-  { label: 'About', href: '/about' },
-] as const;
-
-const desktopPrimaryNav = [
-  { label: 'Community', href: '/community' },
-  {
-    label: 'Learn',
-    items: [{ label: 'Courses', href: '/courses' }],
-  },
-  { label: 'Projects', href: '/projects' },
-  { label: 'Testing Lab', href: '/testing-lab' },
-  { label: 'Launch Pad', href: '/launch-pad' },
-  {
-    label: 'More',
-    items: [
-      { label: 'Jobs', href: '/jobs' },
-      { label: 'Blogs', href: '/blogs' },
-      { label: 'About', href: '/about' },
-    ],
-  },
-] as const satisfies readonly PublicNavEntry[];
-
-const socialDesktopNav = [
-  { label: 'Community', href: '/community' },
-  {
-    label: 'Learn',
-    items: [{ label: 'Courses', href: '/courses' }],
-  },
-  {
-    label: 'Build',
-    items: [
-      { label: 'Workspace', href: '/workspace' },
-      { label: 'Projects', href: '/projects' },
-      { label: 'Blogs', href: '/blogs' },
-    ],
-  },
-  {
-    label: 'Test & Launch',
-    items: [
-      { label: 'Testing Lab', href: '/testing-lab' },
-      { label: 'Launch Pad', href: '/launch-pad' },
-    ],
-  },
-] as const satisfies readonly PublicNavEntry[];
-
-const footerSections = [
-  {
-    title: 'Learn',
-    accentClass: 'text-primary',
-    hoverClass: 'hover:text-primary',
-    links: [{ label: 'Courses', href: '/courses' }],
-  },
-  {
-    title: 'Build & test',
-    accentClass: 'text-highlight',
-    hoverClass: 'hover:text-highlight',
-    links: [
-      { label: 'Testing Lab', href: '/testing-lab' },
-      { label: 'Launch Pad', href: '/launch-pad' },
-      { label: 'Project showcase', href: '/projects' },
-      { label: 'Blogs', href: '/blogs' },
-    ],
-  },
-  {
-    title: 'Community',
-    accentClass: 'text-success',
-    hoverClass: 'hover:text-success',
-    links: [
-      { label: 'Join community', href: '/sign-up' },
-      { label: 'Community hub', href: '/community' },
-      { label: 'Feed', href: '/' },
-      { label: 'Jobs', href: '/jobs' },
-    ],
-  },
-  {
-    title: 'Company',
-    accentClass: 'text-primary',
-    hoverClass: 'hover:text-primary',
-    links: [
-      { label: 'About GameGuild', href: '/about' },
-      { label: 'Roadmap', href: '/about/roadmap' },
-      { label: 'Contributors', href: '/about/contributors' },
-      { label: 'Contact', href: '/contact' },
-    ],
-  },
-] as const;
+import { PublicHeaderSlot } from './public-header-slot';
+import { PublicDesktopNav, PublicMobileNav } from './public-website-nav';
+import { publicWebsiteDesktopNav, publicWebsiteNav } from './website-navigation';
 
 const footerSocialLinks = [
   { label: 'Discord', href: 'https://discord.gg/9CdJeQ2XKB', icon: MessageCircle },
@@ -115,255 +19,191 @@ const footerSocialLinks = [
   { label: 'YouTube', href: 'https://youtube.com/@gameguild', icon: Youtube },
 ] as const;
 
-function BrandMark() {
-  return (
-    <span className="flex size-9 items-center justify-center rounded-xl border border-sidebar-border bg-sidebar-foreground text-sidebar shadow-sm">
-      <GraduationCap className="size-5" aria-hidden="true" />
-    </span>
-  );
-}
-
-function FooterBrandMark() {
-  return (
-    <span className="flex size-10 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-highlight text-primary-foreground shadow-lg">
-      <Gamepad2 className="size-5" aria-hidden="true" />
-    </span>
-  );
-}
-
-function getInitials(value: string) {
-  const parts = value
-    .split(/\s+/)
-    .map((part) => part.trim())
-    .filter(Boolean);
-
-  if (parts.length === 0) return 'GG';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
-
-async function getHeaderUser(): Promise<PublicWebsiteUser | null> {
+/** The signed-in member shown by the public header, in the shared account-menu shape. */
+async function getHeaderUser(): Promise<WorkspaceUser | null> {
   try {
     const session = await getSession();
     const user = session?.user;
-    if (!user?.email && !user?.name) return null;
-
-    const displayName = user.name?.trim() || user.email?.trim() || 'GameGuild member';
-
-    const client = createServerClient({
-      baseUrl: process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080',
-      auth: { getAccessToken: () => getToken() },
-    });
-    const access = await client.request<{ capabilities?: unknown }>({ method: 'GET', path: '/v1/access/capabilities', requiresAuth: true });
-    const canManage = access.ok && Array.isArray(access.data?.capabilities) && access.data.capabilities.length > 0;
+    // An incomplete session is treated like no session: the header falls back
+    // to the sign-in actions rather than showing a member it cannot identify.
+    if (!user?.id) return null;
+    if (!user.email && !user.name) return null;
 
     return {
-      name: displayName,
-      email: user.email?.trim() || null,
+      id: user.id,
+      name: user.name?.trim() || user.email?.trim() || 'GameGuild member',
+      email: user.email?.trim() ?? '',
       image: user.image?.trim() || null,
-      initials: getInitials(displayName),
-      canManage,
     };
   } catch {
     return null;
   }
 }
 
-export async function PublicWebsiteHeader({
-  embedded = false,
-  leading,
-}: {
-  embedded?: boolean;
-  leading?: ReactNode;
-} = {}) {
+export async function PublicWebsiteHeader() {
   const user = await getHeaderUser();
-  const publicAccountActions = (
-    <div className="flex items-center gap-2">
-      {/* Currency indicator in the public navigation bar (issue #412 spec E). */}
-      <CurrencySwitcher className="hidden sm:flex" />
-      <a
-        href="https://github.com/gameguild-gg/gameguild"
-        aria-label="GameGuild on GitHub"
-        title="GitHub"
-        className="hidden size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground xl:inline-flex"
-      >
-        <Github className="size-4" aria-hidden="true" />
-      </a>
-      {user ? <PublicAccountMenu user={user} /> : (
-        <>
-          <Link
-            href="/sign-in"
-            className="hidden rounded-full border border-border px-4 py-2 text-sm font-semibold text-foreground transition hover:bg-accent sm:inline-flex"
-          >
-            Sign in
-          </Link>
-          <Link
-            href="/sign-up"
-            className="hidden items-center rounded-full bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground transition hover:bg-primary/85 sm:inline-flex"
-          >
-            Join community
-          </Link>
-        </>
-      )}
-      <PublicMobileNav items={primaryNav} user={user} />
-    </div>
-  );
-  const socialAccountActions = (
-    <div className="flex items-center gap-1">
-      <Link
-        href="/workspace"
-        aria-label="Open Workspace"
-        title="Open Workspace"
-        className="inline-flex size-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-accent"
-      >
-        <PanelsTopLeft className="size-4" aria-hidden="true" />
-      </Link>
-      <Link
-        href="/workspace/settings/notifications"
-        aria-label="Notification settings"
-        title="Notification settings"
-        className="inline-flex size-9 items-center justify-center rounded-full text-foreground transition-colors hover:bg-accent"
-      >
-        <Bell className="size-4" aria-hidden="true" />
-      </Link>
-      {user ? <PublicAccountMenu user={user} /> : null}
-    </div>
-  );
+  if (!user) return <Masthead t={await getTranslations('home')} joinHref="/sign-up" />;
 
   return (
-    <header
-      className={
-        embedded
-          ? 'sticky top-0 z-40 bg-sidebar/95 text-sidebar-foreground backdrop-blur-xl'
-          : 'sticky top-0 z-40 border-b border-border bg-sidebar/90 text-sidebar-foreground backdrop-blur-xl'
-      }
-    >
-      <div
-        className={
-          embedded
-            ? 'flex min-h-14 w-full items-center justify-between gap-3 px-3 py-1.5 sm:px-4 lg:px-6'
-            : 'mx-auto flex min-h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8'
-        }
-      >
-        {embedded ? (
-          <div className="flex min-w-0 items-center gap-3">
-            {leading}
-            <Link href="/" aria-label="GameGuild home" className="flex min-w-0 items-center gap-2 md:hidden">
-              <BrandMark />
-              <span className="truncate text-sm font-semibold tracking-tight text-sidebar-foreground">GameGuild</span>
-            </Link>
-            <PublicDesktopNav items={socialDesktopNav} variant="app" />
-          </div>
-        ) : (
-          <>
-            <Link href="/" aria-label="GameGuild home" className="flex min-w-0 items-center gap-3">
-              <BrandMark />
-              <span className="truncate text-base font-semibold tracking-tight text-sidebar-foreground">GameGuild</span>
-            </Link>
-            <PublicDesktopNav items={desktopPrimaryNav} />
-          </>
-        )}
-
-        {embedded ? socialAccountActions : publicAccountActions}
+    <header className="sticky top-0 z-40 border-b border-border bg-sidebar/90 text-sidebar-foreground backdrop-blur-xl">
+      <div className="mx-auto flex min-h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+        <Link href="/" aria-label="GameGuild home" className="flex min-w-0 items-center gap-3">
+          <GameGuildMark className="size-8" />
+          <span className="truncate text-base font-semibold tracking-tight text-sidebar-foreground">GameGuild</span>
+        </Link>
+        <PublicDesktopNav items={publicWebsiteDesktopNav} />
+        <div className="flex items-center gap-2">
+          <a
+            href="https://github.com/gameguild-gg/gameguild"
+            aria-label="GameGuild on GitHub"
+            title="GitHub"
+            className="hidden size-9 items-center justify-center rounded-full text-muted-foreground transition-colors hover:bg-accent hover:text-foreground xl:inline-flex"
+          >
+            <Github className="size-4" aria-hidden="true" />
+          </a>
+          <WorkspaceUserMenu user={user} />
+          <PublicMobileNav items={publicWebsiteNav} user={user} />
+        </div>
       </div>
     </header>
   );
 }
 
-export function PublicWebsiteFooter() {
+const footerLink =
+  'inline-flex min-h-11 items-center rounded-sm text-left text-sm text-zinc-300 md:min-h-9 transition-colors hover:text-guild-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-guild-accent';
+
+export async function PublicWebsiteFooter() {
+  const [t, locale] = await Promise.all([getTranslations('home'), getLocale()]);
+  const sections = [
+    [
+      'catalogLinks',
+      [
+        [t('navProjects'), '/#projects'],
+        [t('courses'), '/courses'],
+        [t('navGuides'), '/#guides'],
+        [t('events'), '/#events'],
+      ],
+    ],
+    [
+      'community',
+      [
+        [t('about'), '/about'],
+        [t('navStories'), '/blogs'],
+        [t('testing'), '/testing-lab'],
+        [t('opportunities'), '/jobs'],
+      ],
+    ],
+    [
+      'help',
+      [
+        [t('faq'), '/faq'],
+        [t('helpDesk'), '/contact?topic=support'],
+        [t('contact'), '/contact'],
+      ],
+    ],
+  ] as const;
+  const hasTracking = Boolean(
+    process.env.NEXT_PUBLIC_GTM_CONTAINER_ID?.trim() || process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() || process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim(),
+  );
   return (
-    <footer className="border-t-2 border-border bg-gradient-to-b from-card via-secondary to-sidebar text-sidebar-foreground">
-      <div className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-12">
-        <div data-testid="footer-primary-grid" className="grid gap-10 lg:grid-cols-6 lg:gap-12">
-          <div className="max-w-sm lg:col-span-2">
-            <div className="flex items-center gap-3">
-              <FooterBrandMark />
-              <span className="bg-gradient-to-r from-primary to-highlight bg-clip-text text-xl font-bold text-transparent">GameGuild</span>
+    <footer className="border-t border-white/10 bg-guild-footer text-white">
+      <div className="mx-auto max-w-guild px-5 pt-8 pb-6 sm:px-6 sm:pt-10 lg:px-8 lg:pt-14">
+        <div className="grid gap-4 sm:gap-8 md:grid-cols-[minmax(0,1fr)_minmax(0,2.5fr)] xl:gap-16">
+          <div className="max-w-xs">
+            <div className="flex items-center gap-3 text-2xl font-bold tracking-tight">
+              <GameGuildMark className="size-9" />
+              GameGuild
             </div>
-            <p className="mt-5 text-sm leading-6 text-muted-foreground">
-              A thriving gaming community dedicated to education, collaboration, and innovation. Join us as we grow together and shape the future of gaming.
-            </p>
-            <div className="mt-5 space-y-3 text-sm text-muted-foreground">
-              <div className="flex items-center gap-3 transition-colors hover:text-primary">
-                <Users className="size-4 shrink-0" aria-hidden="true" />
-                <span>Community-driven learning and development</span>
-              </div>
-              <div className="flex items-center gap-3 transition-colors hover:text-highlight">
-                <Heart className="size-4 shrink-0" aria-hidden="true" />
-                <span>Open source and collaborative</span>
-              </div>
-            </div>
-          </div>
-
-          <nav aria-label="Footer" className="grid gap-x-8 gap-y-8 sm:grid-cols-2 lg:col-span-4 lg:grid-cols-4">
-            {footerSections.map((section) => (
-              <div key={section.title} className="min-w-0">
-                <h2 className={`mb-4 text-sm font-semibold ${section.accentClass}`}>{section.title}</h2>
-                <ul className="space-y-2 text-sm text-muted-foreground">
-                  {section.links.map((link) => (
-                    <li key={link.href} className="flex items-start gap-2">
-                      <span className="mt-0.5 shrink-0 text-muted-foreground/50" aria-hidden="true">
-                        •
-                      </span>
-                      <Link href={link.href} className={`leading-5 transition-colors ${section.hoverClass}`}>
-                        {link.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </nav>
-        </div>
-
-        <div className="mt-10 border-t border-border pt-6 lg:mt-12 lg:pt-8">
-          <div className="flex justify-center sm:justify-start">
-            <div className="flex gap-3">
+            <p className="mt-4 max-w-[17rem] text-sm leading-6 text-zinc-400">{t('description')}</p>
+            <div className="-ml-3 mt-4 flex gap-1">
               {footerSocialLinks.map(({ label, href, icon: Icon }) => (
                 <a
                   key={label}
                   href={href}
-                  target="_blank"
-                  rel="noopener noreferrer"
                   aria-label={label}
                   title={label}
-                  className="group flex size-10 items-center justify-center rounded-lg border border-border bg-accent/50 text-muted-foreground transition hover:border-primary/50 hover:bg-accent hover:text-primary hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="grid size-11 place-items-center rounded-lg text-zinc-300 transition-colors hover:bg-white/10 hover:text-guild-accent focus-visible:outline-2 focus-visible:outline-guild-accent"
                 >
-                  <Icon className="size-4" aria-hidden="true" />
+                  <Icon className="size-5" aria-hidden="true" />
                 </a>
               ))}
             </div>
           </div>
-
-          <div className="mt-6 flex flex-col items-center justify-between gap-4 border-t border-border pt-5 text-sm text-muted-foreground/70 sm:flex-row lg:mt-8 lg:pt-6">
-            <p className="text-center sm:text-left">© 2026 GameGuild. All rights reserved.</p>
-            <nav aria-label="Legal" className="flex flex-wrap justify-center gap-x-6 gap-y-3 sm:justify-end">
-              <Link href="/legal/licenses" className="transition-colors hover:text-primary">
-                Licenses
+          <nav aria-label={t('footer')} className="grid gap-x-4 [overflow-wrap:anywhere] sm:grid-cols-3 lg:gap-x-8">
+            {sections.map(([title, links]) => (
+              <FooterSection key={title} title={t(title)}>
+                {links.map(([label, href]) => (
+                  <li key={href}>
+                    <Link href={href} className={footerLink}>
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+                {title === 'help' && (
+                  <li>
+                    <ReportProblem
+                      className={footerLink}
+                      label={t('reportIssue')}
+                      security={t('security')}
+                      securityHint={t('securityHint')}
+                      bug={t('reportBug')}
+                      hint={t('reportHint')}
+                      close={t('close')}
+                    />
+                  </li>
+                )}
+              </FooterSection>
+            ))}
+          </nav>
+        </div>
+        <div className="flex flex-col-reverse items-center gap-3 border-t border-white/10 pt-4 text-sm sm:mt-8 min-[70rem]:flex-row min-[70rem]:justify-between">
+          <p className="text-center text-balance text-zinc-400">© 2026 GameGuild. {t('copyright')}</p>
+          <div className="flex w-full flex-col items-center justify-between md:flex-row min-[70rem]:w-auto min-[70rem]:gap-x-10">
+            <div className="flex flex-col items-center gap-x-5 min-[26.25rem]:flex-row">
+              <div className="flex items-center gap-x-5">
+                <Link href="/terms-of-service" className={footerLink}>
+                  {t('termsShort')}
+                </Link>
+                <Link href="/policies" className={footerLink}>
+                  {t('policies')}
+                </Link>
+                <Link href="/legal/licenses" className={footerLink}>
+                  {t('licenses')}
+                </Link>
+              </div>
+              <CookiePreferences
+                className={footerLink}
+                label={t('cookies')}
+                hasTracking={hasTracking}
+                necessary={t('necessary')}
+                close={t('close')}
+              />
+            </div>
+            <div className="flex items-center gap-x-3 min-[22.5rem]:gap-x-5">
+              <Link href="/sitemap" className={footerLink}>
+                {t('sitemap')}
               </Link>
-              <Link href="/terms-of-service" className="transition-colors hover:text-primary">
-                Terms of Service
-              </Link>
-              <Link href="/polices/privacy" className="transition-colors hover:text-primary">
-                Privacy
-              </Link>
-            </nav>
+              <a href="https://status.gameguild.gg/" className={`${footerLink} gap-2`}>
+                <Activity className="size-4" aria-hidden="true" />
+                {t('status')}
+              </a>
+              <LanguageSelect locale={locale} label={t('language')} />
+            </div>
           </div>
         </div>
       </div>
-      <div className="h-1 bg-gradient-to-r from-success via-primary to-highlight" aria-hidden="true" />
     </footer>
   );
 }
 
 export async function PublicWebsiteShell({ children }: { readonly children: ReactNode }) {
-  const header = await PublicWebsiteHeader();
+  const [header, footer] = await Promise.all([PublicWebsiteHeader(), PublicWebsiteFooter()]);
 
   return (
-    <div className="min-h-svh bg-background text-foreground">
-      {header}
+    <div className="min-h-svh bg-background text-foreground has-[>main.bg-guild-canvas]:bg-guild-footer">
+      <PublicHeaderSlot>{header}</PublicHeaderSlot>
       {children}
-      <PublicWebsiteFooter />
+      {footer}
     </div>
   );
 }

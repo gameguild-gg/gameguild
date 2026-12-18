@@ -112,7 +112,7 @@ public class TenantRepositoryTests
         var repo = new TenantRepository(context);
 
         var activeTenant = new Tenant { Name = "Active", Slug = "active" };
-        var deletedTenant = new Tenant { Name = "Deleted", Slug = "deleted" };
+        var deletedTenant = new Tenant { Name = "Deleted", Slug = "deleted", IsArchived = true };
 
         context.Set<Tenant>().AddRange(activeTenant, deletedTenant);
         await context.SaveChangesAsync();
@@ -150,7 +150,7 @@ public class TenantRepositoryTests
         await using var context = CreateContext();
         var repo = new TenantRepository(context);
 
-        var tenant = new Tenant { Name = "Tenant", Slug = "tenant" };
+        var tenant = new Tenant { Name = "Tenant", Slug = "tenant", IsArchived = true };
         context.Set<Tenant>().Add(tenant);
         await context.SaveChangesAsync();
 
@@ -167,7 +167,7 @@ public class TenantRepositoryTests
         await using var context = CreateContext();
         var repo = new TenantRepository(context);
 
-        var tenant = new Tenant { Name = "Tenant", Slug = "tenant" };
+        var tenant = new Tenant { Name = "Tenant", Slug = "tenant", IsArchived = true };
         context.Set<Tenant>().Add(tenant);
         await context.SaveChangesAsync();
 
@@ -176,6 +176,125 @@ public class TenantRepositoryTests
         await repo.DeleteAsync(tenant);
 
         tenant.DeletedAt.Should().NotBeNull();
+    }
+
+    [Fact]
+    public async Task DeleteAsync_ShouldRejectAnArchivedTenantWithAPersistedActiveMember()
+    {
+        // Issue #1468: the acting context loads a bare tenant (empty TenantMembers),
+        // so the repository must consult the database — the persisted active row
+        // blocks the deletion even though the entity in memory cannot see it.
+        var options = new DbContextOptionsBuilder<TestTenantDbContext>()
+            .UseInMemoryDatabase($"TenantRepo_{Guid.NewGuid()}")
+            .Options;
+        var tenantId = Guid.NewGuid();
+
+        await using (var seedContext = new TestTenantDbContext(options))
+        {
+            seedContext.Set<Tenant>().Add(new Tenant { Id = tenantId, Name = "Tenant", Slug = "tenant", IsArchived = true });
+            seedContext.Set<TenantMember>().Add(new TenantMember { Id = Guid.NewGuid(), TenantId = tenantId, UserId = Guid.NewGuid(), Role = "Member", IsActive = true });
+            await seedContext.SaveChangesAsync();
+        }
+
+        await using (var context = new TestTenantDbContext(options))
+        {
+            var repo = new TenantRepository(context);
+            var tenant = await repo.GetByIdAsync(tenantId);
+
+            var act = () => repo.DeleteAsync(tenant!);
+
+            await act.Should().ThrowAsync<BusinessRuleViolationException>()
+                .Where(ex => ex.Message.Contains("active members", StringComparison.OrdinalIgnoreCase));
+            tenant!.IsDeleted.Should().BeFalse("the contract refused the deletion before SoftDelete ran");
+        }
+    }
+
+    [Fact]
+    public async Task DeleteAsync_ShouldDeleteAnArchivedTenantWhoseMembersAreInactiveOrSoftDeleted()
+    {
+        var options = new DbContextOptionsBuilder<TestTenantDbContext>()
+            .UseInMemoryDatabase($"TenantRepo_{Guid.NewGuid()}")
+            .Options;
+        var tenantId = Guid.NewGuid();
+        var softDeletedMember = new TenantMember { Id = Guid.NewGuid(), TenantId = tenantId, UserId = Guid.NewGuid(), Role = "Member", IsActive = true };
+
+        await using (var seedContext = new TestTenantDbContext(options))
+        {
+            var tenant = new Tenant { Id = tenantId, Name = "Tenant", Slug = "tenant", IsArchived = true };
+            seedContext.Set<Tenant>().Add(tenant);
+            seedContext.Set<TenantMember>().AddRange(
+                new TenantMember { Id = Guid.NewGuid(), TenantId = tenantId, UserId = Guid.NewGuid(), Role = "Member", IsActive = false },
+                softDeletedMember);
+            await seedContext.SaveChangesAsync();
+
+            // SoftDelete refuses an entity with Version == 0, and the test context has
+            // no save interceptor to stamp one — persist the version before deleting.
+            typeof(EntityBase).GetProperty(nameof(EntityBase.Version))!.SetValue(tenant, 1);
+            typeof(EntityBase).GetProperty(nameof(EntityBase.Version))!.SetValue(softDeletedMember, 1);
+            softDeletedMember.SoftDelete();
+            await seedContext.SaveChangesAsync();
+        }
+
+        await using (var context = new TestTenantDbContext(options))
+        {
+            var repo = new TenantRepository(context);
+            var tenant = await repo.GetByIdAsync(tenantId);
+
+            await repo.DeleteAsync(tenant!);
+
+            tenant!.IsDeleted.Should().BeTrue("neither an inactive nor a soft-deleted membership blocks the deletion");
+        }
+    }
+
+    [Fact]
+    public async Task DeleteAsync_ShouldRejectATenantThatIsNotArchived()
+    {
+        await using var context = CreateContext();
+        var repo = new TenantRepository(context);
+
+        var tenant = new Tenant { Id = Guid.NewGuid(), Name = "Tenant", Slug = "tenant", IsArchived = false };
+        context.Set<Tenant>().Add(tenant);
+        await context.SaveChangesAsync();
+
+        var act = () => repo.DeleteAsync(tenant);
+
+        await act.Should().ThrowAsync<BusinessRuleViolationException>()
+            .Where(ex => ex.Message.Contains("archived", StringComparison.OrdinalIgnoreCase));
+        tenant.IsDeleted.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task GetByIdWithMembersAsync_Should_LoadMemberships_While_GetByIdAsync_DoesNot()
+    {
+        var options = new DbContextOptionsBuilder<TestTenantDbContext>()
+            .UseInMemoryDatabase($"TenantRepo_{Guid.NewGuid()}")
+            .Options;
+        var tenantId = Guid.NewGuid();
+
+        await using (var seedContext = new TestTenantDbContext(options))
+        {
+            seedContext.Set<Tenant>().Add(new Tenant { Id = tenantId, Name = "Tenant", Slug = "tenant", IsArchived = true });
+            seedContext.Set<TenantMember>().Add(new TenantMember { Id = Guid.NewGuid(), TenantId = tenantId, UserId = Guid.NewGuid(), Role = "Member", IsActive = true });
+            await seedContext.SaveChangesAsync();
+        }
+
+        await using (var plainContext = new TestTenantDbContext(options))
+        {
+            var repo = new TenantRepository(plainContext);
+            var tenant = await repo.GetByIdAsync(tenantId);
+
+            tenant.Should().NotBeNull();
+            tenant!.TenantMembers.Should().BeEmpty("GetByIdAsync loads no membership graph");
+        }
+
+        await using (var membersContext = new TestTenantDbContext(options))
+        {
+            var repo = new TenantRepository(membersContext);
+            var tenant = await repo.GetByIdWithMembersAsync(tenantId);
+
+            tenant.Should().NotBeNull();
+            tenant!.TenantMembers.Should().ContainSingle(m => m.IsActive);
+        }
     }
 
     [Fact]

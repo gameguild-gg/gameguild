@@ -10,6 +10,7 @@ public sealed class StepUpReceiptService(
     IStepUpChallengeStore challengeStore,
     IMfaService mfaService,
     IWebAuthnAuthenticationService webAuthnService,
+    IStepUpEmailCodeStore emailCodeStore,
     TimeProvider timeProvider) : IStepUpReceiptService
 {
     private static readonly TimeSpan ChallengeLifetime = TimeSpan.FromMinutes(5);
@@ -19,7 +20,7 @@ public sealed class StepUpReceiptService(
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(binding);
-        var subject = RequireSubject();
+        var subject = StepUpSubject.RequireFrom(actorContextAccessor);
         // Use the store's microsecond precision so the returned expiry matches its persisted value.
         var clock = timeProvider.GetUtcNow();
         var now = new DateTimeOffset(clock.UtcTicks - clock.UtcTicks % TimeSpan.TicksPerMicrosecond, TimeSpan.Zero);
@@ -44,7 +45,7 @@ public sealed class StepUpReceiptService(
         Guid challengeId,
         CancellationToken cancellationToken = default)
     {
-        var subject = RequireSubject();
+        var subject = StepUpSubject.RequireFrom(actorContextAccessor);
         await RequireActiveChallengeAsync(challengeId, subject, cancellationToken).ConfigureAwait(false);
         var result = await webAuthnService.BeginAuthenticationAsync(
             userId: subject.ActorId,
@@ -70,15 +71,16 @@ public sealed class StepUpReceiptService(
         CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(verification);
-        var subject = RequireSubject();
+        var subject = StepUpSubject.RequireFrom(actorContextAccessor);
         var challenge = await RequireActiveChallengeAsync(challengeId, subject, cancellationToken).ConfigureAwait(false);
-        if (verification.Method is not (MfaMethod.Totp or MfaMethod.BackupCode or MfaMethod.WebAuthn))
+        if (verification.Method is not (MfaMethod.Totp or MfaMethod.BackupCode or MfaMethod.WebAuthn or MfaMethod.Email))
         {
             throw new StepUpVerificationFailedException("The requested MFA method cannot authorize step-up operations.");
         }
 
         // Reserve a durable slot before calling any factor, including when another
         // host is already verifying this challenge. A reissued nonce never resets it.
+        // It also bounds guesses of an emailed code, which lives outside the database.
         if (!await challengeStore.TryReserveVerificationAttemptAsync(
                 challengeId, subject, timeProvider.GetUtcNow(), cancellationToken).ConfigureAwait(false))
         {
@@ -104,6 +106,15 @@ public sealed class StepUpReceiptService(
                 webAuthnChallengeHash,
                 verification.Evidence,
                 cancellationToken).ConfigureAwait(false),
+            // The emailed code (#1380) was issued for this challenge by
+            // StepUpEmailCodeService and is consumed by a match.
+            MfaMethod.Email => await emailCodeStore.VerifyAndConsumeAsync(
+                challengeId,
+                verification.Evidence,
+                timeProvider.GetUtcNow(),
+                cancellationToken).ConfigureAwait(false)
+                ? new VerifiedStepUpFactor(MfaMethod.Email, null)
+                : null,
             _ => throw new StepUpVerificationFailedException("The requested MFA method cannot authorize step-up operations.")
         };
 
@@ -137,8 +148,8 @@ public sealed class StepUpReceiptService(
         ArgumentNullException.ThrowIfNull(binding);
         ArgumentException.ThrowIfNullOrWhiteSpace(receipt);
         var consumed = await challengeStore.ConsumeAsync(
-            RequireSubject(),
-            binding,
+                StepUpSubject.RequireFrom(actorContextAccessor),
+                binding,
             Hash(receipt),
             timeProvider.GetUtcNow(),
             cancellationToken).ConfigureAwait(false);
@@ -164,20 +175,6 @@ public sealed class StepUpReceiptService(
                 timeProvider.GetUtcNow(),
                 cancellationToken).ConfigureAwait(false)
             ?? throw new StepUpChallengeUnavailableException("Step-up challenge is unavailable.");
-    }
-
-    private StepUpSubject RequireSubject()
-    {
-        var actor = actorContextAccessor.ActorContext;
-        if (!actor.IsAuthenticated ||
-            actor.SubjectIdAsGuid is not { } actorId ||
-            actor.TenantId is not { } tenantId ||
-            !Guid.TryParse(actor.TypedAttributes.SessionId, out var sessionId))
-        {
-            throw new StepUpContextUnavailableException("An authenticated tenant and session context is required.");
-        }
-
-        return new StepUpSubject(tenantId, actorId, sessionId);
     }
 
     private async Task<VerifiedStepUpFactor?> VerifyMfaAsync(

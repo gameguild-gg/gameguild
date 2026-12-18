@@ -29,7 +29,8 @@ public sealed class PaymentsController(
     IStripeCustomerService stripeCustomerService,
     ISubscriptionPaymentContextService subscriptionPaymentContextService,
     IPaymentRetryMethodChangeService retryMethodChangeService,
-    ILogger<PaymentsController> logger) : BaseApiController
+    ILogger<PaymentsController> logger,
+    IPaymentSubscriptionSyncService? paymentSubscriptionSyncService = null) : BaseApiController
 {
     /// <summary>
     ///     Retrieve all payment transactions with optional filtering
@@ -240,11 +241,12 @@ public sealed class PaymentsController(
     /// </summary>
     [HttpPost("subscription-checkouts:complete")]
     [EndpointSummary("Complete subscription checkout after setup confirmation")]
-    [EndpointDescription("Sets the confirmed Stripe payment method as the customer's default and processes the first subscription charge.")]
+    [EndpointDescription("Sets the confirmed Stripe payment method as the customer's default and processes the first subscription charge, or starts the card-backed trial when the subscription has pending trial days.")]
     [ProducesResponseType<PaymentResult>(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status403Forbidden)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
+    [ProducesResponseType(StatusCodes.Status409Conflict)]
     public async Task<IActionResult> CompleteSubscriptionCheckout([FromBody] CompleteSubscriptionCheckoutRequest body, CancellationToken ct)
     {
         if (body.TenantId == Guid.Empty)
@@ -278,7 +280,46 @@ public sealed class PaymentsController(
             return BadRequest(new { error = "Subscription does not belong to the specified tenant." });
         }
 
-        if (subscription.Amount <= 0)
+        var isPendingTrial = subscription.PendingTrialDays > 0;
+        var isAlreadyTrialing = string.Equals(subscription.Status, "Trialing", StringComparison.OrdinalIgnoreCase);
+        var isPendingZeroCharge = !isPendingTrial
+            && !isAlreadyTrialing
+            && subscription.Amount <= 0
+            && string.Equals(subscription.Status, "PendingActivation", StringComparison.OrdinalIgnoreCase);
+        var isAlreadyActiveZeroCharge = !isPendingTrial
+            && !isAlreadyTrialing
+            && subscription.Amount <= 0
+            && string.Equals(subscription.Status, "Active", StringComparison.OrdinalIgnoreCase);
+
+        if (isAlreadyTrialing)
+        {
+            return Ok(new PaymentResult
+            {
+                TenantId = body.TenantId,
+                Success = true,
+                Status = PaymentStatus.Succeeded,
+                Amount = new Money(0m, subscription.Currency),
+                PaymentMethodId = body.PaymentMethodId,
+                TransactionId = $"trial:{body.SubscriptionId:N}",
+                ProcessedAt = SystemClock.UtcNow
+            });
+        }
+
+        if (isAlreadyActiveZeroCharge)
+        {
+            return Ok(new PaymentResult
+            {
+                TenantId = body.TenantId,
+                Success = true,
+                Status = PaymentStatus.Succeeded,
+                Amount = new Money(0m, subscription.Currency),
+                PaymentMethodId = body.PaymentMethodId,
+                TransactionId = $"zero:{body.SubscriptionId:N}",
+                ProcessedAt = SystemClock.UtcNow
+            });
+        }
+
+        if (!isPendingTrial && !isPendingZeroCharge && subscription.Amount <= 0)
         {
             return BadRequest(new { error = "Only paid subscriptions require checkout completion." });
         }
@@ -286,6 +327,31 @@ public sealed class PaymentsController(
         if (string.IsNullOrWhiteSpace(subscription.ExternalCustomerId))
         {
             return BadRequest(new { error = "Subscription does not have a Stripe customer associated with it yet." });
+        }
+
+        if ((isPendingTrial || isPendingZeroCharge) && paymentSubscriptionSyncService is null)
+        {
+            return StatusCode(StatusCodes.Status500InternalServerError, new { error = "Subscription activation sync service is unavailable." });
+        }
+
+        if (paymentSubscriptionSyncService is not null)
+        {
+            try
+            {
+                await paymentSubscriptionSyncService
+                    .EnsurePlanFamilyAvailableForActivationAsync(body.SubscriptionId, ct)
+                    .ConfigureAwait(false);
+            }
+            catch (SubscriptionPlanFamilyConflictException conflict)
+            {
+                return Conflict(new
+                {
+                    code = SubscriptionPlanFamilyConflictException.ErrorCode,
+                    error = conflict.Message,
+                    planFamily = conflict.PlanFamilyKey,
+                    conflictingSubscriptionId = conflict.ConflictingSubscriptionId
+                });
+            }
         }
 
         // Pause queued retries for this subscription while the payment method is swapped, so no
@@ -307,6 +373,68 @@ public sealed class PaymentsController(
         // Mirror the confirmed gateway method into the local payment-method registry
         // (issue #414). Additive only — a registry failure must not fail the charge.
         await UpsertLocalPaymentMethodAsync(body, ct).ConfigureAwait(false);
+
+        if (isPendingTrial)
+        {
+            try
+            {
+                await paymentSubscriptionSyncService!
+                    .StartVerifiedTrialAsync(body.SubscriptionId, SystemClock.UtcNow, ct)
+                    .ConfigureAwait(false);
+            }
+            catch (SubscriptionPlanFamilyConflictException conflict)
+            {
+                return Conflict(new
+                {
+                    code = SubscriptionPlanFamilyConflictException.ErrorCode,
+                    error = conflict.Message,
+                    planFamily = conflict.PlanFamilyKey,
+                    conflictingSubscriptionId = conflict.ConflictingSubscriptionId
+                });
+            }
+
+            return Ok(new PaymentResult
+            {
+                TenantId = body.TenantId,
+                Success = true,
+                Status = PaymentStatus.Succeeded,
+                Amount = new Money(0m, subscription.Currency),
+                PaymentMethodId = body.PaymentMethodId,
+                TransactionId = $"trial:{body.SubscriptionId:N}",
+                ProcessedAt = SystemClock.UtcNow
+            });
+        }
+
+        if (isPendingZeroCharge)
+        {
+            try
+            {
+                await paymentSubscriptionSyncService!
+                    .ActivateZeroAmountSubscriptionAsync(body.SubscriptionId, ct)
+                    .ConfigureAwait(false);
+            }
+            catch (SubscriptionPlanFamilyConflictException conflict)
+            {
+                return Conflict(new
+                {
+                    code = SubscriptionPlanFamilyConflictException.ErrorCode,
+                    error = conflict.Message,
+                    planFamily = conflict.PlanFamilyKey,
+                    conflictingSubscriptionId = conflict.ConflictingSubscriptionId
+                });
+            }
+
+            return Ok(new PaymentResult
+            {
+                TenantId = body.TenantId,
+                Success = true,
+                Status = PaymentStatus.Succeeded,
+                Amount = new Money(0m, subscription.Currency),
+                PaymentMethodId = body.PaymentMethodId,
+                TransactionId = $"zero:{body.SubscriptionId:N}",
+                ProcessedAt = SystemClock.UtcNow
+            });
+        }
 
         var result = await sender.Send(
             new ProcessPaymentCommand(body.TenantId, body.SubscriptionId, subscription.Amount, body.PaymentMethodId),

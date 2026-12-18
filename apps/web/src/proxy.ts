@@ -144,12 +144,10 @@ export function routeRequest(request: NextRequest): NextResponse {
     if (pathname === `${nonDefaultPrefix}/social`) {
       return redirectToPath(request, `${nonDefaultPrefix}/feed`);
     }
-    const response = intlMiddleware(request);
-    response.headers.set(
-      `x-middleware-request-${PUBLIC_PATH_HEADER}`,
-      publicPath(request.nextUrl.pathname, request.nextUrl.search),
-    );
-    return response;
+    // Let next-intl include the path in Next's forwarded request headers.
+    // Setting a response header afterwards leaves it out of the override list.
+    request.headers.set(PUBLIC_PATH_HEADER, publicPath(pathname, request.nextUrl.search));
+    return intlMiddleware(request);
   }
 
   if (pathname === "/social") {
