@@ -80,11 +80,19 @@ const result = GameGuildAuth({
       return !!auth;
     },
     // update() hands the caller's session data to this callback; the default
-    // one returns the token untouched, so the change would be dropped.
-    jwt: ({ token, trigger, session }) =>
-      trigger === "update" && session?.user
-        ? { ...token, user: { ...token.user, ...session.user } }
-        : token,
+    // one returns the token untouched, so the change would be dropped. The
+    // session payload is client-supplied, so only the boolean emailVerified
+    // verdict is trusted to flow back into the signed token (#1570): id,
+    // roles, permissions and every other field would let a signed-in browser
+    // forge its own token claims.
+    jwt: ({ token, trigger, session }) => {
+      if (trigger !== "update" || !session?.user) return token;
+      const emailVerified = (session.user as { emailVerified?: unknown })
+        .emailVerified;
+      return typeof emailVerified === "boolean"
+        ? { ...token, user: { ...token.user, emailVerified } }
+        : token;
+    },
   },
   apiUrl,
   secret:

@@ -19,6 +19,7 @@ import type {
   StepUpChallengeRequirement,
   StepUpMethod,
 } from '@/lib/auth/step-up-binding';
+import { recoverFromStaleServerAction } from '@/lib/auth/server-action-errors';
 import {
   EmailCodeVerifyPanel,
   minutesLive,
@@ -136,18 +137,28 @@ function StepUpGateBody({
   const startChallenge = useCallback(async () => {
     setCreating(true);
     setError(null);
-    const result = await createStepUpChallengeAction({
-      operationType: binding.operationType,
-      targetReference: binding.targetReference,
-      payloadHash: binding.payloadHash,
-    });
+    // A rejected server action (e.g. a stale action bundle) must not strand the
+    // gate in its "preparing" state; recover the way sibling components do.
+    let result: Awaited<ReturnType<typeof createStepUpChallengeAction>>;
+    try {
+      result = await createStepUpChallengeAction({
+        operationType: binding.operationType,
+        targetReference: binding.targetReference,
+        payloadHash: binding.payloadHash,
+      });
+    } catch (error) {
+      if (recoverFromStaleServerAction(error)) return;
+      setCreating(false);
+      setError(t('errors.challengeFailed'));
+      return;
+    }
     setCreating(false);
     if (!result.success) {
       setError(result.message || '__challengeFailed__');
       return;
     }
     setChallengeId(result.challengeId);
-  }, [binding.operationType, binding.targetReference, binding.payloadHash]);
+  }, [binding.operationType, binding.targetReference, binding.payloadHash, t]);
 
   useEffect(() => {
     if (offeredMethods.length === 0) {
@@ -159,22 +170,32 @@ function StepUpGateBody({
       operationType: binding.operationType,
       targetReference: binding.targetReference,
       payloadHash: binding.payloadHash,
-    }).then((result) => {
-      if (cancelled) {
-        return;
-      }
-      setCreating(false);
-      if (!result.success) {
-        setError(result.message || '__challengeFailed__');
-        return;
-      }
-      setChallengeId(result.challengeId);
-    });
+    }).then(
+      (result) => {
+        if (cancelled) {
+          return;
+        }
+        setCreating(false);
+        if (!result.success) {
+          setError(result.message || '__challengeFailed__');
+          return;
+        }
+        setChallengeId(result.challengeId);
+      },
+      (error: unknown) => {
+        if (cancelled) {
+          return;
+        }
+        if (recoverFromStaleServerAction(error)) return;
+        setCreating(false);
+        setError(t('errors.challengeFailed'));
+      },
+    );
 
     return () => {
       cancelled = true;
     };
-  }, [binding.operationType, binding.targetReference, binding.payloadHash, offeredMethods.length]);
+  }, [binding.operationType, binding.targetReference, binding.payloadHash, offeredMethods.length, t]);
 
   useEffect(() => {
     if (resendDeadline === null) {

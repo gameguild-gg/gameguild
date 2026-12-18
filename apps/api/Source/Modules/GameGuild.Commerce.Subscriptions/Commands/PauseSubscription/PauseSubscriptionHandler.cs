@@ -15,11 +15,11 @@ public sealed class PauseSubscriptionHandler(IApplicationDbContext context)
     {
         // A pause has no end date: it lasts until the subscription is resumed. An end date used
         // to be accepted and ignored; it is refused now rather than silently dropped.
+        // DomainException subclass so the shared middleware maps it to 4xx, not a 500.
         if (request.PauseUntil is not null)
         {
-            throw new ArgumentException(
-                "Pausing has no end date: the subscription stays suspended until it is resumed.",
-                nameof(request.PauseUntil));
+            throw new SubscriptionCheckoutException(
+                "Pausing has no end date: the subscription stays suspended until it is resumed.");
         }
 
         var subscription = await context.Set<Subscription>()

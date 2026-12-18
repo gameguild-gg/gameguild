@@ -260,6 +260,15 @@ export async function startEmailEnrollmentAction(): Promise<MfaEnrollmentStartRe
     return { ...resultFrom(false, result.error, errorMessage(result.error)), emailSetup: undefined };
   }
 
+  // Fail closed (#1570): without a masked address no code can be confirmed, so a
+  // success here would strand the panel waiting for a code the user never got.
+  if (!result.data?.emailMasked) {
+    return {
+      ...resultFrom(false, undefined, 'The verification code could not be sent.'),
+      emailSetup: undefined,
+    };
+  }
+
   return { success: true, status: 'success', emailSetup: result.data ?? undefined };
 }
 

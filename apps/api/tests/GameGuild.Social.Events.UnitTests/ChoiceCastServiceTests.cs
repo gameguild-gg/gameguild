@@ -1,6 +1,9 @@
 using FluentAssertions;
 using GameGuild.Social.Events.Contracts;
 using GameGuild.Social.Events.Services;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 
@@ -39,9 +42,10 @@ internal sealed class CastFixture(
 
     public Guid TenantId => Series.TenantId!.Value;
 
-    public static async Task<CastFixture> SeedAsync(DateTime start, EventSeriesStatus status = EventSeriesStatus.Published, int minProposals = EventSeries.DefaultMinProposals)
+    public static async Task<CastFixture> SeedAsync(DateTime start, EventSeriesStatus status = EventSeriesStatus.Published, int minProposals = EventSeries.DefaultMinProposals,
+        string? databaseName = null, InMemoryDatabaseRoot? root = null, params IInterceptor[] interceptors)
     {
-        var dbContext = TestSocialEventsDbContext.Create();
+        var dbContext = TestSocialEventsDbContext.Create(databaseName, root, interceptors);
         var series = TestSeries.CreateSeries(start, hostId: Host, minProposals: minProposals);
         series.Publish(TestSeries.Now.AddDays(-30));
 
@@ -563,15 +567,18 @@ public sealed class ChoiceCastHostActionTests
     }
 
     [Fact]
-    public async Task Void_OnAFinishedCast_Throws()
+    public async Task Void_OnAFinishedCast_IsIdempotent()
     {
+        // A double click (or the worker winning the race) must not drive a
+        // transition on a final cast: the call answers with the cast as it is.
         using var clock = FrozenClock.At(TestSeries.Now);
         await using var cast = await CastFixture.SeedAsync(CastFixture.VotingWeek);
-        await cast.Cast.VoidAsync(cast.Void());
+        var first = await cast.Cast.VoidAsync(cast.Void());
 
-        var act = () => cast.Cast.VoidAsync(cast.Void());
+        var second = await cast.Cast.VoidAsync(cast.Void());
 
-        await act.Should().ThrowAsync<InvalidStateTransitionException>();
+        second.Status.Should().Be(ChoiceCycleStatus.Void);
+        second.Id.Should().Be(first.Id);
     }
 
     [Fact]
@@ -716,5 +723,51 @@ public sealed class ChoiceCastReadTests
         var cycle = await cast.Cast.GetAsync(Guid.NewGuid(), cast.Cycle.Id, null);
 
         cycle.Should().BeNull();
+    }
+
+    [Fact]
+    public async Task Get_AfterAConcurrentAdvance_ReturnsTheCommittedState()
+    {
+        using var clock = FrozenClock.At(TestSeries.Now);
+        var root = new InMemoryDatabaseRoot();
+        var databaseName = $"ChoiceCastRace_{Guid.NewGuid():N}";
+        var race = new SaveRaceInterceptor();
+        await using var cast = await CastFixture.SeedAsync(
+            CastFixture.VotingWeek, databaseName: databaseName, root: root, interceptors: race);
+        race.OnRace = async cancellationToken =>
+        {
+            await using var winner = TestSocialEventsDbContext.Create(databaseName, root);
+            var committed = await winner.Set<ChoiceCycle>().SingleAsync(cycle => cycle.Id == cast.Cycle.Id, cancellationToken);
+            committed.Void("Voided by the worker.", TestSeries.Now);
+            await winner.SaveChangesAsync(cancellationToken);
+        };
+
+        var read = await cast.Cast.GetAsync(cast.TenantId, cast.Cycle.Id, null);
+
+        read.Should().NotBeNull();
+        read!.Status.Should().Be(ChoiceCycleStatus.Void, "the read maps the row the race winner committed");
+        read.ResolutionNote.Should().Be("Voided by the worker.");
+    }
+
+    private sealed class SaveRaceInterceptor : SaveChangesInterceptor
+    {
+        public Func<CancellationToken, Task>? OnRace { get; set; }
+
+        public override async ValueTask<InterceptionResult<int>> SavingChangesAsync(
+            DbContextEventData eventData,
+            InterceptionResult<int> result,
+            CancellationToken cancellationToken = default)
+        {
+            if (OnRace is { } race
+                && eventData.Context is { } context
+                && context.ChangeTracker.Entries<ChoiceCycle>().Any(entry => entry.State == EntityState.Modified))
+            {
+                OnRace = null;
+                await race(cancellationToken);
+                throw new DbUpdateConcurrencyException("Synthetic concurrent update.");
+            }
+
+            return result;
+        }
     }
 }

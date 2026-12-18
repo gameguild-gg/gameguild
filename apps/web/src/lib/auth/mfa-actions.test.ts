@@ -71,6 +71,17 @@ describe('email-codes enrollment transport (issue #1298 J2)', () => {
     });
   });
 
+  it('fails closed when the server answer has no masked address (#1570)', async () => {
+    mocks.emailSetup.mockResolvedValueOnce({ ok: true, data: {} });
+    const result = await startEmailEnrollmentAction();
+    expect(result).toMatchObject({
+      success: false,
+      status: 'error',
+      message: 'The verification code could not be sent.',
+      emailSetup: undefined,
+    });
+  });
+
   it('carries the server reason when the code is throttled', async () => {
     mocks.emailSetup.mockResolvedValueOnce({
       ok: false,

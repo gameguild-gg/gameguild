@@ -275,7 +275,10 @@ public sealed class OutboxDispatcher(
         }
 
         var receipt = await pending.SingleOrDefaultAsync(cancellationToken).ConfigureAwait(false);
-        if (receipt is null) return;
+        if (receipt is null)
+        {
+            return;
+        }
         receipt.AttemptCount++;
         receipt.CompletedAtUtc = now;
         receipt.LastError = null;

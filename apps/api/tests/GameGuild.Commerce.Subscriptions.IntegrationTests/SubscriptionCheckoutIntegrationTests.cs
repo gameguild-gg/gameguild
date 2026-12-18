@@ -35,8 +35,6 @@ public class SubscriptionCheckoutIntegrationTests : IClassFixture<WebApplication
 
     public SubscriptionCheckoutIntegrationTests(WebApplicationFactory<GameGuild.API.Program> factory)
     {
-        Environment.SetEnvironmentVariable("ASPNETCORE_ENVIRONMENT", "Testing");
-
         _factory = factory.WithWebHostBuilder(builder =>
         {
             builder.UseEnvironment("Testing");

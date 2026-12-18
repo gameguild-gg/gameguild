@@ -206,6 +206,32 @@ describe("request-bound authentication readers", () => {
       expect(updated).toEqual({ ...token, user: { ...token.user, emailVerified: true } });
     });
 
+    it("lets update() change only the boolean emailVerified verdict, never identity or claims (#1570)", async () => {
+      const updated = await jwtFor({
+        trigger: "update",
+        session: {
+          user: {
+            ...token.user,
+            id: "attacker",
+            roles: ["SystemAdmin"],
+            permissions: ["permissions:manage"],
+            email: "attacker@example.com",
+          },
+        },
+      });
+
+      expect(updated).toEqual({ ...token, user: token.user });
+    });
+
+    it("ignores a non-boolean emailVerified instead of writing it into the token", async () => {
+      const updated = await jwtFor({
+        trigger: "update",
+        session: { user: { ...token.user, emailVerified: "yes" } },
+      });
+
+      expect(updated).toBe(token);
+    });
+
     it("leaves the user alone when an update carries no user, such as a tenant switch", async () => {
       const updated = await jwtFor({ trigger: "update", session: { tenantId: "tenant-2" } });
 

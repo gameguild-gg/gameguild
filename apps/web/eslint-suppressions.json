@@ -1187,9 +1187,6 @@
   "src/lib/projects/public-projects.ts": {
     "@typescript-eslint/no-unsafe-assignment": {
       "count": 1
-    },
-    "@typescript-eslint/require-await": {
-      "count": 2
     }
   },
   "src/lib/server/request-logging.ts": {

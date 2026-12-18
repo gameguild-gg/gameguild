@@ -1,3 +1,5 @@
+using GameGuild.TestFixtures;
+
 using System.Net;
 using System.Net.Http.Headers;
 using System.Security.Cryptography;
@@ -127,7 +129,7 @@ public sealed class SuspiciousLoginNotificationAccessPostgreSqlHttpTests(ApiPost
         {
             var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
             var hasher = scope.ServiceProvider.GetRequiredService<IPasswordHasher>();
-            var passwordHash = hasher.HashPassword("aA7!" + Convert.ToHexString(RandomNumberGenerator.GetBytes(20)));
+            var passwordHash = hasher.HashPassword(SyntheticSecretMaterial.PasswordPrefix + Convert.ToHexString(RandomNumberGenerator.GetBytes(20)));
             var owner = User.CreateWithPassword(email, "Synthetic alert owner", passwordHash, "alert-owner-" + marker);
             var other = User.CreateWithPassword("alert-other-" + marker + "@example.test", "Synthetic other account", passwordHash, "alert-other-" + marker);
             ownerId = owner.Id;

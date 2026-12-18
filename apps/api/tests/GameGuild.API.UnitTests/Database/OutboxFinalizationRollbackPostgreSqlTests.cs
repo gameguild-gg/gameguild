@@ -92,7 +92,10 @@ public sealed class OutboxFinalizationRollbackPostgreSqlTests
         // complete current host schema so those hooks execute without being bypassed;
         // foreign keys are omitted to keep the bootstrap independent of table order.
         var operations = context.GetService<IMigrationsModelDiffer>().GetDifferences(null, model.GetRelationalModel());
-        foreach (var table in operations.OfType<CreateTableOperation>()) table.ForeignKeys.Clear();
+        foreach (var table in operations.OfType<CreateTableOperation>())
+        {
+            table.ForeignKeys.Clear();
+        }
         var ddl = operations.Where(operation => operation is not AddForeignKeyOperation).ToArray();
         foreach (var sql in context.GetService<IMigrationsSqlGenerator>().Generate(ddl, model))
         {
@@ -127,6 +130,7 @@ public sealed class OutboxFinalizationRollbackPostgreSqlTests
 
     private sealed class FailFirstFinalizationCommit(FinalizationProbe probe) : DbTransactionInterceptor
     {
+        // Interface-mandated parameters intentionally unused: the interceptor only inspects eventData.
         public override ValueTask<InterceptionResult> TransactionCommittingAsync(DbTransaction transaction,
             TransactionEventData eventData, InterceptionResult result, CancellationToken cancellationToken = default)
         {
@@ -158,7 +162,10 @@ public sealed class OutboxFinalizationRollbackPostgreSqlTests
     {
         protected override bool ShouldRetryOn(Exception exception)
         {
-            if (exception is not FinalizationCommitException failure) return false;
+            if (exception is not FinalizationCommitException failure)
+            {
+                return false;
+            }
             failure.Probe.Retries++;
             return true;
         }
