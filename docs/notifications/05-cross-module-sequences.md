@@ -53,7 +53,7 @@ sequenceDiagram
     participant W as Email dispatcher
 
     T->>E: AddIntegrationEvent TenantMemberInviteRequestedV1
-    note over T,E: AddTenantMemberCommandHandler-cs-131 resend via UpdateTenantMemberInvite-cs-105
+    note over T,E: raised in TenantMemberAdditionCore-cs-152 - resend via UpdateTenantMemberInviteCommandHandler
     E->>OB: SaveChanges drains IHasIntegrationEvents
     OB->>H: HandleAsync event durable retry
     H->>H: guards member live not cancelled has email tenant live

@@ -1,12 +1,12 @@
 "use client";
 
-import { type FormEvent, useState, useSyncExternalStore } from "react";
+import { type FormEvent, useEffect, useState, useSyncExternalStore } from "react";
 import { useTranslations } from "next-intl";
 import { QRCodeSVG } from "qrcode.react";
 import { Check, Copy } from "lucide-react";
 import { useAuth } from "@game-guild/client/react";
 import { recoverFromStaleServerAction } from "@/lib/auth/server-action-errors";
-import { completeMfaEnrollmentAction } from "@/lib/auth/mfa-sign-in-actions";
+import { completeMfaEnrollmentAction, requestEmailMfaChallengeAction } from "@/lib/auth/mfa-sign-in-actions";
 import { Link } from "@/i18n/navigation";
 import { Button } from "@game-guild/ui/components/button";
 import {
@@ -26,6 +26,9 @@ import { Input } from "@game-guild/ui/components/input";
 
 const subscribeToHydration = () => () => undefined;
 
+/** The API mails at most one email code a minute per subject; the button mirrors it. */
+const EMAIL_CODE_RESEND_COOLDOWN_MS = 60_000;
+
 /**
  * MFA challenge form for the dedicated /sign-in/2fa route. The challenge
  * (mfaToken, availableMethods, optional mfaEnrollment) is persisted by useAuth
@@ -35,6 +38,9 @@ const subscribeToHydration = () => () => undefined;
  * A challenge carrying mfaEnrollment renders the first-time authenticator
  * setup (QR + setup key + fixed TOTP code) and, after completion, the fresh
  * recovery codes exactly once before continuing to the redirect target.
+ *
+ * Email codes (issue #1298 J2) are mailed on request to the enrolled address,
+ * addressed by the subject of the pending challenge, then typed like any code.
  */
 export function MfaChallengeForm({
   className,
@@ -50,6 +56,12 @@ export function MfaChallengeForm({
   const [backupCodes, setBackupCodes] = useState<string[] | null>(null);
   const [copied, setCopied] = useState<"secret" | "codes" | null>(null);
   const [copyError, setCopyError] = useState<string | null>(null);
+  const [method, setMethod] = useState("Totp");
+  const [sendingEmail, setSendingEmail] = useState(false);
+  const [emailMasked, setEmailMasked] = useState<string | null>(null);
+  const [emailError, setEmailError] = useState<string | null>(null);
+  const [emailCooldownUntil, setEmailCooldownUntil] = useState<number | null>(null);
+  const [now, setNow] = useState(() => Date.now());
   const isHydrated = useSyncExternalStore(
     subscribeToHydration,
     () => true,
@@ -58,6 +70,59 @@ export function MfaChallengeForm({
 
   const enrollment = mfaChallenge?.mfaEnrollment;
   const isEnrollment = enrollment != null;
+
+  const offered = isEnrollment ? [] : (mfaChallenge?.availableMethods ?? []);
+  const offers = (name: string) => offered.some((item) => item.toLowerCase() === name.toLowerCase());
+  // The methods the selector can show, in display order. The authenticator stays the
+  // default unless the challenge rules it out; a challenge stored before its subject was
+  // carried cannot ask for an email code.
+  const selectable = [
+    (offered.length === 0 || offers("Totp")) && "Totp",
+    offers("Email") && Boolean(mfaChallenge?.userId) && "Email",
+    offers("BackupCode") && "BackupCode",
+  ].filter((entry): entry is string => typeof entry === "string");
+  // The posted method is always one the challenge offers, whatever the selector last held:
+  // a recovery-code-only challenge must not post the authenticator it does not have.
+  const selectedMethod = selectable.includes(method) ? method : (selectable[0] ?? "Totp");
+  const emailSelected = selectedMethod === "Email";
+  const emailCooldownActive = emailCooldownUntil !== null && emailCooldownUntil > now;
+  const emailSecondsLeft =
+    emailCooldownUntil === null ? 0 : Math.max(0, Math.ceil((emailCooldownUntil - now) / 1000));
+
+  useEffect(() => {
+    if (!emailCooldownActive) return;
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, [emailCooldownActive]);
+
+  function startEmailCooldown() {
+    setEmailCooldownUntil(Date.now() + EMAIL_CODE_RESEND_COOLDOWN_MS);
+    setNow(Date.now());
+  }
+
+  async function handleSendEmailCode() {
+    if (!mfaChallenge?.userId) return;
+    setSendingEmail(true);
+    setEmailError(null);
+    try {
+      const result = await requestEmailMfaChallengeAction(mfaChallenge.userId);
+      if (result.success) {
+        setEmailMasked(result.emailMasked || null);
+        startEmailCooldown();
+      } else {
+        // The API's throttle is the authority: a refused request puts the minute back.
+        if (result.status === "error") {
+          startEmailCooldown();
+        }
+        setEmailError(result.message ?? t("emailSendFailed"));
+      }
+    } catch (sendError) {
+      if (recoverFromStaleServerAction(sendError)) return;
+      setEmailError(t("emailSendFailed"));
+    } finally {
+      setSendingEmail(false);
+    }
+  }
 
   async function copyText(text: string, kind: "secret" | "codes") {
     setCopied(null);
@@ -118,7 +183,7 @@ export function MfaChallengeForm({
     try {
       await signIn("credentials", {
         mfaToken: mfaChallenge.mfaToken,
-        method: data.get("method") || "Totp",
+        method: selectedMethod,
         code,
         redirectTo,
       });
@@ -131,12 +196,12 @@ export function MfaChallengeForm({
   if (backupCodes) {
     return (
       <div className={className} {...props}>
-        <Card className="border-white/10 bg-slate-900/85 text-white shadow-2xl shadow-sky-950/30 backdrop-blur">
+        <Card className="bg-guild-panel text-white ring-white/10">
           <CardHeader className="text-center">
             <CardTitle className="text-2xl">
               <h1>{t("backupCodesTitle")}</h1>
             </CardTitle>
-            <CardDescription className="text-slate-300">
+            <CardDescription className="text-zinc-300">
               {t("backupCodesDescription")}
             </CardDescription>
           </CardHeader>
@@ -144,7 +209,7 @@ export function MfaChallengeForm({
             <div className="space-y-4" data-testid="mfa-enrollment-backup-codes">
               <div className="grid grid-cols-2 gap-1 font-mono text-sm sm:grid-cols-3">
                 {backupCodes.map((backupCode) => (
-                  <span key={backupCode} className="text-slate-100">
+                  <span key={backupCode} className="text-zinc-100">
                     {backupCode}
                   </span>
                 ))}
@@ -163,7 +228,7 @@ export function MfaChallengeForm({
                 <Button
                   type="button"
                   variant="outline"
-                  className="border-white/10 text-slate-200 hover:bg-white/10 hover:text-white"
+                  className="border-white/10 text-zinc-200 hover:bg-white/10 hover:text-white"
                   onClick={() => {
                     void copyText(backupCodes.join("\n"), "codes");
                   }}
@@ -192,14 +257,14 @@ export function MfaChallengeForm({
           <CardTitle className="text-2xl">
             <h1>{t("title")}</h1>
           </CardTitle>
-          <CardDescription className="text-slate-300">
+          <CardDescription className="text-zinc-300">
             {t("noChallenge")}
           </CardDescription>
         </CardHeader>
         <CardContent>
           <Link
             href="/sign-in"
-            className="text-sky-200 underline-offset-4 hover:underline"
+            className="text-guild-accent underline-offset-4 hover:underline"
           >
             {t("backToSignIn")}
           </Link>
@@ -212,12 +277,12 @@ export function MfaChallengeForm({
 
   return (
     <div className={className} {...props}>
-      <Card className="border-white/10 bg-slate-900/85 text-white shadow-2xl shadow-sky-950/30 backdrop-blur">
+      <Card className="bg-guild-panel text-white ring-white/10">
         <CardHeader className="text-center">
           <CardTitle className="text-2xl">
             <h1>{t("title")}</h1>
           </CardTitle>
-          <CardDescription className="text-slate-300">
+          <CardDescription className="text-zinc-300">
             {isEnrollment ? t("enrollDescription") : t("description")}
           </CardDescription>
         </CardHeader>
@@ -252,7 +317,7 @@ export function MfaChallengeForm({
                     <code
                       id="mfa-secret"
                       data-testid="mfa-enrollment-secret"
-                      className="min-w-0 flex-1 break-all rounded border border-white/10 bg-white/5 px-3 py-2 font-mono text-xs text-slate-100"
+                      className="min-w-0 flex-1 break-all rounded border border-white/10 bg-white/5 px-3 py-2 font-mono text-xs text-zinc-100"
                     >
                       {enrollment.secretKey}
                     </code>
@@ -260,7 +325,7 @@ export function MfaChallengeForm({
                       type="button"
                       variant="outline"
                       size="icon"
-                      className="size-10 shrink-0 border-white/10 text-slate-200 hover:bg-white/10 hover:text-white"
+                      className="size-10 shrink-0 border-white/10 text-zinc-200 hover:bg-white/10 hover:text-white"
                       aria-label={t("copySecret")}
                       disabled={enrolling}
                       onClick={() => {
@@ -278,21 +343,45 @@ export function MfaChallengeForm({
                   </div>
                 </Field>
               )}
-              {!isEnrollment && mfaChallenge.availableMethods.includes("BackupCode") && (
+              {(selectable.includes("BackupCode") || selectable.includes("Email")) && (
                 <Field>
                   <FieldLabel htmlFor="mfa-method">
                     {t("methodLabel")}
                   </FieldLabel>
                   <select
                     id="mfa-method"
-                    name="method"
-                    defaultValue="Totp"
+                    value={selectedMethod}
+                    onChange={(event) => setMethod(event.target.value)}
                     disabled={isLoading}
-                    className="h-10 rounded border border-white/10 bg-slate-900 px-3"
+                    className="h-10 rounded border border-white/10 bg-guild-panel px-3"
                   >
-                    <option value="Totp">{t("methodTotp")}</option>
-                    <option value="BackupCode">{t("methodBackupCode")}</option>
+                    {selectable.includes("Totp") && <option value="Totp">{t("methodTotp")}</option>}
+                    {selectable.includes("Email") && <option value="Email">{t("methodEmail")}</option>}
+                    {selectable.includes("BackupCode") && <option value="BackupCode">{t("methodBackupCode")}</option>}
                   </select>
+                </Field>
+              )}
+              {emailSelected && (
+                <Field>
+                  {emailMasked && (
+                    <p role="status" className="text-sm text-zinc-200" data-testid="mfa-email-sent">
+                      {t("emailSentTo", { email: emailMasked })}
+                    </p>
+                  )}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    className="border-white/10 text-zinc-200 hover:bg-white/10 hover:text-white"
+                    disabled={sendingEmail || emailCooldownActive}
+                    onClick={() => void handleSendEmailCode()}
+                    data-testid="mfa-email-send"
+                  >
+                    {emailCooldownActive
+                      ? t("emailResendCountdown", { seconds: emailSecondsLeft })
+                      : emailMasked
+                        ? t("emailResend")
+                        : t("emailSend")}
+                  </Button>
                 </Field>
               )}
               <Field>
@@ -301,16 +390,16 @@ export function MfaChallengeForm({
                   id="mfa-code"
                   name="code"
                   autoComplete="one-time-code"
-                  inputMode={isEnrollment ? "numeric" : undefined}
-                  maxLength={isEnrollment ? 6 : undefined}
+                  inputMode={isEnrollment || emailSelected ? "numeric" : undefined}
+                  maxLength={isEnrollment || emailSelected ? 6 : undefined}
                   required
                   disabled={submitting}
-                  className="h-10 border-white/10 bg-white/5 text-white"
                 />
               </Field>
               {isEnrollment && enrollError && (
                 <FieldError>{enrollError}</FieldError>
               )}
+              {emailError && <FieldError>{emailError}</FieldError>}
               {copyError && <FieldError>{copyError}</FieldError>}
               {error &&
                 !isEnrollment &&
@@ -324,11 +413,20 @@ export function MfaChallengeForm({
                 type="button"
                 variant="ghost"
                 disabled={submitting}
-                className="text-slate-200 hover:bg-white/10 hover:text-white"
+                className="text-zinc-200 hover:bg-white/10 hover:text-white"
                 onClick={handleStartAgain}
               >
                 {t("startAgain")}
               </Button>
+              {!isEnrollment && (
+                <Link
+                  href="/auth/mfa-recovery"
+                  className="text-center text-sm text-guild-accent underline-offset-4 hover:underline"
+                  data-testid="mfa-recovery-link"
+                >
+                  {t("lostFactor")}
+                </Link>
+              )}
             </FieldGroup>
           </form>
         </CardContent>

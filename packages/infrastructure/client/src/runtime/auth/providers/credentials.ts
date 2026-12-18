@@ -20,8 +20,16 @@
  */
 
 import type { CredentialsProviderConfig, ProviderResult, SessionUser } from '../types';
-import { AccountLockedError, AuthServiceUnavailableError, CredentialsSignInError, MfaRequiredError, parseMfaEnrollmentOffer } from '../errors';
-import { resolveAuthPermissions, resolveAuthRoles } from '../claims';
+import {
+  AccountLockedError,
+  AuthError,
+  AuthServiceUnavailableError,
+  CredentialsSignInError,
+  EmailVerificationRequiredError,
+  MfaRequiredError,
+  parseMfaEnrollmentOffer,
+} from '../errors';
+import { resolveAuthPermissions, resolveAuthRoles, resolveEmailVerification } from '../claims';
 import { createClient } from '../../../client';
 import { AuthModule } from '../../../generated/modules/auth.gen';
 import { postAuthSignInEndpoint } from '../../../generated/endpoints.gen';
@@ -162,6 +170,14 @@ export function CredentialsProvider(options: CredentialsProviderOptions = {}): C
           if (response.error.status === 423) {
             throw new AccountLockedError(response.error.message);
           }
+          if (response.error.status === 429) {
+            throw new AuthError('Sign-in rate limited', { type: 'SignInRateLimited', status: 429 });
+          }
+          // The API uses this stable detail marker for a required bot check.
+          if (!mfaInput && response.error.status === 401 &&
+            (response.error.detail?.includes('captcha_required') || response.error.message.includes('captcha_required'))) {
+            throw new AuthError('Bot verification is required', { type: 'BotVerificationRequired', status: 401 });
+          }
 
           throw new CredentialsSignInError(response.error.message);
         }
@@ -171,6 +187,16 @@ export function CredentialsProvider(options: CredentialsProviderOptions = {}): C
           data.user = { ...legacyClaims.user, ...response.data.user };
         }
 
+        // #1298 J1: the sign-in policy requires a verified email and this account's
+        // is not. The password was accepted, so this is an interrupt to be routed
+        // to the verification page — never a credential error.
+        if (data.emailVerificationRequired === true) {
+          throw new EmailVerificationRequiredError(undefined, {
+            userId: typeof data.userId === 'string' ? data.userId : undefined,
+            email: typeof data.email === 'string' ? data.email : (completingMfa ? '' : email) || undefined,
+          });
+        }
+
         // Check for MFA requirement
         if (data.requiresMfa) {
           throw new MfaRequiredError('Multi-factor authentication required', {
@@ -178,6 +204,10 @@ export function CredentialsProvider(options: CredentialsProviderOptions = {}): C
             mfaToken: typeof data.mfaToken === 'string' ? data.mfaToken : undefined,
             availableMethods: Array.isArray(data.availableMethods) ? data.availableMethods.filter((m): m is string => typeof m === 'string') : undefined,
             mfaEnrollment: parseMfaEnrollmentOffer(data.mfaEnrollment),
+            // Post-password-proof identifiers (design J2 GAP-2): the pending response carries
+            // them so consumers can drive method-specific challenges (e.g. email:challenge).
+            userId: typeof data.userId === 'string' ? data.userId : undefined,
+            email: typeof data.email === 'string' ? data.email : undefined,
           });
         }
 
@@ -199,6 +229,7 @@ export function CredentialsProvider(options: CredentialsProviderOptions = {}): C
           image: (backendUser?.profilePictureUrl as string) || null,
           roles: resolveAuthRoles(data, backendUser),
           permissions: resolveAuthPermissions(data, backendUser),
+          ...resolveEmailVerification(backendUser),
         };
 
         if (!user.id.trim() || typeof data.refreshToken !== 'string' || !data.refreshToken.trim()) {

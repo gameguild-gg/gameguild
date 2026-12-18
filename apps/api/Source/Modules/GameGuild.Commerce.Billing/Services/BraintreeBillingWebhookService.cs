@@ -1,5 +1,6 @@
 using GameGuild.Commerce.Subscriptions;
 using Microsoft.Extensions.Logging;
+using System.Globalization;
 using System.Text.Json;
 
 namespace GameGuild.Commerce.Billing;
@@ -273,11 +274,19 @@ public class BraintreeBillingWebhookService : BillingWebhookService, IBillingWeb
                 return null;
             }
 
+            // The projection stores the timestamp as a UTC instant. A culture-default parse turns
+            // its trailing "Z" into the host's local time, which shifts every consumer of a
+            // replayed notification by the host offset (issue #1474). Read it as UTC on any host,
+            // as the verified delivery reads the provider's own timestamp.
             DateTime? ReadTimestamp()
             {
                 return root.TryGetProperty("timestampUtc", out var value)
                        && value.ValueKind == JsonValueKind.String
-                       && DateTime.TryParse(value.GetString(), out var parsed)
+                       && DateTime.TryParse(
+                           value.GetString(),
+                           CultureInfo.InvariantCulture,
+                           DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal,
+                           out var parsed)
                     ? parsed
                     : null;
             }

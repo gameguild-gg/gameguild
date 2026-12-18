@@ -1,18 +1,19 @@
 "use client"
 
-import { useEffect } from "react"
+import { useEffect, useRef } from "react"
 import { useAuth } from "@game-guild/client/react"
 import { useGoogleIdentityService } from "./use-google-identity-service"
 
 export interface GoogleOneTapProps {
   /**
    * Suppress the One Tap prompt when the user is already authenticated.
-   * The sign-in page (the only public mount point today) leaves this false;
-   * mount points that may render for logged-in users pass true.
    */
   authenticated?: boolean
+  enabled?: boolean
   /** URL to redirect to after successful sign-in (e.g. "/dashboard"). */
   redirectTo?: string
+  locale?: string
+  onCredential?: (credential: string) => void
 }
 
 /**
@@ -26,11 +27,20 @@ export interface GoogleOneTapProps {
  */
 export function GoogleOneTap({
   authenticated = false,
+  enabled = true,
   redirectTo,
+  locale,
+  onCredential,
 }: GoogleOneTapProps) {
   const { signIn } = useAuth()
+  const prompted = useRef(false)
   const { status, prompt } = useGoogleIdentityService({
+    locale,
     onCredential: (credential) => {
+      if (onCredential) {
+        onCredential(credential)
+        return
+      }
       // credential is an untrusted ID token — backend verifies it.
       // .catch() swallows the re-thrown error (error state is already set by useAuth)
       signIn("google", { idToken: credential, redirectTo }).catch((e) => {console.warn(e)})
@@ -38,10 +48,11 @@ export function GoogleOneTap({
   })
 
   useEffect(() => {
-    if (status === "ready" && !authenticated) {
+    if (status === "ready" && enabled && !authenticated && !prompted.current) {
+      prompted.current = true
       prompt()
     }
-  }, [status, prompt, authenticated])
+  }, [status, prompt, enabled, authenticated])
 
   // ponytail: One Tap renders into GIS's own iframe; no DOM output here.
   return null

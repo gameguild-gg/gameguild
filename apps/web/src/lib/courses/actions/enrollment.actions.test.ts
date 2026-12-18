@@ -245,15 +245,32 @@ describe('completeCourseCheckout', () => {
         expect(mocks.request).toHaveBeenCalledWith({
             method: 'POST',
             path: '/v1/courses/course-1/checkout/complete',
-            body: {
-                productId: 'product-1',
-                paymentProviderReference: 'gameguild-checkout-course-1-product-1',
-                paymentMethod: 'test_card',
-            },
+            // Nothing here claims a payment: the server opens a priced course only
+            // against a purchase it can see.
+            body: { productId: 'product-1' },
         });
         expect(fetchSpy).not.toHaveBeenCalled();
 
         fetchSpy.mockRestore();
+    });
+
+    it('asks for the purchase when the server finds none for a priced course', async () => {
+        mocks.request.mockResolvedValue({
+            ok: false,
+            error: {
+                status: 402,
+                detail: 'This course opens once its product has been purchased.',
+            },
+        });
+
+        const result = await completeCourseCheckout('intro-to-game-dev', 'product-1');
+
+        expect(result).toEqual({
+            success: false,
+            status: 'paymentRequired',
+            message:
+                'No completed purchase was found for this course yet. If you have just paid, wait a moment and try again.',
+        });
     });
 
     it('returns checkout API errors without enrolling locally', async () => {

@@ -11,8 +11,7 @@ This directory contains the cleaned and consolidated project documentation migra
 ## Product And Economics Papers
 
 - `papers/dual-currency-economy-whitepaper.md` – Product and economic source for the internal hard/soft coin economy
-- `papers/whitepaper.md` – Legacy Game Guild governance whitepaper
-- `papers/tokenomics.md` – Legacy GGG governance token notes; separate from internal hard/soft coins
+- `papers/dao-voting-mechanism-whitepaper.md` – Community voting mechanism: membership and voting power, proposal lifecycle, mechanics, snapshot and timelock, security, and roadmap (#47)
 
 ## Backend Modules
 
@@ -53,6 +52,7 @@ See `architecture/permissions-dac.md` for DAC details.
 
 - `design/j1-email-verification.md` – Making the orphaned email-verification journey reachable and enforceable (#1298 J1)
 - `design/j3-checkout-monetization-ui.md` – Subscription storefront/checkout, buyer promo entry, billing workspace and dunning recovery (#1298 J3)
+- `design/blog-authoring-format.md` – Blog authoring format: evaluation of the upfront Markdown/rich-text choice, and the change that starts every author in rich text (#1240)
 
 ---
 

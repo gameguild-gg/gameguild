@@ -1,3 +1,5 @@
+using GameGuild.TestFixtures;
+
 using System.Security.Cryptography;
 using System.Text.Json;
 using GameGuild.CQRS;
@@ -237,5 +239,5 @@ public sealed class PolymorphicSignInAcceptanceTests
     private static User Account() => new() { Id = Guid.NewGuid(), Email = $"poly-{Guid.NewGuid():N}@example.test", Username = $"poly-{Guid.NewGuid():N}", Name = "Synthetic account", PhoneNumber = "+15551234567" };
     private static string Identifier(User user, CredentialType type) => type switch { CredentialType.Email => user.Email, CredentialType.Phone => user.PhoneNumber!, _ => user.Username! };
     private static SignInIdentifierType Lookup(CredentialType type) => type switch { CredentialType.Email => SignInIdentifierType.Email, CredentialType.Phone => SignInIdentifierType.Phone, _ => SignInIdentifierType.Username };
-    private static string SyntheticPassword() => "aA7!" + Convert.ToHexString(RandomNumberGenerator.GetBytes(20));
+    private static string SyntheticPassword() => SyntheticSecretMaterial.PasswordPrefix + Convert.ToHexString(RandomNumberGenerator.GetBytes(20));
 }

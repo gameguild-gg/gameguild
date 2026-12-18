@@ -21,13 +21,14 @@ import { SessionStore, CsrfStore, resolveCookieOptions, type CookieSerializeOpti
 import { createJWTPayload, processSession, encodeSession, toSession } from '../../runtime/auth/session';
 import { createCSRFToken, validateCSRFToken } from '../../runtime/auth/csrf';
 import { decodeJWT } from '../../runtime/auth/jwt';
-import { resolveAuthPermissions, resolveAuthRoles } from '../../runtime/auth/claims';
+import { resolveAuthPermissions, resolveAuthRoles, resolveEmailVerification } from '../../runtime/auth/claims';
 import { AuthError, CredentialsSignInError, ProviderNotFoundError, CSRFError, SignUpError, AuthServiceUnavailableError } from '../../runtime/auth/errors';
 import { registerAccount } from '../../runtime/auth/sign-up';
 import { signOutServerSession } from '../../runtime/auth/sign-out';
 import type { IdentityAuthenticationLocalSignUpInput } from '../../generated/types.gen';
 import { AuthMultiFactorModule } from '../../generated/modules/auth-multi-factor.gen';
 import { createServerClient } from '../../server';
+import { parseHttpRedirect } from './config';
 import { type OAuthProviderWithMethods, getOAuthExchangeToken, getOAuthAuthorizeUrl, getOAuthHandleCallback } from './oauth-helpers';
 import {
   STATE_COOKIE_MAX_AGE,
@@ -216,6 +217,7 @@ export function parseBackendAuthResponse(data: Record<string, unknown>, fallback
       image: (backendUser?.profilePictureUrl as string) || null,
       roles: resolveAuthRoles(data, backendUser),
       permissions: resolveAuthPermissions(data, backendUser),
+      ...resolveEmailVerification(backendUser),
     },
     sessionId: data.sessionId as string | undefined,
     tenantId: data.tenantId as string | undefined,
@@ -262,6 +264,14 @@ export function createHandlers(config: ResolvedAuthConfig) {
       headers.append('Set-Cookie', serializeCookie(c.name, c.value, c.options));
     }
     return new Response(null, { status: 302, headers });
+  }
+
+  async function buildSignInRedirect(url: string, request: Request, responseCookies: ResponseCookies): Promise<Response> {
+    const baseUrl = new URL(request.url).origin;
+    const { redirect: applyRedirectPolicy } = config.callbacks;
+    const approvedUrl = await applyRedirectPolicy({ url, baseUrl });
+    const target = parseHttpRedirect(approvedUrl, baseUrl);
+    return buildRedirect(target?.href ?? baseUrl, responseCookies);
   }
 
   // ─── GET Handler ─────────────────────────────────────────────
@@ -495,20 +505,14 @@ export function createHandlers(config: ResolvedAuthConfig) {
     }
 
     if (typeof signInAllowed === 'string') {
-      return Response.redirect(signInAllowed);
+      return buildSignInRedirect(signInAllowed, request, responseCookies);
     }
 
     const session = await finalizeAuth(result, 'signIn', config, sessionStore, responseCookies);
 
-    const redirectTo = body.redirectTo as string | undefined;
-    const shouldRedirect = body.redirect !== false;
-
-    if (redirectTo && shouldRedirect) {
-      const redirectUrl = await config.callbacks.redirect({
-        url: redirectTo,
-        baseUrl: new URL(request.url).origin,
-      });
-      return buildRedirect(redirectUrl, responseCookies);
+    const { redirectTo } = body;
+    if (typeof redirectTo === 'string' && redirectTo && body.redirect !== false) {
+      return buildSignInRedirect(redirectTo, request, responseCookies);
     }
 
     // finalizeAuth constructs the JWT/session explicitly; one-time enrollment
@@ -668,20 +672,27 @@ export function createHandlers(config: ResolvedAuthConfig) {
     const state = url.searchParams.get('state');
     const error = url.searchParams.get('error');
     const errorPage = config.pages.error || '/auth/error';
-
-    if (error) {
-      return Response.redirect(`${url.origin}${errorPage}?error=${encodeURIComponent(error)}`);
-    }
-
-    if (!code) {
-      return Response.redirect(`${url.origin}${errorPage}?error=missing_code`);
-    }
-
     const cookieName = stateCookieName(providerId);
-    const payload = await verifyStateCookie(cookies.get(cookieName), config.secret);
-    if (!payload || payload.flow !== 'signin' || state === null || !constantTimeEqual(payload.state, state)) {
+    const saved = await verifyStateCookie(cookies.get(cookieName), config.secret);
+    const payload = saved?.flow === 'signin' && state !== null && constantTimeEqual(saved.state, state) ? saved : null;
+    const redirectWithError = (reason: string) => {
+      const target = new URL(`${url.origin}${errorPage}`);
+      target.searchParams.set('error', reason);
+      if (payload) {
+        target.searchParams.set('redirectTo', payload.redirectTo);
+        if (payload.locale) target.searchParams.set('locale', payload.locale);
+      }
+      return buildRedirect(target.toString(), responseCookies);
+    };
+
+    if (error || !code) {
+      if (payload) responseCookies.set(cookieName, '', stateCookieOptions(0));
+      return redirectWithError(error || 'missing_code');
+    }
+
+    if (!payload) {
       responseCookies.set(cookieName, '', stateCookieOptions(0));
-      return buildRedirect(`${url.origin}${errorPage}?error=state_mismatch`, responseCookies);
+      return redirectWithError('state_mismatch');
     }
 
     responseCookies.set(cookieName, '', stateCookieOptions(0));
@@ -691,14 +702,16 @@ export function createHandlers(config: ResolvedAuthConfig) {
     const handleCallback = getOAuthHandleCallback(oauthProvider);
 
     let result: ProviderResult | null = null;
-    /* v8 ignore start */
-    if (handleCallback) {
-      result = await handleCallback(config.apiUrl, code, state, redirectUri, payload.tenantId);
+    try {
+      if (handleCallback) {
+        result = await handleCallback(config.apiUrl, code, payload.state, redirectUri, payload.tenantId);
+      }
+    } catch (failure) {
+      if (config.debug) console.error('[auth] OAuth exchange failed:', failure instanceof AuthError ? failure.type : 'InternalError');
+      return redirectWithError('callback_failed');
     }
-    /* v8 ignore stop */
-
     if (!result) {
-      return Response.redirect(`${url.origin}${errorPage}?error=callback_failed`);
+      return redirectWithError('callback_failed');
     }
 
     const signInAllowed = await config.callbacks.signIn({
@@ -707,7 +720,7 @@ export function createHandlers(config: ResolvedAuthConfig) {
     });
 
     if (signInAllowed === false) {
-      return buildRedirect(`${url.origin}${errorPage}?error=access_denied`, responseCookies);
+      return redirectWithError('access_denied');
     }
 
     if (typeof signInAllowed === 'string') {

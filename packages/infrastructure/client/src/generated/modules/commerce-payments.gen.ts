@@ -552,7 +552,7 @@ export class CommercePaymentsModule {
   /**
    * Completes a subscription checkout after Stripe confirms the SetupIntent.
    *
-   * Sets the confirmed Stripe payment method as the customer's default and processes the first subscription charge.
+   * Sets the confirmed Stripe payment method as the customer's default and processes the first subscription charge, or starts the card-backed trial when the subscription has pending trial days.
    */
   async postPaymentsSubscriptionCheckoutsComplete(
     body: Types.CommercePaymentsPaymentsControllerCompleteSubscriptionCheckoutInput,

@@ -245,7 +245,7 @@ public sealed class StepUpVerificationTransactionPostgreSqlTests(ApiPostgreSqlFi
             return f;
         }
         public void ActivateActorInCaller() => actor.SetActorContext(ActorContextBuilder.ForUser(Actor).WithTenantId(Subject.TenantId).WithAttribute("session_id", Subject.SessionId.ToString()).Build());
-        public StepUpReceiptService Service(IMfaService mfa, TimeProvider? clock = null) => new(actor, Store, mfa, Mock.Of<IWebAuthnAuthenticationService>(), clock ?? TimeProvider.System);
+        public StepUpReceiptService Service(IMfaService mfa, TimeProvider? clock = null) => new(actor, Store, mfa, Mock.Of<IWebAuthnAuthenticationService>(), Mock.Of<IStepUpEmailCodeStore>(), clock ?? TimeProvider.System);
         public async Task<StepUpVerificationOutcome> Run(VerifyStepUpChallengeCommand command,
             RequestHandlerDelegate<StepUpVerificationOutcome> next, CancellationToken cancellationToken = default)
         {

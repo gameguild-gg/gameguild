@@ -8,7 +8,7 @@ const mocks = vi.hoisted(() => ({
 vi.mock('@/lib/antibot/turnstile', () => ({ verifyTurnstileToken: mocks.verifyTurnstileToken }));
 vi.mock('@/lib/server/forwarded-headers', () => ({ forwardedIpHeaders: mocks.forwardedIpHeaders }));
 
-import { submitContactLeadAction } from './actions';
+import { subscribeNewsletterAction, submitContactLeadAction } from './actions';
 
 const API_URL = 'http://localhost:8080';
 
@@ -71,5 +71,39 @@ describe('submitContactLeadAction Turnstile gating', () => {
 
     expect(result.success).toBe(true);
     expect(mocks.verifyTurnstileToken).toHaveBeenCalledWith(undefined);
+  });
+});
+describe('public newsletter signup', () => {
+  const input = { email: ' hello@example.org ', locale: 'pt-BR', turnstileToken: 'fixture' };
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.stubEnv('API_URL', API_URL);
+    mocks.verifyTurnstileToken.mockResolvedValue({ success: true });
+    mocks.forwardedIpHeaders.mockResolvedValue({});
+  });
+
+  it('captures only a newsletter request with the locale and no account or bot token', async () => {
+    const send = fetchResponding(201);
+    vi.stubGlobal('fetch', send);
+    expect(await subscribeNewsletterAction(input)).toBe('success');
+    expect(mocks.verifyTurnstileToken).toHaveBeenCalledWith('fixture');
+    expect(send).toHaveBeenCalledTimes(1);
+    const [url, init] = send.mock.calls[0];
+    expect(String(url)).toBe(API_URL + '/v1/marketing/leads');
+    expect(JSON.parse(init.body)).toEqual({ source: 'newsletter', email: 'hello@example.org', locale: 'pt-BR', pagePath: '/pt-BR' });
+  });
+
+  it('declines malformed addresses and bot failures without sending', async () => {
+    const send = vi.fn();
+    vi.stubGlobal('fetch', send);
+    expect(await subscribeNewsletterAction({ ...input, email: 'no address' })).toBe('invalid');
+    mocks.verifyTurnstileToken.mockResolvedValue({ success: false });
+    expect(await subscribeNewsletterAction(input)).toBe('error');
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('reports a failed write without promising a subscription', async () => {
+    vi.stubGlobal('fetch', fetchResponding(503));
+    expect(await subscribeNewsletterAction(input)).toBe('error');
   });
 });

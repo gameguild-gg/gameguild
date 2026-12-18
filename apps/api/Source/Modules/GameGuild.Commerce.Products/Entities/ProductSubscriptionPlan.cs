@@ -7,6 +7,7 @@ namespace GameGuild.Commerce.Products;
 /// <summary>Entity representing subscription plans for products</summary>
 [Table("product_subscription_plans")]
 [Index(nameof(ProductId))]
+[Index(nameof(SubscriptionPlanId))]
 [Index(nameof(Name))]
 [Index(nameof(IsActive))]
 [Index(nameof(IsDefault))]
@@ -24,6 +25,12 @@ public class ProductSubscriptionPlan : EntityBase
     /// <summary>Foreign key to the Product entity</summary>
     [Required]
     public Guid ProductId { get; set; }
+
+    /// <summary>
+    ///     Authoritative <c>SubscriptionPlan</c> backing this marketplace product tier (#1298 J3 Slice 2).
+    ///     Used by <c>POST /api/v1/subscriptions:checkout</c> for plan-family exclusivity, pricing, and billing.
+    /// </summary>
+    public Guid? SubscriptionPlanId { get; set; }
 
     /// <summary>Navigation property to the Product entity</summary>
     [ForeignKey(nameof(ProductId))]

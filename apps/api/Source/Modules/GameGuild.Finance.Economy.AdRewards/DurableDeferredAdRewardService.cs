@@ -73,33 +73,34 @@ public sealed class DurableDeferredAdRewardService : IDurableDeferredAdRewardSer
                 "The actor context does not own the deferred ad reward session.");
             }
 
-            var pending = await _db.Set<AdRewardPendingClaimRow>()
-            .SingleOrDefaultAsync(row => row.SessionId == request.SessionId, cancellationToken)
+            // #1092 Tier 3: the claim is the completion's. A completion carries one when
+            // it was deferred to a provider report.
+            var completion = await _db.Set<AdRewardCompletionRow>()
+            .SingleOrDefaultAsync(
+                row => row.SessionId == request.SessionId && row.CompletionRequestHash != null, cancellationToken)
             ?? throw new AdRewardReplayException("Deferred ad reward claim was not found.");
-        var completion = await _db.Set<AdRewardCompletionRow>()
-            .SingleAsync(row => row.SessionId == request.SessionId, cancellationToken);
 
-        if (pending.ConfirmationIdempotencyKeyHash is not null)
+        if (completion.ConfirmationIdempotencyKeyHash is not null)
         {
-            if (pending.ConfirmationIdempotencyKeyHash != idempotencyHash ||
-                pending.ConfirmationRequestHash != requestHash)
+            if (completion.ConfirmationIdempotencyKeyHash != idempotencyHash ||
+                completion.ConfirmationRequestHash != requestHash)
                 {
                     throw new AdRewardIdempotencyConflictException(
-                    "The deferred confirmation idempotency key is bound to different inputs.");
+                        "The deferred confirmation idempotency key is bound to different inputs.");
                 }
 
                 return Map(completion, true);
         }
         if (session.State != DurableAdRewardSessionState.Verified ||
-            pending.ProviderReportId is null || pending.ConfirmedAt is null)
+            completion.ProviderReportId is null || completion.ConfirmedAt is null)
             {
                 throw new AdRewardReplayException(
-                "Deferred ad reward claim has no verified provider report.");
+                    "Deferred ad reward claim has no verified provider report.");
             }
 
             var report = await _db.Set<AdProviderReportRow>()
             .AsNoTracking()
-            .SingleAsync(row => row.Id == pending.ProviderReportId.Value, cancellationToken);
+            .SingleAsync(row => row.Id == completion.ProviderReportId.Value, cancellationToken);
         var policy = await _policies.GetVersionAsync(
             request.TenantId, session.Network, new PolicyVersion(session.PolicyVersion), cancellationToken);
         if (policy.Policy.IssuanceMode != AdRewardIssuanceMode.DeferredReport ||
@@ -121,8 +122,8 @@ public sealed class DurableDeferredAdRewardService : IDurableDeferredAdRewardSer
         var quote = AdRewardRationalAccumulator.Calculate(
             new WalletId(session.WalletId), request.IdempotencyKey, policy.Policy, 1, previousRemainder);
         UpsertAccumulator(accumulator, session, quote, request.ConfirmedAt);
-        pending.ConfirmationIdempotencyKeyHash = idempotencyHash;
-        pending.ConfirmationRequestHash = requestHash;
+        completion.ConfirmationIdempotencyKeyHash = idempotencyHash;
+        completion.ConfirmationRequestHash = requestHash;
 
         if (quote.RewardSoftUnits == 0)
         {
@@ -136,7 +137,8 @@ public sealed class DurableDeferredAdRewardService : IDurableDeferredAdRewardSer
 
         await EnsureAndRecordCapsAsync(
             session, policy, quote.RewardSoftUnits, request.ConfirmedAt, cancellationToken);
-        var sourceStampId = new SourceStampId(pending.SourceStampId);
+        // Reserved at deferral and the same deterministic id; recomputed rather than read.
+        var sourceStampId = new SourceStampId(DeterministicId(session.Id, "source"));
         var postingId = new PostingId(DeterministicId(session.Id, "posting"));
         var outputLotId = new CreditLotId(DeterministicId(session.Id, "lot"));
         var receipt = await _capabilities.AuthorizeAndConsumeAsync(
@@ -197,9 +199,10 @@ public sealed class DurableDeferredAdRewardService : IDurableDeferredAdRewardSer
         CancellationToken cancellationToken)
     {
         var startsAfter = consumedAt - policy.Budget.Window;
-        var existing = await _db.Set<AdRewardCapConsumptionRow>()
+        var existing = await _db.Set<EconomyUnitConsumptionRow>()
             .AsNoTracking()
-            .Where(row => row.TenantId == session.TenantId && row.ConsumedAt > startsAfter)
+            .Where(row => row.ConsumptionKind == EconomyUnitConsumptionKind.AdRewardCap &&
+                          row.TenantId == session.TenantId && row.ConsumedAt > startsAfter)
             .ToArrayAsync(cancellationToken);
         var scopes = new[]
         {
@@ -213,15 +216,15 @@ public sealed class DurableDeferredAdRewardService : IDurableDeferredAdRewardSer
         var lossBudget = SoftFaceValueUsdNanos(softUnits);
         foreach (var (scope, subject, maximum) in scopes)
         {
-            var used = existing.Where(row => row.Scope == scope && row.SubjectHash == subject)
-                .Sum(row => row.SoftUnits);
+            var used = existing.Where(row => row.Scope == (int)scope && row.SubjectHash == subject)
+                .Sum(row => row.SoftUnits!.Value);
             if (softUnits > maximum - used)
             {
                 throw new AdRewardBudgetExceededException($"Ad reward {scope} cap was exceeded.");
             }
         }
-        var usedLossBudget = existing.Where(row => row.Scope == AdRewardCapScope.Global)
-            .Sum(row => row.LossBudgetUsdNanos);
+        var usedLossBudget = existing.Where(row => row.Scope == (int)AdRewardCapScope.Global)
+            .Sum(row => row.LossBudgetUsdNanos!.Value);
         if (lossBudget > policy.Budget.FundedLossBudgetUsdNanos - usedLossBudget)
         {
             throw new AdRewardBudgetExceededException("Ad reward funded loss budget was exceeded.");
@@ -229,12 +232,13 @@ public sealed class DurableDeferredAdRewardService : IDurableDeferredAdRewardSer
 
         foreach (var (scope, subject, _) in scopes)
         {
-            _db.Set<AdRewardCapConsumptionRow>().Add(new AdRewardCapConsumptionRow
+            _db.Set<EconomyUnitConsumptionRow>().Add(new EconomyUnitConsumptionRow
             {
                 Id = Guid.NewGuid(),
+                ConsumptionKind = EconomyUnitConsumptionKind.AdRewardCap,
                 TenantId = session.TenantId,
                 SessionId = session.Id,
-                Scope = scope,
+                Scope = (int)scope,
                 SubjectHash = subject,
                 WindowStartedAt = startsAfter,
                 WindowEndsAt = consumedAt.Add(policy.Budget.Window),
@@ -301,13 +305,13 @@ public sealed class DurableDeferredAdRewardService : IDurableDeferredAdRewardSer
         session.State = DurableAdRewardSessionState.Posted;
         session.UpdatedAt = request.ConfirmedAt;
         session.Version++;
-        _db.Set<AdRewardTimelineRow>().Add(new AdRewardTimelineRow
+        _db.Set<EconomyEventRow>().Add(new EconomyEventRow
         {
             Id = Guid.NewGuid(),
-            TimelineKind = AdRewardTimelineKind.SessionEvent,
+            StreamKind = EconomyEventStreamKind.AdRewardSessionEvent,
             SessionId = session.Id,
             Sequence = 4,
-            State = DurableAdRewardSessionState.Posted,
+            Kind = (int)DurableAdRewardSessionState.Posted,
             EvidenceHash = receipt?.ReceiptHash ?? Hash(request.IdempotencyKey.Value),
             OccurredAt = request.ConfirmedAt
         });
@@ -317,8 +321,10 @@ public sealed class DurableDeferredAdRewardService : IDurableDeferredAdRewardSer
         AdRewardSessionRow session,
         long softUnits,
         DateTimeOffset consumedAt) =>
-        _db.Set<AdRewardBudgetConsumptionRow>().Add(new AdRewardBudgetConsumptionRow
+        _db.Set<EconomyUnitConsumptionRow>().Add(new EconomyUnitConsumptionRow
         {
+            Id = Guid.NewGuid(),
+            ConsumptionKind = EconomyUnitConsumptionKind.AdRewardBudget,
             SessionId = session.Id,
             TenantId = session.TenantId,
             UserId = session.UserId,

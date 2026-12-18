@@ -112,7 +112,7 @@ function MagicLinkRequestForm({
   }
 
   return (
-    <Card className="border-white/10 bg-slate-900/85 text-white shadow-2xl shadow-sky-950/30 backdrop-blur">
+    <Card className="bg-guild-panel text-white ring-white/10">
       <CardHeader className="text-center">
         <CardTitle className="text-2xl">
           <h1>
@@ -120,7 +120,7 @@ function MagicLinkRequestForm({
           </h1>
         </CardTitle>
         <CardDescription
-          className="text-slate-300"
+          className="text-zinc-300"
           role={submitted ? "status" : undefined}
         >
           {submitted
@@ -137,13 +137,13 @@ function MagicLinkRequestForm({
             />
             <Link
               href="/sign-in"
-              className="text-center text-sky-200 underline-offset-4 hover:underline"
+              className="text-center text-guild-accent underline-offset-4 hover:underline"
             >
               {messages.backToSignIn}
             </Link>
           </div>
         ) : (
-          <form onSubmit={handleSubmit}>
+          <form onSubmit={(event) => void handleSubmit(event)}>
             <FieldGroup>
               <Field>
                 <FieldLabel htmlFor="magic-link-email">
@@ -159,7 +159,6 @@ function MagicLinkRequestForm({
                   value={email}
                   disabled={pending}
                   onChange={(event) => setEmail(event.currentTarget.value)}
-                  className="h-10 border-white/10 bg-white/5 text-white placeholder:text-slate-500"
                   aria-invalid={failed}
                   aria-describedby={
                     failed ? "magic-link-request-error" : undefined
@@ -189,10 +188,10 @@ function MagicLinkRequestForm({
                   ) : null}
                   {pending ? messages.request.pending : messages.request.submit}
                 </Button>
-                <FieldDescription className="text-center text-slate-300">
+                <FieldDescription className="text-center text-zinc-300">
                   <Link
                     href="/sign-in"
-                    className="text-sky-200 underline-offset-4 hover:underline"
+                    className="text-guild-accent underline-offset-4 hover:underline"
                   >
                     {messages.backToSignIn}
                   </Link>
@@ -252,7 +251,7 @@ function MagicLinkConsumer({
   }
 
   return (
-    <Card className="border-white/10 bg-slate-900/85 text-white shadow-2xl shadow-sky-950/30 backdrop-blur">
+    <Card className="bg-guild-panel text-white ring-white/10">
       <CardHeader className="text-center">
         <CardTitle className="text-2xl">
           <h1>
@@ -262,7 +261,7 @@ function MagicLinkConsumer({
           </h1>
         </CardTitle>
         <CardDescription
-          className="text-slate-300"
+          className="text-zinc-300"
           role={status === "failed" ? "alert" : "status"}
         >
           {status === "failed"
@@ -276,13 +275,13 @@ function MagicLinkConsumer({
         <CardContent className="flex flex-col gap-4 text-center">
           <Link
             href="/magic-link"
-            className="text-sky-200 underline-offset-4 hover:underline"
+            className="text-guild-accent underline-offset-4 hover:underline"
           >
             {messages.requestAnother}
           </Link>
           <Link
             href="/sign-in"
-            className="text-slate-300 underline-offset-4 hover:underline"
+            className="text-zinc-300 underline-offset-4 hover:underline"
           >
             {messages.backToSignIn}
           </Link>
@@ -291,7 +290,7 @@ function MagicLinkConsumer({
         <CardContent>
           <p
             aria-hidden="true"
-            className="flex items-center justify-center gap-2 text-sm text-slate-200"
+            className="flex items-center justify-center gap-2 text-sm text-zinc-200"
           >
             {status === "complete" ? (
               <CheckCircle2

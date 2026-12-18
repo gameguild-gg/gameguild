@@ -1,5 +1,6 @@
 'use server';
 
+import { createHash } from 'node:crypto';
 import { getToken } from '@/auth';
 import {
   createServerClient,
@@ -9,6 +10,10 @@ import {
   type IdentityAuthenticationTrustedDeviceOutput,
 } from '@game-guild/client';
 import { revalidatePath } from 'next/cache';
+import {
+  parseStepUpMetadata,
+  type StepUpChallengeRequirement,
+} from './step-up-binding';
 
 /**
  * Server actions for the session management surface (settings/security, issue #278).
@@ -50,11 +55,12 @@ export interface SessionsLoadResult extends SessionsPageData {
   loadStatus: SecurityLoadStatus;
 }
 
-export type SessionActionStatus = 'success' | 'notFound' | 'unauthorized' | 'error';
+export type SessionActionStatus = 'success' | 'notFound' | 'unauthorized' | 'stepUpRequired' | 'error';
 
 export interface SessionActionResult {
   success: boolean;
   status: SessionActionStatus;
+  stepUp?: StepUpChallengeRequirement;
 }
 
 function statusFromError(error: { status?: number } | undefined): SessionActionStatus {
@@ -177,13 +183,43 @@ export async function terminateAllSessionsAction(): Promise<SessionActionResult>
   return resultFrom(result.ok, result.ok ? undefined : result.error);
 }
 
-/** Marks the device behind the current session as trusted. */
-export async function trustCurrentDeviceAction(deviceName?: string): Promise<SessionActionResult> {
+/** Marks the device behind the current session as trusted (issue #1144 / #1380 §D.2). */
+export async function trustCurrentDeviceAction(
+  deviceName?: string,
+  stepUpReceipt?: string,
+): Promise<SessionActionResult> {
+  const normalizedName = deviceName ?? '';
+  const trimmedReceipt = stepUpReceipt?.trim();
   const trustedDevicesModule = new GeneratedApi.AuthTrustedDevicesModule(getApiClient());
-  const result = await trustedDevicesModule.postAuthTrustedDevices({
-    deviceName: deviceName ?? '',
-  });
+  const result = await trustedDevicesModule.postAuthTrustedDevices(
+    trimmedReceipt
+      ? { deviceName: normalizedName, stepUpReceipt: trimmedReceipt }
+      : { deviceName: normalizedName },
+  );
   revalidatePath(SETTINGS_SECURITY_PATH);
+
+  if (!result.ok) {
+    const stepUpMeta = parseStepUpMetadata(result.error);
+    if (result.error?.status === 423 || stepUpMeta) {
+      const payloadHash = createHash('sha256')
+        .update(normalizedName.trim())
+        .digest('hex');
+      return {
+        success: false,
+        status: 'stepUpRequired',
+        stepUp: {
+          binding: {
+            operationType: 'trust-device',
+            targetReference: 'current-session',
+            payloadHash,
+          },
+          availableMethods: stepUpMeta?.availableMethods ?? [],
+          ...(stepUpMeta?.reason ? { reason: stepUpMeta.reason } : {}),
+        },
+      };
+    }
+  }
+
   return resultFrom(result.ok, result.ok ? undefined : result.error);
 }
 

@@ -1,7 +1,7 @@
 # Preparacao 0. Remocao da dependencia legada do Code Studio
 
-Status: implementado localmente em 2026-11-10; PR exclusivo para `develop`
-pendente.
+Status: implementado localmente em 2026-11-10 e integrado em `develop` em
+2026-11-14 pelo PR #1370, junto com o AIReview, e nao por um PR exclusivo.
 
 ## Objetivo
 
@@ -13,7 +13,7 @@ legada impede o uso confiavel do app com `dev:fast`, necessario para validar o
 fluxo humano de AIReview. A refundacao ou remocao completa do Code Studio
 continua pertencendo ao plano 06.
 
-## Evidencia atual
+## Evidencia antes da remocao (2026-11-10)
 
 - a dependencia direta esta em `apps/web/package.json`;
 - o unico import direto encontrado esta em
@@ -132,5 +132,16 @@ diagnosticos; o typecheck estreito dos arquivos centrais passou. O
 erro, mas foi encerrado antes de a API abrir a porta. `dev:stop` confirmou as
 portas `3000` e `8080` livres e removeu os containers temporarios.
 
-O ultimo criterio de conclusao, integracao por PR proprio em `develop`, continua
-pendente e nao deve ser marcado como concluido por esta branch.
+O ultimo criterio de conclusao foi atendido em parte: a correcao esta em
+`develop`, mas chegou pelo PR #1370 (`4c625d55da`), que tambem trouxe o
+AIReview, e nao por um PR proprio.
+
+Depois da integracao o pacote voltou uma vez, dentro do PR #1389
+(`chore/deps-backlog`): o agrupamento de 42 atualizacoes do Dependabot
+(`2dbaa0849b`, 2026-11-18) o recolocou em `apps/web/package.json`, e o revert
+`5afd879cd7` (2026-11-19) o removeu de novo antes do merge. A `develop` nunca
+recebeu o pacote de volta. Desde o PR #1488 (2026-12-12),
+`scripts/ci/tests/code-studio-turbopack-dependency.test.mjs` falha o estagio
+`policy-tests` de `scripts/ci/verify-repository-policy.sh` se um pacote
+`monaco-vscode-` voltar as fontes e aos manifestos de `apps/web`, `packages` e
+`tools/emception/packages`, ou ao lockfile.

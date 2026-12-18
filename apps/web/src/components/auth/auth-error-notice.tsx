@@ -12,6 +12,7 @@ const ERROR_MESSAGE_KEYS: Record<string, string> = {
   missingcode: 'missingCode',
   callbackfailed: 'callbackFailed',
   accessdenied: 'accessDenied',
+  providerunavailable: 'providerUnavailable',
   configuration: 'callbackFailed',
   verification: 'stateMismatch',
 };

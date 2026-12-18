@@ -59,6 +59,7 @@ describe('app sitemap', () => {
     // static routes
     expect(urls).toContain(BASE_URL);
     expect(urls).toContain(`${BASE_URL}/courses`);
+    expect(urls).toContain(`${BASE_URL}/sitemap`);
     expect(urls).toContain(`${BASE_URL}/legal/licenses`);
 
     // auth routes are never advertised

@@ -1,3 +1,5 @@
+using GameGuild.TestFixtures;
+
 using System.Net;
 using System.Net.Http.Json;
 using System.Security.Cryptography;
@@ -84,7 +86,7 @@ public sealed class MfaSignInPolicyPostgreSqlTests(ApiPostgreSqlFixture fixture,
             });
         });
         var marker = Guid.NewGuid().ToString("N");
-        var password = "aA7!" + Convert.ToHexString(RandomNumberGenerator.GetBytes(20));
+        var password = SyntheticSecretMaterial.PasswordPrefix + Convert.ToHexString(RandomNumberGenerator.GetBytes(20));
         User user;
         string? code = null;
         string? magicLinkToken = null;

@@ -35,6 +35,7 @@ public sealed class SendEmailMfaCodeRequestedHandler(
                 tenantId: null,
                 priority: NotificationPriority.High,
                 metadata: metadata,
+                recipientEmail: EmailCodeDestination.Of(notification.Email),
                 cancellationToken: cancellationToken).ConfigureAwait(false);
 
             if (result is null || result.IsFailure)

@@ -33,8 +33,8 @@ async function createProjectsModule() {
     baseUrl: getApiUrl(),
     // With a null token the generated client short-circuits 401 before the
     // request, so public [AllowAnonymous] endpoints need the provider omitted.
-    ...(token ? { auth: { getAccessToken: async () => token } } : {}),
-    tenant: { getTenantId: async () => tenantId },
+    ...(token ? { auth: { getAccessToken: () => Promise.resolve(token) } } : {}),
+    tenant: { getTenantId: () => Promise.resolve(tenantId) },
   });
 
   return new GeneratedApi.ProjectsModule(client);
@@ -199,8 +199,8 @@ export const getPublishedProjectsPage = cache(
     searchTerm = "",
     type?: PublicProjectType,
   ): Promise<PublicProject[]> => {
-    const projects = await createProjectsModule();
-    const result = await projects.getProjectsForGetProjects({
+    const { token, tenantId } = await getRequestAuthContext();
+    const query = {
       status: "Published",
       visibility: "Public",
       ...(searchTerm.trim() ? { searchTerm: searchTerm.trim() } : {}),
@@ -209,7 +209,27 @@ export const getPublishedProjectsPage = cache(
       take,
       sortBy: "UpdatedAt",
       sortDirection: "DESC",
-    });
+    } as const;
+
+    const moduleFor = (authed: boolean) =>
+      new GeneratedApi.ProjectsModule(
+        createServerClient({
+          baseUrl: getApiUrl(),
+          // With a null token the generated client short-circuits 401 before the
+          // request, so public [AllowAnonymous] endpoints need the provider omitted.
+          ...(authed && token ? { auth: { getAccessToken: () => Promise.resolve(token) } } : {}),
+          tenant: { getTenantId: () => Promise.resolve(tenantId) },
+        }),
+      );
+
+    // The catalog is public: a visitor whose access token expired must not see
+    // an empty page, so a 401 from the authenticated call is retried anonymous (#1570).
+    let result = token
+      ? await moduleFor(true).getProjectsForGetProjects(query)
+      : await moduleFor(false).getProjectsForGetProjects(query);
+    if (!result.ok && result.error.status === 401 && token) {
+      result = await moduleFor(false).getProjectsForGetProjects(query);
+    }
 
     if (!result.ok) throw new Error("Public projects could not be loaded.");
     return result.data.map(mapProject);

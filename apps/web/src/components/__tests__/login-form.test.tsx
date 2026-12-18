@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { screen, waitFor } from '@testing-library/react';
+import { screen } from '@testing-library/react';
 import { createMockUseAuth, renderWithUser, type MockUseAuthReturn } from '@/test/auth-test-helpers';
 
 /* ------------------------------------------------------------------ */
@@ -25,8 +25,8 @@ vi.mock('next-intl', () => ({
 }));
 
 vi.mock('@/i18n/navigation', () => ({
-  Link: ({ children, href, locale: _locale, ...rest }: { children: React.ReactNode; href: string; locale?: string }) => (
-    <a href={href} {...rest}>
+  Link: ({ children, href }: { children: React.ReactNode; href: string }) => (
+    <a href={href}>
       {children}
     </a>
   ),
@@ -62,7 +62,7 @@ describe('SignInForm', () => {
     renderWithUser(<SignInForm />);
 
     expect(screen.getByText('Sign up')).toHaveAttribute('href', '/sign-up?redirectTo=%2F');
-    expect(screen.getByText('Forgot your password?')).toHaveAttribute('href', '/forgot-password');
+    expect(screen.getByText('Forgot password?')).toHaveAttribute('href', '/forgot-password');
     // Terms of Service / Privacy Policy moved to the shared (auth) layout footer.
   });
 
@@ -137,13 +137,14 @@ describe('SignInForm', () => {
 
   /* ---------- Error display ---------- */
 
-  it('displays API error from useAuth', () => {
+  it('offers a retry for an unrecognized sign-in error without displaying raw API text', () => {
     mockAuth = createMockUseAuth({
       error: new Error('Invalid credentials'),
     });
     renderWithUser(<SignInForm />);
 
-    expect(screen.getByText('Invalid credentials')).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent('Try again or use another sign-in method.');
+    expect(screen.queryByText('Invalid credentials')).not.toBeInTheDocument();
   });
 
   it('clears error on new submission', async () => {

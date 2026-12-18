@@ -241,10 +241,10 @@ public sealed class DurableAdRewardCompletionService : IDurableAdRewardCompletio
         var sequence = 1;
         foreach (var percentage in playback.Milestones)
         {
-            _db.Set<AdRewardTimelineRow>().Add(new AdRewardTimelineRow
+            _db.Set<EconomyEventRow>().Add(new EconomyEventRow
             {
                 Id = Guid.NewGuid(),
-                TimelineKind = AdRewardTimelineKind.PlaybackMilestone,
+                StreamKind = EconomyEventStreamKind.AdRewardPlaybackMilestone,
                 SessionId = sessionId,
                 Sequence = sequence++,
                 Percentage = percentage,
@@ -284,19 +284,18 @@ public sealed class DurableAdRewardCompletionService : IDurableAdRewardCompletio
         string idempotencyHash,
         string requestHash)
     {
-        _db.Set<AdRewardPendingClaimRow>().Add(new AdRewardPendingClaimRow
-        {
-            SessionId = session.Id,
-            TenantId = session.TenantId,
-            SourceStampId = DeterministicId(session.Id, "source"),
-            CompletionIdempotencyKeyHash = idempotencyHash,
-            CompletionRequestHash = requestHash,
-            DeferredAt = request.CompletedAt
-        });
-        return RecordCompletion(
+        // #1092 Tier 3: a deferred completion carries its own pending claim. The claim
+        // used to be a second row, written with the same session, idempotency hash and
+        // instant as the completion, so it folded into it.
+        var row = RecordCompletion(
             session, request, claims, null, idempotencyHash, null, null, null, null,
             DurableAdRewardSessionState.Deferred,
             AdRewardCompletionState.PendingProviderReport);
+        row.CompletionRequestHash = requestHash;
+        row.DeferredAt = request.CompletedAt;
+        // The source stamp the confirmation will post under is reserved from here on.
+        row.SourceStampId = DeterministicId(session.Id, "source");
+        return row;
     }
 
     private AdRewardCompletionRow RecordCompletion(
@@ -343,13 +342,13 @@ public sealed class DurableAdRewardCompletionService : IDurableAdRewardCompletio
             Version = 1
         };
         _db.Set<AdRewardCompletionRow>().Add(row);
-        _db.Set<AdRewardTimelineRow>().Add(new AdRewardTimelineRow
+        _db.Set<EconomyEventRow>().Add(new EconomyEventRow
         {
             Id = Guid.NewGuid(),
-            TimelineKind = AdRewardTimelineKind.SessionEvent,
+            StreamKind = EconomyEventStreamKind.AdRewardSessionEvent,
             SessionId = session.Id,
             Sequence = 2,
-            State = sessionState,
+            Kind = (int)sessionState,
             EvidenceHash = receipt?.ReceiptHash ?? CompletionRequestHash(request, claims),
             OccurredAt = request.CompletedAt
         });
@@ -391,9 +390,10 @@ public sealed class DurableAdRewardCompletionService : IDurableAdRewardCompletio
         CancellationToken cancellationToken)
     {
         var startsAfter = consumedAt - policy.Budget.Window;
-        var existing = await _db.Set<AdRewardCapConsumptionRow>()
+        var existing = await _db.Set<EconomyUnitConsumptionRow>()
             .AsNoTracking()
-            .Where(row => row.TenantId == claims.TenantId && row.ConsumedAt > startsAfter)
+            .Where(row => row.ConsumptionKind == EconomyUnitConsumptionKind.AdRewardCap &&
+                          row.TenantId == claims.TenantId && row.ConsumedAt > startsAfter)
             .ToArrayAsync(cancellationToken);
         var scopes = new[]
         {
@@ -407,15 +407,15 @@ public sealed class DurableAdRewardCompletionService : IDurableAdRewardCompletio
         var lossBudget = SoftFaceValueUsdNanos(softUnits);
         foreach (var (scope, subject, maximum) in scopes)
         {
-            var used = existing.Where(row => row.Scope == scope && row.SubjectHash == subject)
-                .Sum(row => row.SoftUnits);
+            var used = existing.Where(row => row.Scope == (int)scope && row.SubjectHash == subject)
+                .Sum(row => row.SoftUnits!.Value);
             if (softUnits > maximum - used)
             {
                 throw new AdRewardBudgetExceededException($"Ad reward {scope} cap was exceeded.");
             }
         }
-        var usedLossBudget = existing.Where(row => row.Scope == AdRewardCapScope.Global)
-            .Sum(row => row.LossBudgetUsdNanos);
+        var usedLossBudget = existing.Where(row => row.Scope == (int)AdRewardCapScope.Global)
+            .Sum(row => row.LossBudgetUsdNanos!.Value);
         if (lossBudget > policy.Budget.FundedLossBudgetUsdNanos - usedLossBudget)
         {
             throw new AdRewardBudgetExceededException("Ad reward funded loss budget was exceeded.");
@@ -423,12 +423,13 @@ public sealed class DurableAdRewardCompletionService : IDurableAdRewardCompletio
 
         foreach (var (scope, subject, _) in scopes)
         {
-            _db.Set<AdRewardCapConsumptionRow>().Add(new AdRewardCapConsumptionRow
+            _db.Set<EconomyUnitConsumptionRow>().Add(new EconomyUnitConsumptionRow
             {
                 Id = Guid.NewGuid(),
+                ConsumptionKind = EconomyUnitConsumptionKind.AdRewardCap,
                 TenantId = claims.TenantId,
                 SessionId = claims.SessionId,
-                Scope = scope,
+                Scope = (int)scope,
                 SubjectHash = subject,
                 WindowStartedAt = startsAfter,
                 WindowEndsAt = consumedAt.Add(policy.Budget.Window),
@@ -443,8 +444,10 @@ public sealed class DurableAdRewardCompletionService : IDurableAdRewardCompletio
         DurableAdRewardSessionClaims claims,
         long softUnits,
         DateTimeOffset consumedAt) =>
-        _db.Set<AdRewardBudgetConsumptionRow>().Add(new AdRewardBudgetConsumptionRow
+        _db.Set<EconomyUnitConsumptionRow>().Add(new EconomyUnitConsumptionRow
         {
+            Id = Guid.NewGuid(),
+            ConsumptionKind = EconomyUnitConsumptionKind.AdRewardBudget,
             SessionId = claims.SessionId,
             TenantId = claims.TenantId,
             UserId = claims.UserId,
@@ -588,7 +591,12 @@ public sealed class DurableAdRewardCompletionService : IDurableAdRewardCompletio
         duplicate,
         row.CompletedAt);
 
-    private static Guid DeterministicId(Guid sessionId, string purpose)
+    /// <summary>
+    ///     The id a session's derived records are keyed by. Internal because the
+    ///     deferred completion reserves its source stamp with it, and the console lists
+    ///     that stamp for a claim even after a zero confirmation cleared the column.
+    /// </summary>
+    internal static Guid DeterministicId(Guid sessionId, string purpose)
     {
         var bytes = SHA256.HashData(Encoding.UTF8.GetBytes($"{sessionId:N}:ad-reward:{purpose}"));
         return new Guid(bytes.AsSpan(0, 16));

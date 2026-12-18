@@ -81,11 +81,11 @@ correct framework context or issue closure. Other language scanners remain in
 scope independently.
 
 Node compatibility targets come from every tracked package manifest with an
-explicit `engines.node`. The root currently requires Node20; the independently
+explicit `engines.node`. The root currently requires Node22; the independently
 published client retains its declared Node18 range. More specific declarations
 take precedence, with no rule disabled. Contracts demonstrate the prior Node16
-fallback warning for `node:test`, acceptance under Node20, the retained Node18
-restriction and detection of a builtin newer than the Node20.0 minimum.
+fallback warning for `node:test`, acceptance under Node22, the retained Node18
+restriction and detection of a builtin newer than the Node22.0 minimum.
 
 Flow rules use the plugin's documented `onlyFilesWithFlowAnnotation` setting.
 Plain JavaScript executed directly by Node must not be required to contain Flow
@@ -123,6 +123,24 @@ the full partitions. The e30d4a35 diagnostic still failed in Import, Lodash FP,
 Perfectionist and JSX accessibility. The following candidate changes require
 their own hosted acceptance; a passing earlier contract suite does not certify
 these changes.
+
+A case is only as good as its recorded input. When a listed file changes, the
+original engine is run on its current bytes: while the crash remains, the case
+is recorded again with the current hash and the head of that observation; once
+it no longer crashes, the case is removed. A removed case does not weaken the
+repairs, whose inline positive and negative controls stay in the contract suite.
+
+The Perfectionist JSX crash input no longer lives in the application. Its file
+changed twice after the crash was observed and then left with the editor, so
+its bytes no longer matched the recorded hash. `crash-cases.json` now points
+the entry at `.codacy/legacy-eslint/fixtures/jsx-prop-sort-overlap.tsx`, a
+minimal input with the same defect: a prop's trailing comment, which the
+autofix moves, and two props on one line, which make the moved comment land
+inside the replacement range of the next prop. The original engine throws the
+same overlapping-fix error on it, and the repaired engine keeps the ordering
+diagnostic without a fix. The React Native raw text and the Flow type import
+inputs left with the same editor and are no longer listed; their contracts use
+inline source.
 
 The selected-source pass must resolve its plugins, parsers and import resolvers
 from the pinned engine. Installing workspace dependencies on the hosted runner

@@ -85,6 +85,63 @@ describe('Error Transformation', () => {
       expect(error.code).toBe('RATE_LIMITED');
       expect(error.status).toBe(429);
     });
+
+    it('should surface a bare error body as the message, as the MFA endpoints answer', async () => {
+      const response = new Response(JSON.stringify({ error: 'Invalid or expired email code' }), {
+        status: 400,
+        statusText: 'Bad Request',
+        headers: { 'Content-Type': 'application/json' },
+      });
+
+      const error = await createApiError(response);
+
+      expect(error.message).toBe('Invalid or expired email code');
+      expect(error.status).toBe(400);
+    });
+
+    it('should still prefer ProblemDetails fields over a bare error body', async () => {
+      const response = new Response(JSON.stringify({ title: 'Conflict', error: 'ignored' }), {
+        status: 400,
+        statusText: 'Bad Request',
+        headers: { 'Content-Type': 'application/json' },
+      });
+
+      const error = await createApiError(response);
+
+      expect(error.message).toBe('Conflict');
+    });
+
+    it('should preserve the cooling-off payload of a 425 so the caller can read the remaining wait', async () => {
+      const response = new Response(JSON.stringify({ success: false, message: 'Too early', retryAfterSeconds: 4200 }), {
+        status: 425,
+        statusText: 'Too Early',
+        headers: { 'Content-Type': 'application/json' },
+      });
+
+      const error = await createApiError(response);
+
+      expect(error.status).toBe(425);
+      expect(error.metadata?.body).toEqual({ success: false, message: 'Too early', retryAfterSeconds: 4200 });
+    });
+
+    it('should preserve the step-up payload of a 423 so callers receive availableMethods and reason', async () => {
+      const payload = {
+        stepUpRequired: true,
+        availableMethods: ['Email', 'Totp', 'BackupCode'],
+        reason: 'Trusting a device requires fresh verification.',
+        expiresAt: '2026-12-02T23:30:00Z',
+      };
+      const response = new Response(JSON.stringify(payload), {
+        status: 423,
+        statusText: 'Locked',
+        headers: { 'Content-Type': 'application/json' },
+      });
+
+      const error = await createApiError(response);
+
+      expect(error.status).toBe(423);
+      expect(error.metadata?.stepUp).toEqual(payload);
+    });
   });
 
   describe('createNetworkError', () => {
