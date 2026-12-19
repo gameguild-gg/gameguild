@@ -88,6 +88,24 @@ now named with its stage, budget, exit status, number of printed test results
 and whether its TRX exists. The mocked runner regression checks both budgets,
 both overrides and that report.
 
+The first dispatched run of that change, `50475866353` on the same day, showed
+what `--verbosity normal` costs. In the 25 minutes before a shutdown signal from
+outside ended the step, VSTest had printed 714,679 lines of the console output
+of the hosted application against 685 test results, and 78,094 of those
+application lines, such as `      Skipped Asset Storage Service`, matched the
+loose shape of a test result. The log of the unsharded run now keeps one line
+per finished test and the lines VSTest prints itself. The console output of the
+application is left out, the exit report counts only a result line with the
+exact shape of VSTest, and each kept line carries the timestamp of the runner,
+so the gap between two results shows where the suite is slow. The mocked runner
+regression checks the kept lines, the status of a run that printed none, and
+that the shards keep their unfiltered log.
+
+That partial run also showed the suite advancing at the expected pace: 684 of
+its tests passed in 25 minutes. One failed,
+`PermissionUpdateContractPostgreSqlTests.AmbientSavepointRollbackPreservesEarlierCallerWorkAndLaterOperationEvidence`,
+on an `Assert.True()`; the cause is not yet known.
+
 ## Economy analyzer gate compatibility — 2026-10-09
 
 The Economy Release Gate for published head `8fa5106ad5026d01faa02cbd063bec96b2060471`
