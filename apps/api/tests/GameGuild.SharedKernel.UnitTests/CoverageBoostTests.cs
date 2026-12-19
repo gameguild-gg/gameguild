@@ -71,7 +71,7 @@ public class InfrastructureLayerOptionsTests
         dbOpts.Should().NotBeNull();
         dbOpts.ConnectionStringName.Should().Be("DefaultConnection");
         dbOpts.MaxRetryCount.Should().Be(5);
-        dbOpts.MaxPoolSize.Should().Be(100);
+        dbOpts.MaxPoolSize.Should().Be(10);
     }
 }
 
