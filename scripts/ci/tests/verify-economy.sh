@@ -120,7 +120,8 @@ test_workflow_uses_fast_pr_and_full_release_economy_profiles() {
   sed -n '/^  required-gate:/,$p' "$pr_workflow" | grep -Fq 'economy-coverage,' || return 1
   sed -n '/^  required-gate:/,$p' "$pr_workflow" | grep -Fq 'economy-regression,' || return 1
   grep -Fq 'cron: "17 3 * * *"' "$nightly_workflow" || return 1
-  grep -Fq 'ECONOMY_GATE_PROFILE: full' "$nightly_workflow"
+  grep -Fq 'ECONOMY_GATE_PROFILE: full' "$nightly_workflow" || return 1
+  grep -Fq 'timeout-minutes: 120' "$nightly_workflow"
 }
 
 test_workflow_caches_gate_dependencies() {
@@ -294,6 +295,10 @@ test_full_gate_isolates_api_migration_tests_from_the_economy_template() {
   grep -Fq "elif [[ \"\$test_name\" == 'GameGuild.API.IntegrationTests' ]]" <<< "$runner" || return 1
   grep -Fq 'project_timeout="$api_integration_test_timeout"' <<< "$runner" || return 1
   grep -Fq 'api_integration_test_timeout="${ECONOMY_API_INTEGRATION_TEST_TIMEOUT:-25m}"' "$gate" || return 1
+  grep -Fq 'project_timeout="$api_integration_full_timeout"' <<< "$runner" || return 1
+  grep -Fq 'api_integration_full_timeout="${ECONOMY_API_INTEGRATION_FULL_TIMEOUT:-60m}"' "$gate" || return 1
+  grep -Fq -- '--verbosity "$test_verbosity"' <<< "$runner" || return 1
+  grep -Fq 'report_whole_solution_test_exit "$test_name" "$status" "$project_timeout" "$project_log"' <<< "$runner" || return 1
   grep -Fq '"${test_hang_arguments[@]}"' <<< "$runner" || return 1
   grep -Fq 'test_hang_timeout="${ECONOMY_TEST_HANG_TIMEOUT:-5m}"' "$gate" || return 1
   ! grep -Fq -- '--settings' <<< "$runner" || return 1
@@ -308,6 +313,7 @@ test_full_gate_bounds_complete_api_suites() {
 test_hang_timeout=5m
 api_test_timeout=12m
 api_integration_test_timeout=25m
+api_integration_full_timeout=60m
 whole_solution_connection_string=isolated-test-database
 test_hang_arguments=(--blame-hang-timeout 5m)
 economy_gate_error() { return 1; }
@@ -316,29 +322,106 @@ run_logged() {
   [[ "$1" == timeout && "$2" == --kill-after=30s && "$3" == "$expected_timeout" ]] || return 1
   [[ " $* " == *' --blame-hang-timeout 5m '* ]] || return 1
   [[ " $* " != *' --filter '* ]] || return 1
+  [[ " $* " == *" --verbosity $expected_verbosity "* ]] || return 1
   local results="${@: -1}" name
   name="$(basename "$results")"
   mkdir -p "$results"
   : > "$results/$name.trx"
 }
-expected_timeout=25m
-run_whole_solution_test_project \
-  apps/api/tests/GameGuild.API.IntegrationTests/GameGuild.API.IntegrationTests.csproj "$1" || exit 1
+expected_verbosity=minimal
 expected_timeout=12m
 run_whole_solution_test_project \
   apps/api/tests/GameGuild.API.UnitTests/GameGuild.API.UnitTests.csproj "$1" || exit 1
+expected_verbosity=normal
+expected_timeout=60m
+run_whole_solution_test_project \
+  apps/api/tests/GameGuild.API.IntegrationTests/GameGuild.API.IntegrationTests.csproj "$1" || exit 1
+expected_verbosity=minimal
 expected_timeout=5m
 run_whole_solution_test_project \
   apps/api/tests/GameGuild.Identity.Authentication.UnitTests/GameGuild.Identity.Authentication.UnitTests.csproj "$1" || exit 1
 api_integration_test_timeout=23m
+expected_verbosity=normal
+expected_timeout=60m
+run_whole_solution_test_project \
+  apps/api/tests/GameGuild.API.IntegrationTests/GameGuild.API.IntegrationTests.csproj "$1" || exit 1
+api_integration_full_timeout=57m
+expected_timeout=57m
+run_whole_solution_test_project \
+  apps/api/tests/GameGuild.API.IntegrationTests/GameGuild.API.IntegrationTests.csproj "$1" || exit 1
+SCRIPT
+  bash "$runner" "$fixture_root/api-suite-deadlines"
+}
+
+test_regression_shards_keep_the_partition_budgets() {
+  local runner="$fixture_root/api-shard-deadline.sh"
+  sed -n '/^run_whole_solution_test_project()/,/^wait_for_whole_solution_batch()/p' \
+    "$ci_dir/verify-economy.sh" | sed '$d' > "$runner"
+  cat >> "$runner" <<'SCRIPT'
+test_hang_timeout=5m
+api_integration_test_timeout=25m
+api_integration_full_timeout=60m
+test_hang_arguments=(--blame-hang-timeout 5m)
+economy_gate_error() { return 1; }
+node() { printf 'FullyQualifiedName~Shard.Two | %s\n' "${2##*-}"; }
+run_logged() {
+  shift
+  [[ "$1" == timeout && "$2" == --kill-after=30s && "$3" == "$expected_timeout" ]] || return 1
+  [[ " $* " == *' --verbosity minimal '* ]] || return 1
+  [[ " $* " == *' --filter FullyQualifiedName~Shard.Two | 2 '* ]] || return 1
+  local results="${@: -1}" name
+  name="$(basename "$results")"
+  mkdir -p "$results"
+  : > "$results/$name.trx"
+}
+regression_shard=api-integration-2
+script_dir="$2"
+expected_timeout=25m
+run_whole_solution_test_project \
+  apps/api/tests/GameGuild.API.IntegrationTests/GameGuild.API.IntegrationTests.csproj "$1" || exit 1
+[[ -f "$1/GameGuild.API.IntegrationTests/test-filter.txt" &&
+   -f "$1/GameGuild.API.IntegrationTests/integration-partition.json" ]] || exit 1
+api_integration_test_timeout=23m
 expected_timeout=23m
 run_whole_solution_test_project \
   apps/api/tests/GameGuild.API.IntegrationTests/GameGuild.API.IntegrationTests.csproj "$1" || exit 1
-expected_timeout=12m
-run_whole_solution_test_project \
-  apps/api/tests/GameGuild.API.UnitTests/GameGuild.API.UnitTests.csproj "$1" || exit 1
 SCRIPT
-  bash "$runner" "$fixture_root/api-suite-deadlines"
+  bash "$runner" "$fixture_root/api-shard-deadlines" "$ci_dir"
+}
+
+test_whole_solution_names_a_project_killed_at_its_budget() {
+  local runner="$fixture_root/api-suite-exit.sh" output status
+  sed -n '/^report_whole_solution_test_exit()/,/^wait_for_whole_solution_batch()/p' \
+    "$ci_dir/verify-economy.sh" | sed '$d' > "$runner"
+  cat >> "$runner" <<'SCRIPT'
+gate_stage=whole-solution-tests
+test_hang_timeout=5m
+api_integration_test_timeout=25m
+api_integration_full_timeout=60m
+test_hang_arguments=(--blame-hang-timeout 5m)
+economy_gate_error() { return 1; }
+run_logged() {
+  local results="${@: -1}"
+  mkdir -p "$results"
+  printf 'Test run for GameGuild.API.IntegrationTests.dll\n  Passed One.Two.Three [1 ms]\n  Passed Four.Five.Six [2 s]\n' > "$1"
+  [[ "$stub_status" != 1 ]] || : > "$results/GameGuild.API.IntegrationTests.trx"
+  return "$stub_status"
+}
+stub_status="$2"
+run_whole_solution_test_project \
+  apps/api/tests/GameGuild.API.IntegrationTests/GameGuild.API.IntegrationTests.csproj "$1"
+SCRIPT
+  output="$(bash "$runner" "$fixture_root/api-suite-exit" 124 2>&1)"
+  status=$?
+  assert_equal "$status" 124 'a project killed at its budget keeps that exit status' || return 1
+  grep -Fq 'GameGuild.API.IntegrationTests exited with status 124 in stage whole-solution-tests (budget 60m): 2 printed test results, TRX missing' <<< "$output" || return 1
+  grep -Fq 'killed at its budget' <<< "$output" || return 1
+  grep -Fq 'Last printed test result: Passed Four.Five.Six [2 s]' <<< "$output" || return 1
+  output="$(bash "$runner" "$fixture_root/api-suite-exit" 1 2>&1)"
+  status=$?
+  assert_equal "$status" 1 'a failed project keeps its exit status' || return 1
+  grep -Fq 'exited with status 1 in stage whole-solution-tests (budget 60m): 2 printed test results, TRX present' <<< "$output" || return 1
+  ! grep -Fq 'killed at its budget' <<< "$output"
 }
 
 test_economy_gate_uses_memory_backed_disposable_postgres() {
@@ -1054,6 +1137,8 @@ run_test 'Economy gate bounds hung tests and records timings' test_economy_gate_
 run_test 'Economy gate supports fast PR and full release profiles' test_economy_gate_supports_fast_pr_and_full_release_profiles
 run_test 'Economy gate batches whole-solution tests' test_economy_gate_batches_whole_solution_tests
 run_test 'complete API suites keep bounded deadlines without extending other projects' test_full_gate_bounds_complete_api_suites
+run_test 'regression shards keep their partition budget and filter' test_regression_shards_keep_the_partition_budgets
+run_test 'whole-solution tests name a project killed at its budget' test_whole_solution_names_a_project_killed_at_its_budget
 run_test 'Economy unit tests bound parallelism without global serialization' test_economy_unit_tests_bound_parallelism_without_global_serialization
 run_test 'Economy gate builds release targets before packaging' test_economy_gate_builds_release_targets_before_packaging
 run_test 'OpenAPI gate ignores generator provenance only' test_openapi_gate_uses_semantic_generated_client_diff
