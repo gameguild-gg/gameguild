@@ -182,7 +182,9 @@ public static class PostgresConnectionString
             {
                 builder.SslMode = sslMode;
             }
-            else if ((key == "maxpoolsize" || key == "maximumpoolsize") && int.TryParse(value, out var maxPoolSize))
+            // A pool size below 1 is left out: Npgsql rejects it, and leaving it out applies
+            // the ceiling instead of failing the application at startup.
+            else if ((key == "maxpoolsize" || key == "maximumpoolsize") && int.TryParse(value, out var maxPoolSize) && maxPoolSize > 0)
             {
                 builder.MaxPoolSize = maxPoolSize;
                 hasMaxPoolSize = true;
