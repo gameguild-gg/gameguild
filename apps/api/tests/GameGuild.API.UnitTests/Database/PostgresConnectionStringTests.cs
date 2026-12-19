@@ -171,10 +171,93 @@ public sealed class PostgresConnectionStringTests
         builder.Database.Should().Be("game_guild");
         builder.Username.Should().Be("game_guild");
         builder.IncludeErrorDetail.Should().BeTrue();
-        builder.MaxPoolSize.Should().Be(100);
+        builder.MaxPoolSize.Should().Be(10);
         builder.MinPoolSize.Should().Be(5);
         builder.ConnectionIdleLifetime.Should().Be(300);
         builder.GssEncryptionMode.Should().Be(GssEncryptionMode.Disable);
+    }
+
+    [Fact]
+    public void Resolve_ShouldKeepTheCeilingAboveAnExplicitMinimum()
+    {
+        var configuration = new ConfigurationBuilder()
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["POSTGRES_HOST"] = "db.internal",
+                ["POSTGRES_DB"] = "game_guild",
+                ["POSTGRES_USER"] = "game_guild",
+                ["POSTGRES_PASSWORD"] = "secret",
+                ["POSTGRES_MIN_POOL_SIZE"] = "20"
+            })
+            .Build();
+
+        var builder = new NpgsqlConnectionStringBuilder(PostgresConnectionString.Resolve(configuration));
+
+        builder.MinPoolSize.Should().Be(20);
+        builder.MaxPoolSize.Should().Be(20);
+    }
+
+    [Fact]
+    public void Normalize_ShouldCeilAKeywordConnectionStringWithoutAPoolSize()
+    {
+        const string connectionString = "Host=localhost;Database=game_guild;Username=game_guild;Password=secret";
+
+        var builder = new NpgsqlConnectionStringBuilder(PostgresConnectionString.Normalize(connectionString));
+
+        builder.MaxPoolSize.Should().Be(10);
+    }
+
+    [Theory]
+    [InlineData("Maximum Pool Size=40")]
+    [InlineData("MaxPoolSize=50")]
+    [InlineData("maximum pool size=55")]
+    public void Normalize_ShouldKeepAPoolSizeNamedByTheKeywordConnectionString(string poolSize)
+    {
+        var normalized = PostgresConnectionString.Normalize(
+            $"Host=localhost;Database=game_guild;Username=game_guild;Password=secret;{poolSize}");
+
+        new NpgsqlConnectionStringBuilder(normalized).MaxPoolSize
+            .Should().Be(int.Parse(poolSize.Split('=')[1], System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    [Fact]
+    public void Normalize_ShouldRaiseTheCeilingToAnExplicitMinimum()
+    {
+        const string connectionString = "Host=localhost;Database=game_guild;Username=game_guild;Password=secret;Minimum Pool Size=30";
+
+        var builder = new NpgsqlConnectionStringBuilder(PostgresConnectionString.Normalize(connectionString));
+
+        builder.MinPoolSize.Should().Be(30);
+        builder.MaxPoolSize.Should().Be(30);
+    }
+
+    [Fact]
+    public void Normalize_ShouldCeilAPostgresUrlWithoutAPoolSize()
+    {
+        var builder = new NpgsqlConnectionStringBuilder(
+            PostgresConnectionString.Normalize("postgres://game_guild:secret@db.example.com:6543/game_guild"));
+
+        builder.MaxPoolSize.Should().Be(10);
+    }
+
+    [Fact]
+    public void Normalize_ShouldKeepAPoolSizeNamedByThePostgresUrl()
+    {
+        var builder = new NpgsqlConnectionStringBuilder(
+            PostgresConnectionString.Normalize("postgres://game_guild:secret@db.example.com:6543/game_guild?max_pool_size=40"));
+
+        builder.MaxPoolSize.Should().Be(40);
+    }
+
+    [Theory]
+    [InlineData("0")]
+    [InlineData("-5")]
+    public void Normalize_ShouldIgnoreAPoolSizeTheUrlCannotUse(string poolSize)
+    {
+        var builder = new NpgsqlConnectionStringBuilder(
+            PostgresConnectionString.Normalize($"postgres://game_guild:secret@db.example.com:6543/game_guild?max_pool_size={poolSize}"));
+
+        builder.MaxPoolSize.Should().Be(10);
     }
 
     [Fact]
