@@ -21,6 +21,24 @@ api_integration_test_timeout="${ECONOMY_API_INTEGRATION_TEST_TIMEOUT:-25m}"
 api_integration_full_timeout="${ECONOMY_API_INTEGRATION_FULL_TIMEOUT:-60m}"
 whole_solution_jobs="${ECONOMY_WHOLE_SOLUTION_JOBS:-}"
 regression_shard="${ECONOMY_REGRESSION_SHARD:-all}"
+# A finished test as VSTest prints it with --verbosity normal: two spaces, the
+# outcome, the name of the test and its duration in brackets.
+test_result_line='^  (Passed|Failed|Skipped) .*[[][^][]*[]]$'
+# The lines VSTest prints itself at that verbosity.
+vstest_line='^(Test [Rr]un|A total of|Starting test execution|Results File:|Data collector|The active test run|[.]NET Test|Passed!|Failed!|Aborted!|[[]xUnit)'
+# Console lines of the application under test: its loggers, bare or behind the
+# timestamp one host prints first (with a byte-order mark), and the marker that splits
+# one exception stack from the next.
+application_line='^(info|warn|fail|crit|dbug|trce):|^[[][0-9]+:[0-9]+:[0-9]+ [A-Z]+[]]|^--- |20[0-9][0-9]-[0-9][0-9]-[0-9][0-9][T ][0-9:.]+Z? ?((info|warn|fail|crit|dbug|trce):|[[][0-9]+:[0-9]+:[0-9]+ [A-Z]+[]]|[[:space:]][[:space:]])'
+# What the log of the unsharded HTTP suite keeps. At --verbosity normal VSTest also
+# prints the console output of the application under test: in the first run of that
+# suite, 50475866353 on 2026-12-19, 714,679 lines in 25 minutes against 685 results,
+# and a startup line such as "      Skipped Asset Storage Service" counted as a
+# skipped test. A line that starts at column 0 is kept unless it is a log line of the
+# application: it is VSTest's, or the first line of an exception. An indented line is
+# kept only as a test result, under a failed test, or as a build error.
+vstest_output_filter="$test_result_line|$vstest_line|^[^[:space:]]|error [A-Z]+[0-9]+:"
+log_line_filter=''
 
 # shellcheck source=economy-gate.sh
 source "$script_dir/economy-gate.sh"
@@ -289,6 +307,24 @@ run() {
   return "$command_status"
 }
 
+keep_vstest_lines() {
+  # awk, not grep: grep answers 1 when it keeps nothing, and with pipefail that would
+  # replace the status of a run killed before its first result. awk answers 0, and it
+  # writes each line it keeps at once, so the log shows progress while the run lasts.
+  # A failed test keeps the lines VSTest prints under it, its error message and stack
+  # trace: at most 120 indented lines, and never past the next test result or a log
+  # line of the application. Everywhere else the indented output of the application
+  # is dropped.
+  awk -v keep="$log_line_filter" -v drop="$application_line" '
+    function out() { print; fflush() }
+    BEGIN { left = 0 }
+    /^  (Passed|Failed|Skipped) .*\[[^][]*\]$/ { out(); left = ($0 ~ /^  Failed /) ? 120 : 0; next }
+    $0 ~ drop { left = 0; next }
+    left > 0 && ($0 ~ /^[[:space:]]/ || $0 == "") { out(); left--; next }
+    $0 ~ keep { out() }
+  '
+}
+
 run_logged() {
   local output_path="$1"
   shift
@@ -296,7 +332,11 @@ run_logged() {
   local started_epoch="$(date +%s)"
   print_redacted_ci_command "$@"
   set +e
-  "$@" 2>&1 | redact_disposable_postgres_output | tee "$output_path"
+  if [[ -n "$log_line_filter" ]]; then
+    "$@" 2>&1 | redact_disposable_postgres_output | keep_vstest_lines | tee "$output_path"
+  else
+    "$@" 2>&1 | redact_disposable_postgres_output | tee "$output_path"
+  fi
   local command_status=$?
   set -e
   record_timing "$run_sequence" "$gate_stage" "$started_epoch" "$command_status"
@@ -775,8 +815,8 @@ report_whole_solution_test_exit() {
   local completed=0 last_result=''
 
   if [[ -f "$project_log" ]]; then
-    completed="$(grep -cE '^[[:space:]]+(Passed|Failed|Skipped) ' "$project_log" || true)"
-    last_result="$(grep -E '^[[:space:]]+(Passed|Failed|Skipped) ' "$project_log" | tail -n 1 | sed 's/^[[:space:]]*//' || true)"
+    completed="$(grep -cE "$test_result_line" "$project_log" || true)"
+    last_result="$(grep -E "$test_result_line" "$project_log" | tail -n 1 | sed 's/^[[:space:]]*//' || true)"
   fi
   printf 'Whole-solution test project %s exited with status %s in stage %s (budget %s): %s printed test results, TRX %s\n' \
     "$test_name" "$status" "$gate_stage" "$budget" "$completed" \
@@ -796,6 +836,7 @@ run_whole_solution_test_project() {
   local test_project="$1" whole_solution_results="$2"
   local test_name results project_log project_timeout="$test_hang_timeout" test_verbosity=minimal status=0
   local -a test_environment=() test_filter=()
+  local log_line_filter=''
 
   test_name="$(basename "${test_project%.csproj}")"
   results="$whole_solution_results/$test_name"
@@ -823,11 +864,12 @@ run_whole_solution_test_project() {
       printf '%s\n' "$integration_filter" > "$results/test-filter.txt"
       cp "$script_dir/economy-integration-shards.json" "$results/integration-partition.json"
     else
-      # One process runs every partition, so it gets the larger budget. Print
-      # each finished test: a run killed at its budget then shows how far it
-      # got instead of ending after the two discovery lines.
+      # One process runs every partition, so it gets the larger budget. The log then
+      # shows each finished test, so a run killed at its budget shows how far it got.
+      # The console output of the hosted application is left out of the log.
       project_timeout="$api_integration_full_timeout"
       test_verbosity=normal
+      log_line_filter="$vstest_output_filter"
     fi
   fi
   run_logged "$project_log" timeout --kill-after=30s "$project_timeout" \
