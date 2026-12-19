@@ -94,17 +94,24 @@ outside ended the step, VSTest had printed 714,679 lines of the console output
 of the hosted application against 685 test results, and 78,094 of those
 application lines, such as `      Skipped Asset Storage Service`, matched the
 loose shape of a test result. The log of the unsharded run now keeps one line
-per finished test and the lines VSTest prints itself. The console output of the
-application is left out, the exit report counts only a result line with the
-exact shape of VSTest, and each kept line carries the timestamp of the runner,
-so the gap between two results shows where the suite is slow. The mocked runner
-regression checks the kept lines, the status of a run that printed none, and
-that the shards keep their unfiltered log.
+per finished test, the lines VSTest prints itself, and under a failed test its
+error message and stack trace. The log lines and the indented output of the
+application are left out. A line that starts at column 0 and is not a log line
+of the application stays, because it is either VSTest's or the first line of an
+exception. The exit report counts only a result line with the exact shape of
+VSTest, and each kept line carries the timestamp of the runner, so the gap
+between two results shows where the suite is slow. The mocked runner regression
+checks the kept lines, the block of a failed test, the status of a run that
+printed none, and that the shards keep their unfiltered log.
 
 That partial run also showed the suite advancing at the expected pace: 684 of
 its tests passed in 25 minutes. One failed,
 `PermissionUpdateContractPostgreSqlTests.AmbientSavepointRollbackPreservesEarlierCallerWorkAndLaterOperationEvidence`,
-on an `Assert.True()`; the cause is not yet known.
+on the `Assert.True()` of line 262. That assertion expects the outbox row of a
+later write. The hosted application runs `OutboxBackgroundService`, which
+dispatches pending messages about every two seconds and then deletes the
+delivered ones, keeping a delivery receipt with the same event id. The test
+therefore races the service of its own host.
 
 ## Economy analyzer gate compatibility — 2026-10-09
 
