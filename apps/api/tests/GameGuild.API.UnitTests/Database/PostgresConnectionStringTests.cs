@@ -249,6 +249,17 @@ public sealed class PostgresConnectionStringTests
         builder.MaxPoolSize.Should().Be(40);
     }
 
+    [Theory]
+    [InlineData("0")]
+    [InlineData("-5")]
+    public void Normalize_ShouldIgnoreAPoolSizeTheUrlCannotUse(string poolSize)
+    {
+        var builder = new NpgsqlConnectionStringBuilder(
+            PostgresConnectionString.Normalize($"postgres://game_guild:secret@db.example.com:6543/game_guild?max_pool_size={poolSize}"));
+
+        builder.MaxPoolSize.Should().Be(10);
+    }
+
     [Fact]
     public void Normalize_ShouldIgnoreQueryParametersWithoutValues()
     {
