@@ -239,6 +239,19 @@ testcontainers_baseline=''
 testcontainers_reaper_disabled=false
 declare -a whole_solution_worker_pids=()
 
+# Keeps the log of a database server of this run next to the other evidence: a
+# statement cancelled at its timeout, or waiting on a lock for longer than the
+# deadlock timeout, is named there and nowhere else.
+capture_postgres_server_log() {
+  local container="$1"
+  local name="$2"
+  if [[ -z "$container" || -z "${artifact_root:-}" || ! -d "$artifact_root/logs" ]]; then
+    return 0
+  fi
+  docker logs "$container" 2>&1 | redact_disposable_postgres_output \
+    > "$artifact_root/logs/${name}-postgres-server.log" || true
+}
+
 cleanup() {
   local status=$?
   trap - EXIT INT TERM
@@ -271,6 +284,10 @@ cleanup() {
       fi
     done < <(docker ps -aq --filter label=org.testcontainers=true)
   fi
+  # The log of each database server of this run stays with the other evidence.
+  capture_postgres_server_log "$postgres_container" app
+  capture_postgres_server_log "$economy_postgres_container" economy
+  capture_postgres_server_log "$whole_solution_postgres_container" whole-solution
   if [[ -n "$postgres_container" ]]; then
     docker rm --force "$postgres_container" >/dev/null 2>&1 || true
   fi
@@ -656,6 +673,15 @@ if [[ "$gate_profile" == full || "$gate_profile" == regression ]]; then
       --no-password --no-psqlrc --set ON_ERROR_STOP=1 --tuples-only --command 'SELECT 1;' >/dev/null 2>&1
   }
   wait_for_consecutive_successes whole_solution_postgres_probe 2 90 1
+
+  # A statement that waits on a lock for longer than the deadlock timeout is then
+  # written to the server log with the lock and the session that holds it.
+  if ! docker exec --env "PGPASSWORD=$whole_solution_postgres_password" "$whole_solution_postgres_container" \
+      psql --host 127.0.0.1 --username postgres --dbname whole_solution_tests \
+      --no-password --no-psqlrc --set ON_ERROR_STOP=1 --tuples-only \
+      --command 'ALTER SYSTEM SET log_lock_waits = on;' --command 'SELECT pg_reload_conf();' >/dev/null 2>&1; then
+    printf 'Could not enable lock-wait logging on the whole-solution PostgreSQL server; the run continues without it.\n' >&2
+  fi
 
   whole_solution_postgres_mapping="$(docker port "$whole_solution_postgres_container" '5432/tcp')"
   [[ "$whole_solution_postgres_mapping" =~ :([0-9]+)$ ]] || \

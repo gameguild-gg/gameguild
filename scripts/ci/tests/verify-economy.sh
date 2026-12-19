@@ -537,6 +537,32 @@ SCRIPT
   [[ ! -s "$fixture_root/output.log" ]] || return 1
 }
 
+test_postgres_server_logs_join_the_evidence() {
+  local gate="$ci_dir/verify-economy.sh" runner="$fixture_root/postgres-server-log.sh" output status
+  sed -n '/^capture_postgres_server_log()/,/^}/p' "$gate" > "$runner"
+  cat >> "$runner" <<'SCRIPT'
+docker() { printf 'server reached the ready state\npassword %s in a line\n' "$whole_solution_postgres_password"; }
+redact_disposable_postgres_output() { sed "s/$whole_solution_postgres_password/[redacted]/g"; }
+whole_solution_postgres_password='disposable-secret'
+artifact_root="$1"
+mkdir -p "$artifact_root/logs"
+capture_postgres_server_log gameguild-economy-ci-whole-solution-1 whole-solution
+capture_postgres_server_log '' never-started
+[[ ! -e "$artifact_root/logs/never-started-postgres-server.log" ]] || exit 3
+SCRIPT
+  output="$(bash "$runner" "$fixture_root/postgres-server-log" 2>&1)"
+  status=$?
+  assert_equal "$status" 0 'capturing the log of a server answers 0' || { printf '%s\n' "$output" >&2; return 1; }
+  grep -Fq 'server reached the ready state' "$fixture_root/postgres-server-log/logs/whole-solution-postgres-server.log" || return 1
+  grep -Fq 'password [redacted] in a line' "$fixture_root/postgres-server-log/logs/whole-solution-postgres-server.log" || return 1
+  # The cleanup of a run keeps the log of each server it started, and the
+  # whole-solution server names a lock that is waited on.
+  grep -Fq 'capture_postgres_server_log "$postgres_container" app' "$gate" || return 1
+  grep -Fq 'capture_postgres_server_log "$economy_postgres_container" economy' "$gate" || return 1
+  grep -Fq 'capture_postgres_server_log "$whole_solution_postgres_container" whole-solution' "$gate" || return 1
+  grep -Fq 'ALTER SYSTEM SET log_lock_waits = on;' "$gate" || return 1
+}
+
 test_economy_gate_uses_memory_backed_disposable_postgres() {
   local gate="$ci_dir/verify-economy.sh"
 
@@ -1253,6 +1279,7 @@ run_test 'complete API suites keep bounded deadlines without extending other pro
 run_test 'regression shards keep their partition budget and filter' test_regression_shards_keep_the_partition_budgets
 run_test 'whole-solution tests name a project killed at its budget' test_whole_solution_names_a_project_killed_at_its_budget
 run_test 'run_logged keeps only the VSTest lines when a filter is set' test_run_logged_keeps_only_vstest_lines
+run_test 'the log of each database server joins the evidence' test_postgres_server_logs_join_the_evidence
 run_test 'Economy unit tests bound parallelism without global serialization' test_economy_unit_tests_bound_parallelism_without_global_serialization
 run_test 'Economy gate builds release targets before packaging' test_economy_gate_builds_release_targets_before_packaging
 run_test 'OpenAPI gate ignores generator provenance only' test_openapi_gate_uses_semantic_generated_client_diff
