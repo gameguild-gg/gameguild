@@ -127,6 +127,33 @@ describe("public Testing Lab queries", () => {
     });
   });
 
+  it.each([
+    "<html><title>Temporary upstream page</title></html>",
+    { message: "Temporary upstream page" },
+  ])("reports a non-array directory response as unavailable", async (data) => {
+    mocks.events.getTestingEventsPublicForGetTestingEventsPublic.mockResolvedValueOnce({
+      ok: true,
+      data,
+    });
+
+    await expect(getPublicTestingEventsDirectory()).resolves.toEqual({
+      events: [],
+      accessIssues: ["Public events returned an unexpected response."],
+    });
+  });
+
+  it("accepts a valid empty public schedule", async () => {
+    mocks.events.getTestingEventsPublicForGetTestingEventsPublic.mockResolvedValueOnce({
+      ok: true,
+      data: [],
+    });
+
+    await expect(getPublicTestingEventsDirectory()).resolves.toEqual({
+      events: [],
+      accessIssues: [],
+    });
+  });
+
   it("uses the configured public API URL precedence", async () => {
     vi.stubEnv("API_URL", "http://api.internal");
     vi.stubEnv("NEXT_PUBLIC_API_URL", "http://api.public");
