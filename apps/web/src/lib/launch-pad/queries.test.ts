@@ -43,18 +43,19 @@ describe('launch pad queries', () => {
   });
 
   it('maps project options from the Projects API without fallback fixtures', async () => {
-    const fetchMock = vi.fn().mockResolvedValue({
-      ok: true,
-      status: 200,
-      json: async () => [
-        {
-          id: 'project-1',
-          title: 'Arena Tactics',
-          slug: 'arena-tactics',
-          status: 'Published',
-        },
-      ],
-    });
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify([
+          {
+            id: 'project-1',
+            title: 'Arena Tactics',
+            slug: 'arena-tactics',
+            status: 'Published',
+          },
+        ]),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      ),
+    );
     vi.stubGlobal('fetch', fetchMock);
 
     await expect(getLaunchProjectOptions()).resolves.toEqual([
@@ -66,12 +67,14 @@ describe('launch pad queries', () => {
       },
     ]);
 
-    expect(fetchMock).toHaveBeenCalledWith(
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit & { next?: { revalidate?: number } }];
+    expect(String(url)).toBe(
       'http://localhost:8080/v1/projects?take=50&sortBy=UpdatedAt&sortDirection=DESC',
-      expect.objectContaining({
-        headers: { Authorization: 'Bearer launch-token', 'X-Tenant-Id': 'tenant-1' },
-        next: { revalidate: 60 },
-      }),
     );
+    const headers = new Headers(init.headers);
+    expect(headers.get('authorization')).toBe('Bearer launch-token');
+    expect(headers.get('x-tenant-id')).toBe('tenant-1');
+    expect(init.next).toEqual({ revalidate: 60 });
   });
 });

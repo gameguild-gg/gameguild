@@ -1,3 +1,4 @@
+import { createServerClient } from '@game-guild/client';
 import { cn } from "@game-guild/ui/lib/utils";
 import { buttonVariants } from '@game-guild/ui/components/button';
 import { Card, CardContent, CardDescription, CardHeader } from '@/components/ui/card';
@@ -57,17 +58,18 @@ interface UnsubscribeApiResponse {
 // rendered, logged, or shipped to the browser bundle.
 async function viewFromToken(token: string): Promise<UnsubscribeView> {
   const apiUrl = (process.env.API_URL ?? process.env.NEXT_PUBLIC_API_URL) || 'http://localhost:8080';
-  const endpoint = `${apiUrl}/api/v1/notifications/unsubscribe?token=${encodeURIComponent(token)}`;
   try {
-    const response = await fetch(endpoint, {
-      headers: { Accept: 'application/json' },
+    const result = await createServerClient({ baseUrl: apiUrl }).request<UnsubscribeApiResponse>({
+      method: 'GET',
+      path: '/api/v1/notifications/unsubscribe',
+      params: { token },
       cache: 'no-store',
     });
-    if (!response.ok) {
+    if (!result.ok) {
       // 400 invalid token / 422 transactional scope — both render as invalid.
       return { state: 'invalid', scope: 'all', value: null };
     }
-    const data = (await response.json()) as UnsubscribeApiResponse;
+    const data = result.data;
     if (data.status !== 'unsubscribed') {
       return { state: 'invalid', scope: 'all', value: null };
     }

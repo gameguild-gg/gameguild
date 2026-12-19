@@ -3,9 +3,11 @@
 /**
  * Server actions and queries for the public course-proposal pipeline (issue #105).
  *
- * Uses plain fetch against the public API endpoints (same pattern as
- * lib/contact/actions.ts) so the page does not depend on session state.
+ * Uses the generated API client against the public API endpoints so the page
+ * does not depend on session state.
  */
+
+import { createServerClient } from '@game-guild/client';
 
 export interface PublicCourseProposal {
     id: string;
@@ -23,6 +25,10 @@ type ActionResult = { success: true; message: string } | { success: false; error
 
 function getApiUrl(): string {
     return (process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080').replace(/\/$/, '');
+}
+
+function createPublicApiClient() {
+    return createServerClient({ baseUrl: getApiUrl() });
 }
 
 function getFirstProblemDetailError(payload: unknown): string | null {
@@ -66,14 +72,12 @@ export async function getPublishedProposal(slug: string): Promise<PublicCoursePr
     if (!normalized) return null;
 
     try {
-        const response = await fetch(
-            `${getApiUrl()}/v1/content/course-proposals/by-slug/${encodeURIComponent(normalized)}`,
-            { cache: 'no-store' },
-        );
-        if (!response.ok) {
-            return null;
-        }
-        return (await response.json()) as PublicCourseProposal;
+        const result = await createPublicApiClient().request<PublicCourseProposal>({
+            method: 'GET',
+            path: `/v1/content/course-proposals/by-slug/${encodeURIComponent(normalized)}`,
+            cache: 'no-store',
+        });
+        return result.ok ? result.data : null;
     } catch {
         return null;
     }
@@ -102,10 +106,10 @@ export async function submitProposalInterestAction(input: ProposalInterestInput)
     }
 
     try {
-        const response = await fetch(`${getApiUrl()}/v1/marketing/leads`, {
+        const result = await createPublicApiClient().request<unknown>({
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
+            path: '/v1/marketing/leads',
+            body: {
                 source: 'course-proposal',
                 name: input.name.trim(),
                 email: input.email.trim(),
@@ -113,20 +117,14 @@ export async function submitProposalInterestAction(input: ProposalInterestInput)
                 message: input.message.trim(),
                 pagePath: input.pagePath,
                 locale: input.locale,
-            }),
+            },
             cache: 'no-store',
         });
 
-        if (!response.ok) {
-            let payload: unknown = null;
-            try {
-                payload = await response.json();
-            } catch {
-                payload = null;
-            }
+        if (!result.ok) {
             return {
                 success: false,
-                error: getFirstProblemDetailError(payload) || 'Failed to register your interest. Please try again.',
+                error: getFirstProblemDetailError(result.error.metadata?.problem) || 'Failed to register your interest. Please try again.',
             };
         }
 
@@ -163,30 +161,24 @@ export async function submitCourseProposalAction(input: CourseProposalSubmission
     }
 
     try {
-        const response = await fetch(`${getApiUrl()}/v1/content/course-proposals`, {
+        const result = await createPublicApiClient().request<unknown>({
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
+            path: '/v1/content/course-proposals',
+            body: {
                 courseTitle: input.courseTitle.trim(),
                 pitch: input.pitch?.trim() || undefined,
                 audience: input.audience?.trim() || undefined,
                 proposerName: input.proposerName.trim(),
                 proposerEmail: input.proposerEmail.trim(),
                 metadata: input.metadata?.trim() || undefined,
-            }),
+            },
             cache: 'no-store',
         });
 
-        if (!response.ok) {
-            let payload: unknown = null;
-            try {
-                payload = await response.json();
-            } catch {
-                payload = null;
-            }
+        if (!result.ok) {
             return {
                 success: false,
-                error: getFirstProblemDetailError(payload) || 'Failed to submit your proposal. Please try again.',
+                error: getFirstProblemDetailError(result.error.metadata?.problem) || 'Failed to submit your proposal. Please try again.',
             };
         }
 

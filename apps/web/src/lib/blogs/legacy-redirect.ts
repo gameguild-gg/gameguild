@@ -6,7 +6,7 @@
  * intermediate hop is never indexed — crawlers consolidate on the internal URL.
  */
 
-import { assertSafeServiceUrl } from '@/lib/security/safe-remote-url';
+import { createServerClient } from '@game-guild/client';
 
 export const dynamic = 'force-dynamic';
 
@@ -26,22 +26,19 @@ interface LegacyResolution {
 }
 
 export async function resolveLegacyBlogSlug(slug: string): Promise<LegacyResolution | null> {
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), LEGACY_RESOLVE_TIMEOUT_MS);
   try {
-    const response = await fetch(
-      assertSafeServiceUrl(
-        `${apiBaseUrl}/api/social/blog/public/resolve-legacy/${encodeURIComponent(slug)}`,
-        apiBaseUrl,
-      ),
-      { signal: controller.signal, cache: 'no-store', redirect: 'error' },
-    );
-    if (!response.ok) return null;
-    return (await response.json().catch(() => null)) as LegacyResolution | null;
+    const client = createServerClient({
+      baseUrl: apiBaseUrl,
+      timeout: Number.isFinite(LEGACY_RESOLVE_TIMEOUT_MS) ? LEGACY_RESOLVE_TIMEOUT_MS : 10_000,
+    });
+    const result = await client.request<LegacyResolution | null>({
+      method: 'GET',
+      path: `/api/social/blog/public/resolve-legacy/${encodeURIComponent(slug)}`,
+      cache: 'no-store',
+    });
+    return result.ok ? result.data : null;
   } catch {
     return null;
-  } finally {
-    clearTimeout(timeout);
   }
 }
 

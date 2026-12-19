@@ -2,6 +2,7 @@ import {
   AuthServiceUnavailableError,
   CredentialsSignInError,
   MfaRequiredError,
+  createClient,
   parseMfaEnrollmentOffer,
   parseBackendAuthResponse,
   type CredentialsProviderConfig,
@@ -43,18 +44,16 @@ export function createMagicLinkCredentialsAuthorize(
     const userAgent = request?.headers.get("user-agent");
     if (userAgent) headers["User-Agent"] = userAgent;
 
-    let response: Response;
+    let apiResult: Awaited<ReturnType<ReturnType<typeof createClient>["requestRaw"]>>;
     try {
-      response = await fetch(
-        new URL(MAGIC_LINK_CONSUME_PATH, apiUrl),
-        {
-          method: "POST",
-          headers,
-          body: JSON.stringify(body),
-          cache: "no-store",
-          credentials: "omit",
-        },
-      );
+      apiResult = await createClient({ baseUrl: apiUrl }).requestRaw<unknown>({
+        method: "POST",
+        path: MAGIC_LINK_CONSUME_PATH,
+        headers,
+        body,
+        cache: "no-store",
+        credentials: "omit",
+      });
     } catch (error) {
       throw new AuthServiceUnavailableError(
         "Authentication service is unreachable. Please try again.",
@@ -62,21 +61,18 @@ export function createMagicLinkCredentialsAuthorize(
       );
     }
 
-    if (!response.ok) {
-      if (response.status >= 500) throw new AuthServiceUnavailableError();
+    if (!apiResult.ok) {
+      if (apiResult.error.status === 0 || apiResult.error.status >= 500 || apiResult.error.code === "PARSE_ERROR") {
+        throw new AuthServiceUnavailableError(
+          "The authentication service returned an invalid response.",
+        );
+      }
       throw new CredentialsSignInError(
         "This sign-in link is invalid or has expired.",
       );
     }
 
-    let data: unknown;
-    try {
-      data = await response.json();
-    } catch {
-      throw new AuthServiceUnavailableError(
-        "The authentication service returned an invalid response.",
-      );
-    }
+    const data: unknown = apiResult.data.data;
 
     if (typeof data !== "object" || data === null || Array.isArray(data)) {
       throw new AuthServiceUnavailableError(

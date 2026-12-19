@@ -1,5 +1,6 @@
 "use client";
 
+import { createBrowserApiClient } from "@/lib/api/browser-client";
 import { useCallback, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import { useAuth } from "@game-guild/client/react";
@@ -169,28 +170,29 @@ function WalletButtonGroup({
   const transport = useMemo<SiweTransport>(
     () => ({
       getChallenge: async (request) => {
-        const response = await fetch(CHALLENGE_ENDPOINT, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            walletAddress: request.walletAddress,
-            chainId: request.chainId,
-            turnstileToken: turnstileTokenRef.current,
-          }),
-        }).catch((error) => {
+        const result = await createBrowserApiClient()
+          .request<{
+            challenge?: string;
+            nonce?: string;
+            expiresAt?: string;
+          }>({
+            method: "POST",
+            path: CHALLENGE_ENDPOINT,
+            body: {
+              walletAddress: request.walletAddress,
+              chainId: request.chainId,
+              turnstileToken: turnstileTokenRef.current,
+            },
+          })
+          .catch((error) => {
+            resetTurnstile();
+            throw error;
+          });
+        const data = result.ok ? result.data : null;
+        if (!data?.challenge || !data.nonce) {
           resetTurnstile();
-          throw error;
-        });
-        const data = (await response.json().catch(() => null)) as {
-          challenge?: string;
-          nonce?: string;
-          expiresAt?: string;
-          message?: string;
-          error?: string;
-        } | null;
-        if (!response.ok || !data?.challenge || !data.nonce) {
-          resetTurnstile();
-          throw new Error(data?.message ?? data?.error ?? "challenge_failed");
+          const problem = result.ok ? null : (result.error.metadata?.problem as { message?: string; error?: string } | undefined);
+          throw new Error(problem?.message ?? problem?.error ?? "challenge_failed");
         }
         return { challenge: data.challenge, nonce: data.nonce, expiresAt: data.expiresAt };
       },

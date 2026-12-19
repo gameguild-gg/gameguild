@@ -1,5 +1,6 @@
 "use client";
 
+import { createBrowserApiClient } from "@/lib/api/browser-client";
 import { LearnerLessonRenderer } from "@/components/learning/learner-lesson-renderer";
 import { LessonCodeEditor } from "@/components/learning/console/courses/[course]/content/[contentId]/lesson-code-editor";
 import { LessonContentEditor } from "@/components/learning/console/courses/[course]/content/[contentId]/lesson-content-editor";
@@ -640,19 +641,25 @@ export function LessonAuthoringWorkspace({
 
       while (!abortController.signal.aborted) {
         try {
-          const response = await fetch(
-            `/api/learning/authoring/${encodeURIComponent(courseId)}/${encodeURIComponent(item.id)}/runs/${encodeURIComponent(run.id)}/stream`,
-            {
-              headers: lastEventId
-                ? { "Last-Event-ID": String(lastEventId) }
-                : {},
-              signal: abortController.signal,
-            },
-          );
-          if (!response.ok || !response.body)
+          const streamResult = await createBrowserApiClient().requestRaw<
+            ReadableStream<Uint8Array> | null
+          >({
+            method: "GET",
+            path: `/api/learning/authoring/${encodeURIComponent(courseId)}/${encodeURIComponent(item.id)}/runs/${encodeURIComponent(run.id)}/stream`,
+            headers: lastEventId ? { "Last-Event-ID": String(lastEventId) } : undefined,
+            responseType: "stream",
+            signal: abortController.signal,
+          });
+          if (!streamResult.ok) {
+            if (streamResult.error.code === "NETWORK_ERROR" || streamResult.error.code === "TIMEOUT") {
+              throw streamResult.error.cause;
+            }
+            throw new Error("The Copilot stream could not be opened.");
+          }
+          if (!streamResult.data.data)
             throw new Error("The Copilot stream could not be opened.");
           reconnectAttempts = 0;
-          const reader = response.body.getReader();
+          const reader = streamResult.data.data.getReader();
           const decoder = new TextDecoder();
           let buffer = "";
           while (true) {

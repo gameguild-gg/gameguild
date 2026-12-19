@@ -36,14 +36,12 @@ describe('audit replay capture proxy', () => {
     const response = await GET(request);
 
     expect(response.status).toBe(200);
-    expect(mocks.fetch).toHaveBeenCalledWith(
+    const [url, init] = mocks.fetch.mock.calls[0];
+    expect(String(url)).toBe(
       'http://localhost:8080/v1/admin/audit-logs/replay/snapshots?start=2026-10-13T09%3A00%3A00Z&end=2026-10-13T10%3A00%3A00Z',
-      expect.objectContaining({
-        cache: 'no-store',
-        headers: { authorization: 'Bearer admin-token', accept: 'application/json' },
-        signal: request.signal,
-      }),
     );
+    expect(init).toMatchObject({ cache: 'no-store', signal: request.signal });
+    expect(new Headers(init.headers).get('authorization')).toBe('Bearer admin-token');
     const body = (await response.json()) as { json: string; sha256: string; tenantId: string | null };
     expect(body.json).toBe('{"schemaVersion":1}');
     expect(body.sha256).toBe('a'.repeat(64));

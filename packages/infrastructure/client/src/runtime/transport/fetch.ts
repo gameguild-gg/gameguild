@@ -128,14 +128,21 @@ async function executeRequest<T>(transportConfig: TransportConfig, requestConfig
   }
 
   // Build request options
-  const options: RequestInit = {
+  const options: RequestInit & { next?: { revalidate?: number | false; tags?: string[] } } = {
     method: requestConfig.method,
-    // Origin validation applies to this request, not an unvalidated redirect target.
-    redirect: 'error',
+    // Origin validation applies to this request; redirects stay refused unless
+    // the caller opts in for endpoints that hand off to a signed CDN URL.
+    redirect: requestConfig.redirect ?? 'error',
     cache: requestConfig.cache ?? transportConfig.cache,
     headers,
     signal: requestConfig.signal,
+    ...(requestConfig.credentials ? { credentials: requestConfig.credentials } : {}),
   };
+
+  // Next.js cache directives travel outside RequestInit.
+  if (requestConfig.next) {
+    options.next = requestConfig.next;
+  }
 
   // Add body for non-GET requests
   if (requestConfig.body !== undefined && requestConfig.method !== 'GET' && requestConfig.method !== 'HEAD') {
@@ -147,6 +154,8 @@ async function executeRequest<T>(transportConfig: TransportConfig, requestConfig
   let timeoutId: ReturnType<typeof setTimeout> | undefined;
   let deadline: Promise<never> | undefined;
 
+  // Deadline wiring: an explicit caller signal aborts on its own; a timeout
+  // only applies when none was supplied. This is a no-op when neither exists.
   if (timeout && !requestConfig.signal) {
     const abortController = new AbortController();
     options.signal = abortController.signal;
@@ -184,6 +193,13 @@ async function executeRequest<T>(transportConfig: TransportConfig, requestConfig
       data = undefined as T;
     } else if (requestConfig.responseType === 'blob') {
       data = (await response.blob()) as T;
+    } else if (requestConfig.responseType === 'stream') {
+      // Unbuffered passthrough for SSE / Range media: the caller owns the stream.
+      data = (response.body ?? null) as T;
+    } else if (requestConfig.responseType === 'text') {
+      // Raw body passthrough: callers that verify a server-side digest need the
+      // exact bytes, not a round-tripped JSON re-serialization.
+      data = (await response.text()) as T;
     } else {
       const contentType = response.headers.get('Content-Type');
       if (contentType?.includes('application/json')) {
@@ -199,7 +215,10 @@ async function executeRequest<T>(transportConfig: TransportConfig, requestConfig
             name: 'ApiError',
             code: 'PARSE_ERROR',
             message: `Failed to parse JSON response: ${truncated}`,
-            status: response.status,
+            // A declared-JSON body that will not parse is a broken upstream
+            // response: surface it as a gateway failure, never as its HTTP 2xx.
+            status: 502,
+            ...(text ? { metadata: { problem: text } } : {}),
           };
           // Copy metrics key if present
           const metricsKey = (requestConfig as RequestConfig & { _metricsKey?: string })._metricsKey;
@@ -213,7 +232,15 @@ async function executeRequest<T>(transportConfig: TransportConfig, requestConfig
         const contentDisposition = response.headers.get('Content-Disposition');
         const mediaType = contentType?.split(';')[0].trim().toLowerCase();
         const binary = mediaType === 'application/zip' || mediaType === 'application/octet-stream';
-        data = binary || contentDisposition?.toLowerCase().includes('attachment') ? ((await response.blob()) as T) : ((await response.text()) as T);
+        if (binary || contentDisposition?.toLowerCase().includes('attachment')) {
+          data = (await response.blob()) as T;
+        } else {
+          const text = await response.text();
+          // Bodies whose type was lost in transit (proxies, `new Response("...")`
+          // defaults to text/plain) are JSON in practice; sniff those only.
+          const sniffable = !contentType || mediaType === 'text/plain';
+          data = (sniffable && /^[\s]*[[{]/.test(text) ? safeJson(text) : text) as T;
+        }
       }
     }
 
@@ -247,6 +274,14 @@ async function executeRequest<T>(transportConfig: TransportConfig, requestConfig
 /**
  * Build full URL with base URL, path, and query parameters
  */
+function safeJson(text: string): unknown {
+  try {
+    return JSON.parse(text);
+  } catch {
+    return text;
+  }
+}
+
 function buildUrl(
   baseUrl: string,
   path: string,

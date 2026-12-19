@@ -1,5 +1,5 @@
 import { getToken } from '@/auth';
-import { assertSafeServiceUrl } from '@/lib/security/safe-remote-url';
+import { createServerClient, type ApiError } from '@game-guild/client';
 import { NextRequest, NextResponse } from 'next/server';
 
 const DEFAULT_API_URL = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
@@ -12,17 +12,24 @@ function jsonError(message: string, status: number): NextResponse {
   return NextResponse.json({ error: message }, { status });
 }
 
-async function getBackendError(response: Response): Promise<string> {
-  try {
-    const body = await response.json();
-    if (typeof body?.title === 'string') return body.title;
-    if (typeof body?.error === 'string') return body.error;
-    if (typeof body?.message === 'string') return body.message;
-  } catch {
-    // Use the HTTP status text below.
-  }
+function getBackendError(error: ApiError): string {
+  const problem = (error.metadata?.problem ?? {}) as {
+    title?: unknown;
+    error?: unknown;
+    message?: unknown;
+    detail?: unknown;
+  };
+  const candidate = [problem.title, problem.error, problem.message, problem.detail].find(
+    (value): value is string => typeof value === 'string' && value.trim().length > 0,
+  );
+  return candidate ?? error.message ?? 'Backend request failed.';
+}
 
-  return response.statusText || 'Backend request failed.';
+function certClient(token?: string) {
+  return createServerClient({
+    baseUrl: getApiUrl(),
+    ...(token ? { auth: { getAccessToken: () => Promise.resolve(token) } } : {}),
+  });
 }
 
 async function getAuthHeader(): Promise<Record<string, string> | NextResponse> {
@@ -35,22 +42,16 @@ async function getAuthHeader(): Promise<Record<string, string> | NextResponse> {
 }
 
 async function getJson<T>(path: string, authHeader?: Record<string, string>): Promise<T | null> {
-  const response = await fetch(assertSafeServiceUrl(`${getApiUrl()}${path}`, getApiUrl()), {
-    redirect: 'error',
-    method: 'GET',
-    headers: authHeader,
-    cache: 'no-store',
-  });
+  const token = authHeader?.Authorization?.replace(/^Bearer\s+/i, '');
+  const result = await certClient(token).request<T>({ method: 'GET', path, cache: 'no-store' });
 
-  if (response.status === 404 || response.status === 403 || response.status === 401) {
+  if (result.ok) return result.data;
+
+  if (result.error.status === 404 || result.error.status === 403 || result.error.status === 401) {
     return null;
   }
 
-  if (!response.ok) {
-    throw new Error(await getBackendError(response));
-  }
-
-  return (await response.json()) as T;
+  throw new Error(getBackendError(result.error));
 }
 
 interface CertificateTemplateDto {
@@ -171,20 +172,17 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return jsonError('templateId, enrollmentId, userId, and courseId are required to issue a certificate.', 400);
   }
 
-  const response = await fetch(assertSafeServiceUrl(`${getApiUrl()}/api/certificates/issue`, getApiUrl()), {
-    redirect: 'error',
+  const token = authHeader.Authorization.replace(/^Bearer\s+/i, '');
+  const result = await certClient(token).request<unknown>({
     method: 'POST',
-    headers: {
-      ...authHeader,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ templateId, enrollmentId, userId, courseId }),
+    path: '/api/certificates/issue',
+    body: { templateId, enrollmentId, userId, courseId },
     cache: 'no-store',
   });
 
-  if (!response.ok) {
-    return jsonError(await getBackendError(response), response.status);
+  if (!result.ok) {
+    return jsonError(getBackendError(result.error), result.error.status);
   }
 
-  return NextResponse.json(await response.json(), { status: response.status });
+  return NextResponse.json(result.data, { status: 200 });
 }

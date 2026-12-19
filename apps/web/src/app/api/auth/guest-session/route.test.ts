@@ -192,14 +192,10 @@ describe('guest-session proxy', () => {
       const response = await GET(request);
 
       expect(response.status).toBe(200);
-      expect(mocks.fetch).toHaveBeenCalledWith(
-        'http://localhost:8080/v1/auth/guest-session',
-        expect.objectContaining({
-          cache: 'no-store',
-          headers: { authorization: 'Bearer guest-access-token' },
-          signal: request.signal,
-        }),
-      );
+      const [url, init] = mocks.fetch.mock.calls[0];
+      expect(String(url)).toBe('http://localhost:8080/v1/auth/guest-session');
+      expect(init).toMatchObject({ cache: 'no-store', signal: request.signal });
+      expect(new Headers(init.headers).get('authorization')).toBe('Bearer guest-access-token');
       expect(response.headers.get('cache-control')).toBe('no-store');
     });
 

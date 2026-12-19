@@ -2,7 +2,7 @@
 
 import { verifyTurnstileToken } from '@/lib/antibot/turnstile';
 import { forwardedIpHeaders } from '@/lib/server/forwarded-headers';
-import { assertSafeServiceUrl } from '@/lib/security/safe-remote-url';
+import { createServerClient } from '@game-guild/client';
 
 type ContactLeadInput = {
     name: string;
@@ -57,13 +57,23 @@ function getFirstProblemDetailError(payload: unknown): string | null {
 }
 
 async function postLead(body: Record<string, string | undefined>) {
-    const url = getApiUrl();
-    return fetch(assertSafeServiceUrl(`${url}/v1/marketing/leads`, url), {
+    const result = await createServerClient({ baseUrl: getApiUrl() }).request<unknown>({
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...(await forwardedIpHeaders()) },
-        body: JSON.stringify(body),
+        path: '/v1/marketing/leads',
+        headers: await forwardedIpHeaders(),
+        body,
         cache: 'no-store',
     });
+    // Response-shaped wrapper keeps the fetch-era callers until they migrate.
+    return result.ok
+        ? Response.json(result.data ?? {})
+        : new Response(
+              JSON.stringify(result.error.metadata?.problem ?? { error: result.error.message }),
+              {
+                  status: result.error.status >= 400 && result.error.status <= 599 ? result.error.status : 502,
+                  headers: { 'content-type': 'application/json' },
+              },
+          );
 }
 
 export async function subscribeNewsletterAction(input: { email: string; locale: string; turnstileToken: string | null }): Promise<'success' | 'invalid' | 'error'> {
@@ -108,29 +118,29 @@ export async function submitContactLeadAction(input: ContactLeadInput): Promise<
     }
 
     try {
-        const response = await postLead({
-            source: 'contact',
-            name: input.name.trim(),
-            email: input.email.trim(),
-            company: input.company?.trim() || undefined,
-            topic: input.topic.trim(),
-            message: input.message.trim(),
-            pagePath: input.pagePath,
-            locale: input.locale,
+        // The generated client replaces develop's hand-rolled postLead for the
+        // contact surface; subscribeNewsletterAction still uses postLead below.
+        const result = await createServerClient({ baseUrl: getApiUrl() }).request<unknown>({
+            method: 'POST',
+            path: '/v1/marketing/leads',
+            headers: await forwardedIpHeaders(),
+            body: {
+                source: 'contact',
+                name: input.name.trim(),
+                email: input.email.trim(),
+                company: input.company?.trim() || undefined,
+                topic: input.topic.trim(),
+                message: input.message.trim(),
+                pagePath: input.pagePath,
+                locale: input.locale,
+            },
+            cache: 'no-store',
         });
 
-        if (!response.ok) {
-            let payload: unknown = null;
-
-            try {
-                payload = await response.json();
-            } catch {
-                payload = null;
-            }
-
+        if (!result.ok) {
             return {
                 success: false,
-                error: getFirstProblemDetailError(payload) || 'Failed to submit your message. Please try again.',
+                error: getFirstProblemDetailError(result.error.metadata?.problem) || 'Failed to submit your message. Please try again.',
             };
         }
 

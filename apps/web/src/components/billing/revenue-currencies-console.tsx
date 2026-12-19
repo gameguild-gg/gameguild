@@ -1,5 +1,6 @@
 'use client';
 
+import { createBrowserApiClient } from '@/lib/api/browser-client';
 import { Button } from '@game-guild/ui/components/button';
 import {
   Table,
@@ -94,12 +95,13 @@ export function RevenueCurrenciesConsole({ initialDataset }: { initialDataset: R
   const load = React.useCallback((days: number) => {
     startTransition(async () => {
       try {
-        const response = await fetch(`/api/billing/revenue-currencies?days=${days}`, {
-          credentials: 'same-origin',
+        const result = await createBrowserApiClient().request<RevenueCurrenciesDataset>({
+          method: 'GET',
+          path: '/api/billing/revenue-currencies',
+          params: { days },
         });
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const payload = (await response.json()) as RevenueCurrenciesDataset;
-        setDataset(payload);
+        if (!result.ok) throw new Error(`HTTP ${result.error.status}`);
+        setDataset(result.data);
         setError(null);
       } catch (cause) {
         setError(cause instanceof Error ? cause.message : 'unknown error');

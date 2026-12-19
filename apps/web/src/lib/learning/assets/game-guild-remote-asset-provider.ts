@@ -13,7 +13,7 @@ import type {
   AssetUploadInput,
   RemoteAssetProvider,
 } from "@game-guild/assets/providers";
-import { assertSafeRemoteUrl } from "@/lib/security/safe-remote-url";
+import { createBrowserApiClient } from "@/lib/api/browser-client";
 
 interface ApiAssetContent {
   contentHash: string;
@@ -70,9 +70,13 @@ function toRecord(asset: ApiAsset): AssetRecord {
   };
 }
 
-async function readAsset(response: Response): Promise<AssetRecord> {
-  if (!response.ok) throw apiError(response.status, "The asset request failed");
-  return toRecord(await response.json() as ApiAsset);
+type AssetRequestResult = Awaited<
+  ReturnType<ReturnType<typeof createBrowserApiClient>["requestRaw"]>
+>;
+
+function readAsset(result: AssetRequestResult): AssetRecord {
+  if (!result.ok) throw apiError(result.error.status, "The asset request failed");
+  return toRecord(result.data.data as ApiAsset);
 }
 
 export class GameGuildRemoteAssetProvider implements RemoteAssetProvider {
@@ -93,83 +97,99 @@ export class GameGuildRemoteAssetProvider implements RemoteAssetProvider {
     const scope = requiredScope(context);
     const records: AssetRecord[] = [];
     for (const file of files) {
-      const existing = await fetch(assertSafeRemoteUrl(`/api/assets/${encodeURIComponent(file.id)}?includeContent=true`), {
-        redirect: "error",
+      const existing = await createBrowserApiClient().requestRaw<unknown>({
+        method: "GET",
+        path: `/api/assets/${encodeURIComponent(file.id)}`,
+        params: { includeContent: true },
         cache: "no-store",
         signal: context.signal,
       });
       if (existing.ok) {
-        const record = await readAsset(existing);
+        const record = readAsset(existing);
         if (record.scope?.type !== scope.type || record.scope.id !== scope.id) {
           throw new AssetError("invalid", "The asset identifier belongs to another scope");
         }
         records.push(record);
         continue;
       }
-      if (existing.status !== 404) throw apiError(existing.status, "The asset lookup failed");
+      if (existing.error.status !== 404) throw apiError(existing.error.status, "The asset lookup failed");
 
-      const query = new URLSearchParams({
-        referenceId: file.id,
-        displayName: file.name,
-        accessPolicy: "Private",
-        parentResourceType: scope.type,
-        parentResourceId: scope.id,
-      });
       const body = new FormData();
       body.set("file", file.blob, file.name);
-      const uploaded = await fetch(assertSafeRemoteUrl(`/api/assets?${query}`), {
-        redirect: "error",
+      const uploaded = await createBrowserApiClient().requestRaw<{ assetReferenceId?: string }>({
         method: "POST",
+        path: "/api/assets",
+        params: {
+          referenceId: file.id,
+          displayName: file.name,
+          accessPolicy: "Private",
+          parentResourceType: scope.type,
+          parentResourceId: scope.id,
+        },
         body,
         cache: "no-store",
         signal: context.signal,
       });
-      if (!uploaded.ok) throw apiError(uploaded.status, "The asset upload failed");
-      const result = await uploaded.json() as { assetReferenceId?: string };
-      if (result.assetReferenceId !== file.id) {
+      if (!uploaded.ok) throw apiError(uploaded.error.status, "The asset upload failed");
+      if (uploaded.data.data?.assetReferenceId !== file.id) {
         throw new AssetError("corrupt", "The asset service changed the portable identifier");
       }
-      records.push(await readAsset(await fetch(assertSafeRemoteUrl(`/api/assets/${encodeURIComponent(file.id)}?includeContent=true`),
-        { cache: "no-store", signal: context.signal, redirect: "error" },
-      )));
+      records.push(
+        readAsset(
+          await createBrowserApiClient().requestRaw<unknown>({
+            method: "GET",
+            path: `/api/assets/${encodeURIComponent(file.id)}`,
+            params: { includeContent: true },
+            cache: "no-store",
+            signal: context.signal,
+          }),
+        ),
+      );
     }
     return records;
   }
 
   async get(uri: AssetRecord["uri"], context: AssetProviderContext): Promise<AssetRecord | null> {
     const id = uri.slice("asset://".length);
-    const response = await fetch(assertSafeRemoteUrl(`/api/assets/${encodeURIComponent(id)}?includeContent=true`), {
-      redirect: "error",
+    const result = await createBrowserApiClient().requestRaw<unknown>({
+      method: "GET",
+      path: `/api/assets/${encodeURIComponent(id)}`,
+      params: { includeContent: true },
       cache: "no-store",
       signal: context.signal,
     });
-    if (response.status === 404) return null;
-    return readAsset(response);
+    if (!result.ok && result.error.status === 404) return null;
+    return readAsset(result);
   }
 
   async list(query: AssetQuery, context: AssetProviderContext): Promise<AssetPage> {
     const scope = query.scope ?? requiredScope(context);
-    const params = new URLSearchParams({ resourceType: scope.type, resourceId: scope.id });
-    if (query.search) params.set("search", query.search);
-    if (query.limit) params.set("limit", String(query.limit));
-    const response = await fetch(assertSafeRemoteUrl(`/api/assets?${params}`), {
-      redirect: "error",
+    const result = await createBrowserApiClient().request<{ items: ApiAsset[] }>({
+      method: "GET",
+      path: "/api/assets",
+      params: {
+        resourceType: scope.type,
+        resourceId: scope.id,
+        ...(query.search ? { search: query.search } : {}),
+        ...(query.limit ? { limit: query.limit } : {}),
+      },
       cache: "no-store",
       signal: context.signal,
     });
-    if (!response.ok) throw apiError(response.status, "The asset library request failed");
-    const payload = await response.json() as { items: ApiAsset[] };
-    return { items: payload.items.map(toRecord) };
+    if (!result.ok) throw apiError(result.error.status, "The asset library request failed");
+    return { items: result.data.items.map(toRecord) };
   }
 
   async download(record: AssetRecord, context: AssetProviderContext): Promise<AssetDownload> {
-    const response = await fetch(assertSafeRemoteUrl(this.contentUrl(record.id)), {
-      redirect: "error",
+    const result = await createBrowserApiClient().request<Blob>({
+      method: "GET",
+      path: this.contentUrl(record.id),
+      responseType: "blob",
       cache: "no-store",
       signal: context.signal,
     });
-    if (!response.ok) throw apiError(response.status, "The asset download failed");
-    return { blob: await response.blob(), record };
+    if (!result.ok) throw apiError(result.error.status, "The asset download failed");
+    return { blob: result.data, record };
   }
 
   async resolveUrl(record: AssetRecord): Promise<{ url: string; release: () => void }> {
@@ -178,26 +198,25 @@ export class GameGuildRemoteAssetProvider implements RemoteAssetProvider {
   }
 
   async delete(record: AssetRecord, context: AssetProviderContext): Promise<void> {
-    const response = await fetch(assertSafeRemoteUrl(`/api/assets/${encodeURIComponent(record.id)}`), {
-      redirect: "error",
+    const result = await createBrowserApiClient().request<unknown>({
       method: "DELETE",
+      path: `/api/assets/${encodeURIComponent(record.id)}`,
       cache: "no-store",
       signal: context.signal,
     });
-    if (!response.ok && response.status !== 404) throw apiError(response.status, "The asset delete failed");
+    if (!result.ok && result.error.status !== 404) throw apiError(result.error.status, "The asset delete failed");
   }
 
   async rename(id: string, displayName: string, context: AssetProviderContext): Promise<AssetRecord> {
-    const response = await fetch(assertSafeRemoteUrl(`/api/assets/${encodeURIComponent(id)}`), {
-      redirect: "error",
+    const result = await createBrowserApiClient().requestRaw<unknown>({
       method: "PATCH",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ displayName }),
+      path: `/api/assets/${encodeURIComponent(id)}`,
+      body: { displayName },
       cache: "no-store",
       signal: context.signal,
     });
-    if (!response.ok) throw apiError(response.status, "The asset rename failed");
-    return readAsset(response);
+    if (!result.ok) throw apiError(result.error.status, "The asset rename failed");
+    return readAsset(result);
   }
 
   private contentUrl(id: string): string {
