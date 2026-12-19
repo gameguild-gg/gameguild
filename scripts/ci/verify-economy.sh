@@ -781,8 +781,13 @@ report_whole_solution_test_exit() {
   printf 'Whole-solution test project %s exited with status %s in stage %s (budget %s): %s printed test results, TRX %s\n' \
     "$test_name" "$status" "$gate_stage" "$budget" "$completed" \
     "$([[ -f "$trx_path" ]] && printf 'present' || printf 'missing')" >&2
-  if [[ "$status" == 124 || "$status" == 137 ]]; then
+  if [[ "$status" == 124 ]]; then
     printf 'It was killed at its budget; the per-test hang detector did not end the run first.\n' >&2
+  elif [[ "$status" == 137 ]]; then
+    # timeout answers 124 when the budget expires. 137 only says that SIGKILL
+    # reached the test process: the budget's kill-after stage, or a kill from
+    # outside the run such as the memory killer.
+    printf 'It was sent SIGKILL: the kill-after stage of its budget, or a kill from outside the run such as the memory killer.\n' >&2
   fi
   [[ -z "$last_result" ]] || printf 'Last printed test result: %s\n' "$last_result" >&2
 }

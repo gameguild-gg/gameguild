@@ -421,6 +421,13 @@ SCRIPT
   status=$?
   assert_equal "$status" 1 'a failed project keeps its exit status' || return 1
   grep -Fq 'exited with status 1 in stage whole-solution-tests (budget 60m): 2 printed test results, TRX present' <<< "$output" || return 1
+  ! grep -Fq 'killed at its budget' <<< "$output" || return 1
+  rm -rf "$fixture_root/api-suite-exit"
+  output="$(bash "$runner" "$fixture_root/api-suite-exit" 137 2>&1)"
+  status=$?
+  assert_equal "$status" 137 'a SIGKILLed project keeps its exit status' || return 1
+  grep -Fq 'exited with status 137 in stage whole-solution-tests (budget 60m): 2 printed test results, TRX missing' <<< "$output" || return 1
+  grep -Fq 'It was sent SIGKILL' <<< "$output" || return 1
   ! grep -Fq 'killed at its budget' <<< "$output"
 }
 
