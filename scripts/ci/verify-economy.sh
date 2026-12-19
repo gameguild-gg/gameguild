@@ -26,11 +26,18 @@ regression_shard="${ECONOMY_REGRESSION_SHARD:-all}"
 test_result_line='^  (Passed|Failed|Skipped) .*[[][^][]*[]]$'
 # The lines VSTest prints itself at that verbosity.
 vstest_line='^(Test [Rr]un|A total of|Starting test execution|Results File:|Data collector|The active test run|[.]NET Test|Passed!|Failed!|Aborted!|[[]xUnit)'
-# At that verbosity VSTest also prints the console output of the application under
-# test. In the first run of the unsharded HTTP suite, 50475866353 on 2026-12-19, that
-# was 714,679 lines in 25 minutes against 685 results, and a startup line such as
-# "      Skipped Asset Storage Service" counted as a skipped test. When this is set,
-# run_logged keeps the two shapes above and leaves the rest out.
+# Console lines of the application under test: its loggers, bare or behind the
+# timestamp one host prints first (with a byte-order mark), and the marker that splits
+# one exception stack from the next.
+application_line='^(info|warn|fail|crit|dbug|trce):|^[[][0-9]+:[0-9]+:[0-9]+ [A-Z]+[]]|^--- |20[0-9][0-9]-[0-9][0-9]-[0-9][0-9][T ][0-9:.]+Z? ?((info|warn|fail|crit|dbug|trce):|[[][0-9]+:[0-9]+:[0-9]+ [A-Z]+[]]|[[:space:]][[:space:]])'
+# What the log of the unsharded HTTP suite keeps. At --verbosity normal VSTest also
+# prints the console output of the application under test: in the first run of that
+# suite, 50475866353 on 2026-12-19, 714,679 lines in 25 minutes against 685 results,
+# and a startup line such as "      Skipped Asset Storage Service" counted as a
+# skipped test. A line that starts at column 0 is kept unless it is a log line of the
+# application: it is VSTest's, or the first line of an exception. An indented line is
+# kept only as a test result, under a failed test, or as a build error.
+vstest_output_filter="$test_result_line|$vstest_line|^[^[:space:]]|error [A-Z]+[0-9]+:"
 log_line_filter=''
 
 # shellcheck source=economy-gate.sh
@@ -304,7 +311,18 @@ keep_vstest_lines() {
   # awk, not grep: grep answers 1 when it keeps nothing, and with pipefail that would
   # replace the status of a run killed before its first result. awk answers 0, and it
   # writes each line it keeps at once, so the log shows progress while the run lasts.
-  awk -v keep="$log_line_filter" '$0 ~ keep { print; fflush() }'
+  # A failed test keeps the lines VSTest prints under it, its error message and stack
+  # trace: at most 120 indented lines, and never past the next test result or a log
+  # line of the application. Everywhere else the indented output of the application
+  # is dropped.
+  awk -v keep="$log_line_filter" -v drop="$application_line" '
+    function out() { print; fflush() }
+    BEGIN { left = 0 }
+    /^  (Passed|Failed|Skipped) .*\[[^][]*\]$/ { out(); left = ($0 ~ /^  Failed /) ? 120 : 0; next }
+    $0 ~ drop { left = 0; next }
+    left > 0 && ($0 ~ /^[[:space:]]/ || $0 == "") { out(); left--; next }
+    $0 ~ keep { out() }
+  '
 }
 
 run_logged() {
@@ -851,7 +869,7 @@ run_whole_solution_test_project() {
       # The console output of the hosted application is left out of the log.
       project_timeout="$api_integration_full_timeout"
       test_verbosity=normal
-      log_line_filter="$test_result_line|$vstest_line"
+      log_line_filter="$vstest_output_filter"
     fi
   fi
   run_logged "$project_log" timeout --kill-after=30s "$project_timeout" \
