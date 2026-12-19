@@ -1,4 +1,5 @@
 import { getToken } from '@/auth';
+import { createServerClient, type ApiError } from '@game-guild/client';
 import { verifyTurnstileToken } from '@/lib/antibot/turnstile';
 import { forwardedIpHeaders } from '@/lib/server/forwarded-headers';
 import { NextRequest, NextResponse } from 'next/server';
@@ -54,20 +55,6 @@ async function readRequestBody(request: NextRequest): Promise<Record<string, unk
   }
 }
 
-async function getBackendError(response: Response): Promise<string> {
-  try {
-    const body: unknown = await response.json();
-    if (isJsonObject(body)) {
-      if (typeof body.title === 'string') return body.title;
-      if (typeof body.error === 'string') return body.error;
-      if (typeof body.message === 'string') return body.message;
-    }
-  } catch {
-    // Use the HTTP status text below.
-  }
-
-  return response.statusText || 'Backend request failed.';
-}
 
 function readString(body: Record<string, unknown>, key: string): string | undefined {
   const value = body[key];
@@ -81,6 +68,23 @@ async function getAuthHeader(): Promise<Record<string, string> | NextResponse> {
   }
 
   return { Authorization: `Bearer ${token}` };
+}
+
+function createApiClient(authHeader: Record<string, string>) {
+  const token = authHeader.Authorization?.replace(/^Bearer\s+/i, '');
+  return createServerClient({
+    baseUrl: getApiUrl(),
+    ...(token ? { auth: { getAccessToken: () => Promise.resolve(token) } } : {}),
+  });
+}
+
+function backendError(error: ApiError): string {
+  const problem = (error.metadata?.problem ?? {}) as Record<string, unknown>;
+  for (const key of ['title', 'error', 'message', 'detail']) {
+    const value = problem[key];
+    if (typeof value === 'string' && value.trim().length > 0) return value;
+  }
+  return error.message || 'Backend request failed.';
 }
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
@@ -102,26 +106,22 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     return badRequest('This learning content is not backed by a reportable asset reference yet.');
   }
 
-  const response = await fetch(`${getApiUrl()}/v1/assets/${contentId}:report`, {
+  const result = await createApiClient(authHeader).requestRaw<unknown>({
     method: 'POST',
-    headers: {
-      ...authHeader,
-      'Content-Type': 'application/json',
-      ...(await forwardedIpHeaders()),
-    },
-    body: JSON.stringify({
+    path: `/v1/assets/${contentId}:report`,
+    headers: await forwardedIpHeaders(),
+    body: {
       reason: mapReason(readString(body, 'reason') ?? readString(body, 'reportType')),
       description: readString(body, 'description') ?? null,
-    }),
+    },
     cache: 'no-store',
   });
 
-  if (!response.ok) {
-    return NextResponse.json({ error: await getBackendError(response) }, { status: response.status });
+  if (!result.ok) {
+    return NextResponse.json({ error: backendError(result.error) }, { status: result.error.status });
   }
 
-  const result = await response.json();
-  return NextResponse.json(result);
+  return NextResponse.json(result.data.data);
 }
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
@@ -133,17 +133,17 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     return badRequest('A valid asset reference id is required to load reports.');
   }
 
-  const response = await fetch(`${getApiUrl()}/v1/admin/assets/${contentId}/reports`, {
+  const result = await createApiClient(authHeader).requestRaw<unknown>({
     method: 'GET',
-    headers: authHeader,
+    path: `/v1/admin/assets/${contentId}/reports`,
     cache: 'no-store',
   });
 
-  if (!response.ok) {
-    return NextResponse.json({ error: await getBackendError(response) }, { status: response.status });
+  if (!result.ok) {
+    return NextResponse.json({ error: backendError(result.error) }, { status: result.error.status });
   }
 
-  return NextResponse.json(await response.json());
+  return NextResponse.json(result.data.data);
 }
 
 export async function PATCH(request: NextRequest): Promise<NextResponse> {
@@ -157,22 +157,19 @@ export async function PATCH(request: NextRequest): Promise<NextResponse> {
     return badRequest('A valid report id is required.');
   }
 
-  const response = await fetch(`${getApiUrl()}/v1/admin/assets/reports/${reportId}:review`, {
+  const result = await createApiClient(authHeader).requestRaw<unknown>({
     method: 'POST',
-    headers: {
-      ...authHeader,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
+    path: `/v1/admin/assets/reports/${reportId}:review`,
+    body: {
       decision: mapReviewDecision(readString(body, 'status')),
       notes: readString(body, 'notes') ?? null,
-    }),
+    },
     cache: 'no-store',
   });
 
-  if (!response.ok) {
-    return NextResponse.json({ error: await getBackendError(response) }, { status: response.status });
+  if (!result.ok) {
+    return NextResponse.json({ error: backendError(result.error) }, { status: result.error.status });
   }
 
-  return NextResponse.json(await response.json());
+  return NextResponse.json(result.data.data);
 }

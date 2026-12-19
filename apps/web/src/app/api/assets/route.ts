@@ -1,4 +1,5 @@
 import { getToken } from "@/auth";
+import { createServerClient } from "@game-guild/client";
 import { type NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -7,17 +8,27 @@ function apiBaseUrl(): string {
   return (process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080").replace(/\/$/, "");
 }
 
-function upstreamResponse(upstream: Response): Promise<Response> {
-  return upstream.arrayBuffer().then((body) => new Response(
-    upstream.status === 204 || upstream.status === 304 ? null : body,
-    {
-    status: upstream.status,
-    statusText: upstream.statusText,
-    headers: {
-      "content-type": upstream.headers.get("content-type") || "application/json",
-      "cache-control": "no-store",
-    },
-  }));
+function assetClient(token: string) {
+  return createServerClient({
+    baseUrl: apiBaseUrl(),
+    auth: { getAccessToken: () => Promise.resolve(token) },
+  });
+}
+
+function upstreamResponse<T>(result: Awaited<ReturnType<ReturnType<typeof assetClient>["requestRaw"]>>): Response {
+  if (!result.ok) {
+    return NextResponse.json(
+      result.error.metadata?.problem ?? { error: result.error.message },
+      { status: result.error.status, headers: { "cache-control": "no-store" } },
+    );
+  }
+  if (result.data.status === 204 || result.data.status === 304) {
+    return new Response(null, { status: result.data.status, headers: { "cache-control": "no-store" } });
+  }
+  return NextResponse.json(result.data.data as T, {
+    status: result.data.status,
+    headers: { "cache-control": "no-store" },
+  });
 }
 
 export async function GET(request: NextRequest): Promise<Response> {
@@ -29,16 +40,15 @@ export async function GET(request: NextRequest): Promise<Response> {
     return NextResponse.json({ error: "resourceType and resourceId are required." }, { status: 400 });
   }
 
-  const upstreamUrl = new URL(`${apiBaseUrl()}/v1/assets`);
-  upstreamUrl.searchParams.set("parentType", resourceType);
-  upstreamUrl.searchParams.set("parentId", resourceId);
-  const upstream = await fetch(upstreamUrl.toString(), {
-    headers: { authorization: `Bearer ${token}` },
+  const result = await assetClient(token).requestRaw<Array<{ displayName?: string | null }>>({
+    method: "GET",
+    path: "/v1/assets",
+    params: { parentType: resourceType, parentId: resourceId },
     cache: "no-store",
     signal: request.signal,
   });
-  if (!upstream.ok) return upstreamResponse(upstream);
-  const assets = await upstream.json() as Array<{ displayName?: string | null }>;
+  if (!result.ok) return upstreamResponse(result);
+  const assets = result.data.data;
   const search = request.nextUrl.searchParams.get("search")?.trim().toLowerCase();
   const filtered = search
     ? assets.filter((asset) => asset.displayName?.toLowerCase().includes(search))
@@ -50,7 +60,7 @@ export async function GET(request: NextRequest): Promise<Response> {
 export async function POST(request: NextRequest): Promise<Response> {
   const token = await getToken();
   if (!token) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
-  const upstreamUrl = new URL(`${apiBaseUrl()}/v1/assets`);
+  const params: Record<string, string> = {};
   for (const name of [
     "displayName",
     "accessPolicy",
@@ -60,14 +70,15 @@ export async function POST(request: NextRequest): Promise<Response> {
     "referenceId",
   ]) {
     const value = request.nextUrl.searchParams.get(name);
-    if (value) upstreamUrl.searchParams.set(name, value);
+    if (value) params[name] = value;
   }
-  const upstream = await fetch(upstreamUrl, {
+  const result = await assetClient(token).requestRaw<unknown>({
     method: "POST",
-    headers: { authorization: `Bearer ${token}` },
+    path: "/v1/assets",
+    params,
     body: await request.formData(),
     cache: "no-store",
     signal: request.signal,
   });
-  return upstreamResponse(upstream);
+  return upstreamResponse(result);
 }

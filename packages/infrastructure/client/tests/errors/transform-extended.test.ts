@@ -213,3 +213,17 @@ describe('createNetworkError — extended', () => {
     expect(error.status).toBe(0);
   });
 });
+
+describe('ProblemDetails preservation', () => {
+  it('exposes endpoint-specific problem fields through metadata.problem', async () => {
+    const response = new Response(
+      JSON.stringify({ title: 'Conflict', expectedRevision: 4, currentRevision: 7 }),
+      { status: 409, headers: { 'Content-Type': 'application/json' } },
+    );
+
+    const error = await createApiError(response);
+
+    expect(error.status).toBe(409);
+    expect(error.metadata?.problem).toMatchObject({ expectedRevision: 4, currentRevision: 7 });
+  });
+});

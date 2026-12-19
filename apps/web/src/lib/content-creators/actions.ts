@@ -17,6 +17,7 @@ import {
     validateContentCreatorApplicationStep,
     type ContentCreatorApplicationInput,
 } from '@/lib/content-creators/validation';
+import { createServerClient } from '@game-guild/client';
 
 export type ContentCreatorApplicationResult =
     | { success: true; message: string; /** Authoritative proposal id returned by the backend, when present (#1222). */ applicationId?: string }
@@ -92,30 +93,24 @@ export async function submitContentCreatorApplicationAction(
     });
 
     try {
-        const response = await fetch(`${getApiUrl()}/v1/content/course-proposals`, {
+        const result = await createServerClient({ baseUrl: getApiUrl() }).request<unknown>({
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
+            path: '/v1/content/course-proposals',
+            body: {
                 courseTitle: input.courseTitle.trim(),
                 pitch,
                 audience: input.courseAudience.trim(),
                 proposerName: input.name.trim(),
                 proposerEmail: input.email.trim(),
                 metadata,
-            }),
+            },
             cache: 'no-store',
         });
 
-        if (!response.ok) {
-            let payload: unknown = null;
-            try {
-                payload = await response.json();
-            } catch {
-                payload = null;
-            }
+        if (!result.ok) {
             return {
                 success: false,
-                error: getFirstProblemDetailError(payload) || 'Failed to submit your application. Please try again.',
+                error: getFirstProblemDetailError(result.error.metadata?.problem) || 'Failed to submit your application. Please try again.',
             };
         }
 
@@ -123,14 +118,10 @@ export async function submitContentCreatorApplicationAction(
         // buyer's browser can emit the verified application conversion (#1222).
         // Absent or malformed ids simply leave the field undefined.
         let applicationId: string | undefined;
-        try {
-            const payload: unknown = await response.json();
-            const id = payload && typeof payload === 'object' ? (payload as { id?: unknown }).id : undefined;
-            if (typeof id === 'string' && id.trim()) {
-                applicationId = id.trim();
-            }
-        } catch {
-            applicationId = undefined;
+        const payload: unknown = result.data;
+        const id = payload && typeof payload === 'object' ? (payload as { id?: unknown }).id : undefined;
+        if (typeof id === 'string' && id.trim()) {
+            applicationId = id.trim();
         }
 
         return {

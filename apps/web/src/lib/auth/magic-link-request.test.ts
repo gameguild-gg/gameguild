@@ -27,20 +27,16 @@ describe("requestMagicLink", () => {
       ),
     ).resolves.toBe(true);
 
-    expect(fetchMock).toHaveBeenCalledWith(
-      "https://api.gameguild.example/v1/auth/magic-link:request",
-      expect.objectContaining({
-        method: "POST",
-        credentials: "omit",
-        cache: "no-store",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: "player@example.com",
-          redirectTo: "/workspace?tab=files",
-          locale: "pt-BR",
-        }),
-      }),
-    );
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(String(url)).toBe("https://api.gameguild.example/v1/auth/magic-link:request");
+    expect(init).toMatchObject({ method: "POST", credentials: "omit", cache: "no-store" });
+    expect(new Headers(init.headers).get("content-type")).toBe("application/json");
+    expect(JSON.parse(init.body as string)).toEqual({
+      email: "player@example.com",
+      redirectTo: "/workspace?tab=files",
+      locale: "pt-BR",
+    });
   });
 
   it("returns false when the API rejects the request", async () => {

@@ -1,4 +1,5 @@
 import { getRequestAuthContext } from "@/auth";
+import { createServerClient } from "@game-guild/client";
 import { type NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -24,22 +25,28 @@ export async function GET(request: NextRequest): Promise<Response> {
     return NextResponse.json({ error: "start and end are required ISO-8601 UTC timestamps." }, { status: 400 });
   }
 
-  const upstreamUrl = new URL(`${apiBaseUrl()}/v1/admin/audit-logs/replay/snapshots`);
-  upstreamUrl.searchParams.set("start", start);
-  upstreamUrl.searchParams.set("end", end);
-  const upstream = await fetch(upstreamUrl.toString(), {
-    headers: { authorization: `Bearer ${token}`, accept: "application/json" },
+  const client = createServerClient({
+    baseUrl: apiBaseUrl(),
+    auth: { getAccessToken: () => Promise.resolve(token) },
+  });
+  const result = await client.requestRaw<string>({
+    method: "GET",
+    path: "/v1/admin/audit-logs/replay/snapshots",
+    params: { start, end },
+    responseType: "text",
     cache: "no-store",
     signal: request.signal,
   });
-  const sha256 = upstream.headers.get("X-Audit-Snapshot-SHA256");
-  const json = await upstream.text();
-  if (!upstream.ok) {
-    return new Response(json || null, {
-      status: upstream.status,
-      headers: { "content-type": upstream.headers.get("content-type") || "application/json", "cache-control": "no-store" },
-    });
+
+  if (!result.ok) {
+    return NextResponse.json(
+      result.error.metadata?.problem ?? { error: result.error.message },
+      { status: result.error.status, headers: { "cache-control": "no-store" } },
+    );
   }
+
+  const sha256 = result.data.headers.get("X-Audit-Snapshot-SHA256");
+  const json = result.data.data;
   if (!sha256) {
     return NextResponse.json({ error: "Capture returned no integrity digest." }, { status: 502 });
   }

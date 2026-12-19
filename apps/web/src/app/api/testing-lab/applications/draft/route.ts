@@ -1,5 +1,5 @@
 import { getRequestAuthContext } from "@/auth";
-import { assertSafeServiceUrl } from "@/lib/security/safe-remote-url";
+import { createServerClient } from "@game-guild/client";
 import type {
   TestingLabQuestionnaireOutput,
   TestingLabQuestionnaireSchema,
@@ -46,32 +46,24 @@ async function backendRequest<T>(
   tenantId: string,
   body?: unknown,
 ): Promise<{ data: T } | { error: string; status: number }> {
-  // SSRF (Codacy rule-node-ssrf) — false positive: the target origin is pinned
-  // to the env-configured API base by assertSafeServiceUrl, and the only
-  // request-derived data is encodeURIComponent'd path segments that cannot
-  // escape the path (origin/protocol/credentials re-checked by the guard).
-  const response = await fetch(assertSafeServiceUrl(`${apiBaseUrl}${path}`, apiBaseUrl), {
-    redirect: "error",
+  const client = createServerClient({
+    baseUrl: apiBaseUrl,
+    auth: { getAccessToken: () => Promise.resolve(token) },
+    tenant: { getTenantId: () => Promise.resolve(tenantId) },
+  });
+  const result = await client.request<T | null>({
     method,
-    headers: {
-      Authorization: `Bearer ${token}`,
-      "Content-Type": "application/json",
-      "X-Tenant-Id": tenantId,
-    },
-    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    path,
+    ...(body === undefined ? {} : { body }),
     cache: "no-store",
   });
-  const responseBody = await response.json().catch(() => null);
-  if (!response.ok) {
+  if (!result.ok) {
     return {
-      error: errorMessage(
-        responseBody,
-        response.statusText || "Testing Lab request failed.",
-      ),
-      status: response.status,
+      error: errorMessage(result.error.metadata?.problem, result.error.message || "Testing Lab request failed."),
+      status: result.error.status,
     };
   }
-  return { data: responseBody as T };
+  return { data: result.data as T };
 }
 
 function sameOrigin(request: NextRequest): boolean {

@@ -1,4 +1,4 @@
-import { assertSafeRemoteUrl } from '@/lib/security/safe-remote-url';
+import { createBrowserApiClient } from '@/lib/api/browser-client';
 
 export interface CertificateStatus {
   eligible: boolean;
@@ -43,17 +43,14 @@ export interface CertificateCompletionResult {
 
 const CERTIFICATE_CONTEXT_ERROR = 'Certificate generation requires a completed enrollment and active certificate template.';
 
-async function parseError(response: Response): Promise<string> {
-  try {
-    const data = await response.json();
-    if (typeof data?.error === 'string') return data.error;
-    if (typeof data?.message === 'string') return data.message;
-    if (typeof data?.title === 'string') return data.title;
-  } catch {
-    // Fall through to status text.
+function parseError(error: { message: string; metadata?: Record<string, unknown> }): string {
+  const problem = error.metadata?.problem as
+    | { error?: unknown; message?: unknown; title?: unknown; detail?: unknown }
+    | undefined;
+  for (const candidate of [problem?.error, problem?.message, problem?.title, problem?.detail]) {
+    if (typeof candidate === 'string' && candidate.length > 0) return candidate;
   }
-
-  return response.statusText || 'Certificate request failed.';
+  return error.message || 'Certificate request failed.';
 }
 
 function buildCertificateUrl(certificateNumber: unknown, certificateId: unknown): string | null {
@@ -85,26 +82,24 @@ export async function generateCertificate(
     };
   }
 
-  const response = await fetch('/api/courses/certificates', {
+  const result = await createBrowserApiClient().request<{
+    id?: unknown;
+    certificateNumber?: unknown;
+  }>({
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      courseId,
-      userId: learnerId,
-      templateId,
-      enrollmentId,
-    }),
+    path: '/api/courses/certificates',
+    body: { courseId, userId: learnerId, templateId, enrollmentId },
   });
 
-  if (!response.ok) {
+  if (!result.ok) {
     return {
       success: false,
-      error: await parseError(response),
+      error: parseError(result.error),
       certificateUrl: null,
     };
   }
 
-  const data = await response.json();
+  const data = result.data;
   const certificateId = typeof data?.id === 'string' ? data.id : undefined;
 
   return {
@@ -115,27 +110,37 @@ export async function generateCertificate(
 }
 
 export async function getCertificateById(certificateId: string) {
-  const response = await fetch(`/api/courses/certificates?mode=certificate&certificateId=${encodeURIComponent(certificateId)}`, {
+  const result = await createBrowserApiClient().request<{
+    id?: string;
+    certificateNumber?: string;
+  }>({
     method: 'GET',
+    path: '/api/courses/certificates',
+    params: { mode: 'certificate', certificateId },
   });
 
-  if (!response.ok) {
-    return { data: null, error: await parseError(response) };
+  if (!result.ok) {
+    return { data: null, error: parseError(result.error) };
   }
 
-  return { data: await response.json(), error: null };
+  return { data: result.data, error: null };
 }
 
 export async function verifyCertificate(certificateNumber: string) {
-  const response = await fetch(`/api/courses/certificates?mode=verify&certificateNumber=${encodeURIComponent(certificateNumber)}`, {
+  const result = await createBrowserApiClient().request<{
+    isValid?: boolean;
+    valid?: boolean;
+  }>({
     method: 'GET',
+    path: '/api/courses/certificates',
+    params: { mode: 'verify', certificateNumber },
   });
 
-  if (!response.ok) {
-    return { valid: false, error: await parseError(response) };
+  if (!result.ok) {
+    return { valid: false, error: parseError(result.error) };
   }
 
-  const data = await response.json();
+  const data = result.data;
   return { valid: Boolean(data?.isValid ?? data?.valid), data };
 }
 
@@ -152,16 +157,26 @@ export async function downloadCertificate(certificateId: string) {
 }
 
 export async function getCertificateStatus(courseId: string): Promise<CertificateStatus> {
-  const response = await fetch(assertSafeRemoteUrl(`/api/courses/certificates?mode=status&courseId=${encodeURIComponent(courseId)}`), {
-    redirect: 'error',
+  const result = await createBrowserApiClient().request<{
+    eligible?: unknown;
+    generated?: unknown;
+    url?: unknown;
+    certificateId?: unknown;
+    certificateNumber?: unknown;
+    templateId?: unknown;
+    enrollmentId?: unknown;
+    userId?: unknown;
+  }>({
     method: 'GET',
+    path: '/api/courses/certificates',
+    params: { mode: 'status', courseId },
   });
 
-  if (!response.ok) {
+  if (!result.ok) {
     return { eligible: false, generated: false, url: null };
   }
 
-  const data = await response.json();
+  const data = result.data;
   return {
     eligible: Boolean(data?.eligible),
     generated: Boolean(data?.generated),

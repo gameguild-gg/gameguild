@@ -25,14 +25,10 @@ describe("learning asset item proxy", () => {
     const response = await GET(request, { params: Promise.resolve({ assetId: "asset-1" }) });
 
     expect(response.status).toBe(200);
-    expect(mocks.fetch).toHaveBeenCalledWith(
-      "http://localhost:8080/v1/assets/asset-1?includeContent=true",
-      expect.objectContaining({
-        cache: "no-store",
-        headers: { authorization: "Bearer author-token" },
-        signal: request.signal,
-      }),
-    );
+    const [url, init] = mocks.fetch.mock.calls[0];
+    expect(String(url)).toBe("http://localhost:8080/v1/assets/asset-1?includeContent=true");
+    expect(init).toMatchObject({ cache: "no-store", signal: request.signal });
+    expect(new Headers(init.headers).get("authorization")).toBe("Bearer author-token");
   });
 
   it("forwards authenticated deletion without a browser-supplied actor", async () => {
@@ -41,14 +37,10 @@ describe("learning asset item proxy", () => {
     const response = await DELETE(request, { params: Promise.resolve({ assetId: "asset-1" }) });
 
     expect(response.status).toBe(204);
-    expect(mocks.fetch).toHaveBeenCalledWith(
-      "http://localhost:8080/v1/assets/asset-1",
-      expect.objectContaining({
-        method: "DELETE",
-        headers: { authorization: "Bearer author-token" },
-        signal: request.signal,
-      }),
-    );
+    const [url, init] = mocks.fetch.mock.calls[0];
+    expect(String(url)).toBe("http://localhost:8080/v1/assets/asset-1");
+    expect(init).toMatchObject({ method: "DELETE", signal: request.signal });
+    expect(new Headers(init.headers).get("authorization")).toBe("Bearer author-token");
   });
 });
 
@@ -86,9 +78,8 @@ describe("asset proxy with a production internal API", () => {
       expect(mocks.fetch.mock.calls[0][0]).toBe(
         `http://backend:8080/v1/assets/asset-1${method === "GET" ? "?includeContent=true" : ""}`,
       );
-      expect(mocks.fetch.mock.calls[0][1].headers).toEqual({
-        authorization: "Bearer test-access-token",
-      });
+      const headers = new Headers(mocks.fetch.mock.calls[0][1].headers);
+      expect(headers.get("authorization")).toBe("Bearer test-access-token");
     },
   );
 });

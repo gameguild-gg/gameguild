@@ -1,5 +1,5 @@
 import { getToken } from "@/auth";
-import { assertSafeServiceUrl } from "@/lib/security/safe-remote-url";
+import { createServerClient } from "@game-guild/client";
 import { type NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -8,15 +8,26 @@ function apiBaseUrl(): string {
   return (process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080").replace(/\/$/, "");
 }
 
-async function proxy(upstream: Response): Promise<Response> {
-  const body = await upstream.arrayBuffer();
-  return new Response(upstream.status === 204 || upstream.status === 304 ? null : body, {
-    status: upstream.status,
-    statusText: upstream.statusText,
-    headers: {
-      "content-type": upstream.headers.get("content-type") || "application/json",
-      "cache-control": "no-store",
-    },
+function assetClient(token: string) {
+  return createServerClient({
+    baseUrl: apiBaseUrl(),
+    auth: { getAccessToken: () => Promise.resolve(token) },
+  });
+}
+
+function proxy(result: Awaited<ReturnType<ReturnType<typeof assetClient>["requestRaw"]>>): Response {
+  if (!result.ok) {
+    return NextResponse.json(
+      result.error.metadata?.problem ?? { error: result.error.message },
+      { status: result.error.status, headers: { "cache-control": "no-store" } },
+    );
+  }
+  if (result.data.status === 204 || result.data.status === 304) {
+    return new Response(null, { status: result.data.status, headers: { "cache-control": "no-store" } });
+  }
+  return NextResponse.json(result.data.data, {
+    status: result.data.status,
+    headers: { "cache-control": "no-store" },
   });
 }
 
@@ -28,11 +39,14 @@ export async function GET(
   if (!token) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   const { assetId } = await params;
   const includeContent = request.nextUrl.searchParams.get("includeContent") !== "false";
-  const upstream = await fetch(
-    assertSafeServiceUrl(`${apiBaseUrl()}/v1/assets/${encodeURIComponent(assetId)}?includeContent=${includeContent}`, apiBaseUrl()),
-    { headers: { authorization: `Bearer ${token}` }, cache: "no-store", signal: request.signal, redirect: "error" },
-  );
-  return proxy(upstream);
+  const result = await assetClient(token).requestRaw<unknown>({
+    method: "GET",
+    path: `/v1/assets/${encodeURIComponent(assetId)}`,
+    params: { includeContent },
+    cache: "no-store",
+    signal: request.signal,
+  });
+  return proxy(result);
 }
 
 export async function DELETE(
@@ -42,16 +56,13 @@ export async function DELETE(
   const token = await getToken();
   if (!token) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   const { assetId } = await params;
-  const upstream = await fetch(assertSafeServiceUrl(`${apiBaseUrl()}/v1/assets/${encodeURIComponent(assetId)}`, apiBaseUrl()), {
-    redirect: "error",
+  const result = await assetClient(token).requestRaw<unknown>({
     method: "DELETE",
-    headers: {
-      authorization: `Bearer ${token}`,
-    },
+    path: `/v1/assets/${encodeURIComponent(assetId)}`,
     cache: "no-store",
     signal: request.signal,
   });
-  return proxy(upstream);
+  return proxy(result);
 }
 
 export async function PATCH(
@@ -62,16 +73,12 @@ export async function PATCH(
   if (!token) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
   const { assetId } = await params;
   const body: unknown = await request.json();
-  const upstream = await fetch(assertSafeServiceUrl(`${apiBaseUrl()}/v1/assets/${encodeURIComponent(assetId)}`, apiBaseUrl()), {
-    redirect: "error",
+  const result = await assetClient(token).requestRaw<unknown>({
     method: "PATCH",
-    headers: {
-      authorization: `Bearer ${token}`,
-      "content-type": "application/json",
-    },
-    body: JSON.stringify(body),
+    path: `/v1/assets/${encodeURIComponent(assetId)}`,
+    body,
     cache: "no-store",
     signal: request.signal,
   });
-  return proxy(upstream);
+  return proxy(result);
 }

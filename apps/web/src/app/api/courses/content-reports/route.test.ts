@@ -101,7 +101,8 @@ describe('content-reports POST turnstile gate', () => {
     const body = JSON.parse(init.body as string);
     expect(body).toEqual({ reason: 3, description: 'ad farm' });
     expect(body).not.toHaveProperty('turnstileToken');
-    expect(init.headers['X-Forwarded-For']).toBe('203.0.113.7');
-    expect(init.headers.Authorization).toBe('Bearer session-token');
+    const headers = new Headers(init.headers);
+    expect(headers.get('x-forwarded-for')).toBe('203.0.113.7');
+    expect(headers.get('authorization')).toBe('Bearer session-token');
   });
 });

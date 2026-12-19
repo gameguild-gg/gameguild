@@ -125,9 +125,12 @@ describe('RevenueCurrenciesConsole', () => {
 
     await fireEvent.click(screen.getByRole('button', { name: '7d' }));
 
-    await waitFor(() => expect(globalThis.fetch).toHaveBeenCalledWith('/api/billing/revenue-currencies?days=7', {
-      credentials: 'same-origin',
-    }));
+    await waitFor(() =>
+      expect(globalThis.fetch).toHaveBeenCalledWith(
+        '/api/billing/revenue-currencies?days=7',
+        expect.objectContaining({ method: 'GET' }),
+      ),
+    );
     await waitFor(() => expect(screen.getByRole('button', { name: '7d' })).toHaveAttribute('aria-pressed', 'true'));
   });
 

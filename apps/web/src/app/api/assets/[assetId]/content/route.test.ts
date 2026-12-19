@@ -40,17 +40,15 @@ describe("authenticated asset proxy", () => {
       { params: Promise.resolve({ assetId: "asset-1" }) },
     );
 
-    expect(mocks.fetch).toHaveBeenCalledWith(
-      new URL("http://localhost:8080/api/assets/asset-1/content?transform=width%3D320"),
-      expect.objectContaining({
-        cache: "no-store",
-        redirect: "follow",
-        headers: {
-          authorization: "Bearer viewer-token",
-          range: "bytes=0-2",
-        },
-      }),
+    expect(mocks.fetch).toHaveBeenCalledTimes(1);
+    const [url, init] = mocks.fetch.mock.calls[0] as [string, RequestInit];
+    expect(String(url)).toBe(
+      "http://localhost:8080/api/assets/asset-1/content?transform=width%3D320",
     );
+    expect(init).toMatchObject({ cache: "no-store", redirect: "follow" });
+    const headers = new Headers(init.headers);
+    expect(headers.get("authorization")).toBe("Bearer viewer-token");
+    expect(headers.get("range")).toBe("bytes=0-2");
     expect(response.status).toBe(206);
     expect(response.headers.get("content-type")).toBe("image/png");
     expect(response.headers.get("cache-control")).toBe("private, max-age=300");

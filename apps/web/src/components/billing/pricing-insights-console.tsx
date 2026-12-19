@@ -1,5 +1,6 @@
 'use client';
 
+import { createBrowserApiClient } from '@/lib/api/browser-client';
 import { buildPricingInsightsDataset, type PricingEffectivenessPayload, type PricingInsightsDataset, type PricingLedgerPagePayload } from '@/lib/billing/pricing-insights';
 import { Alert, AlertDescription, AlertTitle } from '@game-guild/ui/components/alert';
 import { Badge } from '@game-guild/ui/components/badge';
@@ -75,14 +76,17 @@ export function PricingInsightsConsole({ initialDays, initialDataset }: PricingI
     setPending(true);
     setError(null);
     try {
-      const response = await fetch(`/api/billing/pricing-insights?days=${encodeURIComponent(windowDays)}`, {
+      const result = await createBrowserApiClient().request<ConsolePayload>({
+        method: 'GET',
+        path: '/api/billing/pricing-insights',
+        params: { days: windowDays },
         cache: 'no-store',
       });
-      if (!response.ok) {
-        setError(`The pricing analytics API rejected the dashboard query (HTTP ${response.status}).`);
+      if (!result.ok) {
+        setError(`The pricing analytics API rejected the dashboard query (HTTP ${result.error.status}).`);
         return;
       }
-      const payload = (await response.json()) as ConsolePayload;
+      const payload = result.data;
       setWindowLabel(`${payload.fromUtc.slice(0, 10)} → ${payload.toUtc.slice(0, 10)}`);
       setDataset(buildPricingInsightsDataset(payload.effectiveness, payload.ledger));
     } catch {

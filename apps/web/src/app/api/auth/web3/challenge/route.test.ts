@@ -72,7 +72,7 @@ describe('web3 challenge proxy turnstile gate', () => {
     const body = JSON.parse(init.body as string);
     expect(body).toEqual({ walletAddress: WALLET, chainId: '1' });
     expect(body).not.toHaveProperty('turnstileToken');
-    expect(init.headers['X-Forwarded-For']).toBe('203.0.113.7');
+    expect(new Headers(init.headers).get('x-forwarded-for')).toBe('203.0.113.7');
     await expect(response.json()).resolves.toEqual({ challenge: 'c', nonce: 'n' });
   });
 });

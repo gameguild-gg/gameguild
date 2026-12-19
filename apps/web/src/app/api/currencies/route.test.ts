@@ -42,10 +42,10 @@ describe('currency proxy', () => {
   it('serves the country suggestion to anonymous visitors and forwards CF-IPCountry', async () => {
     const payload = await (await GET(request('BR'))).json();
 
-    expect(mocks.fetch).toHaveBeenCalledWith(
-      'http://localhost:8080/api/v1/currencies/suggestion',
-      expect.objectContaining({ headers: expect.objectContaining({ 'cf-ipcountry': 'BR' }) }),
-    );
+    expect(mocks.fetch).toHaveBeenCalledTimes(1);
+    const [url, init] = mocks.fetch.mock.calls[0] as [string, RequestInit];
+    expect(String(url)).toBe('http://localhost:8080/api/v1/currencies/suggestion');
+    expect(new Headers(init.headers).get('cf-ipcountry')).toBe('BR');
     expect(payload).toEqual({
       currencies: [],
       suggestion: { suggestedCurrency: 'BRL', countryCode: 'BR' },

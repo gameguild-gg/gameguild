@@ -274,7 +274,11 @@ export async function getMfaMethods(apiUrl: string, accessToken: string): Promis
   try {
     const result = await mfaSettingsClient(apiUrl, accessToken).getAuthMfaMethods();
     if (!result.ok) {
-      if (result.error.status >= 400) return [];
+      // An upstream HTTP rejection is the authoritative answer (e.g. no
+      // session) and keeps the empty-list fallback. Transport-level failures —
+      // unparseable bodies, network — never masquerade as valid data.
+      const upstream = result.error.status >= 400 && result.error.code !== 'PARSE_ERROR';
+      if (upstream) return [];
       throw new MfaVerificationError('Failed to list MFA methods');
     }
 

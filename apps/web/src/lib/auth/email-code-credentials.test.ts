@@ -38,7 +38,7 @@ describe("createEmailCodeCredentialsAuthorize", () => {
       success: false, requiresMfa: true, mfaToken: "x".repeat(43),
       availableMethods: ["Totp", "BackupCode"],
       accessToken: "", refreshToken: "",
-    }), { status: 200 })));
+    }), { status: 200, headers: { "Content-Type": "application/json" } })));
     const fallback = vi.fn();
     const authorize = createEmailCodeCredentialsAuthorize(fallback, "https://api.gameguild.example");
     const error = await authorize({ emailCode: "123456", emailCodeEmail: "player@example.com" })
@@ -78,7 +78,7 @@ describe("createEmailCodeCredentialsAuthorize", () => {
     const fetchMock = vi
       .fn()
       .mockResolvedValue(
-        new Response(JSON.stringify(signInResponse), { status: 200 }),
+        new Response(JSON.stringify(signInResponse), { status: 200, headers: { "Content-Type": "application/json" } }),
       );
     vi.stubGlobal("fetch", fetchMock);
     const authorize = createEmailCodeCredentialsAuthorize(
@@ -97,23 +97,18 @@ describe("createEmailCodeCredentialsAuthorize", () => {
       }),
     );
 
-    expect(fetchMock).toHaveBeenCalledWith(
-      new URL("https://api.gameguild.example/v1/auth/email-code:consume"),
-      expect.objectContaining({
-        method: "POST",
-        cache: "no-store",
-        credentials: "omit",
-        headers: {
-          "Content-Type": "application/json",
-          "User-Agent": "GameGuild test browser",
-        },
-        body: JSON.stringify({
-          email: "player@example.com",
-          code: "123456",
-          tenantId: "tenant-789",
-        }),
-      }),
-    );
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
+    expect(String(url)).toBe("https://api.gameguild.example/v1/auth/email-code:consume");
+    expect(init).toMatchObject({ method: "POST", cache: "no-store", credentials: "omit" });
+    const headers = new Headers(init.headers);
+    expect(headers.get("content-type")).toBe("application/json");
+    expect(headers.get("user-agent")).toBe("GameGuild test browser");
+    expect(JSON.parse(init.body as string)).toEqual({
+      email: "player@example.com",
+      code: "123456",
+      tenantId: "tenant-789",
+    });
     expect(result).toMatchObject({
       user: { id: "user-123", email: "player@example.com" },
       tokens: { accessToken: "access-token", refreshToken: "refresh-token" },
@@ -161,7 +156,7 @@ describe("createEmailCodeCredentialsAuthorize", () => {
       .mockResolvedValue(
         new Response(
           JSON.stringify({ detail: "private code validation internals" }),
-          { status: 401 },
+          { status: 401, headers: { "Content-Type": "application/json" } },
         ),
       );
     vi.stubGlobal("fetch", fetchMock);

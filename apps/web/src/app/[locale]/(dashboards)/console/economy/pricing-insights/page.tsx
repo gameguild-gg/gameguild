@@ -2,6 +2,7 @@ import { PricingInsightsConsole } from '@/components/billing/pricing-insights-co
 import { buildPricingInsightsDataset, buildPricingWindowQuery, normalizePricingWindowDays, type PricingEffectivenessPayload, type PricingLedgerPagePayload } from '@/lib/billing/pricing-insights';
 import { redirect } from '@/i18n/navigation';
 import { getRequestAuthContext, auth } from '@/auth';
+import { createServerClient } from '@game-guild/client';
 
 /** Ledger feed page cap for the daily-volume series; the API itself caps take at 100. */
 const FEED_TAKE = 100;
@@ -15,21 +16,26 @@ async function loadPricingInsights(days: number, token: string): Promise<{
   ledger: PricingLedgerPagePayload | null;
 } | null> {
   const baseUrl = (process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080').replace(/\/$/, '');
-  const headers = { authorization: `Bearer ${token}`, accept: 'application/json', 'content-type': 'application/json' };
+  const client = createServerClient({
+    baseUrl,
+    auth: { getAccessToken: () => Promise.resolve(token) },
+  });
   const query = buildPricingWindowQuery(days);
-  const effectivenessFetch = fetch(`${baseUrl}/api/v1/billing/pricing-discounts-ledger/analytics/effectiveness?${query}`, {
-    headers,
-    cache: 'no-store',
-  });
-  const ledgerFetch = fetch(`${baseUrl}/api/v1/billing/pricing-discounts-ledger?${query}&skip=0&take=${FEED_TAKE}`, {
-    headers,
-    cache: 'no-store',
-  });
-  const effectivenessResult = await effectivenessFetch;
+  const [effectivenessResult, ledgerResult] = await Promise.all([
+    client.request<unknown>({
+      method: 'GET',
+      path: `/api/v1/billing/pricing-discounts-ledger/analytics/effectiveness?${query}`,
+      cache: 'no-store',
+    }),
+    client.request<unknown>({
+      method: 'GET',
+      path: `/api/v1/billing/pricing-discounts-ledger?${query}&skip=0&take=${FEED_TAKE}`,
+      cache: 'no-store',
+    }),
+  ]);
   if (!effectivenessResult.ok) return null;
-  const effectivenessPayload: unknown = await effectivenessResult.json().catch(() => null);
-  const ledgerResult = await ledgerFetch;
-  const ledgerPayload: unknown = ledgerResult.ok ? await ledgerResult.json().catch(() => null) : null;
+  const effectivenessPayload: unknown = effectivenessResult.data;
+  const ledgerPayload: unknown = ledgerResult.ok ? ledgerResult.data : null;
   return {
     effectiveness: effectivenessPayload ?? {},
     ledger: ledgerPayload ?? null,

@@ -15,7 +15,7 @@ describe("social feed pagination transport", () => {
 
     expect(fetchMock).toHaveBeenCalledWith(
       "/api/social/feed?scope=following&cursor=opaque%2B%2F%3D&tag=indiedev",
-      expect.objectContaining({ signal, headers: { Accept: "application/json" } }),
+      expect.objectContaining({ method: "GET", signal }),
     );
   });
 });

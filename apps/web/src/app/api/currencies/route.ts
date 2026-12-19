@@ -1,4 +1,5 @@
 import { getRequestAuthContext } from '@/auth';
+import { createServerClient } from '@game-guild/client';
 import { type NextRequest, NextResponse } from 'next/server';
 
 export const dynamic = 'force-dynamic';
@@ -27,35 +28,33 @@ export async function GET(request: NextRequest): Promise<Response> {
     request.headers.get('x-country-code') ??
     request.headers.get('x-vercel-ip-country') ??
     '';
-  const suggestionHeaders: Record<string, string> = { accept: 'application/json' };
-  if (country) {
-    suggestionHeaders['cf-ipcountry'] = country;
-  }
+  const client = createServerClient({
+    baseUrl: apiBaseUrl(),
+    ...(token ? { auth: { getAccessToken: () => Promise.resolve(token) } } : {}),
+  });
 
-  const suggestionPromise = fetch(`${apiBaseUrl()}/api/v1/currencies/suggestion`, {
-    headers: suggestionHeaders,
-    cache: 'no-store',
-    signal: request.signal,
-  }).catch(() => null);
+  // Semantics from develop's #1588: `currencies: null` means an authenticated
+  // caller's tenant catalog could not be read; an empty array is a real answer.
+  const [suggestionResult, currenciesResult] = await Promise.all([
+    client.request<unknown>({
+      method: 'GET',
+      path: '/api/v1/currencies/suggestion',
+      ...(country ? { headers: { 'cf-ipcountry': country } } : {}),
+      cache: 'no-store',
+      signal: request.signal,
+    }).catch(() => null),
+    token
+      ? client.request<unknown>({
+          method: 'GET',
+          path: '/api/v1/currencies',
+          cache: 'no-store',
+          signal: request.signal,
+        }).catch(() => null)
+      : Promise.resolve(null),
+  ]);
 
-  const currenciesPromise = token
-    ? fetch(`${apiBaseUrl()}/api/v1/currencies`, {
-        headers: { authorization: `Bearer ${token}`, accept: 'application/json' },
-        cache: 'no-store',
-        signal: request.signal,
-      }).catch(() => null)
-    : Promise.resolve(null);
-
-  const [suggestionResult, currenciesResult] = await Promise.all([suggestionPromise, currenciesPromise]);
-
-  const suggestion: unknown = suggestionResult?.ok
-    ? await suggestionResult.json().catch(() => null)
-    : null;
-  const currencies: unknown = currenciesResult?.ok
-    ? await currenciesResult.json().catch(() => null)
-    : token
-      ? null
-      : [];
+  const suggestion: unknown = suggestionResult?.ok ? suggestionResult.data : null;
+  const currencies: unknown = currenciesResult?.ok ? currenciesResult.data : token ? null : [];
 
   return NextResponse.json(
     { currencies, suggestion },

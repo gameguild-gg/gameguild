@@ -1,5 +1,6 @@
 'use client';
 
+import { createBrowserApiClient } from '@/lib/api/browser-client';
 import { setPreferredLocaleCookie } from '@/i18n/locale-detection';
 import { storeCurrency } from '@/lib/currency/currency-preference';
 import { updateLocalizationPreferenceAction } from '@/lib/user-settings/actions';
@@ -97,13 +98,14 @@ export function LocalizationForm({ defaultValues }: LocalizationFormProps) {
 
   React.useEffect(() => {
     let cancelled = false;
-    fetch('/api/currencies', { credentials: 'same-origin' })
-      .then((response) => (response.ok ? response.json() : null))
-      .then((payload: { currencies?: unknown } | null) => {
-        if (cancelled || !payload) return;
+    createBrowserApiClient()
+      .request<{ currencies?: unknown } | null>({ method: 'GET', path: '/api/currencies' })
+      .then((result) => {
+        if (cancelled || !result.ok) return;
+        const payload = result.data;
         // A catalog answer replaces the fallback even when every currency is
         // disabled for the tenant; only an unreadable catalog keeps the fallback.
-        const codes = toEnabledCurrencyCodes(payload.currencies);
+        const codes = toEnabledCurrencyCodes(payload?.currencies);
         if (codes) setCurrencyOptions(codes);
       })
       .catch(() => {

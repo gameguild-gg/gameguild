@@ -1,5 +1,6 @@
 'use client';
 
+import { createBrowserApiClient } from '@/lib/api/browser-client';
 import {
   withdrawTestingProjectApplication,
   type TestingEventActionResult,
@@ -87,14 +88,12 @@ async function saveDraftInBrowser(input: {
   intent: 'save' | 'submit';
 }): Promise<TestingEventActionResult<CurrentApplication>> {
   try {
-    const response = await fetch('/api/testing-lab/applications/draft', {
+    const response = await createBrowserApiClient().request<TestingEventActionResult<CurrentApplication>>({
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      credentials: 'same-origin',
-      body: JSON.stringify(input),
+      path: '/api/testing-lab/applications/draft',
+      body: input,
     });
-    const result = await response.json().catch(() => null) as TestingEventActionResult<CurrentApplication> | null;
-    if (result && typeof result.success === 'boolean') return result;
+    if (response.ok && typeof response.data?.success === 'boolean') return response.data;
     return { success: false, error: 'The application draft could not be saved.' };
   } catch {
     return { success: false, error: 'The application draft could not be saved.' };

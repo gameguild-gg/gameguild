@@ -132,7 +132,7 @@ describe('addComment turnstile gate', () => {
     const body = JSON.parse(init.body as string);
     expect(body).toEqual({ content: 'hi', parentCommentId: null });
     expect(body).not.toHaveProperty('turnstileToken');
-    expect(init.headers['X-Forwarded-For']).toBe('203.0.113.7');
+    expect(new Headers(init.headers).get('x-forwarded-for')).toBe('203.0.113.7');
   });
 });
 

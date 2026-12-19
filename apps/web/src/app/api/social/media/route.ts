@@ -1,4 +1,5 @@
 import { getToken } from "@/auth";
+import { createServerClient } from "@game-guild/client";
 import { NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -18,21 +19,42 @@ export async function POST(request: NextRequest): Promise<Response> {
   const formData = new FormData();
   formData.append("file", file);
   const apiBaseUrl = (process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080").replace(/\/$/, "");
-  let upstream: Response;
-  try {
-    upstream = await fetch(new URL("/v1/assets/social-media", `${apiBaseUrl}/`), {
-      method: "POST",
-      headers: { authorization: `Bearer ${token}` },
-      body: formData,
-      signal: request.signal,
-      cache: "no-store",
-    });
-  } catch (error) {
-    if (error instanceof DOMException && error.name === "AbortError") {
-      return NextResponse.json({ error: "Upload cancelled." }, { status: 499, headers: { "cache-control": "private, no-store" } });
+  const client = createServerClient({
+    baseUrl: apiBaseUrl,
+    auth: { getAccessToken: () => Promise.resolve(token) },
+  });
+  const result = await client.requestRaw<unknown>({
+    method: "POST",
+    path: "/v1/assets/social-media",
+    body: formData,
+    signal: request.signal,
+    cache: "no-store",
+  });
+
+  if (!result.ok) {
+    const aborted =
+      result.error.code === "TIMEOUT" ||
+      (result.error.cause as { name?: string } | undefined)?.name === "AbortError";
+    if (aborted) {
+      return NextResponse.json(
+        { error: "Upload cancelled." },
+        { status: 499, headers: { "cache-control": "private, no-store" } },
+      );
     }
-    return NextResponse.json({ error: "Media upload is temporarily unavailable." }, { status: 502, headers: { "cache-control": "private, no-store" } });
+    if (result.error.code === "NETWORK_ERROR") {
+      return NextResponse.json(
+        { error: "Media upload is temporarily unavailable." },
+        { status: 502, headers: { "cache-control": "private, no-store" } },
+      );
+    }
+    return NextResponse.json(
+      result.error.metadata?.problem ?? { error: result.error.message },
+      { status: result.error.status, headers: { "cache-control": "private, no-store" } },
+    );
   }
-  const contentType = upstream.headers.get("content-type") || "application/json";
-  return new Response(upstream.body, { status: upstream.status, statusText: upstream.statusText, headers: { "content-type": contentType, "cache-control": "private, no-store" } });
+
+  return NextResponse.json(result.data.data, {
+    status: result.data.status,
+    headers: { "cache-control": "private, no-store" },
+  });
 }

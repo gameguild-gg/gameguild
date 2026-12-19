@@ -1,5 +1,6 @@
 "use client";
 
+import { createBrowserApiClient } from "@/lib/api/browser-client";
 import type {
   BlogContentFormat,
   BlogPostDetail,
@@ -139,22 +140,25 @@ async function aiRead<T>(path: string): Promise<
   | { success: true; data: T }
   | { success: false; error: string; status: number; code?: string }
 > {
-  const response = await fetch(path);
-  if (!response.ok) {
-    const body = (await response.json().catch(() => null)) as
+  const result = await createBrowserApiClient().request<T>({
+    method: "GET",
+    path,
+  });
+  if (!result.ok) {
+    const body = result.error.metadata?.problem as
       | { detail?: unknown; title?: unknown; code?: unknown }
-      | null;
+      | undefined;
     return {
       success: false,
       error:
         (typeof body?.detail === "string" && body.detail) ||
         (typeof body?.title === "string" && body.title) ||
         "Copilot request failed.",
-      status: response.status,
+      status: result.error.status,
       code: typeof body?.code === "string" ? body.code : undefined,
     };
   }
-  return { success: true, data: (await response.json()) as T };
+  return { success: true, data: result.data };
 }
 
 const activeRunStorageKeyFor = (postId: string) => `blog-ai-run:${postId}`;
@@ -226,19 +230,25 @@ export function BlogCopilotPanel({
 
       while (!abortController.signal.aborted) {
         try {
-          const response = await fetch(
-            `/api/blogs/authoring/${encodeURIComponent(postId)}/runs/${encodeURIComponent(run.id)}/stream`,
-            {
-              headers: lastEventId
-                ? { "Last-Event-ID": String(lastEventId) }
-                : {},
-              signal: abortController.signal,
-            },
-          );
-          if (!response.ok || !response.body)
+          const streamResult = await createBrowserApiClient().requestRaw<
+            ReadableStream<Uint8Array> | null
+          >({
+            method: "GET",
+            path: `/api/blogs/authoring/${encodeURIComponent(postId)}/runs/${encodeURIComponent(run.id)}/stream`,
+            headers: lastEventId ? { "Last-Event-ID": String(lastEventId) } : undefined,
+            responseType: "stream",
+            signal: abortController.signal,
+          });
+          if (!streamResult.ok) {
+            if (streamResult.error.code === "NETWORK_ERROR" || streamResult.error.code === "TIMEOUT") {
+              throw streamResult.error.cause;
+            }
+            throw new Error("The Copilot stream could not be opened.");
+          }
+          if (!streamResult.data.data)
             throw new Error("The Copilot stream could not be opened.");
           reconnectAttempts = 0;
-          const reader = response.body.getReader();
+          const reader = streamResult.data.data.getReader();
           const decoder = new TextDecoder();
           let buffer = "";
           while (true) {

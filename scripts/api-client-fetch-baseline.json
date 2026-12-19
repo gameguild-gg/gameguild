@@ -1,0 +1,25 @@
+{
+  "$comment": "Raw fetch() sites in apps/web/src. Every GameGuild API call and same-origin /api BFF hop goes through @game-guild/client; this file only pins traffic the generated client cannot serve, and each note must start with \"third-party:\" or \"browser asset:\" (maintainer scope decision on issue #1587: external SDK-less integrations and script/WASM loads stay on the platform fetch). Regenerate with `node scripts/api-client-fetch.mjs --update`; never add an entry without a note.",
+  "allow": {
+    "src/instrumentation-client.ts": {
+      "fetch": 1,
+      "note": "third-party: telemetry collector endpoint."
+    },
+    "src/instrumentation.ts": {
+      "fetch": 1,
+      "note": "third-party: telemetry collector endpoint."
+    },
+    "src/lib/antibot/turnstile.ts": {
+      "fetch": 1,
+      "note": "third-party: Cloudflare Turnstile siteverify."
+    },
+    "src/lib/community/github-star-prompt.ts": {
+      "fetch": 1,
+      "note": "third-party: GitHub REST stargazer lookup."
+    },
+    "src/lib/community/industry-jobs.ts": {
+      "fetch": 1,
+      "note": "third-party: Greenhouse job-board public API (boards-api.greenhouse.io), never the GameGuild API."
+    }
+  }
+}

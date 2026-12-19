@@ -1,13 +1,13 @@
 /**
  * Blog administration server surface (issue #96): platform-wide moderation reads and
  * mutations plus the Ghost content importer, backed by the SystemAdmin-gated
- * `api/social/blog/admin/*` endpoints. Fetch-based like `./actions` (same Bearer +
- * tenant header contract) so the admin console does not depend on generated-client
- * regeneration.
+ * `api/social/blog/admin/*` endpoints. Goes through the generated client transport
+ * (same Bearer + tenant contract as `./actions`); the admin paths have no generated
+ * module yet, so the requests use `requestRaw` with local response types.
  */
 
 import { getRequestAuthContext } from '@/auth';
-import { assertSafeServiceUrl } from '@/lib/security/safe-remote-url';
+import { createServerClient } from '@game-guild/client';
 
 const apiBaseUrl = (
   process.env.API_URL ||
@@ -71,39 +71,42 @@ export type AdminFetchOutcome<T> =
   | { status: 'forbidden' }
   | { status: 'error'; message: string };
 
-async function adminFetch<T>(path: string, init?: RequestInit): Promise<AdminFetchOutcome<T>> {
+async function adminFetch<T>(
+  path: string,
+  init?: { method?: 'GET' | 'POST' | 'DELETE'; body?: string },
+): Promise<AdminFetchOutcome<T>> {
   const { token, tenantId } = await getRequestAuthContext();
   if (!token || !tenantId) {
     return { status: 'forbidden' };
   }
 
-  const response = await fetch(assertSafeServiceUrl(`${apiBaseUrl}${path}`, apiBaseUrl), {
-    ...init,
-    redirect: 'error',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'X-Tenant-Id': tenantId,
-      ...(init?.body ? { 'Content-Type': 'application/json' } : {}),
-      ...init?.headers,
-    },
+  const client = createServerClient({
+    baseUrl: apiBaseUrl,
+    auth: { getAccessToken: () => Promise.resolve(token) },
+    tenant: { getTenantId: () => Promise.resolve(tenantId) },
+  });
+  const result = await client.requestRaw<T | null>({
+    method: init?.method ?? 'GET',
+    path,
+    ...(init?.body ? { body: JSON.parse(init.body) as unknown } : {}),
     cache: 'no-store',
   });
 
-  if (response.status === 403 || response.status === 401) {
+  if (result.ok) {
+    return { status: 'ok', data: result.data.data as T };
+  }
+
+  if (result.error.status === 403 || result.error.status === 401) {
     return { status: 'forbidden' };
   }
 
-  if (!response.ok) {
-    const body = (await response.json().catch(() => null)) as { detail?: unknown; title?: unknown } | null;
-    const message =
-      (typeof body?.detail === 'string' && body.detail) ||
-      (typeof body?.title === 'string' && body.title) ||
-      response.statusText ||
-      'Blog admin request failed.';
-    return { status: 'error', message };
-  }
-
-  return { status: 'ok', data: (await response.json().catch(() => null)) as T };
+  const problem = result.error.metadata?.problem as { detail?: unknown; title?: unknown } | undefined;
+  const message =
+    (typeof problem?.detail === 'string' && problem.detail) ||
+    (typeof problem?.title === 'string' && problem.title) ||
+    result.error.message ||
+    'Blog admin request failed.';
+  return { status: 'error', message };
 }
 
 function pageOrEmpty<T>(payload: { items?: T[] | null; hasMore?: boolean } | null) {
