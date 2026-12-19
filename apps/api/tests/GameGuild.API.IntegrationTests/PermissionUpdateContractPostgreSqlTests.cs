@@ -259,7 +259,7 @@ public sealed class PermissionUpdateContractPostgreSqlTests(ApiPostgreSqlFixture
         db.ChangeTracker.Clear();
         Assert.True(await db.Set<TenantPermission>().AnyAsync(row => row.Id == earlier.Id));
         Assert.True(await db.Set<TenantPermission>().AnyAsync(row => row.Id == later.Id));
-        Assert.True(await db.Set<OutboxMessage>().AnyAsync(row => row.EventId == eventId && row.AggregateId == later.Id.ToString()));
+        Assert.True(await HasLaterOperationEvidenceAsync(db, eventId, later.Id));
         Assert.False(await db.Set<PermissionAuditLog>().AnyAsync(row => row.PerformedBy == actorId));
         var logs = await db.Set<AuditLog>().Where(row => row.UserId == actorId && row.Category == AuditCategory.Permission).ToListAsync();
         Assert.Equal(2, logs.Count);
@@ -267,6 +267,13 @@ public sealed class PermissionUpdateContractPostgreSqlTests(ApiPostgreSqlFixture
         Assert.Contains(logs, row => row.ResourceId == later.Id.ToString());
         Assert.DoesNotContain(logs, row => row.ResourceId == grant.Id.ToString());
     }
+
+    // The outbox dispatcher of the hosted application runs every two seconds and
+    // retires a delivered message: the row is deleted and its delivery receipt stays.
+    // Either one shows that the operation event of the later write was persisted.
+    private static async Task<bool> HasLaterOperationEvidenceAsync(ApplicationDbContext db, Guid eventId, Guid aggregateId) =>
+        await db.Set<OutboxMessage>().AnyAsync(row => row.EventId == eventId && row.AggregateId == aggregateId.ToString())
+        || await db.Set<OutboxDeliveryReceipt>().AnyAsync(row => row.EventId == eventId);
 
     [Fact]
     public async Task PendingCallerMutationIsRejectedWithoutPersistingEitherChange()
