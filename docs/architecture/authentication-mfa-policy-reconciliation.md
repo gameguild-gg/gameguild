@@ -66,6 +66,28 @@ the dedicated override, the unchanged hang detector, and absence of a filter.
 Fresh hosted Economy and instructor/learner Code acceptance remain required.
 This correction runs no local database, container, or SQL and closes no issue.
 
+## Nightly Full HTTP suite budget — 2026-12-19
+
+The Nightly Full `full` profile runs the HTTP suite in one process, without the
+five regression shard filters, under the 25-minute budget above. Scheduled run
+`50469437192` ended that process after 1501 seconds with status 124; its log
+holds the two discovery lines only, and the script then exited with status 1
+without naming the project. The suite had outgrown the budget. The last complete
+Nightly Full run, `39394217004` on 2026-10-20, passed 657 of these tests in 19
+minutes 37 seconds. In PR Verify run `50172715862` on 2026-12-17 the five
+partitions of the same suite took 32 minutes 25 seconds in total, each alone on
+a hosted runner (116, 125, 44, 369 and 476 tests).
+
+The unsharded run therefore receives its own budget,
+`ECONOMY_API_INTEGRATION_FULL_TIMEOUT`, 60 minutes by default, and the nightly
+job 120 minutes, so that the budget and not the job limit ends an oversized run.
+The five shard jobs keep `ECONOMY_API_INTEGRATION_TEST_TIMEOUT` at 25 minutes.
+The per-test hang detector stays at five minutes and no test is filtered. The
+unsharded run prints each finished test, and a project that exits non-zero is
+now named with its stage, budget, exit status, number of printed test results
+and whether its TRX exists. The mocked runner regression checks both budgets,
+both overrides and that report.
+
 ## Economy analyzer gate compatibility — 2026-10-09
 
 The Economy Release Gate for published head `8fa5106ad5026d01faa02cbd063bec96b2060471`

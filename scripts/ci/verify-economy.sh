@@ -15,6 +15,10 @@ gate_profile="${ECONOMY_GATE_PROFILE:-full}"
 test_hang_timeout="${ECONOMY_TEST_HANG_TIMEOUT:-5m}"
 api_test_timeout="${ECONOMY_API_TEST_TIMEOUT:-12m}"
 api_integration_test_timeout="${ECONOMY_API_INTEGRATION_TEST_TIMEOUT:-25m}"
+# The full profile runs the whole HTTP suite in one process, without the five
+# regression shard filters. Those partitions took 32 minutes in total on
+# 2026-12-17, so the single run needs a budget of its own.
+api_integration_full_timeout="${ECONOMY_API_INTEGRATION_FULL_TIMEOUT:-60m}"
 whole_solution_jobs="${ECONOMY_WHOLE_SOLUTION_JOBS:-}"
 regression_shard="${ECONOMY_REGRESSION_SHARD:-all}"
 
@@ -763,9 +767,34 @@ if [[ "${ECONOMY_CI_PROBE_COVERAGE_FAILURE:-0}" == '1' ]]; then
 fi
 fi
 
+report_whole_solution_test_exit() {
+  # A project killed at its budget prints nothing of its own: the test process
+  # is gone before it reports. Name the project, the budget and how far it got,
+  # so the failure is not only a bare exit status in the job log.
+  local test_name="$1" status="$2" budget="$3" project_log="$4" trx_path="$5"
+  local completed=0 last_result=''
+
+  if [[ -f "$project_log" ]]; then
+    completed="$(grep -cE '^[[:space:]]+(Passed|Failed|Skipped) ' "$project_log" || true)"
+    last_result="$(grep -E '^[[:space:]]+(Passed|Failed|Skipped) ' "$project_log" | tail -n 1 | sed 's/^[[:space:]]*//' || true)"
+  fi
+  printf 'Whole-solution test project %s exited with status %s in stage %s (budget %s): %s printed test results, TRX %s\n' \
+    "$test_name" "$status" "$gate_stage" "$budget" "$completed" \
+    "$([[ -f "$trx_path" ]] && printf 'present' || printf 'missing')" >&2
+  if [[ "$status" == 124 ]]; then
+    printf 'It was killed at its budget; the per-test hang detector did not end the run first.\n' >&2
+  elif [[ "$status" == 137 ]]; then
+    # timeout answers 124 when the budget expires. 137 only says that SIGKILL
+    # reached the test process: the budget's kill-after stage, or a kill from
+    # outside the run such as the memory killer.
+    printf 'It was sent SIGKILL: the kill-after stage of its budget, or a kill from outside the run such as the memory killer.\n' >&2
+  fi
+  [[ -z "$last_result" ]] || printf 'Last printed test result: %s\n' "$last_result" >&2
+}
+
 run_whole_solution_test_project() {
   local test_project="$1" whole_solution_results="$2"
-  local test_name results project_log project_timeout="$test_hang_timeout"
+  local test_name results project_log project_timeout="$test_hang_timeout" test_verbosity=minimal status=0
   local -a test_environment=() test_filter=()
 
   test_name="$(basename "${test_project%.csproj}")"
@@ -793,13 +822,23 @@ run_whole_solution_test_project() {
       test_filter=(--filter "$integration_filter")
       printf '%s\n' "$integration_filter" > "$results/test-filter.txt"
       cp "$script_dir/economy-integration-shards.json" "$results/integration-partition.json"
+    else
+      # One process runs every partition, so it gets the larger budget. Print
+      # each finished test: a run killed at its budget then shows how far it
+      # got instead of ending after the two discovery lines.
+      project_timeout="$api_integration_full_timeout"
+      test_verbosity=normal
     fi
   fi
   run_logged "$project_log" timeout --kill-after=30s "$project_timeout" \
     "${test_environment[@]}" \
-    dotnet test "$test_project" -c Release --no-build --no-restore --nologo --verbosity minimal -m:1 "${test_hang_arguments[@]}" "${test_filter[@]}" \
+    dotnet test "$test_project" -c Release --no-build --no-restore --nologo --verbosity "$test_verbosity" -m:1 "${test_hang_arguments[@]}" "${test_filter[@]}" \
     --logger "trx;LogFileName=$test_name.trx" \
-    --results-directory "$results"
+    --results-directory "$results" || status=$?
+  if ((status != 0)); then
+    report_whole_solution_test_exit "$test_name" "$status" "$project_timeout" "$project_log" "$results/$test_name.trx"
+    return "$status"
+  fi
   [[ -f "$results/$test_name.trx" ]] || economy_gate_error "Whole-solution test project produced no TRX: $test_project"
 }
 
