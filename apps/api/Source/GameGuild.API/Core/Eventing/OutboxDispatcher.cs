@@ -139,7 +139,9 @@ public sealed class OutboxDispatcher(
                 message.ClaimedUntilUtc = now + ClaimDuration;
             }
 
-            await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+            // The rows were locked FOR UPDATE above. Saving them under EF's savepoint would
+            // make PostgreSQL write a MultiXact for every claimed message.
+            await db.SaveChangesWithoutSavepointAsync(cancellationToken).ConfigureAwait(false);
             if (transaction is not null)
             {
                 await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
@@ -246,7 +248,8 @@ public sealed class OutboxDispatcher(
         }
 
         message.ClaimedUntilUtc = null;
-        await finalizationDb.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        // Same row that was locked FOR UPDATE above: no savepoint, so no MultiXact.
+        await finalizationDb.SaveChangesWithoutSavepointAsync(cancellationToken).ConfigureAwait(false);
         if (transaction is not null)
         {
             await transaction.CommitAsync(cancellationToken).ConfigureAwait(false);
