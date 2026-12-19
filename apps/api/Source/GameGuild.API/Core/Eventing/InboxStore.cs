@@ -72,7 +72,10 @@ public sealed class InboxStore(ApplicationDbContext db) : IInboxStore
         receipt.CompletedAtUtc = now;
         receipt.LastError = null;
         receipt.UpdatedAtUtc = now;
-        await db.SaveChangesAsync(cancellationToken).ConfigureAwait(false);
+        // TryLockAsync locked this receipt FOR UPDATE in the consumer's transaction, and the
+        // dispatcher rolls that transaction back when this save fails. A savepoint here would
+        // only make PostgreSQL write a MultiXact for every receipt.
+        await db.SaveChangesWithoutSavepointAsync(cancellationToken).ConfigureAwait(false);
     }
 
     public async Task<InboxReceipt> RecordFailureAsync(
