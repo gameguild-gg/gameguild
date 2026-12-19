@@ -472,10 +472,12 @@ public static class InfrastructureLayerExtensions
 
                 if (databaseOptions.EnableRetryOnFailure)
                 {
-                    npgsqlOptions.EnableRetryOnFailure(
-                        maxRetryCount: databaseOptions.MaxRetryCount,
-                        maxRetryDelay: TimeSpan.FromSeconds((double)databaseOptions.MaxRetryDelaySeconds),
-                        errorCodesToAdd: null);
+                    // The schedule of EnableRetryOnFailure, without replaying an operation
+                    // that timed out: its statement may still be running on the server.
+                    var maxRetryCount = databaseOptions.MaxRetryCount;
+                    var maxRetryDelay = TimeSpan.FromSeconds((double)databaseOptions.MaxRetryDelaySeconds);
+                    npgsqlOptions.ExecutionStrategy(dependencies =>
+                        new TimeoutExcludingRetryingExecutionStrategy(dependencies, maxRetryCount, maxRetryDelay));
                 }
 
                 npgsqlOptions.CommandTimeout(databaseOptions.CommandTimeoutSeconds);
