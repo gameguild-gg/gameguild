@@ -23,11 +23,11 @@ describe("social media upload proxy", () => {
     incoming.append("tenantId", "other-tenant");
     vi.spyOn(request, "formData").mockResolvedValue(incoming);
     const response = await POST(request);
-    expect(mocks.fetch).toHaveBeenCalledWith(new URL("http://localhost:8080/v1/assets/social-media"), expect.objectContaining({
+    expect(mocks.fetch).toHaveBeenCalledWith("http://localhost:8080/v1/assets/social-media", expect.objectContaining({
       method: "POST",
-      headers: { authorization: "Bearer viewer-token" },
       cache: "no-store",
     }));
+    expect(new Headers(mocks.fetch.mock.calls[0]?.[1].headers).get("authorization")).toBe("Bearer viewer-token");
     expect(response.status).toBe(201);
     const upstreamBody = mocks.fetch.mock.calls[0]?.[1].body as FormData;
     expect([...upstreamBody.keys()]).toEqual(["file"]);

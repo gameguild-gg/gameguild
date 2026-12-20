@@ -57,6 +57,12 @@ run_test() {
   fi
 }
 
+# The definitions of the log filter, copied from the gate script so that a fixture
+# runs the same expressions as the nightly.
+gate_log_filter_definitions() {
+  sed -n '/^test_result_line=/p;/^vstest_line=/p;/^application_line=/p;/^vstest_output_filter=/p' "$ci_dir/verify-economy.sh"
+}
+
 test_shell_only_ci_policy() {
   ! find "$ci_dir" -type f \( -name '*.ps1' -o -name '*.psm1' \) -print -quit | grep -q . || return 1
   ! grep -RqiE 'pwsh|powershell|\.ps1|\.psm1' "$repository_root/.github/workflows" || return 1
@@ -120,7 +126,8 @@ test_workflow_uses_fast_pr_and_full_release_economy_profiles() {
   sed -n '/^  required-gate:/,$p' "$pr_workflow" | grep -Fq 'economy-coverage,' || return 1
   sed -n '/^  required-gate:/,$p' "$pr_workflow" | grep -Fq 'economy-regression,' || return 1
   grep -Fq 'cron: "17 3 * * *"' "$nightly_workflow" || return 1
-  grep -Fq 'ECONOMY_GATE_PROFILE: full' "$nightly_workflow"
+  grep -Fq 'ECONOMY_GATE_PROFILE: full' "$nightly_workflow" || return 1
+  grep -Fq 'timeout-minutes: 120' "$nightly_workflow"
 }
 
 test_workflow_caches_gate_dependencies() {
@@ -294,6 +301,11 @@ test_full_gate_isolates_api_migration_tests_from_the_economy_template() {
   grep -Fq "elif [[ \"\$test_name\" == 'GameGuild.API.IntegrationTests' ]]" <<< "$runner" || return 1
   grep -Fq 'project_timeout="$api_integration_test_timeout"' <<< "$runner" || return 1
   grep -Fq 'api_integration_test_timeout="${ECONOMY_API_INTEGRATION_TEST_TIMEOUT:-25m}"' "$gate" || return 1
+  grep -Fq 'project_timeout="$api_integration_full_timeout"' <<< "$runner" || return 1
+  grep -Fq 'api_integration_full_timeout="${ECONOMY_API_INTEGRATION_FULL_TIMEOUT:-60m}"' "$gate" || return 1
+  grep -Fq -- '--verbosity "$test_verbosity"' <<< "$runner" || return 1
+  grep -Fq 'log_line_filter="$vstest_output_filter"' <<< "$runner" || return 1
+  grep -Fq 'report_whole_solution_test_exit "$test_name" "$status" "$project_timeout" "$project_log"' <<< "$runner" || return 1
   grep -Fq '"${test_hang_arguments[@]}"' <<< "$runner" || return 1
   grep -Fq 'test_hang_timeout="${ECONOMY_TEST_HANG_TIMEOUT:-5m}"' "$gate" || return 1
   ! grep -Fq -- '--settings' <<< "$runner" || return 1
@@ -302,43 +314,253 @@ test_full_gate_isolates_api_migration_tests_from_the_economy_template() {
 
 test_full_gate_bounds_complete_api_suites() {
   local runner="$fixture_root/api-suite-deadline.sh"
+  gate_log_filter_definitions > "$runner"
   sed -n '/^run_whole_solution_test_project()/,/^wait_for_whole_solution_batch()/p' \
-    "$ci_dir/verify-economy.sh" | sed '$d' > "$runner"
+    "$ci_dir/verify-economy.sh" | sed '$d' >> "$runner"
   cat >> "$runner" <<'SCRIPT'
 test_hang_timeout=5m
 api_test_timeout=12m
 api_integration_test_timeout=25m
+api_integration_full_timeout=60m
 whole_solution_connection_string=isolated-test-database
 test_hang_arguments=(--blame-hang-timeout 5m)
+unsharded_filter="$vstest_output_filter"
 economy_gate_error() { return 1; }
 run_logged() {
   shift
   [[ "$1" == timeout && "$2" == --kill-after=30s && "$3" == "$expected_timeout" ]] || return 1
   [[ " $* " == *' --blame-hang-timeout 5m '* ]] || return 1
   [[ " $* " != *' --filter '* ]] || return 1
+  [[ " $* " == *" --verbosity $expected_verbosity "* ]] || return 1
+  [[ "${log_line_filter:-}" == "$expected_filter" ]] || return 1
   local results="${@: -1}" name
   name="$(basename "$results")"
   mkdir -p "$results"
   : > "$results/$name.trx"
 }
-expected_timeout=25m
-run_whole_solution_test_project \
-  apps/api/tests/GameGuild.API.IntegrationTests/GameGuild.API.IntegrationTests.csproj "$1" || exit 1
+expected_verbosity=minimal
+expected_filter=''
 expected_timeout=12m
 run_whole_solution_test_project \
   apps/api/tests/GameGuild.API.UnitTests/GameGuild.API.UnitTests.csproj "$1" || exit 1
+expected_verbosity=normal
+expected_filter="$unsharded_filter"
+expected_timeout=60m
+run_whole_solution_test_project \
+  apps/api/tests/GameGuild.API.IntegrationTests/GameGuild.API.IntegrationTests.csproj "$1" || exit 1
+expected_verbosity=minimal
+expected_filter=''
 expected_timeout=5m
 run_whole_solution_test_project \
   apps/api/tests/GameGuild.Identity.Authentication.UnitTests/GameGuild.Identity.Authentication.UnitTests.csproj "$1" || exit 1
 api_integration_test_timeout=23m
+expected_verbosity=normal
+expected_filter="$unsharded_filter"
+expected_timeout=60m
+run_whole_solution_test_project \
+  apps/api/tests/GameGuild.API.IntegrationTests/GameGuild.API.IntegrationTests.csproj "$1" || exit 1
+api_integration_full_timeout=57m
+expected_timeout=57m
+run_whole_solution_test_project \
+  apps/api/tests/GameGuild.API.IntegrationTests/GameGuild.API.IntegrationTests.csproj "$1" || exit 1
+SCRIPT
+  bash "$runner" "$fixture_root/api-suite-deadlines"
+}
+
+test_regression_shards_keep_the_partition_budgets() {
+  local runner="$fixture_root/api-shard-deadline.sh"
+  sed -n '/^run_whole_solution_test_project()/,/^wait_for_whole_solution_batch()/p' \
+    "$ci_dir/verify-economy.sh" | sed '$d' > "$runner"
+  cat >> "$runner" <<'SCRIPT'
+test_hang_timeout=5m
+api_integration_test_timeout=25m
+api_integration_full_timeout=60m
+test_hang_arguments=(--blame-hang-timeout 5m)
+economy_gate_error() { return 1; }
+node() { printf 'FullyQualifiedName~Shard.Two | %s\n' "${2##*-}"; }
+run_logged() {
+  shift
+  [[ "$1" == timeout && "$2" == --kill-after=30s && "$3" == "$expected_timeout" ]] || return 1
+  [[ " $* " == *' --verbosity minimal '* ]] || return 1
+  [[ " $* " == *' --filter FullyQualifiedName~Shard.Two | 2 '* ]] || return 1
+  [[ -z "${log_line_filter:-}" ]] || return 1
+  local results="${@: -1}" name
+  name="$(basename "$results")"
+  mkdir -p "$results"
+  : > "$results/$name.trx"
+}
+regression_shard=api-integration-2
+script_dir="$2"
+expected_timeout=25m
+run_whole_solution_test_project \
+  apps/api/tests/GameGuild.API.IntegrationTests/GameGuild.API.IntegrationTests.csproj "$1" || exit 1
+[[ -f "$1/GameGuild.API.IntegrationTests/test-filter.txt" &&
+   -f "$1/GameGuild.API.IntegrationTests/integration-partition.json" ]] || exit 1
+api_integration_test_timeout=23m
 expected_timeout=23m
 run_whole_solution_test_project \
   apps/api/tests/GameGuild.API.IntegrationTests/GameGuild.API.IntegrationTests.csproj "$1" || exit 1
-expected_timeout=12m
-run_whole_solution_test_project \
-  apps/api/tests/GameGuild.API.UnitTests/GameGuild.API.UnitTests.csproj "$1" || exit 1
 SCRIPT
-  bash "$runner" "$fixture_root/api-suite-deadlines"
+  bash "$runner" "$fixture_root/api-shard-deadlines" "$ci_dir"
+}
+
+test_whole_solution_names_a_project_killed_at_its_budget() {
+  local runner="$fixture_root/api-suite-exit.sh" output status
+  gate_log_filter_definitions > "$runner"
+  sed -n '/^report_whole_solution_test_exit()/,/^wait_for_whole_solution_batch()/p' \
+    "$ci_dir/verify-economy.sh" | sed '$d' >> "$runner"
+  cat >> "$runner" <<'SCRIPT'
+gate_stage=whole-solution-tests
+test_hang_timeout=5m
+api_integration_test_timeout=25m
+api_integration_full_timeout=60m
+test_hang_arguments=(--blame-hang-timeout 5m)
+economy_gate_error() { return 1; }
+run_logged() {
+  local results="${@: -1}"
+  mkdir -p "$results"
+  printf 'Test run for GameGuild.API.IntegrationTests.dll\n  Passed One.Two.Three [1 ms]\n      Skipped Asset Storage Service - already registered\n  Passed Four.Five.Six [2 s]\n' > "$1"
+  [[ "$stub_status" != 1 ]] || : > "$results/GameGuild.API.IntegrationTests.trx"
+  return "$stub_status"
+}
+stub_status="$2"
+run_whole_solution_test_project \
+  apps/api/tests/GameGuild.API.IntegrationTests/GameGuild.API.IntegrationTests.csproj "$1"
+SCRIPT
+  output="$(bash "$runner" "$fixture_root/api-suite-exit" 124 2>&1)"
+  status=$?
+  assert_equal "$status" 124 'a project killed at its budget keeps that exit status' || return 1
+  grep -Fq 'GameGuild.API.IntegrationTests exited with status 124 in stage whole-solution-tests (budget 60m): 2 printed test results, TRX missing' <<< "$output" || return 1
+  grep -Fq 'killed at its budget' <<< "$output" || return 1
+  grep -Fq 'Last printed test result: Passed Four.Five.Six [2 s]' <<< "$output" || return 1
+  output="$(bash "$runner" "$fixture_root/api-suite-exit" 1 2>&1)"
+  status=$?
+  assert_equal "$status" 1 'a failed project keeps its exit status' || return 1
+  grep -Fq 'exited with status 1 in stage whole-solution-tests (budget 60m): 2 printed test results, TRX present' <<< "$output" || return 1
+  ! grep -Fq 'killed at its budget' <<< "$output" || return 1
+  rm -rf "$fixture_root/api-suite-exit"
+  output="$(bash "$runner" "$fixture_root/api-suite-exit" 137 2>&1)"
+  status=$?
+  assert_equal "$status" 137 'a SIGKILLed project keeps its exit status' || return 1
+  grep -Fq 'exited with status 137 in stage whole-solution-tests (budget 60m): 2 printed test results, TRX missing' <<< "$output" || return 1
+  grep -Fq 'It was sent SIGKILL' <<< "$output" || return 1
+  ! grep -Fq 'killed at its budget' <<< "$output"
+}
+
+test_run_logged_keeps_only_vstest_lines() {
+  local runner="$fixture_root/logged-filter.sh" expected="$fixture_root/logged-expected.log"
+  {
+    gate_log_filter_definitions
+    sed -n '/^keep_vstest_lines()/,/^}/p' "$ci_dir/verify-economy.sh"
+    sed -n '/^run_logged()/,/^run_logged_append()/p' "$ci_dir/verify-economy.sh" | sed '$d'
+    cat <<'SCRIPT'
+set -Eeuo pipefail
+if [[ "$2" == filtered ]]; then log_line_filter="$vstest_output_filter"; else log_line_filter=''; fi
+run_sequence=0
+gate_stage=fixture
+print_redacted_ci_command() { :; }
+record_timing() { :; }
+redact_disposable_postgres_output() { cat; }
+fake_test_run() {
+  printf '%s\n' \
+    'info: GameGuild.API.Startup[0]' \
+    '      Registered Feed Service in 9ms' \
+    'Starting test execution, please wait...' \
+    'Test run for /w/GameGuild.API.IntegrationTests.dll (.NETCoreApp,Version=v10.0)' \
+    '  Passed One.Two.Three [1 ms]' \
+    '      Skipped Asset Storage Service - already registered' \
+    '[10:53:53 WRN] GameGuild.Compliance.Audit.SecurityEventLogger' \
+    '      Security event PermissionGranted (Authorization, severity Medium) captured for tenant one' \
+    '[xUnit.net 00:14:28.42]     One.Failed.Test [FAIL]' \
+    '  Failed One.Failed.Test [605 ms]' \
+    '  Error Message:' \
+    '   Assert.True() Failure' \
+    'Expected: True' \
+    'Actual:   False' \
+    '  Stack Trace:' \
+    '     at GameGuild.API.IntegrationTests.One.Failed.Test() in /w/One.cs:line 1' \
+    '  Passed Two.Three.Four [2 ms]' \
+    '      Security event PermissionRevoked (Authorization, severity Medium) captured for tenant two' \
+    'System.InvalidOperationException: An exception has been raised by the application' \
+    '      at GameGuild.Application.Frame()' \
+    '--- End of stack trace from previous location ---' \
+    'Results File: /w/GameGuild.API.IntegrationTests.trx' \
+    'Passed!  - Failed:     1, Passed:     2, Skipped:     0, Total:       3, Duration: 3 s - GameGuild.API.IntegrationTests.dll (net10.0)'
+  printf '\357\273\277%s\n' '2026-12-19T10:40:12.5212097Z info: GameGuild.API.Startup[0]'
+  printf '\357\273\277%s\n' '2026-12-19T10:40:13.1000000Z [10:40:13 WRN] GameGuild.Compliance.Audit.SecurityEventLogger'
+  printf '\357\273\277%s\n' '2026-12-19T10:40:13.2000000Z       Registered Feed Service in 9ms'
+  printf '%s\n' 'Blame: the test host process was shut down at 2026-12-19T10:40:13Z and the run ends here'
+  return 7
+}
+fake_noise_run() {
+  printf '%s\n' 'info: GameGuild.API.Startup[0]' '      Registered Feed Service in 9ms'
+  return 124
+}
+status=0
+run_logged "$1/output.log" "$3" >/dev/null || status=$?
+printf '%s\n' "$status" > "$1/status"
+SCRIPT
+  } > "$runner"
+  printf '%s\n' \
+    'Starting test execution, please wait...' \
+    'Test run for /w/GameGuild.API.IntegrationTests.dll (.NETCoreApp,Version=v10.0)' \
+    '  Passed One.Two.Three [1 ms]' \
+    '[xUnit.net 00:14:28.42]     One.Failed.Test [FAIL]' \
+    '  Failed One.Failed.Test [605 ms]' \
+    '  Error Message:' \
+    '   Assert.True() Failure' \
+    'Expected: True' \
+    'Actual:   False' \
+    '  Stack Trace:' \
+    '     at GameGuild.API.IntegrationTests.One.Failed.Test() in /w/One.cs:line 1' \
+    '  Passed Two.Three.Four [2 ms]' \
+    'System.InvalidOperationException: An exception has been raised by the application' \
+    'Results File: /w/GameGuild.API.IntegrationTests.trx' \
+    'Passed!  - Failed:     1, Passed:     2, Skipped:     0, Total:       3, Duration: 3 s - GameGuild.API.IntegrationTests.dll (net10.0)' \
+    'Blame: the test host process was shut down at 2026-12-19T10:40:13Z and the run ends here' > "$expected"
+
+  bash "$runner" "$fixture_root" plain fake_test_run >/dev/null
+  assert_equal "$(cat "$fixture_root/status")" 7 'without the filter run_logged answers the status of the command' || return 1
+  assert_equal "$(grep -c '' "$fixture_root/output.log")" 27 'without the filter every line reaches the log' || return 1
+  grep -Fq '      Registered Feed Service in 9ms' "$fixture_root/output.log" || return 1
+
+  bash "$runner" "$fixture_root" filtered fake_test_run >/dev/null
+  assert_equal "$(cat "$fixture_root/status")" 7 'with the filter run_logged answers the status of the command' || return 1
+  if ! cmp -s "$expected" "$fixture_root/output.log"; then
+    printf 'The filtered log differs from the expected lines:\n' >&2
+    diff "$expected" "$fixture_root/output.log" >&2 || true
+    return 1
+  fi
+
+  bash "$runner" "$fixture_root" filtered fake_noise_run >/dev/null
+  assert_equal "$(cat "$fixture_root/status")" 124 'a run that printed no kept line keeps its status' || return 1
+  [[ ! -s "$fixture_root/output.log" ]] || return 1
+}
+
+test_postgres_server_logs_join_the_evidence() {
+  local gate="$ci_dir/verify-economy.sh" runner="$fixture_root/postgres-server-log.sh" output status
+  sed -n '/^capture_postgres_server_log()/,/^}/p' "$gate" > "$runner"
+  cat >> "$runner" <<'SCRIPT'
+docker() { printf 'server reached the ready state\npassword %s in a line\n' "$whole_solution_postgres_password"; }
+redact_disposable_postgres_output() { sed "s/$whole_solution_postgres_password/[redacted]/g"; }
+whole_solution_postgres_password='disposable-secret'
+artifact_root="$1"
+mkdir -p "$artifact_root/logs"
+capture_postgres_server_log gameguild-economy-ci-whole-solution-1 whole-solution
+capture_postgres_server_log '' never-started
+[[ ! -e "$artifact_root/logs/never-started-postgres-server.log" ]] || exit 3
+SCRIPT
+  output="$(bash "$runner" "$fixture_root/postgres-server-log" 2>&1)"
+  status=$?
+  assert_equal "$status" 0 'capturing the log of a server answers 0' || { printf '%s\n' "$output" >&2; return 1; }
+  grep -Fq 'server reached the ready state' "$fixture_root/postgres-server-log/logs/whole-solution-postgres-server.log" || return 1
+  grep -Fq 'password [redacted] in a line' "$fixture_root/postgres-server-log/logs/whole-solution-postgres-server.log" || return 1
+  # The cleanup of a run keeps the log of each server it started, and the
+  # whole-solution server names a lock that is waited on.
+  grep -Fq 'capture_postgres_server_log "$postgres_container" app' "$gate" || return 1
+  grep -Fq 'capture_postgres_server_log "$economy_postgres_container" economy' "$gate" || return 1
+  grep -Fq 'capture_postgres_server_log "$whole_solution_postgres_container" whole-solution' "$gate" || return 1
+  grep -Fq 'ALTER SYSTEM SET log_lock_waits = on;' "$gate" || return 1
 }
 
 test_economy_gate_uses_memory_backed_disposable_postgres() {
@@ -1054,6 +1276,10 @@ run_test 'Economy gate bounds hung tests and records timings' test_economy_gate_
 run_test 'Economy gate supports fast PR and full release profiles' test_economy_gate_supports_fast_pr_and_full_release_profiles
 run_test 'Economy gate batches whole-solution tests' test_economy_gate_batches_whole_solution_tests
 run_test 'complete API suites keep bounded deadlines without extending other projects' test_full_gate_bounds_complete_api_suites
+run_test 'regression shards keep their partition budget and filter' test_regression_shards_keep_the_partition_budgets
+run_test 'whole-solution tests name a project killed at its budget' test_whole_solution_names_a_project_killed_at_its_budget
+run_test 'run_logged keeps only the VSTest lines when a filter is set' test_run_logged_keeps_only_vstest_lines
+run_test 'the log of each database server joins the evidence' test_postgres_server_logs_join_the_evidence
 run_test 'Economy unit tests bound parallelism without global serialization' test_economy_unit_tests_bound_parallelism_without_global_serialization
 run_test 'Economy gate builds release targets before packaging' test_economy_gate_builds_release_targets_before_packaging
 run_test 'OpenAPI gate ignores generator provenance only' test_openapi_gate_uses_semantic_generated_client_diff

@@ -88,10 +88,10 @@ public sealed class DatabaseOptions : BaseOptions
     public int CommandTimeoutSeconds { get; set; } = 30;
 
     /// <summary>
-    ///     Maximum connection pool size. Npgsql default is 100.
+    ///     Maximum connection pool size. Defaults to 10 per process; the Npgsql default is 100.
     ///     Set based on expected concurrent database operations.
     /// </summary>
-    public int MaxPoolSize { get; set; } = 100;
+    public int MaxPoolSize { get; set; } = 10;
 
     /// <summary>
     ///     Minimum connection pool size. Npgsql default is 0.

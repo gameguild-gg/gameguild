@@ -210,6 +210,28 @@ public sealed class DurableEventTransportPostgreSqlTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task DispatchPendingAsync_WhenMessageIsClaimedConsumedAndFinalized_WritesNoMultiXact()
+    {
+        // Given
+        await ResetAsync();
+        var now = new DateTimeOffset(2026, 8, 26, 12, 0, 0, TimeSpan.Zero);
+        var clock = new MutableTimeProvider(now);
+        var handler = new RecordingHandler();
+        await using var provider = BuildProvider(clock, services =>
+            services.AddSingleton<IIntegrationEventHandler<PostgresEvent>>(handler));
+        var message = NewMessage("multixact", now);
+        await InsertAsync(provider, message);
+
+        // When
+        await DispatchOnceAsync(provider);
+
+        // Then
+        handler.Events.Should().Equal(message.EventId);
+        (await CountRowVersionsWithMultiXactAsync()).Should().Be(0,
+            "a row lock followed by an update under a savepoint is recorded as a MultiXact on the old row version");
+    }
+
+    [Fact]
     public async Task DispatchPendingAsync_WhenOneConsumerDeadLetters_RetriesOtherConsumerIndependently()
     {
         // Given
@@ -660,6 +682,28 @@ public sealed class DurableEventTransportPostgreSqlTests : IAsyncLifetime
         await using var command = connection.CreateCommand();
         command.CommandText = "TRUNCATE TABLE \"gameguild.integration\".\"inbox_receipts\", \"gameguild.integration\".\"outbox_messages\", \"gameguild.integration\".\"outbox_delivery_receipts\"";
         await command.ExecuteNonQueryAsync();
+    }
+
+    private async Task<long> CountRowVersionsWithMultiXactAsync()
+    {
+        await using var connection = new NpgsqlConnection(_database.ConnectionString);
+        await connection.OpenAsync();
+        await using var command = connection.CreateCommand();
+        command.CommandText = "CREATE EXTENSION IF NOT EXISTS pageinspect";
+        await command.ExecuteNonQueryAsync();
+        // 4096 is HEAP_XMAX_IS_MULTI. Dead row versions count too: every reader of the page
+        // has to resolve their MultiXact until vacuum removes them.
+        command.CommandText = """
+            SELECT count(*)
+            FROM (VALUES
+                ('"gameguild.integration".outbox_messages'::regclass),
+                ('"gameguild.integration".inbox_receipts'::regclass)) AS relation(id)
+            CROSS JOIN LATERAL generate_series(
+                0, pg_relation_size(relation.id) / current_setting('block_size')::int - 1) AS block(number)
+            CROSS JOIN LATERAL heap_page_items(get_raw_page(relation.id::text, block.number::int)) AS item
+            WHERE item.t_infomask & 4096 <> 0
+            """;
+        return (long)(await command.ExecuteScalarAsync())!;
     }
 
     private static async Task DispatchOnceAsync(IServiceProvider provider)

@@ -1,5 +1,6 @@
 'use client';
 
+import { createBrowserApiClient } from '@/lib/api/browser-client';
 import { useCallback, useEffect, useState } from 'react';
 
 /** The v1 session-state projection of GET /v1/auth/session-state (issue #221). */
@@ -16,6 +17,12 @@ export type AuthSessionState = Readonly<{
   mfaEnrolled: boolean;
   mfaVerifiedInCurrentToken: boolean;
 }>;
+
+function sessionStateError(error: { status: number; message: string; metadata?: Record<string, unknown> }): string {
+  const problem = error.metadata?.problem as { error?: unknown; detail?: unknown } | undefined;
+  const message = problem?.error ?? problem?.detail;
+  return typeof message === 'string' ? message : `Session state unavailable (${error.status || error.message}).`;
+}
 
 export type UseAuthStateResult = Readonly<{
   state: AuthSessionState | null;
@@ -42,17 +49,16 @@ export function useAuthState(initialState?: AuthSessionState | null): UseAuthSta
     setError(null);
     setLoading(true);
     try {
-      const response = await fetch('/api/auth/session-state', {
-        credentials: 'same-origin',
+      const result = await createBrowserApiClient().request<AuthSessionState>({
+        method: 'GET',
+        path: '/api/auth/session-state',
         cache: 'no-store',
       });
-      const body: unknown = await response.json();
-      if (!response.ok || typeof body !== 'object' || body === null) {
-        const message = (body as { error?: unknown; detail?: unknown }).error
-          ?? (body as { detail?: unknown }).detail;
-        throw new Error(typeof message === 'string' ? message : `Session state unavailable (${response.status}).`);
+      if (!result.ok) throw new Error(sessionStateError(result.error));
+      if (typeof result.data !== 'object' || result.data === null) {
+        throw new Error('Session state unavailable.');
       }
-      setState(body as AuthSessionState);
+      setState(result.data);
     } catch (cause) {
       setState(null);
       setError(cause instanceof Error ? cause.message : 'Session state unavailable.');
@@ -69,18 +75,17 @@ export function useAuthState(initialState?: AuthSessionState | null): UseAuthSta
     let cancelled = false;
     void (async () => {
       try {
-        const response: Response = await fetch('/api/auth/session-state', {
-          credentials: 'same-origin',
+        const result = await createBrowserApiClient().request<AuthSessionState>({
+          method: 'GET',
+          path: '/api/auth/session-state',
           cache: 'no-store',
         });
-        const body: unknown = await response.json();
         if (cancelled) return;
-        if (!response.ok || typeof body !== 'object' || body === null) {
-          const message = (body as { error?: unknown; detail?: unknown }).error
-            ?? (body as { detail?: unknown }).detail;
-          throw new Error(typeof message === 'string' ? message : `Session state unavailable (${response.status}).`);
+        if (!result.ok) throw new Error(sessionStateError(result.error));
+        if (typeof result.data !== 'object' || result.data === null) {
+          throw new Error('Session state unavailable.');
         }
-        setState(body as AuthSessionState);
+        setState(result.data);
       } catch (cause) {
         if (cancelled) return;
         setState(null);

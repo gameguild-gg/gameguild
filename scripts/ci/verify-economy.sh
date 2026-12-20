@@ -15,8 +15,30 @@ gate_profile="${ECONOMY_GATE_PROFILE:-full}"
 test_hang_timeout="${ECONOMY_TEST_HANG_TIMEOUT:-5m}"
 api_test_timeout="${ECONOMY_API_TEST_TIMEOUT:-12m}"
 api_integration_test_timeout="${ECONOMY_API_INTEGRATION_TEST_TIMEOUT:-25m}"
+# The full profile runs the whole HTTP suite in one process, without the five
+# regression shard filters. Those partitions took 32 minutes in total on
+# 2026-12-17, so the single run needs a budget of its own.
+api_integration_full_timeout="${ECONOMY_API_INTEGRATION_FULL_TIMEOUT:-60m}"
 whole_solution_jobs="${ECONOMY_WHOLE_SOLUTION_JOBS:-}"
 regression_shard="${ECONOMY_REGRESSION_SHARD:-all}"
+# A finished test as VSTest prints it with --verbosity normal: two spaces, the
+# outcome, the name of the test and its duration in brackets.
+test_result_line='^  (Passed|Failed|Skipped) .*[[][^][]*[]]$'
+# The lines VSTest prints itself at that verbosity.
+vstest_line='^(Test [Rr]un|A total of|Starting test execution|Results File:|Data collector|The active test run|[.]NET Test|Passed!|Failed!|Aborted!|[[]xUnit)'
+# Console lines of the application under test: its loggers, bare or behind the
+# timestamp one host prints first (with a byte-order mark), and the marker that splits
+# one exception stack from the next.
+application_line='^(info|warn|fail|crit|dbug|trce):|^[[][0-9]+:[0-9]+:[0-9]+ [A-Z]+[]]|^--- |20[0-9][0-9]-[0-9][0-9]-[0-9][0-9][T ][0-9:.]+Z? ?((info|warn|fail|crit|dbug|trce):|[[][0-9]+:[0-9]+:[0-9]+ [A-Z]+[]]|[[:space:]][[:space:]])'
+# What the log of the unsharded HTTP suite keeps. At --verbosity normal VSTest also
+# prints the console output of the application under test: in the first run of that
+# suite, 50475866353 on 2026-12-19, 714,679 lines in 25 minutes against 685 results,
+# and a startup line such as "      Skipped Asset Storage Service" counted as a
+# skipped test. A line that starts at column 0 is kept unless it is a log line of the
+# application: it is VSTest's, or the first line of an exception. An indented line is
+# kept only as a test result, under a failed test, or as a build error.
+vstest_output_filter="$test_result_line|$vstest_line|^[^[:space:]]|error [A-Z]+[0-9]+:"
+log_line_filter=''
 
 # shellcheck source=economy-gate.sh
 source "$script_dir/economy-gate.sh"
@@ -217,6 +239,19 @@ testcontainers_baseline=''
 testcontainers_reaper_disabled=false
 declare -a whole_solution_worker_pids=()
 
+# Keeps the log of a database server of this run next to the other evidence: a
+# statement cancelled at its timeout, or waiting on a lock for longer than the
+# deadlock timeout, is named there and nowhere else.
+capture_postgres_server_log() {
+  local container="$1"
+  local name="$2"
+  if [[ -z "$container" || -z "${artifact_root:-}" || ! -d "$artifact_root/logs" ]]; then
+    return 0
+  fi
+  docker logs "$container" 2>&1 | redact_disposable_postgres_output \
+    > "$artifact_root/logs/${name}-postgres-server.log" || true
+}
+
 cleanup() {
   local status=$?
   trap - EXIT INT TERM
@@ -249,6 +284,10 @@ cleanup() {
       fi
     done < <(docker ps -aq --filter label=org.testcontainers=true)
   fi
+  # The log of each database server of this run stays with the other evidence.
+  capture_postgres_server_log "$postgres_container" app
+  capture_postgres_server_log "$economy_postgres_container" economy
+  capture_postgres_server_log "$whole_solution_postgres_container" whole-solution
   if [[ -n "$postgres_container" ]]; then
     docker rm --force "$postgres_container" >/dev/null 2>&1 || true
   fi
@@ -285,6 +324,24 @@ run() {
   return "$command_status"
 }
 
+keep_vstest_lines() {
+  # awk, not grep: grep answers 1 when it keeps nothing, and with pipefail that would
+  # replace the status of a run killed before its first result. awk answers 0, and it
+  # writes each line it keeps at once, so the log shows progress while the run lasts.
+  # A failed test keeps the lines VSTest prints under it, its error message and stack
+  # trace: at most 120 indented lines, and never past the next test result or a log
+  # line of the application. Everywhere else the indented output of the application
+  # is dropped.
+  awk -v keep="$log_line_filter" -v drop="$application_line" '
+    function out() { print; fflush() }
+    BEGIN { left = 0 }
+    /^  (Passed|Failed|Skipped) .*\[[^][]*\]$/ { out(); left = ($0 ~ /^  Failed /) ? 120 : 0; next }
+    $0 ~ drop { left = 0; next }
+    left > 0 && ($0 ~ /^[[:space:]]/ || $0 == "") { out(); left--; next }
+    $0 ~ keep { out() }
+  '
+}
+
 run_logged() {
   local output_path="$1"
   shift
@@ -292,7 +349,11 @@ run_logged() {
   local started_epoch="$(date +%s)"
   print_redacted_ci_command "$@"
   set +e
-  "$@" 2>&1 | redact_disposable_postgres_output | tee "$output_path"
+  if [[ -n "$log_line_filter" ]]; then
+    "$@" 2>&1 | redact_disposable_postgres_output | keep_vstest_lines | tee "$output_path"
+  else
+    "$@" 2>&1 | redact_disposable_postgres_output | tee "$output_path"
+  fi
   local command_status=$?
   set -e
   record_timing "$run_sequence" "$gate_stage" "$started_epoch" "$command_status"
@@ -331,10 +392,14 @@ native_path() {
 cd "$repository_root"
 declare -a pnpm_command=(pnpm)
 declare -a dotnet_build_isolation=()
-if [[ "$(uname -s)" =~ ^(MINGW|MSYS|CYGWIN) ]]; then
-  # The shared MSBuild server and reusable worker nodes can retain stale compiler
-  # state on Windows hosts. These are deliberately host-only gate settings; they
-  # are not container settings.
+if [[ "$(uname -s)" =~ ^(MINGW|MSYS|CYGWIN) || "${RUNNER_ENVIRONMENT:-}" == self-hosted ]]; then
+  # Host-only gate settings (not settings for the disposable gate containers):
+  # the shared MSBuild server and reusable worker nodes can retain stale
+  # compiler state on Windows hosts. Self-hosted ARC runners are memory-capped
+  # pods with their own Docker daemon: the shared compiler server keeps its
+  # heap across the whole job until the GameGuild.API compile dies with
+  # OutOfMemoryException, and there is no /var/run/docker.sock for the
+  # Testcontainers reaper to bind-mount.
   export DOTNET_CLI_DO_NOT_USE_MSBUILD_SERVER=1
   export MSBUILDDISABLENODEREUSE=1
   export TESTCONTAINERS_RYUK_DISABLED=true
@@ -613,6 +678,15 @@ if [[ "$gate_profile" == full || "$gate_profile" == regression ]]; then
   }
   wait_for_consecutive_successes whole_solution_postgres_probe 2 90 1
 
+  # A statement that waits on a lock for longer than the deadlock timeout is then
+  # written to the server log with the lock and the session that holds it.
+  if ! docker exec --env "PGPASSWORD=$whole_solution_postgres_password" "$whole_solution_postgres_container" \
+      psql --host 127.0.0.1 --username postgres --dbname whole_solution_tests \
+      --no-password --no-psqlrc --set ON_ERROR_STOP=1 --tuples-only \
+      --command 'ALTER SYSTEM SET log_lock_waits = on;' --command 'SELECT pg_reload_conf();' >/dev/null 2>&1; then
+    printf 'Could not enable lock-wait logging on the whole-solution PostgreSQL server; the run continues without it.\n' >&2
+  fi
+
   whole_solution_postgres_mapping="$(docker port "$whole_solution_postgres_container" '5432/tcp')"
   [[ "$whole_solution_postgres_mapping" =~ :([0-9]+)$ ]] || \
     economy_gate_error "Could not resolve whole-solution PostgreSQL port from '$whole_solution_postgres_mapping'"
@@ -763,10 +837,36 @@ if [[ "${ECONOMY_CI_PROBE_COVERAGE_FAILURE:-0}" == '1' ]]; then
 fi
 fi
 
+report_whole_solution_test_exit() {
+  # A project killed at its budget prints nothing of its own: the test process
+  # is gone before it reports. Name the project, the budget and how far it got,
+  # so the failure is not only a bare exit status in the job log.
+  local test_name="$1" status="$2" budget="$3" project_log="$4" trx_path="$5"
+  local completed=0 last_result=''
+
+  if [[ -f "$project_log" ]]; then
+    completed="$(grep -cE "$test_result_line" "$project_log" || true)"
+    last_result="$(grep -E "$test_result_line" "$project_log" | tail -n 1 | sed 's/^[[:space:]]*//' || true)"
+  fi
+  printf 'Whole-solution test project %s exited with status %s in stage %s (budget %s): %s printed test results, TRX %s\n' \
+    "$test_name" "$status" "$gate_stage" "$budget" "$completed" \
+    "$([[ -f "$trx_path" ]] && printf 'present' || printf 'missing')" >&2
+  if [[ "$status" == 124 ]]; then
+    printf 'It was killed at its budget; the per-test hang detector did not end the run first.\n' >&2
+  elif [[ "$status" == 137 ]]; then
+    # timeout answers 124 when the budget expires. 137 only says that SIGKILL
+    # reached the test process: the budget's kill-after stage, or a kill from
+    # outside the run such as the memory killer.
+    printf 'It was sent SIGKILL: the kill-after stage of its budget, or a kill from outside the run such as the memory killer.\n' >&2
+  fi
+  [[ -z "$last_result" ]] || printf 'Last printed test result: %s\n' "$last_result" >&2
+}
+
 run_whole_solution_test_project() {
   local test_project="$1" whole_solution_results="$2"
-  local test_name results project_log project_timeout="$test_hang_timeout"
+  local test_name results project_log project_timeout="$test_hang_timeout" test_verbosity=minimal status=0
   local -a test_environment=() test_filter=()
+  local log_line_filter=''
 
   test_name="$(basename "${test_project%.csproj}")"
   results="$whole_solution_results/$test_name"
@@ -793,13 +893,24 @@ run_whole_solution_test_project() {
       test_filter=(--filter "$integration_filter")
       printf '%s\n' "$integration_filter" > "$results/test-filter.txt"
       cp "$script_dir/economy-integration-shards.json" "$results/integration-partition.json"
+    else
+      # One process runs every partition, so it gets the larger budget. The log then
+      # shows each finished test, so a run killed at its budget shows how far it got.
+      # The console output of the hosted application is left out of the log.
+      project_timeout="$api_integration_full_timeout"
+      test_verbosity=normal
+      log_line_filter="$vstest_output_filter"
     fi
   fi
   run_logged "$project_log" timeout --kill-after=30s "$project_timeout" \
     "${test_environment[@]}" \
-    dotnet test "$test_project" -c Release --no-build --no-restore --nologo --verbosity minimal -m:1 "${test_hang_arguments[@]}" "${test_filter[@]}" \
+    dotnet test "$test_project" -c Release --no-build --no-restore --nologo --verbosity "$test_verbosity" -m:1 "${test_hang_arguments[@]}" "${test_filter[@]}" \
     --logger "trx;LogFileName=$test_name.trx" \
-    --results-directory "$results"
+    --results-directory "$results" || status=$?
+  if ((status != 0)); then
+    report_whole_solution_test_exit "$test_name" "$status" "$project_timeout" "$project_log" "$results/$test_name.trx"
+    return "$status"
+  fi
   [[ -f "$results/$test_name.trx" ]] || economy_gate_error "Whole-solution test project produced no TRX: $test_project"
 }
 

@@ -1,7 +1,6 @@
 'use server';
 
 import { auth, getToken } from '@/auth';
-import { assertSafeServiceUrl } from '@/lib/security/safe-remote-url';
 import { createServerClient } from '@game-guild/client';
 import { revalidatePath } from 'next/cache';
 import { redirect as nextRedirect } from 'next/navigation';
@@ -15,7 +14,7 @@ async function request<T>(method: WorkspaceMethod, path: string, body?: unknown)
   const client = createServerClient({
     baseUrl: process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080',
     auth: { getAccessToken: () => getToken() },
-    tenant: { getTenantId: async () => session?.tenantId ?? null },
+    tenant: { getTenantId: () => Promise.resolve(session?.tenantId ?? null) },
   });
   const result = await client.request<T>({ method, path, body, requiresAuth: true });
   if (!result.ok) {
@@ -491,27 +490,29 @@ export async function uploadWorkspaceAssetForm(data: FormData): Promise<void> {
   const file = data.get('file');
   if (!resourceType || !resourceId || !(file instanceof File) || file.size === 0) return;
 
-  const apiUrl = process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080';
   const session = await auth().catch(() => null);
-  const token = await getToken();
-  const query = new URLSearchParams({
-    accessPolicy: 'Inherited',
-    parentResourceType: resourceType,
-    parentResourceId: resourceId,
+  const client = createServerClient({
+    baseUrl: process.env.API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8080',
+    auth: { getAccessToken: () => getToken() },
+    tenant: { getTenantId: () => Promise.resolve(session?.tenantId ?? null) },
   });
-  const folderId = text(data, 'folderId');
-  if (folderId) query.set('folderId', folderId);
   const body = new FormData();
   body.set('file', file, file.name);
-  const response = await fetch(assertSafeServiceUrl(`${apiUrl}/v1/assets?${query}`, apiUrl), {
-    redirect: 'error',
+  const folderId = text(data, 'folderId');
+  const result = await client.requestRaw<unknown>({
     method: 'POST',
-    headers: {
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
-      ...(session?.tenantId ? { 'X-Tenant-Id': session.tenantId } : {}),
+    path: '/v1/assets',
+    params: {
+      accessPolicy: 'Inherited',
+      parentResourceType: resourceType,
+      parentResourceId: resourceId,
+      ...(folderId ? { folderId } : {}),
     },
     body,
+    requiresAuth: true,
   });
-  if (!response.ok) throw new Error(`Asset upload failed (${response.status}): ${await response.text()}`);
+  if (!result.ok) {
+    throw new Error(`Asset upload failed (${result.error.status}): ${result.error.message}`);
+  }
   revalidatePath(text(data, 'returnPath'));
 }

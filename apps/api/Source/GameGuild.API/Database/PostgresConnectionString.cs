@@ -5,6 +5,12 @@ namespace GameGuild.API.Database;
 
 public static class PostgresConnectionString
 {
+    // Per-process ceiling of every pool the API opens, unless the environment
+    // or the connection string names one. Every write inserts into the shared
+    // outbox, so a blocked table holds each connection it touches: with a
+    // large pool that parks the whole process on the database.
+    public const int DefaultMaxPoolSize = 10;
+
     public static string? Resolve(IConfiguration configuration, string connectionName = "DefaultConnection")
     {
         ArgumentNullException.ThrowIfNull(configuration);
@@ -57,7 +63,10 @@ public static class PostgresConnectionString
             }
         }
 
-        ApplyQueryParameters(uri, builder);
+        if (!ApplyQueryParameters(uri, builder))
+        {
+            builder.MaxPoolSize = CeilingFor(builder.MinPoolSize);
+        }
 
         return builder.ConnectionString;
     }
@@ -71,6 +80,14 @@ public static class PostgresConnectionString
                 GssEncryptionMode = GssEncryptionMode.Disable
             };
 
+            // Npgsql stores every accepted spelling of the keyword under this one name, and
+            // Keys holds only what the connection string named. ContainsKey is also true for
+            // a value that nobody set.
+            if (!builder.Keys.Cast<string>().Any(NamesMaxPoolSize))
+            {
+                builder.MaxPoolSize = CeilingFor(builder.MinPoolSize);
+            }
+
             return builder.ConnectionString;
         }
         catch (ArgumentException)
@@ -78,6 +95,12 @@ public static class PostgresConnectionString
             return connectionString;
         }
     }
+
+    private static bool NamesMaxPoolSize(string keyword) =>
+        string.Equals(keyword, "Maximum Pool Size", StringComparison.OrdinalIgnoreCase);
+
+    // Npgsql rejects a minimum above the maximum, so an explicit minimum wins over the ceiling.
+    private static int CeilingFor(int minPoolSize) => Math.Max(DefaultMaxPoolSize, minPoolSize);
 
     private static string? BuildFromPostgresParts(IConfiguration configuration)
     {
@@ -94,6 +117,7 @@ public static class PostgresConnectionString
             return null;
         }
 
+        var minPoolSize = TryParseInt(configuration["POSTGRES_MIN_POOL_SIZE"]) ?? 5;
         var builder = new NpgsqlConnectionStringBuilder
         {
             Host = host.Trim(),
@@ -103,8 +127,8 @@ public static class PostgresConnectionString
             Password = password,
             GssEncryptionMode = GssEncryptionMode.Disable,
             IncludeErrorDetail = bool.TryParse(configuration["POSTGRES_INCLUDE_ERROR_DETAIL"], out var includeErrorDetail) && includeErrorDetail,
-            MaxPoolSize = TryParseInt(configuration["POSTGRES_MAX_POOL_SIZE"]) ?? 100,
-            MinPoolSize = TryParseInt(configuration["POSTGRES_MIN_POOL_SIZE"]) ?? 5,
+            MaxPoolSize = TryParseInt(configuration["POSTGRES_MAX_POOL_SIZE"]) ?? CeilingFor(minPoolSize),
+            MinPoolSize = minPoolSize,
             ConnectionIdleLifetime = TryParseInt(configuration["POSTGRES_CONNECTION_IDLE_LIFETIME"]) ?? 300
         };
 
@@ -134,13 +158,15 @@ public static class PostgresConnectionString
             string.Equals(uri.Scheme, "postgresql", StringComparison.OrdinalIgnoreCase);
     }
 
-    private static void ApplyQueryParameters(Uri uri, NpgsqlConnectionStringBuilder builder)
+    // Returns whether the query names a pool size.
+    private static bool ApplyQueryParameters(Uri uri, NpgsqlConnectionStringBuilder builder)
     {
         if (string.IsNullOrWhiteSpace(uri.Query))
         {
-            return;
+            return false;
         }
 
+        var hasMaxPoolSize = false;
         foreach (var parameter in uri.Query.TrimStart('?').Split('&', StringSplitOptions.RemoveEmptyEntries))
         {
             var parts = parameter.Split('=', 2);
@@ -156,6 +182,15 @@ public static class PostgresConnectionString
             {
                 builder.SslMode = sslMode;
             }
+            // A pool size below 1 is left out: Npgsql rejects it, and leaving it out applies
+            // the ceiling instead of failing the application at startup.
+            else if ((key == "maxpoolsize" || key == "maximumpoolsize") && int.TryParse(value, out var maxPoolSize) && maxPoolSize > 0)
+            {
+                builder.MaxPoolSize = maxPoolSize;
+                hasMaxPoolSize = true;
+            }
         }
+
+        return hasMaxPoolSize;
     }
 }

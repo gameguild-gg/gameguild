@@ -1,3 +1,4 @@
+import { createClient } from "@game-guild/client";
 import { type NextRequest, NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
@@ -37,38 +38,8 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       ? payload.deviceFingerprint.trim().slice(0, MAX_FINGERPRINT_LENGTH)
       : undefined;
 
-  let response: Response;
-  try {
-    response = await fetch(`${apiBaseUrl()}${GUEST_SESSION_PATH}`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(deviceFingerprint ? { deviceFingerprint } : {}),
-      cache: "no-store",
-      signal: request.signal,
-    });
-  } catch {
-    return NextResponse.json(
-      { error: "guest_service_unavailable" },
-      { status: 503 },
-    );
-  }
-
-  if (response.status === 403) {
-    // Fail closed on the backend's policy decision: guest access is disabled.
-    return NextResponse.json(
-      { error: "guest_access_disabled" },
-      { status: 403, headers: { "Cache-Control": "no-store" } },
-    );
-  }
-
-  if (!response.ok) {
-    return NextResponse.json(
-      { error: "guest_session_failed" },
-      { status: response.status >= 500 ? 502 : response.status, headers: { "Cache-Control": "no-store" } },
-    );
-  }
-
-  const data = (await response.json().catch(() => null)) as {
+  const client = createClient({ baseUrl: apiBaseUrl() });
+  const result = await client.request<{
     guestSessionId?: unknown;
     accessToken?: unknown;
     expiresAt?: unknown;
@@ -76,7 +47,37 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     expiresIn?: unknown;
     permissions?: unknown;
     tokenType?: unknown;
-  } | null;
+  } | null>({
+    method: "POST",
+    path: GUEST_SESSION_PATH,
+    body: deviceFingerprint ? { deviceFingerprint } : {},
+    cache: "no-store",
+    signal: request.signal,
+  });
+
+  if (!result.ok && result.error.code === "NETWORK_ERROR") {
+    return NextResponse.json(
+      { error: "guest_service_unavailable" },
+      { status: 503 },
+    );
+  }
+
+  if (!result.ok && result.error.status === 403) {
+    // Fail closed on the backend's policy decision: guest access is disabled.
+    return NextResponse.json(
+      { error: "guest_access_disabled" },
+      { status: 403, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  if (!result.ok) {
+    return NextResponse.json(
+      { error: "guest_session_failed" },
+      { status: result.error.status >= 500 ? 502 : result.error.status, headers: { "Cache-Control": "no-store" } },
+    );
+  }
+
+  const data = result.data;
 
   if (
     !data ||
@@ -118,27 +119,29 @@ export async function GET(request: NextRequest): Promise<Response> {
     );
   }
 
-  let upstream: Response;
-  try {
-    upstream = await fetch(`${apiBaseUrl()}${GUEST_SESSION_PATH}`, {
-      headers: { authorization: `Bearer ${guestToken.trim()}` },
-      cache: "no-store",
-      signal: request.signal,
-    });
-  } catch {
+  const result = await createClient({ baseUrl: apiBaseUrl() }).request<unknown>({
+    method: "GET",
+    path: GUEST_SESSION_PATH,
+    headers: { authorization: `Bearer ${guestToken.trim()}` },
+    cache: "no-store",
+    signal: request.signal,
+  });
+
+  if (!result.ok && result.error.code === "NETWORK_ERROR") {
     return NextResponse.json(
       { error: "guest_service_unavailable" },
       { status: 503, headers: { "Cache-Control": "no-store" } },
     );
   }
 
-  const body = await upstream.text();
-  return new Response(upstream.status === 204 || upstream.status === 304 ? null : body, {
-    status: upstream.status,
-    statusText: upstream.statusText,
-    headers: {
-      "content-type": upstream.headers.get("content-type") || "application/json",
-      "cache-control": "no-store",
-    },
+  if (!result.ok) {
+    return NextResponse.json(
+      (result.error.metadata?.problem as Record<string, unknown> | undefined) ?? { error: result.error.message },
+      { status: result.error.status, headers: { "cache-control": "no-store" } },
+    );
+  }
+
+  return NextResponse.json(result.data ?? null, {
+    headers: { "cache-control": "no-store" },
   });
 }

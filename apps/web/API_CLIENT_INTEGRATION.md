@@ -248,3 +248,57 @@ The package is built with **tsup** and generates:
 - Production-ready for use in the web app
 
 The API client is now ready to replace any existing API call implementations in the web app with type-safe, tested, and well-structured client code.
+
+## Raw fetch policy (issue #1587)
+
+Every request the web app makes — to the GameGuild API **and** to its own same-origin
+`/api` routes — goes through `@game-guild/client`:
+
+- server code (route handlers, server actions, RSC) uses `createServerClient`, either
+  through the generated modules or the client's `request`/`requestRaw` pipeline;
+- browser code uses `createClient` / `createBrowserApiClient()`, so the browser → BFF hop
+  is a typed client call too (`src/lib/api/browser-client.ts`).
+
+Streaming works through the same transport: `request({ responseType: 'stream' })` hands
+back the unread body, so SSE passthrough routes and their consumers use the client, and
+`redirect: 'follow'` is an explicit per-request opt-in for the media route that 30x-es to
+a signed storage/CDN URL.
+
+A hand-written `fetch()` survives only for calls that never target the GameGuild API or
+its BFF routes:
+
+- **third-party** — Google Drive REST, Cloudflare Turnstile, GitHub REST, telemetry
+  collectors, and the block editor's own service client.
+- **browser asset** — pyodide runtime and WASM module loads.
+
+Current tree: 11 raw `fetch()` calls in 9 files, all in those two categories. Zero raw
+calls to a GameGuild backend or `/api` BFF URL.
+
+### Scope decision (2026-12-17, issue #1587)
+
+Maintainer decision: third-party API integrations and browser asset/script loads are out
+of scope for the generated client. `@game-guild/client` is the GameGuild API client and
+deliberately refuses hosts outside its SSRF allowlist, so Drive/Turnstile/GitHub/telemetry
+traffic and pyodide/WASM loads stay on the platform `fetch`. The ratchet enforces this
+scope instead of merely tolerating it: every baseline note must start with
+`third-party:` or `browser asset:`, so a GameGuild API or BFF call cannot be parked here
+with an arbitrary justification.
+
+`scripts/api-client-fetch.mjs` (run in PR Verify as "API client raw-fetch ratchet") keeps
+it that way. It reads `scripts/api-client-fetch-baseline.json`, where every raw `fetch()`
+file is listed with its call count and a note naming its category and why. The check
+fails when:
+
+- an unlisted file gains a `fetch()`;
+- a listed file gains another one;
+- a noted entry loses its note;
+- a listed file no longer has any `fetch()` (stale entry — the list must shrink with the code).
+
+```bash
+node scripts/api-client-fetch.mjs --check    # what CI runs
+node scripts/api-client-fetch.mjs --update   # record the current tree; fill in the new notes it lists
+node scripts/api-client-fetch.mjs --table    # render the reviewed per-site inventory
+```
+
+Do not raise a count without a note. Migrating a site to the client means deleting its
+call and re-running `--update` so the entry disappears.

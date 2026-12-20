@@ -1,5 +1,6 @@
 'use client';
 
+import { createBrowserApiClient } from '@/lib/api/browser-client';
 import { Alert, AlertDescription, AlertTitle } from '@game-guild/ui/components/alert';
 import { Badge } from '@game-guild/ui/components/badge';
 import { Button } from '@game-guild/ui/components/button';
@@ -97,14 +98,17 @@ export function PromoCampaignsConsole({ initialCampaigns }: PromoCampaignsConsol
     setError(null);
     setPendingAction(`report:${campaignId}`);
     try {
-      const response = await fetch(`/api/billing/promo-campaigns?campaignId=${encodeURIComponent(campaignId)}`, {
+      const result = await createBrowserApiClient().request<CampaignPerformanceReport>({
+        method: 'GET',
+        path: '/api/billing/promo-campaigns',
+        params: { campaignId },
         cache: 'no-store',
       });
-      if (!response.ok) {
-        setError(`The campaign performance API rejected the report query (HTTP ${response.status}).`);
+      if (!result.ok) {
+        setError(`The campaign performance API rejected the report query (HTTP ${result.error.status}).`);
         return;
       }
-      const report = (await response.json()) as CampaignPerformanceReport;
+      const report = result.data;
       setPerformance((current) => ({ ...current, [campaignId]: report }));
     } catch {
       setError('The campaign performance report could not be loaded.');
@@ -118,19 +122,22 @@ export function PromoCampaignsConsole({ initialCampaigns }: PromoCampaignsConsol
       setError(null);
       setPendingAction(`${action}:${campaignId}`);
       try {
-        const response = await fetch('/api/billing/promo-campaigns', {
+        const response = await createBrowserApiClient().request<unknown>({
           method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ campaignId, action }),
+          path: '/api/billing/promo-campaigns',
+          body: { campaignId, action },
         });
         if (!response.ok) {
-          setError(`The campaign lifecycle transition was rejected (HTTP ${response.status}).`);
+          setError(`The campaign lifecycle transition was rejected (HTTP ${response.error.status}).`);
           return;
         }
-        const refreshed = await fetch('/api/billing/promo-campaigns', { cache: 'no-store' });
+        const refreshed = await createBrowserApiClient().request<{ items?: PromoCampaignRow[] }>({
+          method: 'GET',
+          path: '/api/billing/promo-campaigns',
+          cache: 'no-store',
+        });
         if (refreshed.ok) {
-          const payload = (await refreshed.json()) as { items?: PromoCampaignRow[] };
-          setCampaigns(payload.items ?? []);
+          setCampaigns(refreshed.data.items ?? []);
         }
       } catch {
         setError('The campaign lifecycle transition could not be issued.');

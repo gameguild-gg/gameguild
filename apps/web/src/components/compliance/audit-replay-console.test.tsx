@@ -64,10 +64,10 @@ describe('AuditReplayConsole', () => {
     await fireEvent.click(button);
 
     await waitFor(() => expect(screen.getByTestId('replay-timeline')).toBeInTheDocument());
-    expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining('/api/audit/replay?'), expect.objectContaining({
-      credentials: 'same-origin',
-      cache: 'no-store',
-    }));
+    expect(fetchMock).toHaveBeenCalledWith(
+      expect.stringContaining('/api/audit/replay?'),
+      expect.objectContaining({ method: 'GET', cache: 'no-store' }),
+    );
     // Both events are rendered chronologically; the failed one is flagged.
     const items = screen.getByTestId('replay-events');
     expect(items.textContent).toContain('Read');

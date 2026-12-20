@@ -20,11 +20,10 @@ function props(query: Record<string, string | string[] | undefined> = {}) {
 }
 
 function jsonResponse(body: unknown, status = 200) {
-  return {
-    ok: status >= 200 && status < 300,
+  return new Response(JSON.stringify(body), {
     status,
-    json: async () => body,
-  } as Response;
+    headers: { 'content-type': 'application/json' },
+  });
 }
 
 describe('public unsubscribe landing page', () => {
@@ -88,9 +87,11 @@ describe('public unsubscribe landing page', () => {
     render(await UnsubscribePage(props({ token: 'CfDJ8-secret-token' })));
 
     expect(global.fetch).toHaveBeenCalledTimes(1);
-    expect(vi.mocked(global.fetch).mock.calls[0][0]).toBe(
+    const [url, init] = vi.mocked(global.fetch).mock.calls[0] as [string, RequestInit];
+    expect(String(url)).toBe(
       'http://localhost:8080/api/v1/notifications/unsubscribe?token=CfDJ8-secret-token',
     );
+    expect(init).toMatchObject({ method: 'GET', cache: 'no-store' });
     expect(screen.getByRole('heading', { name: 'You are unsubscribed' })).toBeInTheDocument();
     expect(screen.getByText("You've been unsubscribed from Monthly statement emails.")).toBeInTheDocument();
     // Security: the token never reaches the rendered document.
