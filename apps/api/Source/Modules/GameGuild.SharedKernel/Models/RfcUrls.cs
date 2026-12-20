@@ -21,6 +21,9 @@ public static class RfcUrls
     /// <summary>RFC 9110 §15.6.1 — 500 Internal Server Error.</summary>
     public const string InternalServerError = "https://www.rfc-editor.org/rfc/rfc9110#section-15.6.1";
 
+    /// <summary>RFC 9110 §15.6.4 — 503 Service Unavailable.</summary>
+    public const string ServiceUnavailable = "https://www.rfc-editor.org/rfc/rfc9110#section-15.6.4";
+
     /// <summary>RFC 9110 §11.6.1 — 401 Unauthorized.</summary>
     public const string Unauthorized = "https://www.rfc-editor.org/rfc/rfc9110#section-11.6.1";
 

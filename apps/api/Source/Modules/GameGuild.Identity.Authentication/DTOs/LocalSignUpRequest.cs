@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.Text.Json.Serialization;
 
 namespace GameGuild.Identity.Authentication;
 
@@ -45,4 +46,12 @@ public class LocalSignUpRequest
     ///     The Next.js layer's client-side check alone was bypassable by direct API calls.
     /// </summary>
     public string? TurnstileToken { get; set; }
+
+    /// <summary>
+    ///     The hash of <see cref="Password" /> when it was computed before the transaction of
+    ///     the command opened (see <see cref="IPasswordHashPreparation" />). It is never read
+    ///     from a request body: the hash of a password is a secret of the server.
+    /// </summary>
+    [JsonIgnore]
+    public string? PreparedPasswordHash { get; set; }
 }

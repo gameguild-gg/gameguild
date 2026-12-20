@@ -66,7 +66,9 @@ public sealed record PiiRedactionCacheStatus(
 
 /// <summary>Default provider backed by the audit DbContext through a scope factory.</summary>
 public sealed class PiiRedactionRuleProvider(
-    IServiceScopeFactory scopeFactory) : IPiiRedactionRuleProvider
+    IServiceScopeFactory scopeFactory,
+    IReservedConnectionScope? reservedConnectionScope = null,
+    IServiceProvider? ownScope = null) : IPiiRedactionRuleProvider
 {
     private static readonly TimeSpan CacheTtl = TimeSpan.FromSeconds(30);
 
@@ -163,24 +165,25 @@ public sealed class PiiRedactionRuleProvider(
         try
         {
             List<PiiRedactionRule> persisted;
-            await using (var scope = scopeFactory.CreateAsyncScope())
+            // Under the open transaction of a command the rules are read through the context
+            // of the scope this provider was resolved from: a scope of its own would hold one
+            // more connection of the small reserved pool at the same time. A provider resolved
+            // from the root (the structured log sink) has no scope to share and keeps its own.
+            var ownContext = reservedConnectionScope is not null
+                             && ownScope is Microsoft.Extensions.DependencyInjection.IServiceScope
+                             && reservedConnectionScope.IsUnderOpenTransaction(ownScope)
+                ? ownScope.GetService<IApplicationDbContext>()
+                : null;
+            if (ownContext is not null)
             {
-                var context = scope.ServiceProvider.GetRequiredService<IApplicationDbContext>();
-                var tenant = tenantId;
-                if (includeGlobal && tenant is not null)
+                persisted = await ReadRulesAsync(ownContext, tenantId, includeGlobal, cancellationToken)
+                    .ConfigureAwait(false);
+            }
+            else
+            {
+                await using (var scope = scopeFactory.CreateAsyncScope())
                 {
-                    persisted = await context.Set<PiiRedactionRule>()
-                        .AsNoTracking()
-                        .Where(rule => rule.IsEnabled && (rule.TenantId == tenant || rule.TenantId == null))
-                        .ToListAsync(cancellationToken)
-                        .ConfigureAwait(false);
-                }
-                else
-                {
-                    persisted = await context.Set<PiiRedactionRule>()
-                        .AsNoTracking()
-                        .Where(rule => rule.IsEnabled && rule.TenantId == null)
-                        .ToListAsync(cancellationToken)
+                    persisted = await ReadRulesAsync(scope.ServiceProvider.GetRequiredService<IApplicationDbContext>(), tenantId, includeGlobal, cancellationToken)
                         .ConfigureAwait(false);
                 }
             }
@@ -202,6 +205,29 @@ public sealed class PiiRedactionRuleProvider(
 
             throw new PiiRedactionUnavailableException(exception);
         }
+    }
+
+    private static async Task<List<PiiRedactionRule>> ReadRulesAsync(
+        IApplicationDbContext context,
+        Guid? tenantId,
+        bool includeGlobal,
+        CancellationToken cancellationToken)
+    {
+        var tenant = tenantId;
+        if (includeGlobal && tenant is not null)
+        {
+            return await context.Set<PiiRedactionRule>()
+                .AsNoTracking()
+                .Where(rule => rule.IsEnabled && (rule.TenantId == tenant || rule.TenantId == null))
+                .ToListAsync(cancellationToken)
+                .ConfigureAwait(false);
+        }
+
+        return await context.Set<PiiRedactionRule>()
+            .AsNoTracking()
+            .Where(rule => rule.IsEnabled && rule.TenantId == null)
+            .ToListAsync(cancellationToken)
+            .ConfigureAwait(false);
     }
 
     public static PiiRuleSet Compile(IEnumerable<PiiRedactionRule> rules)

@@ -35,6 +35,7 @@ using GameGuild.Resources.Contents;
 using GameGuild.Notifications;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Npgsql;
 
 namespace GameGuild.API.Setup;
 
@@ -451,7 +452,7 @@ public static class InfrastructureLayerExtensions
             provider.GetService<GameGuild.Compliance.Audit.MutationValueSnapshotFactory>(),
             provider.GetService<Microsoft.Extensions.Logging.ILogger<SetBasedChangeAuditInterceptor>>()));
 
-        services.AddDbContext<ApplicationDbContext>((provider, options) =>
+        void Apply(DbContextOptionsBuilder options, IServiceProvider provider, string connection)
         {
             options.AddInterceptors(provider.GetRequiredService<CostTelemetryDbCommandInterceptor>());
             options.AddInterceptors(provider.GetRequiredService<RefreshTokenLifecycleMetricBuffer>());
@@ -466,7 +467,7 @@ public static class InfrastructureLayerExtensions
             // audited course entity also records its audit row in the same save batch, so the
             // mutation cannot commit without its audit event.
             options.AddInterceptors(provider.GetRequiredService<LearningCoursesMutationAuditInterceptor>());
-            options.UseNpgsql(connectionString, npgsqlOptions =>
+            options.UseNpgsql(connection, npgsqlOptions =>
             {
                 npgsqlOptions.MigrationsAssembly(typeof(ApplicationDbContext).Assembly.FullName);
 
@@ -496,12 +497,28 @@ public static class InfrastructureLayerExtensions
             // Suppress PendingModelChangesWarning caused by dynamic HasData values
             options.ConfigureWarnings(w =>
                 w.Ignore(Microsoft.EntityFrameworkCore.Diagnostics.RelationalEventId.PendingModelChangesWarning));
-        });
+        }
+
+        services.AddDbContext<ApplicationDbContext>((provider, options) => Apply(options, provider, connectionString));
+
+        // A scope created under the transaction of a command gets its context from a reserved
+        // pool: from the pool of the command it would wait for a connection that only the
+        // other commands could release. The context applies that itself (see ApplicationDbContext).
+        services.TryAddSingleton<IReservedConnectionScope, ReservedConnectionScopeAccessor>();
 
         services.AddScoped<IApplicationDbContext>(provider => provider.GetRequiredService<ApplicationDbContext>());
 
         // Register DbContext as ApplicationDbContext for modules that depend on the abstract DbContext type
         services.AddScoped<DbContext>(provider => provider.GetRequiredService<ApplicationDbContext>());
+
+        // Command transactions never take every connection of the pool (see CommandAdmission),
+        // and the password of a sign-up is hashed before its transaction opens.
+        services.AddOptions<CommandAdmissionOptions>().Bind(configuration.GetSection(CommandAdmissionOptions.SectionName));
+        services.TryAddSingleton(provider => new CommandAdmission(
+            new NpgsqlConnectionStringBuilder(connectionString).MaxPoolSize,
+            provider.GetRequiredService<Microsoft.Extensions.Options.IOptions<CommandAdmissionOptions>>().Value,
+            provider.GetService<Microsoft.Extensions.Logging.ILogger<CommandAdmission>>()));
+        services.TryAddScoped<IPasswordHashPreparation, PasswordHashPreparation>();
     }
 
     /// <summary>
