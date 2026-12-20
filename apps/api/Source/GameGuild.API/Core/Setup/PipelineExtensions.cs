@@ -110,6 +110,12 @@ public static class PipelineExtensions
         // Reject revoked JWT state before it can establish tenant membership or an actor.
         app.UseTokenRevocation();
 
+        // 14a. Load shedding: every request takes a connection of the pool to resolve its
+        // tenant. A state-changing request that arrives while every turn of the commands is
+        // taken is answered 503 here instead: after CORS and the security headers, so that a
+        // browser can read the answer, and before the first access to the database.
+        app.UseMiddleware<CommandLoadSheddingMiddleware>();
+
         // 15. Tenant Resolution (multi-tenant context, after routing and authentication)
         // Resolves tenant from: header > domain > query > route > authenticated claim > anonymous default.
         app.UseTenantResolution();

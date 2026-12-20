@@ -68,6 +68,18 @@ public sealed class ObservabilityBehavior<TRequest, TResponse>(
 
             return response;
         }
+        catch (ServerBusyException busyException)
+        {
+            stopwatch.Stop();
+
+            // A request shed by a load limit is not a request that failed: under an overload
+            // there is one of these per request, so none of them is a warning.
+            logger.LogInformation(
+                "Request {RequestName} shed after {ElapsedMs}ms; retry after {RetryAfterSeconds}s [{CorrelationId}]",
+                RequestName, stopwatch.ElapsedMilliseconds, busyException.RetryAfter.TotalSeconds, correlationId);
+
+            throw;
+        }
         catch (Exception ex)
         {
             stopwatch.Stop();
