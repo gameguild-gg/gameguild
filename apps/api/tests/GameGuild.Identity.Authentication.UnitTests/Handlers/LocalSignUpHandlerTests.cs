@@ -1,3 +1,4 @@
+using System.Text.Json;
 using FluentAssertions;
 using GameGuild.CQRS;
 using GameGuild.Identity.Users;
@@ -83,6 +84,63 @@ public sealed class LocalSignUpHandlerTests
             sender => sender.Send<EmailVerificationResponse>(It.IsAny<IRequest<EmailVerificationResponse>>(), It.IsAny<CancellationToken>()),
             Times.Once);
         _sender.VerifyNoOtherCalls();
+    }
+
+    [Fact]
+    public async Task SuccessfulSignUp_HandsTheServiceTheHashPreparedBeforeItsTransaction()
+    {
+        // Given a hash the pipeline computed before the transaction of the command opened
+        var domain = DomainResponse();
+        LocalSignUpRequest? seen = null;
+        _authService
+            .Setup(service => service.LocalSignUpAsync(It.IsAny<LocalSignUpRequest>(), It.IsAny<CancellationToken>()))
+            .Callback<LocalSignUpRequest, CancellationToken>((request, _) => seen = request)
+            .ReturnsAsync(domain);
+        SetupSuccessfulRepositoryLookup(domain);
+        var preparation = new Mock<IPasswordHashPreparation>();
+        preparation.Setup(item => item.GetPreparedHash(It.IsAny<object>())).Returns("prepared-hash");
+        var handler = new LocalSignUpHandler(
+            _authService.Object,
+            _userRepository.Object,
+            _sender.Object,
+            NullLogger<LocalSignUpHandler>.Instance,
+            passwordHashPreparation: preparation.Object);
+
+        // When the command runs
+        var response = await handler.Handle(Command(), CancellationToken.None);
+
+        // Then the service finds the hash with the password and does not hash inside the transaction
+        response.Success.Should().BeTrue();
+        seen.Should().NotBeNull();
+        seen!.Password.Should().Be(SyntheticPassword());
+        seen.PreparedPasswordHash.Should().Be("prepared-hash");
+    }
+
+    [Fact]
+    public async Task SuccessfulSignUp_WithoutAPreparedHash_HandsTheServiceNoHash()
+    {
+        var domain = DomainResponse();
+        LocalSignUpRequest? seen = null;
+        _authService
+            .Setup(service => service.LocalSignUpAsync(It.IsAny<LocalSignUpRequest>(), It.IsAny<CancellationToken>()))
+            .Callback<LocalSignUpRequest, CancellationToken>((request, _) => seen = request)
+            .ReturnsAsync(domain);
+        SetupSuccessfulRepositoryLookup(domain);
+
+        await _handler.Handle(Command(), CancellationToken.None);
+
+        seen!.PreparedPasswordHash.Should().BeNull();
+    }
+
+    [Fact]
+    public void LocalSignUpRequest_NeverReadsAPreparedHashFromJson()
+    {
+        // A client cannot choose the hash of its own password.
+        const string json = "{\"email\":\"a@example.test\",\"password\":\"pppppppppp\",\"username\":\"user\",\"preparedPasswordHash\":\"chosen-by-the-client\"}";
+
+        var request = JsonSerializer.Deserialize<LocalSignUpRequest>(json);
+
+        request!.PreparedPasswordHash.Should().BeNull();
     }
 
     [Fact]

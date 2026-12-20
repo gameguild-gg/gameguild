@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Net;
 using GameGuild.CQRS;
 using Microsoft.AspNetCore.Http;
@@ -70,6 +71,24 @@ public sealed class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Ex
             }
 
             await HandleDomainExceptionAsync(context, domainException).ConfigureAwait(false);
+        }
+        catch (ServerBusyException busyException)
+        {
+            // A limit of the load, not a failure: no stack trace, and the client learns when to
+            // come back. One line per request, so it is not a warning.
+            logger.LogInformation(
+                "Request shed. Path: {Path}, TraceId: {TraceId}, RetryAfterSeconds: {RetryAfterSeconds}",
+                LogRedaction.Sanitize(context.Request.Path.Value),
+                context.TraceIdentifier,
+                busyException.RetryAfter.TotalSeconds);
+
+            if (context.Response.HasStarted)
+            {
+                logger.LogWarning("Response has already started, cannot write error response for ServerBusyException");
+                return;
+            }
+
+            await HandleServerBusyAsync(context, busyException).ConfigureAwait(false);
         }
         catch (Exception exception)
         {
@@ -147,6 +166,23 @@ public sealed class ExceptionHandlingMiddleware(RequestDelegate next, ILogger<Ex
             },
             Status = statusCode,
             Detail = exception.Message
+        };
+        problemDetails.Extensions["traceId"] = context.TraceIdentifier;
+
+        await WriteProblemDetailsAsync(context, statusCode, problemDetails, exception).ConfigureAwait(false);
+    }
+
+    private static async Task HandleServerBusyAsync(HttpContext context, ServerBusyException exception)
+    {
+        const int statusCode = StatusCodes.Status503ServiceUnavailable;
+        var retryAfterSeconds = (int)Math.Ceiling(exception.RetryAfter.TotalSeconds);
+        context.Response.Headers.RetryAfter = retryAfterSeconds.ToString(CultureInfo.InvariantCulture);
+        var problemDetails = new ProblemDetails
+        {
+            Type = RfcUrls.ServiceUnavailable,
+            Title = "Service Unavailable",
+            Status = statusCode,
+            Detail = $"The server is busy. Please retry after {retryAfterSeconds} second(s)."
         };
         problemDetails.Extensions["traceId"] = context.TraceIdentifier;
 

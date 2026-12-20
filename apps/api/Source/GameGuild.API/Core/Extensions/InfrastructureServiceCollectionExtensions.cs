@@ -146,6 +146,11 @@ public static class InfrastructureServiceCollectionExtensions
                         {
                             problem.Detail = null;
                         }
+                        else if (exception is ServerBusyException)
+                        {
+                            // A request shed by the limit of the commands is not an internal
+                            // detail: the middleware wrote what the client should do, and when.
+                        }
                         else if (exception is not null)
                         {
                             // Unmapped exception messages are not returned to clients.
