@@ -6,13 +6,17 @@
 # minutes so an outage cannot consume the required tests' job budget.
 pull_ci_image() {
   local image="$1" attempt delay status
+  # Self-hosted ARC runners start every job with a cold dind daemon, so a pull
+  # is a real download; the tight budget below only fits pre-warmed hosted VMs.
+  local pull_timeout=25
+  [[ "${RUNNER_ENVIRONMENT:-}" == self-hosted ]] && pull_timeout=300
   if [[ "$image" =~ @sha256:[a-f0-9]{64}$ ]] &&
     timeout --kill-after=1s 3s docker image inspect "$image" >/dev/null 2>&1; then
     return 0
   fi
 
   for attempt in 1 2 3; do
-    if timeout --kill-after=5s 25s docker pull "$image" >/dev/null; then
+    if timeout --kill-after=5s "${pull_timeout}s" docker pull "$image" >/dev/null; then
       return 0
     else
       status=$?
