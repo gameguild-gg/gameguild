@@ -21,6 +21,7 @@
     "GameGuild.API.IntegrationTests.CompliancePackagingPostgreSqlHttpTests"
   ],
   "api-integration-4": [
+    "GameGuild.API.IntegrationTests.CommandAdmissionPostgreSqlTests",
     "GameGuild.API.IntegrationTests.PasswordHashPostgreSqlHttpTests",
     "GameGuild.API.IntegrationTests.PasswordSignInCaptchaAdmissionPostgreSqlTests",
     "GameGuild.API.IntegrationTests.PaymentMethodRegistryPostgreSqlTests",
