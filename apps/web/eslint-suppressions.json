@@ -237,6 +237,19 @@
       "count": 1
     }
   },
+  "src/app/[locale]/(public)/courses/page.test.tsx": {
+    "@next/next/no-img-element": {
+      "count": 1
+    },
+    "@typescript-eslint/no-unused-vars": {
+      "count": 3
+    }
+  },
+  "src/app/[locale]/(public)/jobs/page.tsx": {
+    "@typescript-eslint/require-await": {
+      "count": 1
+    }
+  },
   "src/app/[locale]/(public)/members/[member]/loading.tsx": {
     "@typescript-eslint/require-await": {
       "count": 1
@@ -543,9 +556,24 @@
       "count": 1
     }
   },
+  "src/components/courses/course-highlight-carousel.tsx": {
+    "@typescript-eslint/no-unnecessary-type-assertion": {
+      "count": 2
+    }
+  },
+  "src/components/courses/course/course-header.tsx": {
+    "@typescript-eslint/no-unnecessary-type-assertion": {
+      "count": 2
+    }
+  },
   "src/components/courses/course/course-landing-page.test.tsx": {
     "@next/next/no-img-element": {
       "count": 1
+    }
+  },
+  "src/components/courses/course/course-landing-page.tsx": {
+    "@typescript-eslint/no-unnecessary-type-assertion": {
+      "count": 2
     }
   },
   "src/components/courses/editor/context/course-editor-provider.tsx": {
@@ -609,6 +637,11 @@
   "src/components/courses/learning/peer-review-interface.tsx": {
     "@typescript-eslint/no-misused-promises": {
       "count": 1
+    }
+  },
+  "src/components/courses/public-course-catalog.tsx": {
+    "@typescript-eslint/no-unnecessary-type-assertion": {
+      "count": 5
     }
   },
   "src/components/economy/economy-console-actions.tsx": {

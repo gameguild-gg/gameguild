@@ -10,7 +10,6 @@ const baseUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://gameguild.gg';
 const staticRoutes = [
   '',
   '/courses',
-  '/sitemap',
   '/projects',
   '/community',
   '/testing-lab',

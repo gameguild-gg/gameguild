@@ -1,43 +1,35 @@
 import { Link } from "@/i18n/navigation";
 import Image from "next/image";
 
-export function GameGuildMark({ className }: { className: string }) {
-  return (
-    <Image
-      src="/assets/brand/gameguild-mark.svg"
-      alt=""
-      width={36}
-      height={36}
-      unoptimized
-      className={className}
-    />
-  )
-}
-
-/** The dark-background GameGuild lockup that links home from auth screens. */
+/**
+ * The GameGuild brand lockup: white tile, four-color mark, and wordmark,
+ * linking home. Reusable across the auth screens, public site, and shells.
+ */
 export function GameGuildLogo({
-  href = "/",
+  locale = "en-US",
+  href,
   className = "",
 }: {
+  locale?: string;
   href?: string;
   className?: string;
 }) {
-  // Offset the trailing clear space in the SVG so the visible mark stays centered.
   return (
     <Link
-      href={href}
-      className={`inline-flex translate-x-5 rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-guild-accent [@media(max-width:639px)_and_(max-height:640px)]:translate-x-4 ${className}`}
-      translate="no"
+      href={href ?? `/${locale}`}
+      className={`flex items-center gap-3 font-semibold ${className}`}
     >
-      <Image
-        src="/assets/brand/gameguild-logo-reversed.svg"
-        alt="GameGuild"
-        width={186}
-        height={43}
-        unoptimized
-        loading="eager"
-        className="h-auto w-[186px] [@media(max-width:639px)_and_(max-height:640px)]:w-40"
-      />
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-white text-slate-950">
+        <Image
+          src="/assets/brand/gameguild-mark.svg"
+          alt=""
+          width={36}
+          height={36}
+          unoptimized
+          className="size-6"
+        />
+      </span>
+      GameGuild
     </Link>
   );
 }

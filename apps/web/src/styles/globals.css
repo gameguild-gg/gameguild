@@ -5,7 +5,7 @@
 @source "../../../../packages/infrastructure/ui-emception/src/**/*.{js,jsx,ts,tsx}";
 @source "../../../../tools/emception/packages/*/src/**/*.{js,jsx,ts,tsx}";
 
-/* Public editorial surfaces share these colors independently of the workspace. */
+/* Public account pages use these colors independently of the workspace. */
 @theme {
   --container-guild: clamp(92rem, 72vw, 108rem);
   --color-guild-canvas: #141416;
@@ -83,29 +83,6 @@
       min-height: 2.5rem;
     }
   }
-}
-
-/* Keep public hash targets and keyboard focus clear of the pinned masthead. */
-html:has([data-public-masthead]) {
-  scroll-padding-top: 4.5rem;
-
-  @media (width >= 64rem) {
-    scroll-padding-top: 6rem;
-  }
-}
-
-/* The course section bar sits directly below the public masthead. */
-html:has([data-course-nav]) {
-  scroll-padding-top: var(--course-scroll-offset, 9.75rem);
-}
-
-html:has([data-course-shortcut]) {
-  scroll-padding-bottom: calc(7rem + env(safe-area-inset-bottom));
-}
-
-/* Leave the development inspector handle clear on local previews. */
-body:has(> [data-react-grab]) [data-course-shortcut] {
-  bottom: calc(2.75rem + env(safe-area-inset-bottom));
 }
 
 /* Scrollbar utilities */

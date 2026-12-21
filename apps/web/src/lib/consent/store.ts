@@ -69,7 +69,7 @@ const TRACKER_COOKIE_PATTERNS = [
 const TRACKER_STORAGE_KEYS = ['_ga', '_gcl_au', 'gg:attribution:first'];
 
 /** sessionStorage keys written by session attribution and ads deduplication. */
-const TRACKER_SESSION_STORAGE_KEYS = ['gg:attribution:session', 'gg:gads:dispatched', 'gg:home-journey'];
+const TRACKER_SESSION_STORAGE_KEYS = ['gg:attribution:session', 'gg:gads:dispatched'];
 
 function isTrackerCookie(name: string): boolean {
   return TRACKER_COOKIE_PATTERNS.some((pattern) => pattern.test(name));

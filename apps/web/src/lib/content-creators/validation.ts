@@ -32,45 +32,44 @@ export interface ContentCreatorApplicationInput {
 export function validateContentCreatorApplicationStep(
     step: 1 | 2 | 3,
     input: ContentCreatorApplicationInput,
-    translate: (field: keyof ContentCreatorApplicationInput, fallback: string) => string = (_, fallback) => fallback,
 ): string | null {
     if (step === 1) {
         if (!input.name?.trim() || input.name.trim().length < 2) {
-            return translate('name', 'Your name is required.');
+            return 'Your name is required.';
         }
         if (!input.email?.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(input.email.trim())) {
-            return translate('email', 'A valid email is required.');
+            return 'A valid email is required.';
         }
         if (!input.focusArea?.trim()) {
-            return translate('focusArea', 'Choose the content area you want to create for.');
+            return 'Choose the content area you want to create for.';
         }
         if (!input.motivation?.trim() || input.motivation.trim().length < 20) {
-            return translate('motivation', 'Tell us why you want to create content (at least 20 characters).');
+            return 'Tell us why you want to create content (at least 20 characters).';
         }
         return null;
     }
 
     if (step === 2) {
         if (!input.creatorHandle?.trim() || input.creatorHandle.trim().length < 3) {
-            return translate('creatorHandle', 'A creator handle of at least 3 characters is required.');
+            return 'A creator handle of at least 3 characters is required.';
         }
         if (!input.bio?.trim() || input.bio.trim().length < 30) {
-            return translate('bio', 'Your creator bio needs at least 30 characters.');
+            return 'Your creator bio needs at least 30 characters.';
         }
         if (input.preferredFormats.length === 0) {
-            return translate('preferredFormats', 'Select at least one content format.');
+            return 'Select at least one content format.';
         }
         return null;
     }
 
     if (!input.courseTitle?.trim() || input.courseTitle.trim().length < 4) {
-        return translate('courseTitle', 'Your first course needs a working title of at least 4 characters.');
+        return 'Your first course needs a working title of at least 4 characters.';
     }
     if (!input.courseAudience?.trim() || input.courseAudience.trim().length < 10) {
-        return translate('courseAudience', 'Describe who the course is for.');
+        return 'Describe who the course is for.';
     }
     if (!input.courseOutline?.trim() || input.courseOutline.trim().length < 20) {
-        return translate('courseOutline', 'Sketch the course outline (at least 20 characters).');
+        return 'Sketch the course outline (at least 20 characters).';
     }
     return null;
 }
