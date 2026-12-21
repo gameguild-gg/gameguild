@@ -7,8 +7,8 @@ const { getCachedPublicCourseBySlugMock } = vi.hoisted(() => ({
 vi.mock('@/lib/courses/cached-public-course', () => ({
   getCachedPublicCourseBySlug: getCachedPublicCourseBySlugMock,
 }));
-vi.mock('@/lib/courses/actions/enrollment.actions', () => ({
-  getProductsContainingCourse: vi.fn(),
+vi.mock('@/lib/courses/services/course-products', () => ({
+  getPublicCourseProducts: vi.fn(),
 }));
 vi.mock('@/lib/courses/services/course-viewer-access', () => ({
   getCourseViewerAccess: vi.fn(),

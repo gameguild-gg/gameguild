@@ -157,7 +157,7 @@ describe('CoursesPage', () => {
 
     expect(screen.getByText('The course catalog is temporarily unavailable')).toBeInTheDocument();
     expect(screen.getByText(/This is not an empty catalog/i)).toBeInTheDocument();
-    expect(screen.getByText(/latest error: \[503\] learning api unreachable/i)).toBeInTheDocument();
+    expect(screen.queryByText(/\[503\] learning api unreachable/i)).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: /try again/i })).toHaveAttribute('href', '/courses');
     expect(screen.getByRole('link', { name: /go to my courses/i })).toHaveAttribute('href', '/learn/courses');
 
