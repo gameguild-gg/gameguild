@@ -1,8 +1,15 @@
 import "@testing-library/jest-dom/vitest";
 import { render, screen } from "@testing-library/react";
-import { NextIntlClientProvider } from "next-intl";
 import type { ComponentProps } from "react";
 import { describe, expect, it, vi } from "vitest";
+
+vi.mock("@/i18n/navigation", () => ({
+  Link: ({ href, children, ...props }: ComponentProps<"a">) => (
+    <a href={href} {...props}>
+      {children}
+    </a>
+  ),
+}));
 
 vi.mock("next/image", () => ({
   default: ({ src, alt, width, height, className }: ComponentProps<"img">) => (
@@ -12,8 +19,6 @@ vi.mock("next/image", () => ({
       data-alt={alt}
       data-width={width}
       data-height={height}
-      role="img"
-      aria-label={alt}
       className={className}
     />
   ),
@@ -22,22 +27,15 @@ vi.mock("next/image", () => ({
 import { GameGuildLogo } from "./game-guild-logo";
 
 describe("GameGuildLogo", () => {
-  it.each([
-    ["en-US", "/"],
-    ["pt-BR", "/pt-BR"],
-  ])("links the reversed lockup to the canonical %s homepage", (locale, home) => {
-    const { container } = render(
-      <NextIntlClientProvider locale={locale} messages={{}}>
-        <GameGuildLogo />
-      </NextIntlClientProvider>,
-    );
+  it("uses the repository brand mark and links to the selected locale", () => {
+    const { container } = render(<GameGuildLogo locale="pt-BR" />);
 
-    expect(screen.getByRole("link", { name: "GameGuild" })).toHaveAttribute("href", home);
+    expect(screen.getByRole("link", { name: "GameGuild" })).toHaveAttribute("href", "/pt-BR");
     const mark = screen.getByTestId("brand-mark");
-    expect(mark).toHaveAttribute("data-src", "/assets/brand/gameguild-logo-reversed.svg");
-    expect(mark).toHaveAttribute("data-alt", "GameGuild");
-    expect(mark).toHaveAttribute("data-width", "186");
-    expect(mark).toHaveAttribute("data-height", "43");
+    expect(mark).toHaveAttribute("data-src", "/assets/brand/gameguild-mark.svg");
+    expect(mark).toHaveAttribute("data-alt", "");
+    expect(mark).toHaveAttribute("data-width", "36");
+    expect(mark).toHaveAttribute("data-height", "36");
     expect(container).toContainElement(mark);
   });
 });

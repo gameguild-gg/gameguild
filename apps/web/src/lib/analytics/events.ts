@@ -33,7 +33,6 @@ export const PAGE_LOAD_TIMING_EVENT = 'page_load_timing';
  * emission is the single source).
  */
 export const PAGE_VIEW_EVENT = 'page_view';
-export const HOME_JOURNEY_EVENT = 'home_journey';
 
 /** Verified conversion events derived from authoritative backend state (#1222). */
 export const SIGN_UP_EVENT = 'sign_up';
@@ -90,16 +89,6 @@ export const EVENT_CONTRACT_REGISTRY: readonly EventContractDefinition[] = [
     consentPurpose: 'analytics',
     deliveryOwner: 'gtag_explicit',
     destinations: ['GA4', 'Firebase'],
-    schemaVersion: ANALYTICS_EVENT_CONTRACT_VERSION,
-  },
-  {
-    eventName: HOME_JOURNEY_EVENT,
-    businessMeaning: 'Consented guest homepage, reading or join click, sign-up start and confirmed membership',
-    producer: 'home-journey.ts',
-    trigger: 'Home visit, attributed navigation, sign-up form arrival or confirmed registration',
-    consentPurpose: 'analytics',
-    deliveryOwner: 'data_layer',
-    destinations: ['GTM'],
     schemaVersion: ANALYTICS_EVENT_CONTRACT_VERSION,
   },
   {
