@@ -1,10 +1,9 @@
 "use client"
 
-import { type FormEvent, useEffect, useState } from "react"
+import { type FormEvent, useState } from "react"
 import { Link } from "@/i18n/navigation"
 import { useLocale, useTranslations } from "next-intl"
 import { useAuth } from "@game-guild/client/react"
-import { trackHomeSignup } from "@/lib/analytics/home-journey"
 import { trackVerifiedConversion } from "@/lib/analytics/track-conversion"
 import {
   clearGuestSession,
@@ -26,9 +25,7 @@ import { Input } from "@game-guild/ui/components/input"
 import { PasswordInput } from "@/components/ui/password-input"
 
 function onRegistered(authoritativeId: string) {
-  trackHomeSignup("membership", () =>
-    trackVerifiedConversion({ milestone: "registration", status: "completed", authoritativeId }).delivered,
-  )
+  trackVerifiedConversion({ milestone: "registration", status: "completed", authoritativeId })
 }
 
 export function SignupForm({
@@ -50,7 +47,6 @@ export function SignupForm({
   guestUpgradeNotice?: string
 }) {
   const { signUp, isLoading, error, clearError } = useAuth({ onRegistered })
-  useEffect(() => trackHomeSignup("signup_start"), [])
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
   const [attempt, setAttempt] = useState(0)

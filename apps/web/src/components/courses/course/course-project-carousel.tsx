@@ -1,90 +1,149 @@
 'use client';
 
-import { ArrowLeft, ArrowRight } from 'lucide-react';
-import { useTranslations } from 'next-intl';
-import Image from 'next/image';
-import { useState } from 'react';
+import { Button } from '@game-guild/ui/components/button';
+import { cn } from '@/lib/utils';
 import type { CourseProjectShowcase } from '@/lib/courses/public-programs';
+import { ArrowLeft, ArrowRight, CheckCircle2, Layers3 } from 'lucide-react';
+import Image from 'next/image';
+import { useMemo, useState } from 'react';
 import { shouldUseUnoptimizedCourseImage } from './course-image';
 
-const control =
-  'grid size-11 shrink-0 place-items-center rounded-full border border-white/15 hover:border-guild-accent hover:text-guild-accent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-guild-accent';
+interface CourseProjectCarouselProps {
+  readonly courseTitle: string;
+  readonly projects: CourseProjectShowcase[];
+}
 
-export function CourseProjectCarousel({ projects }: { projects: CourseProjectShowcase[] }) {
-  const t = useTranslations('courseDetails');
-  const [selected, setSelected] = useState(0);
-  const count = projects.length;
-  const current = selected < count ? selected : 0;
-  if (!count) return null;
+export function CourseProjectCarousel({ courseTitle, projects }: CourseProjectCarouselProps) {
+  const [selectedIndex, setSelectedIndex] = useState(0);
+  const selectedProject = projects[selectedIndex];
+  const projectCount = projects.length;
+  const translateX = useMemo(() => `translateX(-${selectedIndex * 100}%)`, [selectedIndex]);
+
+  if (!selectedProject || projectCount === 0) {
+    return null;
+  }
+
+  const showPreviousProject = () => {
+    setSelectedIndex((current) => (current === 0 ? projectCount - 1 : current - 1));
+  };
+
+  const showNextProject = () => {
+    setSelectedIndex((current) => (current + 1) % projectCount);
+  };
+
   return (
-    <section
-      id="projects"
-      tabIndex={-1}
-      aria-labelledby="project-gallery"
-      className="mx-auto max-w-guild px-5 py-10 focus-visible:outline-guild-accent sm:px-6 sm:py-14 lg:px-8 lg:py-20"
-    >
-      <div className="flex items-center justify-between gap-4">
-        <h2 id="project-gallery" className="text-2xl font-bold tracking-tight sm:text-4xl">
-          {t('projectGallery')}
-        </h2>
-        {count > 1 && (
-          <div className="flex gap-2">
-            <button type="button" className={control} onClick={() => setSelected((current + count - 1) % count)} aria-label={t('previous')}>
-              <ArrowLeft aria-hidden="true" className="size-4" />
-            </button>
-            <button type="button" className={control} onClick={() => setSelected((current + 1) % count)} aria-label={t('next')}>
-              <ArrowRight aria-hidden="true" className="size-4" />
-            </button>
+    <section aria-label="Project gallery" className="overflow-hidden rounded-[2rem] border border-white/10 bg-[#070b14] shadow-2xl shadow-black/30">
+      <div className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="relative overflow-hidden">
+          <div className="flex transition-transform duration-500 ease-out motion-reduce:transition-none" style={{ transform: translateX }}>
+            {projects.map((project, index) => (
+              <article key={project.title} className="min-w-full">
+                <div className="grid min-h-[560px] lg:grid-cols-[0.9fr_1.1fr]">
+                  <div className="relative min-h-[280px] overflow-hidden lg:min-h-full">
+                    <Image
+                      src={project.image}
+                      alt={`${project.title} project preview`}
+                      fill
+                      unoptimized={shouldUseUnoptimizedCourseImage(project.image)}
+                      className="object-cover"
+                      sizes="(min-width: 1024px) 42vw, 100vw"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#05070d]/82 via-[#05070d]/8 to-transparent" />
+                    <div className="absolute left-5 top-5 rounded-full border border-white/15 bg-black/35 px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] text-white backdrop-blur">
+                      {project.moduleLabel}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col justify-center p-7 md:p-10">
+                    <p className="text-xs font-semibold uppercase tracking-[0.24em] text-sky-200/80">Portfolio project {String(index + 1).padStart(2, '0')}</p>
+                    <h3 className="mt-5 text-3xl font-semibold leading-tight tracking-tight text-white md:text-5xl">{project.title}</h3>
+                    <p className="mt-5 max-w-xl text-base leading-8 text-slate-300">{project.summary}</p>
+
+                    <div className="mt-8 rounded-[1.25rem] border border-white/10 bg-white/[0.04] p-5">
+                      <p className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">Deliverable</p>
+                      <p className="mt-3 text-sm leading-7 text-slate-300">{project.deliverable}</p>
+                    </div>
+
+                    <div className="mt-6 flex flex-wrap gap-2">
+                      {project.skills.map((skill) => (
+                        <span
+                          key={skill}
+                          className="inline-flex items-center gap-2 rounded-full border border-sky-300/15 bg-sky-400/10 px-3 py-1.5 text-sm text-sky-100"
+                        >
+                          <CheckCircle2 className="size-3.5" />
+                          {skill}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </article>
+            ))}
           </div>
-        )}
-      </div>
-      <div className="mt-5 overflow-hidden rounded-2xl bg-guild-panel" aria-live="polite">
-        {projects.map((project, index) => (
-          <article key={project.title} hidden={index !== current}>
-            <div className="grid items-center md:grid-cols-2">
-              <div className="relative aspect-video md:aspect-auto md:h-full md:min-h-64">
-                <Image
-                  src={project.image}
-                  unoptimized={shouldUseUnoptimizedCourseImage(project.image)}
-                  alt=""
-                  fill
-                  sizes="(min-width:768px) 50vw, 100vw"
-                  className="object-cover"
-                />
-              </div>
-              <div className="p-5 sm:p-9">
-                <p className="text-sm font-semibold text-guild-accent">{project.moduleLabel || t('project', { number: index + 1 })}</p>
-                <h3 className="mt-2 text-2xl font-bold tracking-tight sm:text-3xl">{project.title}</h3>
-                <p className="mt-3 leading-relaxed text-zinc-300">{project.summary}</p>
-                <p className="mt-5 font-semibold">{t('deliverable')}</p>
-                <p className="mt-1 leading-relaxed text-zinc-300">{project.deliverable}</p>
-                {!!project.skills.length && (
-                  <ul className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-zinc-300">
-                    {project.skills.map((skill) => (
-                      <li key={skill}>{skill}</li>
-                    ))}
-                  </ul>
-                )}
-              </div>
-            </div>
-          </article>
-        ))}
-      </div>
-      {count > 1 && (
-        <div className="mt-3 flex flex-wrap gap-x-6">
-          {projects.map((project, index) => (
-            <button
-              key={project.title}
+
+          <div className="absolute bottom-5 right-5 flex gap-2">
+            <Button
               type="button"
-              aria-current={current === index ? 'true' : undefined}
-              onClick={() => setSelected(index)}
-              className="min-h-11 text-left text-sm font-medium text-zinc-300 hover:underline focus-visible:outline-guild-accent aria-current:text-guild-accent"
+              size="icon"
+              variant="outline"
+              onClick={showPreviousProject}
+              className="rounded-full border-white/15 bg-black/35 text-white backdrop-blur hover:bg-white/10 hover:text-white"
+              aria-label="Show previous project"
             >
-              {project.title}
-            </button>
-          ))}
+              <ArrowLeft className="size-4" />
+            </Button>
+            <Button
+              type="button"
+              size="icon"
+              variant="outline"
+              onClick={showNextProject}
+              className="rounded-full border-white/15 bg-black/35 text-white backdrop-blur hover:bg-white/10 hover:text-white"
+              aria-label="Show next project"
+            >
+              <ArrowRight className="size-4" />
+            </Button>
+          </div>
         </div>
-      )}
+
+        <aside className="border-t border-white/10 bg-white/[0.035] p-5 lg:border-l lg:border-t-0">
+          <div className="flex h-full flex-col">
+            <div className="rounded-[1.5rem] border border-white/10 bg-black/20 p-5">
+              <div className="flex items-center gap-3">
+                <span className="grid size-10 place-items-center rounded-2xl bg-sky-400/10 text-sky-200">
+                  <Layers3 className="size-5" />
+                </span>
+                <div>
+                  <p className="text-sm font-semibold text-white">{courseTitle} builds</p>
+                  <p className="text-xs text-slate-500">{projectCount} project checkpoints</p>
+                </div>
+              </div>
+              <p className="mt-5 text-sm leading-7 text-slate-400">
+                Move through each project as a proof point: first make the system visible, then make the behavior explainable, then package the work for review.
+              </p>
+            </div>
+
+            <div className="mt-5 grid gap-3">
+              {projects.map((project, index) => (
+                <button
+                  key={project.title}
+                  type="button"
+                  onClick={() => setSelectedIndex(index)}
+                  aria-current={selectedIndex === index ? 'true' : undefined}
+                  className={cn(
+                    'group rounded-[1.25rem] border p-3 text-left transition',
+                    selectedIndex === index
+                      ? 'border-sky-300/35 bg-sky-300/10 text-white'
+                      : 'border-white/10 bg-black/15 text-slate-400 hover:border-white/20 hover:bg-white/[0.04] hover:text-white',
+                  )}
+                >
+                  <span className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">{project.moduleLabel}</span>
+                  <span className="mt-1 block text-sm font-semibold">{project.title}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </aside>
+      </div>
     </section>
   );
 }
