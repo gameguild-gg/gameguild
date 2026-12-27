@@ -893,7 +893,8 @@ public class LocalAuthService(
                 throw new UserAlreadyExistsException(normalizedEmail);
             }
 
-            var passwordHash = passwordHasher.HashPassword(request.Password);
+            // Hashing costs hundreds of milliseconds; the pipeline computes it before the transaction opens.
+            var passwordHash = request.PreparedPasswordHash ?? passwordHasher.HashPassword(request.Password);
 
             // Create new user using the unified User entity
             var newUser = User.CreateWithPassword(

@@ -65,6 +65,41 @@ public class ExceptionHandlingMiddlewareTests
     }
 
     [Fact]
+    public async Task InvokeAsync_Should_Answer_503_With_RetryAfter_When_The_Server_Is_Busy()
+    {
+        // Arrange: a command that could not start because every turn is taken
+        _mockNext.Setup(x => x(It.IsAny<HttpContext>()))
+            .ThrowsAsync(new ServerBusyException(7));
+
+        // Act
+        await _middleware.InvokeAsync(_httpContext);
+
+        // Assert: the client learns the status and when to come back
+        _httpContext.Response.StatusCode.Should().Be(StatusCodes.Status503ServiceUnavailable);
+        _httpContext.Response.Headers.RetryAfter.ToString().Should().Be("7");
+        _httpContext.Response.Body.Position = 0;
+        using var problem = await JsonDocument.ParseAsync(_httpContext.Response.Body);
+        Property(problem, "status").GetInt32().Should().Be(503);
+        Property(problem, "title").GetString().Should().Be("Service Unavailable");
+        Property(problem, "detail").GetString().Should().Contain("7 second(s)");
+
+        // A limit of the load is not a failure of the server: nothing is logged as an error.
+        _mockLogger.Verify(
+            x => x.Log(
+                LogLevel.Error,
+                It.IsAny<EventId>(),
+                It.IsAny<It.IsAnyType>(),
+                It.IsAny<Exception>(),
+                It.IsAny<Func<It.IsAnyType, Exception?, string>>()),
+            Times.Never);
+    }
+
+    private static JsonElement Property(JsonDocument problem, string name) =>
+        problem.RootElement.EnumerateObject()
+            .First(property => string.Equals(property.Name, name, StringComparison.OrdinalIgnoreCase))
+            .Value;
+
+    [Fact]
     public async Task InvokeAsync_Should_Catch_Exception_And_Log_Error()
     {
         // Arrange

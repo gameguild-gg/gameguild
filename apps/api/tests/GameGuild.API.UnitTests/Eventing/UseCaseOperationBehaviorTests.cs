@@ -1,9 +1,11 @@
 using System.Text.Json;
 using System.Data.Common;
 using FluentAssertions;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Storage;
 using Microsoft.EntityFrameworkCore.Diagnostics;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using GameGuild.API.Database;
 using GameGuild.API.Eventing;
@@ -424,6 +426,179 @@ public sealed class UseCaseOperationBehaviorTests
         var accessor = new ActorContextAccessor();
         accessor.SetActorContext(ActorContextBuilder.ForUser(actorId).WithTenantId(tenantId).Build());
         return accessor;
+    }
+
+    [Fact]
+    public async Task Handle_WhenNoCommandMayStart_AnswersBusyWithoutPreparingOrRunningTheCommand()
+    {
+        // Given the only turn is taken and nothing may wait
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+        var operationAccessor = new UseCaseOperationContextAccessor();
+        var actorAccessor = NewActorAccessor(out _, out _);
+        await using var context = new ApplicationDbContext(options, null, operationAccessor);
+        using var services = new ServiceCollection().BuildServiceProvider();
+        using var scope = services.CreateScope();
+        var admission = new CommandAdmission(1, new CommandAdmissionOptions { QueueWaitSeconds = 0 });
+        using var taken = await admission.EnterAsync(CancellationToken.None);
+        var preparation = new Mock<IPasswordHashPreparation>();
+        preparation.Setup(item => item.CanPrepare(It.IsAny<object>())).Returns(true);
+        var behavior = new UseCaseOperationBehavior<TestMutationCommand, bool>(
+            context,
+            actorAccessor,
+            operationAccessor,
+            provider: scope.ServiceProvider,
+            admission: admission,
+            passwordPreparations: [preparation.Object]);
+        var handlerRan = false;
+
+        // When the command arrives
+        var act = () => behavior.Handle(
+            new TestMutationCommand(),
+            () => { handlerRan = true; return Task.FromResult(true); },
+            CancellationToken.None);
+
+        // Then it is answered at once, and no password is hashed for a command that will not run
+        (await act.Should().ThrowAsync<ServerBusyException>()).Which.RetryAfter.Should().Be(TimeSpan.FromSeconds(1));
+        handlerRan.Should().BeFalse();
+        preparation.Verify(item => item.PrepareAsync(It.IsAny<object>(), It.IsAny<CancellationToken>()), Times.Never);
+        ReservedConnectionScope.IsInsideCommand.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Handle_BeforeTheCommandRuns_PreparesWhatNeedsNoTransaction()
+    {
+        // Given a preparation that remembers a value for the command
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+        var operationAccessor = new UseCaseOperationContextAccessor();
+        var actorAccessor = NewActorAccessor(out _, out _);
+        await using var context = new ApplicationDbContext(options, null, operationAccessor);
+        using var services = new ServiceCollection().BuildServiceProvider();
+        using var scope = services.CreateScope();
+        var hashes = new Dictionary<object, string>();
+        var preparation = new Mock<IPasswordHashPreparation>();
+        preparation.Setup(item => item.CanPrepare(It.IsAny<object>())).Returns(true);
+        preparation.Setup(item => item.PrepareAsync(It.IsAny<object>(), It.IsAny<CancellationToken>()))
+            .Callback<object, CancellationToken>((request, _) => hashes[request] = "prepared-hash")
+            .Returns(ValueTask.CompletedTask);
+        preparation.Setup(item => item.GetPreparedHash(It.IsAny<object>()))
+            .Returns((object request) => hashes.TryGetValue(request, out var hash) ? hash : null);
+        var behavior = new UseCaseOperationBehavior<TestMutationCommand, bool>(
+            context,
+            actorAccessor,
+            operationAccessor,
+            provider: scope.ServiceProvider,
+            passwordPreparations: [preparation.Object]);
+        var request = new TestMutationCommand();
+        string? hashSeenByTheCommand = null;
+
+        // When the command runs
+        var response = await behavior.Handle(
+            request,
+            () =>
+            {
+                // Its scope owns the transaction: scopes created under it are the reserved ones.
+                ReservedConnectionScope.IsInsideCommand.Should().BeTrue();
+                ReservedConnectionScope.IsNested(scope.ServiceProvider).Should().BeFalse();
+                hashSeenByTheCommand = preparation.Object.GetPreparedHash(request);
+                return Task.FromResult(true);
+            },
+            CancellationToken.None);
+
+        // Then the command found the work done, once, and the flow is no longer inside a command
+        response.Should().BeTrue();
+        hashSeenByTheCommand.Should().Be("prepared-hash");
+        preparation.Verify(item => item.PrepareAsync(request, It.IsAny<CancellationToken>()), Times.Once);
+        ReservedConnectionScope.IsInsideCommand.Should().BeFalse();
+    }
+
+    [Fact]
+    public async Task Handle_ForACommandSentFromInsideAnotherCommand_TakesNoSecondTurn()
+    {
+        // Given a single turn, taken by the command that is running
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+        var operationAccessor = new UseCaseOperationContextAccessor();
+        var actorAccessor = NewActorAccessor(out _, out _);
+        await using var context = new ApplicationDbContext(options, null, operationAccessor);
+        using var services = new ServiceCollection().BuildServiceProvider();
+        using var scope = services.CreateScope();
+        var admission = new CommandAdmission(1, new CommandAdmissionOptions { QueueWaitSeconds = 0 });
+        var outer = new UseCaseOperationBehavior<TestMutationCommand, bool>(
+            context, actorAccessor, operationAccessor, provider: scope.ServiceProvider, admission: admission);
+        var inner = new UseCaseOperationBehavior<TestMutationCommand, bool>(
+            context, actorAccessor, operationAccessor, provider: scope.ServiceProvider, admission: admission);
+
+        // When the command sends another one
+        var response = await outer.Handle(
+            new TestMutationCommand(),
+            () => inner.Handle(new TestMutationCommand(), () => Task.FromResult(true), CancellationToken.None),
+            CancellationToken.None);
+
+        // Then the inner command shares the turn of the outer one instead of waiting for it
+        response.Should().BeTrue();
+        admission.Snapshot().Available.Should().Be(1);
+    }
+
+    [Fact]
+    public async Task Handle_ForACommandOfTheServerItself_WaitsForItsTurnInsteadOfAnsweringBusy()
+    {
+        // Given the only turn is taken, nothing may wait, and no request is being served
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+        var operationAccessor = new UseCaseOperationContextAccessor();
+        var actorAccessor = NewActorAccessor(out _, out _);
+        await using var context = new ApplicationDbContext(options, null, operationAccessor);
+        using var services = new ServiceCollection().BuildServiceProvider();
+        using var scope = services.CreateScope();
+        var admission = new CommandAdmission(1, new CommandAdmissionOptions { QueueWaitSeconds = 0 });
+        var taken = await admission.EnterAsync(CancellationToken.None);
+        var background = new UseCaseOperationBehavior<TestMutationCommand, bool>(
+            context, actorAccessor, operationAccessor, provider: scope.ServiceProvider, admission: admission,
+            httpContextAccessor: new HttpContextAccessor());
+
+        // When a background service sends its command
+        var handling = background.Handle(new TestMutationCommand(), () => Task.FromResult(true), CancellationToken.None);
+        await Task.Delay(100);
+
+        // Then it waits for the turn instead of failing with the load: its work is not lost
+        handling.IsCompleted.Should().BeFalse();
+        admission.Snapshot().Shed.Should().Be(0);
+        taken.Dispose();
+        (await handling).Should().BeTrue();
+    }
+
+    [Fact]
+    public async Task Handle_ForACommandOfARequestThatCannotStart_MarksTheAnswerBeforeThrowing()
+    {
+        // Given the only turn is taken, nothing may wait, and a request is waiting for its command
+        var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+            .UseInMemoryDatabase(Guid.NewGuid().ToString())
+            .Options;
+        var operationAccessor = new UseCaseOperationContextAccessor();
+        var actorAccessor = NewActorAccessor(out _, out _);
+        await using var context = new ApplicationDbContext(options, null, operationAccessor);
+        using var services = new ServiceCollection().BuildServiceProvider();
+        using var scope = services.CreateScope();
+        var admission = new CommandAdmission(1, new CommandAdmissionOptions { QueueWaitSeconds = 0 });
+        using var taken = await admission.EnterAsync(CancellationToken.None);
+        var accessor = new HttpContextAccessor { HttpContext = new DefaultHttpContext() };
+        var behavior = new UseCaseOperationBehavior<TestMutationCommand, bool>(
+            context, actorAccessor, operationAccessor, provider: scope.ServiceProvider, admission: admission,
+            httpContextAccessor: accessor);
+
+        // When its command arrives
+        var act = () => behavior.Handle(new TestMutationCommand(), () => Task.FromResult(true), CancellationToken.None);
+
+        // Then the request is answered busy, and its log tells a shed request from a failed one
+        (await act.Should().ThrowAsync<ServerBusyException>()).Which.RetryAfter.Should().Be(TimeSpan.FromSeconds(1));
+        accessor.HttpContext!.Response.StatusCode.Should().Be(StatusCodes.Status503ServiceUnavailable);
+        accessor.HttpContext.Response.Headers.RetryAfter.ToString().Should().Be("1");
     }
 
     private sealed record TestMutationCommand : ICommand<bool>;

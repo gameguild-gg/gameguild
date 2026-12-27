@@ -1,5 +1,7 @@
+using System.Diagnostics;
 using System.Reflection;
 using System.Text;
+using Microsoft.AspNetCore.Http;
 using Microsoft.EntityFrameworkCore;
 using GameGuild.API.Database;
 using GameGuild.CQRS;
@@ -14,7 +16,11 @@ internal sealed class UseCaseOperationBehavior<TRequest, TResponse>(
     IUseCaseEventContractRegistry? eventContractRegistry = null,
     IUseCaseEventVerifier? eventVerifier = null,
     GameGuild.Identity.Authentication.ITokenRevocationPostCommitCoordinator? tokenRevocationPostCommit = null,
-    ILogger<UseCaseOperationBehavior<TRequest, TResponse>>? logger = null)
+    ILogger<UseCaseOperationBehavior<TRequest, TResponse>>? logger = null,
+    IServiceProvider? provider = null,
+    CommandAdmission? admission = null,
+    IEnumerable<IPasswordHashPreparation>? passwordPreparations = null,
+    IHttpContextAccessor? httpContextAccessor = null)
     : IPipelineBehavior<TRequest, TResponse>
     where TRequest : IRequestBase
 {
@@ -27,6 +33,31 @@ internal sealed class UseCaseOperationBehavior<TRequest, TResponse>(
         {
             return await next().ConfigureAwait(false);
         }
+
+        // A command sent from inside another command, or from a scope created under one,
+        // shares its transaction or its reserved pool: it takes no turn of its own.
+        using var owner = provider is not null && !ReservedConnectionScope.IsInsideCommand
+            ? ReservedConnectionScope.Enter(provider, context)
+            : null;
+        using var slot = owner is not null && admission is not null
+            ? await TakeTurnAsync(admission, httpContextAccessor, cancellationToken).ConfigureAwait(false)
+            : null;
+
+        // Work that needs no transaction runs before one is opened, so that it holds no
+        // connection while it runs.
+        var preparing = Stopwatch.StartNew();
+        if (passwordPreparations is not null)
+        {
+            foreach (var preparation in passwordPreparations)
+            {
+                if (preparation.CanPrepare(request))
+                {
+                    await preparation.PrepareAsync(request, cancellationToken).ConfigureAwait(false);
+                }
+            }
+        }
+
+        admission?.ObservePreparation(preparing.Elapsed);
 
         var contract = eventContractRegistry?.GetRequired(typeof(TRequest));
         var parentOperation = operationContextAccessor.Current;
@@ -68,7 +99,9 @@ internal sealed class UseCaseOperationBehavior<TRequest, TResponse>(
         var executionStrategy = context.Database.CreateExecutionStrategy();
         return await executionStrategy.ExecuteAsync(async () =>
         {
+            var opening = Stopwatch.StartNew();
             await using var transaction = await context.BeginTransactionAsync(cancellationToken).ConfigureAwait(false);
+            admission?.ObserveConnectionWait(opening.Elapsed);
             try
             {
                 var response = await next().ConfigureAwait(false);
@@ -124,6 +157,35 @@ internal sealed class UseCaseOperationBehavior<TRequest, TResponse>(
                 throw;
             }
         }).ConfigureAwait(false);
+    }
+
+    private static async Task<IDisposable?> TakeTurnAsync(
+        CommandAdmission admission,
+        IHttpContextAccessor? httpContextAccessor,
+        CancellationToken cancellationToken)
+    {
+        // The command of a request is answered when it cannot start in time. A command of the
+        // server itself (a background service, a flow detached from its request) has nobody
+        // to answer: it waits for its turn, however long the load lasts.
+        if (httpContextAccessor is not null && httpContextAccessor.HttpContext is null)
+        {
+            return await admission.WaitForTurnAsync(cancellationToken).ConfigureAwait(false);
+        }
+
+        try
+        {
+            return await admission.EnterAsync(cancellationToken).ConfigureAwait(false);
+        }
+        catch (ServerBusyException busy)
+        {
+            // The exception middleware answers the request; the mark is for the request log.
+            if (httpContextAccessor?.HttpContext is { } httpContext)
+            {
+                CommandAdmission.MarkAnswer(httpContext, busy);
+            }
+
+            throw;
+        }
     }
 
     private async Task EnsureOperationEventStoredAsync(

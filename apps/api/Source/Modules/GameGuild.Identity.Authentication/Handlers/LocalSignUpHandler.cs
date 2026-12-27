@@ -13,7 +13,8 @@ public sealed class LocalSignUpHandler(
     ISender sender,
     ILogger<LocalSignUpHandler> logger,
     IGuestSessionService? guestSessionService = null,
-    ITurnstileVerificationService? turnstileVerification = null) : ICommandHandler<LocalSignUpCommand, SignInResponse>
+    ITurnstileVerificationService? turnstileVerification = null,
+    IPasswordHashPreparation? passwordHashPreparation = null) : ICommandHandler<LocalSignUpCommand, SignInResponse>
 {
     private const string VerificationSentMessage = "Sign-up successful. A verification email has been sent to your email address.";
     private const string VerificationPendingMessage = "Sign-up successful. The verification email could not be queued; please request it again from your account settings.";
@@ -34,7 +35,9 @@ public sealed class LocalSignUpHandler(
 
         var signUpRequest = new LocalSignUpRequest
         {
-            Email = command.Email, Password = command.Password, Username = command.Username, TenantId = command.TenantId, FirstName = command.FirstName, LastName = command.LastName, PhoneNumber = command.PhoneNumber
+            Email = command.Email, Password = command.Password, Username = command.Username, TenantId = command.TenantId, FirstName = command.FirstName, LastName = command.LastName, PhoneNumber = command.PhoneNumber,
+            // Hashed before the transaction opened: hashing inside it keeps a connection for hundreds of milliseconds.
+            PreparedPasswordHash = passwordHashPreparation?.GetPreparedHash(command)
         };
 
         var domainResult = await authService.LocalSignUpAsync(signUpRequest, cancellationToken).ConfigureAwait(false);

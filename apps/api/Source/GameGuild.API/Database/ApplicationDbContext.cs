@@ -146,6 +146,20 @@ public class ApplicationDbContext : DbContext, IApplicationDbContext, IDataProte
         _permissionMaintenanceActorAccessor = actorContextAccessor;
     }
 
+    /// <summary>
+    ///     A context first used under the transaction of a command (an audit write, an alert,
+    ///     a durable event recorded in a scope of its own) comes from a reserved pool: from
+    ///     the pool of the command it would wait for a connection that only the other
+    ///     commands could release. The context of the command itself is built with the
+    ///     pipeline that runs the command and keeps the pool of the application.
+    /// </summary>
+    protected override void OnConfiguring(DbContextOptionsBuilder optionsBuilder)
+    {
+        base.OnConfiguring(optionsBuilder);
+
+        ReservedConnectionScope.UseReservedPoolInsideACommand(optionsBuilder, this);
+    }
+
     public override int SaveChanges() => SaveChanges(acceptAllChangesOnSuccess: true);
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess) =>

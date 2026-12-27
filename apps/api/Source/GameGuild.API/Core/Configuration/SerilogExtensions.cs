@@ -137,6 +137,12 @@ public static class SerilogExtensions
         // Customize the log level based on status code
         options.GetLevel = (httpContext, _, exception) =>
         {
+            // A request shed by the limit of the commands is a limit of the load, not a failure.
+            if (exception is ServerBusyException)
+            {
+                return LogEventLevel.Warning;
+            }
+
             if (exception != null)
             {
                 return LogEventLevel.Error;
